@@ -3,17 +3,21 @@
 So läuft eine Analyse ab:
 
 1. Im jeweiligen LLM einen neuen Chat öffnen.
-2. [story.md](story.md) und [spielkonzept.md](spielkonzept.md) anhängen oder ihren Inhalt einfügen.
-3. Den Prompt unten einfügen und abschicken.
+2. Den Prompt unten einfügen und abschicken. Er verlinkt die Dokumente im öffentlichen Repo; die Links zeigen immer auf den Standard-Branch.
+3. Kann das LLM keine Webseiten lesen, [story.md](story.md) und [spielkonzept.md](spielkonzept.md) zusätzlich anhängen.
 4. Die Antworten sammeln und gemeinsam auswerten. Übernommene Punkte fließen nach einer Entscheidung ins Spielkonzept ein.
 
 ## Prompt
 
 ```text
-Du bist ein erfahrener Game Designer und technischer Berater für kleine Indie-Projekte. Im Anhang findest du zwei Dokumente zu einem Spiel im frühen Konzeptstadium:
+Du bist ein erfahrener Game Designer und technischer Berater für kleine Indie-Projekte. Lies zuerst diese zwei Dokumente zu einem Spiel im frühen Konzeptstadium:
 
-- story.md: Story-Grundlage (Prämisse, Figuren, Fraktionen, offene Story-Fragen)
-- spielkonzept.md: Spielaufbau, Mechaniken, KI und Technik
+- Story-Grundlage (Prämisse, Figuren, Fraktionen, offene Story-Fragen):
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/story.md
+- Spielkonzept (Spielaufbau, Mechaniken, KI und Technik):
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/spielkonzept.md
+
+Sind die Dokumente angehängt, nutze die Anhänge. Kannst du weder die Links öffnen noch Anhänge lesen, sag das, statt den Inhalt zu erraten.
 
 Rahmen: Eine einzelne Person entwickelt das Spiel mithilfe von KI-Werkzeugen (Code, Bilder, 3D-Modelle). Zunächst ist es nur für den Entwickler und seine Freunde gedacht. Das Konzept ist bewusst grob, ein detaillierter Plan folgt später.
 
