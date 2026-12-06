@@ -29,7 +29,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Der Held kämpft auch in der Menschenwelt, wenn eine Linie bricht.
 
 **Vorschläge**
-- Beide Teile sind über Zeit und Energie verbunden. Einsätze und Regeneration kosten Zeit, in der der Krieg an der Front weitergeht. Energie aus der Hölle fließt in Einheiten, Verteidigung, Ausrüstung und die Stärke des Helden.
+- Beide Teile sind über Zeit (Abschnitt 6) und Energie verbunden. Während der Held im Einsatz ist oder sich regeneriert, geht der Krieg an der Front weiter. Energie aus der Hölle fließt in Einheiten, Verteidigung, Ausrüstung und die Stärke des Helden.
 - Die Front liefert Anlässe für Einsätze. Sammelt sich zum Beispiel eine Dämonenarmee vor einem Abschnitt, zerstört der Held in der Hölle ihren Nachschub.
 - Daraus ergibt sich die zentrale Entscheidung des Spiels: selbst eine Linie verteidigen oder in der Hölle die nächste Welle schwächen.
 - Der Strategie-Teil bleibt bewusst einfach: Karte, Menüs, Zahlen und Kampfberichte. Einheiten brauchen dann nur Bilder, keine 3D-Modelle.
@@ -86,8 +86,8 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 
 **Entschieden**
 - Jede Spielwelt ist ein eigener Durchgang. Eine Account-Stufe steigt über alle Welten hinweg und lässt jede neue Welt stärker beginnen.
-- Eine Welt dauert mit jedem Versuch länger: erst Tage, dann Wochen, später auch Monate.
-- In der Solo-Version hängt die Spielzeit nicht an der echten Zeit. Ob eine spätere gemeinsame Welt in Echtzeit läuft, ist offen.
+- Eine Welt erstreckt sich über viele Spielsitzungen und dauert mit jedem Versuch länger: erst einige Tage, dann Wochen, später auch Monate.
+- In der Solo-Version hängt die Spielzeit nicht an der echten Zeit. Sie vergeht durch Handlungen, etwa Einsätze, und durch Tode des Helden, also seine Regeneration. Ob eine spätere gemeinsame Welt in Echtzeit läuft, ist offen.
 - Die Story spielt vorerst nur in Menschenwelt und Hölle. Neue Spielwelten werden in der Story vorerst nicht erklärt.
 
 **Vorschläge**
@@ -140,9 +140,12 @@ Grundregeln:
 - Dämonen überwiegend menschenähnlich gebaut, damit automatische Skelette und fertige Animationen funktionieren. Nur wenige Sonderwesen brauchen eigene Animationen.
 - Ablauf für Modelle: Higgsfield (Charakterblatt von vorne, von der Seite, von hinten) → Meshy oder Tripo (3D-Modell mit Skelett und Grundanimationen) → Blender (Nacharbeit) → Spiel. Die Lizenzen für kommerzielle Nutzung sind vor einer Veröffentlichung zu prüfen.
 - Engine Godot: kostenlos, Szenen und Skripte sind Textdateien (gut für die Entwicklung mit KI), Export für PC und Browser. Für einen möglichen Browser-Export GDScript statt C# verwenden. Hauptplattform ist der PC. Unreal ist für die Entwicklung mit KI ungünstig: viel Arbeit mit Blueprints und Binärdateien im Editor, kein offizieller Browser-Export.
-- Die Weltsimulation getrennt von Grafik und Steuerung bauen. Das ermöglicht Tests im Zeitraffer und später einen Server für gemeinsame Welten.
+- Die Weltsimulation getrennt von Grafik und Steuerung bauen. Das ermöglicht schnelle Tests über viele Spieltage und später einen Server für gemeinsame Welten.
 
 ## 9. Nächster Schritt
+
+**Entschieden**
+- Als Nächstes analysieren andere LLMs das Konzept. Der Prompt dafür steht in [review-prompt.md](review-prompt.md).
 
 **Vorschläge**
 - Ein kleiner technischer Test klärt die größte Unsicherheit: ein Held aus Higgsfield, über Meshy oder Tripo ins Spiel gebracht, steuerbar, mit einem Angriff, gegen einen Dämon in einer kleinen Höllenarena. Danach steht fest, ob Werkzeugkette, Engine und Look tragen.
@@ -150,7 +153,7 @@ Grundregeln:
 
 ## 10. Offene Fragen
 
-- Läuft die Spielzeit beim Spielen fortlaufend (mit Pause und Tempo), oder vergeht sie nur durch Handlungen wie Einsätze und „Tag beenden“?
+- Welche Handlungen kosten wie viel Spielzeit? Kann man auch bewusst Zeit verstreichen lassen, etwa um auf Produktion zu warten?
 - 3D, Kamera, Engine (Godot) und Plattform (PC) bestätigen.
 - Was machen die übrigen Hellbound, seit nur der Held durch den Thron kann? Vorschlag: Sie kämpfen an der Front (Abschnitt 2).
 - Was genau schaltet die Account-Stufe frei?
