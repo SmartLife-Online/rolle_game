@@ -242,13 +242,13 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 
 - Sind die Hellbound kirchlich, unabhängig oder ursprünglich kirchlich und später abgespalten?
 - Wie reisen sie in die Hölle: körperlich, geistig oder als Mischform?
-  *Teilweise geklärt:* Der Zugang führt über den Thron, und nur der Held kann hindurch ([Spielkonzept](spielkonzept.md), Abschnitt 5). Ob körperlich oder geistig, ist offen.
+  *Teilweise geklärt:* Der Zugang führt über den Thron, und nur der Held kann hindurch. Für andere Menschen ist der Weg durch ein Dämonenportal fast immer tödlich ([Spielkonzept](spielkonzept.md), Abschnitt 6). Ob körperlich oder geistig, ist offen.
 - Warum bindet sich der Thron ausgerechnet an den Protagonisten?
 - Wem gehörte der Thron ursprünglich?
 - Ist dessen ursprünglicher Besitzer tot, gefangen oder weiterhin aktiv?
 - Warum konnten die Hellbound ein derart wichtiges Artefakt überhaupt stehlen?
 - Welche konkreten Kosten hat jede Wiederbelebung?
-  *Geklärt:* Sie kostet den Helden eigene Energie und Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht ([Spielkonzept](spielkonzept.md), Abschnitt 5).
+  *Geklärt:* Sie kostet den Helden eigene Energie und Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht ([Spielkonzept](spielkonzept.md), Abschnitt 6).
 - Wie stark verändert Dämonenenergie Körper und Persönlichkeit?
 - Kann der Held tatsächlich korrumpiert werden?
 - Wie viele Dämonenfürsten gibt es und wie unterscheiden sie sich?
@@ -259,7 +259,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Kann der Thron zerstört werden?
 - Was geschieht endgültig mit seiner Seele, wenn der Thron fällt?
 - Welche Enden bzw. langfristigen Storypfade ermöglichen Spielerentscheidungen?
-  *Teilweise geklärt:* Der vollständige Sieg ist der Sieg über den Dämonenfürsten; danach verfallen die Dämonen ins Chaos ([Spielkonzept](spielkonzept.md), Abschnitt 4).
+  *Teilweise geklärt:* Der vollständige Sieg ist der Sieg über den Dämonenfürsten; danach verfallen die Dämonen ins Chaos ([Spielkonzept](spielkonzept.md), Abschnitt 5).
 
 ## 17. Kurz-Pitch
 
