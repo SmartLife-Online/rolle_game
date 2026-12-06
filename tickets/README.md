@@ -8,6 +8,9 @@ Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Er
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Tickets für
 Teil 2b und Schritt 3 entstehen erst nach den Entscheidungen in T10 und T04.
 
+Am selben Tag wurden die Tickets nach drei unabhängigen Reviews überarbeitet. Neu ist T12. T03 hat einen neuen
+Zuschnitt und Titel. Die Gegenproben aus den Reviews stehen in den Hinweisen der Tickets.
+
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
 | ID | Titel | Phase | Prio | Status |
@@ -20,12 +23,13 @@ Teil 2b und Schritt 3 entstehen erst nach den Entscheidungen in T10 und T04.
 |---|---|---|---|---|
 | [T01](T01.md) | Kampf-Probe spielen und Schritt 1a abnehmen | 1a | P1 | todo |
 | [T02](T02.md) | Fünf CC0-Geräusche in die Kampf-Probe einbinden | 1a | P2 | todo |
+| [T12](T12.md) | Assets einheitlich laden und Fehlerfälle testbar machen | 1a | P2 | todo |
 
 ## Übersicht Phase 1b: Zahlenmodell
 
 | ID | Titel | Phase | Prio | Status |
 |---|---|---|---|---|
-| [T03](T03.md) | Aufholquote im Kurzlauf erst ab genug zurückliegenden Welten bewerten | 1b | P2 | todo |
+| [T03](T03.md) | Zielwerte des Zahlenmodells erst ab genug Welten bewerten | 1b | P2 | todo |
 | [T04](T04.md) | Schritt 1b abnehmen und offene Entscheidungen ins Konzept übernehmen | 1b | P2 | todo |
 | [T05](T05.md) | Experiment mit JEV an aufgezeichneten Spielzuständen | 1b | P3 | reserved |
 
@@ -44,11 +48,12 @@ Teil 2b und Schritt 3 entstehen erst nach den Entscheidungen in T10 und T04.
 ```text
 T01 ──► T06 ──► T07 ──► T08 ──┐
           └───► T09 ──────────┼──► T10
-T02 ──────────────────────────┘
+T12 ──► T02 ──────────────────┘
 T03
 T04 ──► T05
 T11
 ```
 
-T01, T02, T03 und T04 können sofort beginnen. T06 wartet auf die Entscheidung aus T01, weil der Umsetzungsplan nach
-jedem Schritt entscheidet, ob es wie geplant weitergeht.
+T01, T03, T04 und T12 können sofort beginnen. T02 folgt auf T12, und auch T08 und T09 nutzen die Ladefunktion aus
+T12. T06 wartet auf die Entscheidung aus T01, weil der Umsetzungsplan nach jedem Schritt entscheidet, ob es wie
+geplant weitergeht. Ändert die Entscheidung in T04 Regeln oder Werte der Simulation, entsteht dafür ein Folgeticket.
