@@ -34,7 +34,7 @@ Dieses Repo enth채lt Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 | Simulation voll | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000` | etwa 2 Minuten |
 | Wirkung der bremsenden Regeln | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --vergleich` | knapp 1 Minute |
 
-Tests enden mit Exit-Code 1, sobald eine Pr체fung fehlschl채gt. `sim/lauf.gd` endet mit Code 2 bei falschen Argumenten und mit 1, wenn die CSV nicht geschrieben werden kann. Alle Schalter der Simulation stehen am Anfang von `sim/lauf.gd`.
+Tests enden mit Exit-Code 1, sobald eine Pr체fung fehlschl채gt oder ein Skript w채hrend des Tests mit einem Laufzeitfehler (`SCRIPT ERROR`) abbricht. `sim/lauf.gd` endet mit Code 2 bei falschen Argumenten und mit 1, wenn die CSV nicht geschrieben werden kann. Alle Schalter der Simulation stehen am Anfang von `sim/lauf.gd`.
 
 ## Zahlenmodell
 
