@@ -19,6 +19,11 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 - Entscheidungen, die das Konzept betreffen, gehören in `docs/spielkonzept.md`.
 - Berichte am Ende, was geändert und geprüft wurde und was offenbleibt.
 
+## Tickets
+
+- Arbeitspakete stehen als Tickets in `tickets/`, im Format von Smart Tickets. Format, Status und Befugnisse regelt `tickets/TICKET_TEMPLATE.md`, die Übersicht steht in `tickets/README.md`.
+- `done` und `closed_no_go` setzt nur der Inhaber. Bei einem Statuswechsel ändern sich das Feld `status` im Ticket und die Statuszelle in `tickets/README.md` gemeinsam.
+
 ## Befehle
 
 `godot` steht für die Konsolenfassung von Godot 4.7.2. Unter Windows legt `einrichten.ps1` den Befehl an, für Eingabeaufforderung, PowerShell und Git Bash (README). Alle Befehle laufen im Wurzelordner des Repos.
