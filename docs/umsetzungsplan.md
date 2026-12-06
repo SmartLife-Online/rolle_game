@@ -1,6 +1,6 @@
 # Hellbound – Umsetzungsplan
 
-> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
+> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut, ihre Ergebnisse stehen im Spielprojekt. Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
 
 ## Überblick
 
@@ -17,21 +17,21 @@ Nach jedem Schritt wird entschieden, ob es wie geplant weitergeht. Ergebnisse un
 ## Vorbereitung am PC
 
 1. **Godot 4.7.2** herunterladen (neueste stabile Version im Dezember 2026), die Standard-Version, nicht .NET. Godot braucht keine Installation: entpacken und starten. Unter Windows liegt neben `Godot_v4.7.2-stable_win64.exe` die Konsolenfassung `Godot_v4.7.2-stable_win64_console.exe`. Sie zeigt Ausgaben im Terminal und eignet sich für Läufe im Kopfmodus.
-2. Godot über die Kommandozeile erreichbar machen, etwa indem der Ordner in den `PATH` kommt. Dann kann die KI das Projekt selbst laden, Skriptfehler finden und die Simulation starten.
-3. Code und Assets liegen im privaten Repo `SmartLife-Online/hellbound` (Spielkonzept, Abschnitt 1). Darin legt eine `AGENTS.md` die Arbeitsweise fest (siehe unten).
-4. Beide Repos nebeneinander klonen, damit die KI im Spielprojekt auch Konzept und Plan lesen kann:
+2. Godot über die Kommandozeile erreichbar machen, etwa mit einer Datei `godot.cmd` in einem Ordner im `PATH`, die die Konsolenfassung aufruft (Anleitung in der README des Spielprojekts). Dann kann die KI das Projekt selbst laden, Skriptfehler finden und die Simulation starten.
+3. Code und Assets liegen im lokalen Projektordner `hellbound` (Spielkonzept, Abschnitt 1). Der Code steht in einem lokalen Git ohne Remote. Die Assets stehen nicht im Git, weil sie zu groß werden. Deshalb braucht der ganze Ordner samt `.git` eine regelmäßige Datensicherung, etwa mit dem Windows-Dateiversionsverlauf auf eine externe Platte. Im Ordner legt eine `AGENTS.md` die Arbeitsweise fest (siehe unten).
+4. Dieses Repo neben den Projektordner klonen, damit die KI im Spielprojekt auch Konzept und Plan lesen kann:
 
    ```text
-   git clone https://github.com/SmartLife-Online/hellbound.git
-   git clone https://github.com/SmartLife-Online/rolle_game.git
+   C:\Projekte\hellbound      Spielprojekt, lokaler Ordner
+   C:\Projekte\rolle_game     git clone https://github.com/SmartLife-Online/rolle_game.git
    ```
 
-5. Ein möglicher erster Auftrag an die KI im Ordner `hellbound`:
+5. Ein möglicher erster Auftrag an die KI im Ordner `hellbound`, nachdem Kampf-Probe und Zahlenmodell vorbereitet sind:
 
    ```text
-   Lies AGENTS.md, ../rolle_game/docs/spielkonzept.md und ../rolle_game/docs/umsetzungsplan.md.
-   Setze Schritt 1a in der kleinsten spielbaren Fassung um. Prüfe das Projekt im Kopfmodus
-   auf Skriptfehler, bevor du fertig meldest, und sag mir, was ich als Erstes ausprobieren soll.
+   Lies AGENTS.md, README.md, ../rolle_game/docs/spielkonzept.md und ../rolle_game/docs/umsetzungsplan.md.
+   Führe die Tests aus der AGENTS.md aus und berichte das Ergebnis. Sag mir dann, was ich in der
+   Kampf-Probe als Erstes ausprobieren soll und welche Werte in kampf_werte.gd dazu gehören.
    ```
 
 ## Schritt 1a: Kampf-Probe
@@ -118,7 +118,7 @@ Daraus folgt für die Front: Bei drei Abschnitten mit je zwei Linien fällt beim
 
 Das Modell zeigt außerdem, welche der bremsenden Regeln aus Abschnitt 5 des Spielkonzepts wirken und ob es die Versorgung als eigene Währung braucht.
 
-**Danach: Experiment mit JEV**, höchstens zwei Tage, sobald die Regeln stabil sind. Das Modell zeichnet 200 Spielzustände auf, JEV 1.14 bewertet sie, und verglichen wird, wo es von den Regeln abweicht und ob das zur Persönlichkeit passt. Dafür braucht es einen OpenRouter-Schlüssel mit Ausgabenlimit, gespeichert außerhalb des Repos.
+**Danach: Experiment mit JEV**, höchstens zwei Tage, sobald die Regeln stabil sind. Das Modell zeichnet 200 Spielzustände auf, JEV 1.14 bewertet sie, und verglichen wird, wo es von den Regeln abweicht und ob das zur Persönlichkeit passt. Dafür braucht es einen OpenRouter-Schlüssel mit Ausgabenlimit, gespeichert außerhalb des Projektordners.
 
 ## Schritt 2: Technischer Test
 
@@ -135,7 +135,7 @@ Das Modell zeigt außerdem, welche der bremsenden Regeln aus Abschnitt 5 des Spi
 
 **Plan B**, vorher festgelegt: eine fertige Animationsbibliothek (Lizenz prüfen), gekaufte Basismodelle mit KI-Retexturierung und Körperveränderungen als Shader.
 
-Bausatz, Geräusche und gekaufte Dateien kommen nur ins private Repo, mit notierter Herkunft und Lizenz.
+Bausatz, Geräusche und gekaufte Dateien bleiben im lokalen Projektordner, mit notierter Herkunft und Lizenz.
 
 ## Schritt 3: Erste spielbare Schleife
 
@@ -171,7 +171,7 @@ Jeder Inhalt kommt einzeln dazu, zuerst ins Zahlenmodell, dann ins Spiel. Nach j
 
 ## Arbeitsweise mit KI
 
-Diese Regeln gehören als `AGENTS.md` ins Spielprojekt:
+Diese Regeln gehören als `AGENTS.md` ins Spielprojekt. Dort ergänzen sie die Befehle für Tests und Simulation:
 - Wähle die einfachste robuste Lösung, die die Anforderung vollständig erfüllt.
 - Lies vor der Arbeit Spielkonzept und Umsetzungsplan im Repo `rolle_game`.
 - Entwickelt wird mit Godot 4.7 und GDScript. Schreibe typisiert, etwa `var leben: int = 100`, damit Fehler früh auffallen.
@@ -180,8 +180,9 @@ Diese Regeln gehören als `AGENTS.md` ins Spielprojekt:
 - Spielwerte stehen zentral in Ressourcen- oder Datendateien, nicht verstreut im Code.
 - Arbeite in kleinen Schritten. Jeder Stand lässt sich starten.
 - Lade das Projekt vor jedem Commit im Kopfmodus und behebe Skriptfehler, etwa mit `godot --headless --path . --quit-after 300`. Lass die Simulation kurz laufen.
-- Assets kommen nur mit geklärter Lizenz ins Repo. Herkunft und Lizenz jeder Datei stehen in `assets/QUELLEN.md`.
-- Nie einen API-Schlüssel ins Repo.
+- Assets kommen nur mit geklärter Lizenz ins Projekt. Herkunft und Lizenz jeder Datei stehen in `assets/QUELLEN.md`. Die Dateien selbst stehen nicht im Git, sondern nur im Projektordner und in dessen Datensicherung.
+- Nie einen API-Schlüssel ins Projekt oder in ein Repo.
+- Spielcode und Assets kommen nicht in das öffentliche Repo `rolle_game`.
 - Entscheidungen, die das Konzept betreffen, gehören ins Spielkonzept.
 - Berichte am Ende, was geändert und geprüft wurde und was offenbleibt.
 
