@@ -181,10 +181,10 @@ Die Regeln für die KI und die Befehle für Tests und Simulation stehen in der [
 
 Notizen zur Kampf-Probe und Ergebnisse der Simulation werden aufbewahrt. Sie sind die Grundlage für die nächste Analyse durch andere LLMs.
 
-Die Recherche vom 6. Dezember 2026 schlägt drei schärfere Prüfungen vor, weil Godot im Kopfmodus manche Fehler mit Exit-Code 0 meldet. Gemessen wurde mit Godot 4.7.2 unter Linux, die Einzelheiten stehen im [Bericht](<../reports/Technik und Assets für Hellbound.md>). Umgesetzt ist davon noch nichts:
+Die Recherche vom 6. Dezember 2026 schlägt drei schärfere Prüfungen vor, weil Godot im Kopfmodus manche Fehler mit Exit-Code 0 meldet. Gemessen wurde mit Godot 4.7.2 unter Linux, die Einzelheiten stehen im [Bericht](<../reports/Technik und Assets für Hellbound.md>). Die ersten beiden sind umgesetzt, die dritte steht noch aus:
 
-- **Typ-Warnungen als Fehler:** `untyped_declaration` und `unsafe_method_access` in der `project.godot` auf Stufe 2. Ein erfundener Methodenname scheitert dann schon beim Übersetzen. Ohne die Einstellung endet dieselbe Prüfung mit Exit-Code 0. Derzeit erfüllen 13 der 18 Skripte die Einstellung, in den übrigen fünf sind mindestens 27 Stellen anzupassen.
-- **Jede `.gd`-Datei einzeln prüfen,** mit `godot --headless --path . --check-only --script <Datei>`. Der Befehl mit `--quit-after 300` erfasst nur Skripte, die die Hauptszene lädt.
-- **Laufzeitfehler in Tests als Fehlschlag werten.** Bisher endet ein Test, der mitten im Lauf mit einem Skriptfehler abbricht, mit „0 Fehler“ und Exit-Code 0.
+- **Typ-Warnungen als Fehler (umgesetzt):** `untyped_declaration` und `unsafe_method_access` stehen in der `project.godot` auf Stufe 2. Ein erfundener Methodenname scheitert damit schon beim Übersetzen. Ohne die Einstellung endet dieselbe Prüfung mit Exit-Code 0. Alle Skripte erfüllen die Einstellung, fünf wurden dafür angepasst.
+- **Jede `.gd`-Datei einzeln prüfen (umgesetzt):** `godot --headless --path . --script res://tests/pruefe_skripte.gd` startet Godot je Datei mit `--check-only` und endet mit Exit-Code 1, sobald eine Datei einen Fehler meldet. Der Befehl mit `--quit-after 300` erfasst nur Skripte, die die Hauptszene lädt. Die Prüfung gehört zu den Schritten vor jedem Commit (AGENTS.md).
+- **Laufzeitfehler in Tests als Fehlschlag werten (offen).** Bisher endet ein Test, der mitten im Lauf mit einem Skriptfehler abbricht, mit „0 Fehler“ und Exit-Code 0.
 
 Bildschirmfotos kann die KI auch ohne Grafikkarte selbst erzeugen: `xvfb-run -a godot --rendering-driver opengl3 …` rendert im Container. Dieser Weg zeigt weder Volumennebel noch SDFGI. Den Look beurteilt man deshalb auf dem eigenen PC.

@@ -46,7 +46,7 @@ Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt. `sim/lauf.gd` en
 ## Skriptfehler
 
 - Nur `tests/pruefe_skripte.gd` erfasst jedes Skript. Die Prüfung startet Godot je `.gd`-Datei mit `--check-only` und endet mit Exit-Code 1, sobald eine Datei einen Fehler meldet. Hängt ein Skript von einem kaputten ab, erscheint es ebenfalls als Fehler.
-- `--import` und `--quit-after 300` lesen nur Skripte, die die Hauptszene braucht, und enden auch bei einem Skriptfehler mit Exit-Code 0. Ein Fehler dort steht nur in der Ausgabe (`SCRIPT ERROR`), ein Fehler in einer anderen Datei bleibt ohne Meldung.
+- `--import` und `--quit-after 300` erfassen nicht jedes Skript: Ein Fehler in einer Datei, die keine Szene lädt, bleibt ohne Meldung. Beide enden auch dann mit Exit-Code 0, wenn sie einen Skriptfehler melden (`SCRIPT ERROR` in der Ausgabe).
 - `--check-only` findet erfundene Methoden nur wegen der beiden Warnungen in der `project.godot`. Sie bleiben deshalb auf Stufe 2 (Fehler).
 
 ## Bekannte Meldungen
