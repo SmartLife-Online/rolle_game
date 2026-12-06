@@ -1,0 +1,585 @@
+class_name KampfProbe
+extends Node3D
+## Die Kampf-Probe: ein Raum, ein Held, Gegner in Wellen ("Halten gegen Wellen").
+##
+## Raum, Licht, Kamera und Anzeige entstehen im Code. So steht der ganze Aufbau
+## lesbar an einer Stelle, und alle Spielwerte stehen in kampf_werte.gd.
+
+## Bleibt über Neustarts erhalten, solange das Spiel läuft.
+static var beste_welle: int = 0
+
+## Tests schalten die Wellen ab und setzen Gegner selbst.
+var wellen_aktiv: bool = true
+
+var werte: KampfWerte
+var held: Held
+var gegner: Array[Gegner] = []
+var geraeusche: Geraeusche
+var rng := RandomNumberGenerator.new()
+var welle: int = 0
+var besiegt_gesamt: int = 0
+
+var _kamera: Camera3D
+var _kamera_ziel: Vector3
+var _kamera_versatz := Vector3(0.0, 15.0, 9.5)
+var _trauma: float = 0.0
+var _stopp_rest: float = 0.0
+var _pause_rest: float = 0.0
+var _welle_laeuft: bool = false
+var _warteschlange: Array[Gegner.Art] = []
+var _erscheinen_rest: float = 0.0
+var _spielzeit: float = 0.0
+var _echtzeit: float = 0.0
+var _feuer: Array[OmniLight3D] = []
+var _leben_balken: ProgressBar
+var _stoss_balken: ProgressBar
+var _info: Label
+var _meldung: Label
+var _meldung_rest: float = 0.0
+var _schaden_blende: ColorRect
+
+
+func _ready() -> void:
+	werte = KampfWerte.new()
+	rng.randomize()
+	print("Kampf-Probe gestartet, Seed %d" % rng.seed)
+	_eingaben_anlegen()
+	_baue_umgebung()
+	_baue_raum()
+	geraeusche = Geraeusche.new(werte, rng)
+	add_child(geraeusche)
+	held = Held.new(werte, self)
+	add_child(held)
+	held.gestorben.connect(_held_gestorben)
+	_baue_kamera()
+	_baue_anzeige()
+	held.leben_geaendert.connect(func(leben: float, maximum: float) -> void: _leben_balken.value = leben / maximum * 100.0)
+	_pause_rest = werte.erste_welle_nach
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
+func _process(delta: float) -> void:
+	# Trefferstopp, Kamera und Anzeige laufen in echter Zeit weiter.
+	var echt: float = delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
+	_echtzeit += echt
+	if _stopp_rest > 0.0:
+		_stopp_rest -= echt
+		if _stopp_rest <= 0.0:
+			Engine.time_scale = 1.0
+	_kamera_folgen(echt)
+	_anzeige_aktualisieren(echt)
+	if Input.is_action_just_pressed("neustart"):
+		neu_starten()
+		return
+	if Input.is_action_just_pressed("beenden"):
+		get_tree().quit()
+		return
+	if held.zustand == Held.Zustand.TOT:
+		return
+	_spielzeit += delta
+	if wellen_aktiv:
+		_wellen(delta)
+
+
+func neu_starten() -> void:
+	Engine.time_scale = 1.0
+	get_tree().reload_current_scene()
+
+
+## Erzeugt einen Gegner. Ohne `sofort` kündigt er sich erst am Boden an.
+func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Gegner:
+	var neuer := Gegner.new(art, werte, self, 1.0 if rng.randf() < 0.5 else -1.0)
+	neuer.position = Vector3(ort.x, 0.0, ort.z)
+	add_child(neuer)
+	gegner.append(neuer)
+	neuer.besiegt.connect(_gegner_besiegt)
+	if sofort:
+		neuer.sofort_erscheinen()
+	return neuer
+
+
+## Begrenzt, wie viele Gegner gleichzeitig ankündigen oder angreifen.
+func angriff_frei() -> bool:
+	var laufend: int = 0
+	for einer in gegner:
+		if einer.greift_an():
+			laufend += 1
+	return laufend < werte.max_gleichzeitige_angriffe
+
+
+## Trifft alle Gegner in einem Bogen vor dem Helden. Liefert die Zahl der Treffer.
+func treffe_im_bogen(ursprung: Vector3, richtung: Vector3, reichweite: float, winkel: float,
+		schaden: float, rueckstoss: float, wucht: int) -> int:
+	var halber_winkel: float = deg_to_rad(winkel) * 0.5
+	var treffer: int = 0
+	for einer in gegner.duplicate():
+		if not einer.ist_aktiv():
+			continue
+		var weg: Vector3 = einer.position - ursprung
+		weg.y = 0.0
+		var abstand: float = weg.length()
+		if abstand > reichweite + einer.radius:
+			continue
+		if abstand > 0.01:
+			# Der Körper zählt mit: ein Treffer am Rand des Bogens reicht.
+			var spielraum: float = asin(minf(1.0, einer.radius / abstand))
+			if richtung.angle_to(weg) > halber_winkel + spielraum:
+				continue
+		einer.nimm_treffer(schaden, weg.normalized() if abstand > 0.01 else richtung, rueckstoss, wucht)
+		treffer += 1
+	return treffer
+
+
+## Trifft alle Gegner im Umkreis und wirft sie nach außen.
+func treffe_im_umkreis(mitte: Vector3, radius: float, schaden: float, rueckstoss: float, wucht: int) -> int:
+	var treffer: int = 0
+	for einer in gegner.duplicate():
+		if not einer.ist_aktiv():
+			continue
+		var weg: Vector3 = einer.position - mitte
+		weg.y = 0.0
+		if weg.length() > radius + einer.radius:
+			continue
+		var richtung: Vector3 = weg.normalized() if weg.length() > 0.01 else Vector3.FORWARD
+		einer.nimm_treffer(schaden, richtung, rueckstoss, wucht)
+		treffer += 1
+	return treffer
+
+
+func trefferstopp(dauer: float) -> void:
+	_stopp_rest = maxf(_stopp_rest, dauer)
+	Engine.time_scale = werte.trefferstopp_zeitfaktor
+
+
+func wackeln(staerke: float) -> void:
+	_trauma = minf(1.0, _trauma + staerke)
+
+
+func zeige_schaden() -> void:
+	_schaden_blende.color.a = 0.35
+
+
+func zeige_meldung(text: String, dauer: float) -> void:
+	_meldung.text = text
+	_meldung_rest = dauer
+
+
+func kamera_ausrichtung() -> Basis:
+	return _kamera.global_basis
+
+
+## Punkt am Boden unter dem Mauszeiger, oder null.
+func maus_bodenpunkt() -> Variant:
+	var maus: Vector2 = get_viewport().get_mouse_position()
+	var von: Vector3 = _kamera.project_ray_origin(maus)
+	var richtung: Vector3 = _kamera.project_ray_normal(maus)
+	return Plane(Vector3.UP, 0.0).intersects_ray(von, richtung)
+
+
+## Kurz aufleuchtender Bogen auf dem Boden, zeigt Reichweite und Winkel eines Schlags.
+func zeige_bogen(ursprung: Vector3, richtung: Vector3, radius: float, winkel: float, farbe: Color) -> void:
+	var halber: float = deg_to_rad(winkel) * 0.5
+	var punkte := PackedVector3Array()
+	var stuecke: int = 20
+	for i in stuecke:
+		var a: float = lerpf(-halber, halber, float(i) / stuecke)
+		var b: float = lerpf(-halber, halber, float(i + 1) / stuecke)
+		var innen_a := Vector3(sin(a), 0.0, -cos(a)) * radius * 0.35
+		var innen_b := Vector3(sin(b), 0.0, -cos(b)) * radius * 0.35
+		var aussen_a := Vector3(sin(a), 0.0, -cos(a)) * radius
+		var aussen_b := Vector3(sin(b), 0.0, -cos(b)) * radius
+		punkte.append_array([innen_a, aussen_a, aussen_b, innen_a, aussen_b, innen_b])
+	var felder: Array = []
+	felder.resize(Mesh.ARRAY_MAX)
+	felder[Mesh.ARRAY_VERTEX] = punkte
+	var netz := ArrayMesh.new()
+	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder)
+	var bogen := Verblassen.new(netz, flaechenmaterial(farbe), 0.14)
+	add_child(bogen)
+	bogen.position = Vector3(ursprung.x, 0.06, ursprung.z)
+	bogen.look_at(bogen.position + richtung, Vector3.UP)
+
+
+## Ring, der sich vom Mittelpunkt bis zum Radius ausbreitet.
+func zeige_ring(mitte: Vector3, radius: float, farbe: Color) -> void:
+	var netz := TorusMesh.new()
+	netz.inner_radius = 0.85
+	netz.outer_radius = 1.0
+	var ring := Verblassen.new(netz, flaechenmaterial(farbe), 0.25)
+	ring.wachsen_von = radius * 0.3
+	ring.wachsen_bis = radius
+	add_child(ring)
+	ring.position = Vector3(mitte.x, 0.08, mitte.z)
+
+
+## Splitter beim Tod eines Gegners.
+func splitter(ort: Vector3, farbe: Color) -> void:
+	var teile := CPUParticles3D.new()
+	var netz := BoxMesh.new()
+	netz.size = Vector3(0.14, 0.14, 0.14)
+	netz.material = leuchtmaterial(farbe.lightened(0.2), 1.5)
+	teile.mesh = netz
+	teile.one_shot = true
+	teile.explosiveness = 1.0
+	teile.amount = 16
+	teile.lifetime = 0.6
+	teile.direction = Vector3.UP
+	teile.spread = 75.0
+	teile.initial_velocity_min = 3.0
+	teile.initial_velocity_max = 7.5
+	teile.gravity = Vector3(0.0, -16.0, 0.0)
+	teile.scale_amount_min = 0.6
+	teile.scale_amount_max = 1.3
+	teile.position = ort
+	add_child(teile)
+	teile.emitting = true
+	teile.finished.connect(teile.queue_free)
+
+
+static func leuchtmaterial(farbe: Color, staerke: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = farbe
+	material.emission_enabled = staerke > 0.0
+	material.emission = farbe
+	material.emission_energy_multiplier = staerke
+	return material
+
+
+## Unbeleuchtete, durchscheinende Fläche für Anzeigen am Boden.
+static func flaechenmaterial(farbe: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = farbe
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.render_priority = 1
+	return material
+
+
+func _wellen(delta: float) -> void:
+	if _welle_laeuft:
+		_erscheinen_rest -= delta
+		while _erscheinen_rest <= 0.0 and not _warteschlange.is_empty():
+			gegner_erzeugen(_warteschlange.pop_back(), _erscheinungsort())
+			_erscheinen_rest += werte.erscheinen_abstand
+		if _warteschlange.is_empty() and gegner.is_empty():
+			_welle_laeuft = false
+			_pause_rest = werte.wellen_pause
+			held.heilen(werte.heilung_nach_welle)
+			zeige_meldung("Welle %d überstanden" % welle, werte.wellen_pause * 0.6)
+		return
+	_pause_rest -= delta
+	if _pause_rest <= 0.0:
+		_welle_starten()
+
+
+func _welle_starten() -> void:
+	welle += 1
+	beste_welle = maxi(beste_welle, welle)
+	_welle_laeuft = true
+	_erscheinen_rest = 0.0
+	_warteschlange.clear()
+	for i in werte.kriecher_basis + welle:
+		_warteschlange.append(Gegner.Art.KRIECHER)
+	for i in floori(welle / 2.0):
+		_warteschlange.append(Gegner.Art.BRECHER)
+	# Mischen mit dem eigenen Zufallsgenerator, damit der Seed gilt.
+	for i in range(_warteschlange.size() - 1, 0, -1):
+		var j: int = rng.randi_range(0, i)
+		var tausch: Gegner.Art = _warteschlange[i]
+		_warteschlange[i] = _warteschlange[j]
+		_warteschlange[j] = tausch
+	zeige_meldung("Welle %d" % welle, 1.2)
+
+
+func _erscheinungsort() -> Vector3:
+	var halb_x: float = werte.arena_breite * 0.5 - 1.5
+	var halb_z: float = werte.arena_tiefe * 0.5 - 1.5
+	for versuch in 30:
+		var ort := Vector3(rng.randf_range(-halb_x, halb_x), 0.0, rng.randf_range(-halb_z, halb_z))
+		if ort.distance_to(held.position) < werte.erscheinen_mindestabstand_zum_held:
+			continue
+		var frei: bool = true
+		for saeule in werte.saeulen:
+			if Vector2(ort.x, ort.z).distance_to(saeule) < werte.saeulen_groesse + 0.8:
+				frei = false
+		if frei:
+			return ort
+	# Notlösung: die Ecke, die am weitesten vom Helden entfernt ist.
+	var beste := Vector3(halb_x, 0.0, halb_z)
+	for x in [-halb_x, halb_x]:
+		for z in [-halb_z, halb_z]:
+			var ecke := Vector3(x, 0.0, z)
+			if ecke.distance_to(held.position) > beste.distance_to(held.position):
+				beste = ecke
+	return beste
+
+
+func _gegner_besiegt(einer: Gegner) -> void:
+	gegner.erase(einer)
+	besiegt_gesamt += 1
+
+
+func _held_gestorben() -> void:
+	zeige_meldung("Gefallen in Welle %d\nR: neu starten" % welle, INF)
+
+
+func _kamera_folgen(echt: float) -> void:
+	_kamera_ziel = _kamera_ziel.lerp(held.position + _kamera_versatz, minf(1.0, 6.0 * echt))
+	_trauma = maxf(0.0, _trauma - werte.wackeln_abklingen * echt)
+	var staerke: float = _trauma * _trauma * werte.wackeln_max_versatz
+	var versatz := Vector3.ZERO
+	if staerke > 0.0:
+		var basis: Basis = _kamera.global_basis
+		versatz = (basis.x * rng.randf_range(-1.0, 1.0) + basis.y * rng.randf_range(-1.0, 1.0)) * staerke
+	_kamera.position = _kamera_ziel + versatz
+
+
+func _anzeige_aktualisieren(echt: float) -> void:
+	_stoss_balken.value = held.stoss_bereitschaft * 100.0
+	var minuten: int = floori(_spielzeit / 60.0)
+	var sekunden: int = floori(_spielzeit) % 60
+	_info.text = "Welle %d   Besiegt %d   Beste Welle %d   Zeit %d:%02d" % [welle, besiegt_gesamt, beste_welle, minuten, sekunden]
+	_meldung_rest -= echt
+	_meldung.visible = _meldung_rest > 0.0
+	_schaden_blende.color.a = maxf(0.0, _schaden_blende.color.a - echt * 1.5)
+	for i in _feuer.size():
+		_feuer[i].light_energy = 2.2 + 0.35 * sin(_echtzeit * 9.0 + i * 1.7) + 0.2 * sin(_echtzeit * 23.0 + i * 3.1)
+
+
+func _eingaben_anlegen() -> void:
+	# Nur anlegen, was fehlt: Belegungen aus den Projekteinstellungen haben Vorrang.
+	var tasten: Dictionary[String, Array] = {
+		"hoch": [KEY_W, KEY_UP],
+		"runter": [KEY_S, KEY_DOWN],
+		"links": [KEY_A, KEY_LEFT],
+		"rechts": [KEY_D, KEY_RIGHT],
+		"ausweichen": [KEY_SPACE, KEY_SHIFT],
+		"stoss": [KEY_Q],
+		"neustart": [KEY_R],
+		"beenden": [KEY_ESCAPE],
+	}
+	for aktion: String in tasten:
+		if InputMap.has_action(aktion):
+			continue
+		InputMap.add_action(aktion)
+		for taste: int in tasten[aktion]:
+			var ereignis := InputEventKey.new()
+			ereignis.physical_keycode = taste as Key
+			InputMap.action_add_event(aktion, ereignis)
+	var maustasten: Dictionary[String, MouseButton] = {
+		"angriff_leicht": MOUSE_BUTTON_LEFT,
+		"angriff_schwer": MOUSE_BUTTON_RIGHT,
+	}
+	for aktion: String in maustasten:
+		if InputMap.has_action(aktion):
+			continue
+		InputMap.add_action(aktion)
+		var klick := InputEventMouseButton.new()
+		klick.button_index = maustasten[aktion]
+		InputMap.action_add_event(aktion, klick)
+
+
+func _baue_umgebung() -> void:
+	var umgebung := Environment.new()
+	umgebung.background_mode = Environment.BG_COLOR
+	umgebung.background_color = Color(0.02, 0.008, 0.008)
+	umgebung.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	umgebung.ambient_light_color = Color(0.5, 0.45, 0.5)
+	umgebung.ambient_light_energy = 0.35
+	umgebung.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	umgebung.glow_enabled = true
+	umgebung.glow_intensity = 0.9
+	umgebung.fog_enabled = true
+	umgebung.fog_light_color = Color(0.08, 0.03, 0.03)
+	umgebung.fog_density = 0.008
+	var welt_umgebung := WorldEnvironment.new()
+	welt_umgebung.environment = umgebung
+	add_child(welt_umgebung)
+
+	var sonne := DirectionalLight3D.new()
+	# Kühles Licht von oben, die Wärme kommt von den Feuerschalen. Der Boden
+	# bleibt grau, damit sich die roten Ankündigungen deutlich abheben.
+	sonne.light_color = Color(0.65, 0.6, 0.75)
+	sonne.light_energy = 0.5
+	sonne.shadow_enabled = true
+	sonne.rotation_degrees = Vector3(-62.0, 25.0, 0.0)
+	add_child(sonne)
+
+
+func _baue_raum() -> void:
+	var breite: float = werte.arena_breite
+	var tiefe: float = werte.arena_tiefe
+	var boden := MeshInstance3D.new()
+	var boden_netz := PlaneMesh.new()
+	boden_netz.size = Vector2(breite + 12.0, tiefe + 12.0)
+	boden.mesh = boden_netz
+	var boden_material := ShaderMaterial.new()
+	boden_material.shader = load("res://kampf_probe/boden.gdshader")
+	boden.material_override = boden_material
+	add_child(boden)
+
+	var stein := StandardMaterial3D.new()
+	stein.albedo_color = Color(0.18, 0.16, 0.16)
+	stein.roughness = 0.9
+	var dicke: float = 1.0
+	var hoehe: float = 1.6
+	_baue_block(Vector3(0.0, hoehe * 0.5, -(tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein)
+	_baue_block(Vector3(0.0, hoehe * 0.5, (tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein)
+	_baue_block(Vector3(-(breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein)
+	_baue_block(Vector3((breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein)
+	for saeule in werte.saeulen:
+		_baue_block(Vector3(saeule.x, 1.5, saeule.y), Vector3(werte.saeulen_groesse, 3.0, werte.saeulen_groesse), stein)
+
+	# Feuerschalen in den Ecken.
+	for x in [-1.0, 1.0]:
+		for z in [-1.0, 1.0]:
+			var ort := Vector3(x * (breite * 0.5 - 0.8), 0.0, z * (tiefe * 0.5 - 0.8))
+			var schale := MeshInstance3D.new()
+			var schale_netz := CylinderMesh.new()
+			schale_netz.top_radius = 0.45
+			schale_netz.bottom_radius = 0.25
+			schale_netz.height = 0.9
+			schale.mesh = schale_netz
+			schale.material_override = stein
+			schale.position = ort + Vector3(0.0, 0.45, 0.0)
+			add_child(schale)
+			var glut := MeshInstance3D.new()
+			var glut_netz := SphereMesh.new()
+			glut_netz.radius = 0.35
+			glut_netz.height = 0.4
+			glut.mesh = glut_netz
+			glut.material_override = leuchtmaterial(Color(1.0, 0.4, 0.1), 4.0)
+			glut.position = ort + Vector3(0.0, 0.95, 0.0)
+			add_child(glut)
+			var licht := OmniLight3D.new()
+			licht.light_color = Color(1.0, 0.45, 0.15)
+			licht.omni_range = 9.0
+			licht.position = ort + Vector3(0.0, 1.6, 0.0)
+			add_child(licht)
+			_feuer.append(licht)
+
+
+func _baue_block(ort: Vector3, groesse: Vector3, material: Material) -> void:
+	var koerper := StaticBody3D.new()
+	koerper.collision_layer = Held.EBENE_WELT
+	koerper.collision_mask = 0
+	koerper.position = ort
+	var form := CollisionShape3D.new()
+	var quader := BoxShape3D.new()
+	quader.size = groesse
+	form.shape = quader
+	koerper.add_child(form)
+	var ansicht := MeshInstance3D.new()
+	var netz := BoxMesh.new()
+	netz.size = groesse
+	ansicht.mesh = netz
+	ansicht.material_override = material
+	koerper.add_child(ansicht)
+	add_child(koerper)
+
+
+func _baue_kamera() -> void:
+	_kamera = Camera3D.new()
+	_kamera.fov = 50.0
+	add_child(_kamera)
+	_kamera.look_at_from_position(_kamera_versatz, Vector3.ZERO, Vector3.UP)
+	_kamera_ziel = held.position + _kamera_versatz
+	_kamera.position = _kamera_ziel
+	_kamera.make_current()
+
+
+func _baue_anzeige() -> void:
+	var ebene := CanvasLayer.new()
+	add_child(ebene)
+
+	_schaden_blende = ColorRect.new()
+	_schaden_blende.color = Color(0.7, 0.0, 0.0, 0.0)
+	_schaden_blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_schaden_blende.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ebene.add_child(_schaden_blende)
+
+	_leben_balken = _balken(Vector2(24.0, 20.0), Vector2(340.0, 22.0), Color(0.75, 0.12, 0.1))
+	ebene.add_child(_leben_balken)
+	_stoss_balken = _balken(Vector2(24.0, 50.0), Vector2(170.0, 10.0), Color(0.6, 0.2, 0.9))
+	ebene.add_child(_stoss_balken)
+	var stoss_text := _text(14, Color(0.8, 0.7, 0.9))
+	stoss_text.text = "Stoß (Q)"
+	stoss_text.position = Vector2(202.0, 44.0)
+	ebene.add_child(stoss_text)
+
+	_info = _text(18, Color(0.95, 0.85, 0.8))
+	_info.position = Vector2(24.0, 68.0)
+	ebene.add_child(_info)
+
+	_meldung = _text(40, Color(1.0, 0.85, 0.7))
+	_meldung.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_meldung.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_meldung.offset_top = 120.0
+	_meldung.visible = false
+	ebene.add_child(_meldung)
+
+	var hilfe := _text(15, Color(0.85, 0.8, 0.75, 0.75))
+	hilfe.text = "WASD bewegen · Maus zielen · Linke Maustaste: Schlagfolge · Rechte Maustaste halten: schwerer Schlag · Q: dämonischer Stoß · Leertaste: ausweichen · R: neu starten · Esc: beenden"
+	hilfe.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	hilfe.offset_left = 24.0
+	hilfe.offset_top = -36.0
+	hilfe.offset_bottom = -12.0
+	ebene.add_child(hilfe)
+
+
+func _balken(ort: Vector2, groesse: Vector2, farbe: Color) -> ProgressBar:
+	var balken := ProgressBar.new()
+	balken.position = ort
+	balken.size = groesse
+	balken.show_percentage = false
+	balken.value = 100.0
+	var fuellung := StyleBoxFlat.new()
+	fuellung.bg_color = farbe
+	var hintergrund := StyleBoxFlat.new()
+	hintergrund.bg_color = Color(0.08, 0.04, 0.04, 0.8)
+	balken.add_theme_stylebox_override("fill", fuellung)
+	balken.add_theme_stylebox_override("background", hintergrund)
+	return balken
+
+
+func _text(groesse: int, farbe: Color) -> Label:
+	var text := Label.new()
+	text.add_theme_font_size_override("font_size", groesse)
+	text.add_theme_color_override("font_color", farbe)
+	text.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	text.add_theme_constant_override("outline_size", 4)
+	return text
+
+
+## Ein Effekt, der in kurzer Zeit verblasst und dabei wachsen kann.
+class Verblassen extends MeshInstance3D:
+	var wachsen_von: float = 1.0
+	var wachsen_bis: float = 1.0
+	var _dauer: float
+	var _rest: float
+	var _material: StandardMaterial3D
+	var _deckkraft: float
+
+	func _init(netz: Mesh, material: StandardMaterial3D, dauer: float) -> void:
+		mesh = netz
+		material_override = material
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_material = material
+		_deckkraft = material.albedo_color.a
+		_dauer = dauer
+		_rest = dauer
+
+	func _ready() -> void:
+		scale = Vector3.ONE * wachsen_von
+
+	func _process(delta: float) -> void:
+		_rest -= delta
+		var anteil: float = clampf(_rest / _dauer, 0.0, 1.0)
+		_material.albedo_color.a = _deckkraft * anteil
+		scale = Vector3.ONE * lerpf(wachsen_bis, wachsen_von, anteil)
+		if _rest <= 0.0:
+			queue_free()

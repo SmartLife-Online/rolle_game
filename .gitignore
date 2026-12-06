@@ -1,0 +1,51 @@
+# Von Godot erzeugt, wird beim Öffnen neu aufgebaut
+.godot/
+*.translation
+
+# Exporte und Ergebnisse der Simulation
+/builds/
+/sim/ergebnisse/
+
+# Assets kommen nie ins Git: Sie werden zu groß, und viele Lizenzen erlauben
+# nicht, die Dateien weiterzugeben. Sie liegen nur im Projektordner und in
+# dessen Datensicherung. Herkunft und Lizenz stehen in assets/QUELLEN.md.
+/assets/*
+!/assets/QUELLEN.md
+
+# Dieselben Dateiarten auch außerhalb von assets/, damit nichts versehentlich
+# ins öffentliche Repo gerät: Bilder und Grafiken, Videos, Audio, 3D-Modelle,
+# Schriften, Archive. Godots .import-Dateien gehören zu diesen Assets.
+*.import
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.tga
+*.svg
+*.psd
+*.kra
+*.exr
+*.hdr
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv
+*.ogv
+*.wav
+*.ogg
+*.mp3
+*.flac
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.blend
+*.blend1
+*.ttf
+*.otf
+*.zip
+*.7z
+*.rar

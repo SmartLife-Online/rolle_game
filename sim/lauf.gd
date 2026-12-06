@@ -1,0 +1,413 @@
+extends SceneTree
+## Lauf des Zahlenmodells: startet viele Welten im Kopfmodus, schreibt je Welt
+## eine CSV-Zeile und fasst je Kombination aus Profil, Strategie und
+## Account-Stufe zusammen. Danach prüft er die Zielwerte aus dem Umsetzungsplan.
+##
+##   godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --seed 1
+##
+## Schalter, alle optional:
+##   --welten N         Welten je Kombination (Standard 1000)
+##   --seed S           Welt i jeder Kombination bekommt den Seed S + i. Alle
+##                      Kombinationen spielen so dieselben Welten.
+##   --profile a,b      schwach, mittel, stark (Standard: alle)
+##   --strategien a,b   verteidigen, hoelle, gemischt (Standard: alle)
+##   --stufen 0,4,8     Account-Stufen (Standard: 0,4,8)
+##   --ohne a,b         schaltet ab: kurze_front, fluechtlinge, rivalen, versorgung
+##   --setze a=1,b=2    ändert Zahlen aus sim_werte.gd für diesen Lauf, Listen als beute=0/8/32/70
+##   Die Strategie "untaetig" (nur per --strategien) zeigt die Front ohne Helden.
+##   --csv pfad         Ausgabe je Welt (Standard: sim/ergebnisse/lauf.csv)
+##   --vergleich        schaltet jede bremsende Regel und die Versorgung einzeln ab
+##                      und zeigt die Wirkung beim mittleren Profil auf Stufe 0
+
+const SPALTEN: Array[String] = [
+	"seed", "profil", "strategie", "stufe", "tage", "ende", "ursache", "tode", "einsaetze",
+	"verteidigen", "energie", "nachschub", "portal", "fuerst", "warten",
+	"linien_gefallen", "linien_halbzeit", "portale_geoeffnet", "portale_geschlossen",
+	"endkaempfe", "bitten", "abzuege", "gerettete", "verlorene", "sieg", "taten", "kraft",
+	"tage_regeneration", "tage_warten", "tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche", "durchbrueche_geschlossen",
+	"persoenlichkeit_fuerst", "persoenlichkeit_kirche",
+]
+const ABSCHALTBAR: Array[String] = ["kurze_front", "fluechtlinge", "rivalen", "versorgung"]
+
+
+class Auswertung:
+	var profil: String
+	var strategie: String
+	var stufe: int
+	var zeilen: Array[Dictionary] = []
+	var verlaeufe: Array[PackedInt32Array] = []
+	var mittel_tage: float = 0.0
+	var median_tage: float = 0.0
+	var mittel_tode: float = 0.0
+	var mittel_einsaetze: float = 0.0
+	var einsaetze_min: int = 0
+	var einsaetze_max: int = 0
+	var anteile: Dictionary[String, float] = {}
+	var mittel_linien: float = 0.0
+	var mittel_portale_zu: float = 0.0
+	var mittel_gerettete: float = 0.0
+	var siegquote: float = 0.0
+	var tage_regeneration: float = 0.0
+	var tage_warten: float = 0.0
+	## Anteile der Höllentiefen 1 bis 3 an den Einsätzen in der Hölle.
+	var tiefen: Array[float] = []
+	var zurueck: int = 0
+	var aufgeholt: int = 0
+
+	func aufholquote() -> float:
+		return float(aufgeholt) / zurueck if zurueck > 0 else -1.0
+
+
+func _initialize() -> void:
+	var einstellungen: Variant = _lies_argumente(OS.get_cmdline_user_args())
+	if einstellungen == null:
+		quit(2)
+		return
+	var start: int = Time.get_ticks_msec()
+	var ok: bool = true
+	if einstellungen["vergleich"]:
+		_vergleiche(einstellungen)
+	else:
+		ok = _laufe(einstellungen)
+	print("Dauer: %.1f s" % ((Time.get_ticks_msec() - start) / 1000.0))
+	quit(0 if ok else 1)
+
+
+## Liefert false, wenn die CSV nicht geschrieben werden konnte.
+func _laufe(einstellungen: Dictionary) -> bool:
+	var werte: SimWerte = _neue_werte(einstellungen)
+	var auswertungen: Dictionary[String, Auswertung] = {}
+	for profil: String in einstellungen["profile"]:
+		for stufe: int in einstellungen["stufen"]:
+			for strategie: String in einstellungen["strategien"]:
+				var auswertung := _spiele(werte, profil, strategie, stufe, einstellungen["welten"], einstellungen["seed"])
+				auswertungen["%s/%s/%d" % [profil, strategie, stufe]] = auswertung
+	var geschrieben: bool = _schreibe_csv(einstellungen["csv"], auswertungen)
+	if not einstellungen["ohne"].is_empty():
+		print("Abgeschaltet: %s" % ", ".join(einstellungen["ohne"]))
+	if not einstellungen["setze"].is_empty():
+		print("Geändert: %s" % ", ".join(einstellungen["setze"]))
+	_drucke_tabelle(auswertungen)
+	_pruefe_ziele(auswertungen, werte)
+	return geschrieben
+
+
+func _spiele(werte: SimWerte, profil: String, strategie: String, stufe: int, welten: int, seed_start: int) -> Auswertung:
+	var auswertung := Auswertung.new()
+	auswertung.profil = profil
+	auswertung.strategie = strategie
+	auswertung.stufe = stufe
+	for i in welten:
+		var welt := Welt.new(werte, seed_start + i, profil, strategie, stufe)
+		welt.spiele()
+		auswertung.zeilen.append(_zeile(welt))
+		auswertung.verlaeufe.append(welt.verlauf_linien)
+	_auswerten(auswertung)
+	return auswertung
+
+
+func _zeile(welt: Welt) -> Dictionary:
+	var zeile: Dictionary = {
+		"seed": welt.seed_wert,
+		"profil": welt.profil.name,
+		"strategie": welt.spieler.strategie,
+		"stufe": welt.stufe,
+		"tage": welt.tag,
+		"ende": welt.ende,
+		"ursache": welt.ursache,
+		"tode": welt.held.tode,
+		"gerettete": roundi(welt.gerettete),
+		"verlorene": roundi(welt.verlorene),
+		"sieg": 1 if welt.ende == "sieg" else 0,
+		"taten": welt.held.taten,
+		"kraft": welt.held.kraft,
+		"persoenlichkeit_fuerst": welt.fuerst.persoenlichkeit,
+		"persoenlichkeit_kirche": welt.kirche.persoenlichkeit,
+		"linien_halbzeit": "",
+	}
+	var einsaetze: int = 0
+	for art in Welt.EINSATZARTEN:
+		zeile[art] = welt.statistik[art]
+		if art != "warten":
+			einsaetze += welt.statistik[art]
+	zeile["einsaetze"] = einsaetze
+	zeile["durchbrueche"] = welt.front.durchbrueche
+	for schluessel in ["linien_gefallen", "portale_geoeffnet", "portale_geschlossen", "endkaempfe", "bitten", "abzuege",
+			"tage_regeneration", "tage_warten", "tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche_geschlossen"]:
+		zeile[schluessel] = welt.statistik[schluessel]
+	return zeile
+
+
+func _auswerten(auswertung: Auswertung) -> void:
+	var anzahl: int = auswertung.zeilen.size()
+	var tage: Array[int] = []
+	var summe := {"tode": 0.0, "einsaetze": 0.0, "linien_gefallen": 0.0, "portale_geschlossen": 0.0, "gerettete": 0.0, "sieg": 0.0,
+			"tage_regeneration": 0.0, "tage_warten": 0.0, "tiefe_1": 0.0, "tiefe_2": 0.0, "tiefe_3": 0.0}
+	var arten: Dictionary[String, float] = {}
+	auswertung.einsaetze_min = 1 << 30
+	for zeile in auswertung.zeilen:
+		tage.append(zeile["tage"])
+		for schluessel: String in summe:
+			summe[schluessel] += zeile[schluessel]
+		for art in Welt.EINSATZARTEN:
+			arten[art] = arten.get(art, 0.0) + zeile[art]
+		auswertung.einsaetze_min = mini(auswertung.einsaetze_min, zeile["einsaetze"])
+		auswertung.einsaetze_max = maxi(auswertung.einsaetze_max, zeile["einsaetze"])
+	var tage_summe: float = 0.0
+	for t in tage:
+		tage_summe += t
+	auswertung.mittel_tage = tage_summe / anzahl
+	auswertung.median_tage = _median(tage)
+	auswertung.mittel_tode = summe["tode"] / anzahl
+	auswertung.mittel_einsaetze = summe["einsaetze"] / anzahl
+	auswertung.mittel_linien = summe["linien_gefallen"] / anzahl
+	auswertung.mittel_portale_zu = summe["portale_geschlossen"] / anzahl
+	auswertung.mittel_gerettete = summe["gerettete"] / anzahl
+	auswertung.siegquote = summe["sieg"] / anzahl
+	auswertung.tage_regeneration = summe["tage_regeneration"] / anzahl
+	auswertung.tage_warten = summe["tage_warten"] / anzahl
+	var hoelle: float = maxf(1.0, summe["tiefe_1"] + summe["tiefe_2"] + summe["tiefe_3"])
+	for tiefe in range(1, 4):
+		auswertung.tiefen.append(summe["tiefe_%d" % tiefe] / hoelle)
+	for art in Welt.EINSATZARTEN:
+		auswertung.anteile[art] = arten[art] / maxf(1.0, summe["einsaetze"])
+
+	# Aufholquote: Zur Halbzeit (halbe mittlere Überlebensdauer) liegt zurück,
+	# wer mehr Linien verloren hat als der Median. Aufgeholt hat, wer trotzdem
+	# die mittlere Überlebensdauer erreicht.
+	var halbzeit: int = roundi(auswertung.mittel_tage / 2.0)
+	var staende: Array[int] = []
+	for verlauf in auswertung.verlaeufe:
+		if verlauf.size() > halbzeit:
+			staende.append(verlauf[halbzeit])
+	var median_stand: float = _median(staende)
+	for i in anzahl:
+		var verlauf: PackedInt32Array = auswertung.verlaeufe[i]
+		if verlauf.size() <= halbzeit:
+			continue
+		var stand: int = verlauf[halbzeit]
+		auswertung.zeilen[i]["linien_halbzeit"] = stand
+		if stand > median_stand:
+			auswertung.zurueck += 1
+			if auswertung.zeilen[i]["tage"] >= auswertung.mittel_tage:
+				auswertung.aufgeholt += 1
+
+
+func _median(werte_liste: Array[int]) -> float:
+	if werte_liste.is_empty():
+		return 0.0
+	var sortiert: Array[int] = werte_liste.duplicate()
+	sortiert.sort()
+	var mitte: int = floori(sortiert.size() / 2.0)
+	if sortiert.size() % 2 == 1:
+		return sortiert[mitte]
+	return (sortiert[mitte - 1] + sortiert[mitte]) / 2.0
+
+
+func _drucke_tabelle(auswertungen: Dictionary[String, Auswertung]) -> void:
+	print("")
+	print("Profil   Strategie    Stufe  Tage  Median  Tode  Einsätze (min-max)  V/E/N/P/F in %        Linien  Portale zu  Gerettete  Sieg   Aufholquote")
+	for schluessel: String in auswertungen:
+		var a: Auswertung = auswertungen[schluessel]
+		var anteile: String = "%2d/%2d/%2d/%2d/%2d" % [
+			roundi(a.anteile["verteidigen"] * 100), roundi(a.anteile["energie"] * 100), roundi(a.anteile["nachschub"] * 100),
+			roundi(a.anteile["portal"] * 100), roundi(a.anteile["fuerst"] * 100)]
+		var aufholen: String = "%3d %% (%d/%d)" % [roundi(a.aufholquote() * 100), a.aufgeholt, a.zurueck] if a.zurueck > 0 else "-"
+		print("%-8s %-12s %5d  %4.1f  %6.1f  %4.1f  %4.1f (%2d-%2d)       %-20s  %6.1f  %10.1f  %9d  %4.1f %%  %s" % [
+			a.profil, a.strategie, a.stufe, a.mittel_tage, a.median_tage, a.mittel_tode, a.mittel_einsaetze,
+			a.einsaetze_min, a.einsaetze_max, anteile, a.mittel_linien, a.mittel_portale_zu,
+			roundi(a.mittel_gerettete), a.siegquote * 100.0, aufholen])
+	print("V/E/N/P/F: Anteile der Einsätze Verteidigung, Energie, Nachschub stören, Portal schließen, Fürst angreifen.")
+
+
+func _pruefe_ziele(auswertungen: Dictionary[String, Auswertung], werte: SimWerte) -> void:
+	print("")
+	print("Zielwerte aus dem Umsetzungsplan (Schritt 1b):")
+	var mittel_gemischt: Auswertung = auswertungen.get("mittel/gemischt/0")
+	var mittel_verteidigen: Auswertung = auswertungen.get("mittel/verteidigen/0")
+	var mittel_hoelle: Auswertung = auswertungen.get("mittel/hoelle/0")
+	if mittel_gemischt and mittel_verteidigen and mittel_hoelle:
+		var gemischt: float = mittel_gemischt.mittel_tage
+		var verteidigen: float = mittel_verteidigen.mittel_tage
+		var hoelle: float = mittel_hoelle.mittel_tage
+		_ziel(gemischt >= 1.2 * verteidigen and gemischt >= 1.2 * hoelle,
+				"Gemischt überlebt mindestens 20 %% länger als die reinen Strategien: %+.0f %% gegenüber verteidigen, %+.0f %% gegenüber Hölle"
+				% [(gemischt / verteidigen - 1.0) * 100.0, (gemischt / hoelle - 1.0) * 100.0])
+		var beste: float = maxf(gemischt, maxf(verteidigen, hoelle))
+		var schlechteste: float = minf(gemischt, minf(verteidigen, hoelle))
+		_ziel(beste >= 1.3 * schlechteste, "Mindestens 30 %% Abstand zwischen bester und schlechtester Strategie: %.0f %%"
+				% ((beste / schlechteste - 1.0) * 100.0))
+	else:
+		print("  -  Strategievergleich nicht geprüft: braucht mittel, alle drei Strategien, Stufe 0")
+	if mittel_gemischt:
+		_ziel(mittel_gemischt.mittel_tage >= 35.0 and mittel_gemischt.mittel_tage <= 40.0,
+				"Erste Welt dauert 35 bis 40 Spieltage (mittel, gemischt, Stufe 0): %.1f" % mittel_gemischt.mittel_tage)
+		_ziel(mittel_gemischt.mittel_tode >= 4.0 and mittel_gemischt.mittel_tode <= 6.0,
+				"4 bis 6 Tode je Welt (mittel, gemischt, Stufe 0): %.1f" % mittel_gemischt.mittel_tode)
+		var quote: float = mittel_gemischt.aufholquote()
+		_ziel(quote >= 0.25 and quote <= 0.42, "Etwa jede dritte zurückliegende Welt holt auf (25 bis 42 %%): %.0f %%" % (quote * 100.0))
+		var g: Auswertung = mittel_gemischt
+		print("     Info: %.1f Einsätze je Welt, %d bis %d, Höllentiefe 1/2/3: %d/%d/%d %%. Plan: 6 bis 19, im Mittel etwa 12."
+				% [g.mittel_einsaetze, g.einsaetze_min, g.einsaetze_max,
+				roundi(g.tiefen[0] * 100), roundi(g.tiefen[1] * 100), roundi(g.tiefen[2] * 100)])
+		print("     Info: Spieltage durch Einsätze %.1f, Regeneration %.1f, Warten %.1f. Plan: etwa 20, 10 und 5 bis 10."
+				% [g.mittel_tage - g.tage_regeneration - g.tage_warten, g.tage_regeneration, g.tage_warten])
+	var stufe_null: Array[String] = []
+	var hoechste_siegquote: float = 0.0
+	for profil in ["schwach", "mittel", "stark"]:
+		var a: Auswertung = auswertungen.get("%s/gemischt/0" % profil)
+		if a:
+			stufe_null.append("%s %.1f %%" % [profil, a.siegquote * 100.0])
+			hoechste_siegquote = maxf(hoechste_siegquote, a.siegquote)
+	if not stufe_null.is_empty():
+		_ziel(hoechste_siegquote <= 0.01, "Siegchance auf Stufe 0 praktisch null (höchstens 1 %%): %s" % ", ".join(stufe_null))
+	var stark_max: Auswertung = auswertungen.get("stark/gemischt/%d" % werte.max_stufe)
+	if stark_max:
+		_ziel(stark_max.siegquote >= 0.07 and stark_max.siegquote <= 0.13,
+				"Siegchance stark auf Stufe %d etwa 10 %% (7 bis 13 %%): %.1f %%" % [werte.max_stufe, stark_max.siegquote * 100.0])
+	else:
+		print("  -  Siegchance auf der höchsten Stufe nicht geprüft: braucht stark, gemischt, Stufe %d" % werte.max_stufe)
+
+
+func _ziel(erfuellt: bool, text: String) -> void:
+	print("  %s  %s" % ["✓" if erfuellt else "✗", text])
+
+
+## Schaltet jede bremsende Regel und die Versorgung einzeln ab, beim mittleren Profil auf Stufe 0.
+func _vergleiche(einstellungen: Dictionary) -> void:
+	print("Vergleich beim mittleren Profil auf Stufe 0, %d Welten je Strategie" % einstellungen["welten"])
+	print("Variante              verteidigen  Hölle  gemischt  Vorsprung gemischt  Tode  Aufholquote  Gerettete")
+	for variante in [""] + ABSCHALTBAR:
+		var werte: SimWerte = _neue_werte(einstellungen)
+		if not variante.is_empty():
+			werte.schalte_ab(variante)
+		var tage: Dictionary[String, float] = {}
+		var gemischt: Auswertung
+		for strategie in Bot.STRATEGIEN:
+			var auswertung := _spiele(werte, "mittel", strategie, 0, einstellungen["welten"], einstellungen["seed"])
+			tage[strategie] = auswertung.mittel_tage
+			if strategie == "gemischt":
+				gemischt = auswertung
+		var vorsprung: float = gemischt.mittel_tage / maxf(tage["verteidigen"], tage["hoelle"]) - 1.0
+		print("%-20s  %11.1f  %5.1f  %8.1f  %17.0f %%  %4.1f  %10.0f %%  %9d" % [
+			"alle Regeln" if variante.is_empty() else "ohne " + variante,
+			tage["verteidigen"], tage["hoelle"], tage["gemischt"], vorsprung * 100.0,
+			gemischt.mittel_tode, gemischt.aufholquote() * 100.0, roundi(gemischt.mittel_gerettete)])
+
+
+## Werte für einen Lauf: Startwerte, dann --setze, dann --ohne. Die Argumente sind schon geprüft.
+func _neue_werte(einstellungen: Dictionary) -> SimWerte:
+	var werte := SimWerte.new()
+	for zuweisung: String in einstellungen["setze"]:
+		werte.setze(zuweisung)
+	for name_regel: String in einstellungen["ohne"]:
+		werte.schalte_ab(name_regel)
+	return werte
+
+
+func _schreibe_csv(pfad: String, auswertungen: Dictionary[String, Auswertung]) -> bool:
+	var absolut: String = ProjectSettings.globalize_path(pfad if pfad.is_absolute_path() else "res://" + pfad)
+	var ordner: String = absolut.get_base_dir()
+	DirAccess.make_dir_recursive_absolute(ordner)
+	# Godot hält CSV-Dateien im Projekt für Übersetzungen und importiert sie beim
+	# Öffnen des Editors. Eine .gdignore verhindert das, aber nie im Projektordner
+	# selbst: Dort würde sie das ganze Projekt ausblenden.
+	var projekt: String = ProjectSettings.globalize_path("res://").trim_suffix("/")
+	if ordner.begins_with(projekt + "/") and not FileAccess.file_exists(ordner.path_join(".gdignore")):
+		FileAccess.open(ordner.path_join(".gdignore"), FileAccess.WRITE)
+	var datei := FileAccess.open(absolut, FileAccess.WRITE)
+	if datei == null:
+		push_error("CSV nicht schreibbar: %s (%s)" % [absolut, error_string(FileAccess.get_open_error())])
+		return false
+	datei.store_line(",".join(SPALTEN))
+	for auswertung: Auswertung in auswertungen.values():
+		for zeile in auswertung.zeilen:
+			var felder: PackedStringArray = []
+			for spalte in SPALTEN:
+				felder.append(str(zeile[spalte]))
+			datei.store_line(",".join(felder))
+	print("CSV: %s" % absolut)
+	return true
+
+
+## Liest die Schalter nach "--". Liefert null und meldet den Fehler, wenn etwas nicht passt.
+func _lies_argumente(argumente: PackedStringArray) -> Variant:
+	var einstellungen: Dictionary = {
+		"welten": 1000,
+		"seed": 1,
+		"profile": ["schwach", "mittel", "stark"],
+		"strategien": Bot.STRATEGIEN.duplicate(),
+		"stufen": [0, 4, 8],
+		"ohne": [],
+		"setze": [],
+		"csv": "sim/ergebnisse/lauf.csv",
+		"vergleich": false,
+	}
+	var werte := SimWerte.new()
+	var i: int = 0
+	while i < argumente.size():
+		var schalter: String = argumente[i]
+		if schalter == "--vergleich":
+			einstellungen["vergleich"] = true
+			i += 1
+			continue
+		if i + 1 >= argumente.size():
+			printerr("Wert fehlt für %s" % schalter)
+			return null
+		var wert: String = argumente[i + 1]
+		match schalter:
+			"--welten":
+				if not wert.is_valid_int() or wert.to_int() < 1:
+					printerr("--welten braucht eine Zahl ab 1, nicht %s" % wert)
+					return null
+				einstellungen["welten"] = wert.to_int()
+			"--seed":
+				if not wert.is_valid_int():
+					printerr("--seed braucht eine ganze Zahl, nicht %s" % wert)
+					return null
+				einstellungen["seed"] = wert.to_int()
+			"--profile":
+				var liste: Array = Array(wert.split(","))
+				for name_profil in liste:
+					if not werte.profile.has(name_profil):
+						printerr("Unbekanntes Profil: %s (bekannt: %s)" % [name_profil, ", ".join(werte.profile.keys())])
+						return null
+				einstellungen["profile"] = liste
+			"--strategien":
+				var liste: Array = Array(wert.split(","))
+				for strategie in liste:
+					if not Bot.ERLAUBT.has(strategie):
+						printerr("Unbekannte Strategie: %s (bekannt: %s)" % [strategie, ", ".join(Bot.ERLAUBT.keys())])
+						return null
+				einstellungen["strategien"] = liste
+			"--stufen":
+				var liste: Array = []
+				for teil in wert.split(","):
+					if not teil.is_valid_int() or teil.to_int() < 0 or teil.to_int() > werte.max_stufe:
+						printerr("Account-Stufen gehen von 0 bis %d, nicht %s" % [werte.max_stufe, teil])
+						return null
+					liste.append(teil.to_int())
+				einstellungen["stufen"] = liste
+			"--ohne":
+				var liste: Array = Array(wert.split(","))
+				for name_regel in liste:
+					if not name_regel in ABSCHALTBAR:
+						printerr("Nicht abschaltbar: %s (abschaltbar: %s)" % [name_regel, ", ".join(ABSCHALTBAR)])
+						return null
+				einstellungen["ohne"] = liste
+			"--setze":
+				var liste: Array = Array(wert.split(","))
+				var probe := SimWerte.new()
+				for zuweisung in liste:
+					var fehler: String = probe.setze(zuweisung)
+					if not fehler.is_empty():
+						printerr(fehler)
+						return null
+				einstellungen["setze"] = liste
+			"--csv":
+				einstellungen["csv"] = wert
+			_:
+				printerr("Unbekannter Schalter: %s" % schalter)
+				return null
+		i += 2
+	return einstellungen

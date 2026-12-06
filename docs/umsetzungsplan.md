@@ -1,6 +1,6 @@
 # Hellbound – Umsetzungsplan
 
-> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut, ihre Ergebnisse stehen im Spielprojekt. Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
+> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Ihre Ergebnisse stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
 
 ## Überblick
 
@@ -16,20 +16,13 @@ Nach jedem Schritt wird entschieden, ob es wie geplant weitergeht. Ergebnisse un
 
 ## Vorbereitung am PC
 
-1. **Godot 4.7.2** herunterladen (neueste stabile Version im Dezember 2026), die Standard-Version, nicht .NET. Godot braucht keine Installation: entpacken und starten. Unter Windows liegt neben `Godot_v4.7.2-stable_win64.exe` die Konsolenfassung `Godot_v4.7.2-stable_win64_console.exe`. Sie zeigt Ausgaben im Terminal und eignet sich für Läufe im Kopfmodus.
-2. Godot über die Kommandozeile erreichbar machen, etwa mit einer Datei `godot.cmd` in einem Ordner im `PATH`, die die Konsolenfassung aufruft (Anleitung in der README des Spielprojekts). Dann kann die KI das Projekt selbst laden, Skriptfehler finden und die Simulation starten.
-3. Code und Assets liegen im lokalen Projektordner `hellbound` (Spielkonzept, Abschnitt 1). Der Code steht in einem lokalen Git ohne Remote. Die Assets stehen nicht im Git, weil sie zu groß werden. Deshalb braucht der ganze Ordner samt `.git` eine regelmäßige Datensicherung, etwa mit dem Windows-Dateiversionsverlauf auf eine externe Platte. Im Ordner legt eine `AGENTS.md` die Arbeitsweise fest (siehe unten).
-4. Dieses Repo neben den Projektordner klonen, damit die KI im Spielprojekt auch Konzept und Plan lesen kann:
+1. Dieses Repo klonen, etwa nach `C:\Projekte\rolle_game`. Es enthält Konzept, Plan und Code des Spiels. Die `AGENTS.md` im Wurzelordner legt die Arbeitsweise der KI fest (siehe unten).
+2. Im Repo `einrichten.ps1` ausführen (Anleitung in der [README](../README.md)). Das Skript installiert **Godot 4.7.2**, die neueste stabile Version im Dezember 2026, in der Standard-Version, nicht .NET. Es legt den Befehl `godot` für die Konsolenfassung an, die Ausgaben im Terminal zeigt. Damit kann die KI das Projekt selbst laden, Skriptfehler finden, die Tests ausführen und die Simulation starten.
+3. Assets stehen nicht im Git (Spielkonzept, Abschnitt 1), sondern nur im Ordner `assets/` auf dem PC. Er braucht deshalb eine regelmäßige Datensicherung, etwa mit dem Windows-Dateiversionsverlauf auf eine externe Platte.
+4. Ein möglicher erster Auftrag an die KI im Repo:
 
    ```text
-   C:\Projekte\hellbound      Spielprojekt, lokaler Ordner
-   C:\Projekte\rolle_game     git clone https://github.com/SmartLife-Online/rolle_game.git
-   ```
-
-5. Ein möglicher erster Auftrag an die KI im Ordner `hellbound`, nachdem Kampf-Probe und Zahlenmodell vorbereitet sind:
-
-   ```text
-   Lies AGENTS.md, README.md, ../rolle_game/docs/spielkonzept.md und ../rolle_game/docs/umsetzungsplan.md.
+   Lies AGENTS.md, README.md, docs/spielkonzept.md und docs/umsetzungsplan.md.
    Führe die Tests aus der AGENTS.md aus und berichte das Ergebnis. Sag mir dann, was ich in der
    Kampf-Probe als Erstes ausprobieren soll und welche Werte in kampf_werte.gd dazu gehören.
    ```
@@ -62,7 +55,7 @@ Nach jedem Schritt wird entschieden, ob es wie geplant weitergeht. Ergebnisse un
 
 **Vorgehen**
 - Kurze Runden: spielen, eine Sache ändern, wieder spielen.
-- Nach jeder Sitzung zwei, drei Sätze in `docs/notizen-kampf-probe.md` im Spielprojekt: was sich gut anfühlt, was nicht und welche Werte sich geändert haben.
+- Nach jeder Sitzung zwei, drei Sätze in den [Notizen zur Kampf-Probe](notizen-kampf-probe.md): was sich gut anfühlt, was nicht und welche Werte sich geändert haben.
 - Am Ende des Zeitrahmens wird entschieden: weiter mit Schritt 2 oder den Kampf grundlegend ändern.
 
 ## Schritt 1b: Zahlenmodell
@@ -135,7 +128,7 @@ Das Modell zeigt außerdem, welche der bremsenden Regeln aus Abschnitt 5 des Spi
 
 **Plan B**, vorher festgelegt: eine fertige Animationsbibliothek (Lizenz prüfen), gekaufte Basismodelle mit KI-Retexturierung und Körperveränderungen als Shader.
 
-Bausatz, Geräusche und gekaufte Dateien bleiben im lokalen Projektordner, mit notierter Herkunft und Lizenz.
+Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lizenz stehen in `assets/QUELLEN.md`.
 
 ## Schritt 3: Erste spielbare Schleife
 
@@ -171,19 +164,6 @@ Jeder Inhalt kommt einzeln dazu, zuerst ins Zahlenmodell, dann ins Spiel. Nach j
 
 ## Arbeitsweise mit KI
 
-Diese Regeln gehören als `AGENTS.md` ins Spielprojekt. Dort ergänzen sie die Befehle für Tests und Simulation:
-- Wähle die einfachste robuste Lösung, die die Anforderung vollständig erfüllt.
-- Lies vor der Arbeit Spielkonzept und Umsetzungsplan im Repo `rolle_game`.
-- Entwickelt wird mit Godot 4.7 und GDScript. Schreibe typisiert, etwa `var leben: int = 100`, damit Fehler früh auffallen.
-- Die Weltsimulation hängt nicht von Szenen, Nodes oder Grafik ab.
-- Zufall läuft immer über einen Seed.
-- Spielwerte stehen zentral in Ressourcen- oder Datendateien, nicht verstreut im Code.
-- Arbeite in kleinen Schritten. Jeder Stand lässt sich starten.
-- Lade das Projekt vor jedem Commit im Kopfmodus und behebe Skriptfehler, etwa mit `godot --headless --path . --quit-after 300`. Lass die Simulation kurz laufen.
-- Assets kommen nur mit geklärter Lizenz ins Projekt. Herkunft und Lizenz jeder Datei stehen in `assets/QUELLEN.md`. Die Dateien selbst stehen nicht im Git, sondern nur im Projektordner und in dessen Datensicherung.
-- Nie einen API-Schlüssel ins Projekt oder in ein Repo.
-- Spielcode und Assets kommen nicht in das öffentliche Repo `rolle_game`.
-- Entscheidungen, die das Konzept betreffen, gehören ins Spielkonzept.
-- Berichte am Ende, was geändert und geprüft wurde und was offenbleibt.
+Die Regeln für die KI und die Befehle für Tests und Simulation stehen in der [AGENTS.md](../AGENTS.md) im Wurzelordner des Repos. Claude Code liest sie über die `CLAUDE.md`, Codex direkt.
 
 Notizen zur Kampf-Probe und Ergebnisse der Simulation werden aufbewahrt. Sie sind die Grundlage für die nächste Analyse durch andere LLMs.

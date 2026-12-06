@@ -1,0 +1,22 @@
+; Engine configuration file.
+; Godot pflegt diese Datei selbst, wenn das Projekt im Editor geöffnet wird.
+
+config_version=5
+
+[application]
+
+config/name="Hellbound"
+config/description="Kampf-Probe und Zahlenmodell (Schritte 1a und 1b des Umsetzungsplans)"
+run/main_scene="res://kampf_probe/kampf_probe.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=2

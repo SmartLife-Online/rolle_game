@@ -1,0 +1,3 @@
+# Zeilenenden immer LF, wie Godot sie schreibt. Sonst wechseln sie unter Windows
+# bei jedem Speichern im Editor. PowerShell liest einrichten.ps1 auch mit LF.
+* text=auto eol=lf

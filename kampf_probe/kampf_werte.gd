@@ -1,0 +1,159 @@
+class_name KampfWerte
+extends RefCounted
+## Alle Spielwerte der Kampf-Probe an einer Stelle.
+##
+## Ändern, speichern und die Probe neu starten (im Editor F5).
+## Zeiten in Sekunden, Strecken in Metern, Tempo in Metern pro Sekunde,
+## Winkel in Grad. Schaden und Leben in Lebenspunkten.
+
+# --- Held ---------------------------------------------------------------
+
+var held_leben: float = 100.0
+var held_tempo: float = 6.5
+## Tempo während Schlag, Aufladen und Stoß.
+var held_tempo_im_angriff: float = 2.0
+var held_radius: float = 0.4
+## Kurze Unverwundbarkeit nach einem erlittenen Treffer, damit mehrere
+## Gegner den Helden nicht im selben Augenblick zerlegen.
+var held_unverwundbar_nach_treffer: float = 0.5
+
+# Schlagfolge aus drei Treffern, je Feld ein Wert pro Treffer.
+var schlag_schaden: Array[float] = [10.0, 10.0, 18.0]
+var schlag_reichweite: Array[float] = [2.2, 2.2, 2.6]
+var schlag_winkel: Array[float] = [110.0, 110.0, 170.0]
+## Zeit vom Klick bis zum Treffermoment.
+var schlag_ausholen: Array[float] = [0.07, 0.07, 0.12]
+## Zeit nach dem Treffermoment, bis der Held wieder frei ist.
+var schlag_nachlauf: Array[float] = [0.16, 0.16, 0.32]
+## Wucht gegen die Standfestigkeit der Gegner: Ist sie mindestens so hoch,
+## gerät der Gegner ins Taumeln und bricht seinen Angriff ab.
+var schlag_wucht: Array[int] = [1, 1, 2]
+var schlag_rueckstoss: Array[float] = [3.0, 3.0, 7.0]
+## Kleiner Schritt nach vorn bei jedem Schlag.
+var schlag_vorschritt: float = 4.0
+## So lange nach einem Schlag setzt ein weiterer Klick die Folge fort.
+var schlag_kettenfenster: float = 0.35
+
+# Schwerer Schlag, aufladbar.
+var schwer_ladezeit: float = 0.9
+var schwer_schaden_min: float = 22.0
+var schwer_schaden_max: float = 55.0
+var schwer_reichweite_min: float = 2.4
+var schwer_reichweite_max: float = 3.2
+var schwer_winkel: float = 150.0
+var schwer_rueckstoss: float = 12.0
+## Ab diesem Ladeanteil hat der schwere Schlag Wucht 3 statt 2.
+var schwer_volle_wucht_ab: float = 0.6
+var schwer_ausholen: float = 0.06
+var schwer_nachlauf: float = 0.4
+
+# Dämonischer Stoß: trifft alle Gegner im Umkreis und wirft sie zurück.
+var stoss_radius: float = 4.0
+var stoss_schaden: float = 12.0
+var stoss_rueckstoss: float = 16.0
+var stoss_wucht: int = 3
+var stoss_abklingzeit: float = 6.0
+var stoss_nachlauf: float = 0.3
+
+# Ausweichen
+var ausweichen_tempo: float = 17.0
+var ausweichen_dauer: float = 0.2
+var ausweichen_unverwundbar: float = 0.28
+var ausweichen_abklingzeit: float = 0.45
+
+# --- Treffergefühl ------------------------------------------------------
+
+## Trefferstopp: Das ganze Spiel läuft kurz fast still.
+var trefferstopp_leicht: float = 0.045
+var trefferstopp_abschluss: float = 0.08
+var trefferstopp_schwer_min: float = 0.06
+var trefferstopp_schwer_max: float = 0.13
+var trefferstopp_stoss: float = 0.07
+var trefferstopp_held: float = 0.09
+## Spieltempo während des Trefferstopps (0,03 = 3 %).
+var trefferstopp_zeitfaktor: float = 0.03
+
+## Kamerawackeln je Ereignis, 0 bis 1.
+var wackeln_leicht: float = 0.12
+var wackeln_abschluss: float = 0.25
+var wackeln_schwer: float = 0.45
+var wackeln_stoss: float = 0.35
+var wackeln_held: float = 0.5
+var wackeln_bodenschlag: float = 0.3
+var wackeln_max_versatz: float = 0.45
+var wackeln_abklingen: float = 1.8
+
+var blitz_dauer: float = 0.1
+
+# --- Kriecher: schnell und schwach --------------------------------------
+
+var kriecher_leben: float = 30.0
+var kriecher_tempo: float = 5.0
+var kriecher_radius: float = 0.4
+## Dauer der Ankündigung, angezeigt als Linie am Boden.
+var kriecher_ankuendigung: float = 0.5
+var kriecher_sprung_weite: float = 5.0
+var kriecher_sprung_tempo: float = 18.0
+var kriecher_schaden: float = 10.0
+var kriecher_rueckstoss: float = 8.0
+var kriecher_erholung: float = 0.7
+var kriecher_angriffsabstand: float = 4.5
+var kriecher_abklingzeit: float = 1.5
+var kriecher_standfestigkeit: int = 1
+var kriecher_masse: float = 1.0
+var kriecher_taumeln: float = 0.4
+
+# --- Brecher: langsam und zäh -------------------------------------------
+
+var brecher_leben: float = 150.0
+var brecher_tempo: float = 2.2
+var brecher_radius: float = 0.75
+## Dauer der Ankündigung, angezeigt als Kreis am Boden.
+var brecher_ankuendigung: float = 1.1
+var brecher_schlag_radius: float = 2.6
+## Abstand der Kreismitte vor dem Brecher.
+var brecher_schlag_vorne: float = 1.0
+var brecher_schaden: float = 28.0
+var brecher_rueckstoss: float = 14.0
+var brecher_erholung: float = 1.1
+var brecher_angriffsabstand: float = 2.8
+var brecher_abklingzeit: float = 2.0
+var brecher_standfestigkeit: int = 3
+var brecher_masse: float = 3.0
+var brecher_taumeln: float = 0.6
+
+# --- Wellen -------------------------------------------------------------
+
+var erste_welle_nach: float = 1.5
+var wellen_pause: float = 3.0
+## Welle n bringt kriecher_basis + n Kriecher und n / 2 Brecher (abgerundet).
+var kriecher_basis: int = 2
+## So lange kündigt sich ein Gegner am Boden an, bevor er erscheint.
+var erscheinen_ankuendigung: float = 0.8
+## Abstand zwischen dem Erscheinen zweier Gegner derselben Welle.
+var erscheinen_abstand: float = 0.25
+var erscheinen_mindestabstand_zum_held: float = 7.0
+## Höchstens so viele Gegner kündigen gleichzeitig an oder greifen an.
+var max_gleichzeitige_angriffe: int = 2
+var heilung_nach_welle: float = 15.0
+
+# --- Arena --------------------------------------------------------------
+
+var arena_breite: float = 26.0
+var arena_tiefe: float = 18.0
+var saeulen: Array[Vector2] = [Vector2(-6.0, -3.0), Vector2(6.0, -3.0), Vector2(-6.0, 4.0), Vector2(6.0, 4.0)]
+var saeulen_groesse: float = 1.4
+
+# --- Geräusche ----------------------------------------------------------
+
+## Eigene Dateien statt der erzeugten Platzhalter, etwa
+## "res://assets/geraeusche/schlag.ogg". Leer bedeutet Platzhalter.
+## Herkunft und Lizenz jeder Datei gehören in assets/QUELLEN.md.
+var geraeusch_dateien: Dictionary[String, String] = {
+	"schlag": "",
+	"treffer": "",
+	"schwer": "",
+	"ausweichen": "",
+	"ankuendigung": "",
+}
+var lautstaerke_db: float = -4.0

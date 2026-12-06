@@ -1,0 +1,132 @@
+extends "res://tests/test_basis.gd"
+## Tests des Zahlenmodells: Nachstellbarkeit, Ende jeder Welt, die Regeln mit
+## eindeutigem Ausgang und der Aufruf von sim/lauf.gd samt Fehlerfällen.
+##
+## Aufruf: godot --headless --path . --script res://tests/test_sim.gd
+
+
+func _lauf() -> void:
+	_teste_gleicher_seed_gleiche_welt()
+	_teste_jede_welt_endet()
+	_teste_ohne_held_faellt_die_front()
+	_teste_verteidigung_schliesst_durchbruch()
+	_teste_tod_in_der_hoelle()
+	_teste_setze()
+	_teste_aufruf()
+
+
+## Ein Profil mit fast festen Ausgängen. SimHeld lässt Tod und Erfolg nie ganz
+## sicher werden, deshalb prüfen die Regeltests viele Seeds statt eines.
+func _test_profil(werte: SimWerte, tod: float, erfolg: float) -> void:
+	werte.profile["test"] = SimWerte.Profil.new("test", [erfolg, erfolg, erfolg, erfolg], [tod, tod, tod, tod], 0.5, 0.2)
+
+
+func _teste_gleicher_seed_gleiche_welt() -> void:
+	var werte := SimWerte.new()
+	var erste := Welt.new(werte, 42, "mittel", "gemischt", 0)
+	var zweite := Welt.new(werte, 42, "mittel", "gemischt", 0)
+	erste.spiele()
+	zweite.spiele()
+	pruefe(erste.tag == zweite.tag and erste.ende == zweite.ende and erste.statistik == zweite.statistik
+			and erste.held.tode == zweite.held.tode, "Gleicher Seed spielt die gleiche Welt")
+	var andere := Welt.new(werte, 43, "mittel", "gemischt", 0)
+	andere.spiele()
+	pruefe(andere.statistik != erste.statistik, "Anderer Seed spielt eine andere Welt")
+
+
+func _teste_jede_welt_endet() -> void:
+	var werte := SimWerte.new()
+	var alle_enden: bool = true
+	var tage_stimmen: bool = true
+	for strategie: String in Bot.ERLAUBT:
+		for seed_wert in range(1, 21):
+			var welt := Welt.new(werte, seed_wert, "stark", strategie, werte.max_stufe)
+			welt.spiele()
+			alle_enden = alle_enden and welt.ende in ["thron", "sieg", "zeitlimit"]
+			# Regeneration und Warten sind Teil der Spieltage, der Rest sind Einsätze.
+			tage_stimmen = tage_stimmen and welt.verlauf_linien.size() == welt.tag \
+					and welt.statistik["tage_regeneration"] + welt.statistik["tage_warten"] <= welt.tag
+	pruefe(alle_enden, "Jede Welt endet mit Thron, Sieg oder Zeitlimit")
+	pruefe(tage_stimmen, "Spieltage, Tagesverlauf und Regeneration passen zusammen")
+
+
+func _teste_ohne_held_faellt_die_front() -> void:
+	var welt := Welt.new(SimWerte.new(), 5, "mittel", "untaetig", 0)
+	welt.spiele()
+	pruefe(welt.ende == "thron" and welt.statistik["warten"] == welt.tag - welt.statistik["tage_regeneration"],
+			"Ohne Einsätze fällt die Front, der Held wartet nur")
+
+
+func _teste_verteidigung_schliesst_durchbruch() -> void:
+	var werte := SimWerte.new()
+	_test_profil(werte, 0.0, 1.0)
+	var geschlossen: int = 0
+	var ein_tag: bool = true
+	for seed_wert in range(1, 31):
+		var welt := Welt.new(werte, seed_wert, "test", "gemischt", 0)
+		var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
+		welt.front.oeffne_durchbruch(abschnitt)
+		welt.fuehre_aus(Option.new("verteidigen", 1))
+		ein_tag = ein_tag and welt.tag == 1
+		if abschnitt.durchbruch_tage == 0 and welt.statistik["durchbrueche_geschlossen"] == 1:
+			geschlossen += 1
+	pruefe(geschlossen >= 25, "Ein erfolgreicher Verteidigungseinsatz schließt den Durchbruch (%d von 30)" % geschlossen)
+	pruefe(ein_tag, "Ein Verteidigungseinsatz dauert einen Tag")
+
+
+func _teste_tod_in_der_hoelle() -> void:
+	var werte := SimWerte.new()
+	_test_profil(werte, 1.0, 1.0)
+	var tode: int = 0
+	var regeln_gelten: bool = true
+	for seed_wert in range(1, 31):
+		var welt := Welt.new(werte, seed_wert, "test", "hoelle", 0)
+		var energie_vorher: float = welt.held.energie - welt.uebergangskosten(2)
+		welt.fuehre_aus(Option.new("energie", -1, 2))
+		if welt.held.tode == 0:
+			continue
+		tode += 1
+		# Vom Tod geht ein Anteil der Energie ab, getragene Beute kommt höchstens zur Hälfte zurück.
+		var hoechstens: float = energie_vorher * (1.0 - werte.tod_energie_verlust) + werte.beute[2] \
+				* (1.0 + werte.beute_streuung) * (1.0 - werte.tod_beute_verlust) * (1.0 - werte.bot_anteil_front)
+		regeln_gelten = regeln_gelten and welt.held.regeneration == werte.tod_regeneration[2] \
+				and welt.tag >= 1 and welt.tag <= 2 and welt.held.energie <= hoechstens + 0.001
+	pruefe(tode >= 25, "Ein Profil mit sicherem Tod stirbt fast immer (%d von 30)" % tode)
+	pruefe(regeln_gelten, "Ein Tod in Tiefe 2 kürzt den Einsatz, hängt die Regeneration an und kostet Energie")
+
+
+func _teste_setze() -> void:
+	var werte := SimWerte.new()
+	pruefe(werte.setze("grunddruck=90").is_empty() and werte.grunddruck == 90.0, "--setze ändert eine Zahl")
+	pruefe(werte.setze("sturm_dauer=4").is_empty() and werte.sturm_dauer == 4, "--setze ändert eine ganze Zahl")
+	pruefe(werte.setze("bremse_rivalen=false").is_empty() and not werte.bremse_rivalen, "--setze ändert einen Wahrheitswert")
+	pruefe(werte.setze("beute=0/10/30/60").is_empty() and werte.beute == [0.0, 10.0, 30.0, 60.0], "--setze ändert eine Liste")
+	var vorher: Array[float] = werte.beute.duplicate()
+	pruefe(not werte.setze("beute=0/10/30").is_empty() and werte.beute == vorher, "Eine Liste mit falscher Länge wird abgelehnt")
+	pruefe(not werte.setze("beute=0/x/30/60").is_empty() and werte.beute == vorher, "Eine Liste mit Text wird abgelehnt")
+	pruefe(not werte.setze("grundruck=90").is_empty(), "Ein unbekannter Name wird abgelehnt")
+	pruefe(not werte.setze("sturm_dauer=2.5").is_empty() and werte.sturm_dauer == 4, "Eine Kommazahl für eine ganze Zahl wird abgelehnt")
+	pruefe(not werte.setze("profile=1").is_empty(), "Werte ohne Zahl lassen sich nicht setzen")
+
+
+func _teste_aufruf() -> void:
+	var csv: String = OS.get_user_data_dir().path_join("test_sim.csv")
+	var ausgabe: Array = []
+	var code: int = OS.execute(OS.get_executable_path(), _aufruf(["--welten", "3", "--profile", "mittel",
+			"--stufen", "0", "--csv", csv]), ausgabe, true)
+	var text: String = "".join(ausgabe)
+	pruefe(code == 0 and "Zielwerte" in text, "sim/lauf.gd läuft durch und prüft die Zielwerte")
+	var datei := FileAccess.open(csv, FileAccess.READ)
+	var zeilen: PackedStringArray = datei.get_as_text().strip_edges().split("\n") if datei else PackedStringArray()
+	pruefe(zeilen.size() == 1 + 3 * 3 and zeilen[0].begins_with("seed,profil,strategie"),
+			"Die CSV hat eine Kopfzeile und je Welt eine Zeile")
+	for falsch: Array in [["--welten", "0"], ["--profile", "mittelmaessig"], ["--setze", "grundruck=90"], ["--unbekannt"]]:
+		code = OS.execute(OS.get_executable_path(), _aufruf(falsch), [], true)
+		pruefe(code == 2, "Ungültiger Aufruf endet mit Code 2: %s" % " ".join(falsch))
+
+
+func _aufruf(argumente: Array) -> PackedStringArray:
+	var liste := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"),
+			"--script", "res://sim/lauf.gd", "--"])
+	liste.append_array(PackedStringArray(argumente))
+	return liste
