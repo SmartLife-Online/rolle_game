@@ -1,6 +1,6 @@
 # Hellbound – Spielkonzept
 
-> **Status:** Stand Dezember 2026, mit den Ergebnissen von zwei Analysen durch andere LLMs. Dieses Dokument hält fest, was das Spiel sein soll. Wie und in welcher Reihenfolge es entsteht, steht im [Umsetzungsplan](umsetzungsplan.md). Jeder Abschnitt trennt **Entschieden** von **Vorschlägen**, die noch bestätigt werden müssen. Die Story steht in [story.md](story.md).
+> **Status:** Stand Dezember 2026, mit den Ergebnissen von zwei Analysen durch andere LLMs und einer Recherche zu Technik und Assets (Abschnitt 9). Dieses Dokument hält fest, was das Spiel sein soll. Wie und in welcher Reihenfolge es entsteht, steht im [Umsetzungsplan](umsetzungsplan.md). Jeder Abschnitt trennt **Entschieden** von **Vorschlägen**, die noch bestätigt werden müssen. Die Story steht in [story.md](story.md).
 
 ## Kurzbeschreibung
 
@@ -229,16 +229,49 @@ Grundregeln:
 - Bleibt es bei Godot, wird in GDScript entwickelt. Es braucht kein zusätzliches .NET, und die meisten Anleitungen und Beispiele zu Godot nutzen es.
 - Das Zahlenmodell ist von Anfang an die Weltsimulation des Spiels, damit die Regeln nur einmal existieren (Abschnitt 11).
 
-**Stand:** Tendenz zu 3D, noch nicht entschieden. Der technische Test soll das klären (Abschnitt 11).
+**Stand:** Tendenz zu 3D, noch nicht entschieden. Der technische Test soll das klären (Abschnitt 11). Eine Recherche vom 6. Dezember 2026 stützt Godot, 3D und die Kamera von schräg oben und hat keinen Grund für einen Wechsel der Engine gefunden. Ihr Bericht steht in [Technik und Assets für Hellbound](<../reports/Technik und Assets für Hellbound.md>), die Notizen dazu liegen im Ordner `research_notes/`. Die Vorschläge und Recherche-Notizen unten fassen den Bericht zusammen.
 
 **Vorschläge**
 - Kamera von schräg oben statt Schulterkamera. Modelle brauchen weniger Details, Fehler in KI-Modellen fallen weniger auf, und Level und Kamera sind einfacher.
-- Ein stilisierter, dunkler Look statt Realismus. Dunkelheit, Nebel und leuchtende Effekte lassen Modelle aus verschiedenen KI-Werkzeugen einheitlich wirken. Die Tiefen der Hölle unterscheiden sich zunächst über Licht, Nebel und Farbe statt über eigene Modelle.
+- Ein stilisierter, dunkler Look statt Realismus. Dunkelheit, Nebel und leuchtende Effekte lassen Modelle aus verschiedenen KI-Werkzeugen einheitlich wirken. Die Tiefen der Hölle unterscheiden sich zunächst über Licht, Nebel und Farbe statt über eigene Modelle. Jede Tiefe bekommt dafür eine eigene `Environment`-Ressource mit Nebel, Glühen und Farbtabelle. Das ist eine Textdatei, die die KI anlegen und abstimmen kann.
 - Dämonen überwiegend menschenähnlich gebaut, damit sie ein gemeinsames Skelett und fertige Animationen nutzen können. Nur wenige Sonderwesen brauchen eigene Animationen.
-- Ablauf für Modelle: Higgsfield (Charakterblatt von vorne, von der Seite, von hinten) → Meshy oder Tripo (3D-Modell mit Skelett und Grundanimationen) → Blender (Nacharbeit) → Spiel. Die Lizenzen für kommerzielle Nutzung sind vor einer Veröffentlichung zu prüfen. Modelle, Animationen und gekaufte Dateien kommen nicht ins Git (Abschnitt 1).
-- Engine Godot: kostenlos, Szenen und Skripte sind Textdateien, gut für die Entwicklung mit KI. Unreal ist dafür ungünstig, weil viel Arbeit mit Blueprints und Binärdateien im Editor stattfindet.
+- Ablauf für Modelle: Charakterblatt → Meshy oder Tripo (3D-Modell mit Skelett) → Godot. Blender braucht es nur, wenn ein Modell Nacharbeit verlangt. Die Lizenzen für kommerzielle Nutzung sind vor einer Veröffentlichung zu prüfen. Modelle, Animationen und gekaufte Dateien kommen nicht ins Git (Abschnitt 1).
+  - Das Charakterblatt besteht aus getrennten Bildern von vorne, von der Seite und von hinten, in T- oder A-Pose, mit flachem Licht und leeren Händen. Waffen sind eigene Modelle und hängen später an einem Handknochen.
+  - Das Skelett bekommt Knochennamen wie bei Mixamo. Beide Werkzeuge bieten das nach eigenen Angaben an.
+  - Godot überträgt jedes Skelett beim Import auf sein Humanoid-Profil. Dieses Profil ist das gemeinsame Skelett des Spiels, damit bleibt der Generator austauschbar. Modelle in A-Pose brauchen beim Import die Option „Fix Silhouette“.
+  - Die KI richtet den Import über Textdateien und die Kommandozeile ein, ohne den Editor (Recherche-Notizen).
+- Animationen kommen aus einer freien Bibliothek statt aus dem Generator, etwa aus der Universal Animation Library von Quaternius unter CC0. Sie wird einmal importiert und läuft auf allen menschenähnlichen Figuren. Mixamo kann Lücken füllen, seine Dateien dürfen aber nicht weitergegeben werden.
+- Das Charakterblatt kann aus Higgsfield kommen (Abschnitt 1) oder direkt aus dem 3D-Werkzeug, das dieselben Bildmodelle eingebaut hat. Für den Ablauf ist Higgsfield nicht nötig. Ob es bei der Entscheidung in Abschnitt 1 bleibt, ist zu bestätigen (Abschnitt 12).
+- Räume sind Szenen aus Teilen freier Bausätze unter CC0, etwa von KayKit, Kenney und Quaternius, verkettet von einem Skript mit Seed. Einen fertigen Höllen-Bausatz unter CC0 gibt es nicht. KI-Modelle taugen für Einzelstücke wie den Thron, nicht für Wände und Böden.
+- Effekte entstehen mit Godots Partikeln und kleinen eigenen Shadern. Ankündigungen am Boden sind flache Netze mit einem Shader.
+- Der Strategie-Teil nutzt ein einziges `Theme` für das ganze Projekt. Icons kommen von game-icons.net (CC BY 3.0, mit Nennung der Urheber) oder von Kenney (CC0).
+- Geräusche kommen aus freien Paketen unter CC0. Ein KI-Generator füllt nur Lücken wie Dämonenstimmen. Musik kommt aus von Menschen gemachten Paketen unter CC0 oder CC BY. Suno und Udio scheiden vorerst aus (Recherche-Notizen).
+- Alles, was ins Spiel soll, entsteht in einem bezahlten Tarif, denn die Rechte hängen am Tarif am Tag der Erzeugung. Werkzeug, Tarif und Datum stehen in `assets/QUELLEN.md`. Abos laufen monatlich und nur so lange, wie Assets entstehen.
+- Engine Godot: kostenlos, Szenen und Skripte sind Textdateien, gut für die Entwicklung mit KI. Unreal ist dafür ungünstig, weil viel Arbeit mit Blueprints und Binärdateien im Editor stattfindet. Die wichtigste Alternative wäre Unity. Sie käme erst in Frage, wenn der technische Test auch mit fertigen Basisfiguren scheitert.
+- Godot 4.8 steht kurz vor der Veröffentlichung. Der Wechsel folgt nach dem ersten Patch-Update 4.8.1.
 - Die Weltsimulation besteht aus GDScript-Klassen ohne Grafik und läuft im Kopfmodus (`--headless`), mit Seed und CSV-Ausgabe. Das ermöglicht das Zahlenmodell, schnelle Tests über viele Spieltage und später einen Server für gemeinsame Welten.
 - Spielstände tragen eine Versionsnummer. So lassen sich ältere Stände nach einem Update umwandeln, statt laufende Welten zu verlieren.
+- Freunde bekommen das Spiel als unsignierten Export in einer ZIP-Datei. Windows warnt dann vor dem ersten Start. Die Freunde brauchen dazu den Klickweg „Weitere Informationen“ und „Trotzdem ausführen“.
+
+**Recherche-Notizen** (6. Dezember 2026)
+
+Selbst geprüft mit Godot 4.7.2 unter Linux, Einzelheiten in `research_notes/Technik und Assets für Hellbound/praxistest_retargeting.md`:
+- Zwei Testfiguren mit verschiedenen Knochennamen, Proportionen, Größen und Ruheposen teilen sich eine Animation. Eingerichtet wird das über eine `BoneMap`-Datei und einen Eintrag in der `.import`-Datei, importiert mit `godot --headless --import`.
+- Bei der Figur in A-Pose weichen die Arme ohne „Fix Silhouette“ dauerhaft um 45° ab, mit der Option um weniger als 1°.
+- Eine Datei, die nur Animationen enthält, lässt sich auf demselben Weg als gemeinsame `AnimationLibrary` importieren.
+- Getestet wurden selbst erzeugte Kastenfiguren, keine Modelle aus Meshy oder Tripo. Ob deren Skelette und Gewichte taugen, zeigt erst der technische Test.
+
+Aus Suchergebnissen, nicht selbst geprüft. Die Seiten der Anbieter ließen sich in der Sitzung nicht öffnen. Preise und Lizenzen sind deshalb vor einem Kauf auf der Originalseite nachzulesen:
+- **Godot:** 4.7.2 vom 18. August 2026 ist die neueste stabile Version. 4.8 steht seit dem 4. Dezember 2026 beim zweiten Release-Kandidaten. Für den Nahkampf bringt 4.8 einen Knoten für Waffenschweife (`Trail3D`), animierte Decals und Kontaktschatten.
+- **Meshy** (Version 7.1): Der Pro-Tarif kostet etwa 20 $ im Monat für rund 1.000 Credits. Bezahlte Modelle sind privat und kommerziell nutzbar. Modelle aus dem Gratis-Tarif sind öffentlich und stehen unter CC BY 4.0. Skelett und Animationen aus der Bibliothek kosten in der Web-Oberfläche keine Credits.
+- **Tripo** (Modell P2.0 vom September 2026): Der Professional-Tarif kostet etwa 20 $ im Monat für 3.000 Credits. Die Netze bestehen aus Vierecken mit 500 bis 25.000 Flächen. Zu den Rechten im Gratis-Tarif widersprechen sich Tripos eigene Seiten.
+- Einen unabhängigen Bericht über Skelette aus Meshy oder Tripo in Godot 4 gibt es nicht. Das ist die größte offene Frage.
+- **Higgsfield** bündelt vor allem fremde Bildmodelle wie Nano Banana Pro, GPT Image, Seedream und FLUX. Die Preisangaben widersprechen sich, der kleinste Tarif kostet 15 oder 19 $ im Monat.
+- **Lokale Modelle:** Die Lizenzen von Hunyuan3D und HY-Motion (Tencent) gelten nicht in der EU. TRELLIS.2 braucht 24 GB Grafikspeicher und liefert kein Skelett.
+- **Universal Animation Library** von Quaternius, Teil 1 und 2: CC0, zusammen über 250 Animationen, darunter Schlagfolgen aus drei und vier Treffern. Ob Ausweichen, Trefferreaktion und Bodenschlag enthalten sind, ist offen.
+- **Musik:** Udio hat die Downloads im Oktober 2025 abgeschaltet. Suno bindet die kommerzielle Nutzung seit September 2026 an eine begrenzte Zahl bezahlter Downloads. Die GEMA hat am 31. Juli 2026 vor dem Landgericht München I gegen Suno gewonnen, das Urteil ist nicht rechtskräftig.
+- **Recht**, keine Rechtsberatung: Steam verlangt die Angabe von KI-Inhalten, die Spieler sehen oder hören. Die KI-Verordnung der EU verlangt für erkennbar fiktionale Inhalte höchstens einen Hinweis, etwa im Abspann. Reine KI-Ergebnisse sind in den USA und in Deutschland sehr wahrscheinlich nicht urheberrechtlich geschützt.
+- **Kosten** der Assets für Version 1 nach diesen Preisen: etwa 50 bis 140 $ zuzüglich Umsatzsteuer, verteilt auf zwei bis drei Monate.
 
 ## 10. Regeln und Begriffe
 
@@ -282,6 +315,8 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - Erzählen die Welten in Version 1 dieselbe feste Story oder je eine eigene? Vorschlag: dieselbe, denn jede eigene Story vervielfacht den Inhalt.
 - Name, Aussehen und Vergangenheit des Helden, nach der Kampf-Probe.
 - 3D, Kamera und Engine nach dem technischen Test bestätigen.
+- Bleibt Higgsfield im Ablauf für Modelle (Abschnitt 1), oder entstehen die Charakterblätter direkt im 3D-Werkzeug (Abschnitt 9)?
+- Meshy oder Tripo? Das klärt ein Vergleich mit denselben zwei, drei Charakterblättern im technischen Test.
 - Wie gelangt der Held in die nächste Parallelwelt? Ein Vorschlag steht in Abschnitt 7.
 - Für später: Bleibt außer der Account-Stufe etwas zwischen den Welten erhalten, etwa der Ruf des Helden als „Legende“?
 - Offene Story-Fragen: siehe [story.md](story.md), Abschnitt 16.
