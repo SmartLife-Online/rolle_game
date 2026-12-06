@@ -7,6 +7,7 @@ Ein Spiel am Beginn der Umsetzung: Ein Soldat, an einen gestohlenen dämonischen
 - [Story](docs/story.md): Prämisse, Figuren, Fraktionen und offene Story-Fragen
 - [Review-Prompt](docs/review-prompt.md): Prompt, mit dem andere LLMs das Konzept analysieren
 - [Ergebnisse des Zahlenmodells](docs/ergebnisse-zahlenmodell.md) und [Notizen zur Kampf-Probe](docs/notizen-kampf-probe.md)
+- [Technik und Assets für Hellbound](<reports/Technik und Assets für Hellbound.md>): Recherche vom Dezember 2026 mit Empfehlungen zu Engine, Arbeitsablauf mit KI und Erstellung der Assets
 
 Das Repo enthält auch den Code, gebaut mit Godot 4.7.2 und GDScript. Stand: Schritt 1a (Kampf-Probe) und Schritt 1b (Zahlenmodell) aus dem Umsetzungsplan. Regeln für die Arbeit mit KI stehen in [AGENTS.md](AGENTS.md).
 
@@ -92,6 +93,8 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 | `sim/` | Weltsimulation und Lauf des Zahlenmodells |
 | `tests/` | Tests und Skriptprüfung im Kopfmodus |
 | `assets/` | Modelle, Geräusche, Texturen. Nicht im Git, nur `QUELLEN.md` |
+| `reports/` | Berichte aus Recherchen |
+| `research_notes/` | Notizen und Quellen hinter den Berichten, überwiegend auf Englisch |
 
 ## Assets und Sicherung
 

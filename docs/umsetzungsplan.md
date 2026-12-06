@@ -1,6 +1,6 @@
 # Hellbound – Umsetzungsplan
 
-> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Ihre Ergebnisse stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
+> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Ihre Ergebnisse stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
 
 ## Überblick
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 1a Kampf-Probe | Fühlt sich der Kampf gut an? | 1–2 Wochen | KI baut, du spielst und urteilst |
 | 1b Zahlenmodell | Trägt die Strategie? | parallel zu 1a | KI baut und wertet aus, du entscheidest |
-| 2 Technischer Test | Kommen KI-erzeugte Modelle mit Animationen ins Spiel? | etwa 1 Woche | du erzeugst Modelle, KI hilft beim Einbau |
+| 2 Technischer Test | Kommen KI-erzeugte Modelle mit Animationen ins Spiel? | etwa 1 Woche | du erzeugst Modelle, KI übernimmt den Einbau |
 | 3 Erste spielbare Schleife | Trägt die zentrale Entscheidung eine ganze Welt? | nach Schritt 1 schätzen | gemeinsam |
 | 4 Ausbau zu Version 1 | Welche Inhalte braucht die Schleife? | nach Schritt 3 schätzen | gemeinsam |
 
@@ -117,18 +117,31 @@ Das Modell zeigt außerdem, welche der bremsenden Regeln aus Abschnitt 5 des Spi
 
 **Ziel:** klären, ob KI-erzeugte Modelle mit Animationen ins Spiel kommen. Erst danach gilt 3D als bestätigt.
 
-**Inhalt:** Held, ein Dämon und ein Elitegegner über den Ablauf Higgsfield → Meshy oder Tripo → Blender → Godot, eingesetzt in die Kampf-Probe. Dazu ein Raum aus einem fertigen Bausatz.
+**Stand nach der Recherche vom 6. Dezember 2026:** Godots Seite ist geprüft. Animationen lassen sich zwischen verschieden gebauten Skeletten teilen, und die KI kann den Import ohne Editor einrichten (Spielkonzept, Abschnitt 9). Offen ist, ob Skelette und Gewichte aus Meshy oder Tripo ohne Handarbeit taugen. Der Test läuft deshalb in zwei Teilen, der kostenlose zuerst.
+
+**Teil 2a: Godots Seite, ohne KI-Modelle und ohne Kosten**
+- Eine freie Animationsbibliothek als gemeinsame Bibliothek importieren. Vorschlag: die Universal Animation Library von Quaternius unter CC0. Zuerst auflisten, welche der gebrauchten Animationen sie enthält: Schlagfolge, schwerer Schlag, Ausweichen, Trefferreaktion, Tod, Sprung und Bodenschlag.
+- Eine freie Figur mit Skelett unter CC0, etwa von Quaternius oder KayKit, in die Kampf-Probe setzen.
+- Ein Skript im Repo schreibt die Knochenzuordnung und die Import-Einstellungen. Die `.import`-Dateien stehen nicht im Git, das Skript hält die Einstellungen trotzdem fest.
+- Dazu ein Raum aus einem fertigen Bausatz. Vorschlag: KayKit Dungeon Remastered unter CC0.
+- Dieser Stand ist zugleich die Grundlage von Plan B.
+
+**Teil 2b: drei KI-Figuren im ersten bezahlten Monat**
+- Held, ein Dämon und ein Elitegegner über den Ablauf Charakterblatt → Meshy oder Tripo → Godot, eingesetzt in die Kampf-Probe. Blender kommt nur dazu, wenn ein Modell Nacharbeit verlangt.
+- Dieselben zwei, drei Charakterblätter gehen durch beide Werkzeuge, danach fällt die Wahl. Versuche aus Gratis-Tarifen bleiben Wegwerf-Entwürfe und kommen nicht nach `assets/`, weil ihre Rechte eingeschränkt sind.
+- Je Figur festhalten: falsch zugeordnete Knochen, ob „Fix Silhouette“ nötig war, sichtbare Verformungen in den Animationen und die gebrauchte Zeit.
 
 **Abnahme**
 - Drei Angriffs- und eine Trefferanimation laufen auf einem gemeinsamen menschenähnlichen Skelett, in Godot per Retargeting übertragen.
-- Die erzeugten Skelette haben eine T-Pose als Ruhepose und Knochennamen, die Godots Humanoid-Vorlage zuordnen kann. Sonst helfen die Import-Option „Fix Silhouette“ oder Umbenennen in Blender.
+- Die erzeugten Skelette haben Knochennamen, die sich Godots Humanoid-Vorlage zuordnen lassen. Skelette in A-Pose werden mit der Import-Option „Fix Silhouette“ importiert. Reicht das nicht, hilft Nacharbeit in Blender.
 - Die Silhouetten sind aus der Spielkamera gut zu erkennen.
 - Raum, Figuren und die fünf Geräusche wirken zusammen stimmig.
 - Ein neuer Gegner kostet höchstens etwa vier Stunden Arbeit.
+- Bestehen zwei der drei KI-Figuren ohne Handarbeit an den Gewichten, gilt der Ablauf als bestätigt. Sonst gilt Plan B für die Standardgegner.
 
-**Plan B**, vorher festgelegt: eine fertige Animationsbibliothek (Lizenz prüfen), gekaufte Basismodelle mit KI-Retexturierung und Körperveränderungen als Shader.
+**Plan B**, vorher festgelegt: eine fertige Animationsbibliothek (Lizenz prüfen), gekaufte oder freie Basismodelle auf einem gemeinsamen Skelett mit KI-Retexturierung und Körperveränderungen als Shader. Animationen und Einrichtung in Godot sind dieselben wie in Teil 2a.
 
-Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lizenz stehen in `assets/QUELLEN.md`.
+Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lizenz stehen in `assets/QUELLEN.md`, bei KI-erzeugten Dateien auch Werkzeug, Tarif und Datum.
 
 ## Schritt 3: Erste spielbare Schleife
 
@@ -167,3 +180,11 @@ Jeder Inhalt kommt einzeln dazu, zuerst ins Zahlenmodell, dann ins Spiel. Nach j
 Die Regeln für die KI und die Befehle für Tests und Simulation stehen in der [AGENTS.md](../AGENTS.md) im Wurzelordner des Repos. Claude Code liest sie über die `CLAUDE.md`, Codex direkt.
 
 Notizen zur Kampf-Probe und Ergebnisse der Simulation werden aufbewahrt. Sie sind die Grundlage für die nächste Analyse durch andere LLMs.
+
+Die Recherche vom 6. Dezember 2026 schlägt drei schärfere Prüfungen vor, weil Godot im Kopfmodus manche Fehler mit Exit-Code 0 meldet. Gemessen wurde mit Godot 4.7.2 unter Linux, die Einzelheiten stehen im [Bericht](<../reports/Technik und Assets für Hellbound.md>). Umgesetzt ist davon noch nichts:
+
+- **Typ-Warnungen als Fehler:** `untyped_declaration` und `unsafe_method_access` in der `project.godot` auf Stufe 2. Ein erfundener Methodenname scheitert dann schon beim Übersetzen. Ohne die Einstellung endet dieselbe Prüfung mit Exit-Code 0. Derzeit erfüllen 13 der 18 Skripte die Einstellung, in den übrigen fünf sind mindestens 27 Stellen anzupassen.
+- **Jede `.gd`-Datei einzeln prüfen,** mit `godot --headless --path . --check-only --script <Datei>`. Der Befehl mit `--quit-after 300` erfasst nur Skripte, die die Hauptszene lädt.
+- **Laufzeitfehler in Tests als Fehlschlag werten.** Bisher endet ein Test, der mitten im Lauf mit einem Skriptfehler abbricht, mit „0 Fehler“ und Exit-Code 0.
+
+Bildschirmfotos kann die KI auch ohne Grafikkarte selbst erzeugen: `xvfb-run -a godot --rendering-driver opengl3 …` rendert im Container. Dieser Weg zeigt weder Volumennebel noch SDFGI. Den Look beurteilt man deshalb auf dem eigenen PC.
