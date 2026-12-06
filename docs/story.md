@@ -2,7 +2,7 @@
 
 > **Status:** Frühes Konzept. Viele Details sind bewusst noch offen. Dieses Dokument hält den aktuellen Stand als Grundlage für weiteres Brainstorming fest.
 >
-> Entscheidungen aus dem Spieldesign, die die Story berühren, etwa der Standort des Throns und der Zugang zur Hölle, stehen im [Spielkonzept](spielkonzept.md).
+> Entscheidungen aus dem Spieldesign, die die Story berühren, etwa der Standort des Throns, der Zugang zur Hölle und die Parallelwelten, stehen im [Spielkonzept](spielkonzept.md).
 
 ## 1. Grundprämisse
 
@@ -248,7 +248,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Ist dessen ursprünglicher Besitzer tot, gefangen oder weiterhin aktiv?
 - Warum konnten die Hellbound ein derart wichtiges Artefakt überhaupt stehlen?
 - Welche konkreten Kosten hat jede Wiederbelebung?
-  *Geklärt:* Sie kostet den Helden eigene Energie und Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht ([Spielkonzept](spielkonzept.md), Abschnitt 6).
+  *Geklärt:* Sie kostet den Helden eigene Energie, Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht, und einen Teil der Beute, die er bei sich trägt ([Spielkonzept](spielkonzept.md), Abschnitt 6).
 - Wie stark verändert Dämonenenergie Körper und Persönlichkeit?
 - Kann der Held tatsächlich korrumpiert werden?
 - Wie viele Dämonenfürsten gibt es und wie unterscheiden sie sich?
@@ -256,8 +256,10 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Wie öffentlich sind die Hellbound?
 - Wann erfährt die Menschheit von seiner Wiederbelebung?
 - Wann hört er erstmals den Namen **The Revenant**?
+  *Teilweise geklärt:* beim Lauschen am Thron, als Höhepunkt der Story-Phasen I bis V ([Spielkonzept](spielkonzept.md), Abschnitte 2 und 6).
 - Kann der Thron zerstört werden?
 - Was geschieht endgültig mit seiner Seele, wenn der Thron fällt?
+  *Teilweise geklärt:* Im Spiel erwacht der Held nach einer verlorenen Welt in einer neuen, sehr ähnlichen Parallelwelt ([Spielkonzept](spielkonzept.md), Abschnitt 7). Wie er dorthin gelangt, ist offen.
 - Welche Enden bzw. langfristigen Storypfade ermöglichen Spielerentscheidungen?
   *Teilweise geklärt:* Der vollständige Sieg ist der Sieg über den Dämonenfürsten; danach verfallen die Dämonen ins Chaos ([Spielkonzept](spielkonzept.md), Abschnitt 5).
 
