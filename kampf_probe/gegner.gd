@@ -341,16 +341,16 @@ func _baue_figur() -> void:
 		_grundfarbe = Color(0.55, 0.12, 0.08)
 		_figur.add_child(_quader(Vector3(0.8, 0.55, 1.0), Vector3(0.0, 0.3, 0.0), _material))
 		augen_farbe = Color(1.0, 0.85, 0.2)
-		for x in [-0.18, 0.18]:
+		for x: float in [-0.18, 0.18]:
 			_figur.add_child(_kugel(0.08, Vector3(x, 0.45, -0.5), KampfProbe.leuchtmaterial(augen_farbe, 4.0)))
 	else:
 		_grundfarbe = Color(0.3, 0.22, 0.32)
 		_figur.add_child(_quader(Vector3(1.3, 1.8, 1.0), Vector3(0.0, 0.9, 0.0), _material))
 		_figur.add_child(_quader(Vector3(0.6, 0.45, 0.6), Vector3(0.0, 2.0, -0.1), _material))
 		augen_farbe = Color(1.0, 0.4, 0.1)
-		for x in [-0.14, 0.14]:
+		for x: float in [-0.14, 0.14]:
 			_figur.add_child(_kugel(0.07, Vector3(x, 2.05, -0.42), KampfProbe.leuchtmaterial(augen_farbe, 4.0)))
-		for x in [-0.9, 0.9]:
+		for x: float in [-0.9, 0.9]:
 			var arm := _quader(Vector3(0.4, 1.2, 0.45), Vector3(x, 1.0, -0.1), _material)
 			_figur.add_child(arm)
 			_arme.append(arm)

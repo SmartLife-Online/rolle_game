@@ -54,7 +54,7 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	held.energie = werte.start_energie_held + stufe * werte.stufe_energie
 	held.kraft = floori(stufe * werte.stufe_kraft)
 	energie_front = stufe * werte.stufe_energie
-	for schluessel in EINSATZARTEN + ["linien_gefallen", "portale_geoeffnet", "portale_geschlossen",
+	for schluessel: String in EINSATZARTEN + ["linien_gefallen", "portale_geoeffnet", "portale_geschlossen",
 			"endkaempfe", "bitten", "abzuege", "verbesserungen", "tage_regeneration", "tage_warten",
 			"tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche_geschlossen"]:
 		statistik[schluessel] = 0

@@ -115,7 +115,7 @@ func treffe_im_bogen(ursprung: Vector3, richtung: Vector3, reichweite: float, wi
 		schaden: float, rueckstoss: float, wucht: int) -> int:
 	var halber_winkel: float = deg_to_rad(winkel) * 0.5
 	var treffer: int = 0
-	for einer in gegner.duplicate():
+	for einer: Gegner in gegner.duplicate():
 		if not einer.ist_aktiv():
 			continue
 		var weg: Vector3 = einer.position - ursprung
@@ -136,7 +136,7 @@ func treffe_im_bogen(ursprung: Vector3, richtung: Vector3, reichweite: float, wi
 ## Trifft alle Gegner im Umkreis und wirft sie nach außen.
 func treffe_im_umkreis(mitte: Vector3, radius: float, schaden: float, rueckstoss: float, wucht: int) -> int:
 	var treffer: int = 0
-	for einer in gegner.duplicate():
+	for einer: Gegner in gegner.duplicate():
 		if not einer.ist_aktiv():
 			continue
 		var weg: Vector3 = einer.position - mitte
@@ -310,8 +310,8 @@ func _erscheinungsort() -> Vector3:
 			return ort
 	# Notlösung: die Ecke, die am weitesten vom Helden entfernt ist.
 	var beste := Vector3(halb_x, 0.0, halb_z)
-	for x in [-halb_x, halb_x]:
-		for z in [-halb_z, halb_z]:
+	for x: float in [-halb_x, halb_x]:
+		for z: float in [-halb_z, halb_z]:
 			var ecke := Vector3(x, 0.0, z)
 			if ecke.distance_to(held.position) > beste.distance_to(held.position):
 				beste = ecke
@@ -435,8 +435,8 @@ func _baue_raum() -> void:
 		_baue_block(Vector3(saeule.x, 1.5, saeule.y), Vector3(werte.saeulen_groesse, 3.0, werte.saeulen_groesse), stein)
 
 	# Feuerschalen in den Ecken.
-	for x in [-1.0, 1.0]:
-		for z in [-1.0, 1.0]:
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
 			var ort := Vector3(x * (breite * 0.5 - 0.8), 0.0, z * (tiefe * 0.5 - 0.8))
 			var schale := MeshInstance3D.new()
 			var schale_netz := CylinderMesh.new()

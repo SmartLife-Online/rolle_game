@@ -83,10 +83,12 @@ func _laufe(einstellungen: Dictionary) -> bool:
 				var auswertung := _spiele(werte, profil, strategie, stufe, einstellungen["welten"], einstellungen["seed"])
 				auswertungen["%s/%s/%d" % [profil, strategie, stufe]] = auswertung
 	var geschrieben: bool = _schreibe_csv(einstellungen["csv"], auswertungen)
-	if not einstellungen["ohne"].is_empty():
-		print("Abgeschaltet: %s" % ", ".join(einstellungen["ohne"]))
-	if not einstellungen["setze"].is_empty():
-		print("Geändert: %s" % ", ".join(einstellungen["setze"]))
+	var ohne: Array = einstellungen["ohne"]
+	if not ohne.is_empty():
+		print("Abgeschaltet: %s" % ", ".join(ohne))
+	var setze: Array = einstellungen["setze"]
+	if not setze.is_empty():
+		print("Geändert: %s" % ", ".join(setze))
 	_drucke_tabelle(auswertungen)
 	_pruefe_ziele(auswertungen, werte)
 	return geschrieben
@@ -132,7 +134,7 @@ func _zeile(welt: Welt) -> Dictionary:
 			einsaetze += welt.statistik[art]
 	zeile["einsaetze"] = einsaetze
 	zeile["durchbrueche"] = welt.front.durchbrueche
-	for schluessel in ["linien_gefallen", "portale_geoeffnet", "portale_geschlossen", "endkaempfe", "bitten", "abzuege",
+	for schluessel: String in ["linien_gefallen", "portale_geoeffnet", "portale_geschlossen", "endkaempfe", "bitten", "abzuege",
 			"tage_regeneration", "tage_warten", "tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche_geschlossen"]:
 		zeile[schluessel] = welt.statistik[schluessel]
 	return zeile
@@ -254,7 +256,7 @@ func _pruefe_ziele(auswertungen: Dictionary[String, Auswertung], werte: SimWerte
 				% [g.mittel_tage - g.tage_regeneration - g.tage_warten, g.tage_regeneration, g.tage_warten])
 	var stufe_null: Array[String] = []
 	var hoechste_siegquote: float = 0.0
-	for profil in ["schwach", "mittel", "stark"]:
+	for profil: String in ["schwach", "mittel", "stark"]:
 		var a: Auswertung = auswertungen.get("%s/gemischt/0" % profil)
 		if a:
 			stufe_null.append("%s %.1f %%" % [profil, a.siegquote * 100.0])
@@ -277,7 +279,7 @@ func _ziel(erfuellt: bool, text: String) -> void:
 func _vergleiche(einstellungen: Dictionary) -> void:
 	print("Vergleich beim mittleren Profil auf Stufe 0, %d Welten je Strategie" % einstellungen["welten"])
 	print("Variante              verteidigen  Hölle  gemischt  Vorsprung gemischt  Tode  Aufholquote  Gerettete")
-	for variante in [""] + ABSCHALTBAR:
+	for variante: String in [""] + ABSCHALTBAR:
 		var werte: SimWerte = _neue_werte(einstellungen)
 		if not variante.is_empty():
 			werte.schalte_ab(variante)
@@ -368,14 +370,14 @@ func _lies_argumente(argumente: PackedStringArray) -> Variant:
 				einstellungen["seed"] = wert.to_int()
 			"--profile":
 				var liste: Array = Array(wert.split(","))
-				for name_profil in liste:
+				for name_profil: String in liste:
 					if not werte.profile.has(name_profil):
 						printerr("Unbekanntes Profil: %s (bekannt: %s)" % [name_profil, ", ".join(werte.profile.keys())])
 						return null
 				einstellungen["profile"] = liste
 			"--strategien":
 				var liste: Array = Array(wert.split(","))
-				for strategie in liste:
+				for strategie: String in liste:
 					if not Bot.ERLAUBT.has(strategie):
 						printerr("Unbekannte Strategie: %s (bekannt: %s)" % [strategie, ", ".join(Bot.ERLAUBT.keys())])
 						return null
@@ -390,7 +392,7 @@ func _lies_argumente(argumente: PackedStringArray) -> Variant:
 				einstellungen["stufen"] = liste
 			"--ohne":
 				var liste: Array = Array(wert.split(","))
-				for name_regel in liste:
+				for name_regel: String in liste:
 					if not name_regel in ABSCHALTBAR:
 						printerr("Nicht abschaltbar: %s (abschaltbar: %s)" % [name_regel, ", ".join(ABSCHALTBAR)])
 						return null
@@ -398,7 +400,7 @@ func _lies_argumente(argumente: PackedStringArray) -> Variant:
 			"--setze":
 				var liste: Array = Array(wert.split(","))
 				var probe := SimWerte.new()
-				for zuweisung in liste:
+				for zuweisung: String in liste:
 					var fehler: String = probe.setze(zuweisung)
 					if not fehler.is_empty():
 						printerr(fehler)

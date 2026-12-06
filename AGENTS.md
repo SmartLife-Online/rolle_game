@@ -6,13 +6,13 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 
 - Wähle die einfachste robuste Lösung, die die Anforderung vollständig erfüllt.
 - Lies vor der Arbeit `docs/spielkonzept.md` und `docs/umsetzungsplan.md`.
-- Entwickelt wird mit Godot 4.7 und GDScript. Schreibe typisiert, etwa `var leben: int = 100`, damit Fehler früh auffallen.
+- Entwickelt wird mit Godot 4.7 und GDScript. Schreibe typisiert, etwa `var leben: int = 100` oder `for einer: Gegner in liste`, damit Fehler früh auffallen. Die `project.godot` wertet fehlende Typen und Methodenaufrufe auf untypisierten Werten als Fehler (`untyped_declaration`, `unsafe_method_access`).
 - Die Weltsimulation in `sim/` hängt nicht von Szenen, Nodes oder Grafik ab. Das Spiel nutzt später dieselben Klassen, damit die Regeln nur einmal existieren.
 - Zufall läuft immer über einen Seed.
 - Spielwerte stehen zentral: der Kampf in `kampf_probe/kampf_werte.gd`, die Weltsimulation in `sim/sim_werte.gd`.
 - Arbeite in kleinen Schritten. Jeder Stand lässt sich starten.
 - Lege Fehler offen, statt sie durch stille Ersatzwerte zu kaschieren.
-- Vor jedem Commit, der Code, Szenen oder Werte ändert: Projekt im Kopfmodus laden, die Tests ausführen und die Simulation kurz laufen lassen (Befehle unten). Skriptfehler werden behoben, nicht übergangen.
+- Vor jedem Commit, der Code, Szenen oder Werte ändert: alle Skripte prüfen, das Projekt im Kopfmodus laden, die Tests ausführen und die Simulation kurz laufen lassen (Befehle unten). Skriptfehler werden behoben, nicht übergangen.
 - Assets kommen nur mit geklärter Lizenz ins Projekt. Herkunft und Lizenz jeder Datei stehen in `assets/QUELLEN.md`.
 - Bilder, Grafiken, Videos, Audio und 3D-Modelle kommen nie ins Git, auch nicht außerhalb von `assets/`. Das Repo ist öffentlich, die Dateien werden zu groß, und viele Lizenzen erlauben keine Weitergabe. `.gitignore` schließt sie aus. Umgehe das nie, etwa mit `git add -f`. Gesichert sind die Dateien nur über die Datensicherung des Ordners.
 - Nie einen API-Schlüssel ins Repo. Schlüssel liegen außerhalb, etwa in einer Umgebungsvariable.
@@ -26,7 +26,8 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 | Zweck | Befehl | Dauer |
 |---|---|---|
 | Klassen registrieren, nach neuen Dateien oder einem frischen Klonen | `godot --headless --path . --import` | wenige Sekunden |
-| Skriptfehler finden | `godot --headless --path . --quit-after 300` | wenige Sekunden |
+| Skriptfehler finden, in jedem Skript einzeln | `godot --headless --path . --script res://tests/pruefe_skripte.gd` | etwa 5 Sekunden |
+| Projekt laden und die Kampf-Probe 300 Bilder laufen lassen | `godot --headless --path . --quit-after 300` | wenige Sekunden |
 | Test der Kampf-Probe | `godot --headless --path . --fixed-fps 60 --script res://tests/test_kampf_probe.gd` | etwa 1 Minute |
 | Test des Zahlenmodells | `godot --headless --path . --script res://tests/test_sim.gd` | wenige Sekunden |
 | Simulation kurz | `godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile mittel --stufen 0` | wenige Sekunden |
@@ -41,6 +42,12 @@ Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt. `sim/lauf.gd` en
 - Nach jeder Änderung an Regeln oder Werten: voller Lauf und `--vergleich`. Die Ergebnisse kommen nach `docs/ergebnisse-zahlenmodell.md`, mit Datum und Grund der Änderung.
 - Werte lassen sich für einen Lauf ausprobieren, ohne die Datei zu ändern: `--setze "grunddruck=90,beute=0/8/32/70"`. Die Anführungszeichen braucht PowerShell, sonst trennt sie am Komma.
 - Die Zielwerte gelten nur knapp (siehe Ergebnisse). Wer Werte ändert, prüft mit mehreren Seeds (`--seed 1`, `--seed 7001`, `--seed 20001`).
+
+## Skriptfehler
+
+- Nur `tests/pruefe_skripte.gd` erfasst jedes Skript. Die Prüfung startet Godot je `.gd`-Datei mit `--check-only` und endet mit Exit-Code 1, sobald eine Datei einen Fehler meldet. Hängt ein Skript von einem kaputten ab, erscheint es ebenfalls als Fehler.
+- `--import` und `--quit-after 300` lesen nur Skripte, die die Hauptszene braucht, und enden auch bei einem Skriptfehler mit Exit-Code 0. Ein Fehler dort steht nur in der Ausgabe (`SCRIPT ERROR`), ein Fehler in einer anderen Datei bleibt ohne Meldung.
+- `--check-only` findet erfundene Methoden nur wegen der beiden Warnungen in der `project.godot`. Sie bleiben deshalb auf Stufe 2 (Fehler).
 
 ## Bekannte Meldungen
 

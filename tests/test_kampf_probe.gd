@@ -140,7 +140,7 @@ func _teste_wellen() -> void:
 	pruefe(erste, "Die erste Welle beginnt nach kurzer Pause")
 	await warte(werte.erscheinen_ankuendigung + werte.erscheinen_abstand * 4.0 + 0.2)
 	pruefe(probe.gegner.size() == werte.kriecher_basis + 1, "Welle 1 bringt %d Kriecher" % (werte.kriecher_basis + 1))
-	for einer in probe.gegner.duplicate():
+	for einer: Gegner in probe.gegner.duplicate():
 		einer.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
 	var zweite := await warte_bis(func() -> bool: return probe.welle == 2, werte.wellen_pause + 1.0)
 	pruefe(zweite, "Nach einer besiegten Welle folgt die nächste")

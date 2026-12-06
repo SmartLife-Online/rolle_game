@@ -76,11 +76,12 @@ godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile m
 ## Tests
 
 ```text
+godot --headless --path . --script res://tests/pruefe_skripte.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/test_kampf_probe.gd
 godot --headless --path . --script res://tests/test_sim.gd
 ```
 
-Beide melden am Ende die Zahl der Prüfungen und Fehler und enden bei einem Fehler mit Exit-Code 1.
+Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die beiden anderen sind die Tests von Kampf-Probe und Zahlenmodell. Alle drei nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
 
 ## Ordner
 
@@ -89,7 +90,7 @@ Beide melden am Ende die Zahl der Prüfungen und Fehler und enden bei einem Fehl
 | `docs/` | Konzept, Plan, Story, Notizen zur Kampf-Probe, Ergebnisse des Zahlenmodells |
 | `kampf_probe/` | Kampf-Probe: Held, Gegner, Wellen, Geräusche, Werte |
 | `sim/` | Weltsimulation und Lauf des Zahlenmodells |
-| `tests/` | Tests im Kopfmodus |
+| `tests/` | Tests und Skriptprüfung im Kopfmodus |
 | `assets/` | Modelle, Geräusche, Texturen. Nicht im Git, nur `QUELLEN.md` |
 
 ## Assets und Sicherung
