@@ -1,0 +1,266 @@
+# HELLBOUND / THE REVENANT – Story-Brainstorming
+
+> **Status:** Frühes Konzept. Viele Details sind bewusst noch offen. Dieses Dokument hält den aktuellen Stand als Grundlage für weiteres Brainstorming fest.
+>
+> Entscheidungen aus dem Spieldesign, die die Story berühren, etwa der Standort des Throns und der Zugang zur Hölle, stehen im [Spielkonzept](spielkonzept.md).
+
+## 1. Grundprämisse
+
+Die Menschheit befindet sich in einem nahezu aussichtslosen Krieg gegen die Hölle. Dämonische Armeen haben große Teile der Welt überrannt, aber die Menschheit ist noch nicht vollständig besiegt. Es existieren weiterhin menschliche Gebiete und schwer umkämpfte Verteidigungslinien. Die Front verschiebt sich jedoch zunehmend zugunsten der Dämonen.
+
+Eine mächtige Kirche bzw. religiöse Institution ist zu einer der wichtigsten gesellschaftlichen und politischen Kräfte geworden. Gleichzeitig entsteht eine radikalere Antwort auf den Krieg: die **Hellbound**.
+
+## 2. Die Hellbound
+
+Die Hellbound sind eine Eliteeinheit bzw. ein Orden von Menschen, die durch Portale direkt in die Hölle eindringen.
+
+Mögliche Aufgaben:
+- dämonische Infrastruktur hinter den Frontlinien zerstören
+- Nachschub und Verstärkungen stören
+- mächtige Dämonen ausschalten
+- Artefakte und Informationen bergen
+- **dämonische Energie gewinnen**
+
+Diese Energie kann zum Betrieb mächtiger Rüstungen, Waffen oder Verteidigungsanlagen genutzt werden.
+
+> **Grundidee: Die Waffen der Hölle gegen die Hölle selbst richten.**
+
+### Offene Herkunft
+
+**A – kirchlicher Orden:** ursprünglich von der Kirche geschaffen; der Konflikt entsteht durch den zunehmenden Einsatz dämonischer Kräfte.
+
+**B – unabhängige/abtrünnige Fraktion:** Die Kirche verbietet dämonische Energie. Aus militärischer Verzweiflung entstehen trotzdem die Hellbound. Sie gelten als Ketzer, werden aber praktisch unverzichtbar.
+
+Aktuell wirkt **Variante B besonders interessant**.
+
+## 3. Der Protagonist
+
+Der Protagonist beginnt als **einer von mehreren Hellbound** und entwickelt sich langfristig zum Antihelden.
+
+- Er kämpft für das Überleben der Menschheit.
+- Er nutzt zunehmend Kräfte des Feindes.
+- Die Menschen brauchen und fürchten ihn zugleich.
+- Die Kirche betrachtet ihn als religiöse und später politische Bedrohung.
+- Dämonen versuchen, ihn für eigene Ziele zu benutzen.
+- Je stärker er wird, desto schwieriger wird die Frage, ob er noch vollständig zur menschlichen Welt gehört.
+
+Sein zentraler Antrieb:
+
+> **Wenn er aufhört, könnte die Menschheit untergehen.**
+
+## 4. Der erste Tod
+
+Ein Dorf bzw. eine menschliche Siedlung wird von einer deutlich überlegenen Dämonenarmee angegriffen. Die Hellbound erkennen, dass ein Sieg unmöglich ist, und verschaffen den Bewohnern Zeit zur Evakuierung hinter eine andere Verteidigungslinie.
+
+Eine Gruppe Hellbound bleibt als Nachhut zurück. Der Protagonist kämpft gemeinsam mit engen Kameraden bis zuletzt. **Alle Hellbound der Nachhut sterben.** Ihr Opfer funktioniert: Die Flüchtlinge entkommen.
+
+Der Protagonist stirbt ebenfalls – sichtbar und eindeutig. Doch später:
+
+> **Er kehrt zurück.**
+
+Seine Kameraden bleiben tot. Damit ist seine Wiederbelebung von Anfang an mit Verlust, Schuld und Einsamkeit verbunden.
+
+## 5. Das dämonische Artefakt: der Thron
+
+Vor diesem Ereignis haben die Hellbound auf einer Mission ein außergewöhnlich wichtiges, den Dämonen heiliges Artefakt geborgen: einen uralten **Thron**.
+
+Der Protagonist wird auf noch ungeklärte Weise an ihn gebunden.
+
+### Funktion
+
+Wenn der Protagonist stirbt, kann der Thron ihn in der Welt der Lebenden wiederherstellen.
+
+Offene Varianten:
+- Sein Körper wird vollständig neu aufgebaut.
+- Sein Körper zerfällt und entsteht am Thron neu.
+- Seine Seele wird beim Tod automatisch zum Thron zurückgezogen.
+- Jede Wiederherstellung hinterlässt sichtbare Spuren.
+
+### Der Preis
+
+Solange der Thron unter menschlicher Kontrolle steht, kann der Protagonist zurückkehren. Erobern die Dämonen ihn zurück, könnte sich die Bindung umkehren.
+
+Mögliche Folgen:
+- keine freie Wiederbelebung mehr
+- Gefangenschaft seiner Seele in der Hölle
+- ewige Qual
+- Wiederauferstehung als **Champion der Dämonen** gegen die Menschheit
+
+Der Thron ist gleichzeitig Stärke, Lebensversicherung, Fluch und existenzielle Schwachstelle.
+
+## 6. Dämonische Energie und Progression
+
+Der Protagonist sammelt in der Hölle dämonische Energie. Sie hilft der Menschheit und macht ihn selbst immer mächtiger.
+
+> **Hölle betreten → kämpfen → Energie gewinnen → zurückkehren → stärker werden → tiefer in die Hölle eindringen.**
+
+Mögliche Konsequenzen wachsender Macht:
+- körperliche Veränderungen
+- stärkere Verbindung zur Hölle
+- dämonische Stimmen
+- Misstrauen der Menschen
+- religiöse Ächtung
+- Interesse mächtiger Dämonen
+- Manipulation oder Kontrollverlust
+
+## 7. Hellbound und The Revenant
+
+### Hellbound
+
+**Hellbound** ist der Name des Ordens/der Eliteeinheit. Er kann sowohl „diejenigen, die in die Hölle gehen“ als auch „an die Hölle Gebundene“ bedeuten.
+
+### The Revenant
+
+**The Revenant** ist der Titel, den die Dämonen dem Protagonisten erst im Verlauf der Geschichte geben.
+
+1. Anfangs ist er nur ein weiterer Hellbound.
+2. Nach ersten Erfolgen wird er zum Ärgernis.
+3. Er wird mehrfach getötet.
+4. Trotzdem taucht er immer wieder auf.
+5. Dämonen sprechen über den Menschen, der nicht tot bleibt.
+6. Aus Spott wird Irritation.
+7. Aus Irritation wird Furcht.
+8. Schließlich entsteht der Name **The Revenant**.
+
+Der Spieler könnte den Namen zunächst heimlich mithören, bevor der Held versteht, dass die Dämonen von ihm sprechen.
+
+## 8. Der Thron als Kommunikationskanal
+
+Der Thron könnte zusätzlich eine Verbindung zur Hölle herstellen.
+
+**Phase 1 – Lauschen:** Der Protagonist hört dämonische Gespräche, Befehle, Gerüchte und Machtkämpfe. Die Dämonen wissen zunächst nicht, dass jemand mithört. So erlebt der Spieler, wie sein eigener Ruf entsteht.
+
+**Phase 2 – Kontakt:** Ein mächtiger Dämonenfürst entdeckt die Verbindung. Aus dem Lauschen wird direkte Kommunikation.
+
+**Phase 3 – Versuchung:** Der Dämon bietet ihm **mehr Macht** und nutzt aus, dass der Held stärker werden muss, um die Menschheit zu retten.
+
+Mögliche Angebote: neue Fähigkeiten, Wissen über Rivalen, Zugang zu verbotenen Gebieten, stärkere Energie oder Rettung in aussichtslosen Situationen. Jede Hilfe verfolgt eigene Ziele.
+
+## 9. Die Hölle ist keine geeinte Fraktion
+
+Für die Menschheit sind die Dämonen nahezu übermächtig. Innerhalb der Hölle ist der Krieg gegen die Menschheit jedoch möglicherweise nur **ein Schauplatz unter vielen**.
+
+Der Dämonenfürst, der große Teile der Erde erobert hat, ist nur einer von mehreren Herrschern. Diese Fürsten sind arrogant, machthungrig, rivalisierend und intrigant.
+
+> Was für die Menschheit die Apokalypse ist, kann für die höchsten Mächte der Hölle nur ein weiterer Zug in einem viel größeren Machtspiel sein.
+
+Ein Dämonenfürst könnte den Protagonisten sogar retten oder unterstützen, weil dessen Erfolge einem Rivalen schaden. Der Held wird dadurch zur Schachfigur eines innerdämonischen Konflikts.
+
+Langfristig könnte er lernen, diese Rivalitäten selbst auszunutzen.
+
+## 10. Die Kirche
+
+Die Kirche ist keine rein böse Organisation. Sie gibt Hoffnung, organisiert Widerstand und kann Gebiete, Armeen und Versorgung kontrollieren. Gleichzeitig besitzt ihre Führung politische Macht, die sie nicht verlieren möchte.
+
+Die Hellbound stellen ihre Lehre infrage:
+
+> Wenn dämonische Macht grundsätzlich verdorben ist – warum rettet ihre Verwendung menschliche Leben?
+
+Der Protagonist verschärft das Problem: Er nutzt Dämonenenergie, kehrt vom Tod zurück und wird immer mächtiger. Für manche wird er zum Retter; für andere zum Ketzer, Monster oder Vorboten einer Katastrophe.
+
+Wenn Soldaten und Zivilisten mehr Vertrauen in The Revenant setzen als in die Kirche, entsteht eine politische Bedrohung. Gleichzeitig kann die Kirche ihn nicht einfach beseitigen, weil seine Einsätze den Krieg beeinflussen.
+
+Mögliche indirekte Mittel:
+- Propaganda
+- religiöse Ächtung
+- politische Isolation
+- Ressourcenentzug
+- Kontrolle der öffentlichen Erzählung
+- Intrigen innerhalb der Hellbound
+- Darstellung seiner Macht als Gefahr für die Seele der Menschheit
+
+> **Die Kirche braucht den Mann, dessen Existenz ihre eigene Ordnung bedroht.**
+
+## 11. Stellung des Protagonisten
+
+Je nach Fraktion oder Person ist er gleichzeitig:
+- Retter
+- Held
+- notwendiges Übel
+- Ketzer
+- Monster
+- Waffe
+- politisches Symbol
+- dämonisch Verdorbener
+- letzte Hoffnung der Menschheit
+
+Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt: Er könnte tatsächlich eines Tages von der Hölle kontrolliert und gegen die Menschheit eingesetzt werden.
+
+## 12. Zentrale Story-Themen
+
+- **Macht hat einen Preis.**
+- **Der Feind meines Feindes:** Dämonen können helfen, ohne Verbündete zu sein.
+- **Retter oder Monster?**
+- **Glaube gegen Überleben.**
+- **Institutionen in der Apokalypse:** Machtpolitik verschwindet auch am Weltende nicht.
+- **Die Last des Überlebenden:** Er kehrt zurück, seine Kameraden nicht.
+- **Hoffnung durch Verdammnis:** Die Macht der Hölle wird zur Hoffnung gegen die Hölle.
+- **Vom Werkzeug zum eigenen Akteur:** Langfristig könnte er Kontrolle über Macht und Schicksal gewinnen.
+
+## 13. Design-Grundregeln
+
+1. **Jede wichtige Fraktion braucht nachvollziehbare Motive.**
+2. **Macht muss Konsequenzen haben.**
+3. **Hoffnung existiert, ist aber teuer.** Grimdark, aber nicht bedeutungslos.
+4. **The Revenant muss sich seinen Mythos verdienen.**
+5. **Tod muss trotz Wiederbelebung Bedeutung behalten.** Andere bleiben tot.
+6. **Die Dämonen sind mächtig, aber nicht allwissend.** Arroganz und Rivalitäten schaffen Chancen.
+7. **Keine Seite sollte zu simpel sein.** Die Kirche ist nicht nur böse; die Hellbound haben nicht automatisch recht; dämonische Hilfe ist nie kostenlos.
+
+## 14. Möglicher langfristiger Charakterbogen
+
+**Phase I – Soldat:** ein Hellbound unter vielen.
+
+**Phase II – Überlebender:** Seine Einheit stirbt; er kehrt als Einziger zurück.
+
+**Phase III – Anomalie:** Menschen reagieren mit Hoffnung und Furcht.
+
+**Phase IV – Ärgernis der Hölle:** Wiederholte Einsätze machen ihn relevant.
+
+**Phase V – The Revenant:** Sein Name wird innerhalb der Hölle zum Mythos.
+
+**Phase VI – Versuchung:** Ein Dämonenfürst bietet Macht gegen indirekte Gegenleistungen.
+
+**Phase VII – Symbol:** Menschen sehen in ihm zunehmend eine Alternative oder Ergänzung zur Kirche. Der politische Konflikt eskaliert.
+
+**Phase VIII – Schachfigur:** Er erkennt, wie stark er in dämonische Machtkämpfe eingebunden wurde.
+
+**Langfristig – Emanzipation:** Er versucht, die Macht des Thrones und der Hölle zu beherrschen, ohne selbst beherrscht zu werden. Ob dies gelingt, könnte von Spielerentscheidungen abhängen.
+
+## 15. Denkbare Entscheidungsachsen
+
+- Menschlichkeit ↔ dämonische Macht
+- Kirche unterstützen ↔ Kirche herausfordern
+- dämonische Angebote ablehnen ↔ taktisch nutzen ↔ sich darauf einlassen
+- Hellbound als Werkzeug der Menschheit ↔ unabhängige Macht
+- eigenes Überleben ↔ Opfer für andere
+- Dämonenfürsten gegeneinander ausspielen ↔ Bündnisse eingehen
+
+Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequenzen können organisch über Dialoge, Missionen, Fraktionsbeziehungen, Fähigkeiten und Weltzustände entstehen.
+
+## 16. Offene Kernfragen
+
+- Sind die Hellbound kirchlich, unabhängig oder ursprünglich kirchlich und später abgespalten?
+- Wie reisen sie in die Hölle: körperlich, geistig oder als Mischform?
+  *Teilweise geklärt:* Der Zugang führt über den Thron, und nur der Held kann hindurch ([Spielkonzept](spielkonzept.md), Abschnitt 5). Ob körperlich oder geistig, ist offen.
+- Warum bindet sich der Thron ausgerechnet an den Protagonisten?
+- Wem gehörte der Thron ursprünglich?
+- Ist dessen ursprünglicher Besitzer tot, gefangen oder weiterhin aktiv?
+- Warum konnten die Hellbound ein derart wichtiges Artefakt überhaupt stehlen?
+- Welche konkreten Kosten hat jede Wiederbelebung?
+  *Geklärt:* Sie kostet den Helden eigene Energie und Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht ([Spielkonzept](spielkonzept.md), Abschnitt 5).
+- Wie stark verändert Dämonenenergie Körper und Persönlichkeit?
+- Kann der Held tatsächlich korrumpiert werden?
+- Wie viele Dämonenfürsten gibt es und wie unterscheiden sie sich?
+- Welche militärische/politische Rolle besitzt die Kirche gegenüber weltlichen Mächten?
+- Wie öffentlich sind die Hellbound?
+- Wann erfährt die Menschheit von seiner Wiederbelebung?
+- Wann hört er erstmals den Namen **The Revenant**?
+- Kann der Thron zerstört werden?
+- Was geschieht endgültig mit seiner Seele, wenn der Thron fällt?
+- Welche Enden bzw. langfristigen Storypfade ermöglichen Spielerentscheidungen?
+  *Teilweise geklärt:* Der vollständige Sieg ist der Sieg über den Dämonenfürsten; danach verfallen die Dämonen ins Chaos ([Spielkonzept](spielkonzept.md), Abschnitt 4).
+
+## 17. Kurz-Pitch
+
+> Die Menschheit verliert einen Krieg gegen die Hölle. Während eine mächtige Kirche die letzten Verteidigungslinien zusammenhält, wagt ein geächteter Orden namens **Hellbound** das Undenkbare: Er dringt selbst in die Hölle ein und stiehlt die Macht des Feindes. Nach einer aussichtslosen Schlacht stirbt eine gesamte Hellbound-Einheit, damit Zivilisten entkommen können. Doch einer ihrer Soldaten erwacht erneut – gebunden an einen gestohlenen dämonischen Thron. Mit jedem Tod kehrt er zurück, mit jeder Expedition wird er stärker. Für die Menschheit wird er zugleich Retter und Ketzer. Für die Hölle beginnt er als Ärgernis. Doch irgendwann geben die Dämonen dem Menschen, der nicht tot bleibt, einen Namen: **The Revenant**.
