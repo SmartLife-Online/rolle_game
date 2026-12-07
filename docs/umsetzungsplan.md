@@ -129,6 +129,12 @@ Das Modell zeigt außerdem, welche der bremsenden Regeln aus Abschnitt 5 des Spi
 - Dieser Stand ist zugleich die Grundlage von Plan B.
 
 **Teil 2b: drei KI-Figuren im ersten bezahlten Monat**
+- Vorab-Regel vom 7. Dezember 2026, endgültig entschieden wird bei der Abnahme von Teil 2a (Ticket T10):
+  - Teil 2b beginnt nur, wenn alle Kriterien von Teil 2a erfüllt sind. Sonst entsteht zuerst ein Ticket, und es gibt kein Abo.
+  - Meshy und Tripo werden zuerst im Gratis-Tarif mit denselben Charakterblättern verglichen, als Wegwerf-Entwürfe. Bezahlt wird danach ein Monat für den Gewinner. Erlaubt ein Gratis-Tarif kein Skelett oder keinen Export, dann je ein Monat für beide.
+  - Die drei Figuren sind der Held, der Kriecher als Dämon und der Brecher als Elitegegner. Sie passen direkt in die Kampf-Probe und decken schlanke bis massige Proportionen ab.
+  - Die Charakterblätter entstehen im 3D-Werkzeug, nicht in Higgsfield (Spielkonzept, Abschnitt 1).
+  - Das Abo beginnt direkt nach der Abnahme von 2a, in einem Monat mit genug freier Zeit, und wird nach den drei Figuren gekündigt. Preise vorher auf den Originalseiten prüfen.
 - Held, ein Dämon und ein Elitegegner über den Ablauf Charakterblatt → Meshy oder Tripo → Godot, eingesetzt in die Kampf-Probe. Blender kommt nur dazu, wenn ein Modell Nacharbeit verlangt.
 - Dieselben zwei, drei Charakterblätter gehen durch beide Werkzeuge, danach fällt die Wahl. Versuche aus Gratis-Tarifen bleiben Wegwerf-Entwürfe und kommen nicht nach `assets/`, weil ihre Rechte eingeschränkt sind.
 - Je Figur festhalten: falsch zugeordnete Knochen, ob „Fix Silhouette“ nötig war, sichtbare Verformungen in den Animationen und die gebrauchte Zeit.

@@ -13,7 +13,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 **Entschieden**
 - Entwicklung allein mit KI-Unterstützung.
 - Bis Schritt 3 des Umsetzungsplans urteilt nur der Inhaber, ohne Rückmeldung anderer Spieler (entschieden am 7. Dezember 2026). Ob Testspieler die erste spielbare Schleife prüfen, wird vor Schritt 3 entschieden.
-- Bilder entstehen mit Higgsfield, auch als Vorlagen für die Modelle von Charakteren und Einheiten.
+- Bilder entstehen mit Higgsfield: die Bilder der Einheiten im Strategie-Teil, Vorlagen für Gegenstände und Umgebungen, Hintergrundbilder und Standbilder, später vielleicht auch Videos im Spiel. Die Charakterblätter für die 3D-Figuren, also Held und Gegner, entstehen direkt im 3D-Werkzeug (Abschnitt 9). Geändert am 7. Dezember 2026, vorher sollte Higgsfield auch die Vorlagen der 3D-Figuren liefern.
 - Das Spiel ist zunächst nur für den eigenen Gebrauch und für Freunde gedacht. Kosten und Datenschutz der KI-Dienste werden erst geklärt, wenn eine Veröffentlichung ansteht.
 - Zuerst spielt jeder in seiner eigenen Welt, weil das schneller zu entwickeln ist. Eine gemeinsame Welt ist eine Option für eine spätere Version.
 - Konzept und Code des Spiels stehen öffentlich in diesem Repo, damit andere LLMs beides lesen können. Assets wie Bilder, Grafiken, Videos, Audio und 3D-Modelle kommen nie ins Git. Sie werden dafür zu groß, und ein öffentliches Repo wäre bereits eine Veröffentlichung: Viele Lizenzen erlauben zwar, Modelle oder Animationen im Spiel zu nutzen, aber nicht, die Dateien weiterzugeben. Die Assets liegen nur im Projektordner auf dem PC und in dessen Datensicherung.
@@ -246,7 +246,7 @@ Grundregeln:
   - Godot überträgt jedes Skelett beim Import auf sein Humanoid-Profil. Dieses Profil ist das gemeinsame Skelett des Spiels, damit bleibt der Generator austauschbar. Modelle in A-Pose brauchen beim Import die Option „Fix Silhouette“.
   - Die KI richtet den Import über Textdateien und die Kommandozeile ein, ohne den Editor (Recherche-Notizen).
 - Animationen kommen aus einer freien Bibliothek statt aus dem Generator, etwa aus der Universal Animation Library von Quaternius unter CC0. Sie wird einmal importiert und läuft auf allen menschenähnlichen Figuren. Mixamo kann Lücken füllen, seine Dateien dürfen aber nicht weitergegeben werden.
-- Das Charakterblatt kann aus Higgsfield kommen (Abschnitt 1) oder direkt aus dem 3D-Werkzeug, das dieselben Bildmodelle eingebaut hat. Für den Ablauf ist Higgsfield nicht nötig. Ob es bei der Entscheidung in Abschnitt 1 bleibt, ist zu bestätigen (Abschnitt 12).
+- Das Charakterblatt entsteht direkt im 3D-Werkzeug, das dieselben Bildmodelle eingebaut hat (entschieden am 7. Dezember 2026). Higgsfield liefert die übrigen Bilder (Abschnitt 1). Nur wenn die Blätter aus dem 3D-Werkzeug nicht taugen, kommt Higgsfield auch hier zum Einsatz.
 - Räume sind Szenen aus Teilen freier Bausätze unter CC0, etwa von KayKit, Kenney und Quaternius, verkettet von einem Skript mit Seed. Einen fertigen Höllen-Bausatz unter CC0 gibt es nicht. KI-Modelle taugen für Einzelstücke wie den Thron, nicht für Wände und Böden.
 - Effekte entstehen mit Godots Partikeln und kleinen eigenen Shadern. Ankündigungen am Boden sind flache Netze mit einem Shader.
 - Der Strategie-Teil nutzt ein einziges `Theme` für das ganze Projekt. Icons kommen von game-icons.net (CC BY 3.0, mit Nennung der Urheber) oder von Kenney (CC0).
@@ -322,6 +322,7 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - Name, Aussehen und Vergangenheit des Helden, nach der Kampf-Probe.
 - 3D, Kamera und Engine nach dem technischen Test bestätigen.
 - Bleibt Higgsfield im Ablauf für Modelle (Abschnitt 1), oder entstehen die Charakterblätter direkt im 3D-Werkzeug (Abschnitt 9)?
+  *Geklärt am 7. Dezember 2026:* Die Charakterblätter der 3D-Figuren entstehen im 3D-Werkzeug. Higgsfield bleibt für Einheiten, Gegenstände, Umgebungen, Hintergründe und später Videos (Abschnitt 1).
 - Meshy oder Tripo? Das klärt ein Vergleich mit denselben zwei, drei Charakterblättern im technischen Test.
 - Wie gelangt der Held in die nächste Parallelwelt? Ein Vorschlag steht in Abschnitt 7.
 - Für später: Bleibt außer der Account-Stufe etwas zwischen den Welten erhalten, etwa der Ruf des Helden als „Legende“?
