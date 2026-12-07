@@ -20,6 +20,7 @@ Teil 2b und Schritt 3 entstehen erst nach den Entscheidungen in T10 und T04.
 |---|---|---|---|---|
 | [T01](T01.md) | Kampf-Probe spielen und Schritt 1a abnehmen | 1a | P1 | review |
 | [T02](T02.md) | Fünf CC0-Geräusche in die Kampf-Probe einbinden | 1a | P2 | todo |
+| [T13](T13.md) | Test: Ausweichen mit menschlicher Reaktionszeit | 1a | P3 | todo |
 
 ## Übersicht Phase 1b: Zahlenmodell
 
@@ -47,6 +48,7 @@ T01 ──► T06 ──► T07 ──► T08 ──┐
           └───► T09 ──────────┼──► T10
 T02 ──────────────────────────┘
 T03
+T13
 T04 ──► T12 ──► T05
 T11
 ```
