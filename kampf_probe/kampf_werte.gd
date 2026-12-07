@@ -157,3 +157,50 @@ var geraeusch_dateien: Dictionary[String, String] = {
 	"ankuendigung": "res://assets/geraeusche/lowFrequency_explosion_001.ogg",
 }
 var lautstaerke_db: float = -4.0
+
+# --- Figur des Helden ---------------------------------------------------
+
+## Figur des Helden statt der Grundformen, eingerichtet und importiert mit
+## werkzeuge/figuren_einrichten.gd. Leer bedeutet die Grundformen.
+## Herkunft und Lizenz jeder Datei gehören in assets/QUELLEN.md.
+var held_figur: String = "res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf"
+## Animationsbibliotheken, Name → Pfad. Jede hängt unter ihrem Namen am
+## AnimationPlayer der Figur.
+var held_bibliotheken: Dictionary[String, String] = {
+	"ual1": "res://assets/animationen/ual1_standard/Unreal-Godot/UAL1_Standard.glb",
+	"ual2": "res://assets/animationen/ual2_standard/Unreal-Godot/UAL2_Standard.glb",
+}
+## Clip je Rolle als "bibliothek/clip". Mehrere Rollen dürfen denselben Clip
+## nutzen. Die Clips spielen auf der Stelle, die Bewegung kommt aus dem Code.
+var held_clips: Dictionary[String, String] = {
+	"stehen": "ual1/Idle",
+	"laufen": "ual1/Jog_Fwd",
+	"schlag_1": "ual2/Sword_Regular_A",
+	"schlag_2": "ual2/Sword_Regular_B",
+	"schlag_3": "ual2/Sword_Regular_C",
+	"laden": "ual2/Sword_Block",
+	"schwer": "ual1/Sword_Attack",
+	"stoss": "ual1/Spell_Simple_Shoot",
+	"ausweichen": "ual1/Roll",
+	"treffer": "ual1/Hit_Chest",
+	"tod": "ual1/Death01",
+}
+## Abspieltempo je Clip, nur wo der Clip nicht zu den Zeiten oben passt. Ohne
+## Eintrag gilt 1. Bei den Schlägen trifft die Klinge im Clip so zum
+## Treffermoment aus schlag_ausholen und schwer_ausholen (Messung in
+## docs/technischer-test.md). Die Rolle dauert so lange wie ausweichen_dauer,
+## und der Block hält bis zur vollen Ladung (schwer_ladezeit).
+## Die Spielregeln ändern sich dadurch nicht.
+var held_clip_tempo: Dictionary[String, float] = {
+	"ual2/Sword_Regular_A": 3.6,
+	"ual2/Sword_Regular_B": 3.7,
+	"ual2/Sword_Regular_C": 5.8,
+	"ual1/Sword_Attack": 7.3,
+	"ual1/Roll": 7.3,
+	"ual2/Sword_Block": 0.7,
+}
+## Überblendzeit beim Wechsel des Clips.
+var held_ueberblenden: float = 0.05
+## Wie schnell sich die Figur zur Lauf-, Ausweich- oder Blickrichtung dreht.
+## Höher dreht schneller, ab etwa 60 springt sie.
+var held_figur_drehen: float = 20.0

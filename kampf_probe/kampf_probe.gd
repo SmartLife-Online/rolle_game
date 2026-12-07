@@ -40,7 +40,9 @@ var _schaden_blende: ColorRect
 
 
 func _ready() -> void:
-	werte = KampfWerte.new()
+	# Tests setzen eigene Werte vor add_child().
+	if werte == null:
+		werte = KampfWerte.new()
 	rng.randomize()
 	print("Kampf-Probe gestartet, Seed %d" % rng.seed)
 	_eingaben_anlegen()

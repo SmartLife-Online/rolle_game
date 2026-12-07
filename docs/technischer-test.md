@@ -364,3 +364,96 @@ Die Ausgabe des Prüfmodus mit den Assets ist dieselbe wie oben unter „Nacharb
 
 - **Skelettpfad in Godots Schreibweise:** `get_node_or_null()` findet das Skelett auch über `./Armature/Skeleton3D`, `Armature//Skeleton3D`, `Armature/Skeleton3D/` oder `Armature/Skeleton3D:root`. Solche Pfade bestanden deshalb die Prüfung vor dem Schreiben. Die `.import`-Datei bekam dann etwa den Schlüssel `PATH:./Armature/Skeleton3D`, den der Import nicht erkennt: Die BoneMap blieb ohne Wirkung, das Einrichten endete trotzdem mit Exit-Code 0, und erst der Prüfmodus meldete „2408 von 2408 Spuren …“ (Messung des Reviews). Jetzt vergleicht `fehler_in_der_quelldatei()` den Pfad mit `get_path_to()` des gefundenen Skeletts und meldet eine abweichende Schreibweise mit dem richtigen Pfad. Der Pfad wird nicht still umgeschrieben, die Liste bleibt die einzige Quelle.
 - **Mit Kopien der echten Dateien ausgelöst,** in einem Wegwerf-Projekt außerhalb des Repos: `./Armature/Skeleton3D` für `UAL1_Standard.glb`. Das Einrichten meldete „…/UAL1_Standard.glb: Der Skelettpfad ./Armature/Skeleton3D ist nicht in Godots Schreibweise, richtig ist Armature/Skeleton3D.“ und endete mit Exit-Code 1. `.import`-Datei und `BoneMap` dieser Datei blieben unverändert (Prüfsummen gleich). Der Prüfmodus meldete denselben Fehler mit Exit-Code 1. Mit der echten Liste im Repo endet der Prüfmodus mit Exit-Code 0, Ausgabe wie oben, `Dauer: 0.9 s`.
+
+## 7. Dezember 2026, Held als Figur in der Kampf-Probe (KI, Ticket T08)
+
+### Einbau
+
+- **Figur:** `Superhero_Male_FullBody.gltf` aus T07 ersetzt Kapsel, glimmenden Kern und die Klinge, die der Code schwang. Die Kollisionsform bleibt die Kapsel aus `held_radius`. Die Figur blickt nach +Z, der Held nach −Z, der Code dreht sie deshalb um 180°.
+- **Bibliotheken:** `UAL1_Standard.glb` als `ual1` und `UAL2_Standard.glb` als `ual2` hängen getrennt an einem `AnimationPlayer` der Figur. Die Spuren auf `%GeneralSkeleton` greifen ohne Umbau.
+- **Rollen:** Welcher Clip spielt, berechnet `Held.rolle()` aus dem Kampfzustand: Zustand, Nummer des Schlags, Bewegung und ein Treffer im Zustand `FREI`. Wechselt die Rolle, startet ihr Clip mit `play(clip, held_ueberblenden, tempo)`. `Held.Zustand` ist unverändert. Die Zuordnung steht in `kampf_werte.gd` unter `held_clips`, nach der Tabelle aus T06 oben:
+
+  | Rolle | Clip | Tempo |
+  |---|---|---|
+  | `stehen` | `ual1/Idle` | 1 |
+  | `laufen` | `ual1/Jog_Fwd` | 1 |
+  | `schlag_1` | `ual2/Sword_Regular_A` | 3,6 |
+  | `schlag_2` | `ual2/Sword_Regular_B` | 3,7 |
+  | `schlag_3` | `ual2/Sword_Regular_C` | 5,8 |
+  | `laden` | `ual2/Sword_Block` | 1 → 0,7 (Nachtrag unten) |
+  | `schwer` | `ual1/Sword_Attack` | 7,3 |
+  | `stoss` | `ual1/Spell_Simple_Shoot` | 1 |
+  | `ausweichen` | `ual1/Roll` | 7,3 |
+  | `treffer` | `ual1/Hit_Chest` | 1 |
+  | `tod` | `ual1/Death01` | 1 |
+
+  Für Laden und Tod gilt der Vorschlag aus T06. Die Entscheidung des Inhabers dazu steht aus, ein anderer Clip ist nur ein anderer Eintrag in den Werten. *Nachtrag:* Seit der Entscheidung des Inhabers vom 7. Dezember 2026 läuft `ual2/Sword_Block` mit Tempo 0,7, und der Block hält bis zur vollen Ladung, siehe „Entscheidung des Inhabers zu Laden und Tod“.
+- **Klinge:** Sie hängt an einem `BoneAttachment3D` am Knochen `RightHand` und zeigt in Richtung des Daumens, der X-Achse des Knochens im Humanoid-Profil. Maße und Material wie bisher, 1,5 m lang. In den Standbildern zeigt sie im Stehen nach vorn oben und im Block senkrecht nach oben.
+- **Färbung:** Aufblitzen bei Treffern, Ausweichen und Unverwundbarkeit färben die Kapsel weiter ganz um. Über der Figur liegen sie als halbdurchsichtiger Überzug (`material_overlay`, Deckkraft 0,55). Ladering, Licht des Helden und die Anzeigen am Boden sind unverändert.
+- **Tod:** Mit Figur kippt der Code den Helden nicht mehr, den Sturz zeigt `Death01`. Mit Grundformen kippt er wie bisher.
+
+### Treffermoment in den Clips
+
+Gemessen mit einem Wegwerf-Skript außerhalb des Repos an der Figur mit den Bibliotheken: Lage der Klingenspitze, 1,53 m entlang der Daumenachse der rechten Hand, in 60 Proben je Clip. Als Treffermoment im Clip gilt der Zeitpunkt, zu dem die Spitze im schnellsten Schwung genau vor dem Körper vorbeikommt. Ohne Tempo käme der sichtbare Schwung 0,18 bis 0,57 Sekunden nach dem Treffer im Spiel.
+
+| Rolle | Clip | Länge | Klinge vorn bei | Treffermoment in den Werten | Tempo | Klinge vorn dann bei |
+|---|---|---|---|---|---|---|
+| `schlag_1` | `Sword_Regular_A` | 0,43 s | 0,25 s | `schlag_ausholen[0]` = 0,07 s | 3,6 | 0,069 s |
+| `schlag_2` | `Sword_Regular_B` | 0,53 s | 0,26 s | `schlag_ausholen[1]` = 0,07 s | 3,7 | 0,070 s |
+| `schlag_3` | `Sword_Regular_C` | 2,00 s | 0,69 s | `schlag_ausholen[2]` = 0,12 s | 5,8 | 0,119 s |
+| `schwer` | `Sword_Attack` | 1,53 s | 0,44 s | `schwer_ausholen` = 0,06 s | 7,3 | 0,060 s |
+
+- `Sword_Regular_A` schlägt von rechts unten nach links oben, `Sword_Regular_B` von links nach rechts, `Sword_Regular_C` erst flach von rechts nach vorn (Spitze vorn bei 0,16 s, langsamer) und dann den schnellsten Hieb von rechts oben nach links unten. Gezählt ist dieser zweite Hieb, er passt zum weiten Abschluss der Folge. `Sword_Attack` holt über den Kopf aus und schlägt von rechts oben nach links unten.
+- Bei diesem Tempo endet jeder Schlag-Clip vor dem Nachlauf aus den Werten und bleibt im letzten Bild stehen, bis der Held wieder frei ist: Schlag 1 nach 0,12 von 0,23 s, Schlag 2 nach 0,14 von 0,23 s, Schlag 3 nach 0,34 von 0,44 s, schwerer Schlag nach 0,21 von 0,46 s.
+- **Ausweichen:** `Roll` dauert 1,47 s, `ausweichen_dauer` 0,2 s. Ohne Tempo zeigte der Held nur die ersten 14 % der Rolle. Mit 7,3 rollt er in 0,2 s ganz ab.
+- **Ohne Tempo gelassen:** `Jog_Fwd` entspricht 5,4 m/s, `held_tempo` ist 6,5 m/s. Ein Tempo von 1,2 gliche das Rutschen der Füße aus, betrifft aber keinen Treffermoment. `Sword_Block` hält den Block etwa von 0,12 bis 0,62 s und senkt die Klinge bis 1,2 s wieder. Wer länger lädt, sieht die Klinge sinken. *Nachtrag:* Seit der Entscheidung des Inhabers vom 7. Dezember 2026 läuft `ual2/Sword_Block` mit Tempo 0,7, und der Block hält bis zur vollen Ladung, siehe „Entscheidung des Inhabers zu Laden und Tod“. `Spell_Simple_Shoot` bewegt die rechte Hand kaum, der Stoß trifft sofort. `Hit_Chest` (0,33 s) passt in die 0,5 s der Trefferreaktion.
+
+### Prüfungen der KI
+
+- **Tests:** Der Kampf-Test prüft die Rolle in allen elf Rollen, ohne Figur und mit den Werten der Probe. Mit Figur prüft er zusätzlich, welchen Clip die Figur spielt. Auf dem PC mit Assets 90 Prüfungen, 0 Fehler, davon 17 zum Clip. Im frischen Klon ohne Assets 73 Prüfungen, 0 Fehler.
+- **Sichtprobe im Spiel, kein Urteil über Look oder Lesbarkeit:** Ein Wegwerf-Skript außerhalb des Repos hat die Probe mit Fenster gestartet, einen Kriecher und einen Brecher gesetzt, zwei Schläge, Laufen und Stehen ausgelöst und 14 Bilder aus der Spielkamera gespeichert. Die Figur blickt zur Maus, die Klinge liegt in der Hand, und der Schwung kommt vorn vorbei, während der Bogen des Treffers am Boden steht. Die rote Linie des Kriechers und der Kreis des Brechers sind neben der Figur zu sehen. Bewegungsabläufe in voller Geschwindigkeit hat die KI nicht gesehen.
+- **Fehlerfälle von Hand,** im Kopfmodus mit Assets und einmal im frischen Klon:
+  - Fehlende Figur: „Figur des Helden nicht ladbar: res://assets/figuren/…/Superhero_Male_FullBody.gltf. Der Held bleibt aus Grundformen.“ Ebenso mit einem erfundenen Pfad.
+  - Figur ohne Einrichtung (`Superhero_Female_FullBody.gltf`): „Figur des Helden ohne %GeneralSkeleton: … Einrichten mit werkzeuge/figuren_einrichten.gd, dann importieren. Der Held bleibt aus Grundformen.“
+  - Fehlender Clip: „Clip 'ual2/Gibt_Es_Nicht' für die Rolle 'schlag_2' fehlt in den Animationsbibliotheken.“, einmal beim Start, bei drei Schlagfolgen danach keine weitere Meldung.
+  - Fehlende Bibliothek: „Animationsbibliothek 'ual3' nicht ladbar: res://assets/animationen/fehlt.glb“. Unbekannte Rolle: „Unbekannte Rolle in KampfWerte.held_clips: schlag2“. Tempo für einen Clip, den keine Rolle nutzt: „Tempo für einen Clip, den keine Rolle nutzt, in KampfWerte.held_clip_tempo: ual1/Tippfehler“.
+  - Zwei Rollen mit demselben Clip: Schlag 2 startet ihn von vorn (Position 0,217 s vor dem Wechsel, 0,017 s danach).
+
+### Gebrauchte Zeit
+
+- Einbau durch die KI, von den ersten Messungen über Code und Tests bis zu diesen Notizen: nach der Uhr des PCs rund eine halbe Stunde, gerechnet ab dem Commit von T07 um 19:32 Uhr. Handarbeit im Editor gab es keine.
+- Laden der Figur samt Bibliotheken beim Start der Probe: nicht eigens gemessen. Der Kampf-Test startet die Probe 12-mal und dauert auf dem PC 4,5 Sekunden, vor T08 waren es 1,0 Sekunden mit 26 statt 90 Prüfungen.
+
+### Urteil des Inhabers aus der Spielkamera
+
+Nach einer Runde mit Figur, am 7. Dezember 2026 im Chat:
+
+- **Ankündigungen am Boden:** lesbar. Laut Inhaber waren sie alle gut.
+- **Silhouette:** nicht ausdrücklich beurteilt. Zum Modell: Die Figur in Unterhose ist für den Helden vorerst relativ okay, weil er später eine Rüstung bekommt.
+- **Bewegung:** sah komisch aus. Nach vorn passte es, aber in jede Richtung sah es aus, als renne der Held nach vorn, etwa beim Laufen zur Seite. Ursache und Nacharbeit im nächsten Abschnitt.
+- **Nachtrag, ebenfalls am 7. Dezember 2026,** nach der Nacharbeit unten, im Chat auf die Frage, ob die Silhouette aus der Spielkamera gut zu erkennen ist: „Ja jetzt sieht es gut aus.“ Damit ist die Silhouette erkennbar, und der Stand mit der Drehung in die Laufrichtung sieht für den Inhaber gut aus.
+
+### Nacharbeit: Die Figur dreht sich in die Laufrichtung
+
+- **Ursache:** Der Held schaut immer zur Maus (`blick`), auch beim Laufen. Die freien Bibliotheken haben nur einen Lauf nach vorn (`Jog_Fwd`), keinen zur Seite und keinen rückwärts (Liste aller Clips oben). Zur Seite rannte die Figur deshalb nach vorn und rutschte dabei seitlich. Beim Ausweichen galt dasselbe für die Rolle.
+- **Jetzt** dreht sich nur die Figur: beim Laufen in die Laufrichtung, beim Ausweichen in die Ausweichrichtung, sonst zur Maus (`Held.richtung_der_figur()`). Angriffe zielen weiter zur Maus, die Spielregeln sind unverändert. Wer läuft und dabei zuschlägt, sieht die Figur zur Maus herumschwingen. Die Drehung gleitet, ihr Tempo steht in `held_figur_drehen` (20). Die Grundformen schauen wie bisher immer zur Maus.
+- **Sichtprobe der KI:** fünf Bilder aus der Spielkamera, Maus links: Im Stehen schaut die Figur zur Maus, beim Laufen nach rechts, zur Kamera und nach links in die Laufrichtung, danach wieder zur Maus. Ob das beim Spielen gut wirkt, beurteilt der Inhaber.
+- **Ohne Drehung ginge es nur mit Clips für jede Richtung,** etwa aus Mixamo oder einer Vollfassung von Quaternius (Vorschläge 2 und 3 unter „Ersatz für die fehlenden Animationen“). Ob die Vollfassungen Läufe zur Seite enthalten, ist nicht geprüft. Die Entscheidung liegt beim Inhaber.
+- **Prüfungen:** Kampf-Test auf dem PC 98 Prüfungen, 0 Fehler, im frischen Klon ohne Assets 79 Prüfungen, 0 Fehler. Neu geprüft wird die Richtung der Figur beim Laufen, im Stehen und beim Ausweichen, mit Figur auch, ob sie sich dorthin gedreht hat.
+
+### Entscheidung des Inhabers zu Laden und Tod (7. Dezember 2026)
+
+Offen aus T06, entschieden im Chat nach dem Vorschlag der KI:
+
+- **Laden:** `ual2/Sword_Block` bleibt, jetzt mit Tempo 0,7. Die Blockhaltung steht im Clip von etwa 0,12 bis 0,63 s, danach senkt sich die Klinge (Spitze schneller als 2 m/s ab 0,64 s, gemessen in 120 Proben). Mit Tempo 0,7 hält der Block bis 0,9 s, also bis zur vollen Ladung nach `schwer_ladezeit`. Wer danach weiter lädt, sieht die Klinge sinken. Einen echten Clip zum Aufladen gäbe es erst aus Mixamo oder vielleicht aus einer Vollfassung.
+- **Tod:** `ual1/Death01` bleibt. Der Körper fällt 0,46 m nach hinten, das spielt keine Rolle, weil die Runde mit dem Tod endet. `Hit_Knockback` ist verworfen.
+- Die übrigen offenen Punkte aus T06 sind nicht entschieden: Bodenschlag und Sprungangriff der Gegner (Teil 2b), eine Zeile je Paketordner in `assets/QUELLEN.md` und die zwei fehlenden Texturen der Figur.
+- Geprüft nach der Änderung: Skriptprüfung 21 Skripte, 0 Fehler, `--quit-after 300` ohne Meldung, Kampf-Test 98 Prüfungen, 0 Fehler, Test des Zahlenmodells 25, Test aus T07 47 Prüfungen, je 0 Fehler, Simulation kurz ohne ✗. Gespielt hat der Inhaber diesen Stand noch nicht.
+
+### Entscheidungen des Inhabers zu den übrigen Punkten aus T06 (7. Dezember 2026)
+
+Entschieden im Chat nach den Empfehlungen der KI:
+
+- **Eine Zeile je Paketordner in `assets/QUELLEN.md` reicht.** Sie deckt alle unveränderten Dateien des Pakets ab. Eine Datei, die verändert, kopiert oder aus einer anderen Quelle ergänzt wird, bekommt eine eigene Zeile. Festgehalten in `AGENTS.md` und im Abschnitt „Pakete“ von `assets/QUELLEN.md`.
+- **Die zwei fehlenden Normal-Maps der Figur sind ergänzt.** Das Paket enthält `T_Hair_1_BaseColor_png.png` und `T_Hair_2_BaseColor_png.png` als byteweise gleiche Kopien der Dateien ohne `_png`. Die fehlenden `T_Eye_Normal_png.png` und `T_Hair_1_Normal_png.png` sind deshalb als unveränderte Kopien von `T_Eye_Normal.png` und `T_Hair_1_Normal.png` angelegt, mit eigener Zeile unter „Ergänzte Dateien“ in `assets/QUELLEN.md`. Danach Einrichten, Import und Prüfmodus mit Exit-Code 0. Der Import der Figur meldet kein `Can't open file` mehr. `Superhero_Female_FullBody.gltf` ist nicht neu importiert, sie nutzt die Kopie erst beim nächsten Import. Kampf-Test 98 Prüfungen, 0 Fehler, `--quit-after 300` ohne Meldung. Aus der Spielkamera ist kein Unterschied zu erwarten, der Nutzen ist ein Import ohne Fehlermeldung.
+- **Bodenschlag und Sprungangriff der Gegner** entscheidet der Inhaber erst in T10, zusammen mit Teil 2b. Vermerkt in den Hinweisen von T10.

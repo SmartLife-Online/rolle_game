@@ -58,7 +58,7 @@ Gegner:
 - **Kriecher** (rot): schnell und schwach. Eine rote Linie am Boden kündigt seinen Sprung an.
 - **Brecher** (orange): langsam und zäh. Ein oranger Kreis kündigt seinen Bodenschlag an.
 
-Alle Spielwerte stehen in `kampf_probe/kampf_werte.gd`, mit Kommentar und Einheit. Nach einer Änderung die Probe neu starten (F5). Die Probe erwartet fünf CC0-Geräusche von Kenney in `assets/geraeusche/`. Welche Dateien das sind und wo sie zu laden sind, steht in `assets/QUELLEN.md`. Sie liegen nicht im Repo. Fehlen sie, etwa in einem frischen Klon, meldet die Probe je Datei einen Fehler mit dem Pfad und spielt den Platzhalter, den der Code erzeugt. Die Pfade stehen in `kampf_werte.gd` unter `geraeusch_dateien`. Ein leerer Pfad schaltet die Meldung ab und behält den Platzhalter.
+Alle Spielwerte stehen in `kampf_probe/kampf_werte.gd`, mit Kommentar und Einheit. Nach einer Änderung die Probe neu starten (F5). Die Probe erwartet fünf CC0-Geräusche von Kenney in `assets/geraeusche/`. Welche Dateien das sind und wo sie zu laden sind, steht in `assets/QUELLEN.md`. Sie liegen nicht im Repo. Fehlen sie, etwa in einem frischen Klon, meldet die Probe je Datei einen Fehler mit dem Pfad und spielt den Platzhalter, den der Code erzeugt. Die Pfade stehen in `kampf_werte.gd` unter `geraeusch_dateien`. Ein leerer Pfad schaltet die Meldung ab und behält den Platzhalter. Ebenso erwartet die Probe für den Helden eine Figur mit Animationen. Fehlt sie, meldet die Probe den Pfad, und der Held bleibt aus Grundformen (Abschnitt „Figur des Helden in der Kampf-Probe“ unten).
 
 Nach jeder Spielsitzung zwei, drei Sätze in `docs/notizen-kampf-probe.md`.
 
@@ -91,6 +91,19 @@ godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd -- --pr
 - Welche Dateien eingerichtet werden, steht in der Liste am Anfang von `werkzeuge/figuren_einrichten.gd`: Pfad, Art (Figur oder Bibliothek), Pfad des Skeletts, Knochentabelle und „Fix Silhouette“. Eine neue Figur bekommt dort einen Eintrag.
 - Vor dem Schreiben und vor dem Prüfen vergleicht das Skript Skelettpfad und Knochentabelle jedes Eintrags mit der Datei. Fehlt eine Datei, liegt unter dem Skelettpfad kein Skelett, steht der Skelettpfad nicht in Godots Schreibweise (etwa `./Armature/Skeleton3D` statt `Armature/Skeleton3D`), stimmt eine Knochentabelle nicht oder nennt sie einen Knochen, den das Skelett nicht hat, nennt das Skript Datei und Skelettpfad oder Knochen, schreibt für diese Datei nichts und endet mit Exit-Code 1. In einem frischen Klon ohne Assets meldet es deshalb die fehlenden Dateien.
 - Nach jedem Einrichten vergibt Godot beim Import eine andere UID für die Datei. Verweise auf Figuren und Bibliotheken nennen deshalb den Pfad (`res://assets/…`), nicht die UID.
+
+### Figur des Helden in der Kampf-Probe
+
+Der Held kämpft als Figur mit Animationen, sobald Figur und Bibliotheken eingerichtet und importiert sind (Befehle oben). Eingetragen wird alles in `kampf_probe/kampf_werte.gd`, Abschnitt „Figur des Helden“:
+
+- `held_figur`: Pfad der Figur, etwa `res://assets/figuren/…/Superhero_Male_FullBody.gltf`. Ein leerer Pfad behält die Grundformen.
+- `held_bibliotheken`: je Animationsbibliothek ein Name und ihr Pfad, etwa `"ual1": "res://assets/animationen/…/UAL1_Standard.glb"`. Jede hängt unter ihrem Namen am `AnimationPlayer` der Figur.
+- `held_clips`: je Rolle der Clip als `bibliothek/clip`, etwa `"schlag_1": "ual2/Sword_Regular_A"`. Die Rollen sind `stehen`, `laufen`, `schlag_1` bis `schlag_3`, `laden`, `schwer`, `stoss`, `ausweichen`, `treffer` und `tod`. Mehrere Rollen dürfen denselben Clip nutzen. Die Namen der Clips stehen in `docs/technischer-test.md`. Godot entfernt beim Import die Endung `_Loop`, aus `Idle_Loop` wird `Idle`.
+- `held_clip_tempo`: Abspieltempo je Clip, nur für Clips, die sonst nicht zu den Zeiten in den Werten passen, etwa ein Schlag, der später trifft als `schlag_ausholen`. Ohne Eintrag gilt 1.
+- `held_ueberblenden`: Überblendzeit beim Wechsel des Clips.
+- `held_figur_drehen`: wie schnell sich die Figur zur Lauf-, Ausweich- oder Blickrichtung dreht.
+
+Welcher Clip spielt, folgt aus dem Kampfzustand des Helden. Die Clips spielen auf der Stelle, Bewegung, Treffermoment und Nachlauf kommen weiter aus dem Code und den Werten. Beim Laufen und Ausweichen dreht sich die Figur in die Bewegungsrichtung, weil die Bibliotheken nur einen Lauf und eine Rolle nach vorn haben. Sonst schaut sie zur Maus, wohin auch die Angriffe zielen. Die Klinge hängt an der rechten Hand. Fehlt die Figur oder lässt sie sich nicht laden, etwa in einem frischen Klon, meldet die Probe einen Fehler mit dem Pfad, und der Held bleibt aus Grundformen. Einen fehlenden Clip, eine fehlende Bibliothek oder eine unbekannte Rolle meldet sie einmal beim Start, mit Name oder Pfad, und läuft weiter.
 
 ## Tests
 

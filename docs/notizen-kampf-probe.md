@@ -68,3 +68,12 @@ Grund für alle fünf: Die ausgewählten CC0-Geräusche von Kenney ersetzen die 
 - `geraeusch_dateien["schwer"]`: `""` → `res://assets/geraeusche/impactPunch_heavy_000.ogg`
 - `geraeusch_dateien["ausweichen"]`: `""` → `res://assets/geraeusche/dropLeather.ogg`
 - `geraeusch_dateien["ankuendigung"]`: `""` → `res://assets/geraeusche/lowFrequency_explosion_001.ogg`
+
+## 7. Dezember 2026, Held als Figur aus T08 (Inhaber)
+
+Der Held ist jetzt die CC0-Figur aus T08 mit Animationen aus der Universal Animation Library. Wie lange gespielt wurde und welche Welle erreicht wurde, ist nicht angegeben. Die Sätze fasst die KI aus dem Chat zusammen.
+Gut: Die Ankündigungen am Boden waren alle gut. Die Figur in Unterhose ist für den Helden vorerst relativ okay, später bekommt er eine Rüstung.
+Nicht gut: Die Bewegung sah komisch aus. In jede Richtung rannte die Figur, als liefe sie nach vorn, etwa beim Laufen zur Seite.
+Geänderte Werte: keine bestehenden. Neu aus T08 sind `held_figur`, `held_bibliotheken`, `held_clips`, `held_clip_tempo` und `held_ueberblenden`, Einzelheiten in `docs/technischer-test.md`. Nach dieser Runde dreht sich die Figur beim Laufen und Ausweichen in die Bewegungsrichtung, dazu der neue Wert `held_figur_drehen` = 20. Diesen Stand hat der Inhaber noch nicht gespielt.
+Nachtrag: Nach der Drehung in die Laufrichtung sieht es laut Inhaber gut aus („Ja jetzt sieht es gut aus.“), auch die Silhouette.
+Nachtrag, Entscheidung des Inhabers zu Laden und Tod: `held_clip_tempo["ual2/Sword_Block"]` neu 0,7, damit die Blockhaltung beim Laden bis zur vollen Ladung (0,9 s) hält. `held_clips["tod"]` bleibt `ual1/Death01`. Einzelheiten in `docs/technischer-test.md`. Noch nicht gespielt.

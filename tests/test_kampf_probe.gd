@@ -14,14 +14,19 @@ func _lauf() -> void:
 	await _teste_bodenschlag()
 	await _teste_wellen()
 	await _teste_tod_und_neustart()
+	await _teste_rollen(false)
+	await _teste_rollen(true)
+	await _teste_falscher_pfad_der_figur()
 
 
-func _neue_probe(mit_wellen: bool) -> KampfProbe:
+## Ohne `eigene_werte` nutzt die Probe die Werte aus kampf_werte.gd.
+func _neue_probe(mit_wellen: bool, eigene_werte: KampfWerte = null) -> KampfProbe:
 	if current_scene != null:
 		current_scene.queue_free()
 		await process_frame
 	var probe: KampfProbe = (load("res://kampf_probe/kampf_probe.tscn") as PackedScene).instantiate()
 	probe.wellen_aktiv = mit_wellen
+	probe.werte = eigene_werte
 	root.add_child(probe)
 	current_scene = probe
 	await warte(0.05)
@@ -156,8 +161,157 @@ func _teste_tod_und_neustart() -> void:
 	probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + held.blick * 3.0, true)
 	var tot := await warte_bis(func() -> bool: return held.zustand == Held.Zustand.TOT, 3.0)
 	pruefe(tot, "Der Held stirbt, wenn sein Leben aufgebraucht ist")
+	await _pruefe_rolle(held, "tod", "Nach dem Tod")
 	await _klick("neustart")
 	await warte(0.1)
 	var neue := current_scene as KampfProbe
 	pruefe(neue != null and neue != probe, "R startet die Probe neu")
 	pruefe(neue != null and neue.held.leben == neue.werte.held_leben and neue.welle == 0, "Nach dem Neustart hat der Held volles Leben")
+
+
+## Wartet zwei Physikbilder, damit der Held den Clip der Rolle startet, und prüft
+## die Rolle. Ist die Figur geladen, auch den Clip, den sie spielt.
+func _pruefe_rolle(held: Held, erwartet: String, wann: String) -> void:
+	await physics_frame
+	await physics_frame
+	pruefe(held.rolle() == erwartet, "%s: Rolle %s (ist %s)" % [wann, erwartet, held.rolle()])
+	if held.figur == null:
+		return
+	var clip: String = held.werte.held_clips.get(erwartet, "")
+	pruefe(held.animation.current_animation == clip, "%s: Die Figur spielt %s (spielt '%s')" % [wann, clip,
+			held.animation.current_animation])
+
+
+## Prüft, wohin die Figur schauen soll, und bei geladener Figur, ob sie sich
+## dorthin gedreht hat. Die Figur blickt in ihrem eigenen Raum nach +Z.
+func _pruefe_richtung(held: Held, erwartet: Vector3, wann: String) -> void:
+	pruefe(held.richtung_der_figur().is_equal_approx(erwartet), "%s: Die Figur soll nach %s schauen (soll %s)" % [
+			wann, erwartet, held.richtung_der_figur()])
+	if held.figur == null:
+		return
+	var gedreht := await warte_bis(func() -> bool: return held.figur.global_basis.z.dot(erwartet) > 0.98, 1.0)
+	pruefe(gedreht, "%s: Die Figur hat sich dorthin gedreht" % wann)
+
+
+## Wartet, bis der Held frei und verwundbar ist und keine Schlagfolge mehr offen hat.
+func _bis_frei(held: Held) -> void:
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI and not held.ist_unverwundbar(), 2.0)
+	await warte(held.werte.schlag_kettenfenster + 0.05)
+
+
+## Liegen die Assets aus T07 vor? Ja, sobald die Figur oder eine der Bibliotheken
+## aus den Werten existiert. So fällt auch ein Tippfehler im Pfad der Figur auf.
+## In einem frischen Klon fehlen alle.
+func _assets_der_figur_da(werte: KampfWerte) -> bool:
+	if FileAccess.file_exists(werte.held_figur):
+		return true
+	for pfad: String in werte.held_bibliotheken.values():
+		if FileAccess.file_exists(pfad):
+			return true
+	return false
+
+
+## Die Rolle der Animation folgt dem Kampfzustand, ohne Figur genauso wie mit.
+## Mit `mit_figur` gelten die Werte aus kampf_werte.gd. Auf einem PC mit Assets
+## prüft der Test dann zusätzlich den Clip jeder Rolle, ohne Assets nur die Rolle.
+func _teste_rollen(mit_figur: bool) -> void:
+	var werte := KampfWerte.new()
+	if not mit_figur:
+		werte.held_figur = ""
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var wie: String = "Mit Figur" if mit_figur else "Ohne Figur"
+	if not mit_figur:
+		pruefe(held.figur == null and held.animation == null, "Mit leerem Pfad besteht der Held aus Grundformen")
+		var ohne_clip: Array[String] = held.rollen().filter(
+				func(eine: String) -> bool: return werte.held_clips.get(eine, "") == "")
+		pruefe(held.rollen().size() == 11 and ohne_clip.is_empty(),
+				"Jede der elf Rollen hat einen Clip in den Werten (ohne Clip: %s)" % str(ohne_clip))
+	elif _assets_der_figur_da(werte):
+		# Figur oder eine Bibliothek liegt da: Ein falscher Pfad, ein Lade- oder
+		# Skelettfehler lässt den Test scheitern.
+		pruefe(held.figur != null and held.animation != null, "Die Figur %s ist vorhanden und geladen" % werte.held_figur)
+	else:
+		print("  --      Figur und Bibliotheken fehlen (%s), geprüft wird nur die Rolle" % werte.held_figur)
+
+	await _pruefe_rolle(held, "stehen", wie + ", ohne Eingabe")
+	Input.action_press("rechts")
+	await warte(0.1)
+	await _pruefe_rolle(held, "laufen", wie + ", mit Bewegung")
+	await _pruefe_richtung(held, Vector3.RIGHT, wie + ", beim Laufen nach rechts")
+	Input.action_release("rechts")
+	await warte(0.1)
+	await _pruefe_rolle(held, "stehen", wie + ", nach der Bewegung")
+	await _pruefe_richtung(held, held.blick, wie + ", im Stehen")
+
+	# Schlagfolge: Jeder Klick während eines Schlags merkt den nächsten vor.
+	await _klick("angriff_leicht")
+	await _pruefe_rolle(held, "schlag_1", wie + ", Schlag 1")
+	for nr: int in [2, 3]:
+		await _klick("angriff_leicht")
+		var folgt := await warte_bis(func() -> bool: return held.rolle() == "schlag_%d" % nr, 0.6)
+		pruefe(folgt and held.zustand == Held.Zustand.SCHLAG, "%s: Schlag %d folgt in der Kette" % [wie, nr])
+		await _pruefe_rolle(held, "schlag_%d" % nr, "%s, Schlag %d" % [wie, nr])
+	await _bis_frei(held)
+
+	Input.action_press("angriff_schwer")
+	await warte(0.1)
+	await _pruefe_rolle(held, "laden", wie + ", Laden")
+	Input.action_release("angriff_schwer")
+	await _pruefe_rolle(held, "schwer", wie + ", schwerer Schlag")
+	await _bis_frei(held)
+	await _klick("stoss")
+	await _pruefe_rolle(held, "stoss", wie + ", Stoß")
+	await _bis_frei(held)
+	Input.action_press("rechts")
+	await _klick("ausweichen")
+	await _pruefe_rolle(held, "ausweichen", wie + ", Ausweichen")
+	pruefe(held.richtung_der_figur().is_equal_approx(Vector3.RIGHT),
+			"%s: Beim Ausweichen nach rechts soll die Figur nach rechts schauen" % wie)
+	if held.figur != null:
+		var gedreht := await warte_bis(func() -> bool: return (held.zustand == Held.Zustand.AUSWEICHEN
+				and held.figur.global_basis.z.dot(Vector3.RIGHT) > 0.98), werte.ausweichen_dauer)
+		pruefe(gedreht, "%s: Die Figur dreht sich noch während des Ausweichens nach rechts" % wie)
+	Input.action_release("rechts")
+	await _bis_frei(held)
+
+	# Treffer in FREI: Trefferreaktion für held_unverwundbar_nach_treffer.
+	var zaehlt: bool = held.nimm_schaden(5.0, held.position + Vector3.RIGHT, 0.0)
+	await _pruefe_rolle(held, "treffer", wie + ", Treffer im Stehen")
+	await warte(werte.held_unverwundbar_nach_treffer * 0.5)
+	pruefe(zaehlt and held.rolle() == "treffer", "%s: Die Trefferreaktion hält an" % wie)
+	var vorbei := await warte_bis(func() -> bool: return held.rolle() == "stehen", werte.held_unverwundbar_nach_treffer)
+	pruefe(vorbei, "%s: Nach der Trefferreaktion steht der Held wieder" % wie)
+
+	# Treffer während eines Schlags: Der Schlag läuft weiter, keine Reaktion danach.
+	await _bis_frei(held)
+	await _klick("angriff_leicht")
+	zaehlt = held.nimm_schaden(5.0, held.position + Vector3.RIGHT, 0.0)
+	await _pruefe_rolle(held, "schlag_1", wie + ", Treffer während Schlag 1")
+	pruefe(zaehlt, "%s: Der Treffer während des Schlags zählt" % wie)
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
+	await _pruefe_rolle(held, "stehen", wie + ", nach dem getroffenen Schlag")
+
+	# Eine Aktion verdrängt die Trefferreaktion, sie kehrt danach nicht zurück.
+	await _bis_frei(held)
+	held.nimm_schaden(5.0, held.position + Vector3.RIGHT, 0.0)
+	await _pruefe_rolle(held, "treffer", wie + ", zweiter Treffer im Stehen")
+	await _klick("angriff_leicht")
+	await _pruefe_rolle(held, "schlag_1", wie + ", Schlag verdrängt die Trefferreaktion")
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
+	await _pruefe_rolle(held, "stehen", wie + ", nach dem verdrängenden Schlag")
+
+
+## Ein falscher Pfad zur Figur: Der Held besteht aus Grundformen, und die Probe
+## läuft. Die Fehlermeldung mit dem Pfad prüft der Test nicht, denn
+## test_basis.gd erfasst nur Skriptfehler. Sie ist von Hand geprüft (T08).
+func _teste_falscher_pfad_der_figur() -> void:
+	var werte := KampfWerte.new()
+	werte.held_figur = "res://assets/figuren/gibt_es_nicht.gltf"
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	pruefe(held.figur == null and held.animation == null, "Mit falschem Pfad zur Figur besteht der Held aus Grundformen")
+	var kriecher := probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + held.blick * 1.6, true)
+	await _klick("angriff_leicht")
+	var getroffen := await warte_bis(func() -> bool: return kriecher.leben < kriecher.max_leben, 0.4)
+	pruefe(getroffen, "Mit falschem Pfad zur Figur läuft die Probe: Der Schlag trifft")

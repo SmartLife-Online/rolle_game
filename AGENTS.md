@@ -13,7 +13,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 - Arbeite in kleinen Schritten. Jeder Stand lässt sich starten.
 - Lege Fehler offen, statt sie durch stille Ersatzwerte zu kaschieren.
 - Vor jedem Commit, der Code, Szenen oder Werte ändert: alle Skripte prüfen, das Projekt im Kopfmodus laden, die Tests ausführen und die Simulation kurz laufen lassen (Befehle unten). Skriptfehler werden behoben, nicht übergangen.
-- Assets kommen nur mit geklärter Lizenz ins Projekt. Herkunft und Lizenz jeder Datei stehen in `assets/QUELLEN.md`.
+- Assets kommen nur mit geklärter Lizenz ins Projekt. Herkunft und Lizenz jeder Datei stehen in `assets/QUELLEN.md`. Eine Zeile je Paketordner deckt alle unveränderten Dateien eines Pakets ab. Eine Datei, die verändert, kopiert oder aus einer anderen Quelle ergänzt wird, bekommt eine eigene Zeile.
 - Bilder, Grafiken, Videos, Audio und 3D-Modelle kommen nie ins Git, auch nicht außerhalb von `assets/`. Das Repo ist öffentlich, die Dateien werden zu groß, und viele Lizenzen erlauben keine Weitergabe. `.gitignore` schließt sie aus. Umgehe das nie, etwa mit `git add -f`. Gesichert sind die Dateien nur über die Datensicherung des Ordners.
 - Nie einen API-Schlüssel ins Repo. Schlüssel liegen außerhalb, etwa in einer Umgebungsvariable.
 - Entscheidungen, die das Konzept betreffen, gehören in `docs/spielkonzept.md`.
