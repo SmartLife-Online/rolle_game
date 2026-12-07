@@ -18,7 +18,7 @@ Teil 2b und Schritt 3 entstehen erst nach den Entscheidungen in T10 und T04.
 
 | ID | Titel | Phase | Prio | Status |
 |---|---|---|---|---|
-| [T01](T01.md) | Kampf-Probe spielen und Schritt 1a abnehmen | 1a | P1 | todo |
+| [T01](T01.md) | Kampf-Probe spielen und Schritt 1a abnehmen | 1a | P1 | review |
 | [T02](T02.md) | Fünf CC0-Geräusche in die Kampf-Probe einbinden | 1a | P2 | todo |
 
 ## Übersicht Phase 1b: Zahlenmodell

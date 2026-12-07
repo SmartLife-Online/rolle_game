@@ -1,6 +1,6 @@
 # Hellbound – Umsetzungsplan
 
-> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Ihre Ergebnisse stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
+> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Ihre Ergebnisse stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
 
 ## Überblick
 
@@ -50,7 +50,7 @@ Nach jedem Schritt wird entschieden, ob es wie geplant weitergeht. Ergebnisse un
 
 **Abnahme**
 - Du willst den Raum zwanzigmal hintereinander spielen.
-- Ein Freund spielt 15 Minuten ohne Erklärung.
+- ~~Ein Freund spielt 15 Minuten ohne Erklärung.~~ Entfällt seit dem 7. Dezember 2026: Bis Schritt 3 urteilt der Inhaber allein (Spielkonzept, Abschnitt 1).
 - Beide Gegnertypen sind nach wenigen Versuchen an ihrer Ankündigung zu erkennen, und ihren Angriffen lässt sich ausweichen.
 
 **Vorgehen**

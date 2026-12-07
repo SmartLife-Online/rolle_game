@@ -12,6 +12,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 
 **Entschieden**
 - Entwicklung allein mit KI-Unterstützung.
+- Bis Schritt 3 des Umsetzungsplans urteilt nur der Inhaber, ohne Rückmeldung anderer Spieler (entschieden am 7. Dezember 2026). Ob Testspieler die erste spielbare Schleife prüfen, wird vor Schritt 3 entschieden.
 - Bilder entstehen mit Higgsfield, auch als Vorlagen für die Modelle von Charakteren und Einheiten.
 - Das Spiel ist zunächst nur für den eigenen Gebrauch und für Freunde gedacht. Kosten und Datenschutz der KI-Dienste werden erst geklärt, wenn eine Veröffentlichung ansteht.
 - Zuerst spielt jeder in seiner eigenen Welt, weil das schneller zu entwickeln ist. Eine gemeinsame Welt ist eine Option für eine spätere Version.
@@ -72,6 +73,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Verteidigungseinsätze in der Menschenwelt, wenn eine Linie bricht.
 - Portale der Dämonen schließen (Abschnitt 5).
 - Der Prolog wird nur in der ersten Welt gespielt.
+- Einsätze bestehen vor allem daraus, sich zu einem Ziel durchzukämpfen, etwa zu einem Portal, einem Artefakt oder einem Anführer (entschieden am 7. Dezember 2026, nach der Kampf-Probe). Die Kampf-Probe mit ihren Wellen prüft dafür nur die Grundlage: Angriffe, Ausweichen und Ankündigungen.
 
 **Vorschläge**
 - Einsätze in der Hölle sind in Version 1 Raumketten aus Bausteinen. Vor jedem Raum wählt man zwischen Belohnungen, Risiko und Nutzen sind sichtbar. Nach jedem Raum entscheidet man: tiefer gehen oder zurückkehren.
