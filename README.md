@@ -7,6 +7,7 @@ Ein Spiel am Beginn der Umsetzung: Ein Soldat, an einen gestohlenen dämonischen
 - [Story](docs/story.md): Prämisse, Figuren, Fraktionen und offene Story-Fragen
 - [Review-Prompt](docs/review-prompt.md): Prompt, mit dem andere LLMs das Konzept analysieren
 - [Ergebnisse des Zahlenmodells](docs/ergebnisse-zahlenmodell.md) und [Notizen zur Kampf-Probe](docs/notizen-kampf-probe.md)
+- [Notizen zum technischen Test](docs/technischer-test.md): Schritt 2, geladene Pakete, Animationen und Skelette
 - [Notizen zu Bildern mit Higgsfield](docs/notizen-bilder.md): Regeln für Aufträge und eine Vorlage für Charakterblätter
 - [Tickets](tickets/README.md): die nächsten Arbeitspakete, im Format von Smart Tickets
 - [Technik und Assets für Hellbound](<reports/Technik und Assets für Hellbound.md>): Recherche vom Dezember 2026 mit Empfehlungen zu Engine, Arbeitsablauf mit KI und Erstellung der Assets

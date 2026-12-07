@@ -12,7 +12,20 @@ Jede Datei in `assets/` steht hier mit Quelle und Lizenz, bevor sie im Spiel ver
 
 Stand der Asset-Dateien:
 - Die fünf Geräusche der Kampf-Probe (Schlag, Treffer, schwerer Treffer, Ausweichen, Ankündigung) stammen aus der Tabelle oben, unverändert im gelieferten Format. Fehlt eine Datei, etwa in einem frischen Klon, meldet die Probe den Pfad als Fehler und spielt den Platzhalter, den `kampf_probe/geraeusche.gd` beim Start im Code erzeugt.
-- Figuren und Raum der Kampf-Probe bestehen aus Godots Grundformen.
+- Figuren und Raum der Kampf-Probe bestehen aus Godots Grundformen. Animationen, Figur und Bausatz aus dem Abschnitt „Pakete“ unten liegen bereit, eingebaut werden sie in T07 bis T09.
+
+## Pakete
+
+Ein Paket mit vielen Dateien steht hier mit einer Zeile für seinen Ordner. Die Zeile gilt für alle Dateien darin, auch in Unterordnern. Im Ordner liegt die Lizenzdatei des Pakets. Abgelegt sind nur die Formate, die Godot braucht (`.glb`, `.gltf` mit `.bin` und Texturen), dazu Lizenz- und Lesedateien und vier Bilder aus den Paketen: `Godot_Setup.png` in beiden Animationsordnern mit den Import-Einstellungen für Godot, `Preview.png` bei den Figuren und `contents.png` beim Bausatz als Übersicht. Die Kopien für Unity und Unreal (`.fbx`), `.obj` und `.blend` fehlen. Inhalt und Befunde stehen in `docs/technischer-test.md`.
+
+| Ordner | Quelle | Lizenz | Fassung | Notiz |
+|---|---|---|---|---|
+| `assets/animationen/ual1_standard/` | Quaternius, „Universal Animation Library“, https://quaternius.com/packs/universalanimationlibrary.html, Download über https://quaternius.itch.io/universal-animation-library | CC0 1.0 (Paketseite und `License.txt`) | Standard, kostenlos, Datei `Universal Animation Library[Standard].zip` vom 16. Juni 2026 (Stand 3.0) | 43 Clips. Geladen am 7. Dezember 2026. |
+| `assets/animationen/ual2_standard/` | Quaternius, „Universal Animation Library 2“, https://quaternius.com/packs/universalanimationlibrary2.html, Download über https://quaternius.itch.io/universal-animation-library-2 | CC0 1.0 (Paketseite und `License.txt`) | Standard, kostenlos, Datei `Universal Animation Library 2[Standard].zip` vom 16. Juni 2026 | 43 Clips und die Puppe `Mannequin_F.glb`. Geladen am 7. Dezember 2026. |
+| `assets/figuren/universal_base_characters_standard/` | Quaternius, „Universal Base Characters“, https://quaternius.com/packs/universalbasecharacters.html, Download über https://quaternius.itch.io/universal-base-characters | CC0 1.0 (Paketseite und `License_Standard.txt`) | Standard, kostenlos, Datei `Universal Base Characters[Standard].zip` vom 16. Dezember 2025 | Zwei Figuren und acht Frisuren und Augenbrauen. Zwei Normal-Maps fehlen im Paket. Geladen am 7. Dezember 2026. |
+| `assets/bausaetze/kaykit_dungeon_pack_1_1_free/` | Kay Lousberg, „KayKit Dungeon Pack“ (früher „Dungeon Remastered“), https://kaylousberg.itch.io/kaykit-dungeon-pack | CC0 1.0 (Seite und `License.txt`) | 1.1 Free, kostenlos, Datei `Free 1.1` vom 16. Juli 2026 | 211 Teile als glTF mit einer Textur. Geladen am 7. Dezember 2026. |
+
+Quaternius hat seit dem 28. August 2026 auch eine eigene Lizenz (QAL v1.0, kein CC0, verbietet die Weitergabe der Assets). Die drei Pakete oben stehen laut Paketseite und Lizenzdatei unter CC0. Bei jedem weiteren Paket von Quaternius die Lizenz einzeln prüfen.
 
 ## KI-erzeugte Dateien
 
