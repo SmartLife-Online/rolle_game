@@ -128,3 +128,11 @@ Mittleres Profil, Stufe 0. „Ohne Helden“ ist die Strategie `untaetig`, bei d
 1. Einsatzzahl und Spielzeit der ersten Welt (siehe „Zeit und Einsätze“).
 2. Versorgung als eigene Währung oder Einheiten gegen Energie.
 3. Durchbrüche als zentrale Mechanik bestätigen: Sie entscheiden, wann Verteidigen richtig ist.
+
+**Ergebnis vom 7. Dezember 2026**, entschieden vom Inhaber:
+
+1. Verteidigungseinsätze dauern etwa 5 Minuten, Einsätze in der Hölle weiter 10 bis 15. Der Spieltag bleibt die Einheit. Damit dauert die erste Welt 2,6 bis 3,5 Stunden in Einsätzen und mit dem Strategie-Teil 3,2 bis 4,4 Stunden, am oberen Rand des Ziels. Schritt 3 misst echte Zeiten. Regeln und Werte des Modells ändern sich nicht. Spielkonzept, Abschnitt 7.
+2. Die Versorgung bleibt, aber als automatischer Nachschub statt als Währung, die der Spieler ausgibt. So rechnet das Modell bereits. Abschalten wurde verworfen, weil der Vorsprung von „gemischt“ dann auf 18 % fällt, unter den Zielwert von 20 %. Spielkonzept, Abschnitt 10.
+3. Durchbrüche sind als zentrale Mechanik bestätigt. Spielkonzept, Abschnitt 4.
+
+Dazu entschied der Inhaber eine neue Regel: Der Held kann in der Hölle angekettete Gefallene befreien, die an der Front kämpfen. Sie ergänzen den Nachschub aus der Versorgung. Sehr selten ist ein Offizier der Nachhut darunter. Die Regel ist noch nicht im Modell, das prüft Ticket T12. Spielkonzept, Abschnitte 4 und 10.

@@ -1,6 +1,6 @@
 # Hellbound – Umsetzungsplan
 
-> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Ihre Ergebnisse stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
+> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 1b ist am 7. Dezember 2026 abgenommen. Die drei offenen Entscheidungen stehen im Spielkonzept (Abschnitte 4, 7 und 10), die Überschlagsrechnung ist an das Modell angepasst. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Ihre Ergebnisse stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
 
 ## Überblick
 
@@ -70,12 +70,14 @@ Sie prüft, ob die Startwerte aus dem Spielkonzept zueinander passen, für die e
 |---|---|---|
 | Spieldauer | 2–4 Stunden | entschieden |
 | Anteil der Einsätze an der Spielzeit | etwa 80 % | Annahme, der Rest entfällt auf den Strategie-Teil |
-| Einsätze | 6–19, im Mittel etwa 12 | 96–192 Minuten bei 10–15 Minuten je Einsatz |
-| Spieltage durch Einsätze | etwa 20 | 12 Einsätze, zwei Drittel in der Hölle zu je 2 Tagen, ein Drittel Verteidigung zu je 1 Tag |
+| Einsätze | etwa 20, davon etwa 9 zur Verteidigung | Zahlenmodell. 11 Einsätze in der Hölle zu 10–15 Minuten und 9 Verteidigungseinsätze zu etwa 5 Minuten ergeben 155–210 Minuten, mit dem Strategie-Teil 3,2–4,4 Stunden |
+| Spieltage durch Einsätze | etwa 30 | Zahlenmodell: Einsätze in der Hölle 1–3 Tage, Verteidigung 1 Tag |
 | Tode | 4–6 | Zielwert |
-| Spieltage durch Tode | etwa 10 | 5 Tode zu je 2 Tagen Regeneration |
-| Spieltage durch Warten und Produktion | etwa 5–10 | Annahme |
-| **Spieltage der ersten Welt** | **etwa 35–40** | Summe |
+| Spieltage durch Tode | etwa 9 | 4 bis 5 Tode zu je 2 Tagen Regeneration |
+| Spieltage durch Warten und Produktion | 0 im Modell | Der Bot wartet nie. Echte Spieler warten vielleicht und spielen dann weniger Einsätze. |
+| **Spieltage der ersten Welt** | **etwa 35–40** | Summe, im Modell 38,7 |
+
+Die erste Fassung rechnete mit etwa 12 Einsätzen zu je 10–15 Minuten und 5–10 Tagen Warten. Angepasst am 7. Dezember 2026 nach dem Zahlenmodell und der Entscheidung für kurze Verteidigungseinsätze (Spielkonzept, Abschnitt 7). Die Spielzeit liegt damit am oberen Rand des Ziels. Schritt 3 misst echte Einsatzzeiten.
 
 Daraus folgt für die Front: Bei drei Abschnitten mit je zwei Linien fällt beim mittleren Spieler der erste Abschnitt etwa an Tag 35 bis 40 ganz. Ohne Hilfe des Helden sollte eine Linie anfangs also rund zwei Wochen halten und nach jedem Schub der Dämonen weniger.
 

@@ -60,6 +60,8 @@ Der Protagonist stirbt ebenfalls – sichtbar und eindeutig. Doch später:
 
 Seine Kameraden bleiben tot. Damit ist seine Wiederbelebung von Anfang an mit Verlust, Schuld und Einsamkeit verbunden.
 
+*Ergänzt am 7. Dezember 2026:* Ihre Seelen liegen in der Hölle in Ketten. Sehr selten findet der Held einen von ihnen und kann ihn befreien. Er kehrt als Offizier an die Front zurück ([Spielkonzept](spielkonzept.md), Abschnitt 4). Für alle anderen bleibt der Verlust.
+
 ## 5. Das dämonische Artefakt: der Thron
 
 Vor diesem Ereignis haben die Hellbound auf einer Mission ein außergewöhnlich wichtiges, den Dämonen heiliges Artefakt geborgen: einen uralten **Thron**.

@@ -73,6 +73,9 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Verteidigungseinsätze in der Menschenwelt, wenn eine Linie bricht.
 - Portale der Dämonen schließen (Abschnitt 5).
 - Der Prolog wird nur in der ersten Welt gespielt.
+- Verteidigungseinsätze entstehen nur aus Durchbrüchen. Durchbrüche sind die zentrale Mechanik der Front: Bei einem Sturm und mit kleiner Wahrscheinlichkeit an jedem Tag bricht eine Linie an einer Stelle. Der Durchbruch bleibt einige Tage offen, kostet die Linie täglich zusätzlich, und nur ein Verteidigungseinsatz des Helden schließt ihn. Erst dadurch ist Verteidigen je nach Lage die richtige Wahl (entschieden am 7. Dezember 2026, [Ergebnisse des Zahlenmodells](ergebnisse-zahlenmodell.md)). Die Balance hängt daran, wie schwer Verteidigungseinsätze im Spiel wirklich sind. Schritt 3 zeichnet deshalb ihre echten Erfolgsquoten auf.
+- In der Hölle liegen gefallene Soldaten der Menschen in Ketten, und die Dämonen saugen ihre Lebensenergie ab. Der Held kann sie befreien. Sie kehren in die Menschenwelt zurück und kämpfen dort an der Front. Befreite ergänzen den Nachschub aus dem gehaltenen Gebiet, sie ersetzen ihn nicht (Abschnitt 10). Wer an der Front viel verliert, findet unten mehr Gefangene. Das kann als bremsende Regel wirken (Abschnitt 5). Entschieden am 7. Dezember 2026. Ob die Werte tragen, prüft zuerst das Zahlenmodell (Ticket T12), ins Spiel kommt die Befreiung frühestens in Schritt 4.
+- Sehr selten findet der Held einen Hellbound der Nachhut in Ketten. Befreit kämpft er als besondere Elite-Einheit, als Offizier, an der Front (entschieden am 7. Dezember 2026).
 - Einsätze bestehen vor allem daraus, sich zu einem Ziel durchzukämpfen, etwa zu einem Portal, einem Artefakt oder einem Anführer (entschieden am 7. Dezember 2026, nach der Kampf-Probe). Die Kampf-Probe mit ihren Wellen prüft dafür nur die Grundlage: Angriffe, Ausweichen und Ankündigungen.
 
 **Vorschläge**
@@ -157,6 +160,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - In der Solo-Version hängt die Spielzeit nicht an der echten Zeit. Sie vergeht durch Handlungen, etwa Einsätze, und durch Tode des Helden, also seine Regeneration. Ob eine spätere gemeinsame Welt in Echtzeit läuft, ist offen.
 - Eine Prognose zeigt, wann ein Frontabschnitt voraussichtlich fällt, etwa „Abschnitt 2 fällt voraussichtlich in 6 Tagen“ (Einzelheiten in Abschnitt 5).
 - Eine aussichtslose Welt lässt sich aufgeben, dafür gibt es eine Teilbelohnung. So muss niemand eine verlorene Welt stundenlang zu Ende spielen.
+- Ein Einsatz in der Hölle dauert in echter Zeit etwa 10 bis 15 Minuten, ein Verteidigungseinsatz etwa 5 Minuten. Der Spieltag bleibt die Einheit der Spielzeit, ein Einsatz lässt also nicht mehrere Tage auf einmal vergehen. Laut Zahlenmodell hat die erste Welt etwa 20 Einsätze, davon etwa 9 zur Verteidigung, und dauert 35 bis 40 Spieltage. Das ergibt 2,6 bis 3,5 Stunden in Einsätzen und mit dem Strategie-Teil 3,2 bis 4,4 Stunden, also am oberen Rand der zwei bis vier Stunden. Echte Einsatzzeiten und die Zahl der Einsätze werden in Schritt 3 gemessen und dann neu beurteilt (entschieden am 7. Dezember 2026, Überschlagsrechnung im [Umsetzungsplan](umsetzungsplan.md)).
 - Story-Phasen werden durch Taten und durch Rückkehren des Helden ausgelöst, die die Dämonen beobachten, nicht durch bloße Überlebensdauer. Ein Tod zählt dabei erst mit einer Tat nach der Rückkehr, etwa dem Sieg über den Dämon, der den Helden getötet hat. So wird Sterben erzählerisch belohnt, ohne dass sich absichtliches Sterben lohnt, und der Name „The Revenant“ entsteht wie in der Story.
 
 **Vorschläge**
@@ -170,7 +174,6 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
   | Bauen und Zuweisen | keine |
   | Produktion | 2–6 Tage |
 
-- Ein Einsatz dauert in echter Zeit etwa 10 bis 15 Minuten. Die erste Welt hat damit im Mittel etwa 12 Einsätze und 35 bis 40 Spieltage (Überschlagsrechnung im [Umsetzungsplan](umsetzungsplan.md)).
 - „Tag beenden“ ist eine bewusste Aktion. Warten ist erlaubt, kostet aber Spielzeit, und Zeit hilft den Dämonen.
 - Spätere Welten werden vor allem über zusätzliche Linien je Abschnitt länger, nicht über mehr Abschnitte. Sonst verdünnt sich der Einfluss des einen Helden.
 - Pro Account-Stufe kommt eine Freischaltung dazu, mit den rund acht Freischaltungen von Version 1 also etwa acht Stufen. Je Welt aktiviert man zwei bis drei davon, sonst bestimmt die Wahl am Ende nur die Reihenfolge. Zuerst entstehen drei Freischaltungen, die übrigen leiten sich aus den häufigsten Niederlagen ab. Freischaltungen bringen vor allem neue Möglichkeiten und Zeit, etwa günstigere Übergänge in die Hölle oder Startenergie, statt pauschal höherer Werte.
@@ -178,7 +181,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Aufgeben zahlt genau die bis dahin verdiente Account-Erfahrung aus, ohne Zuschlag. So lohnt sich frühes Aufgeben nie mehr als Weiterspielen.
 - Jede Welt hat einen einzigen, automatisch gespeicherten Spielstand. Sonst macht Laden jeden Tod rückgängig.
 - Jede Welt unterscheidet sich durch Karte, Ereignisse und Eigenschaften des Fürsten, etwa „öffnet Portale schnell“ oder „schickt Jäger“.
-- Übergang zwischen den Welten: Fällt der Thron, erwacht der Held am Thron einer sehr ähnlichen Parallelwelt. Dort ist die Nachhut ebenfalls gefallen, auch sein Gegenstück, und er nimmt dessen Platz ein. Deshalb wird der Prolog nur einmal gespielt, und die Nachhut bleibt in jeder Welt tot. Er beginnt stärker, weil er Erinnerungen und Kraft aus früheren Welten mitbringt. Jeder Wechsel bindet ihn enger an den Thron. Die Umkehr der Bindung aus Abschnitt 5 der Story bleibt eine Drohung für später.
+- Übergang zwischen den Welten: Fällt der Thron, erwacht der Held am Thron einer sehr ähnlichen Parallelwelt. Dort ist die Nachhut ebenfalls gefallen, auch sein Gegenstück, und er nimmt dessen Platz ein. Deshalb wird der Prolog nur einmal gespielt, und die Nachhut bleibt in jeder Welt tot. Die einzige Ausnahme sind die sehr seltenen Offiziere der Nachhut, die der Held in der Hölle befreit (Abschnitt 4). Er beginnt stärker, weil er Erinnerungen und Kraft aus früheren Welten mitbringt. Jeder Wechsel bindet ihn enger an den Thron. Die Umkehr der Bindung aus Abschnitt 5 der Story bleibt eine Drohung für später.
 - Entscheidungen verzweigen über Weltzustand, Beziehungen und Enden statt über getrennte Handlungsstränge.
 
 ## 8. KI für Kirche, Dämonenfürst und Gegner
@@ -287,13 +290,14 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - **Tod des Helden:** kostet ihn eigene Energie, Zeit und einen Teil der Beute, die er bei sich trägt, aber keine Energie, die der Menschheit zugutekommt. Eingebaute Verbesserungen bleiben (Abschnitt 6).
 - **Spielzeit:** vergeht durch Handlungen und Tode des Helden (Abschnitt 7).
 - **Gerettete:** das Erfolgsmaß, das jede Welt erreicht (Abschnitt 5).
+- **Versorgung:** Rekruten und Material aus dem Gebiet, das die Menschheit hält. Sie ist keine Währung, die der Spieler ausgibt, sondern automatischer Nachschub: Aus ihr entstehen nach und nach Einheiten, und der Spieler entscheidet, welchem Abschnitt er sie zuweist. Fallen Linien, schrumpft sie. Dadurch lohnt sich Verteidigen auch dann, wenn ein Einsatz in der Hölle mehr Energie bringt. Entschieden am 7. Dezember 2026: Das Zahlenmodell rechnet schon so, und ohne Versorgung fiele der Vorsprung der gemischten Strategie unter den Zielwert ([Ergebnisse](ergebnisse-zahlenmodell.md)).
+- **Befreite:** gefallene Soldaten, die der Held in der Hölle aus den Ketten befreit. Sie kämpfen als eigene Truppen an der Front und ergänzen den Nachschub aus der Versorgung. Die seltenen Offiziere der Nachhut sind Elite-Einheiten (Abschnitt 4). Entschieden am 7. Dezember 2026, die Werte prüft zuerst das Zahlenmodell.
 
 **Vorschläge**
 - **Energie:** dämonische Energie aus der Hölle. In der Basis teilt der Spieler sie auf:
   - **Energie für die Front** bezahlt Verteidigungsanlagen und Ausrüstung der Truppen.
   - **Eigene Energie des Helden** bezahlt seine Verbesserungen, Übergänge in tiefere Höllenebenen und eine kürzere Regeneration. Jeder Tod kostet ihn einen Teil davon.
 - **Beute:** Energie, die der Held in der Hölle bei sich trägt. Aufgeteilt wird sie erst in der Basis, beim Tod geht ein Teil verloren (Abschnitt 6).
-- **Versorgung:** Rekruten und Material aus dem Gebiet, das die Menschheit hält. Sie bezahlt Einheiten und schrumpft, wenn Linien fallen. Dadurch lohnt sich Verteidigen auch dann, wenn ein Einsatz in der Hölle mehr Energie bringt. Zeigt das Zahlenmodell, dass Energie allein reicht, entfällt die Versorgung.
 - **Rückhalt der Kirche:** ein Wert von 0 bis 100. Der Spieler gibt ihn für Bitten aus, etwa um Verstärkung für einen Frontabschnitt. Gehaltene Linien, Gerettete und menschlich gebliebene Körperstellen heben ihn, dämonische Verbesserungen senken ihn. Niedriger Rückhalt löst die indirekten Mittel aus der Story aus: weniger Versorgung, weniger Freiwillige, ein Kamerad wendet sich ab. Zum offenen Gegner wird die Kirche in Version 1 nicht, denn sie braucht den Helden ([story.md](story.md), Abschnitt 10).
 - **Gerettete:** Gerettet ist, wer hinter eine gehaltene Linie gebracht wird. Jeder Tag, an dem eine Linie hält, bringt Gerettete. Fällt sie, gehen die Menschen davor verloren. Gerettete heben den Rückhalt der Kirche und zählen für die Account-Erfahrung.
 - Die Spielzeit wird in Spieltagen gemessen.
