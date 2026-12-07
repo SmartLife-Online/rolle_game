@@ -108,6 +108,7 @@ function Pruefe([string]$titel, [string[]]$argumente) {
 }
 Pruefe 'Import' '--import'
 Pruefe 'Test des Zahlenmodells' '--script', 'res://tests/test_sim.gd'
+Pruefe 'Test des Import-Skripts für Figuren' '--script', 'res://tests/test_figuren_einrichten.gd'
 Pruefe 'Test der Kampf-Probe' '--fixed-fps', '60', '--script', 'res://tests/test_kampf_probe.gd'
 
 Write-Host ""

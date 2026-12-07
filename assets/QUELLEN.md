@@ -25,6 +25,8 @@ Ein Paket mit vielen Dateien steht hier mit einer Zeile für seinen Ordner. Die 
 | `assets/figuren/universal_base_characters_standard/` | Quaternius, „Universal Base Characters“, https://quaternius.com/packs/universalbasecharacters.html, Download über https://quaternius.itch.io/universal-base-characters | CC0 1.0 (Paketseite und `License_Standard.txt`) | Standard, kostenlos, Datei `Universal Base Characters[Standard].zip` vom 16. Dezember 2025 | Zwei Figuren und acht Frisuren und Augenbrauen. Zwei Normal-Maps fehlen im Paket. Geladen am 7. Dezember 2026. |
 | `assets/bausaetze/kaykit_dungeon_pack_1_1_free/` | Kay Lousberg, „KayKit Dungeon Pack“ (früher „Dungeon Remastered“), https://kaylousberg.itch.io/kaykit-dungeon-pack | CC0 1.0 (Seite und `License.txt`) | 1.1 Free, kostenlos, Datei `Free 1.1` vom 16. Juli 2026 | 211 Teile als glTF mit einer Textur. Geladen am 7. Dezember 2026. |
 
+Neben der Figur und den Animationsdateien, die `werkzeuge/figuren_einrichten.gd` einrichtet, liegt je eine `<datei>.knochen.tres` mit der Knochenzuordnung. Das Skript erzeugt sie jederzeit neu, sie ist kein fremdes Asset.
+
 Quaternius hat seit dem 28. August 2026 auch eine eigene Lizenz (QAL v1.0, kein CC0, verbietet die Weitergabe der Assets). Die drei Pakete oben stehen laut Paketseite und Lizenzdatei unter CC0. Bei jedem weiteren Paket von Quaternius die Lizenz einzeln prüfen.
 
 ## KI-erzeugte Dateien

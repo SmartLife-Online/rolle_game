@@ -268,3 +268,99 @@ die Vollfassung lässt sich bei der Abnahme von Teil 2a (T10) entscheiden.
 - Die Änderungsliste der UAL 2 auf itch.io reicht bis Stand 2.2 vom 28. September 2026. Die ZIP-Datei der freien
   Fassung stammt vom 16. Juni 2026. Die späteren Änderungen betreffen die Clips `Fall` und `Sword_Light_…`, die in der
   freien Fassung nicht vorkommen.
+
+## 7. Dezember 2026, Import von Figur und Bibliotheken per Skript (KI, Ticket T07)
+
+### Ablauf
+
+`werkzeuge/figuren_einrichten.gd` richtet drei Dateien ein, die Liste steht am Anfang des Skripts:
+
+| Datei | Art | Importer | Skelettpfad | „Fix Silhouette“ |
+|---|---|---|---|---|
+| `assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf` | Figur | `scene` | `Armature/Skeleton3D` | aus |
+| `assets/animationen/ual1_standard/Unreal-Godot/UAL1_Standard.glb` | Bibliothek | `animation_library` | `Armature/Skeleton3D` | aus |
+| `assets/animationen/ual2_standard/Unreal-Godot/UAL2_Standard.glb` | Bibliothek | `animation_library` | `Armature/Skeleton3D` | aus |
+
+Das sind die Figur für den Helden und die beiden Dateien, aus denen die Rollentabelle oben Clips nennt. Die Dateien mit `_RM`, die zweite Figur, die Puppe und die Frisuren bleiben, wie Godot sie beim Sichten importiert hat.
+
+```text
+godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd
+godot --headless --path . --import
+godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd -- --pruefen
+```
+
+Je Datei entstehen `<datei>.knochen.tres` (die `BoneMap` mit `SkeletonProfileHumanoid`) und `<datei>.import`. Beide liegen unter `assets/` und stehen nicht im Git.
+
+### Ausgabe des Prüfmodus auf dem PC
+
+Stand vor der Nacharbeit nach dem Review. Die gültige Ausgabe steht unten unter „Nacharbeit nach dem Review“.
+
+Mit Godot 4.7.2, nach Einrichten und Import, Exit-Code 0:
+
+```text
+  ok      Figur res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf: Skelett GeneralSkeleton mit 65 Knochen, davon 53 Profilknochen, alle 17 Pflichtknochen zugeordnet
+  ok      Bibliothek res://assets/animationen/ual1_standard/Unreal-Godot/UAL1_Standard.glb: 43 Animationen, 2494 Spuren, alle auf %GeneralSkeleton, davon 2236 auf Profilknochen, die übrigen auf Knochen ohne Zuordnung: thumb_04_leaf_l, index_04_leaf_r, middle_04_leaf_r, pinky_04_leaf_r, ring_04_leaf_r, thumb_04_leaf_r
+  ok      Bibliothek res://assets/animationen/ual2_standard/Unreal-Godot/UAL2_Standard.glb: 43 Animationen, 2494 Spuren, alle auf %GeneralSkeleton, davon 2236 auf Profilknochen, die übrigen auf Knochen ohne Zuordnung: thumb_04_leaf_l, index_04_leaf_r, middle_04_leaf_r, pinky_04_leaf_r, ring_04_leaf_r, thumb_04_leaf_r
+3 Dateien, 0 mit Fehlern (Prüfung)
+Dauer: 0.3 s
+```
+
+### Gebrauchte Zeit
+
+- Einrichten: unter 1 Sekunde (0,5 s samt Start von Godot).
+- Import der drei neu eingerichteten Dateien: 7 bis 9 Sekunden, gemessen in drei Durchgängen.
+- Prüfmodus: unter 1 Sekunde (0,7 s samt Start von Godot).
+- Arbeit der KI an Skript, Test und Dokumenten: nach der Uhr des PCs rund eine Viertelstunde, gerechnet ab dem letzten Commit um 17:32 Uhr. Handarbeit im Editor gab es keine.
+
+### Befunde
+
+- **Knochentabelle:** Der Vorschlag aus dem Skelett-Befund oben stimmt und steht jetzt als `knochen_quaternius()` im Skript, für Figur und beide Bibliotheken dieselbe. 53 der 56 Profilknochen sind zugeordnet, es fehlen nur Augen und Kiefer, die das Skelett nicht hat. Die zwölf `_leaf`-Knochen bleiben ohne Zuordnung und behalten ihren Namen.
+- **Nach dem Import** heißt das Skelett der Figur `Armature/GeneralSkeleton` und ist als `%GeneralSkeleton` erreichbar. Die Knochen heißen wie im Profil, etwa `Hips`, `Spine` und `LeftUpperArm`.
+- **„Fix Silhouette“ bleibt aus.** Alle drei Dateien stehen in T-Pose wie das Profil, und die Sichtprobe unten zeigt keine verschobene Haltung. Mit eingeschalteter Option wurde nicht verglichen. Für Figuren in A-Pose aus Teil 2b schaltet der Eintrag in der Liste sie ein.
+- **Spuren auf Endknochen:** Je Bibliothek zeigen 2236 der 2494 Spuren auf Profilknochen. Die übrigen 258 gehören zu sechs Endknochen der Finger, die Godot als Knochen ohne Zuordnung erhält. Die Figur hat dieselben Knochen. Bei einem Skelett ohne sie lässt der `AnimationPlayer` die Spur aus, ohne Meldung und ohne den Skelettknoten zu bewegen (geprüft mit einem Wegwerf-Skript außerhalb des Repos an einem Skelett, das nur `Hips` hat). Die Import-Option `retarget/remove_tracks/unmapped_bones` würde diese Spuren entfernen. Sie ist nicht gesetzt, das Ticket nennt nur `BoneMap` und „Fix Silhouette“. Überholt: Seit der Nacharbeit unten ist die Option gesetzt.
+- **Clips:** Je Bibliothek 43 Animationen, wie beim Sichten gezählt. Die Endung `_Loop` fehlt, `Idle` ist als Schleife markiert.
+- **Sichtprobe der KI, kein Urteil über den Look:** Ein Wegwerf-Skript außerhalb des Repos hat acht Kopien der Figur nebeneinander gerendert, eine in Ruhepose und je eine in einem Bild aus `Idle`, `Jog_Fwd`, `Sword_Regular_A`, `Sword_Attack`, `Hit_Chest`, `Roll` und `Death01`, die Bibliotheken unter den Namen `ual1` und `ual2` an einem `AnimationPlayer` der Figur. Die Ruhepose ist eine T-Pose, die sieben Posen zeigen erkennbar Stehen, Laufen, zwei Hiebe, Treffer, Rolle und Liegen. Verdrehte Glieder oder ein verzerrtes Netz waren in dieser Größe nicht zu sehen. Hände, Finger und der Bewegungsablauf sind damit nicht beurteilt. Das Urteil aus der Spielkamera fällt der Inhaber in T08.
+- **UIDs wechseln:** Das Skript ersetzt die `.import`-Datei vollständig, also auch die UID darin. Godot vergab beim Import danach jedes Mal eine andere UID als im Durchgang davor, in vier Durchgängen abwechselnd zwei Werte je Datei. Verweise auf Figur und Bibliotheken nennen deshalb den Pfad, nicht die UID. T08 trägt Pfade in `kampf_werte.gd` ein.
+- **Fehlerfälle mit echten Dateien,** einmal von Hand ausgelöst: Der Prüfmodus direkt nach dem Einrichten, ohne Import, meldet je Datei „nicht als Szene importiert“ beziehungsweise „nicht als AnimationLibrary importiert“ und endet mit Exit-Code 1. Ein falscher Knochenname in der Tabelle (`neck_99` für `Neck`) erscheint nach dem Import als „Der Profilknochen Neck fehlt im importierten Skelett“. Ein falscher Skelettpfad bei einer Bibliothek erscheint als „2408 von 2408 Spuren zeigen nicht auf %GeneralSkeleton“. Ein falscher Knochenname bei einer Bibliothek blieb in diesem Stand ohne Meldung (Nacharbeit unten).
+- **Meldungen des Imports:** unverändert nur die zwei fehlenden Normal-Maps der Figur (Weitere Funde oben), Exit-Code 0.
+
+### Nacharbeit nach dem Review (7. Dezember 2026)
+
+Das Review fand zwei Lücken. Beide sind geschlossen, die Einträge oben bleiben als Verlauf stehen.
+
+**Spuren auf Knochen ohne Zuordnung.** Die `.import`-Datei jedes Eintrags enthält jetzt zusätzlich `"retarget/remove_tracks/unmapped_bones": true`. Der Import entfernt damit die 258 Spuren je Bibliothek, die auf Endknochen der Finger zeigten. Im Prüfmodus ist jede Spur, die nicht auf `%GeneralSkeleton:<Profilknochen>` zeigt, ein Fehler mit Datei, Clip und Pfad. Einzeln genannt werden je Datei höchstens fünf solche Spuren, dazu immer die Gesamtzahl. Eine Bibliothek ohne eine einzige Spur ist ebenfalls ein Fehler. Das Skelett der Figur behält alle 65 Knochen, die Option entfernt nur Spuren.
+
+Ausgabe des Prüfmodus auf dem PC, mit Godot 4.7.2, nach Einrichten und Import, Exit-Code 0. Davor stehen die vier Zeilen zu den zwei fehlenden Normal-Maps der Figur (Weitere Funde oben), weil das Skript die Quelldatei jetzt liest (überholt, siehe „Zweites Review“ unten: Die Zeilen erscheinen nicht mehr):
+
+```text
+  ok      Figur res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf: Skelett GeneralSkeleton mit 65 Knochen, davon 53 Profilknochen, alle 17 Pflichtknochen zugeordnet
+  ok      Bibliothek res://assets/animationen/ual1_standard/Unreal-Godot/UAL1_Standard.glb: 43 Animationen, 2236 Spuren, alle auf %GeneralSkeleton:<Profilknochen>
+  ok      Bibliothek res://assets/animationen/ual2_standard/Unreal-Godot/UAL2_Standard.glb: 43 Animationen, 2236 Spuren, alle auf %GeneralSkeleton:<Profilknochen>
+3 Dateien, 0 mit Fehlern (Prüfung)
+Dauer: 1.1 s
+```
+
+**Knochennamen, die es in der Datei nicht gibt.** Godot meldet beim Import nicht, wenn die `BoneMap` einen Knochen nennt, den die Datei nicht hat. Bei einer Figur fiel das im Prüfmodus auf, bei einer Bibliothek nicht: Mit `LeftUpperArm → upperarm_x` meldete er „ok“ (Messung des Reviews: 2193 statt 2236 Spuren mit der Option oben, der Oberarm ohne Spur). Jetzt lesen Einrichten und Prüfmodus zuerst die Knochen der Quelldatei über `GLTFDocument` und vergleichen sie mit der Tabelle, auch wenn schon ein gültiger Import vorliegt.
+
+Befunde dazu:
+
+- **Tippfehler mit den echten Dateien ausgelöst:** In der Tabelle stand vorübergehend `upperarmx` statt `upperarm`. Das Einrichten meldete je Datei zwei Fehler, etwa „…/UAL1_Standard.glb: Der Knochen upperarmx_l für den Profilknochen LeftUpperArm kommt in der Datei nicht vor.“, und endete mit Exit-Code 1. Die drei `.import`-Dateien und die `BoneMap`-Dateien blieben unverändert (Prüfsummen vorher und nachher gleich). Der Prüfmodus meldete dieselben sechs Fehler und endete mit Exit-Code 1, obwohl der gültige Import aus dem Lauf davor noch vorlag. Danach stand die Tabelle wieder richtig, der Prüfmodus endete mit Exit-Code 0.
+- **Knochennamen der Quelldatei:** `GLTFDocument.append_from_file` liefert die Namen, wie sie in der Datei stehen, auch mit Doppelpunkt. Tabelle und Datei laufen deshalb beide durch `knochenname()`, bevor sie verglichen werden. Geprüft im Test an einer erfundenen glTF-Datei mit Mixamo-Namen.
+- **Zeiten:** Das Lesen einer Quelldatei dauert 0,2 bis 0,4 Sekunden. Einrichten 0,9 Sekunden, Prüfmodus 1,1 Sekunden, Import der drei Dateien 6 Sekunden. Neuere Zeiten unter „Zweites Review“ unten.
+- **Sichtprobe wiederholt:** Dieselben acht Standbilder wie oben, nach dem neuen Import, ohne sichtbaren Unterschied. Es gelten dieselben Grenzen.
+- **Nur glTF:** Die Prüfung der Quelldatei liest `.glb` und `.gltf`. Eine Datei in einem anderen Format, etwa `.fbx`, meldete sie als nicht lesbar. Kommt in Teil 2b ein solches Format dazu, braucht das Skript dafür einen eigenen Leser.
+
+**Zweites Review, ebenfalls am 7. Dezember 2026.** Fünf kleinere Punkte, alle umgesetzt:
+
+- **Quelldatei ohne Netze und Materialien lesen:** `fehler_in_der_quelldatei()` ruft `append_from_file()` jetzt mit `GLTFDocument.IMPORT_FLAG_DISCARD_MESHES_AND_MATERIALS` auf. Godot lädt dabei keine Texturen. Die Meldungen `Can't open file` zu den zwei fehlenden Normal-Maps der Figur erscheinen bei Einrichten und Prüfmodus nicht mehr, nur noch beim Import selbst. Das Lesen der Figur dauert rund 10 Millisekunden statt 0,4 Sekunden, das einer Bibliothek weiter rund 0,25 Sekunden, weil ihre Animationen bleiben. Einrichten 0,6 Sekunden, Prüfmodus 0,9 Sekunden.
+- **Skelettpfad gegen die Quelldatei:** Nach dem Lesen erzeugt `GLTFDocument.generate_scene()` die Szene, wie der Import sie aufbaut, und der Skelettpfad des Eintrags wird darin aufgelöst. Bei Figur und beiden Bibliotheken liegt unter `Armature/Skeleton3D` ein `Skeleton3D` mit 65 Knochen. Die Knochennamen für den Vergleich mit der Tabelle kommen nur noch aus diesem Skelett. Sie tragen dort schon den Unterstrich statt des Doppelpunkts. Vorher schrieb das Einrichten bei falschem Skelettpfad mit Exit-Code 0 eine `.import`-Datei, und erst der Prüfmodus nach dem Import meldete den Fehler.
+- **Falscher Skelettpfad mit den echten Dateien ausgelöst:** Für `UAL2_Standard.glb` stand vorübergehend `Armature/Skelett` in der Liste. Das Einrichten meldete „…/UAL2_Standard.glb: Unter dem Skelettpfad Armature/Skelett liegt in der Datei kein Skelett.“, schrieb die beiden anderen Dateien und endete mit Exit-Code 1. Die `.import`-Datei von UAL2 blieb die vollständige aus dem Import davor. Der Prüfmodus meldete denselben Fehler mit Exit-Code 1. Danach stand die Liste wieder richtig, Einrichten, Import und Prüfmodus endeten mit Exit-Code 0.
+- **Szene, die sich nicht instanziieren lässt:** Liefert `instantiate()` für eine Figur `null`, brach die Prüfung bisher mit einem Skriptfehler ab, und die Figur galt als in Ordnung. Jetzt meldet sie „Die importierte Szene lässt sich nicht instanziieren.“ Nachgestellt mit einer leeren `PackedScene` über ein Wegwerf-Skript außerhalb des Repos, mit echten Dateien trat der Fall nicht auf.
+- **Absolute Spuren:** Eine Spur `/%GeneralSkeleton:Hips` gilt im Prüfmodus jetzt als falsch. Godots Import erzeugt solche Pfade nicht, in den Bibliotheken kommt keine vor.
+
+Die Ausgabe des Prüfmodus mit den Assets ist dieselbe wie oben unter „Nacharbeit nach dem Review“ (je Bibliothek 43 Animationen und 2236 Spuren, Exit-Code 0), ohne die Zeilen zu den Normal-Maps davor und mit `Dauer: 0.9 s`.
+
+**Drittes Review, ebenfalls am 7. Dezember 2026.** Ein Punkt, umgesetzt:
+
+- **Skelettpfad in Godots Schreibweise:** `get_node_or_null()` findet das Skelett auch über `./Armature/Skeleton3D`, `Armature//Skeleton3D`, `Armature/Skeleton3D/` oder `Armature/Skeleton3D:root`. Solche Pfade bestanden deshalb die Prüfung vor dem Schreiben. Die `.import`-Datei bekam dann etwa den Schlüssel `PATH:./Armature/Skeleton3D`, den der Import nicht erkennt: Die BoneMap blieb ohne Wirkung, das Einrichten endete trotzdem mit Exit-Code 0, und erst der Prüfmodus meldete „2408 von 2408 Spuren …“ (Messung des Reviews). Jetzt vergleicht `fehler_in_der_quelldatei()` den Pfad mit `get_path_to()` des gefundenen Skeletts und meldet eine abweichende Schreibweise mit dem richtigen Pfad. Der Pfad wird nicht still umgeschrieben, die Liste bleibt die einzige Quelle.
+- **Mit Kopien der echten Dateien ausgelöst,** in einem Wegwerf-Projekt außerhalb des Repos: `./Armature/Skeleton3D` für `UAL1_Standard.glb`. Das Einrichten meldete „…/UAL1_Standard.glb: Der Skelettpfad ./Armature/Skeleton3D ist nicht in Godots Schreibweise, richtig ist Armature/Skeleton3D.“ und endete mit Exit-Code 1. `.import`-Datei und `BoneMap` dieser Datei blieben unverändert (Prüfsummen gleich). Der Prüfmodus meldete denselben Fehler mit Exit-Code 1. Mit der echten Liste im Repo endet der Prüfmodus mit Exit-Code 0, Ausgabe wie oben, `Dauer: 0.9 s`.

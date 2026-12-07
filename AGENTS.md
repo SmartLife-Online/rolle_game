@@ -35,12 +35,15 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 | Projekt laden und die Kampf-Probe 300 Bilder laufen lassen | `godot --headless --path . --quit-after 300` | wenige Sekunden |
 | Test der Kampf-Probe | `godot --headless --path . --fixed-fps 60 --script res://tests/test_kampf_probe.gd` | etwa 1 Minute |
 | Test des Zahlenmodells | `godot --headless --path . --script res://tests/test_sim.gd` | wenige Sekunden |
+| Test des Import-Skripts für Figuren | `godot --headless --path . --script res://tests/test_figuren_einrichten.gd` | etwa 1 Sekunde |
+| Import von Figuren und Animationen einrichten, braucht die Assets, danach `--import` (README) | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd` | etwa 1 Sekunde |
+| Eingerichteten Import prüfen, nach `--import` | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd -- --pruefen` | etwa 1 Sekunde |
 | Simulation kurz | `godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile mittel --stufen 0` | wenige Sekunden |
 | Simulation voll | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000` | etwa 2 Minuten |
 | Wirkung der bremsenden Regeln | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --vergleich` | knapp 1 Minute |
 | Bild über Higgsfield erzeugen, kostet Guthaben (README) | `python werkzeuge/bild.py "Auftragstext" --ordner umgebungen --name name` | etwa 1 Minute je Bild |
 
-Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript während des Tests mit einem Laufzeitfehler (`SCRIPT ERROR`) abbricht. `sim/lauf.gd` endet mit Code 2 bei falschen Argumenten und mit 1, wenn die CSV nicht geschrieben werden kann. Alle Schalter der Simulation stehen am Anfang von `sim/lauf.gd`.
+Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript während des Tests mit einem Laufzeitfehler (`SCRIPT ERROR`) abbricht. `sim/lauf.gd` endet mit Code 2 bei falschen Argumenten und mit 1, wenn die CSV nicht geschrieben werden kann. Alle Schalter der Simulation stehen am Anfang von `sim/lauf.gd`. `werkzeuge/figuren_einrichten.gd` endet mit Code 1, sobald eine Datei einen Fehler meldet, also auch in einem Klon ohne Assets, und mit 2 bei einem unbekannten Schalter.
 
 ## Zahlenmodell
 
@@ -59,6 +62,7 @@ Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript w
 
 - `ObjectDB instances were leaked at exit` mit `AudioStreamWAV` am Ende des Kampf-Tests ist harmlos. Godot gibt im Kopfmodus Klänge, die mehrfach abgespielt wurden, beim Beenden nicht frei. Das lässt sich in einem leeren Projekt nachstellen.
 - Unter Linux ohne Audiogerät meldet Godot beim Start `ERR_CANT_OPEN` für den Audiotreiber. Auch das ist harmlos.
+- Der Test des Import-Skripts gibt zwei Fehler der Engine aus: `glTF: Error parsing .gltf JSON data` und direkt danach `Condition "err != OK" is true. Returning: err`. Beide sind die erwartete Folge des Falls „unlesbare Datei“, den der Test dort prüft.
 
 ## Notizen
 

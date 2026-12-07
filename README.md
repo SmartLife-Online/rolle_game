@@ -32,7 +32,7 @@ Voraussetzung ist [Git für Windows](https://git-scm.com/download/win).
    powershell -ExecutionPolicy Bypass -File .\einrichten.ps1
    ```
 
-   Es lädt Godot 4.7.2 (Standard-Version, nicht .NET) von der offiziellen Seite auf GitHub, prüft die Prüfsumme und entpackt es nach `%LOCALAPPDATA%\Programs\Godot\4.7.2`. Dann legt es den Befehl `godot` an und nimmt ihn in den `PATH` des Benutzers auf. Außerdem trägt es „Hellbound (Godot)“ ins Startmenü ein, importiert das Projekt und führt beide Tests aus. Es braucht keine Administratorrechte und lässt sich gefahrlos wiederholen, etwa nachdem das Repo verschoben wurde.
+   Es lädt Godot 4.7.2 (Standard-Version, nicht .NET) von der offiziellen Seite auf GitHub, prüft die Prüfsumme und entpackt es nach `%LOCALAPPDATA%\Programs\Godot\4.7.2`. Dann legt es den Befehl `godot` an und nimmt ihn in den `PATH` des Benutzers auf. Außerdem trägt es „Hellbound (Godot)“ ins Startmenü ein, importiert das Projekt und führt die Tests aus. Es braucht keine Administratorrechte und lässt sich gefahrlos wiederholen, etwa nachdem das Repo verschoben wurde.
 3. Ein neues Terminal öffnen und prüfen: `godot --version` zeigt `4.7.2.stable.official…`.
 
 `godot` startet die Konsolenfassung von Godot. Sie zeigt Ausgaben im Terminal und liefert den Exit-Code, das brauchen Tests und Simulation. Der Befehl funktioniert in Eingabeaufforderung, PowerShell und Git Bash, also auch für KI-Werkzeuge wie Claude Code.
@@ -77,15 +77,31 @@ godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile m
 - Alle Startwerte stehen in `sim/sim_werte.gd`. Die Schalter des Laufs stehen am Anfang von `sim/lauf.gd`.
 - Ergebnisse und Erklärung: `docs/ergebnisse-zahlenmodell.md`.
 
+## Figuren und Animationen (Schritt 2)
+
+Die Import-Einstellungen für Figuren und Animationsdateien schreibt ein Skript, weil `.import`-Dateien nicht im Git stehen. Es braucht die Assets aus `assets/QUELLEN.md`, Abschnitt „Pakete“:
+
+```text
+godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd
+godot --headless --path . --import
+godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd -- --pruefen
+```
+
+- Der erste Befehl speichert je Datei die Knochenzuordnung als `<datei>.knochen.tres` neben die Datei und schreibt deren `.import`-Datei neu. Der zweite importiert. Der dritte prüft: Das Skelett jeder Figur heißt `GeneralSkeleton` und hat alle Pflichtknochen von Godots Humanoid-Profil, und die Spuren jeder Animationsbibliothek zeigen auf `%GeneralSkeleton:<Profilknochen>`. Spuren auf Knochen ohne Profilknochen entfernt der Import. Jede so importierte Figur kann die Bibliotheken nutzen.
+- Welche Dateien eingerichtet werden, steht in der Liste am Anfang von `werkzeuge/figuren_einrichten.gd`: Pfad, Art (Figur oder Bibliothek), Pfad des Skeletts, Knochentabelle und „Fix Silhouette“. Eine neue Figur bekommt dort einen Eintrag.
+- Vor dem Schreiben und vor dem Prüfen vergleicht das Skript Skelettpfad und Knochentabelle jedes Eintrags mit der Datei. Fehlt eine Datei, liegt unter dem Skelettpfad kein Skelett, steht der Skelettpfad nicht in Godots Schreibweise (etwa `./Armature/Skeleton3D` statt `Armature/Skeleton3D`), stimmt eine Knochentabelle nicht oder nennt sie einen Knochen, den das Skelett nicht hat, nennt das Skript Datei und Skelettpfad oder Knochen, schreibt für diese Datei nichts und endet mit Exit-Code 1. In einem frischen Klon ohne Assets meldet es deshalb die fehlenden Dateien.
+- Nach jedem Einrichten vergibt Godot beim Import eine andere UID für die Datei. Verweise auf Figuren und Bibliotheken nennen deshalb den Pfad (`res://assets/…`), nicht die UID.
+
 ## Tests
 
 ```text
 godot --headless --path . --script res://tests/pruefe_skripte.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/test_kampf_probe.gd
 godot --headless --path . --script res://tests/test_sim.gd
+godot --headless --path . --script res://tests/test_figuren_einrichten.gd
 ```
 
-Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die beiden anderen sind die Tests von Kampf-Probe und Zahlenmodell. Alle drei nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
+Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die anderen sind die Tests von Kampf-Probe, Zahlenmodell und Import-Skript für Figuren. Alle laufen ohne Assets, nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
 
 ## Ordner
 
@@ -96,7 +112,7 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 | `sim/` | Weltsimulation und Lauf des Zahlenmodells |
 | `tests/` | Tests und Skriptprüfung im Kopfmodus |
 | `tickets/` | Arbeitspakete im Format von Smart Tickets, mit Vorlage und Übersicht |
-| `werkzeuge/` | Hilfsskripte außerhalb des Spiels, etwa für Bilder aus Higgsfield |
+| `werkzeuge/` | Hilfsskripte außerhalb des Spiels, etwa für Bilder aus Higgsfield und den Import von Figuren |
 | `assets/` | Modelle, Geräusche, Texturen. Nicht im Git, nur `QUELLEN.md` |
 | `reports/` | Berichte aus Recherchen |
 | `research_notes/` | Notizen und Quellen hinter den Berichten, überwiegend auf Englisch |
