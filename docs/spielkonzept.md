@@ -4,7 +4,7 @@
 
 ## Kurzbeschreibung
 
-Hellbound ist ein Einzelspieler-Spiel aus zwei Teilen. Im Action-Teil steuert man den Helden direkt, in Einsätzen in der Hölle und an der Front der Menschenwelt. Im Strategie-Teil baut man die eigene Basis aus und produziert Truppen, die die Verteidigungslinien halten.
+Hellbound ist ein Einzelspieler-Spiel aus zwei Teilen. Im Action-Teil steuert man den Helden direkt, in Einsätzen in der Hölle und an der Front der Menschenwelt. Im Strategie-Teil baut man die eigene Basis aus und weist die Truppen, die aus dem gehaltenen Gebiet nachrücken, den Verteidigungslinien zu.
 
 Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Ziel ist, die Menschheit so lange wie möglich am Leben zu halten. Den Dämonenfürsten zu besiegen ist möglich, aber nahezu unschaffbar. Nach jedem Durchgang erwacht der Held in einer neuen, sehr ähnlichen Parallelwelt. Eine Account-Stufe sorgt dafür, dass er dort stärker beginnt.
 
@@ -13,7 +13,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 **Entschieden**
 - Entwicklung allein mit KI-Unterstützung.
 - Bis Schritt 3 des Umsetzungsplans urteilt nur der Inhaber, ohne Rückmeldung anderer Spieler (entschieden am 7. Dezember 2026). Ob Testspieler die erste spielbare Schleife prüfen, wird vor Schritt 3 entschieden.
-- Bilder entstehen mit Higgsfield: die Bilder der Einheiten im Strategie-Teil, Vorlagen für Gegenstände und Umgebungen, Hintergrundbilder und Standbilder, später vielleicht auch Videos im Spiel. Die Charakterblätter für die 3D-Figuren, also Held und Gegner, entstehen direkt im 3D-Werkzeug (Abschnitt 9). Geändert am 7. Dezember 2026, vorher sollte Higgsfield auch die Vorlagen der 3D-Figuren liefern.
+- Bilder entstehen mit Higgsfield: die Bilder der Einheiten im Strategie-Teil, Vorlagen für Gegenstände und Umgebungen, Hintergrundbilder und Standbilder, später vielleicht auch Videos im Spiel. Die Charakterblätter für die 3D-Figuren, also Held und Gegner, entstehen direkt im 3D-Werkzeug (Abschnitt 9). Geändert am 7. Dezember 2026, vorher sollte Higgsfield auch die Vorlagen der 3D-Figuren liefern. Zugang über die Higgsfield-API mit Guthaben nach Verbrauch statt über ein Abo, seit 7. Dezember 2026. Das Skript `werkzeuge/bild.py` erzeugt die Bilder und trägt sie in `assets/QUELLEN.md` ein (README).
 - Das Spiel ist zunächst nur für den eigenen Gebrauch und für Freunde gedacht. Kosten und Datenschutz der KI-Dienste werden erst geklärt, wenn eine Veröffentlichung ansteht.
 - Zuerst spielt jeder in seiner eigenen Welt, weil das schneller zu entwickeln ist. Eine gemeinsame Welt ist eine Option für eine spätere Version.
 - Konzept und Code des Spiels stehen öffentlich in diesem Repo, damit andere LLMs beides lesen können. Assets wie Bilder, Grafiken, Videos, Audio und 3D-Modelle kommen nie ins Git. Sie werden dafür zu groß, und ein öffentliches Repo wäre bereits eine Veröffentlichung: Viele Lizenzen erlauben zwar, Modelle oder Animationen im Spiel zu nutzen, aber nicht, die Dateien weiterzugeben. Die Assets liegen nur im Projektordner auf dem PC und in dessen Datensicherung.
@@ -50,7 +50,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 **Entschieden**
 - Das Spiel hat zwei Teile:
   - **Action:** Der Held wird direkt gesteuert.
-  - **Strategie:** Basis ausbauen, Einheiten produzieren und Frontabschnitten zuweisen. Die Schlachten laufen automatisch ab.
+  - **Strategie:** Basis ausbauen und die Einheiten, die als Nachschub aus der Versorgung entstehen, Frontabschnitten zuweisen (Abschnitt 10). Die Schlachten laufen automatisch ab.
 - Der Spieler befehligt nur seine eigenen Truppen. Die übrigen Frontabschnitte hält die Kirche, gesteuert von einer KI (Abschnitt 8).
 - Der Held kämpft auch in der Menschenwelt, wenn eine Linie bricht.
 
@@ -60,7 +60,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Daraus ergibt sich die zentrale Entscheidung des Spiels: selbst eine Linie verteidigen oder in der Hölle die nächste Welle schwächen. Je nach Lage muss beides die richtige Wahl sein können.
 - Eine Einsatzvorschau zeigt, was ein Einsatz an der Front voraussichtlich bewirkt. Kampfberichte nennen die Ursachen eines Ausgangs, etwa zu wenige Truppen, ein Portal im Rücken oder einen Abzug der Kirche. Die Ursachen stammen aus den Spieldaten.
 - Der Strategie-Teil bleibt bewusst einfach: Karte, Menüs, Zahlen und Kampfberichte. Einheiten brauchen dann nur Bilder, keine 3D-Modelle. Trotzdem braucht er echte Entscheidungen:
-  - Einheiten als Konter gegen bestimmte Gegner;
+  - Einheiten als Konter gegen bestimmte Gegner, falls der Spieler die Art der Einheiten wählt (in Schritt 3 klären, Abschnitt 10);
   - Zuweisungen mit Risiko;
   - die Verwendung der Energie, für Front oder Held, sofort oder später;
   - Bitten an die Kirche, die Rückhalt kosten (Abschnitt 10).
@@ -73,7 +73,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Verteidigungseinsätze in der Menschenwelt, wenn eine Linie bricht.
 - Portale der Dämonen schließen (Abschnitt 5).
 - Der Prolog wird nur in der ersten Welt gespielt.
-- Verteidigungseinsätze entstehen nur aus Durchbrüchen. Durchbrüche sind die zentrale Mechanik der Front: Bei einem Sturm und mit kleiner Wahrscheinlichkeit an jedem Tag bricht eine Linie an einer Stelle. Der Durchbruch bleibt einige Tage offen, kostet die Linie täglich zusätzlich, und nur ein Verteidigungseinsatz des Helden schließt ihn. Erst dadurch ist Verteidigen je nach Lage die richtige Wahl (entschieden am 7. Dezember 2026, [Ergebnisse des Zahlenmodells](ergebnisse-zahlenmodell.md)). Die Balance hängt daran, wie schwer Verteidigungseinsätze im Spiel wirklich sind. Schritt 3 zeichnet deshalb ihre echten Erfolgsquoten auf.
+- Verteidigungseinsätze entstehen nur aus Durchbrüchen. Durchbrüche sind die zentrale Mechanik der Front: Bei einem Sturm und mit kleiner Wahrscheinlichkeit an jedem Tag bricht eine Linie an einer Stelle. Der Durchbruch bleibt einige Tage offen, im Modell fünf, und kostet die Linie täglich zusätzlich. Danach endet er von selbst. Vorzeitig schließt ihn nur ein erfolgreicher Verteidigungseinsatz des Helden. Erst dadurch ist Verteidigen je nach Lage die richtige Wahl (entschieden am 7. Dezember 2026, [Ergebnisse des Zahlenmodells](ergebnisse-zahlenmodell.md)). Die Balance hängt daran, wie schwer Verteidigungseinsätze im Spiel wirklich sind. Schritt 3 zeichnet deshalb ihre echten Erfolgsquoten auf.
 - In der Hölle liegen gefallene Soldaten der Menschen in Ketten, und die Dämonen saugen ihre Lebensenergie ab. Der Held kann sie befreien. Sie kehren in die Menschenwelt zurück und kämpfen dort an der Front. Befreite ergänzen den Nachschub aus dem gehaltenen Gebiet, sie ersetzen ihn nicht (Abschnitt 10). Wer an der Front viel verliert, findet unten mehr Gefangene. Das kann als bremsende Regel wirken (Abschnitt 5). Entschieden am 7. Dezember 2026. Ob die Werte tragen, prüft zuerst das Zahlenmodell (Ticket T12), ins Spiel kommt die Befreiung frühestens in Schritt 4.
 - Sehr selten findet der Held einen Hellbound der Nachhut in Ketten. Befreit kämpft er als besondere Elite-Einheit, als Offizier, an der Front (entschieden am 7. Dezember 2026).
 - Einsätze bestehen vor allem daraus, sich zu einem Ziel durchzukämpfen, etwa zu einem Portal, einem Artefakt oder einem Anführer (entschieden am 7. Dezember 2026, nach der Kampf-Probe). Die Kampf-Probe mit ihren Wellen prüft dafür nur die Grundlage: Angriffe, Ausweichen und Ankündigungen.
@@ -160,7 +160,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - In der Solo-Version hängt die Spielzeit nicht an der echten Zeit. Sie vergeht durch Handlungen, etwa Einsätze, und durch Tode des Helden, also seine Regeneration. Ob eine spätere gemeinsame Welt in Echtzeit läuft, ist offen.
 - Eine Prognose zeigt, wann ein Frontabschnitt voraussichtlich fällt, etwa „Abschnitt 2 fällt voraussichtlich in 6 Tagen“ (Einzelheiten in Abschnitt 5).
 - Eine aussichtslose Welt lässt sich aufgeben, dafür gibt es eine Teilbelohnung. So muss niemand eine verlorene Welt stundenlang zu Ende spielen.
-- Ein Einsatz in der Hölle dauert in echter Zeit etwa 10 bis 15 Minuten, ein Verteidigungseinsatz etwa 5 Minuten. Der Spieltag bleibt die Einheit der Spielzeit, ein Einsatz lässt also nicht mehrere Tage auf einmal vergehen. Laut Zahlenmodell hat die erste Welt etwa 20 Einsätze, davon etwa 9 zur Verteidigung, und dauert 35 bis 40 Spieltage. Das ergibt 2,6 bis 3,5 Stunden in Einsätzen und mit dem Strategie-Teil 3,2 bis 4,4 Stunden, also am oberen Rand der zwei bis vier Stunden. Echte Einsatzzeiten und die Zahl der Einsätze werden in Schritt 3 gemessen und dann neu beurteilt (entschieden am 7. Dezember 2026, Überschlagsrechnung im [Umsetzungsplan](umsetzungsplan.md)).
+- Ein Einsatz in der Hölle dauert in echter Zeit etwa 10 bis 15 Minuten, ein Verteidigungseinsatz etwa 5 Minuten. Der Spieltag ist die Recheneinheit der Spielzeit: Ein Verteidigungseinsatz dauert einen Spieltag, ein Einsatz in der Hölle je nach Tiefe ein bis drei Spieltage, die einzeln ablaufen. Verworfen ist nur, Einsätze zusätzlich mehrere Tage überspringen zu lassen, um die Zahl der Einsätze zu senken. Laut Zahlenmodell hat die erste Welt etwa 20 Einsätze, davon etwa 9 zur Verteidigung, und dauert 35 bis 40 Spieltage. Das ergibt 2,6 bis 3,5 Stunden in Einsätzen und mit dem Strategie-Teil 3,2 bis 4,4 Stunden. Die Schätzung liegt damit teilweise über dem Ziel von zwei bis vier Stunden, um bis zu 0,4 Stunden. Schritt 3 prüft das. Echte Einsatzzeiten und die Zahl der Einsätze werden in Schritt 3 gemessen und dann neu beurteilt (entschieden am 7. Dezember 2026, Überschlagsrechnung im [Umsetzungsplan](umsetzungsplan.md)).
 - Story-Phasen werden durch Taten und durch Rückkehren des Helden ausgelöst, die die Dämonen beobachten, nicht durch bloße Überlebensdauer. Ein Tod zählt dabei erst mit einer Tat nach der Rückkehr, etwa dem Sieg über den Dämon, der den Helden getötet hat. So wird Sterben erzählerisch belohnt, ohne dass sich absichtliches Sterben lohnt, und der Name „The Revenant“ entsteht wie in der Story.
 
 **Vorschläge**
@@ -290,10 +290,11 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - **Tod des Helden:** kostet ihn eigene Energie, Zeit und einen Teil der Beute, die er bei sich trägt, aber keine Energie, die der Menschheit zugutekommt. Eingebaute Verbesserungen bleiben (Abschnitt 6).
 - **Spielzeit:** vergeht durch Handlungen und Tode des Helden (Abschnitt 7).
 - **Gerettete:** das Erfolgsmaß, das jede Welt erreicht (Abschnitt 5).
-- **Versorgung:** Rekruten und Material aus dem Gebiet, das die Menschheit hält. Sie ist keine Währung, die der Spieler ausgibt, sondern automatischer Nachschub: Aus ihr entstehen nach und nach Einheiten, und der Spieler entscheidet, welchem Abschnitt er sie zuweist. Fallen Linien, schrumpft sie. Dadurch lohnt sich Verteidigen auch dann, wenn ein Einsatz in der Hölle mehr Energie bringt. Entschieden am 7. Dezember 2026: Das Zahlenmodell rechnet schon so, und ohne Versorgung fiele der Vorsprung der gemischten Strategie unter den Zielwert ([Ergebnisse](ergebnisse-zahlenmodell.md)).
+- **Versorgung:** Rekruten und Material aus dem Gebiet, das die Menschheit hält. Sie ist keine Währung, die der Spieler ausgibt, sondern automatischer Nachschub: Aus ihr entstehen nach und nach Einheiten, und der Spieler entscheidet, welchem Abschnitt er sie zuweist. Fallen Linien, schrumpft sie. Dadurch lohnt sich Verteidigen auch dann, wenn ein Einsatz in der Hölle mehr Energie bringt. Entschieden am 7. Dezember 2026: Das Zahlenmodell rechnet schon so, und ohne Versorgung fiele der Vorsprung der gemischten Strategie unter den Zielwert ([Ergebnisse](ergebnisse-zahlenmodell.md)). Offen ist, ob der Spieler die Art der Einheiten wählt und womit Konter-Einheiten bezahlt werden. Das wird in Schritt 3 geklärt (Vorschlag unten).
 - **Befreite:** gefallene Soldaten, die der Held in der Hölle aus den Ketten befreit. Sie kämpfen als eigene Truppen an der Front und ergänzen den Nachschub aus der Versorgung. Die seltenen Offiziere der Nachhut sind Elite-Einheiten (Abschnitt 4). Entschieden am 7. Dezember 2026, die Werte prüft zuerst das Zahlenmodell.
 
 **Vorschläge**
+- **Art der Einheiten**, in Schritt 3 klären: Der Spieler wählt, welche Art Einheit aus der Versorgung entsteht, und Konter-Einheiten kosten zusätzlich Energie für die Front. Bis zur Klärung entsteht aus der Versorgung nur eine Art Einheit, wie im Zahlenmodell.
 - **Energie:** dämonische Energie aus der Hölle. In der Basis teilt der Spieler sie auf:
   - **Energie für die Front** bezahlt Verteidigungsanlagen und Ausrüstung der Truppen.
   - **Eigene Energie des Helden** bezahlt seine Verbesserungen, Übergänge in tiefere Höllenebenen und eine kürzere Regeneration. Jeder Tod kostet ihn einen Teil davon.

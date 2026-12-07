@@ -28,6 +28,11 @@ const SPALTEN: Array[String] = [
 	"persoenlichkeit_fuerst", "persoenlichkeit_kirche",
 ]
 const ABSCHALTBAR: Array[String] = ["kurze_front", "fluechtlinge", "rivalen", "versorgung"]
+## Die Aufholquote wird erst bewertet, wenn beim mittleren Profil (gemischt,
+## Stufe 0) mindestens so viele Welten zur Halbzeit zurückliegen. Der volle Lauf
+## hat rund 500, der Kurzlauf aus AGENTS.md rund 40. Darunter schwankt die Quote
+## zu stark für ein ✓ oder ✗.
+const AUFHOLQUOTE_AB_ZURUECK: int = 100
 
 
 class Auswertung:
@@ -246,9 +251,13 @@ func _pruefe_ziele(auswertungen: Dictionary[String, Auswertung], werte: SimWerte
 				"Erste Welt dauert 35 bis 40 Spieltage (mittel, gemischt, Stufe 0): %.1f" % mittel_gemischt.mittel_tage)
 		_ziel(mittel_gemischt.mittel_tode >= 4.0 and mittel_gemischt.mittel_tode <= 6.0,
 				"4 bis 6 Tode je Welt (mittel, gemischt, Stufe 0): %.1f" % mittel_gemischt.mittel_tode)
-		var quote: float = mittel_gemischt.aufholquote()
-		_ziel(quote >= 0.25 and quote <= 0.42, "Etwa jede dritte zurückliegende Welt holt auf (25 bis 42 %%): %.0f %%" % (quote * 100.0))
 		var g: Auswertung = mittel_gemischt
+		if g.zurueck >= AUFHOLQUOTE_AB_ZURUECK:
+			var quote: float = g.aufholquote()
+			_ziel(quote >= 0.25 and quote <= 0.42, "Etwa jede dritte zurückliegende Welt holt auf (25 bis 42 %%): %.0f %%" % (quote * 100.0))
+		else:
+			print("  -  Aufholquote nicht bewertet, erst ab %d zurückliegenden Welten: %d von %d holen auf (mittel, gemischt, Stufe 0)"
+					% [AUFHOLQUOTE_AB_ZURUECK, g.aufgeholt, g.zurueck])
 		print("     Info: %.1f Einsätze je Welt, %d bis %d, Höllentiefe 1/2/3: %d/%d/%d %%. Plan: 6 bis 19, im Mittel etwa 12."
 				% [g.mittel_einsaetze, g.einsaetze_min, g.einsaetze_max,
 				roundi(g.tiefen[0] * 100), roundi(g.tiefen[1] * 100), roundi(g.tiefen[2] * 100)])

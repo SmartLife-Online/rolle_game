@@ -7,6 +7,7 @@ Ein Spiel am Beginn der Umsetzung: Ein Soldat, an einen gestohlenen dämonischen
 - [Story](docs/story.md): Prämisse, Figuren, Fraktionen und offene Story-Fragen
 - [Review-Prompt](docs/review-prompt.md): Prompt, mit dem andere LLMs das Konzept analysieren
 - [Ergebnisse des Zahlenmodells](docs/ergebnisse-zahlenmodell.md) und [Notizen zur Kampf-Probe](docs/notizen-kampf-probe.md)
+- [Notizen zu Bildern mit Higgsfield](docs/notizen-bilder.md): Regeln für Aufträge und eine Vorlage für Charakterblätter
 - [Tickets](tickets/README.md): die nächsten Arbeitspakete, im Format von Smart Tickets
 - [Technik und Assets für Hellbound](<reports/Technik und Assets für Hellbound.md>): Recherche vom Dezember 2026 mit Empfehlungen zu Engine, Arbeitsablauf mit KI und Erstellung der Assets
 
@@ -56,7 +57,7 @@ Gegner:
 - **Kriecher** (rot): schnell und schwach. Eine rote Linie am Boden kündigt seinen Sprung an.
 - **Brecher** (orange): langsam und zäh. Ein oranger Kreis kündigt seinen Bodenschlag an.
 
-Alle Spielwerte stehen in `kampf_probe/kampf_werte.gd`, mit Kommentar und Einheit. Nach einer Änderung die Probe neu starten (F5). Die fünf Geräusche erzeugt der Code als Platzhalter. Eigene Dateien werden dort unter `geraeusch_dateien` eingetragen, ihre Herkunft in `assets/QUELLEN.md`.
+Alle Spielwerte stehen in `kampf_probe/kampf_werte.gd`, mit Kommentar und Einheit. Nach einer Änderung die Probe neu starten (F5). Die Probe erwartet fünf CC0-Geräusche von Kenney in `assets/geraeusche/`. Welche Dateien das sind und wo sie zu laden sind, steht in `assets/QUELLEN.md`. Sie liegen nicht im Repo. Fehlen sie, etwa in einem frischen Klon, meldet die Probe je Datei einen Fehler mit dem Pfad und spielt den Platzhalter, den der Code erzeugt. Die Pfade stehen in `kampf_werte.gd` unter `geraeusch_dateien`. Ein leerer Pfad schaltet die Meldung ab und behält den Platzhalter.
 
 Nach jeder Spielsitzung zwei, drei Sätze in `docs/notizen-kampf-probe.md`.
 
@@ -89,11 +90,12 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 
 | Ordner | Inhalt |
 |---|---|
-| `docs/` | Konzept, Plan, Story, Notizen zur Kampf-Probe, Ergebnisse des Zahlenmodells |
+| `docs/` | Konzept, Plan, Story, Notizen zur Kampf-Probe und zu Bildern, Ergebnisse des Zahlenmodells |
 | `kampf_probe/` | Kampf-Probe: Held, Gegner, Wellen, Geräusche, Werte |
 | `sim/` | Weltsimulation und Lauf des Zahlenmodells |
 | `tests/` | Tests und Skriptprüfung im Kopfmodus |
 | `tickets/` | Arbeitspakete im Format von Smart Tickets, mit Vorlage und Übersicht |
+| `werkzeuge/` | Hilfsskripte außerhalb des Spiels, etwa für Bilder aus Higgsfield |
 | `assets/` | Modelle, Geräusche, Texturen. Nicht im Git, nur `QUELLEN.md` |
 | `reports/` | Berichte aus Recherchen |
 | `research_notes/` | Notizen und Quellen hinter den Berichten, überwiegend auf Englisch |
@@ -103,3 +105,27 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 - Bilder, Grafiken, Videos, Audio und 3D-Modelle stehen nie im Git, auch nicht außerhalb von `assets/`. Das Repo ist öffentlich, die Dateien werden zu groß, und viele Lizenzen erlauben keine Weitergabe. `.gitignore` schließt sie aus. Herkunft und Lizenz jeder Datei stehen trotzdem in `assets/QUELLEN.md`.
 - Deshalb gibt es die Asset-Dateien nur auf dem eigenen PC. Der Ordner `assets/` braucht eine regelmäßige Datensicherung, etwa mit dem Windows-Dateiversionsverlauf auf eine externe Platte.
 - Der Ordner `.godot` muss nicht gesichert werden. Godot baut ihn beim Öffnen neu auf.
+
+## Bilder mit Higgsfield
+
+Vorlagen für Einheiten, Gegenstände, Umgebungen und Hintergründe entstehen über die Higgsfield-API (Spielkonzept, Abschnitt 1). Bezahlt wird nach Verbrauch von einem Guthaben, das in console.higgsfield.ai aufgeladen wird. Die Schlüssel stehen in der Datei `.env` im Wurzelordner. `.gitignore` schließt sie aus:
+
+```
+HF_API_KEY_ID=...
+HF_API_KEY_SECRET=...
+MAX_USD_PER_RUN=5
+```
+
+Aufruf im Wurzelordner, braucht Python 3.10 oder neuer:
+
+```powershell
+python werkzeuge/bild.py "dark stylized demon hound, game concept art" --ordner gegner --name hoellenhund --anzahl 4
+```
+
+- Das Skript schätzt zuerst die Kosten. Liegt die Summe über `MAX_USD_PER_RUN`, erzeugt es nichts. `--nur-schaetzen` zeigt nur den Preis.
+- Die Bilder landen in `assets/vorlagen/<ordner>/` als `<name>_s<seed>.png`, daneben je eine `.json` mit dem vollständigen Auftrag. Jedes Bild bekommt eine Zeile in `assets/QUELLEN.md`. Godot importiert den Ordner nicht (`.gdignore`).
+- Modelle: `qwen` (Qwen Image 3, Standard, 2K, etwa 0,075 $ je Bild) und `soul2` (Higgsfield Soul V2, 1080p, etwa 0,006 $). Jeder andere Endpunkt aus der [Doku](https://docs.higgsfield.ai/docs/models/image-generation.md) geht direkt, etwa `--modell recraft/v4.1/text-to-image`.
+- `--negativ "text, watermark"` schließt Inhalte aus (bei `qwen`). Weitere Felder des Modells kommen als JSON über `--extra`. Windows PowerShell 5.1 entfernt dabei die inneren Anführungszeichen, dort `\"` schreiben: `--extra '{\"enhance_prompt\": true}'`.
+- Erfahrungen mit Aufträgen, etwa zum Inhaltsfilter und zu Charakterblättern, stehen in den [Notizen zu Bildern](docs/notizen-bilder.md).
+- Weitere Schalter: `--format 16:9`, `--aufloesung 1k`, `--seed 1234`. Ohne `--seed` wählt das Skript einen und schreibt ihn mit, damit sich jedes Bild wiederholen lässt.
+- Higgsfield hält die Ergebnisse nur etwa sieben Tage vor. Gesichert sind sie danach nur über die Datensicherung von `assets/`.

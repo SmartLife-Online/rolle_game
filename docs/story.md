@@ -196,6 +196,7 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 - **Glaube gegen Überleben.**
 - **Institutionen in der Apokalypse:** Machtpolitik verschwindet auch am Weltende nicht.
 - **Die Last des Überlebenden:** Er kehrt zurück, seine Kameraden nicht.
+  *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen.
 - **Hoffnung durch Verdammnis:** Die Macht der Hölle wird zur Hoffnung gegen die Hölle.
 - **Vom Werkzeug zum eigenen Akteur:** Langfristig könnte er Kontrolle über Macht und Schicksal gewinnen.
 
@@ -206,6 +207,7 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 3. **Hoffnung existiert, ist aber teuer.** Grimdark, aber nicht bedeutungslos.
 4. **The Revenant muss sich seinen Mythos verdienen.**
 5. **Tod muss trotz Wiederbelebung Bedeutung behalten.** Andere bleiben tot.
+   *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen.
 6. **Die Dämonen sind mächtig, aber nicht allwissend.** Arroganz und Rivalitäten schaffen Chancen.
 7. **Keine Seite sollte zu simpel sein.** Die Kirche ist nicht nur böse; die Hellbound haben nicht automatisch recht; dämonische Hilfe ist nie kostenlos.
 

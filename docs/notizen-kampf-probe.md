@@ -39,3 +39,32 @@ Der Inhaber entwickelt bis Schritt 3 allein und ohne Rückmeldung anderer Spiele
 - **Ankündigungen erkennbar, Angriffen lässt sich ausweichen:** erfüllt. Der Inhaber hat beide Gegner ohne Blick in den Code erkannt und ist ausgewichen. Er kannte die Ankündigungen, Linie und Kreis, aber aus dem Konzept.
 
 Entscheidung: weiter mit Schritt 2.
+
+### Nachtrag vom 7. Dezember 2026: Urteile des Inhabers nach dem Review
+
+Die Wertung „erfüllt“ beim Kriterium „Den Raum immer wieder spielen wollen“ und der Satz, das Gedränge sei bis Welle 5 offenbar kein Hindernis gewesen, waren Schlüsse der KI aus der Sitzung, keine Urteile des Inhabers. Auf Nachfrage hat der Inhaber selbst geurteilt:
+
+- **Den Raum immer wieder spielen wollen:** erfüllt. Nach dem Tod in Welle 5 wollte er sofort weiterspielen.
+- **Wucht der Treffer:** wuchtig genug.
+- **Schwerer Schlag gegenüber der Schlagfolge:** lohnt sich.
+- **Gedränge ab Welle 4 oder 5:** nicht zu voll.
+- **Länge der Ankündigungen:** lang genug zum Ausweichen (siehe oben) und kurz genug, um Druck zu machen.
+
+Damit sind die vier offenen Fragen aus dem Ausgangsstand beantwortet.
+
+## 7. Dezember 2026, Geräusche aus T02 (Inhaber)
+
+Die Probe spielt jetzt fünf CC0-Geräusche von Kenney statt der Platzhalter (Herkunft in `assets/QUELLEN.md`). Wie lange gespielt wurde und welche Welle erreicht wurde, ist nicht angegeben.
+Urteil des Inhabers: Die Geräusche sind okay für die erste Version.
+Nicht gut: nichts genannt.
+Geänderte Werte: `geraeusch_dateien` → Pfade der fünf Dateien (T02). `lautstaerke_db` unverändert.
+
+### Nachtrag vom 7. Dezember 2026: Wertänderungen aus T02 im Einzelnen
+
+Grund für alle fünf: Die ausgewählten CC0-Geräusche von Kenney ersetzen die Platzhalter, die `kampf_probe/geraeusche.gd` beim Start erzeugt. Ein leerer Pfad bedeutete Platzhalter.
+
+- `geraeusch_dateien["schlag"]`: `""` → `res://assets/geraeusche/knifeSlice.ogg`
+- `geraeusch_dateien["treffer"]`: `""` → `res://assets/geraeusche/impactPunch_medium_000.ogg`
+- `geraeusch_dateien["schwer"]`: `""` → `res://assets/geraeusche/impactPunch_heavy_000.ogg`
+- `geraeusch_dateien["ausweichen"]`: `""` → `res://assets/geraeusche/dropLeather.ogg`
+- `geraeusch_dateien["ankuendigung"]`: `""` → `res://assets/geraeusche/lowFrequency_explosion_001.ogg`

@@ -1,3 +1,7 @@
+# Schlüssel für KI-Dienste, etwa Higgsfield. Das Repo ist öffentlich.
+.env
+.env.*
+
 # Von Godot erzeugt, wird beim Öffnen neu aufgebaut
 .godot/
 *.translation

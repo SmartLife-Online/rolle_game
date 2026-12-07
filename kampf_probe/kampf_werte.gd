@@ -150,10 +150,10 @@ var saeulen_groesse: float = 1.4
 ## "res://assets/geraeusche/schlag.ogg". Leer bedeutet Platzhalter.
 ## Herkunft und Lizenz jeder Datei gehören in assets/QUELLEN.md.
 var geraeusch_dateien: Dictionary[String, String] = {
-	"schlag": "",
-	"treffer": "",
-	"schwer": "",
-	"ausweichen": "",
-	"ankuendigung": "",
+	"schlag": "res://assets/geraeusche/knifeSlice.ogg",
+	"treffer": "res://assets/geraeusche/impactPunch_medium_000.ogg",
+	"schwer": "res://assets/geraeusche/impactPunch_heavy_000.ogg",
+	"ausweichen": "res://assets/geraeusche/dropLeather.ogg",
+	"ankuendigung": "res://assets/geraeusche/lowFrequency_explosion_001.ogg",
 }
 var lautstaerke_db: float = -4.0

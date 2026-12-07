@@ -77,7 +77,7 @@ Sie prüft, ob die Startwerte aus dem Spielkonzept zueinander passen, für die e
 | Spieltage durch Warten und Produktion | 0 im Modell | Der Bot wartet nie. Echte Spieler warten vielleicht und spielen dann weniger Einsätze. |
 | **Spieltage der ersten Welt** | **etwa 35–40** | Summe, im Modell 38,7 |
 
-Die erste Fassung rechnete mit etwa 12 Einsätzen zu je 10–15 Minuten und 5–10 Tagen Warten. Angepasst am 7. Dezember 2026 nach dem Zahlenmodell und der Entscheidung für kurze Verteidigungseinsätze (Spielkonzept, Abschnitt 7). Die Spielzeit liegt damit am oberen Rand des Ziels. Schritt 3 misst echte Einsatzzeiten.
+Die erste Fassung rechnete mit etwa 12 Einsätzen zu je 10–15 Minuten und 5–10 Tagen Warten. Angepasst am 7. Dezember 2026 nach dem Zahlenmodell und der Entscheidung für kurze Verteidigungseinsätze (Spielkonzept, Abschnitt 7). Die Spielzeit beträgt so 3,2 bis 4,4 Stunden. Die Schätzung liegt damit teilweise über dem Ziel von zwei bis vier Stunden, um bis zu 0,4 Stunden. Schritt 3 prüft das mit echten Einsatzzeiten (siehe dort).
 
 Daraus folgt für die Front: Bei drei Abschnitten mit je zwei Linien fällt beim mittleren Spieler der erste Abschnitt etwa an Tag 35 bis 40 ganz. Ohne Hilfe des Helden sollte eine Linie anfangs also rund zwei Wochen halten und nach jedem Schub der Dämonen weniger.
 
@@ -161,8 +161,9 @@ Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lize
 - Zwei Einsatzarten: Energie gewinnen und Verteidigung.
 - Drei Frontabschnitte mit je zwei Linien, berechnet von der Weltsimulation aus Schritt 1b.
 - Spieltage, Tod und Regeneration.
-- Ein einfacher Strategie-Teil: Energie aufteilen, Einheiten produzieren und zuweisen, Prognose und „Tag beenden“.
+- Ein einfacher Strategie-Teil: Energie aufteilen, die Einheiten aus der Versorgung zuweisen, Prognose und „Tag beenden“. Ob der Spieler die Art der Einheiten wählt und womit Konter-Einheiten bezahlt werden, wird hier geklärt (Spielkonzept, Abschnitt 10).
 - Der Abschlussbericht mit den drei größten Ursachen.
+- Das Spiel zeichnet echte Einsatzzeiten, die Zahl der Einsätze je Welt, die Erfolgsquoten der Verteidigungseinsätze, die Zeit im Strategie-Teil und die gesamte aktive Spielzeit je Welt auf (Spielkonzept, Abschnitte 4 und 7).
 
 **Nicht enthalten:** Portale schließen, Story und Lauschen, Bitten an die Kirche, Account-Stufe und Prolog.
 
@@ -170,6 +171,7 @@ Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lize
 - Eine Welt lässt sich von Anfang bis Ende spielen.
 - Mal ist Verteidigen richtig, mal ein Einsatz in der Hölle, und Testspieler können erklären, warum.
 - Nach einer Niederlage kann der Spieler sagen, was er anders machen würde.
+- Mit den gemessenen Werten ist die gesamte aktive Spielzeit der ersten Welt neu beurteilt, gegen das Ziel von zwei bis vier Stunden (Spielkonzept, Abschnitt 7). Dabei ist die Annahme aus Plan 1b geprüft, dass Einsätze etwa 80 % der Spielzeit ausmachen und der Rest auf den Strategie-Teil entfällt.
 
 ## Schritt 4: Ausbau zu Version 1
 
@@ -182,6 +184,7 @@ Jeder Inhalt kommt einzeln dazu, zuerst ins Zahlenmodell, dann ins Spiel. Nach j
 5. Weitere Tiefen, Gegnertypen und Elitegegner.
 6. Prolog, Endkampf um den Thron und Kampf gegen den Fürsten.
 7. Körperveränderungen, Kameraden und die übrigen Freischaltungen.
+8. Befreiung Gefallener in der Hölle und der seltene Offizier der Nachhut (Spielkonzept, Abschnitt 4). Ins Zahlenmodell kommt sie schon vorher mit Ticket T12, ins Spiel erst hier.
 
 ## Arbeitsweise mit KI
 

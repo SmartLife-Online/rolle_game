@@ -14,6 +14,7 @@ godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --vergleic
 - Alle Zielwerte aus dem Umsetzungsplan gelten. Der Vorsprung von „gemischt“ vor „nur verteidigen“ erreicht die Grenze von 20 % aber nur knapp.
 - Die Strategie trägt, weil Front und Hölle verschiedene Bedrohungen beantworten. Durchbrüche schließt nur ein Verteidigungseinsatz, Portale schließt nur ein Einsatz in der Hölle. Befestigung aus Höllenenergie bleibt nur erhalten, solange die Linie hält.
 - Alle drei bremsenden Regeln wirken. Die Versorgung als eigene Währung braucht es für die Balance nicht.
+  *Ergänzt am 7. Dezember 2026:* Überholt durch das Ergebnis vom 7. Dezember 2026 unter „Offene Entscheidungen“: Die Versorgung bleibt als automatischer Nachschub, weil der Vorsprung von „gemischt“ ohne sie auf 18 % fiele (Spielkonzept, Abschnitt 10).
 - Abweichung vom Überschlag: etwa 20 Einsätze je Welt statt etwa 12, weil der Bot nie wartet.
 
 ### Zielwerte
@@ -88,6 +89,7 @@ Mittleres Profil, Stufe 0. „Ohne Helden“ ist die Strategie `untaetig`, bei d
 - Alle drei bremsenden Regeln wirken. Ohne eine von ihnen verliert eine gemischte Welt 2,6 bis 3,4 Tage, und die Aufholquote fällt von 31 % auf 19 bis 26 %.
 - Am stärksten wirken die Rivalen des Fürsten, danach die kürzere Front. Die Rivalen helfen aber auch den reinen Strategien und verkleinern so den Vorsprung von „gemischt“.
 - **Versorgung:** Ohne eigene Währung kommt gleich viel Nachschub als Befestigung an die Front, unabhängig vom gehaltenen Gebiet. Eine Welt dauert dann 2,1 Tage kürzer, die Aufholquote ändert sich kaum. Ein Teil des Unterschieds entsteht, weil Einheiten bleiben und Befestigung verfällt. Für die Balance braucht es die Versorgung also nicht. Ob verlorenes Gebiet sichtbar Nachschub kosten soll, ist eine Frage des Spielgefühls. Vorschlag: Einheiten in Schritt 3 mit Energie bezahlen. Die Versorgung bleibt im Modell abschaltbar und kann später dazukommen.
+  *Ergänzt am 7. Dezember 2026:* Diese Einschätzung gilt nicht mehr. Nach dem Ergebnis vom 7. Dezember 2026 unter „Offene Entscheidungen“ bleibt die Versorgung als automatischer Nachschub, denn ohne sie fiele der Vorsprung von „gemischt“ auf 18 %, unter den Zielwert (Spielkonzept, Abschnitt 10).
 
 ### Zeit und Einsätze
 
@@ -131,8 +133,8 @@ Mittleres Profil, Stufe 0. „Ohne Helden“ ist die Strategie `untaetig`, bei d
 
 **Ergebnis vom 7. Dezember 2026**, entschieden vom Inhaber:
 
-1. Verteidigungseinsätze dauern etwa 5 Minuten, Einsätze in der Hölle weiter 10 bis 15. Der Spieltag bleibt die Einheit. Damit dauert die erste Welt 2,6 bis 3,5 Stunden in Einsätzen und mit dem Strategie-Teil 3,2 bis 4,4 Stunden, am oberen Rand des Ziels. Schritt 3 misst echte Zeiten. Regeln und Werte des Modells ändern sich nicht. Spielkonzept, Abschnitt 7.
-2. Die Versorgung bleibt, aber als automatischer Nachschub statt als Währung, die der Spieler ausgibt. So rechnet das Modell bereits. Abschalten wurde verworfen, weil der Vorsprung von „gemischt“ dann auf 18 % fällt, unter den Zielwert von 20 %. Spielkonzept, Abschnitt 10.
+1. Verteidigungseinsätze dauern etwa 5 Minuten, Einsätze in der Hölle weiter 10 bis 15. Der Spieltag bleibt die Einheit. Damit dauert die erste Welt 2,6 bis 3,5 Stunden in Einsätzen und mit dem Strategie-Teil 3,2 bis 4,4 Stunden. Die Schätzung liegt damit teilweise über dem Ziel von zwei bis vier Stunden, um bis zu 0,4 Stunden. Schritt 3 prüft das mit echten Zeiten. Regeln und Werte des Modells ändern sich nicht. Spielkonzept, Abschnitt 7.
+2. Die Versorgung bleibt, aber als automatischer Nachschub statt als Währung, die der Spieler ausgibt. So rechnet das Modell bereits. Abschalten wurde verworfen, weil der Vorsprung von „gemischt“ dann auf 18 % fällt, unter den Zielwert von 20 %. Die 18 % stammen aus einem einzigen Lauf mit Seed 1 (`--vergleich`, 1000 Welten, Tabelle oben). Andere Seeds sind für diese Variante nicht geprüft. Spielkonzept, Abschnitt 10.
 3. Durchbrüche sind als zentrale Mechanik bestätigt. Spielkonzept, Abschnitt 4.
 
 Dazu entschied der Inhaber eine neue Regel: Der Held kann in der Hölle angekettete Gefallene befreien, die an der Front kämpfen. Sie ergänzen den Nachschub aus der Versorgung. Sehr selten ist ein Offizier der Nachhut darunter. Die Regel ist noch nicht im Modell, das prüft Ticket T12. Spielkonzept, Abschnitte 4 und 10.

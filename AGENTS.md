@@ -38,6 +38,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 | Simulation kurz | `godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile mittel --stufen 0` | wenige Sekunden |
 | Simulation voll | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000` | etwa 2 Minuten |
 | Wirkung der bremsenden Regeln | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --vergleich` | knapp 1 Minute |
+| Bild über Higgsfield erzeugen, kostet Guthaben (README) | `python werkzeuge/bild.py "Auftragstext" --ordner umgebungen --name name` | etwa 1 Minute je Bild |
 
 Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript während des Tests mit einem Laufzeitfehler (`SCRIPT ERROR`) abbricht. `sim/lauf.gd` endet mit Code 2 bei falschen Argumenten und mit 1, wenn die CSV nicht geschrieben werden kann. Alle Schalter der Simulation stehen am Anfang von `sim/lauf.gd`.
 
@@ -62,4 +63,5 @@ Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript w
 ## Notizen
 
 - Nach jeder Spielsitzung der Kampf-Probe zwei, drei Sätze in `docs/notizen-kampf-probe.md`: was sich gut anfühlt, was nicht und welche Werte sich geändert haben.
+- Vor Bildern mit Higgsfield `docs/notizen-bilder.md` lesen. Neue Erfahrungen mit Aufträgen und Urteile des Inhabers zu Bildern kommen mit Datum dorthin.
 - Notizen und Ergebnisse sind die Grundlage für die nächste Analyse durch andere LLMs. Sie werden nicht gelöscht, nur ergänzt.

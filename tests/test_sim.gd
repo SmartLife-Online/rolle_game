@@ -4,6 +4,8 @@ extends "res://tests/test_basis.gd"
 ##
 ## Aufruf: godot --headless --path . --script res://tests/test_sim.gd
 
+const Lauf := preload("res://sim/lauf.gd")
+
 
 func _lauf() -> void:
 	_teste_gleicher_seed_gleiche_welt()
@@ -116,6 +118,19 @@ func _teste_aufruf() -> void:
 			"--stufen", "0", "--csv", csv]), ausgabe, true)
 	var text: String = "".join(ausgabe)
 	pruefe(code == 0 and "Zielwerte" in text, "sim/lauf.gd läuft durch und prüft die Zielwerte")
+	# Bei drei Welten liegen viel zu wenige zur Halbzeit zurück: Die Aufholquote
+	# erscheint mit "-", aufgeholten und zurückliegenden Welten und der Mindestzahl,
+	# ohne Prozentzahl und ohne ✓ oder ✗. Gesucht wird nur nach ASCII-Text, weil
+	# OS.execute die Ausgabe unter Windows nicht als UTF-8 liest.
+	var zeilen_aufholen: Array[String] = []
+	for zeile: String in text.split("\n"):
+		if "holt auf" in zeile or "holen auf" in zeile:
+			zeilen_aufholen.append(zeile.strip_edges(false, true))
+	var aufholen: String = zeilen_aufholen[0] if zeilen_aufholen.size() == 1 else ""
+	var anzahl: RegExMatch = RegEx.create_from_string("(\\d+) von (\\d+) holen auf").search(aufholen)
+	pruefe(aufholen.begins_with("  -  ") and "ab %d " % Lauf.AUFHOLQUOTE_AB_ZURUECK in aufholen and not "%" in aufholen
+			and anzahl != null and anzahl.get_string(2).to_int() < Lauf.AUFHOLQUOTE_AB_ZURUECK,
+			"Zu wenige zurückliegende Welten: Aufholquote mit - statt bewertet")
 	var datei := FileAccess.open(csv, FileAccess.READ)
 	var zeilen: PackedStringArray = datei.get_as_text().strip_edges().split("\n") if datei else PackedStringArray()
 	pruefe(zeilen.size() == 1 + 3 * 3 and zeilen[0].begins_with("seed,profil,strategie"),

@@ -18,16 +18,16 @@ Teil 2b und Schritt 3 entstehen erst nach den Entscheidungen in T10 und T04.
 
 | ID | Titel | Phase | Prio | Status |
 |---|---|---|---|---|
-| [T01](T01.md) | Kampf-Probe spielen und Schritt 1a abnehmen | 1a | P1 | review |
-| [T02](T02.md) | Fünf CC0-Geräusche in die Kampf-Probe einbinden | 1a | P2 | todo |
+| [T01](T01.md) | Kampf-Probe spielen und Schritt 1a abnehmen | 1a | P1 | done |
+| [T02](T02.md) | Fünf CC0-Geräusche in die Kampf-Probe einbinden | 1a | P2 | done |
 | [T13](T13.md) | Test: Ausweichen mit menschlicher Reaktionszeit | 1a | P3 | todo |
 
 ## Übersicht Phase 1b: Zahlenmodell
 
 | ID | Titel | Phase | Prio | Status |
 |---|---|---|---|---|
-| [T03](T03.md) | Aufholquote im Kurzlauf erst ab genug zurückliegenden Welten bewerten | 1b | P2 | todo |
-| [T04](T04.md) | Schritt 1b abnehmen und offene Entscheidungen ins Konzept übernehmen | 1b | P2 | review |
+| [T03](T03.md) | Aufholquote im Kurzlauf erst ab genug zurückliegenden Welten bewerten | 1b | P2 | done |
+| [T04](T04.md) | Schritt 1b abnehmen und offene Entscheidungen ins Konzept übernehmen | 1b | P2 | done |
 | [T05](T05.md) | Experiment mit JEV an aufgezeichneten Spielzuständen | 1b | P3 | reserved |
 | [T12](T12.md) | Befreite Gefallene ins Zahlenmodell aufnehmen | 1b | P2 | todo |
 
