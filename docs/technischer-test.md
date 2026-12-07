@@ -457,3 +457,51 @@ Entschieden im Chat nach den Empfehlungen der KI:
 - **Eine Zeile je Paketordner in `assets/QUELLEN.md` reicht.** Sie deckt alle unveränderten Dateien des Pakets ab. Eine Datei, die verändert, kopiert oder aus einer anderen Quelle ergänzt wird, bekommt eine eigene Zeile. Festgehalten in `AGENTS.md` und im Abschnitt „Pakete“ von `assets/QUELLEN.md`.
 - **Die zwei fehlenden Normal-Maps der Figur sind ergänzt.** Das Paket enthält `T_Hair_1_BaseColor_png.png` und `T_Hair_2_BaseColor_png.png` als byteweise gleiche Kopien der Dateien ohne `_png`. Die fehlenden `T_Eye_Normal_png.png` und `T_Hair_1_Normal_png.png` sind deshalb als unveränderte Kopien von `T_Eye_Normal.png` und `T_Hair_1_Normal.png` angelegt, mit eigener Zeile unter „Ergänzte Dateien“ in `assets/QUELLEN.md`. Danach Einrichten, Import und Prüfmodus mit Exit-Code 0. Der Import der Figur meldet kein `Can't open file` mehr. `Superhero_Female_FullBody.gltf` ist nicht neu importiert, sie nutzt die Kopie erst beim nächsten Import. Kampf-Test 98 Prüfungen, 0 Fehler, `--quit-after 300` ohne Meldung. Aus der Spielkamera ist kein Unterschied zu erwarten, der Nutzen ist ein Import ohne Fehlermeldung.
 - **Bodenschlag und Sprungangriff der Gegner** entscheidet der Inhaber erst in T10, zusammen mit Teil 2b. Vermerkt in den Hinweisen von T10.
+
+## 7. Dezember 2026, Raum der Kampf-Probe aus dem Bausatz (KI, Ticket T09)
+
+### Einbau
+
+- **Teile:** Boden, Wände und Säulen der Arena zeigen drei Teile des KayKit Dungeon Pack 1.1 Free, eingetragen in `kampf_werte.gd` unter `raum_teile`. Die Dateien liegen in `assets/bausaetze/kaykit_dungeon_pack_1_1_free/Assets/gltf/` und sind unverändert, auch ihr Material.
+- **Maße der Teile,** gemessen mit einem Wegwerf-Skript außerhalb des Repos an den importierten Szenen (Ausdehnung aller Netze). Sie stehen als `raum_teil_masse` in den Werten, der Code vermisst nichts zur Laufzeit:
+
+  | Teil | Datei | Ausdehnung x / y / z | Ursprung | Eintrag in `raum_teil_masse` |
+  |---|---|---|---|---|
+  | `boden` | `floor_tile_large.gltf` | 4,00 / 0,15 / 4,00 m, y von −0,10 bis 0,05 | Mitte, 0,05 m unter der Oberseite | `Vector3(4.0, 0.05, 4.0)` |
+  | `wand` | `wall.gltf` | 4,00 / 4,00 / 1,00 m | Mitte des Fußes | `Vector3(4.0, 4.0, 1.0)` |
+  | `saeule` | `pillar.gltf` | 1,50 / 4,00 / 1,50 m | Mitte des Fußes | `Vector3(1.5, 4.0, 1.5)` |
+
+  x ist die Länge und z die Tiefe, mittig um den Ursprung. y ist die Höhe der Oberseite über dem Ursprung, bei Wand und Säule also die ganze Höhe.
+- **Nur die Hülle:** Jeder Quader der Arena behält seinen `StaticBody3D` mit `BoxShape3D` aus `arena_breite`, `arena_tiefe`, `saeulen` und `saeulen_groesse`. Statt des `BoxMesh` hängt eine Reihe gleicher Bausatzteile daran, entlang der längeren Seite, gestreckt auf genau die Maße des Quaders. Die Szenen des Bausatzes enthalten selbst keine Kollision (je Teil ein Netz, kein Körper).
+- **Wände:** Quader 28 × 1,6 × 1 m oben und unten, 1 × 1,6 × 18 m links und rechts. Oben und unten je 7 Teile in voller Länge (4 m). Links und rechts je 5 Teile, auf 3,6 m gestaucht (Faktor 0,9), um 90° gedreht. Die Höhe von 4 m ist auf 1,6 m gestaucht (Faktor 0,4), die Tiefe von 1 m passt ohne Streckung. Ein höheres Wandteil würde vor der Kamera den unteren Rand der Arena verdecken, die Wand bleibt deshalb so hoch wie der Quader.
+- **Säulen:** je ein Teil auf 1,4 × 3 × 1,4 m (Faktor 0,93 in der Breite, 0,75 in der Höhe).
+- **Boden:** Die bisherige Fläche von 38 × 30 m ist mit 10 × 8 = 80 ganzen Teilen gedeckt, also 40 × 32 m, mittig und ohne Streckung. Die Teile liegen 0,05 m tiefer, damit ihre Oberseite auf Höhe 0 liegt: Die Ankündigungen beginnen bei 0,02 m über dem Boden und lägen sonst unter den Steinen.
+- **Fuß und Schaft:** Fuß und Kopf der Säule sind 1,5 m breit, der Schaft dazwischen 1,11 m. Der Fuß der Wand (bis 0,4 m Höhe) und ihre Abdeckung sind 1 m tief, das Mauerwerk dazwischen 0,5 bis 0,66 m. Nach der Streckung deckt sich also der Fuß mit der Kollisionsform. Den Schaft der Säule erreicht der Held nicht ganz, es bleiben etwa 0,18 m.
+- **Unverändert:** Feuerschalen, Licht, Nebel und Kamera. Das Material des Bodens ist nicht abgedunkelt, darüber entscheidet der Inhaber nach dem Spielen (Ticket T09).
+
+### Prüfungen der KI
+
+- **Tests:** Der Kampf-Test prüft den Raum in drei Läufen: mit leeren Pfaden, mit den Werten der Probe und mit einem falschen Pfad zur Wand. In jedem Lauf stehen dieselben acht Kollisionsquader an denselben Stellen, und der Held prallt an der rechten Wand bei x = 12,60 und an einer Säule bei z = −1,90 ab. Liegt der Bausatz vor, prüft der Test zusätzlich: alle drei Teile geladen, die Hülle jedes Quaders auf einen Millimeter so groß wie seine Kollisionsform, Oberseite des Bodens auf Höhe 0, bisherige Bodenfläche gedeckt. Auf dem PC mit Assets 116 Prüfungen, 0 Fehler. Im frischen Klon ohne Assets 91 Prüfungen, 0 Fehler.
+- **Gegenprobe** mit vorübergehend geänderten Werten, danach zurückgesetzt: Höhe der Wand 3 statt 4 m, Oberseite des Bodens 0,15 statt 0,05 m und ein Tippfehler im Pfad der Säule ergaben 4 Fehler und Exit-Code 1.
+- **Sichtprobe im Spiel, kein Urteil über Look oder Lesbarkeit:** Ein Wegwerf-Skript außerhalb des Repos hat die Probe mit Fenster gestartet und 17 Bilder aus der Spielkamera gespeichert (1600 × 900): in der Mitte mit Linie und Kreis, an jeder der vier Wände, in zwei Ecken, an einer Säule und im Kampf neben einer Feuerschale. Dazu dieselben Bilder mit Grundformen zum Vergleich.
+  - Zwischen den Bodenteilen, zwischen den Wandteilen und in den Ecken ist in keinem Bild der Hintergrund zu sehen. Die Wandteile zeigen an jeder Stoßstelle eine Fuge in der Abdeckung, sie gehört zum Teil.
+  - Die rote Linie des Kriechers und der orange Kreis des Brechers sind in den Bildern zu sehen, auch neben der Feuerschale. Der neue Boden ist deutlich heller als der alte (helles Graubeige statt fast schwarz) und wird im Licht der Feuerschalen rötlich. Der Abstand zwischen Ankündigung und Boden ist damit kleiner als vorher. Ob das beim Spielen gut lesbar ist, beurteilt der Inhaber.
+  - Das gestauchte Mauerwerk der Wand ist aus der Spielkamera als schmaler Streifen unter der Abdeckung zu sehen.
+- **Fehlerfälle von Hand,** im Kopfmodus mit Assets über ein Wegwerf-Skript außerhalb des Repos. Die Probe lief in jedem Fall weiter:
+  - Tippfehler im Pfad der Wand: „Raumteil 'wand' nicht ladbar: res://assets/bausaetze/kaykit_dungeon_pack_1_1_free/Assets/gltf/wal.gltf. Es bleibt die Grundform.“ Boden und Säulen blieben Bausatzteile. Davor steht Godots eigene Meldung „Resource file not found“ mit demselben Pfad.
+  - Pfad zu einer Datei, die keine Szene ist (ein Geräusch als Boden): „Raumteil 'boden' nicht ladbar: res://assets/geraeusche/knifeSlice.ogg. Es bleibt die Grundform.“
+  - Fehlende Maße: „Raumteil 'saeule' (res://…/pillar.gltf) ohne gültige Maße in KampfWerte.raum_teil_masse: (0.0, 0.0, 0.0). Es bleibt die Grundform.“ Ebenso mit einem Maß von 0.
+  - Unbekanntes Teil: „Unbekanntes Raumteil in KampfWerte.raum_teile: decke“.
+  - Im frischen Klon meldet die Probe bei jedem Start die drei fehlenden Teile mit Pfad, wie die Geräusche und die Figur.
+
+### Urteil des Inhabers aus der Spielkamera
+
+Steht aus. Der Inhaber prüft beim Spielen, ob Linie und Kreis der Ankündigungen auf dem neuen Boden gut lesbar sind. Bei Bedarf wird der Boden danach per Material abgedunkelt oder entsättigt (Ticket T09).
+
+**Nachtrag, ebenfalls am 7. Dezember 2026.** Die KI hatte vier Punkte als offen genannt: die Lesbarkeit von Linie und Kreis auf dem helleren, neben den Feuerschalen rötlichen Boden, Lücken und Überlappungen, das Aussehen der gestauchten Wand und des schmaleren Säulenschafts und die nicht gemessene Bildrate. Dazu hatte der Inhaber drei Standbilder aus der Spielkamera und den Befehl zum Starten der Probe. Seine Antwort im Chat: „Für mich sehen die 4 Punkte, die du erwähnt hast, als offen zu prüfen, gut aus für den Stand. Natürlich müssen wir die später noch deutlich verbessern, aber für den jetzigen Stand reicht das aus.“
+
+- **Ausgelegt als:** Linie und Kreis sind auf dem neuen Boden gut genug lesbar, der Boden wird jetzt nicht abgedunkelt. Störende Lücken oder Überlappungen hat der Inhaber nicht gesehen. Gestauchte Wand und Säulenschaft reichen für diesen Stand.
+- **Nicht gesagt:** ob das Urteil aus einer gespielten Runde stammt oder aus den Standbildern. Zur Bildrate gibt es weiter keine Messung.
+- **Für später vorgemerkt, ohne Ticket:** Der Inhaber will alle vier Punkte noch deutlich verbessern.
+
+**Nacharbeit nach Code-Review, ebenfalls am 7. Dezember 2026.** Der Kampf-Test verlangte bei vorhandenem Bausatz immer alle drei Teile. Jetzt leitet er die Erwartung je Teil aus dessen Pfad in den Werten ab: Ein Teil mit Pfad muss geladen sein, ein Teil mit leerem Pfad bleibt Grundform, und Oberseite und Fläche des Bodens prüft er nur bei einem Boden mit Pfad. Gegenprobe mit vorübergehend geändertem `kampf_werte.gd`: leerer Pfad zu Wand oder Säule 116 Prüfungen, 0 Fehler, leerer Pfad zum Boden 115, 0 Fehler, Tippfehler im Pfad der Wand 2 Fehler, im Pfad des Bodens 3 Fehler. Mit den Werten der Probe unverändert 116 Prüfungen mit Assets und 91 im frischen Klon, je 0 Fehler. Der Spielcode ist unverändert.

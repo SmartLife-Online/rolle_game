@@ -17,6 +17,7 @@ func _lauf() -> void:
 	await _teste_rollen(false)
 	await _teste_rollen(true)
 	await _teste_falscher_pfad_der_figur()
+	await _teste_raum()
 
 
 ## Ohne `eigene_werte` nutzt die Probe die Werte aus kampf_werte.gd.
@@ -315,3 +316,150 @@ func _teste_falscher_pfad_der_figur() -> void:
 	await _klick("angriff_leicht")
 	var getroffen := await warte_bis(func() -> bool: return kriecher.leben < kriecher.max_leben, 0.4)
 	pruefe(getroffen, "Mit falschem Pfad zur Figur läuft die Probe: Der Schlag trifft")
+
+
+## Ort und Maße aller Kollisionsquader der Arena. Sie bestimmen, wo Held und
+## Gegner abprallen, und dürfen sich mit dem Bausatz nicht ändern.
+func _kollisionsformen(probe: KampfProbe) -> Array[String]:
+	var formen: Array[String] = []
+	for koerper: StaticBody3D in _quader_der_arena(probe):
+		for kind: Node in koerper.get_children():
+			var form := kind as CollisionShape3D
+			if form != null:
+				formen.append("%s %s" % [koerper.position, (form.shape as BoxShape3D).size])
+	return formen
+
+
+func _quader_der_arena(probe: KampfProbe) -> Array[StaticBody3D]:
+	var quader: Array[StaticBody3D] = []
+	for kind: Node in probe.get_children():
+		if kind is StaticBody3D:
+			quader.append(kind as StaticBody3D)
+	return quader
+
+
+## Besteht die sichtbare Hülle des Quaders aus der Grundform, einem BoxMesh?
+func _ist_grundform(koerper: StaticBody3D) -> bool:
+	for kind: Node in koerper.get_children():
+		var ansicht := kind as MeshInstance3D
+		if ansicht != null and ansicht.mesh is BoxMesh:
+			return true
+	return false
+
+
+## Wände sind die vier ersten Quader der Arena, danach folgen die Säulen.
+func _grundformen(probe: KampfProbe, teil: String) -> int:
+	var quader: Array[StaticBody3D] = _quader_der_arena(probe)
+	var gewaehlt: Array[StaticBody3D] = quader.slice(0, 4) if teil == "wand" else quader.slice(4)
+	return gewaehlt.filter(_ist_grundform).size()
+
+
+## Ausdehnung aller sichtbaren Netze unter einem Knoten, in dessen eigenem Raum.
+func _ausdehnung(wurzel: Node3D) -> AABB:
+	var kasten := AABB()
+	var erstes: bool = true
+	for knoten: Node in wurzel.find_children("*", "MeshInstance3D", true, false):
+		var netz := knoten as MeshInstance3D
+		var teil: AABB = wurzel.global_transform.affine_inverse() * netz.global_transform * netz.get_aabb()
+		kasten = teil if erstes else kasten.merge(teil)
+		erstes = false
+	return kasten
+
+
+## Der Held läuft gegen die rechte Wand und gegen eine Säule und bleibt dort
+## stehen, wo die Maße aus den Werten es verlangen.
+func _pruefe_abprallen(probe: KampfProbe, wann: String) -> void:
+	var held := probe.held
+	var werte := probe.werte
+	held.position = Vector3(werte.arena_breite * 0.5 - 2.0, 0.0, 0.0)
+	Input.action_press("rechts")
+	await warte(0.6)
+	Input.action_release("rechts")
+	var an_der_wand: float = werte.arena_breite * 0.5 - werte.held_radius
+	pruefe(absf(held.position.x - an_der_wand) < 0.05, "%s: Der Held prallt an der Wand ab, bei x = %.2f (ist %.2f)" % [
+			wann, an_der_wand, held.position.x])
+	var saeule: Vector2 = werte.saeulen[0]
+	held.position = Vector3(saeule.x, 0.0, saeule.y + 2.5)
+	Input.action_press("hoch")
+	await warte(0.6)
+	Input.action_release("hoch")
+	var an_der_saeule: float = saeule.y + werte.saeulen_groesse * 0.5 + werte.held_radius
+	pruefe(absf(held.position.z - an_der_saeule) < 0.05, "%s: Der Held prallt an der Säule ab, bei z = %.2f (ist %.2f)" % [
+			wann, an_der_saeule, held.position.z])
+
+
+## Der Raum aus Bausatzteilen: Sie sind nur die sichtbare Hülle, die Kollision
+## bleibt. Ohne Assets, etwa in einem frischen Klon, prüft der Test die
+## Grundformen und den falschen Pfad. Liegt der Bausatz vor, prüft er
+## zusätzlich, ob jedes Teil mit Pfad geladen ist und ob die Hülle so groß ist
+## wie die Kollisionsform. Ein Teil mit leerem Pfad bleibt auch dann Grundform.
+func _teste_raum() -> void:
+	var leer := KampfWerte.new()
+	for teil: String in leer.raum_teile:
+		leer.raum_teile[teil] = ""
+	var probe := await _neue_probe(false, leer)
+	var formen_grund: Array[String] = _kollisionsformen(probe)
+	pruefe(probe.raum_szenen.is_empty() and _grundformen(probe, "wand") == 4
+			and _grundformen(probe, "saeule") == leer.saeulen.size() and probe.get_node("Boden") is MeshInstance3D,
+			"Mit leeren Pfaden besteht der Raum aus Grundformen")
+	pruefe(formen_grund.size() == 4 + leer.saeulen.size(), "Die Arena hat vier Wände und %d Säulen mit Kollision" % leer.saeulen.size())
+	await _pruefe_abprallen(probe, "Mit Grundformen")
+
+	# Die Werte der Probe: mit Assets der Bausatz, ohne Assets Grundformen und
+	# je Teil eine Fehlermeldung mit dem Pfad.
+	var werte := KampfWerte.new()
+	probe = await _neue_probe(false, werte)
+	pruefe(_kollisionsformen(probe) == formen_grund, "Mit den Werten der Probe stehen dieselben Kollisionsformen an denselben Stellen")
+	var vorhanden: Array = werte.raum_teile.values().filter(func(pfad: String) -> bool: return FileAccess.file_exists(pfad))
+	if vorhanden.is_empty():
+		print("  --      Der Bausatz fehlt (%s), geprüft werden nur die Grundformen" % werte.raum_teile.get("wand", ""))
+		pruefe(probe.raum_szenen.is_empty(), "Ohne Bausatz besteht der Raum aus Grundformen")
+	else:
+		# Ein Teil liegt da: Jedes Teil mit Pfad muss geladen sein, ein falscher
+		# Pfad oder ein Ladefehler lässt den Test scheitern. Ein Teil mit leerem
+		# Pfad bleibt Grundform.
+		var erwartet: Array[String] = []
+		var geladen: Array[String] = []
+		for teil: String in KampfProbe.RAUM_TEILE:
+			var pfad: String = werte.raum_teile.get(teil, "")
+			if not pfad.is_empty():
+				erwartet.append(teil)
+			if probe.raum_szenen.has(teil):
+				geladen.append(teil)
+		pruefe(geladen == erwartet, "Jedes Teil mit Pfad ist aus dem Bausatz geladen, kein anderes (erwartet: %s, geladen: %s)" % [
+				str(erwartet), str(geladen)])
+		var waende_grund: int = 0 if "wand" in erwartet else 4
+		var saeulen_grund: int = 0 if "saeule" in erwartet else werte.saeulen.size()
+		pruefe(_grundformen(probe, "wand") == waende_grund and _grundformen(probe, "saeule") == saeulen_grund,
+				"Wände und Säulen zeigen Bausatzteile, wo ein Pfad steht, sonst Grundformen (Grundformen erwartet: Wand %d, Säule %d, sind: Wand %d, Säule %d)" % [
+				waende_grund, saeulen_grund, _grundformen(probe, "wand"), _grundformen(probe, "saeule")])
+		var passend: int = 0
+		for koerper: StaticBody3D in _quader_der_arena(probe):
+			var kasten: AABB = _ausdehnung(koerper)
+			var quader := (koerper.get_child(0) as CollisionShape3D).shape as BoxShape3D
+			# Auf einen Millimeter genau, die Netze sind nicht exakt symmetrisch.
+			if (kasten.size - quader.size).length() < 0.001 and kasten.get_center().length() < 0.001:
+				passend += 1
+			else:
+				printerr("          Hülle %s um %s statt Quader %s bei %s" % [kasten.size, kasten.get_center(), quader.size, koerper.position])
+		pruefe(passend == formen_grund.size(), "Die Hülle jedes Quaders ist so groß wie seine Kollisionsform (%d von %d)" % [passend, formen_grund.size()])
+		if "boden" in erwartet:
+			var boden: AABB = _ausdehnung(probe.get_node("Boden") as Node3D)
+			pruefe(not probe.get_node("Boden") is MeshInstance3D and absf(boden.end.y) < 0.001,
+					"Der Boden besteht aus Bausatzteilen, ihre Oberseite liegt auf Höhe 0 (ist %.3f)" % boden.end.y)
+			pruefe(boden.position.x <= -(werte.arena_breite * 0.5 + 6.0) and boden.end.x >= werte.arena_breite * 0.5 + 6.0
+					and boden.position.z <= -(werte.arena_tiefe * 0.5 + 6.0) and boden.end.z >= werte.arena_tiefe * 0.5 + 6.0,
+					"Der Boden deckt die bisherige Bodenfläche (%s bis %s)" % [boden.position, boden.end])
+		else:
+			pruefe(probe.get_node("Boden") is MeshInstance3D, "Mit leerem Pfad zum Boden bleibt der Boden die Grundform")
+	await _pruefe_abprallen(probe, "Mit den Werten der Probe")
+
+	# Ein falscher Pfad zur Wand: Die Wände bestehen aus Grundformen, und die
+	# Probe läuft. Die Fehlermeldung mit dem Pfad prüft der Test nicht, denn
+	# test_basis.gd erfasst nur Skriptfehler. Sie ist von Hand geprüft (T09).
+	var falsch := KampfWerte.new()
+	falsch.raum_teile["wand"] = "res://assets/bausaetze/gibt_es_nicht.gltf"
+	probe = await _neue_probe(false, falsch)
+	pruefe(not probe.raum_szenen.has("wand") and _grundformen(probe, "wand") == 4, "Mit falschem Pfad zur Wand bestehen die Wände aus Grundformen")
+	pruefe(_kollisionsformen(probe) == formen_grund, "Mit falschem Pfad zur Wand bleibt die Kollision gleich")
+	await _pruefe_abprallen(probe, "Mit falschem Pfad zur Wand")

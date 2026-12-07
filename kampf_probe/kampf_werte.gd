@@ -144,6 +144,26 @@ var arena_tiefe: float = 18.0
 var saeulen: Array[Vector2] = [Vector2(-6.0, -3.0), Vector2(6.0, -3.0), Vector2(-6.0, 4.0), Vector2(6.0, 4.0)]
 var saeulen_groesse: float = 1.4
 
+## Teile eines Bausatzes als sichtbare Hülle von Boden, Wänden und Säulen, hier
+## aus dem KayKit Dungeon Pack. Leer bedeutet die Grundform dieses Teils.
+## Maße und Kollision der Arena kommen weiter aus den Werten oben.
+## Herkunft und Lizenz jeder Datei gehören in assets/QUELLEN.md.
+var raum_teile: Dictionary[String, String] = {
+	"boden": "res://assets/bausaetze/kaykit_dungeon_pack_1_1_free/Assets/gltf/floor_tile_large.gltf",
+	"wand": "res://assets/bausaetze/kaykit_dungeon_pack_1_1_free/Assets/gltf/wall.gltf",
+	"saeule": "res://assets/bausaetze/kaykit_dungeon_pack_1_1_free/Assets/gltf/pillar.gltf",
+}
+## Maße je Teil, wie es in der Datei steht: x die Länge und z die Tiefe, beide
+## mittig um den Ursprung, y die Höhe der Oberseite über dem Ursprung. Bei Wand
+## und Säule liegt der Ursprung am Fuß, y ist dort die ganze Höhe. Die Wand
+## verläuft entlang x. Der Code vermisst die Modelle nicht, ein anderes Teil
+## braucht hier seine Maße (Messung in docs/technischer-test.md).
+var raum_teil_masse: Dictionary[String, Vector3] = {
+	"boden": Vector3(4.0, 0.05, 4.0),
+	"wand": Vector3(4.0, 4.0, 1.0),
+	"saeule": Vector3(1.5, 4.0, 1.5),
+}
+
 # --- Geräusche ----------------------------------------------------------
 
 ## Eigene Dateien statt der erzeugten Platzhalter, etwa

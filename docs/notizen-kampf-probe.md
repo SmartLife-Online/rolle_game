@@ -77,3 +77,10 @@ Nicht gut: Die Bewegung sah komisch aus. In jede Richtung rannte die Figur, als 
 Geänderte Werte: keine bestehenden. Neu aus T08 sind `held_figur`, `held_bibliotheken`, `held_clips`, `held_clip_tempo` und `held_ueberblenden`, Einzelheiten in `docs/technischer-test.md`. Nach dieser Runde dreht sich die Figur beim Laufen und Ausweichen in die Bewegungsrichtung, dazu der neue Wert `held_figur_drehen` = 20. Diesen Stand hat der Inhaber noch nicht gespielt.
 Nachtrag: Nach der Drehung in die Laufrichtung sieht es laut Inhaber gut aus („Ja jetzt sieht es gut aus.“), auch die Silhouette.
 Nachtrag, Entscheidung des Inhabers zu Laden und Tod: `held_clip_tempo["ual2/Sword_Block"]` neu 0,7, damit die Blockhaltung beim Laden bis zur vollen Ladung (0,9 s) hält. `held_clips["tod"]` bleibt `ual1/Death01`. Einzelheiten in `docs/technischer-test.md`. Noch nicht gespielt.
+
+## 7. Dezember 2026, Raum aus dem Bausatz aus T09 (Inhaber)
+
+Boden, Wände und Säulen der Arena zeigen jetzt Teile des KayKit Dungeon Pack statt der Grundformen. Ob der Inhaber dafür gespielt oder die Standbilder aus der Spielkamera beurteilt hat, ist nicht angegeben. Die Sätze fasst die KI aus dem Chat zusammen.
+Gut: Lesbarkeit der Ankündigungen auf dem helleren Boden, Fugen und Übergänge, gestauchte Wand und Säulen reichen für den jetzigen Stand.
+Nicht gut: nichts genannt. Alle diese Punkte sollen später noch deutlich besser werden.
+Geänderte Werte: keine bestehenden. Neu aus T09 sind `raum_teile` und `raum_teil_masse`, Einzelheiten in `docs/technischer-test.md`.

@@ -5,6 +5,9 @@ extends Node3D
 ## Raum, Licht, Kamera und Anzeige entstehen im Code. So steht der ganze Aufbau
 ## lesbar an einer Stelle, und alle Spielwerte stehen in kampf_werte.gd.
 
+## Teile des Raums, die ein Bausatzteil aus KampfWerte.raum_teile ersetzen kann.
+const RAUM_TEILE: Array[String] = ["boden", "wand", "saeule"]
+
 ## Bleibt über Neustarts erhalten, solange das Spiel läuft.
 static var beste_welle: int = 0
 
@@ -15,6 +18,9 @@ var werte: KampfWerte
 var held: Held
 var gegner: Array[Gegner] = []
 var geraeusche: Geraeusche
+## Geladene Bausatzteile, Name → Szene. Ein Teil ohne Eintrag besteht aus der
+## Grundform.
+var raum_szenen: Dictionary[String, PackedScene] = {}
 var rng := RandomNumberGenerator.new()
 var welle: int = 0
 var besiegt_gesamt: int = 0
@@ -413,28 +419,34 @@ func _baue_umgebung() -> void:
 
 
 func _baue_raum() -> void:
+	_lade_raum_teile()
 	var breite: float = werte.arena_breite
 	var tiefe: float = werte.arena_tiefe
-	var boden := MeshInstance3D.new()
-	var boden_netz := PlaneMesh.new()
-	boden_netz.size = Vector2(breite + 12.0, tiefe + 12.0)
-	boden.mesh = boden_netz
-	var boden_material := ShaderMaterial.new()
-	boden_material.shader = load("res://kampf_probe/boden.gdshader")
-	boden.material_override = boden_material
-	add_child(boden)
+	var boden_flaeche := Vector2(breite + 12.0, tiefe + 12.0)
+	if raum_szenen.has("boden"):
+		_baue_boden_aus_teilen(boden_flaeche)
+	else:
+		var boden := MeshInstance3D.new()
+		boden.name = "Boden"
+		var boden_netz := PlaneMesh.new()
+		boden_netz.size = boden_flaeche
+		boden.mesh = boden_netz
+		var boden_material := ShaderMaterial.new()
+		boden_material.shader = load("res://kampf_probe/boden.gdshader")
+		boden.material_override = boden_material
+		add_child(boden)
 
 	var stein := StandardMaterial3D.new()
 	stein.albedo_color = Color(0.18, 0.16, 0.16)
 	stein.roughness = 0.9
 	var dicke: float = 1.0
 	var hoehe: float = 1.6
-	_baue_block(Vector3(0.0, hoehe * 0.5, -(tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein)
-	_baue_block(Vector3(0.0, hoehe * 0.5, (tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein)
-	_baue_block(Vector3(-(breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein)
-	_baue_block(Vector3((breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein)
+	_baue_block(Vector3(0.0, hoehe * 0.5, -(tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein, "wand")
+	_baue_block(Vector3(0.0, hoehe * 0.5, (tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein, "wand")
+	_baue_block(Vector3(-(breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein, "wand")
+	_baue_block(Vector3((breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein, "wand")
 	for saeule in werte.saeulen:
-		_baue_block(Vector3(saeule.x, 1.5, saeule.y), Vector3(werte.saeulen_groesse, 3.0, werte.saeulen_groesse), stein)
+		_baue_block(Vector3(saeule.x, 1.5, saeule.y), Vector3(werte.saeulen_groesse, 3.0, werte.saeulen_groesse), stein, "saeule")
 
 	# Feuerschalen in den Ecken.
 	for x: float in [-1.0, 1.0]:
@@ -465,7 +477,52 @@ func _baue_raum() -> void:
 			_feuer.append(licht)
 
 
-func _baue_block(ort: Vector3, groesse: Vector3, material: Material) -> void:
+## Lädt die Bausatzteile aus KampfWerte.raum_teile. Ein Teil, das sich nicht
+## laden lässt oder keine Maße hat, wird gemeldet und bleibt Grundform.
+func _lade_raum_teile() -> void:
+	for teil: String in RAUM_TEILE:
+		var pfad: String = werte.raum_teile.get(teil, "")
+		if pfad.is_empty():
+			continue
+		var szene := load(pfad) as PackedScene
+		var muster: Node = szene.instantiate() if szene != null else null
+		var ladbar: bool = muster is Node3D
+		if muster != null:
+			muster.free()
+		if not ladbar:
+			push_error("Raumteil '%s' nicht ladbar: %s. Es bleibt die Grundform." % [teil, pfad])
+			continue
+		var masse: Vector3 = werte.raum_teil_masse.get(teil, Vector3.ZERO)
+		if masse.x <= 0.0 or masse.y <= 0.0 or masse.z <= 0.0:
+			push_error("Raumteil '%s' (%s) ohne gültige Maße in KampfWerte.raum_teil_masse: %s. Es bleibt die Grundform." % [
+					teil, pfad, masse])
+			continue
+		raum_szenen[teil] = szene
+	for unbekannt: String in werte.raum_teile:
+		if not unbekannt in RAUM_TEILE:
+			push_error("Unbekanntes Raumteil in KampfWerte.raum_teile: %s" % unbekannt)
+
+
+## Deckt die Bodenfläche mittig mit ganzen Bodenteilen. Ihre Oberseite liegt
+## auf Höhe 0, damit Figuren darauf stehen und die Ankündigungen darüber liegen.
+func _baue_boden_aus_teilen(flaeche: Vector2) -> void:
+	var masse: Vector3 = werte.raum_teil_masse["boden"]
+	var spalten: int = ceili(flaeche.x / masse.x)
+	var reihen: int = ceili(flaeche.y / masse.z)
+	var boden := Node3D.new()
+	boden.name = "Boden"
+	add_child(boden)
+	for spalte in spalten:
+		for reihe in reihen:
+			var teil := raum_szenen["boden"].instantiate() as Node3D
+			teil.position = Vector3((spalte - (spalten - 1) * 0.5) * masse.x, -masse.y,
+					(reihe - (reihen - 1) * 0.5) * masse.z)
+			boden.add_child(teil)
+
+
+## Ein Quader der Arena mit Kollision. Sichtbar ist er als Bausatzteil `teil`,
+## wenn es geladen ist, sonst als Grundform mit `material`.
+func _baue_block(ort: Vector3, groesse: Vector3, material: Material, teil: String) -> void:
 	var koerper := StaticBody3D.new()
 	koerper.collision_layer = Held.EBENE_WELT
 	koerper.collision_mask = 0
@@ -475,13 +532,35 @@ func _baue_block(ort: Vector3, groesse: Vector3, material: Material) -> void:
 	quader.size = groesse
 	form.shape = quader
 	koerper.add_child(form)
-	var ansicht := MeshInstance3D.new()
-	var netz := BoxMesh.new()
-	netz.size = groesse
-	ansicht.mesh = netz
-	ansicht.material_override = material
-	koerper.add_child(ansicht)
+	if raum_szenen.has(teil):
+		_baue_huelle_aus_teilen(koerper, groesse, teil)
+	else:
+		var ansicht := MeshInstance3D.new()
+		var netz := BoxMesh.new()
+		netz.size = groesse
+		ansicht.mesh = netz
+		ansicht.material_override = material
+		koerper.add_child(ansicht)
 	add_child(koerper)
+
+
+## Sichtbare Hülle eines Quaders: eine Reihe gleicher Bausatzteile entlang
+## seiner längeren Seite, gestreckt auf genau seine Maße. So deckt sich das
+## Aussehen mit der Kollisionsform.
+func _baue_huelle_aus_teilen(koerper: StaticBody3D, groesse: Vector3, teil: String) -> void:
+	var masse: Vector3 = werte.raum_teil_masse[teil]
+	var entlang_z: bool = groesse.z > groesse.x
+	var laenge: float = groesse.z if entlang_z else groesse.x
+	var dicke: float = groesse.x if entlang_z else groesse.z
+	var anzahl: int = maxi(1, roundi(laenge / masse.x))
+	var stueck: float = laenge / anzahl
+	for i in anzahl:
+		var eines := raum_szenen[teil].instantiate() as Node3D
+		var versatz: float = (i - (anzahl - 1) * 0.5) * stueck
+		eines.position = Vector3(0.0, -groesse.y * 0.5, versatz) if entlang_z else Vector3(versatz, -groesse.y * 0.5, 0.0)
+		eines.rotation.y = PI * 0.5 if entlang_z else 0.0
+		eines.scale = Vector3(stueck / masse.x, groesse.y / masse.y, dicke / masse.z)
+		koerper.add_child(eines)
 
 
 func _baue_kamera() -> void:

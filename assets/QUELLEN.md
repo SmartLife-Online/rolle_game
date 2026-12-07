@@ -12,7 +12,8 @@ Jede Datei in `assets/` steht hier mit Quelle und Lizenz, bevor sie im Spiel ver
 
 Stand der Asset-Dateien:
 - Die fünf Geräusche der Kampf-Probe (Schlag, Treffer, schwerer Treffer, Ausweichen, Ankündigung) stammen aus der Tabelle oben, unverändert im gelieferten Format. Fehlt eine Datei, etwa in einem frischen Klon, meldet die Probe den Pfad als Fehler und spielt den Platzhalter, den `kampf_probe/geraeusche.gd` beim Start im Code erzeugt.
-- Der Held der Kampf-Probe ist seit T08 die Figur `Superhero_Male_FullBody.gltf` mit Animationen aus beiden Bibliotheken, alles aus dem Abschnitt „Pakete“ unten. Fehlt die Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und der Held besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie, die Figur bleibt, und nur deren Clips fehlen, jeder mit eigener Meldung. Gegner und Raum bestehen weiter aus Grundformen, der Bausatz liegt für T09 bereit.
+- Der Held der Kampf-Probe ist seit T08 die Figur `Superhero_Male_FullBody.gltf` mit Animationen aus beiden Bibliotheken, alles aus dem Abschnitt „Pakete“ unten. Fehlt die Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und der Held besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie, die Figur bleibt, und nur deren Clips fehlen, jeder mit eigener Meldung. Die Gegner bestehen weiter aus Grundformen.
+- Boden, Wände und Säulen der Kampf-Probe zeigen seit T09 drei Teile des Bausatzes aus dem Abschnitt „Pakete“ unten: `floor_tile_large.gltf`, `wall.gltf` und `pillar.gltf`, unverändert. Fehlt ein Teil oder lässt es sich nicht laden, meldet die Probe den Pfad, und dieses Teil besteht aus der Grundform.
 
 ## Pakete
 

@@ -58,7 +58,7 @@ Gegner:
 - **Kriecher** (rot): schnell und schwach. Eine rote Linie am Boden kündigt seinen Sprung an.
 - **Brecher** (orange): langsam und zäh. Ein oranger Kreis kündigt seinen Bodenschlag an.
 
-Alle Spielwerte stehen in `kampf_probe/kampf_werte.gd`, mit Kommentar und Einheit. Nach einer Änderung die Probe neu starten (F5). Die Probe erwartet fünf CC0-Geräusche von Kenney in `assets/geraeusche/`. Welche Dateien das sind und wo sie zu laden sind, steht in `assets/QUELLEN.md`. Sie liegen nicht im Repo. Fehlen sie, etwa in einem frischen Klon, meldet die Probe je Datei einen Fehler mit dem Pfad und spielt den Platzhalter, den der Code erzeugt. Die Pfade stehen in `kampf_werte.gd` unter `geraeusch_dateien`. Ein leerer Pfad schaltet die Meldung ab und behält den Platzhalter. Ebenso erwartet die Probe für den Helden eine Figur mit Animationen. Fehlt sie, meldet die Probe den Pfad, und der Held bleibt aus Grundformen (Abschnitt „Figur des Helden in der Kampf-Probe“ unten).
+Alle Spielwerte stehen in `kampf_probe/kampf_werte.gd`, mit Kommentar und Einheit. Nach einer Änderung die Probe neu starten (F5). Die Probe erwartet fünf CC0-Geräusche von Kenney in `assets/geraeusche/`. Welche Dateien das sind und wo sie zu laden sind, steht in `assets/QUELLEN.md`. Sie liegen nicht im Repo. Fehlen sie, etwa in einem frischen Klon, meldet die Probe je Datei einen Fehler mit dem Pfad und spielt den Platzhalter, den der Code erzeugt. Die Pfade stehen in `kampf_werte.gd` unter `geraeusch_dateien`. Ein leerer Pfad schaltet die Meldung ab und behält den Platzhalter. Ebenso erwartet die Probe für den Helden eine Figur mit Animationen. Fehlt sie, meldet die Probe den Pfad, und der Held bleibt aus Grundformen (Abschnitt „Figur des Helden in der Kampf-Probe“ unten). Boden, Wände und Säulen der Arena kommen aus einem Bausatz. Fehlt er, meldet die Probe je Teil den Pfad, und das Teil bleibt Grundform (Abschnitt „Raum der Kampf-Probe aus dem Bausatz“ unten).
 
 Nach jeder Spielsitzung zwei, drei Sätze in `docs/notizen-kampf-probe.md`.
 
@@ -104,6 +104,15 @@ Der Held kämpft als Figur mit Animationen, sobald Figur und Bibliotheken einger
 - `held_figur_drehen`: wie schnell sich die Figur zur Lauf-, Ausweich- oder Blickrichtung dreht.
 
 Welcher Clip spielt, folgt aus dem Kampfzustand des Helden. Die Clips spielen auf der Stelle, Bewegung, Treffermoment und Nachlauf kommen weiter aus dem Code und den Werten. Beim Laufen und Ausweichen dreht sich die Figur in die Bewegungsrichtung, weil die Bibliotheken nur einen Lauf und eine Rolle nach vorn haben. Sonst schaut sie zur Maus, wohin auch die Angriffe zielen. Die Klinge hängt an der rechten Hand. Fehlt die Figur oder lässt sie sich nicht laden, etwa in einem frischen Klon, meldet die Probe einen Fehler mit dem Pfad, und der Held bleibt aus Grundformen. Einen fehlenden Clip, eine fehlende Bibliothek oder eine unbekannte Rolle meldet sie einmal beim Start, mit Name oder Pfad, und läuft weiter.
+
+### Raum der Kampf-Probe aus dem Bausatz
+
+Boden, Wände und Säulen der Arena zeigen Teile des KayKit Dungeon Pack, sobald der Bausatz in `assets/bausaetze/` liegt und importiert ist (`godot --headless --path . --import`). Woher er kommt, steht in `assets/QUELLEN.md`, Abschnitt „Pakete“. Die Teile sind nur die sichtbare Hülle. Maße und Kollision der Arena kommen weiter aus `arena_breite`, `arena_tiefe`, `saeulen` und `saeulen_groesse`. Eingetragen wird der Bausatz in `kampf_probe/kampf_werte.gd`, Abschnitt „Arena“:
+
+- `raum_teile`: je ein Pfad für `boden`, `wand` und `saeule`, etwa `"wand": "res://assets/bausaetze/…/gltf/wall.gltf"`. Ein leerer Pfad behält die Grundform dieses Teils.
+- `raum_teil_masse`: die Maße jedes Teils, wie es in der Datei steht: x die Länge und z die Tiefe, mittig um den Ursprung, y die Höhe der Oberseite über dem Ursprung. Der Code vermisst die Modelle nicht. Wer ein anderes Teil einträgt, trägt hier dessen Maße ein. Die Maße der drei Teile stehen in `docs/technischer-test.md`.
+
+Wände und Säulen: Eine Reihe gleicher Teile ersetzt jeden Quader und wird auf genau dessen Maße gestreckt. Das Wandteil ist 4 m hoch und wird deshalb auf die 1,6 m der Wand gestaucht. Der Boden deckt die bisherige Fläche mit ganzen Teilen, seine Oberseite liegt auf Höhe 0. Lässt sich ein Teil nicht laden oder fehlen seine Maße, meldet die Probe einen Fehler mit dem Pfad, und dieses Teil bleibt Grundform. Die anderen Teile bleiben davon unberührt. Die Feuerschalen bleiben Grundformen.
 
 ## Tests
 

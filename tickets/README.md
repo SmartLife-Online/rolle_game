@@ -38,7 +38,7 @@ Teil 2b und Schritt 3 entstehen erst nach den Entscheidungen in T10 und T04.
 | [T06](T06.md) | Freie Assets für Teil 2a laden und die Animationen sichten | 2 | P1 | done |
 | [T07](T07.md) | Figuren und Animationen per Skript importieren | 2 | P1 | done |
 | [T08](T08.md) | Held als CC0-Figur mit Animationen in der Kampf-Probe | 2 | P1 | done |
-| [T09](T09.md) | Raum der Kampf-Probe aus einem CC0-Bausatz | 2 | P2 | todo |
+| [T09](T09.md) | Raum der Kampf-Probe aus einem CC0-Bausatz | 2 | P2 | done |
 | [T10](T10.md) | Teil 2a abnehmen und über Teil 2b entscheiden | 2 | P1 | todo |
 
 ## Reihenfolge
