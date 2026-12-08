@@ -571,3 +571,35 @@ Am 8. Dezember 2026 auf dem PC des Inhabers mit Assets, Godot 4.7.2:
 Die letzten drei Zeilen gehören zum Testfall „Regression“ des Tickets, der alle Befehle aus `AGENTS.md` nennt. Regeln und Werte des Zahlenmodells sind unverändert, die Läufe kommen deshalb nicht nach `docs/ergebnisse-zahlenmodell.md`.
 
 Nicht gelaufen: ein frischer Klon ohne Assets. Seit T09 hat sich kein Code, keine Szene und kein Wert geändert.
+
+## 8. Dezember 2026, Charakterblätter für Held, Kriecher und Brecher (Inhaber und KI, Ticket T14)
+
+Für jede der drei Figuren liegt ein abgenommenes Blatt in `assets/vorlagen/charakterblaetter/`, dazu je drei Ausschnitte mit den Endungen `_vorne`, `_seite` und `_hinten`. Aufträge und Ausschnitte stehen in `assets/QUELLEN.md`, Vorgaben, Urteile und Erfahrungen in den [Notizen zu Bildern](notizen-bilder.md).
+
+| Figur | Blatt | Körperbau | Breite der Ausschnitte vorne / Seite / hinten |
+|---|---|---|---|
+| Held | `held_blatt1_s168406.png` | Mensch, breitschultrig und muskulös | 672 / 318 / 696 Pixel |
+| Kriecher | `kriecher_probe5_s168406.png` | schlank, lange Glieder | 718 / 303 / 707 Pixel |
+| Brecher | `brecher_blatt3_s168406.png` | massig | 826 / 397 / 825 Pixel |
+
+Alle Blätter messen 2048 × 1152 Pixel, alle Ausschnitte sind 1152 Pixel hoch. Alle Figuren stehen in A-Pose mit getrennten Beinen und leeren Händen. Der Held trägt eng anliegende Kleidung, die Dämonen keine.
+
+### Arbeitszeit je Figur
+
+Sie zählt zur Zeit je Gegner (Plan 2, Abnahme). Gemessen nach der Uhr des PCs.
+
+| Figur | Versuche | Kosten | Erzeugung des Blatts | Vom Auftrag bis zu den drei Ausschnitten |
+|---|---|---|---|---|
+| Held | 1 | 0,075 $ | 1,5 Minuten | 16 Minuten |
+| Brecher | 3 | 0,225 $ | 1,5 bis 1,9 Minuten je Versuch | 18 Minuten für Blatt 1, dazu 6 Minuten für Blatt 2 und 3 |
+| Kriecher | 5, vor diesem Ticket | 0,375 $ | nicht erfasst | nicht erfasst |
+
+- Held und Brecher liefen nebeneinander, die Zeiten überschneiden sich. In beiden stecken das Warten auf das Urteil des Inhabers und eine Nachbesserung am Wegwerf-Skript zum Zuschneiden, weil die Hände des Helden bis an die Trennlinien des Blatts reichen.
+- Dazu kommen höchstens 9 Minuten für die Vorgabe zum Aussehen, für beide Figuren zusammen. Insgesamt brauchten Held und Brecher höchstens 33 Minuten, von der Frage nach dem Aussehen bis zu den sechs Ausschnitten, ohne das Warten auf das Urteil zu Blatt 3 des Brechers.
+- Für den Kriecher ist die Zeit für sein Blatt nicht erfasst: Es entstand am 7. Dezember 2026 vor diesem Ticket in fünf Versuchen. Das Zuschneiden dauerte am 8. Dezember 2026 unter einer Minute.
+- Ein weiteres Blatt braucht nur noch Auftrag, Urteil und einen Lauf des Skripts: je Versuch etwa 1,5 Minuten Erzeugung und 10 Sekunden Zuschneiden.
+
+### Für T15
+
+- Beim Helden fehlt den Ausschnitten vorne und hinten an einer Hand der Rand, in der Rückansicht ist eine Hand um etwa 3 Pixel angeschnitten. Stört das ein 3D-Werkzeug, entsteht ein weiterer Versuch mit demselben Seed.
+- Die Ausschnitte sind unterschiedlich breit. Verlangt ein Werkzeug gleich große Bilder, muss das Zuschneiden angepasst werden.

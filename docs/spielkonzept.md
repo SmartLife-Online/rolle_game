@@ -137,13 +137,14 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Die Kosten des Todes richten sich nach einer Zielzahl: Die erste Welt soll vier bis sechs Tode tragen, ohne zu kippen.
 - Eingebaute Verbesserungen gehen nie verloren.
 - Jeder Tod bringt ein belauschtes Gespräch über diesen Tod.
+- Aussehen des Helden: ein Mann um 40, breitschultrig und muskulös, mit kahl geschorenem Kopf, kurzem Vollbart und einer Brandnarbe über einer Gesichtshälfte (vorgegeben vom Inhaber am 8. Dezember 2026), auf dem Charakterblatt die linke. Das Charakterblatt zeigt ihn in enger dunkler Unterkleidung, ohne Rüstung und ohne Waffe. Waffen sind eigene Modelle (Abschnitt 9).
 
 **Vorschläge**
 - Die Regeneration hat eine Obergrenze. Mit eigener Energie lässt sie sich verkürzen. Bei jedem Tod wägt man dann ab, was gerade wichtiger ist, Zeit oder Stärke.
 - Der Dämon, der den Helden getötet hat, wird zum Ziel. Besiegt ihn der Held nach der Rückkehr, zählt das für die Story (Abschnitt 7). Mittelerde: Mordors Schatten zeigt, wie stark Gegner wirken, die sich erinnern. Das dortige System ist patentiert, vor einer Veröffentlichung prüfen.
 - Der Thron kann den Helden an verschiedene Orte der Hölle schicken. Je tiefer das Ziel, desto mehr eigene Energie kostet der Übergang.
 - Die Bindung an den Thron schützt den Helden beim Durchgang durch ein Dämonenportal. Deshalb überlebt er, was für andere Menschen fast immer tödlich ist.
-- Der Held ist eine feste Figur mit Name, Charakter und Vergangenheit. Sprachaufnahmen sind nicht geplant. Name und Aussehen entstehen nach der Kampf-Probe. Abwechslung entsteht über Körperveränderungen und Entscheidungen.
+- Der Held ist eine feste Figur mit Name, Charakter und Vergangenheit. Sprachaufnahmen sind nicht geplant. Das Aussehen ist entschieden (oben), der Name entsteht noch. Abwechslung entsteht über Körperveränderungen und Entscheidungen.
 - An Körperstellen wie Arm, Augen, Haut oder Stimme wählt der Held zwischen zwei bis drei dämonischen Verbesserungen oder bleibt menschlich. Dämonische Verbesserungen machen stärker und senken den Rückhalt der Kirche, menschlich zu bleiben bringt einen kleinen Vorteil bei ihr (Abschnitt 10). So ist der Preis der Macht eine Wahl und keine Steuer, ohne sichtbare Moralpunkte.
 - Lauschen am Thron: Gelauscht wird bei jedem Durchgang durch den Thron, also auf dem Weg in die Hölle und bei jeder Rückkehr, auch nach einem Tod. So wird das Lauschen kein Pflichtklick. Die Gespräche reagieren auf die Taten des Spielers und verraten echte Pläne des Fürsten. Sobald der Fürst vom Lauscher weiß, kann er ihn gezielt täuschen. Was wahr und was Täuschung ist, legt das Spiel fest, nicht der Text (Abschnitt 8).
 - Nach Version 1: Pakte mit Dämonenfürsten bringen starke Vorteile mit Bedingungen und verschieben das Machtgefüge der Hölle.
@@ -321,6 +322,7 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - Welche rund acht Freischaltungen bekommt Version 1? Zuerst entstehen drei (Abschnitt 7).
 - Erzählen die Welten in Version 1 dieselbe feste Story oder je eine eigene? Vorschlag: dieselbe, denn jede eigene Story vervielfacht den Inhalt.
 - Name, Aussehen und Vergangenheit des Helden, nach der Kampf-Probe.
+  *Teilweise geklärt am 8. Dezember 2026:* Das Aussehen ist vorgegeben (Abschnitt 6). Name und Vergangenheit bleiben offen.
 - 3D, Kamera und Engine nach dem technischen Test bestätigen.
 - Bleibt Higgsfield im Ablauf für Modelle (Abschnitt 1), oder entstehen die Charakterblätter direkt im 3D-Werkzeug (Abschnitt 9)?
   *Geklärt am 7. Dezember 2026:* Die Charakterblätter der 3D-Figuren entstehen im 3D-Werkzeug. Higgsfield bleibt für Einheiten, Gegenstände, Umgebungen, Hintergründe und später Videos (Abschnitt 1).

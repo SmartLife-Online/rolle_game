@@ -35,3 +35,26 @@ Fünf Probeblätter mit Seed 168406 in `assets/vorlagen/charakterblaetter/`, Bef
 Urteil des Inhabers: Der Dämon braucht keine Kleidung, er hat nichts zu verdecken. Der Kopf mit den roten Augen aus Nummer 2 ist besser, der Körper aus Nummer 3 passt. Nummer 5 vereint beides und ist der aktuelle Stand für den Kriecher.
 
 Die Aufträge 1 bis 5 liefen noch über `--extra '{"negative_prompt": …}'`. Unter Windows PowerShell 5.1 kommt dieses JSON kaputt an, weil PowerShell die inneren Anführungszeichen entfernt. Seitdem gibt es `--negativ "…"`.
+
+## 8. Dezember 2026, Held und Brecher (Inhaber und KI, Ticket T14)
+
+Vorgabe des Inhabers zum Aussehen:
+
+- **Held:** ein Mann um 40, breitschultrig und muskulös, mit kahl geschorenem Kopf, kurzem Vollbart und einer Brandnarbe über einer Gesichtshälfte. Das Blatt zeigt ihn in enger dunkler Unterkleidung: ärmelloses Hemd, eng anliegende Hose, Stiefel.
+- **Brecher:** ein massiger Verwandter des Kriechers. Hünenhaft, sehr breite Schultern, tonnenförmige Brust, dicke Arme, übergroße Hände, kurzer dicker Hals. Aschgraue Haut mit Glutrissen und rot glühende Augen wie beim Kriecher, dazu schwere Hörner und verhärtete Hautplatten auf Schultern und Unterarmen.
+
+Blätter mit Seed 168406 in `assets/vorlagen/charakterblaetter/`, die Aufträge stehen in `assets/QUELLEN.md`:
+
+- `brecher_blatt1`: der Auftrag von `kriecher_probe5`, nur die Beschreibung der Figur ist getauscht. Die Beine sind getrennt, die Hände leer. Die Finger sind aber gekrümmte Krallen, die vorne und hinten teils aneinanderliegen, das verfehlt das Rezept. Die Hörner biegen sich nach oben statt nach vorn. Ersetzt durch `brecher_blatt3`.
+- `brecher_blatt2`: derselbe Auftrag, ergänzt um „hands open with straight fingers spread wide apart“, im Negativ-Auftrag „fists, curled fingers“. Die Hände bleiben fast gleich gekrümmt.
+- `brecher_blatt3`: statt „clawed fingers“ nun „flat open hands with five straight fingers spread wide apart and short claw tips“, im Negativ-Auftrag zusätzlich „bent fingers, long talons“. Die Finger stehen gerader und sind vorne und hinten durch Lücken getrennt, die Figur bleibt sonst fast gleich, ohne Trennlinien zwischen den Ansichten. Urteil des Inhabers: abgenommen.
+- `held_blatt1`: die Vorlage oben mit der Beschreibung des Helden, im Negativ-Auftrag zusätzlich „armor, helmet, cape, cloak, coat, robe, skirt“. Befund der KI: Das Rezept ist erfüllt. Die Narbe liegt auf der linken Gesichtshälfte und wirkt eher wie eine frische Wunde als wie eine alte Brandnarbe. Urteil des Inhabers: abgenommen.
+- `kriecher_probe5`: Urteil des Inhabers: abgenommen.
+
+Erfahrungen:
+
+- **Derselbe Seed mit einer anderen Figur** liefert dieselbe Aufteilung des Blatts und denselben Stil, aber eine neue Figur. Beide Aufträge gingen beim ersten Versuch durch den Inhaltsfilter, auch der Brecher ohne Kleidung mit dem Wortlaut des Kriechers zum Becken.
+- **Der Seed hält auch die Haltung der Hände fest.** Eine Ergänzung „open hands“ ändert sie kaum, solange „clawed fingers“ im Auftrag steht. Erst die Beschreibung gerader Finger mit kurzen Krallen löst die Krümmung.
+- **Weit abgespreizte Arme füllen das Drittel des Blatts.** Beim Helden zeichnete das Modell weiße Trennlinien zwischen die Ansichten und an beide Bildränder. Seine Hände reichen vorne und hinten bis an diese Linien, in der Rückansicht schneidet die Linie eine Hand um etwa 3 Pixel an. Den Ausschnitten fehlt dort der Rand. Ob das die 3D-Werkzeuge stört, zeigt T15. Ein Auftrag, der mehr Abstand zwischen den Ansichten verlangt, ist nicht ausprobiert.
+- **Zuschneiden:** Ein Wegwerf-Skript außerhalb des Repos, nur mit der Standardbibliothek von Python, findet die Ansichten über Spalten, die vom Hintergrund abweichen. Eine Trennlinie erkennt es daran, dass die Spalte über die ganze Höhe abweicht. Eine Figur tut das nie, auch wenn sie über 90 % der Höhe füllt. Jeder Ausschnitt behält die volle Höhe des Blatts, damit alle drei Ansichten denselben Maßstab haben.
+- **C2PA-Daten:** Die Bilder aus `qwen` tragen C2PA-Daten im PNG-Chunk `caBX`. Ein Bildprogramm verwirft sie beim Speichern, und die Bedingungen von Higgsfield verbieten, sie zu entfernen, zu verändern oder zu verdecken (`assets/QUELLEN.md`). Das Skript übernimmt den Chunk deshalb unverändert in jeden Ausschnitt. Die Signatur gehört zum ganzen Blatt und passt nicht zum Ausschnitt.

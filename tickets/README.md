@@ -41,7 +41,7 @@ entstehen nach der Entscheidung in T19.
 | [T08](T08.md) | Held als CC0-Figur mit Animationen in der Kampf-Probe | 2 | P1 | done |
 | [T09](T09.md) | Raum der Kampf-Probe aus einem CC0-Bausatz | 2 | P2 | done |
 | [T10](T10.md) | Teil 2a abnehmen und über Teil 2b entscheiden | 2 | P1 | done |
-| [T14](T14.md) | Charakterblätter für Held, Kriecher und Brecher aus Higgsfield | 2 | P1 | todo |
+| [T14](T14.md) | Charakterblätter für Held, Kriecher und Brecher aus Higgsfield | 2 | P1 | done |
 | [T15](T15.md) | Meshy und Tripo im Gratis-Tarif vergleichen | 2 | P1 | todo |
 | [T16](T16.md) | Drei KI-Figuren im bezahlten Monat erzeugen und per Skript importieren | 2 | P1 | todo |
 | [T17](T17.md) | Held, Kriecher und Brecher als KI-Figuren in der Kampf-Probe | 2 | P1 | todo |
