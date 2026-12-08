@@ -914,3 +914,48 @@ Am 8. Dezember 2026 auf dem PC des Inhabers mit Assets, Godot 4.7.2:
 | Prüfmodus des Import-Skripts | 6 Dateien, 0 mit Fehlern, Exit-Code 0. Die CC0-Figur und beide Bibliotheken melden „ok“ |
 | Test des Zahlenmodells | 33 Prüfungen, 0 Fehler, Exit-Code 0 |
 | Simulation kurz | Exit-Code 0. ✗ nur bei der Dauer der ersten Welt, 40,4 Tage, bekannt seit T12 (Ergebnisse) |
+
+## 8. Dezember 2026, Bodenschlag des Brechers aus Mixamo (KI, Ticket T20)
+
+Ergebnis: Der Brecher spielt in der Ankündigung den Clip „Standing 2H Magic Area Attack 01“ aus Mixamo statt des Behelfs aus T17. Die Datei besteht Einrichten, `--import` und Prüfmodus ohne Meldung. Urteil des Inhabers: gut, aber kaum anders als der Behelf. Der Übergang in die Pause ist in Ordnung.
+
+### Datei
+
+- **Clip:** Die Figur dreht sich seitlich ein, hebt beide Hände über den Kopf und schlägt sie in die Hocke nach unten vor den Körper. Gewählt hat ihn die KI auf Wunsch des Inhabers, nach der Vorschau bei Mixamo. Andere Treffer der Suche nach „slam“, „smash“, „ground“ und „pound“ waren Hiebe mit Waffe, Würfe mit Gegner oder Tritte.
+- **Export:** FBX Binary, „Without Skin“, 30 Bilder je Sekunde. Den Schalter „In Place“ bietet Mixamo bei diesem Clip nicht an, er spielt am Platz: Das Becken weicht am Brecher waagerecht höchstens etwa 0,35 m aus und endet am Start.
+- **Inhalt:** 600 KB, Skelett `Skeleton3D` direkt unter der Wurzel, 65 Knochen mit den Namen `mixamorig_…`, T-Pose, in Metern (Kopfknochen bei 1,60). Ein Clip `mixamo_com`, 2,97 s, keine Schleife.
+- **Eintrag in der Liste:** Bibliothek, Skelettpfad `Skeleton3D`, Knochentabelle `knochen_tripo()` unverändert, „Fix Silhouette“ aus.
+- **Antwort auf die offene Frage aus T18:** Ein Mixamo-Export ohne Netz importiert als `animation_library` ohne Meldung, und er hat keine Spur auf einem Knoten.
+
+### Ausgabe
+
+Einrichten: 7 Dateien, 0 mit Fehlern, Exit-Code 0. Vollständiger `--import`: Exit-Code 0, keine Zeile mit „error“ in der Ausgabe. Prüfmodus, Exit-Code 0:
+
+```text
+  ok      Bibliothek res://assets/animationen/mixamo/bodenschlag_brecher_mixamo.fbx: 1 Animationen, 53 Spuren, alle auf %GeneralSkeleton:<Profilknochen>
+7 Dateien, 0 mit Fehlern (Prüfung)
+```
+
+Die 53 Spuren sind 52 Drehungen und die Position des Beckens.
+
+### Einbau
+
+- `held_bibliotheken` hat den dritten Eintrag `mixamo`. `brecher_clips["ankuendigen"]` ist `mixamo/mixamo_com`, `brecher_clip_tempo` dafür 1,27. Der Behelf `ual1/Sword_Attack` mit Tempo 0,5 steht als Kommentar in `kampf_werte.gd`. Ankündigungsdauer, Schaden und Reichweite des Brechers sind unverändert.
+- **Messung am Skelett des Brechers,** Maßstab 2,2, in 90 Proben: Bis 0,6 s dreht sich die Figur ein, bei 1,00 s sind die Hände am höchsten (Handgelenke bei 3,3 und 3,4 m, der Kopf bei 2,9 m), bei 1,40 s am tiefsten. Mit Tempo 1,27 liegt der tiefste Punkt bei 1,10 s, also am Ende von `brecher_ankuendigung`.
+- **Die Hände erreichen den Boden nicht ganz:** Am tiefsten Punkt liegen die Handgelenke 0,78 m und die Fingerspitzen 0,41 bis 0,45 m über dem Boden, das Becken sinkt von 1,95 auf 1,23 m. Die Hände landen etwa 0,65 m links und rechts der Mitte, 0,1 bis 0,3 m vor dem Körper. Ob das als Schlag auf den Boden liest, beurteilt der Inhaber.
+- Nach dem Schlag wechselt der Brecher wie bisher in `ual1/Crouch_Idle`, mit 0,4 s Überblendung (`brecher_rollen_ueberblenden`). Der Clip selbst richtet sich ab 1,4 s wieder auf, davon ist im Spiel nichts zu sehen.
+- **Fehlerfall, mit einem Wegwerf-Skript außerhalb des Repos ausgelöst:** Mit `mixamo/gibt_es_nicht` für die Rolle `ankuendigen` liefert `Gegner.lade_figur()` die Grundformen und meldet „Clip 'mixamo/gibt_es_nicht' für die Rolle 'ankuendigen' des Brechers fehlt in den Animationsbibliotheken. Jeder Brecher bleibt aus Grundformen.“, dazu „Tempo für einen Clip, den keine Rolle nutzt, in KampfWerte.brecher_clip_tempo: mixamo/mixamo_com“.
+- Eine Sichtprobe mit Standbildern aus Godot hat die KI nicht gemacht.
+
+### Prüfungen
+
+Auf dem PC des Inhabers mit Assets, Godot 4.7.2: Skriptprüfung 22 Skripte, 0 Fehler. `--quit-after 300` Exit-Code 0, ohne Fehlermeldung. Test der Kampf-Probe 193 Prüfungen, 0 Fehler. Test des Import-Skripts 63, Test des Zahlenmodells 33, je 0 Fehler. Simulation kurz Exit-Code 0, ✗ nur bei der bekannten Dauer der ersten Welt. In einem frischen Klon ohne Assets mit diesen Änderungen: Skriptprüfung 22 Skripte, 0 Fehler, Test der Kampf-Probe 150 Prüfungen, 0 Fehler, Test des Import-Skripts 63, Test des Zahlenmodells 33.
+
+### Arbeitszeit
+
+Etwa 5 Minuten für den Einbau, von der abgelegten Datei bis zu den bestandenen Prüfungen. Nicht gemessen sind Auswahl und Download bei Mixamo und die Dokumentation. Handarbeit im Editor gab es keine.
+
+### Urteile des Inhabers
+
+- **Angriff:** Sieht aus der Spielkamera gut aus, unterscheidet sich aber kaum vom Behelf aus T17. Der Abstand der Hände zum Boden reicht so. Der Clip bleibt eingebaut.
+- **Übergang vom Schlag in die Pause:** in Ordnung, nicht mehr zu abrupt.

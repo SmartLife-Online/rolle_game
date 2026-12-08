@@ -12,7 +12,7 @@ Jede Datei in `assets/` steht hier mit Quelle und Lizenz, bevor sie im Spiel ver
 
 Stand der Asset-Dateien:
 - Die fünf Geräusche der Kampf-Probe (Schlag, Treffer, schwerer Treffer, Ausweichen, Ankündigung) stammen aus der Tabelle oben, unverändert im gelieferten Format. Fehlt eine Datei, etwa in einem frischen Klon, meldet die Probe den Pfad als Fehler und spielt den Platzhalter, den `kampf_probe/geraeusche.gd` beim Start im Code erzeugt.
-- Held, Imp und Brecher der Kampf-Probe sind seit T17 die Figuren aus Tripo (`held_tripo_p2.fbx`, `kriecher_tripo_p2.fbx`, `brecher_tripo_p2.fbx`) mit Animationen aus beiden Bibliotheken aus dem Abschnitt „Pakete“ unten. Die CC0-Figur `Superhero_Male_FullBody.gltf` aus T08 bleibt als Plan B. Fehlt eine Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und diese Figur besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie. Beim Helden fehlen dann nur deren Clips, jeder mit eigener Meldung, ein Gegner ohne gültigen Clip besteht aus Grundformen.
+- Held, Imp und Brecher der Kampf-Probe sind seit T17 die Figuren aus Tripo (`held_tripo_p2.fbx`, `kriecher_tripo_p2.fbx`, `brecher_tripo_p2.fbx`) mit Animationen aus beiden Bibliotheken aus dem Abschnitt „Pakete“ unten, der Bodenschlag des Brechers seit T20 aus Mixamo (Abschnitt „Animationen aus Mixamo“). Die CC0-Figur `Superhero_Male_FullBody.gltf` aus T08 bleibt als Plan B. Fehlt eine Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und diese Figur besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie. Beim Helden fehlen dann nur deren Clips, jeder mit eigener Meldung, ein Gegner ohne gültigen Clip besteht aus Grundformen.
 - Boden, Wände und Säulen der Kampf-Probe zeigen seit T09 drei Teile des Bausatzes aus dem Abschnitt „Pakete“ unten: `floor_tile_large.gltf`, `wall.gltf` und `pillar.gltf`, unverändert. Fehlt ein Teil oder lässt es sich nicht laden, meldet die Probe den Pfad, und dieses Teil besteht aus der Grundform.
 
 ## Pakete
@@ -69,6 +69,18 @@ Erzeugt von der KI über den Tripo-Studio-MCP im Konto des Inhabers (Tickets T15
 | `assets/figuren/brecher_tripo/brecher_tripo_p2.fbx` | Ausschnitte von `brecher_blatt3_s168406.png` | Brecher mit Skelett, ohne Clip. Erzeugt in T15. |
 | `assets/animationen/tripo_bewegungen/bodenschlag_brecher_tripo.fbx` | Drei Abschnitte, 1 s, 1,1 s und 1 s: „A heavy brute standing in place raises both fists high above his head, winding up for a slam.“ / „He holds both fists raised high above his head, tense and still, standing in place.“ / „He slams both fists down onto the ground in front of his body, standing in place.“ | Bewegung aus Text (`tripo_text_to_motion`), mit `tripo_retarget_model` auf das Skelett des Brechers übertragen. Die Datei enthält Netz und Skelett des Brechers und einen Clip. |
 | `assets/animationen/tripo_bewegungen/sprungangriff_kriecher_tripo.fbx` | Zwei Abschnitte, je 1 s: „A lean predator crouches low in a tense ducked pose and holds it, standing in place, ready to pounce.“ / „He leaps forward out of the crouch and strikes with both clawed hands.“ | Wie die Zeile darüber, übertragen auf das Skelett des Kriechers. Die Datei enthält Netz und Skelett des Kriechers und einen Clip. |
+
+## Animationen aus Mixamo
+
+Geladen von der KI im Adobe-Konto des Inhabers (Ticket T20). Befunde stehen in `docs/technischer-test.md`. Für alle Zeilen gilt:
+
+- Quelle: Mixamo von Adobe, https://www.mixamo.com, kostenlos mit Adobe-Konto.
+- Bedingungen: Nutzung im eigenen Spiel ist erlaubt, auch kommerziell. Die Dateien selbst dürfen nicht weitergegeben werden (Konzept 9). Sie stehen wie alle Assets nicht im Git. Der Wortlaut der Bedingungen ist am Tag des Downloads nicht erneut gelesen worden, das ist vor einer Veröffentlichung nachzuholen.
+- Export: FBX Binary, „Without Skin“, 30 Bilder je Sekunde, ohne Reduktion der Schlüsselbilder, auf der Figur „X Bot“. Unverändert bis auf den Dateinamen.
+
+| Datei | Clip bei Mixamo | Notiz |
+|---|---|---|
+| `assets/animationen/mixamo/bodenschlag_brecher_mixamo.fbx` | „Standing 2H Magic Area Attack 01“ (Beschreibung: „Two Handed Casting Spell Towards Ground“) | Bodenschlag des Brechers. Nur Skelett und ein Clip, kein Netz. Geladen am 8. Dezember 2026, bei Mixamo hieß die Datei `Standing 2H Magic Area Attack 01.fbx`. |
 
 ## Eigene Geräusche einbinden
 

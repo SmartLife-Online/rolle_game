@@ -195,6 +195,7 @@ var held_figur_groesse: float = 1.8
 var held_bibliotheken: Dictionary[String, String] = {
 	"ual1": "res://assets/animationen/ual1_standard/Unreal-Godot/UAL1_Standard.glb",
 	"ual2": "res://assets/animationen/ual2_standard/Unreal-Godot/UAL2_Standard.glb",
+	"mixamo": "res://assets/animationen/mixamo/bodenschlag_brecher_mixamo.fbx",
 }
 ## Clip je Rolle als "bibliothek/clip". Mehrere Rollen dürfen denselben Clip
 ## nutzen. Die Clips spielen auf der Stelle, die Bewegung kommt aus dem Code.
@@ -245,9 +246,10 @@ var imp_figur_groesse: float = 1.2
 var brecher_figur: String = "res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx"
 var brecher_figur_groesse: float = 2.2
 ## Clip je Rolle als "bibliothek/clip". Die Rolle folgt aus Gegner.Zustand.
-## Behelf, bis eigene Clips vorliegen (T20, T21): Sprungangriff aus
-## Jump_Start, beschleunigt, und Bodenschlag aus Sword_Attack, verlangsamt.
-## Die Bewegungen aus Tripo sind verworfen (docs/technischer-test.md, T18).
+## Behelf, bis ein eigener Clip vorliegt (T21): Sprungangriff aus Jump_Start,
+## beschleunigt. Der Bodenschlag kommt aus Mixamo (T20), sein Behelf aus T17
+## war "ual1/Sword_Attack" mit Tempo 0,5. Die Bewegungen aus Tripo sind
+## verworfen (docs/technischer-test.md, T18).
 ## Der Brecher hat keine Rolle angriff, sein Schlag fällt am Ende der
 ## Ankündigung.
 var imp_clips: Dictionary[String, String] = {
@@ -262,7 +264,7 @@ var imp_clips: Dictionary[String, String] = {
 var brecher_clips: Dictionary[String, String] = {
 	"stehen": "ual1/Idle",
 	"laufen": "ual1/Walk",
-	"ankuendigen": "ual1/Sword_Attack",
+	"ankuendigen": "mixamo/mixamo_com",
 	"erholen": "ual1/Crouch_Idle",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual2/Hit_Knockback",
@@ -278,7 +280,7 @@ var imp_clip_tempo: Dictionary[String, float] = {
 	"ual2/Hit_Knockback": 2.8,
 }
 var brecher_clip_tempo: Dictionary[String, float] = {
-	"ual1/Sword_Attack": 0.5,
+	"mixamo/mixamo_com": 1.27,
 	"ual2/Hit_Knockback": 2.8,
 }
 ## Überblendzeit beim Wechsel des Clips.
