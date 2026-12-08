@@ -4,6 +4,9 @@ extends "res://tests/test_basis.gd"
 ##
 ## Aufruf: godot --headless --path . --fixed-fps 60 --script res://tests/test_kampf_probe.gd
 
+# Testannahme: übliche einfache Reaktionszeit auf ein Bildschirm-Signal, 250 ms.
+const REAKTIONSZEIT: float = 0.25
+
 
 func _lauf() -> void:
 	await _teste_schlagfolge()
@@ -12,6 +15,8 @@ func _lauf() -> void:
 	await _teste_kriecher_sprung()
 	await _teste_ausweichen_vor_dem_sprung()
 	await _teste_bodenschlag()
+	await _teste_reaktion_kriecher()
+	await _teste_reaktion_brecher()
 	await _teste_wellen()
 	await _teste_tod_und_neustart()
 	await _teste_rollen(false)
@@ -44,6 +49,13 @@ func _klick(aktion: String) -> void:
 ## Bewegungstaste quer zu einer Richtung am Boden.
 func _quer_zu(richtung: Vector3) -> String:
 	return "hoch" if absf(richtung.x) > absf(richtung.z) else "links"
+
+
+## Bewegungstaste entgegen der vorherrschenden Richtung am Boden.
+func _weg_von(richtung: Vector3) -> String:
+	if absf(richtung.x) > absf(richtung.z):
+		return "links" if richtung.x > 0.0 else "rechts"
+	return "hoch" if richtung.z > 0.0 else "runter"
 
 
 func _teste_schlagfolge() -> void:
@@ -137,6 +149,45 @@ func _teste_bodenschlag() -> void:
 	var getroffen := await warte_bis(func() -> bool: return held.leben < werte.held_leben, werte.brecher_ankuendigung + 0.5)
 	pruefe(getroffen, "Der Bodenschlag trifft im angekündigten Kreis")
 	pruefe(is_equal_approx(werte.held_leben - held.leben, werte.brecher_schaden), "Der Bodenschlag macht den Schaden aus den Werten")
+
+
+func _teste_reaktion_kriecher() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var kriecher := probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + held.blick * 3.5, true)
+	var beginnt := await warte_bis(func() -> bool: return kriecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
+	pruefe(beginnt, "Der Kriecher beginnt seine Ankündigung für den Reaktionstest")
+	await warte(REAKTIONSZEIT)
+	pruefe(kriecher.zustand == Gegner.Zustand.ANKUENDIGEN, "Der Kriecher kündigt nach der Reaktionszeit noch an")
+	var quer := _quer_zu(held.blick)
+	Input.action_press(quer)
+	await _klick("ausweichen")
+	Input.action_release(quer)
+	await warte(werte.kriecher_ankuendigung + werte.kriecher_sprung_weite / werte.kriecher_sprung_tempo)
+	pruefe(held.leben == werte.held_leben, "Ausweichen nach der Reaktionszeit entgeht dem Sprung")
+
+
+func _teste_reaktion_brecher() -> void:
+	pruefe(_weg_von(Vector3(2.0, 0.0, 1.0)) == "links"
+			and _weg_von(Vector3(-2.0, 0.0, 1.0)) == "rechts"
+			and _weg_von(Vector3(1.0, 0.0, 2.0)) == "hoch"
+			and _weg_von(Vector3(1.0, 0.0, -2.0)) == "runter",
+			"Die Ausweichtaste führt entgegen der vorherrschenden Blickrichtung")
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
+	var beginnt := await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
+	pruefe(beginnt, "Der Brecher beginnt seine Ankündigung für den Reaktionstest")
+	await warte(REAKTIONSZEIT)
+	pruefe(brecher.zustand == Gegner.Zustand.ANKUENDIGEN, "Der Brecher kündigt nach der Reaktionszeit noch an")
+	var weg := _weg_von(held.blick)
+	Input.action_press(weg)
+	await _klick("ausweichen")
+	Input.action_release(weg)
+	await warte(werte.brecher_ankuendigung + 0.1)
+	pruefe(held.leben == werte.held_leben, "Ausweichen nach der Reaktionszeit entgeht dem Bodenschlag")
 
 
 func _teste_wellen() -> void:

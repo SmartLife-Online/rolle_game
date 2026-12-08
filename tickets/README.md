@@ -21,7 +21,7 @@ entstehen nach der Entscheidung in T19.
 |---|---|---|---|---|
 | [T01](T01.md) | Kampf-Probe spielen und Schritt 1a abnehmen | 1a | P1 | done |
 | [T02](T02.md) | Fünf CC0-Geräusche in die Kampf-Probe einbinden | 1a | P2 | done |
-| [T13](T13.md) | Test: Ausweichen mit menschlicher Reaktionszeit | 1a | P3 | todo |
+| [T13](T13.md) | Test: Ausweichen mit menschlicher Reaktionszeit | 1a | P3 | done |
 
 ## Übersicht Phase 1b: Zahlenmodell
 
