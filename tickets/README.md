@@ -6,8 +6,8 @@ Arbeitsweise und Werkzeuge.
 
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
-für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10. Tickets für Schritt 3
-entstehen nach der Entscheidung in T19.
+für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
+aus dem Befund in T18. Tickets für Schritt 3 entstehen nach der Entscheidung in T19.
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -45,15 +45,18 @@ entstehen nach der Entscheidung in T19.
 | [T15](T15.md) | Meshy und Tripo im Gratis-Tarif vergleichen | 2 | P1 | done |
 | [T16](T16.md) | Drei KI-Figuren im bezahlten Monat erzeugen und per Skript importieren | 2 | P1 | done |
 | [T17](T17.md) | Held, Imp und Brecher als KI-Figuren in der Kampf-Probe | 2 | P1 | done |
-| [T18](T18.md) | Bodenschlag und Sprungangriff als Bewegung aus Text | 2 | P2 | todo |
+| [T18](T18.md) | Bodenschlag und Sprungangriff als Bewegung aus Text | 2 | P2 | done |
 | [T19](T19.md) | Teil 2b abnehmen und über KI-Figuren oder Plan B entscheiden | 2 | P1 | todo |
+| [T20](T20.md) | Bodenschlag des Brechers aus Mixamo | 2 | P2 | todo |
+| [T21](T21.md) | Sprungangriff des Imps aus Mixamo | 2 | P2 | todo |
 
 ## Reihenfolge
 
 ```text
 T01 ──► T06 ──► T07 ──► T08 ──┐
           └───► T09 ──────────┼──► T10 ──► T14 ──► T15 ──► T16 ──► T17 ──► T18 ──► T19
-T02 ──────────────────────────┘
+T02 ──────────────────────────┘                                              ├───► T20
+                                                                             └───► T21
 T03
 T13
 T04 ──► T12 ──► T05
@@ -62,4 +65,5 @@ T11
 
 T01, T02, T03 und T04 können sofort beginnen. T06 wartet auf die Entscheidung aus T01, weil der Umsetzungsplan nach
 jedem Schritt entscheidet, ob es wie geplant weitergeht. T14 bis T19 laufen nacheinander: Der bezahlte Monat beginnt
-in T16, im Rückfall aus Plan 2b schon in T15. Gekündigt wird vor dem Verlängerungstermin.
+in T16, im Rückfall aus Plan 2b schon in T15. Gekündigt wird vor dem Verlängerungstermin. T20 und T21 hängen nur
+an T18 und brauchen kein Abo.

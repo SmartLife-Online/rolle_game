@@ -245,9 +245,11 @@ var imp_figur_groesse: float = 1.2
 var brecher_figur: String = "res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx"
 var brecher_figur_groesse: float = 2.2
 ## Clip je Rolle als "bibliothek/clip". Die Rolle folgt aus Gegner.Zustand.
-## Bis T18 als Behelf: Sprungangriff aus Jump_Start, beschleunigt, und
-## Bodenschlag aus Sword_Attack, verlangsamt. Der Brecher hat keine Rolle
-## angriff, sein Schlag fällt am Ende der Ankündigung.
+## Behelf, bis eigene Clips vorliegen (T20, T21): Sprungangriff aus
+## Jump_Start, beschleunigt, und Bodenschlag aus Sword_Attack, verlangsamt.
+## Die Bewegungen aus Tripo sind verworfen (docs/technischer-test.md, T18).
+## Der Brecher hat keine Rolle angriff, sein Schlag fällt am Ende der
+## Ankündigung.
 var imp_clips: Dictionary[String, String] = {
 	"stehen": "ual1/Idle",
 	"laufen": "ual1/Sprint",

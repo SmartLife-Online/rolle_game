@@ -807,3 +807,45 @@ Alle drei Figuren haben T16 bestanden und kämpfen jetzt in der Kampf-Probe. Lad
 ### Urteil des Inhabers aus der Spielkamera
 
 Der Übergang des Brechers vom Schlag in die Pause ist zu abrupt.
+
+## 8. Dezember 2026, Bodenschlag und Sprungangriff als Bewegung aus Text (KI, Ticket T18)
+
+Ergebnis: Beide Bewegungen aus T16 sind verworfen. Als Animationsbibliothek bestehen sie den Prüfmodus nicht, und Godot importiert sie so nur mit Fehlermeldungen. Brecher und Imp behalten den Behelf aus T17, `kampf_werte.gd` ist bis auf einen Kommentar unverändert. Für jeden der beiden Angriffe gibt es ein Ticket für Mixamo: T20 für den Bodenschlag, T21 für den Sprungangriff.
+
+### Befund
+
+Beide Dateien standen als Bibliothek in der Liste von `werkzeuge/figuren_einrichten.gd`, mit der Knochentabelle `knochen_tripo()` und „Fix Silhouette“ wie die Figuren. Das Einrichten endete mit Exit-Code 0.
+
+- **Prüfmodus, Exit-Code 1.** Jeder Clip enthält neben den Knochenspuren eine Drehspur auf dem Knoten `Armature`, ein Schlüssel mit −90° um X. Der Import rechnet diese Drehung schon ins Skelett, die Spur bleibt trotzdem stehen. Auf einer Figur gespielt, kippte sie deren `Armature` um 90°.
+
+  ```text
+    FEHLER  res://assets/animationen/tripo_bewegungen/bodenschlag_brecher_tripo.fbx: Die Spur Armature in der Animation A heavy brute standing in place raises both fists high above hi zeigt nicht auf %GeneralSkeleton:<Profilknochen>.
+    FEHLER  res://assets/animationen/tripo_bewegungen/bodenschlag_brecher_tripo.fbx: 1 von 43 Spuren zeigen nicht auf %GeneralSkeleton:<Profilknochen>. Stimmen der Skelettpfad Armature/Skeleton3D und die Knochentabelle?
+    FEHLER  res://assets/animationen/tripo_bewegungen/sprungangriff_kriecher_tripo.fbx: Die Spur Armature in der Animation A lean predator crouches low in a tense ducked pose and holds i zeigt nicht auf %GeneralSkeleton:<Profilknochen>.
+    FEHLER  res://assets/animationen/tripo_bewegungen/sprungangriff_kriecher_tripo.fbx: 1 von 41 Spuren zeigen nicht auf %GeneralSkeleton:<Profilknochen>. Stimmen der Skelettpfad Armature/Skeleton3D und die Knochentabelle?
+  8 Dateien, 2 mit Fehlern (Prüfung)
+  ```
+
+- **`--import` mit Fehlermeldungen, Exit-Code 0.** Mit dem Importer `animation_library` meldet Godot je Datei dreimal einen Fehler der Engine: zweimal `Condition "surfaces.is_empty()" is true. Returning: Ref<ArrayMesh>()` und einmal `Condition "mesh->get_mesh()->get_mesh().is_null()" is true. Continuing.` Es ist dieselbe Meldung wie beim Lesen eines Tripo-FBX ohne Netze (T16, „FBX wird ganz gelesen“). Die Dateien enthalten das Netz der Figur. Mit Godots Voreinstellung (Importer `scene`) importieren sie ohne Meldung.
+- **Import-Option `retarget/remove_tracks/except_bone_transform` taugt nicht.** Sie sollte Spuren entfernen, die keinen Knochen bewegen. Zusammen mit `unmapped_bones` entfernte sie in Godot 4.7.2 fast alle Spuren: UAL1 und UAL2 behielten 43 von 2236, die beiden Bewegungen 25 und 26, dazu 4488 Meldungen `Index p_track … is out of bounds`. Die Option ist nicht im Skript.
+- **Lücke im Prüfmodus:** Er meldete die beiden Bibliotheken mit nur noch 43 Spuren als „ok“. Fehlende Spuren je Clip erkennt er nicht.
+- **Inhalt der Clips** (Befund aus T16): Beim Bodenschlag fehlt das Ausholen, und die Hände enden vor der Brust statt am Boden. Der Sprungangriff hat keinen Sprung nach vorn. Beide verfehlen damit auch ohne die Fehler oben, was T18 von ihnen verlangt.
+- **Nicht gebaut:** ein Umweg über den Importer `scene` mit einem Skript, das nach dem Import die Spur auf `Armature` entfernt und den Clip als Bibliothek ablegt. Für zwei Clips, die inhaltlich nicht passen, lohnt er nicht.
+
+### Stand danach
+
+- Beide Dateien sind wieder aus der Liste und wie in T16 mit Godots Voreinstellung importiert. Sie bleiben in `assets/animationen/tripo_bewegungen/`, ihre Zeilen in `assets/QUELLEN.md` gelten weiter.
+- Einrichten, `--import` und Prüfmodus enden für die sechs Einträge mit Exit-Code 0, der vollständige `--import` läuft ohne Fehlermeldung.
+- Ein Urteil des Inhabers entfällt, weil kein Angriff eingebaut ist.
+
+### Arbeitszeit je Clip
+
+Nach der Uhr des PCs 6 Minuten für beide Clips zusammen, vom Eintrag in die Liste bis zum wiederhergestellten Import, also etwa 3 Minuten je Clip. Getrennt gemessen ist nichts, beide liefen durch dieselben Schritte. Ein Einbau in die Werte fand nicht statt.
+
+### Für T20 und T21
+
+- Die beiden Tripo-FBX mit Netz lösten mit dem Importer `animation_library` die Fehlermeldungen oben aus. Mixamo bietet den Download ohne Netz („Without Skin“). Ob Godot diese Dateien ohne Meldung importiert, ist nicht geprüft.
+- Eine Spur auf einem Knoten statt auf einem Knochen lässt den Prüfmodus scheitern.
+- Die Import-Option `retarget/remove_tracks/except_bone_transform` ist kein Ausweg für eine solche Spur. Zusammen mit `retarget/remove_tracks/unmapped_bones`, die das Skript immer setzt, entfernte sie in Godot 4.7.2 bei UAL1 und UAL2 fast alle Spuren (43 von 2236), die beiden Tripo-Bewegungen behielten 25 von 43 und 26 von 41 (Befund oben). Ihre Wirkung allein ist ungeprüft.
+- Der Prüfmodus meldet eine so ausgedünnte Bibliothek trotzdem als „ok“. Fehlende Spuren je Clip zeigt erst der Blick auf die Spurzahl oder die Probe.
+- `Figur.Exemplar.spiele()` beginnt einen Clip von vorn, wenn zwei aufeinanderfolgende Rollen ihn teilen. Ein Clip, der beim Imp über Ankündigung und Sprung läuft, braucht dafür eine Regelung.
