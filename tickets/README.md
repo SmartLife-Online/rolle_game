@@ -7,7 +7,7 @@ Arbeitsweise und Werkzeuge.
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
 für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
-aus dem Befund in T18. Tickets für Schritt 3 entstehen nach der Entscheidung in T19.
+aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19.
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -46,9 +46,22 @@ aus dem Befund in T18. Tickets für Schritt 3 entstehen nach der Entscheidung in
 | [T16](T16.md) | Drei KI-Figuren im bezahlten Monat erzeugen und per Skript importieren | 2 | P1 | done |
 | [T17](T17.md) | Held, Imp und Brecher als KI-Figuren in der Kampf-Probe | 2 | P1 | done |
 | [T18](T18.md) | Bodenschlag und Sprungangriff als Bewegung aus Text | 2 | P2 | done |
-| [T19](T19.md) | Teil 2b abnehmen und über KI-Figuren oder Plan B entscheiden | 2 | P1 | todo |
+| [T19](T19.md) | Teil 2b abnehmen und über KI-Figuren oder Plan B entscheiden | 2 | P1 | done |
 | [T20](T20.md) | Bodenschlag des Brechers aus Mixamo | 2 | P2 | todo |
 | [T21](T21.md) | Sprungangriff des Imps aus Mixamo | 2 | P2 | todo |
+
+## Übersicht Phase 3: Erste spielbare Schleife
+
+| ID | Titel | Phase | Prio | Status |
+|---|---|---|---|---|
+| [T22](T22.md) | Weltsimulation Tag für Tag aus dem Spiel steuern | 3 | P1 | todo |
+| [T23](T23.md) | Strategie-Teil der Basis mit Prognose und Tag beenden | 3 | P1 | todo |
+| [T24](T24.md) | Höllentiefe als Raumkette für den Einsatz „Energie gewinnen“ | 3 | P1 | todo |
+| [T25](T25.md) | Verteidigungseinsatz am Durchbruch | 3 | P1 | todo |
+| [T26](T26.md) | Eine Welt von Anfang bis Ende spielen | 3 | P1 | todo |
+| [T27](T27.md) | Abschlussbericht mit den drei größten Ursachen | 3 | P2 | todo |
+| [T28](T28.md) | Spielzeiten und Einsätze je Welt aufzeichnen | 3 | P2 | todo |
+| [T29](T29.md) | Schritt 3 abnehmen | 3 | P1 | todo |
 
 ## Reihenfolge
 
@@ -57,6 +70,11 @@ T01 ──► T06 ──► T07 ──► T08 ──┐
           └───► T09 ──────────┼──► T10 ──► T14 ──► T15 ──► T16 ──► T17 ──► T18 ──► T19
 T02 ──────────────────────────┘                                              ├───► T20
                                                                              └───► T21
+
+T19 ──► T22 ──┬──► T23 ──┐
+              ├──► T24 ──┼──► T26 ──┬──► T27 ──┐
+              └──► T25 ──┘          └──► T28 ──┴──► T29
+
 T03
 T13
 T04 ──► T12 ──► T05
@@ -65,5 +83,5 @@ T11
 
 T01, T02, T03 und T04 können sofort beginnen. T06 wartet auf die Entscheidung aus T01, weil der Umsetzungsplan nach
 jedem Schritt entscheidet, ob es wie geplant weitergeht. T14 bis T19 laufen nacheinander: Der bezahlte Monat beginnt
-in T16, im Rückfall aus Plan 2b schon in T15. Gekündigt wird vor dem Verlängerungstermin. T20 und T21 hängen nur
-an T18 und brauchen kein Abo.
+in T16, im Rückfall aus Plan 2b schon in T15. Das Abo bei Tripo läuft nach der Entscheidung des Inhabers in T19 weiter. T20 und T21 hängen nur
+an T18 und brauchen kein Abo. T23, T24 und T25 bauen auf T22 auf und können nebeneinander laufen.

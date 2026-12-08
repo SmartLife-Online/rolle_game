@@ -849,3 +849,68 @@ Nach der Uhr des PCs 6 Minuten für beide Clips zusammen, vom Eintrag in die Lis
 - Die Import-Option `retarget/remove_tracks/except_bone_transform` ist kein Ausweg für eine solche Spur. Zusammen mit `retarget/remove_tracks/unmapped_bones`, die das Skript immer setzt, entfernte sie in Godot 4.7.2 bei UAL1 und UAL2 fast alle Spuren (43 von 2236), die beiden Tripo-Bewegungen behielten 25 von 43 und 26 von 41 (Befund oben). Ihre Wirkung allein ist ungeprüft.
 - Der Prüfmodus meldet eine so ausgedünnte Bibliothek trotzdem als „ok“. Fehlende Spuren je Clip zeigt erst der Blick auf die Spurzahl oder die Probe.
 - `Figur.Exemplar.spiele()` beginnt einen Clip von vorn, wenn zwei aufeinanderfolgende Rollen ihn teilen. Ein Clip, der beim Imp über Ankündigung und Sprung läuft, braucht dafür eine Regelung.
+
+## 8. Dezember 2026, Abnahme von Teil 2b und Entscheidung über KI-Figuren oder Plan B (Inhaber und KI, Ticket T19)
+
+Abgenommen ist der Stand des Commits `4293f70` (T18): Held, Imp und Brecher aus Tripo kämpfen mit Animationen aus beiden Bibliotheken in der Kampf-Probe. Bodenschlag und Sprungangriff laufen weiter über den Behelf aus T17, ihr Ersatz aus Mixamo ist offen (T20, T21).
+
+### Kriterien aus Plan 2
+
+| Kriterium | Urteil | Beleg |
+|---|---|---|
+| Drei Angriffs- und eine Trefferanimation laufen auf einem gemeinsamen menschenähnlichen Skelett, in Godot per Retargeting übertragen. | erfüllt | Die drei Figuren haben Mixamo-Namen, die Bibliotheken das Skelett der Universal Base Characters. Beide laufen über Godots Humanoid-Profil (T16). Der Kampf-Test prüft mit der Figur des Helden die Schläge 1 bis 3, den schweren Schlag und die Trefferreaktion, bei den Gegnern je Rolle den Clip (T17). **Urteil des Inhabers:** Schläge und Trefferreaktion sehen auf den KI-Figuren richtig aus. |
+| Die erzeugten Skelette haben Knochennamen, die sich Godots Humanoid-Vorlage zuordnen lassen. A-Pose mit „Fix Silhouette“. | erfüllt | Je Figur 52 von 56 Profilknochen, alle 17 Pflichtknochen, kein falsch zugeordneter Knochen. Alle drei stehen in A-Pose und brauchen „Fix Silhouette“ mit dem Filter für die Füße, Blender war nicht nötig (T16). |
+| Die Silhouetten sind aus der Spielkamera gut zu erkennen. | erfüllt | **Urteil des Inhabers** nach dem Spielen, für Held, Imp und Brecher. |
+| Raum, Figuren und die fünf Geräusche wirken zusammen stimmig. | erfüllt | **Urteil des Inhabers** nach dem Spielen. |
+| Ein neuer Gegner kostet höchstens etwa vier Stunden Arbeit. | erfüllt, knapp, für den Brecher | Vollständige Summe unten: höchstens etwa 4,1 Stunden als obere Schranke nach den Zeiten der Commits, mit einmaliger Arbeit für alle Figuren. Die Zeit für den Bodenschlag aus Mixamo (T20) fehlt darin, sie gehört nicht zu den Posten des Tickets. |
+| Bestehen zwei der drei KI-Figuren ohne Handarbeit an den Gewichten, gilt der Ablauf als bestätigt. | erfüllt, alle drei | Keine Figur brauchte Handarbeit an den Gewichten (T16). Die Verformung der Schulterpanzerung des Brechers hält der Inhaber für hinnehmbar. |
+
+Kein Kriterium ist „nicht erfüllt“. Der Mangel aus T17, der zu abrupte Übergang des Brechers vom Schlag in die Pause, gehört zum Bodenschlag. T20 verlangt deshalb ein Urteil des Inhabers dazu, auch wenn der Clip aus Mixamo verworfen wird.
+
+### Zeit je Gegner
+
+Zusammengerechnet aus den Abschnitten zu T14 bis T18. Der Vergleich in T15 zählt nicht mit, wohl aber die Erzeugung im bezahlten Tarif.
+
+| Arbeit | Imp | Brecher |
+|---|---|---|
+| Charakterblatt (T14) | nicht erfasst | höchstens 33 Minuten, gemeinsam mit dem Blatt des Helden |
+| Figur und Import (T15, T16) | etwa 3 Minuten: 100 Sekunden Rechenzeit, Kopie bis Prüfmodus unter 1 Minute. Die Arbeit um die Erzeugung in T15 ist nicht getrennt erfasst | wie Imp |
+| Einbau (T17) | höchstens 22 Minuten, gemeinsam für Held, Imp und Brecher | wie Imp |
+| Eigener Angriffsclip (T16, T18) | T16 nicht erfasst, Rechenzeit 21 Sekunden. T18 etwa 3 Minuten | T16 nicht erfasst, Rechenzeit 24 Sekunden. T18 etwa 3 Minuten |
+| **Teilsumme** | ohne Blatt und ohne die Zeit des Clips in T16: etwa 28 Minuten | ohne die Zeit des Clips in T16: etwa 1 Stunde |
+
+- **Vollständige Summe für den Brecher,** als obere Schranke nach den Zeiten der Commits: Blatt höchstens 33 Minuten, Figur und Import 8 Minuten wie beim Helden, T16 bis zum Commit 68, T17 bis zum Commit 56, T18 bis zum Commit 79. Zusammen 244 Minuten, etwa 4,1 Stunden. Sie enthält jeden Posten des Tickets, auch die nicht erfasste Zeit des Clips in T16 und die Nacharbeit in T17 und T18. Darin steckt auch einmalige Arbeit für alle Figuren: der Leser für FBX, der Held und der Code für Gegnerfiguren. Die Teilsumme oben ist kein Beleg für das Kriterium.
+- **Imp:** Eine vollständige Summe gibt es nicht, weil die Zeit für sein Blatt fehlt (T14).
+- Ein weiterer Gegner ohne die einmalige Arbeit und mit einem Angriff aus den Bibliotheken braucht deshalb deutlich weniger als vier Stunden. Ein Gegner mit eigenem Angriffsclip kommt nach dem Befund aus T18 nicht ohne Mixamo aus. Dessen Zeit misst T20.
+- Der Held brauchte für Figur und Import 8 Minuten, vom Hochladen der Ansichten bis zum bestandenen Prüfmodus (T16).
+
+### Kosten von Teil 2b
+
+| Posten | Kosten |
+|---|---|
+| Charakterblätter über die Higgsfield-API | 0,675 $ für 9 Bilder: Held 1, Brecher 3, Imp 5. Guthaben nach Verbrauch, kein Abo |
+| Tripo Pro, ein Monat | Preis nicht festgehalten, laut Recherche etwa 20 $. Laut Preisseite verbraucht: etwa 565 der 3.000 Credits für die Modelle (Imp und Brecher 270, ein weiterer Lauf des Imps 160, Held 135), dazu die beiden Bewegungen ohne Angabe |
+| Meshy | nichts, nicht gebucht |
+
+### Entscheidungen des Inhabers
+
+- **KI-Figuren statt Plan B.** Der Ablauf Charakterblatt → Tripo → Godot gilt für Held und Gegner. Plan B wird nicht gebraucht.
+- **3D, die Kamera von schräg oben und Godot sind bestätigt.**
+- **Es geht mit Schritt 3 weiter.** Die Tickets T22 bis T29 sind am 8. Dezember 2026 angelegt.
+- **Keine Testspieler in Schritt 3.** Der Inhaber beurteilt auch die erste spielbare Schleife allein.
+- **Das Abo bei Tripo läuft weiter.** Der Inhaber kündigt Tripo Pro nicht. Damit weicht er von Plan 2b ab, der die Kündigung nach den drei Figuren vorsah. Verlängerungstermin ist der 8. Januar 2027. Andere Abos laufen nicht: Meshy ist nicht gebucht, Higgsfield läuft über Guthaben.
+
+### Prüfungen auf dem Stand der Abnahme
+
+Am 8. Dezember 2026 auf dem PC des Inhabers mit Assets, Godot 4.7.2:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Skriptprüfung | 22 Skripte, 0 Fehler, Exit-Code 0 |
+| `--quit-after 300` | Exit-Code 0, keine Fehlermeldung in der Ausgabe |
+| Test der Kampf-Probe | 193 Prüfungen, 0 Fehler, Exit-Code 0 |
+| Test der Kampf-Probe mit `held_figur` auf der CC0-Figur aus T08, Größe 1 | 193 Prüfungen, 0 Fehler, Exit-Code 0. Die Werte sind danach wiederhergestellt |
+| Test des Import-Skripts | 63 Prüfungen, 0 Fehler, Exit-Code 0 |
+| Prüfmodus des Import-Skripts | 6 Dateien, 0 mit Fehlern, Exit-Code 0. Die CC0-Figur und beide Bibliotheken melden „ok“ |
+| Test des Zahlenmodells | 33 Prüfungen, 0 Fehler, Exit-Code 0 |
+| Simulation kurz | Exit-Code 0. ✗ nur bei der Dauer der ersten Welt, 40,4 Tage, bekannt seit T12 (Ergebnisse) |
