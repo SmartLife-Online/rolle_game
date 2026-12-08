@@ -60,7 +60,7 @@ func bewerte(welt: Welt, option: Option) -> float:
 		var geschlossen: float = werte.verteidigung_reparatur + werte.durchbruch_verlust * maxi(0, abschnitt.durchbruch_tage - 1)
 		var gewinn: float = (entlastung + _erfolg(held, 0) * geschlossen) * _wichtigkeit[option.ziel]
 		return _je_tag(welt, gewinn, 1, 0)
-	# Einsätze in der Hölle: Wirkung bei Erfolg, dazu die erwartete Beute, abzüglich Übergang.
+	# Einsätze in der Hölle: Wirkung und Befreite bei Erfolg, dazu die erwartete Beute, abzüglich Übergang.
 	var tiefe: int = option.tiefe
 	var dauer: int = tiefe
 	var wirkung: float = 0.0
@@ -81,7 +81,9 @@ func bewerte(welt: Welt, option: Option) -> float:
 			erfolg = (1.0 - held.todeschance(tiefe)) * held.fuerst_chance()
 	var beute: float = werte.beute[tiefe] * werte.beute_anteil[option.art] * _beuteanteil(held, tiefe)
 	var kosten: float = 0.0 if option.art == "portal" else welt.uebergangskosten(tiefe)
-	var gewinn: float = erfolg * wirkung + (beute - kosten) * _energiewert()
+	# Befreite Gefallene verstärken die Front, ohne Gefangene ist der Summand null.
+	var befreit: float = erfolg * welt.gefangene * werte.befreiung_anteil[tiefe] * werte.bot_staerkewert
+	var gewinn: float = erfolg * wirkung + (beute - kosten) * _energiewert() + befreit
 	# Wer geht, während eine letzte Linie zu fallen droht, riskiert die Welt.
 	if _knappste_letzte_linie <= dauer:
 		gewinn *= 0.1

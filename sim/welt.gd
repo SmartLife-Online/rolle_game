@@ -22,6 +22,10 @@ var versorgung: float = 0.0
 var rueckhalt: float
 var gerettete: float = 0.0
 var verlorene: float = 0.0
+## Gefallene Soldaten in Ketten in der Hölle, in Stärkepunkten. Wächst mit jeder gefallenen Linie.
+var gefangene: float = 0.0
+## Stärke aller Befreiten, die an der Front angekommen sind.
+var befreite: float = 0.0
 ## Leer, solange die Welt läuft, sonst "thron", "sieg" oder "zeitlimit".
 var ende: String = ""
 ## Größte Ursache des Endes, bei einer Niederlage aus den Verlusten des gebrochenen Abschnitts.
@@ -209,6 +213,7 @@ func _hoellen_einsatz(option: Option) -> void:
 		_beute_abliefern(beute * werte.misserfolg_beute)
 		return
 	_beute_abliefern(beute)
+	_befreie_gefangene(tiefe)
 	if tiefe == 3 and not held.tiefe_drei_erreicht:
 		held.tiefe_drei_erreicht = true
 		held.taten += 1
@@ -258,9 +263,25 @@ func _beute_abliefern(menge: float) -> void:
 	held.energie += menge * (1.0 - spieler.anteil_front)
 
 
+## Ein erfolgreicher Einsatz befreit einen Anteil der Gefangenen. Sie verstärken
+## sofort den Abschnitt, der Verstärkung am dringendsten braucht.
+func _befreie_gefangene(tiefe: int) -> void:
+	var staerke: float = gefangene * werte.befreiung_anteil[tiefe]
+	if staerke <= 0.0:
+		return
+	var ziel: Front.Abschnitt = spieler.zuweisung(self)
+	if ziel == null:
+		return
+	gefangene -= staerke
+	befreite += staerke
+	ziel.truppen_eigen += staerke
+
+
 func _linie_faellt(abschnitt: Front.Abschnitt) -> void:
 	_linien_gefallen += 1
 	statistik["linien_gefallen"] += 1
+	if werte.befreite_aktiv:
+		gefangene += werte.gefangene_je_linie
 	verlorene += abschnitt.bevoelkerung
 	abschnitt.bevoelkerung = 0.0
 	rueckhalt = maxf(0.0, rueckhalt - werte.rueckhalt_linie_faellt)

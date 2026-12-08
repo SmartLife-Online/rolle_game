@@ -138,3 +138,115 @@ Mittleres Profil, Stufe 0. „Ohne Helden“ ist die Strategie `untaetig`, bei d
 3. Durchbrüche sind als zentrale Mechanik bestätigt. Spielkonzept, Abschnitt 4.
 
 Dazu entschied der Inhaber eine neue Regel: Der Held kann in der Hölle angekettete Gefallene befreien, die an der Front kämpfen. Sie ergänzen den Nachschub aus der Versorgung. Sehr selten ist ein Offizier der Nachhut darunter. Die Regel ist noch nicht im Modell, das prüft Ticket T12. Spielkonzept, Abschnitte 4 und 10.
+*Ergänzt am 8. Dezember 2026:* Die Regel ist im Modell, siehe unten.
+
+## 8. Dezember 2026: Befreite Gefallene
+
+Grund: Die Regel aus Konzept 4 und 10 kommt ins Modell, bevor sie ins Spiel kommt (Ticket T12).
+
+Aufrufe, je 1000 Welten pro Kombination:
+
+```text
+godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --seed 1
+godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --seed 7001
+godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --seed 20001
+godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --vergleich
+```
+
+„Ohne Regel“ ist derselbe Lauf mit `--ohne befreite`. Bei allen drei Seeds stimmt seine CSV in allen bisherigen Spalten mit dem Stand vor der Regel überein.
+
+### Kurzfassung
+
+- Mit der Regel gelten alle Zielwerte, bei allen drei Seeds.
+- Die Regel kippt die Entscheidung zwischen Front und Hölle nicht. „Nur Hölle“ gewinnt 0,3 bis 0,4 Tage, „gemischt“ 0,6 bis 1,0. Der Vorsprung von „gemischt“ vor „nur verteidigen“ wächst von 20 bis 21 % auf 22 bis 24 %.
+- Die Dauer der ersten Welt liegt mit 39,3 bis 39,8 Tagen knapp unter der oberen Grenze von 40. Bei zwei von drei weiteren Seeds liegt sie knapp darüber (siehe „Streuung über weitere Seeds“).
+- Als bremsende Regel wirkt sie schwach: Die Aufholquote ändert sich um −1 bis +5 Punkte in denselben Welten.
+
+### Die Regel im Modell
+
+- Fällt eine Linie, wächst der Vorrat Gefangener um 20 Stärkepunkte (`gefangene_je_linie`).
+- Ein erfolgreicher Einsatz in der Hölle befreit je nach Tiefe 20, 35 oder 50 % des Vorrats (`befreiung_anteil`), bei jeder Einsatzart. Die Befreiten verstärken sofort die eigenen Truppen des Abschnitts, der Verstärkung am dringendsten braucht.
+- Der Bot rechnet die erwartete befreite Stärke mal `bot_staerkewert` zum Wert eines Einsatzes in der Hölle.
+- Bewusst vereinfacht: Der Vorrat wächst nur mit gefallenen Linien, nicht mit dem täglichen Verschleiß der Truppen. Der seltene Offizier der Nachhut fehlt im Modell.
+- Im Mittel kommen je Welt 37 bis 38 Stärkepunkte Befreite an der Front an, bei „nur Hölle“ 41 (mittel, Stufe 0). Das entspricht etwa drei Einheiten aus der Versorgung.
+
+### Zielwerte mit und ohne Regel
+
+Mittleres Profil auf Stufe 0, soweit nicht anders angegeben. Je Zelle: ohne Regel → mit Regel.
+
+| Kriterium | Ziel | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---|---|---|---|
+| Tage „gemischt“ | 35–40 | 38,7 → 39,3 | 38,9 → 39,8 | 38,7 → 39,7 |
+| Tage „nur verteidigen“ | | 32,2 → 32,2 | 32,2 → 32,2 | 32,1 → 32,1 |
+| Tage „nur Hölle“ | | 29,5 → 29,9 | 29,8 → 30,1 | 29,5 → 29,8 |
+| Vorsprung „gemischt“ vor „nur verteidigen“ | mindestens +20 % | +20 % → +22 % | +21 % → +24 % | +20 % → +23 % |
+| Vorsprung „gemischt“ vor „nur Hölle“ | mindestens +20 % | +31 % → +31 % | +31 % → +32 % | +31 % → +33 % |
+| Abstand beste zu schlechtester Strategie | mindestens 30 % | 31 % → 31 % | 31 % → 32 % | 31 % → 33 % |
+| Tode je Welt | 4–6 | 4,3 → 4,4 | 4,3 → 4,4 | 4,2 → 4,4 |
+| Aufholquote | 25–42 % | 31 % (154/497) → 30 % (67/222) | 30 % (149/495) → 28 % (58/209) | 29 % (142/492) → 29 % (69/236) |
+| Höchste Siegchance auf Stufe 0 | höchstens 1 % | 0,7 % → 0,7 % | 0,5 % → 0,8 % | 0,5 % → 0,2 % |
+| Siegchance stark auf Stufe 8 | 7–13 % | 9,3 % → 10,8 % | 9,5 % → 11,8 % | 10,4 % → 10,8 % |
+
+### Aufholquote
+
+Die Aufholquote aus dem Lauf vergleicht mit und ohne Regel verschiedene Gruppen. Mit der Regel dauert die Welt länger, die Halbzeit rückt von Tag 19 auf Tag 20, und der Median der gefallenen Linien steigt von 1 auf 2. Zurück liegt dann erst, wer drei Linien verloren hat, statt zwei. Deshalb halbiert sich die Zahl der zurückliegenden Welten.
+
+Für dieselben Welten gerechnet, aus den CSV-Dateien (`linien_halbzeit`, `tage`): Gezählt werden die Seeds, die ohne Regel zur Halbzeit mindestens 2 bzw. 3 Linien verloren haben (mittel, gemischt, Stufe 0). Aufgeholt hat in jeder Variante, wer die eigene mittlere Dauer erreicht.
+
+| Ohne Regel zur Halbzeit verloren | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---|---|---|
+| mindestens 2 Linien | 31 % → 31 % | 30 % → 32 % | 29 % → 30 % |
+| mindestens 3 Linien | 27 % → 32 % | 27 % → 26 % | 26 % → 29 % |
+
+Die Regel hebt die Aufholquote also meist leicht. Der Sprung der Gruppe zeigt aber, dass das Maß grob ist: Bei Ständen von 0 bis 4 Linien, 4 nur in Einzelfällen, entscheidet ein Tag Verschiebung, welche Welten zählen.
+
+### Bremsende Regeln und Versorgung, mit Befreiten
+
+Seed 1. Die übrigen Zeilen enthalten jetzt die Befreiten und weichen deshalb von der Tabelle vom 6. Dezember ab.
+
+| Variante | verteidigen | Hölle | gemischt | Vorsprung gemischt | Tode | Aufholquote |
+|---|---|---|---|---|---|---|
+| alle Regeln | 32,2 | 29,9 | 39,3 | 22 % | 4,4 | 30 % |
+| ohne kürzere Front | 29,6 | 28,1 | 35,9 | 21 % | 4,0 | 30 % |
+| ohne Flüchtlinge als Rekruten | 29,6 | 28,1 | 36,7 | 24 % | 4,1 | 27 % |
+| ohne Rivalen des Fürsten | 28,8 | 27,2 | 37,0 | 28 % | 4,1 | 24 % |
+| ohne Versorgung | 31,0 | 29,1 | 37,3 | 20 % | 4,1 | 27 % |
+| ohne Befreite | 32,2 | 29,5 | 38,7 | 20 % | 4,3 | 31 % |
+
+Ohne Versorgung erreicht der Vorsprung von „gemischt“ mit den Befreiten 20 % statt 18 %.
+
+### Werte
+
+Abgestimmt wurden nur die Werte der Regel. Zuerst mit Seed 1 beim mittleren Profil auf Stufe 0:
+
+| `gefangene_je_linie` | `befreiung_anteil` | Tage gemischt | Vorsprung vor verteidigen | Zielwerte |
+|---|---|---|---|---|
+| 10 | 10/20/30 % | 38,9 | +21 % | alle ✓ |
+| 10 | 20/35/50 % | 39,0 | +21 % | alle ✓ |
+| 20 | 20/35/50 % | 39,3 | +22 % | alle ✓, gewählt |
+| 30 | 30/50/70 % | 40,5 | +26 % | Dauer ✗ |
+
+Die Regel verlängert die Welt und vergrößert den Vorsprung von „gemischt“. Die obere Grenze der Dauer begrenzt sie: Stärkere Werte als die gewählten verlangen eine Neukalibrierung bestehender Werte.
+
+Der halbe Wert, 10 Stärkepunkte je Linie, besteht die vollen Läufe mit den drei Seeds nicht: Bei Seed 1 siegt das starke Profil auf Stufe 0 in 1,3 % der Welten (Ziel höchstens 1 %), bei Seed 7001 beträgt die Aufholquote 18 % (37 von 210). Bei gleicher Grenze von 3 Linien liegt sie dort ebenfalls niedriger: 18 % gegenüber 27 % ohne Regel und 28 % mit 20 Stärkepunkten. Streuung ist eine mögliche Ursache, weil der größere Wert die Verfehlungen nicht zeigt. Belegt ist das nicht.
+
+### Streuung über weitere Seeds
+
+Gegenprobe mit den Seeds 30001, 40001 und 50001, mittleres Profil auf Stufe 0, je 1000 Welten. Je Zelle: ohne Regel / 10 / 20 Stärkepunkte je Linie.
+
+| Seed | Tage gemischt | Vorsprung vor verteidigen | Aufholquote |
+|---|---|---|---|
+| 30001 | 38,9 / 39,7 / 40,1 ✗ | +21 % / +23 % / +24 % | 29 % / 29 % / 27 % |
+| 40001 | 38,1 / 38,5 / 39,3 | +18 % ✗ / +19 % ✗ / +22 % | 22 % ✗ / 27 % / 26 % |
+| 50001 | 38,8 / 39,4 / 40,0 ✗ | +20 % / +22 % / +24 % | 26 % / 27 % / 26 % |
+
+- Über alle sechs Seeds dauert die Welt ohne Regel im Mittel 38,7 Tage, mit dem gewählten Wert 39,7. Bei zwei der drei weiteren Seeds liegt die Dauer knapp über 40.
+- Schon ohne die Regel verfehlt Seed 40001 zwei Zielwerte. Über die sechs Seeds schwankt die Dauer ohne Regel um bis zu 0,8 Tage und der Vorsprung um bis zu drei Punkte. Die Zielwerte liegen näher an ihren Grenzen als diese Streuung.
+- Der Kurzlauf aus AGENTS.md (200 Welten, Seed 1) zeigt mit der Regel 40,4 Tage und damit ✗ bei der Dauer, ohne Regel 39,1. Maßgeblich sind die vollen Läufe.
+
+### Offene Entscheidungen
+
+1. Ob „Gefangene befreien“ eine eigene Einsatzart wird. Im Modell befreit jeder erfolgreiche Einsatz in der Hölle nebenbei. Der Anteil der Einsatzarten ändert sich dadurch kaum (Verteidigung 45 % statt 44 %).
+2. Ob die Dauer der ersten Welt neu kalibriert wird. Die Regel schiebt sie um etwa einen Tag an die obere Grenze. Abhilfe wäre ein kleinerer Wert der Regel oder eine Neukalibrierung bestehender Werte in einem eigenen Ticket.
+
+**Ergebnis vom 8. Dezember 2026**, entschieden vom Inhaber: Zu 1. Befreit wird nebenbei, ohne eigene Einsatzart. So rechnet das Modell bereits. Spielkonzept, Abschnitt 4. Zu 2. Die Dauer der ersten Welt wird jetzt nicht neu kalibriert. Das gehört zur späteren Feinabstimmung, zuerst entsteht die grobe Basis. Regeln und Werte bleiben wie gemessen.

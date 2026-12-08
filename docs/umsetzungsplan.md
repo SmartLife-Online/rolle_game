@@ -75,7 +75,7 @@ Sie prüft, ob die Startwerte aus dem Spielkonzept zueinander passen, für die e
 | Tode | 4–6 | Zielwert |
 | Spieltage durch Tode | etwa 9 | 4 bis 5 Tode zu je 2 Tagen Regeneration |
 | Spieltage durch Warten und Produktion | 0 im Modell | Der Bot wartet nie. Echte Spieler warten vielleicht und spielen dann weniger Einsätze. |
-| **Spieltage der ersten Welt** | **etwa 35–40** | Summe, im Modell 38,7 |
+| **Spieltage der ersten Welt** | **etwa 35–40** | Summe, im Modell 39,3 |
 
 Die erste Fassung rechnete mit etwa 12 Einsätzen zu je 10–15 Minuten und 5–10 Tagen Warten. Angepasst am 7. Dezember 2026 nach dem Zahlenmodell und der Entscheidung für kurze Verteidigungseinsätze (Spielkonzept, Abschnitt 7). Die Spielzeit beträgt so 3,2 bis 4,4 Stunden. Die Schätzung liegt damit teilweise über dem Ziel von zwei bis vier Stunden, um bis zu 0,4 Stunden. Schritt 3 prüft das mit echten Einsatzzeiten (siehe dort).
 

@@ -30,7 +30,7 @@ entstehen nach der Entscheidung in T19.
 | [T03](T03.md) | Aufholquote im Kurzlauf erst ab genug zurückliegenden Welten bewerten | 1b | P2 | done |
 | [T04](T04.md) | Schritt 1b abnehmen und offene Entscheidungen ins Konzept übernehmen | 1b | P2 | done |
 | [T05](T05.md) | Experiment mit JEV an aufgezeichneten Spielzuständen | 1b | P3 | reserved |
-| [T12](T12.md) | Befreite Gefallene ins Zahlenmodell aufnehmen | 1b | P2 | todo |
+| [T12](T12.md) | Befreite Gefallene ins Zahlenmodell aufnehmen | 1b | P2 | done |
 
 ## Übersicht Phase 2: Technischer Test
 

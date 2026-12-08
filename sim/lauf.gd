@@ -12,12 +12,12 @@ extends SceneTree
 ##   --profile a,b      schwach, mittel, stark (Standard: alle)
 ##   --strategien a,b   verteidigen, hoelle, gemischt (Standard: alle)
 ##   --stufen 0,4,8     Account-Stufen (Standard: 0,4,8)
-##   --ohne a,b         schaltet ab: kurze_front, fluechtlinge, rivalen, versorgung
+##   --ohne a,b         schaltet ab: kurze_front, fluechtlinge, rivalen, versorgung, befreite
 ##   --setze a=1,b=2    ändert Zahlen aus sim_werte.gd für diesen Lauf, Listen als beute=0/8/32/70
 ##   Die Strategie "untaetig" (nur per --strategien) zeigt die Front ohne Helden.
 ##   --csv pfad         Ausgabe je Welt (Standard: sim/ergebnisse/lauf.csv)
-##   --vergleich        schaltet jede bremsende Regel und die Versorgung einzeln ab
-##                      und zeigt die Wirkung beim mittleren Profil auf Stufe 0
+##   --vergleich        schaltet jede bremsende Regel, die Versorgung und die Befreiten
+##                      einzeln ab und zeigt die Wirkung beim mittleren Profil auf Stufe 0
 
 const SPALTEN: Array[String] = [
 	"seed", "profil", "strategie", "stufe", "tage", "ende", "ursache", "tode", "einsaetze",
@@ -25,9 +25,9 @@ const SPALTEN: Array[String] = [
 	"linien_gefallen", "linien_halbzeit", "portale_geoeffnet", "portale_geschlossen",
 	"endkaempfe", "bitten", "abzuege", "gerettete", "verlorene", "sieg", "taten", "kraft",
 	"tage_regeneration", "tage_warten", "tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche", "durchbrueche_geschlossen",
-	"persoenlichkeit_fuerst", "persoenlichkeit_kirche",
+	"persoenlichkeit_fuerst", "persoenlichkeit_kirche", "befreite",
 ]
-const ABSCHALTBAR: Array[String] = ["kurze_front", "fluechtlinge", "rivalen", "versorgung"]
+const ABSCHALTBAR: Array[String] = ["kurze_front", "fluechtlinge", "rivalen", "versorgung", "befreite"]
 ## Die Aufholquote wird erst bewertet, wenn beim mittleren Profil (gemischt,
 ## Stufe 0) mindestens so viele Welten zur Halbzeit zurückliegen. Der volle Lauf
 ## hat rund 500, der Kurzlauf aus AGENTS.md rund 40. Darunter schwankt die Quote
@@ -131,6 +131,7 @@ func _zeile(welt: Welt) -> Dictionary:
 		"persoenlichkeit_fuerst": welt.fuerst.persoenlichkeit,
 		"persoenlichkeit_kirche": welt.kirche.persoenlichkeit,
 		"linien_halbzeit": "",
+		"befreite": roundi(welt.befreite),
 	}
 	var einsaetze: int = 0
 	for art in Welt.EINSATZARTEN:
@@ -284,7 +285,7 @@ func _ziel(erfuellt: bool, text: String) -> void:
 	print("  %s  %s" % ["✓" if erfuellt else "✗", text])
 
 
-## Schaltet jede bremsende Regel und die Versorgung einzeln ab, beim mittleren Profil auf Stufe 0.
+## Schaltet jede bremsende Regel, die Versorgung und die Befreiten einzeln ab, beim mittleren Profil auf Stufe 0.
 func _vergleiche(einstellungen: Dictionary) -> void:
 	print("Vergleich beim mittleren Profil auf Stufe 0, %d Welten je Strategie" % einstellungen["welten"])
 	print("Variante              verteidigen  Hölle  gemischt  Vorsprung gemischt  Tode  Aufholquote  Gerettete")

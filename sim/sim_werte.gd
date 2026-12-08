@@ -67,6 +67,15 @@ var rivalen_vorsprung: float = 1.0
 var rivalen_tage_je_linie: float = 14.0
 var rivalen_abzug: float = 0.25
 
+# --- Befreite Gefallene (Spielkonzept, Abschnitte 4 und 10) ---------------
+
+## Aus: kein Vorrat Gefangener, kein Einsatz befreit jemanden.
+var befreite_aktiv: bool = true
+## Mit jeder gefallenen Linie wächst der Vorrat Gefangener in der Hölle um so viele Stärkepunkte.
+var gefangene_je_linie: float = 20.0
+## Anteil des Vorrats, den ein erfolgreicher Einsatz in der Hölle befreit, je Tiefe.
+var befreiung_anteil: Array[float] = [0.0, 0.2, 0.35, 0.5]
+
 # --- Kirche -------------------------------------------------------------
 
 var kirche_reserve_start: float = 40.0
@@ -240,7 +249,7 @@ func setze(zuweisung: String) -> String:
 	return ""
 
 
-## Schaltet eine bremsende Regel oder die Versorgung ab. Liefert false bei unbekanntem Namen.
+## Schaltet eine bremsende Regel, die Versorgung oder die Befreiten ab. Liefert false bei unbekanntem Namen.
 func schalte_ab(name_regel: String) -> bool:
 	match name_regel:
 		"kurze_front":
@@ -251,6 +260,8 @@ func schalte_ab(name_regel: String) -> bool:
 			bremse_rivalen = false
 		"versorgung":
 			versorgung_aktiv = false
+		"befreite":
+			befreite_aktiv = false
 		_:
 			return false
 	return true
