@@ -63,7 +63,7 @@ Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript w
 
 - `ObjectDB instances were leaked at exit` mit `AudioStreamWAV` am Ende des Kampf-Tests ist harmlos. Godot gibt im Kopfmodus Klänge, die mehrfach abgespielt wurden, beim Beenden nicht frei. Das lässt sich in einem leeren Projekt nachstellen.
 - Unter Linux ohne Audiogerät meldet Godot beim Start `ERR_CANT_OPEN` für den Audiotreiber. Auch das ist harmlos.
-- Der Test des Import-Skripts gibt zwei Fehler der Engine aus: `glTF: Error parsing .gltf JSON data` und direkt danach `Condition "err != OK" is true. Returning: err`. Beide sind die erwartete Folge des Falls „unlesbare Datei“, den der Test dort prüft.
+- Der Test des Import-Skripts gibt vier Fehler der Engine aus: `glTF: Error parsing .gltf JSON data` und `ufbx … error: Unrecognized file format`, je direkt gefolgt von `Condition "err != OK" is true. Returning: err`. Sie sind die erwartete Folge des Falls „unlesbare Datei“, den der Test dort für glTF und für FBX prüft.
 
 ## Notizen
 

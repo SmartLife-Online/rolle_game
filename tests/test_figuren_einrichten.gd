@@ -2,9 +2,10 @@ extends "res://tests/test_basis.gd"
 ## Tests des Skripts werkzeuge/figuren_einrichten.gd, ohne echte Assets: Die
 ## Prüfung meldet die Fehlerfälle, die gespeicherte BoneMap liefert die
 ## erwarteten Knochennamen, und die .import-Datei nennt Importer, Skelettpfad,
-## BoneMap, "Fix Silhouette" und das Entfernen von Spuren ohne Zuordnung. Der
-## Vergleich mit der Quelldatei läuft an winzigen glTF-Dateien, die der Test
-## selbst schreibt. Erfundene Einträge liegen unter user://, nicht im Projekt.
+## BoneMap, "Fix Silhouette" mit Filter, das Entfernen von Spuren ohne Zuordnung
+## und für FBX Godots eigenen Leser. Der Vergleich mit der Quelldatei läuft an
+## winzigen glTF- und FBX-Dateien, die der Test selbst schreibt. Erfundene
+## Einträge liegen unter user://, nicht im Projekt.
 ## Den Import selbst prüft der Prüfmodus des Skripts mit den Assets.
 ##
 ## Aufruf: godot --headless --path . --script res://tests/test_figuren_einrichten.gd
@@ -13,6 +14,8 @@ const Einrichten := preload("res://werkzeuge/figuren_einrichten.gd")
 const SKELETT: String = "Armature/Skeleton3D"
 const BONE_MAP: String = "retarget/bone_map"
 const FIX_SILHOUETTE: String = "retarget/rest_fixer/fix_silhouette/enable"
+const FIX_SILHOUETTE_FILTER: String = "retarget/rest_fixer/fix_silhouette/filter"
+const FBX_LESER: String = "fbx/importer"
 const OHNE_ZUORDNUNG: String = "retarget/remove_tracks/unmapped_bones"
 ## Steht für eine .import-Datei, wie Godot sie beim Sichten anlegt.
 const ALTE_IMPORT_DATEI: String = "[remap]\n\nimporter=\"scene\"\nuid=\"uid://alt\"\n\n[params]\n\nnodes/root_scale=2.0\n_subresources={}\n"
@@ -29,12 +32,14 @@ func _lauf() -> void:
 	_teste_liste()
 	_teste_schreiben_figur()
 	_teste_schreiben_bibliothek()
+	_teste_schreiben_fbx()
 	_teste_ersetzt_vorhandene_import_datei()
 	_teste_fehlende_datei()
 	_teste_unbekannter_profilknochen()
 	_teste_fehlender_pflichtknochen()
 	_teste_doppelter_knochen()
 	_teste_quelldatei()
+	_teste_quelldatei_fbx()
 	_teste_pruefung_der_bibliothek()
 	_raeume_auf()
 
@@ -72,7 +77,12 @@ func _teste_schreiben_figur() -> void:
 	pruefe(karte_im_import != null and karte_im_import.resource_path == karten_pfad,
 			"Die .import-Datei verweist auf die gespeicherte BoneMap")
 	pruefe(einstellungen.get(FIX_SILHOUETTE) == true, "Die .import-Datei schaltet Fix Silhouette ein")
+	var filter: Array = einstellungen.get(FIX_SILHOUETTE_FILTER, [])
+	pruefe(filter.size() == 4 and &"LeftFoot" in filter and &"RightFoot" in filter and &"LeftToes" in filter
+			and &"RightToes" in filter, "Fix Silhouette lässt Füße und Zehen aus")
 	pruefe(einstellungen.get(OHNE_ZUORDNUNG) == true, "Die .import-Datei der Figur entfernt Spuren auf Knochen ohne Zuordnung")
+	pruefe(not _import_datei(eintrag).has_section_key("params", FBX_LESER),
+			"Die .import-Datei einer glTF-Datei nennt keinen Leser für FBX")
 
 
 func _teste_schreiben_bibliothek() -> void:
@@ -83,6 +93,24 @@ func _teste_schreiben_bibliothek() -> void:
 			"Die .import-Datei der Bibliothek nennt die BoneMap und lässt Fix Silhouette aus")
 	pruefe(einstellungen.get(OHNE_ZUORDNUNG) == true,
 			"Die .import-Datei der Bibliothek entfernt Spuren auf Knochen ohne Zuordnung")
+	pruefe(not einstellungen.has(FIX_SILHOUETTE_FILTER), "Ohne Fix Silhouette steht kein Filter in der .import-Datei")
+
+
+## Eine FBX-Datei braucht in der .import-Datei Godots eigenen Leser, als Figur
+## und als Bibliothek. Ohne die Zeile sucht der Import das Programm FBX2glTF.
+func _teste_schreiben_fbx() -> void:
+	var figur := _eintrag("figur.fbx", Einrichten.Art.FIGUR, _knochen_mixamo(), true)
+	pruefe(Einrichten.schreibe_eintrag(figur).is_empty(), "Eine Figur als FBX wird ohne Fehler geschrieben")
+	var einstellungen: Dictionary = _einstellungen(figur, "scene", "FBX-Figur")
+	pruefe(_import_datei(figur).get_value("params", FBX_LESER, -1) == 0,
+			"Die .import-Datei der FBX-Figur wählt Godots eigenen Leser")
+	pruefe(einstellungen.get(BONE_MAP) is BoneMap and einstellungen.get(FIX_SILHOUETTE) == true,
+			"Die .import-Datei der FBX-Figur nennt BoneMap und Fix Silhouette")
+	var bibliothek := _eintrag("bewegung.FBX", Einrichten.Art.BIBLIOTHEK, _knochen_mixamo(), false)
+	Einrichten.schreibe_eintrag(bibliothek)
+	_einstellungen(bibliothek, "animation_library", "FBX-Bibliothek")
+	pruefe(_import_datei(bibliothek).get_value("params", FBX_LESER, -1) == 0,
+			"Die Endung .FBX in Großbuchstaben wählt denselben Leser")
 
 
 func _teste_ersetzt_vorhandene_import_datei() -> void:
@@ -201,6 +229,38 @@ func _teste_quelldatei() -> void:
 	pruefe(fehler.size() == 1 and eintrag.pfad in fehler[0], "Eine Datei, die sich nicht lesen lässt, wird gemeldet")
 
 
+## Derselbe Vergleich an FBX-Dateien, gelesen mit Godots eigenem Leser.
+func _teste_quelldatei_fbx() -> void:
+	var knochen: Dictionary[String, String] = _knochen_mixamo()
+	var eintrag := Einrichten.Eintrag.new(_schreibe_fbx("mixamo.fbx", knochen.values()), Einrichten.Art.FIGUR,
+			SKELETT, knochen, true)
+	pruefe(Einrichten.fehler_in_der_quelldatei(eintrag).is_empty(),
+			"Eine FBX-Datei, deren Skelett alle Knochen der Tabelle hat, ist ohne Fehler")
+
+	knochen["LeftUpperArm"] = "mixamorig:LeftArmX"
+	var fehler: PackedStringArray = Einrichten.fehler_in_der_quelldatei(eintrag)
+	pruefe(fehler.size() == 1 and eintrag.pfad in fehler[0] and "LeftUpperArm" in fehler[0]
+			and "mixamorig_LeftArmX" in fehler[0],
+			"Ein Knochen der Tabelle, den die FBX-Datei nicht hat, wird mit Datei, Profilknochen und Knochenname gemeldet")
+
+	eintrag.knochen = _knochen_mixamo()
+	eintrag.skelett = "Armature/Skelett"
+	fehler = Einrichten.fehler_in_der_quelldatei(eintrag)
+	pruefe(fehler.size() == 1 and eintrag.pfad in fehler[0] and "Armature/Skelett" in fehler[0],
+			"Ein falscher Skelettpfad in einer FBX-Datei wird mit Datei und Skelettpfad gemeldet")
+
+	# Godot meldet hier selbst zwei Fehler der Engine, das gehört zum Fall.
+	eintrag = _eintrag("kein_fbx.fbx", Einrichten.Art.FIGUR, _knochen_mixamo(), false)
+	fehler = Einrichten.fehler_in_der_quelldatei(eintrag)
+	pruefe(fehler.size() == 1 and eintrag.pfad in fehler[0] and "FBX" in fehler[0],
+			"Eine FBX-Datei, die sich nicht lesen lässt, wird gemeldet")
+
+	eintrag = _eintrag("modell.obj", Einrichten.Art.FIGUR, _knochen_mixamo(), false)
+	fehler = Einrichten.fehler_in_der_quelldatei(eintrag)
+	pruefe(fehler.size() == 1 and eintrag.pfad in fehler[0] and ".obj" in fehler[0],
+			"Eine Datei mit einer anderen Endung wird mit Datei und Endung gemeldet")
+
+
 ## Der Prüfmodus für Bibliotheken, an Bibliotheken aus dem Speicher: Jede Spur
 ## muss auf einen Profilknochen des gemeinsamen Skeletts zeigen.
 func _teste_pruefung_der_bibliothek() -> void:
@@ -261,6 +321,32 @@ func _schreibe_gltf(datei: String, knochennamen: Array) -> String:
 	var pfad: String = _ordner.path_join(datei)
 	_schreibe(pfad, JSON.stringify(inhalt))
 	return pfad
+
+
+## Schreibt eine FBX-Datei im Textformat, die nur ein Skelett aus den genannten
+## Knochen enthält, als Kette unter dem Knoten Armature, und liefert ihren Pfad.
+## Erst das NodeAttribute macht aus einem Knoten einen Knochen.
+func _schreibe_fbx(datei: String, knochennamen: Array) -> String:
+	var objekte: PackedStringArray = ["\tModel: 1000, \"Model::Armature\", \"Null\" {\n\t}"]
+	var verbindungen: PackedStringArray = ["\tC: \"OO\",1000,0"]
+	var eltern: int = 1000
+	for knochen: String in knochennamen:
+		var nummer: int = eltern + 1
+		objekte.append("\tModel: %d, \"Model::%s\", \"LimbNode\" {\n\t}" % [nummer, knochen])
+		objekte.append("\tNodeAttribute: %d, \"NodeAttribute::\", \"LimbNode\" {\n\t\tTypeFlags: \"Skeleton\"\n\t}" % (nummer + 1000))
+		verbindungen.append("\tC: \"OO\",%d,%d" % [nummer, eltern])
+		verbindungen.append("\tC: \"OO\",%d,%d" % [nummer + 1000, nummer])
+		eltern = nummer
+	var pfad: String = _ordner.path_join(datei)
+	_schreibe(pfad, "; FBX 7.4.0 project file\nFBXHeaderExtension:  {\n\tFBXHeaderVersion: 1003\n\tFBXVersion: 7400\n}\n"
+			+ "Objects:  {\n%s\n}\nConnections:  {\n%s\n}\n" % ["\n".join(objekte), "\n".join(verbindungen)])
+	return pfad
+
+
+func _import_datei(eintrag: Einrichten.Eintrag) -> ConfigFile:
+	var datei := ConfigFile.new()
+	datei.load(Einrichten.pfad_der_import_datei(eintrag.pfad))
+	return datei
 
 
 ## Liest die .import-Datei eines Eintrags wie Godot, prüft Importer und

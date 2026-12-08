@@ -50,6 +50,26 @@ Die Rechte an einer KI-erzeugten Datei hängen am Tarif am Tag der Erzeugung, un
 
 Versuche aus Gratis-Tarifen kommen nicht nach `assets/`. Ihre Rechte sind oft eingeschränkt: Die Ergebnisse sind etwa öffentlich, nur unter CC BY 4.0 nutzbar oder nicht kommerziell nutzbar. Der Hintergrund steht im Spielkonzept, Abschnitt 9.
 
+### Figuren und Bewegungen aus Tripo
+
+Erzeugt von der KI über den Tripo-Studio-MCP im Konto des Inhabers (Tickets T15 und T16). Befunde stehen in `docs/technischer-test.md`. Für alle Zeilen gilt:
+
+- Werkzeug: Tripo Studio. Modell aus mehreren Ansichten mit Smart Mesh P2.0 (`Nexus-v2.0-20260801`), Dreiecke, Grenze 10.000 Flächen, Textur 2K mit PBR. Skelett: Zweibeiner, Voreinstellung Mixamo (`v3.0-20260909`). Export: FBX mit eingebetteten Texturen, Ausrichtung `-y`.
+- Tarif am Tag der Erzeugung: Tripo Pro, gebucht am 8. Dezember 2026. Alle Dateien sind am 8. Dezember 2026 nach der Buchung entstanden.
+- Bedingungen: https://www.tripo3d.ai/terms, Stand 13. November 2026, gelesen am 8. Dezember 2026. Laut Abschnitt 5.2.2 gehören Ergebnisse aus einem bezahlten Tarif dem Nutzer, kommerzielle Nutzung ist erlaubt, und das gilt nach Kündigung oder Herabstufung weiter. Laut Abschnitt 5.3 nutzt Tripo Eingaben und Ergebnisse aus bezahlten Tarifen nicht zum Training. Laut Abschnitt 3.2 dürfen KI-Kennzeichen, Wasserzeichen und Metadaten nicht entfernt werden, und Tripo darf unsichtbare Wasserzeichen in exportierte Dateien einbetten.
+- Vorlagenbilder: die drei Ausschnitte vorne, Seite und hinten des genannten Charakterblatts, siehe „Zugeschnittene Ansichten der Charakterblätter“ unten.
+- Eigene Nacharbeit: keine. Die Dateien liegen so in `assets/`, wie Tripo sie exportiert hat.
+- KI-erzeugt.
+- Godots Import legt die vier eingebetteten Texturen jeder Datei als `<name>_0.png` bis `<name>_3.png` daneben. Sie stammen aus der FBX-Datei und sind kein weiteres Asset.
+
+| Datei | Vorlage oder Auftragstext | Notiz |
+|---|---|---|
+| `assets/figuren/held_tripo/held_tripo_p2.fbx` | Ausschnitte von `held_blatt1_s168406.png` | Held mit Skelett, ohne Clip. |
+| `assets/figuren/kriecher_tripo/kriecher_tripo_p2.fbx` | Ausschnitte von `kriecher_probe5_s168406.png` | Kriecher mit Skelett, ohne Clip. Erzeugt in T15. |
+| `assets/figuren/brecher_tripo/brecher_tripo_p2.fbx` | Ausschnitte von `brecher_blatt3_s168406.png` | Brecher mit Skelett, ohne Clip. Erzeugt in T15. |
+| `assets/animationen/tripo_bewegungen/bodenschlag_brecher_tripo.fbx` | Drei Abschnitte, 1 s, 1,1 s und 1 s: „A heavy brute standing in place raises both fists high above his head, winding up for a slam.“ / „He holds both fists raised high above his head, tense and still, standing in place.“ / „He slams both fists down onto the ground in front of his body, standing in place.“ | Bewegung aus Text (`tripo_text_to_motion`), mit `tripo_retarget_model` auf das Skelett des Brechers übertragen. Die Datei enthält Netz und Skelett des Brechers und einen Clip. |
+| `assets/animationen/tripo_bewegungen/sprungangriff_kriecher_tripo.fbx` | Zwei Abschnitte, je 1 s: „A lean predator crouches low in a tense ducked pose and holds it, standing in place, ready to pounce.“ / „He leaps forward out of the crouch and strikes with both clawed hands.“ | Wie die Zeile darüber, übertragen auf das Skelett des Kriechers. Die Datei enthält Netz und Skelett des Kriechers und einen Clip. |
+
 ## Eigene Geräusche einbinden
 
 1. Eine Datei unter CC0 wählen, etwa aus den Audio-Paketen von Kenney (kenney.nl), und als `.ogg` oder `.wav` nach `assets/geraeusche/` legen.

@@ -5,7 +5,8 @@ extends SceneTree
 ## mit Importer, BoneMap, "Fix Silhouette" und dem Entfernen von Spuren auf
 ## Knochen ohne Zuordnung. Beides liegt unter assets/ und damit nicht im Git.
 ## Dieses Skript ist die einzige Quelle der Einstellungen und erzeugt sie
-## jederzeit neu. Eine vorhandene .import-Datei ersetzt es.
+## jederzeit neu. Eine vorhandene .import-Datei ersetzt es. Es liest glTF
+## (.glb, .gltf) und FBX (.fbx).
 ##
 ##   godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd
 ##   godot --headless --path . --import
@@ -31,12 +32,17 @@ const SKELETT_NAME: String = "GeneralSkeleton"
 ## Pfad. Dazu kommt immer die Gesamtzahl. Ein falscher Skelettpfad trifft sonst
 ## jede Spur und füllte die Ausgabe mit Tausenden Zeilen.
 const MELDUNGEN_JE_DATEI: int = 5
+## Profilknochen, die "Fix Silhouette" auslässt. Ohne diesen Filter kippen die
+## Füße einer Figur in A-Pose in jedem Clip nach unten (docs/technischer-test.md,
+## T15).
+const FIX_SILHOUETTE_FILTER: Array[StringName] = [&"LeftFoot", &"RightFoot", &"LeftToes", &"RightToes"]
 
 
 ## Die Liste: alle Dateien, die dieses Skript einrichtet. Neue Figuren und
 ## Animationsdateien kommen hier dazu, mit der Knochentabelle ihres Skeletts.
 static func eintraege() -> Array[Eintrag]:
 	var quaternius: Dictionary[String, String] = knochen_quaternius()
+	var tripo: Dictionary[String, String] = knochen_tripo()
 	var liste: Array[Eintrag] = [
 		Eintrag.new("res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
 				Art.FIGUR, "Armature/Skeleton3D", quaternius, false),
@@ -44,6 +50,13 @@ static func eintraege() -> Array[Eintrag]:
 				Art.BIBLIOTHEK, "Armature/Skeleton3D", quaternius, false),
 		Eintrag.new("res://assets/animationen/ual2_standard/Unreal-Godot/UAL2_Standard.glb",
 				Art.BIBLIOTHEK, "Armature/Skeleton3D", quaternius, false),
+		# KI-Figuren aus Tripo, in A-Pose (docs/technischer-test.md, T16).
+		Eintrag.new("res://assets/figuren/held_tripo/held_tripo_p2.fbx",
+				Art.FIGUR, "Armature/Skeleton3D", tripo, true),
+		Eintrag.new("res://assets/figuren/kriecher_tripo/kriecher_tripo_p2.fbx",
+				Art.FIGUR, "Armature/Skeleton3D", tripo, true),
+		Eintrag.new("res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx",
+				Art.FIGUR, "Armature/Skeleton3D", tripo, true),
 	]
 	return liste
 
@@ -93,6 +106,52 @@ static func knochen_quaternius() -> Dictionary[String, String]:
 	return knochen
 
 
+## Knochentabelle für die Figuren aus Tripo, erzeugt mit der Voreinstellung
+## Mixamo (docs/technischer-test.md, T15 und T16). Die Namen tragen den Vorsatz
+## mixamorig. Einen Wurzelknochen, Kiefer und Augen hat das Skelett nicht, die
+## Endknochen (…4 und …_End) bleiben ohne Zuordnung.
+static func knochen_tripo() -> Dictionary[String, String]:
+	var knochen: Dictionary[String, String] = {
+		"Hips": "Hips",
+		"Spine": "Spine",
+		"Chest": "Spine1",
+		"UpperChest": "Spine2",
+		"Neck": "Neck",
+		"Head": "Head",
+	}
+	var je_seite: Dictionary[String, String] = {
+		"Shoulder": "Shoulder",
+		"UpperArm": "Arm",
+		"LowerArm": "ForeArm",
+		"Hand": "Hand",
+		"ThumbMetacarpal": "HandThumb1",
+		"ThumbProximal": "HandThumb2",
+		"ThumbDistal": "HandThumb3",
+		"IndexProximal": "HandIndex1",
+		"IndexIntermediate": "HandIndex2",
+		"IndexDistal": "HandIndex3",
+		"MiddleProximal": "HandMiddle1",
+		"MiddleIntermediate": "HandMiddle2",
+		"MiddleDistal": "HandMiddle3",
+		"RingProximal": "HandRing1",
+		"RingIntermediate": "HandRing2",
+		"RingDistal": "HandRing3",
+		"LittleProximal": "HandPinky1",
+		"LittleIntermediate": "HandPinky2",
+		"LittleDistal": "HandPinky3",
+		"UpperLeg": "UpLeg",
+		"LowerLeg": "Leg",
+		"Foot": "Foot",
+		"Toes": "ToeBase",
+	}
+	for teil: String in je_seite:
+		knochen["Left" + teil] = "Left" + je_seite[teil]
+		knochen["Right" + teil] = "Right" + je_seite[teil]
+	for profilknochen: String in knochen:
+		knochen[profilknochen] = "mixamorig_" + knochen[profilknochen]
+	return knochen
+
+
 ## Eine Datei der Liste.
 class Eintrag:
 	## Pfad der Datei, für echte Assets unter res://assets/.
@@ -107,7 +166,8 @@ class Eintrag:
 	## darf stehen bleiben, etwa mixamorig:Hips (siehe knochenname()).
 	var knochen: Dictionary[String, String]
 	## "Fix Silhouette" gleicht eine Ruhepose an, die von der T-Pose des Profils
-	## abweicht, etwa eine A-Pose. Für Dateien in T-Pose bleibt es aus.
+	## abweicht, etwa eine A-Pose, außer an den Knochen aus FIX_SILHOUETTE_FILTER.
+	## Für Dateien in T-Pose bleibt es aus.
 	var fix_silhouette: bool
 
 	func _init(eintrag_pfad: String, eintrag_art: Art, eintrag_skelett: String,
@@ -166,6 +226,10 @@ static func pfad_der_import_datei(pfad: String) -> String:
 	return pfad + ".import"
 
 
+static func ist_fbx(pfad: String) -> bool:
+	return pfad.get_extension().to_lower() == "fbx"
+
+
 ## Prüft einen Eintrag vor dem Schreiben und liefert die Fehler, je mit Datei
 ## und Knochen. Leer heißt gültig. Gültige Profilknochen und Pflichtknochen
 ## liefert SkeletonProfileHumanoid selbst.
@@ -203,16 +267,24 @@ static func fehler_im_eintrag(eintrag: Eintrag) -> PackedStringArray:
 ## Godot meldet beides beim Import nicht: Mit
 ## falschem Skelettpfad bliebe die BoneMap ohne Wirkung, mit falschem
 ## Knochennamen der Profilknochen ohne Zuordnung, und seine Spuren fielen als
-## Spuren ohne Zuordnung weg. Liest glTF (.glb, .gltf).
+## Spuren ohne Zuordnung weg. Liest glTF (.glb, .gltf) und FBX (.fbx), FBX mit
+## Godots eigenem Leser (ufbx), den auch der Import nutzt (fbx/importer=0).
 static func fehler_in_der_quelldatei(eintrag: Eintrag) -> PackedStringArray:
-	var dokument := GLTFDocument.new()
-	var zustand := GLTFState.new()
-	# Ohne Netze und Materialien: Gebraucht wird nur das Skelett. So lädt Godot
-	# keine Texturen, meldet keine fehlende und liest die Datei schneller.
-	var code: Error = dokument.append_from_file(eintrag.pfad, zustand,
-			GLTFDocument.IMPORT_FLAG_DISCARD_MESHES_AND_MATERIALS)
+	var endung: String = eintrag.pfad.get_extension().to_lower()
+	var fbx: bool = ist_fbx(eintrag.pfad)
+	if not fbx and endung not in ["glb", "gltf"]:
+		return ["%s: Die Endung .%s liest dieses Skript nicht, nur .glb, .gltf und .fbx." % [eintrag.pfad, endung]]
+	var dokument: GLTFDocument = FBXDocument.new() if fbx else GLTFDocument.new()
+	var zustand: GLTFState = FBXState.new() if fbx else GLTFState.new()
+	# glTF ohne Netze und Materialien: Gebraucht wird nur das Skelett. So lädt
+	# Godot keine Texturen, meldet keine fehlende und liest die Datei schneller.
+	# FBX wird ganz gelesen: Mit dem Schalter meldete generate_scene() je Netz
+	# einen Fehler der Engine (surfaces.is_empty()).
+	var schalter: int = 0 if fbx else GLTFDocument.IMPORT_FLAG_DISCARD_MESHES_AND_MATERIALS
+	var code: Error = dokument.append_from_file(eintrag.pfad, zustand, schalter)
 	if code != OK:
-		return ["%s: Die Datei lässt sich nicht als glTF lesen (%s)." % [eintrag.pfad, error_string(code)]]
+		return ["%s: Die Datei lässt sich nicht als %s lesen (%s)." % [
+				eintrag.pfad, "FBX" if fbx else "glTF", error_string(code)]]
 	# Dieselbe Szene, wie sie der Import aufbaut. Der Skelettpfad der .import-
 	# Datei bezieht sich auf sie.
 	var szene: Node = dokument.generate_scene(zustand)
@@ -262,24 +334,35 @@ static func schreibe_eintrag(eintrag: Eintrag) -> PackedStringArray:
 	# Ohne unmapped_bones blieben Spuren auf Knochen ohne Profilknochen erhalten,
 	# etwa auf den Endknochen der Finger. Eine Figur ohne diese Knochen hätte
 	# nichts davon.
-	var text: String = "\n".join([
+	var zeilen: PackedStringArray = [
 		"[remap]",
 		"",
 		"importer=%s" % var_to_str("scene" if eintrag.art == Art.FIGUR else "animation_library"),
 		"",
 		"[params]",
 		"",
+	]
+	if ist_fbx(eintrag.pfad):
+		# 0 ist Godots eigener Leser (ufbx). Ohne die Zeile sucht Godot bei einer
+		# von Hand geschriebenen .import-Datei das Programm FBX2glTF.
+		zeilen.append("fbx/importer=0")
+	zeilen.append_array([
 		"_subresources={",
 		"\"nodes\": {",
 		"%s: {" % var_to_str("PATH:" + eintrag.skelett),
 		"\"retarget/bone_map\": Resource(%s)," % var_to_str(karten_pfad),
 		"\"retarget/rest_fixer/fix_silhouette/enable\": %s," % var_to_str(eintrag.fix_silhouette),
+	])
+	if eintrag.fix_silhouette:
+		zeilen.append("\"retarget/rest_fixer/fix_silhouette/filter\": %s," % var_to_str(FIX_SILHOUETTE_FILTER))
+	zeilen.append_array([
 		"\"retarget/remove_tracks/unmapped_bones\": true",
 		"}",
 		"}",
 		"}",
 		"",
 	])
+	var text: String = "\n".join(zeilen)
 	var import_pfad: String = pfad_der_import_datei(eintrag.pfad)
 	var datei := FileAccess.open(import_pfad, FileAccess.WRITE)
 	if datei == null:

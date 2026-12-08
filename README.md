@@ -79,7 +79,7 @@ godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile m
 
 ## Figuren und Animationen (Schritt 2)
 
-Die Import-Einstellungen für Figuren und Animationsdateien schreibt ein Skript, weil `.import`-Dateien nicht im Git stehen. Es braucht die Assets aus `assets/QUELLEN.md`, Abschnitt „Pakete“:
+Die Import-Einstellungen für Figuren und Animationsdateien schreibt ein Skript, weil `.import`-Dateien nicht im Git stehen. Die benötigten Dateien stehen in `assets/QUELLEN.md` unter „Pakete“ und „Figuren und Bewegungen aus Tripo“ (die drei Figuren).
 
 ```text
 godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd
@@ -88,7 +88,7 @@ godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd -- --pr
 ```
 
 - Der erste Befehl speichert je Datei die Knochenzuordnung als `<datei>.knochen.tres` neben die Datei und schreibt deren `.import`-Datei neu. Der zweite importiert. Der dritte prüft: Das Skelett jeder Figur heißt `GeneralSkeleton` und hat alle Pflichtknochen von Godots Humanoid-Profil, und die Spuren jeder Animationsbibliothek zeigen auf `%GeneralSkeleton:<Profilknochen>`. Spuren auf Knochen ohne Profilknochen entfernt der Import. Jede so importierte Figur kann die Bibliotheken nutzen.
-- Welche Dateien eingerichtet werden, steht in der Liste am Anfang von `werkzeuge/figuren_einrichten.gd`: Pfad, Art (Figur oder Bibliothek), Pfad des Skeletts, Knochentabelle und „Fix Silhouette“. Eine neue Figur bekommt dort einen Eintrag.
+- Welche Dateien eingerichtet werden, steht in der Liste am Anfang von `werkzeuge/figuren_einrichten.gd`: Pfad, Art (Figur oder Bibliothek), Pfad des Skeletts, Knochentabelle und „Fix Silhouette“. Eine neue Figur bekommt dort einen Eintrag. Das Skript liest `.glb`, `.gltf` und `.fbx`. Für FBX wählt es Godots eigenen Leser (`fbx/importer=0`). Bei jedem Eintrag mit „Fix Silhouette“ lässt der Filter Füße und Zehen aus.
 - Vor dem Schreiben und vor dem Prüfen vergleicht das Skript Skelettpfad und Knochentabelle jedes Eintrags mit der Datei. Fehlt eine Datei, liegt unter dem Skelettpfad kein Skelett, steht der Skelettpfad nicht in Godots Schreibweise (etwa `./Armature/Skeleton3D` statt `Armature/Skeleton3D`), stimmt eine Knochentabelle nicht oder nennt sie einen Knochen, den das Skelett nicht hat, nennt das Skript Datei und Skelettpfad oder Knochen, schreibt für diese Datei nichts und endet mit Exit-Code 1. In einem frischen Klon ohne Assets meldet es deshalb die fehlenden Dateien.
 - Nach jedem Einrichten vergibt Godot beim Import eine andere UID für die Datei. Verweise auf Figuren und Bibliotheken nennen deshalb den Pfad (`res://assets/…`), nicht die UID.
 

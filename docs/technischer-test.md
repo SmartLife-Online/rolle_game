@@ -635,7 +635,7 @@ Gelesen von der KI in den Oberflächen beider Werkzeuge, ohne Credits zu verbrau
 ### Abo bei Tripo
 
 - Gebucht vom Inhaber am 8. Dezember 2026: Tripo Pro mit 3.000 Credits je Monat, monatliche Abrechnung.
-- **Verlängerungstermin: 8. Januar 2027.** Tripo zeigt unter „Mein Plan“ „Ablaufen 2027-01-08“. Gekündigt wird vorher.
+- **Verlängerungstermin: 8. Januar 2027.** Tripo zeigt unter „Mein Plan“ „Ablaufen 2027-01-08“.
 - Modelle, die ins Spiel sollen, entstehen ab der Buchung neu. Der Kriecher aus dem Gratis-Tarif bleibt ein Wegwerf-Entwurf.
 
 ### Kriecher und Brecher aus Tripos bezahltem Tarif
@@ -681,3 +681,82 @@ Beurteilt an Standbildern aus Godot: Ruhepose von vier Seiten und je vier Bilder
 ### Entscheidung des Inhabers
 
 Tripo ist das Werkzeug für Teil 2b. Meshy wird nicht gebucht, sein Skelett bleibt ungeprüft, und es gibt kein Abo eines Verlierers zu kündigen.
+
+## 8. Dezember 2026, drei KI-Figuren und zwei Bewegungen aus Tripo (KI, Ticket T16)
+
+Stand: Held, Kriecher und Brecher liegen als FBX mit Skelett in `assets/figuren/` und stehen in der Liste von `werkzeuge/figuren_einrichten.gd`. Alle drei bestehen den Prüfmodus ohne Handarbeit an den Gewichten. Bodenschlag und Sprungangriff liegen in `assets/animationen/tripo_bewegungen/`, treffen die Beschreibung aus dem Ticket aber nur zum Teil. Der Verlängerungstermin des Abos steht oben unter „Abo bei Tripo“: 8. Januar 2027.
+
+### Import-Skript liest FBX
+
+- **Leser für FBX:** Der Vergleich von Skelettpfad und Knochentabelle mit der Quelldatei liest `.fbx` jetzt über `FBXDocument`, Godots eigenen Leser (ufbx). Eine andere Endung als `.glb`, `.gltf` oder `.fbx` meldet das Skript mit Datei und Endung.
+- **FBX wird ganz gelesen.** Mit `IMPORT_FLAG_DISCARD_MESHES_AND_MATERIALS` liest Godot ein Modell aus Tripo in 3 statt 135 Millisekunden, `generate_scene()` meldet dann aber je Netz einen Fehler der Engine (`Condition "surfaces.is_empty()" is true`). Für glTF bleibt der Schalter.
+- **`.import`-Datei:** Für `.fbx` steht `fbx/importer=0` darin. Mit „Fix Silhouette“ steht zusätzlich der Filter `LeftFoot`, `RightFoot`, `LeftToes`, `RightToes` darin (Befund aus T15), ohne „Fix Silhouette“ kein Filter.
+- **Fehlerfall mit Kriecher und Brecher aus T15:** Mit `ArmX` statt `Arm` in der Tabelle meldeten Einrichten und Prüfmodus je Datei zwei Fehler, etwa „…/kriecher_tripo_p2.fbx: Der Knochen mixamorig_LeftArmX für den Profilknochen LeftUpperArm kommt im Skelett Armature/Skeleton3D der Datei nicht vor.“, und endeten mit Exit-Code 1. `.import`-Dateien und `BoneMap` blieben unverändert (Prüfsummen gleich).
+- **Knochennamen:** Godots FBX-Leser liefert die Namen schon mit Unterstrich, `mixamorig_Hips`. Die Tabelle darf den Doppelpunkt tragen, `knochenname()` gleicht beides an.
+- **Texturen:** Godots Import legt die vier eingebetteten Texturen eines Tripo-Modells als `<name>_0.png` bis `<name>_3.png` neben die FBX-Datei.
+- **Test ohne Assets:** Der Test des Import-Skripts schreibt sich ein winziges FBX im Textformat und prüft daran den Leser. 63 Prüfungen, 0 Fehler.
+
+### Erzeugung
+
+Erzeugt von der KI über den Tripo-Studio-MCP im Konto des Inhabers, im Tarif Pro. Herkunft, Aufträge und Bedingungen stehen in `assets/QUELLEN.md` unter „Figuren und Bewegungen aus Tripo“.
+
+- **Kriecher und Brecher** sind die beiden Dateien aus T15, byteweise unverändert nach `assets/figuren/` übernommen.
+- **Held:** neu aus den drei Ausschnitten von `held_blatt1_s168406.png`, mit den Einstellungen aus T15. Modell 42 Sekunden, Skelett 4 Minuten 36 Sekunden, Export 8 Sekunden, laut Preisseite etwa 135 Credits.
+- **Bewegungen:** `tripo_text_to_motion` nimmt ein bis fünf Abschnitte von je 1 bis 10 Sekunden. Die 0,5 Sekunden Halten des Sprungangriffs sind damit nicht einstellbar, der kürzeste Abschnitt dauert 1 Sekunde. `tripo_retarget_model` überträgt die Bewegung auf das Skelett der Figur, der Export backt sie in ein FBX mit Netz, Skelett und einem Clip. Was Bewegung und Übertragung an Credits kosten, zeigt der MCP nicht.
+
+### Befund je Figur
+
+Geprüft im Repo mit Godot 4.7.2: Einrichten, `--import` und Prüfmodus, dazu Standbilder der Ruhepose von vier Seiten und je vier Bilder der Clips `Idle`, `Jog_Fwd`, `Sword_Regular_A` und `Hit_Chest` aus beiden Bibliotheken.
+
+| | Held | Kriecher | Brecher |
+|---|---|---|---|
+| Datei | `held_tripo/held_tripo_p2.fbx` | `kriecher_tripo/kriecher_tripo_p2.fbx` | `brecher_tripo/brecher_tripo_p2.fbx` |
+| Netz | 10.680 Dreiecke | 10.878 Dreiecke | 10.842 Dreiecke |
+| Skelett | `Armature/Skeleton3D`, 65 Knochen, Mixamo-Namen | wie Held | wie Held |
+| Falsch zugeordnete Knochen | keiner | keiner | keiner |
+| „Fix Silhouette“ | nötig, die Datei steht in A-Pose, Oberarme 62° unter der Waagerechten | nötig, 61° | nötig, 63° |
+| Sichtbare Verformungen | keine | keine | In `Sword_Regular_A` zieht sich die Schulterpanzerung des Schlagarms am Ende des Schlags zu einer Fläche, sonst keine |
+| Handarbeit an den Gewichten nötig? | nein | nein | nein |
+| Gebrauchte Zeit | 8 Minuten vom Hochladen der Ansichten bis zum bestandenen Prüfmodus, davon 5,5 Minuten Rechenzeit in Tripo | Erzeugung in T15 etwa 100 Sekunden Rechenzeit, hier unter 1 Minute für Kopie, Einrichten, Import und Prüfmodus | wie Kriecher |
+
+- Alle drei Figuren nutzen dieselbe Knochentabelle `knochen_tripo()`. Zugeordnet sind 52 von 56 Profilknochen, darunter alle 17 Pflichtknochen. `Root`, `Jaw` und beide Augen hat das Skelett nicht.
+- Nach der Angleichung liegen die Oberarme aller drei Figuren waagerecht.
+- Einrichten, `--import` und Prüfmodus enden für alle sechs Einträge mit Exit-Code 0. Der vollständige `--import` läuft ohne Fehlermeldung, auch für die beiden Bewegungsdateien.
+
+  ```text
+    ok      Figur res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf: Skelett GeneralSkeleton mit 65 Knochen, davon 53 Profilknochen, alle 17 Pflichtknochen zugeordnet
+    ok      Bibliothek res://assets/animationen/ual1_standard/Unreal-Godot/UAL1_Standard.glb: 43 Animationen, 2236 Spuren, alle auf %GeneralSkeleton:<Profilknochen>
+    ok      Bibliothek res://assets/animationen/ual2_standard/Unreal-Godot/UAL2_Standard.glb: 43 Animationen, 2236 Spuren, alle auf %GeneralSkeleton:<Profilknochen>
+    ok      Figur res://assets/figuren/held_tripo/held_tripo_p2.fbx: Skelett GeneralSkeleton mit 65 Knochen, davon 52 Profilknochen, alle 17 Pflichtknochen zugeordnet
+    ok      Figur res://assets/figuren/kriecher_tripo/kriecher_tripo_p2.fbx: Skelett GeneralSkeleton mit 65 Knochen, davon 52 Profilknochen, alle 17 Pflichtknochen zugeordnet
+    ok      Figur res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx: Skelett GeneralSkeleton mit 65 Knochen, davon 52 Profilknochen, alle 17 Pflichtknochen zugeordnet
+  6 Dateien, 0 mit Fehlern (Prüfung)
+  ```
+
+### Befund je Bewegung
+
+Geprüft an den importierten Dateien: Standbilder und die Höhe von Becken, Kopf und Händen über die Zeit. Die Figuren sind in der Datei etwa 1 Einheit hoch, der Kopfknochen des Brechers liegt in Ruhe auf 0,85, der des Kriechers auf 0,78.
+
+| | Bodenschlag des Brechers | Sprungangriff des Kriechers |
+|---|---|---|
+| Datei | `bodenschlag_brecher_tripo.fbx` | `sprungangriff_kriecher_tripo.fbx` |
+| Abschnitte im Auftrag | 1 s ausholen, 1,1 s halten, 1 s schlagen | 1 s geduckt halten, 1 s springen und zuschlagen |
+| Rechenzeit in Tripo | Bewegung 7 Sekunden, Übertragung 5 Sekunden, Export etwa 12 Sekunden | Bewegung 6 Sekunden, Übertragung 3 Sekunden, Export etwa 12 Sekunden |
+| Clip | 3,07 Sekunden, 23 Spuren | 1,97 Sekunden, 23 Spuren |
+| Halten | Die Hände stehen vom ersten Bild an auf Kopfhöhe und bleiben dort 2,3 Sekunden. Ein Ausholen aus der Grundhaltung fehlt. | Die geduckte Haltung steht 1,0 Sekunden still. |
+| Schlag | Von 2,3 bis 2,6 Sekunden fallen die Hände von 0,84 auf 0,63, also bis vor die Brust. Den Boden erreichen sie nicht. | Von 1,0 bis 1,3 Sekunden richtet sich die Figur leicht auf und hebt die Hände auf 0,72, bis 1,6 Sekunden schlägt sie mit beiden Händen nach unten in eine tiefe Hocke, Becken von 0,52 auf 0,38. |
+| Weg | am Platz, Becken höchstens 0,02 | am Platz, Becken höchstens 0,05. Einen Sprung nach vorn gibt es nicht. |
+
+- Für T19 fehlt bei beiden Clips die Gesamtzeit vom Auftrag bis zur geprüften Datei.
+- Beide Clips bewegen keine Finger, die Hände bleiben offen.
+- Der Clip heißt in der Datei wie der Anfang des Auftragstexts, auf 63 Zeichen gekürzt.
+- Die Dateien stehen nicht in der Liste des Skripts. Godot importiert sie mit seiner Voreinstellung, das Skelett heißt darin `Armature/Skeleton3D` mit Mixamo-Namen. Zuordnung zum Humanoid-Profil und Einbau gehören zu T18.
+- Nicht genutzt: der Weg aus zwei Punkten, den `tripo_text_to_motion` je Abschnitt annimmt.
+
+### Urteil des Inhabers zum Look
+
+Beurteilt an Standbildern aus Godot wie in T15.
+
+- **Kriecher:** gut (T15, dieselbe Datei).
+- **Brecher:** gut (T15, dieselbe Datei). Der Inhaber hält die Verformung der Schulterpanzerung in `Sword_Regular_A` für hinnehmbar.
+- **Held:** gut.
