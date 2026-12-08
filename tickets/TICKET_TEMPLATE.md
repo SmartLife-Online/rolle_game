@@ -13,11 +13,13 @@ ergänzen.
   Metadaten ungültig.
 - Die Phasen sind die Schritte des [Umsetzungsplans](../docs/umsetzungsplan.md): `1a`, `1b`, `2`, `3` und `4`.
   Phase `0` sammelt Arbeitsweise und Werkzeuge, die zu keinem Schritt gehören.
+- Ein Ticket bleibt kurz: nur die Aufgaben, Kriterien und Hinweise, die das Ergebnis braucht. Je Testfall ein Satz.
 - Ein Ticket beschreibt ein überprüfbares Ergebnis und ist klein genug für einen Durchgang aus Umsetzung und Review.
   Unabhängige Ergebnisse kommen in getrennte Tickets. Reine Mechanik ohne beobachtbares Ergebnis rechtfertigt kein
   Ticket.
 - Arbeit des Inhabers, etwa Spielen, Urteilen, Entscheiden oder Assets laden, steht in den Aufgaben ausdrücklich mit
   „Inhaber“. Spielgefühl und Look beurteilt nur ein Mensch. Die KI erfindet keine Spieleindrücke und keine Nachweise.
+  Ein Urteil des Inhabers steht als Ergebnis in einem Satz, ohne Wortlaut und ohne Angaben zur Sitzung.
 - `files` nennt die geplanten Dateien und Ordner relativ zum Repo, einschließlich Tests, Dokumentation, der eigenen
   Ticketdatei und `tickets/README.md` (Statusspalte). Erforderliche Änderungen an weiteren Pfaden im Repo sind
   erlaubt und werden in den Umsetzungshinweisen genannt. Änderungen außerhalb des Repos brauchen die Freigabe des
@@ -131,5 +133,7 @@ gemeinsam geändert.
 Ist eine geforderte Prüfung nicht durchführbar, etwa weil sie Assets oder den PC des Inhabers braucht, wird das in
 den Umsetzungshinweisen offen festgehalten, und der Status bleibt `in_progress`.
 
-In den Umsetzungshinweisen hält die Umsetzung Auslegungsentscheidungen, bewusste Abweichungen (sonst „Keine.“),
-geänderte Pfade außerhalb von `files` und Stellen mit erhöhtem Prüfbedarf fest.
+Die Umsetzungshinweise sind eine kurze Liste, höchstens etwa zehn Zeilen: Abweichungen vom Ticket (sonst „Keine.“),
+geänderte Pfade außerhalb von `files`, die gelaufenen Prüfungen mit Ergebnis und was offen ist. Gibt es
+Auslegungsentscheidungen oder Stellen mit erhöhtem Prüfbedarf, stehen sie knapp dabei. Kein Verlauf der Arbeit,
+keine Nacherzählung von Reviews und nichts, was schon in `docs/` steht.

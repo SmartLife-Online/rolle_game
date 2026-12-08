@@ -1,6 +1,6 @@
 # Hellbound – Umsetzungsplan
 
-> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 1b ist am 7. Dezember 2026 abgenommen. Die drei offenen Entscheidungen stehen im Spielkonzept (Abschnitte 4, 7 und 10), die Überschlagsrechnung ist an das Modell angepasst. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Ihre Ergebnisse stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
+> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 1b ist am 7. Dezember 2026 abgenommen. Die drei offenen Entscheidungen stehen im Spielkonzept (Abschnitte 4, 7 und 10), die Überschlagsrechnung ist an das Modell angepasst. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Teil 2a von Schritt 2 ist am 8. Dezember 2026 abgenommen, alle drei Kriterien sind erfüllt. Entscheidung des Inhabers: Teil 2b beginnt. Meshy und Tripo werden zuerst im Gratis-Tarif verglichen, direkt danach folgt ein bezahlter Monat für den Gewinner. Die Charakterblätter für Held, Kriecher und Brecher kommen aus der Higgsfield-API. Bodenschlag und Sprungangriff entstehen im bezahlten Monat als Bewegung aus Text ([Notizen zum technischen Test](technischer-test.md), Tickets T14 bis T19). Die Ergebnisse von Schritt 1 stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
 
 ## Überblick
 
@@ -127,19 +127,24 @@ Das Modell zeigt außerdem, welche der bremsenden Regeln aus Abschnitt 5 des Spi
 - Ein Skript im Repo schreibt die Knochenzuordnung und die Import-Einstellungen. Die `.import`-Dateien stehen nicht im Git, das Skript hält die Einstellungen trotzdem fest.
 - Dazu ein Raum aus einem fertigen Bausatz. Vorschlag: KayKit Dungeon Remastered unter CC0.
 - Dieser Stand ist zugleich die Grundlage von Plan B.
+- Abgenommen am 8. Dezember 2026 (Ticket T10): Der Held ist eine CC0-Figur aus den Universal Base Characters mit Animationen aus beiden Teilen der Universal Animation Library, der Raum besteht aus Teilen des KayKit Dungeon Pack. Belege und gebrauchte Zeit stehen in den [Notizen zum technischen Test](technischer-test.md).
 
 **Teil 2b: drei KI-Figuren im ersten bezahlten Monat**
-- Vorab-Regel vom 7. Dezember 2026, endgültig entschieden wird bei der Abnahme von Teil 2a (Ticket T10):
-  - Teil 2b beginnt nur, wenn alle Kriterien von Teil 2a erfüllt sind. Sonst entsteht zuerst ein Ticket, und es gibt kein Abo.
+- Entschieden vom Inhaber am 8. Dezember 2026 bei der Abnahme von Teil 2a (Ticket T10). Die Vorab-Regel vom 7. Dezember 2026 ist bestätigt, geändert ist nur die Herkunft der Charakterblätter:
+  - Teil 2b beginnt, denn alle Kriterien von Teil 2a sind erfüllt.
   - Meshy und Tripo werden zuerst im Gratis-Tarif mit denselben Charakterblättern verglichen, als Wegwerf-Entwürfe. Bezahlt wird danach ein Monat für den Gewinner. Erlaubt ein Gratis-Tarif kein Skelett oder keinen Export, dann je ein Monat für beide.
   - Die drei Figuren sind der Held, der Kriecher als Dämon und der Brecher als Elitegegner. Sie passen direkt in die Kampf-Probe und decken schlanke bis massige Proportionen ab.
-  - Die Charakterblätter entstehen im 3D-Werkzeug, nicht in Higgsfield (Spielkonzept, Abschnitt 1).
-  - Das Abo beginnt direkt nach der Abnahme von 2a, in einem Monat mit genug freier Zeit, und wird nach den drei Figuren gekündigt. Preise vorher auf den Originalseiten prüfen.
+  - Die Charakterblätter entstehen über die Higgsfield-API mit `werkzeuge/bild.py`, nicht im 3D-Werkzeug (Spielkonzept, Abschnitte 1 und 9). Geändert am 8. Dezember 2026, die Vorab-Regel nannte das 3D-Werkzeug. Grund: Meshys Bilderzeugung gibt es laut Recherche-Notizen nicht im Gratis-Tarif, und Blätter aus einem Gratis-Tarif müssten im bezahlten Monat neu entstehen. Blätter aus der API stammen aus einem bezahlten Tarif, gehen unverändert durch beide Werkzeuge und bleiben nutzbar.
+  - Der bezahlte Monat beginnt direkt nach dem Vergleich im Gratis-Tarif, in einem Monat mit genug freier Zeit, und wird nach den drei Figuren gekündigt, spätestens vor dem Verlängerungstermin. Preise vorher auf den Originalseiten prüfen. Konten und Abo legt der Inhaber an.
+  - Die Animationen für den Bodenschlag des Brechers und den Sprungangriff des Kriechers entstehen im bezahlten Monat als Bewegung aus Text im 3D-Werkzeug. Die freien Bibliotheken enthalten keine. Taugt das Ergebnis nicht, füllt Mixamo die Lücke.
 - Held, ein Dämon und ein Elitegegner über den Ablauf Charakterblatt → Meshy oder Tripo → Godot, eingesetzt in die Kampf-Probe. Blender kommt nur dazu, wenn ein Modell Nacharbeit verlangt.
 - Dieselben zwei, drei Charakterblätter gehen durch beide Werkzeuge, danach fällt die Wahl. Versuche aus Gratis-Tarifen bleiben Wegwerf-Entwürfe und kommen nicht nach `assets/`, weil ihre Rechte eingeschränkt sind.
 - Je Figur festhalten: falsch zugeordnete Knochen, ob „Fix Silhouette“ nötig war, sichtbare Verformungen in den Animationen und die gebrauchte Zeit.
 
 **Abnahme**
+
+Stand 8. Dezember 2026: Das erste, dritte und vierte Kriterium sind für Teil 2a erfüllt, also für die CC0-Figur des Helden, den Raum und die Geräusche ([Notizen zum technischen Test](technischer-test.md)). Teil 2b prüft alle Kriterien an den KI-Figuren.
+
 - Drei Angriffs- und eine Trefferanimation laufen auf einem gemeinsamen menschenähnlichen Skelett, in Godot per Retargeting übertragen.
 - Die erzeugten Skelette haben Knochennamen, die sich Godots Humanoid-Vorlage zuordnen lassen. Skelette in A-Pose werden mit der Import-Option „Fix Silhouette“ importiert. Reicht das nicht, hilft Nacharbeit in Blender.
 - Die Silhouetten sind aus der Spielkamera gut zu erkennen.

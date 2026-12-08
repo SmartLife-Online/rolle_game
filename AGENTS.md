@@ -5,6 +5,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 ## Regeln
 
 - Wähle die einfachste robuste Lösung, die die Anforderung vollständig erfüllt.
+- Halte Doku, Tickets und Berichte knapp und ergebnisorientiert: Ergebnis, Entscheidung, Prüfergebnis. Ein Urteil des Inhabers steht als Ergebnis in einem Satz. Nicht festhalten: wie eine Antwort zustande kam, ihren Wortlaut, Dauer oder Verlauf einer Sitzung, den Verlauf von Nacharbeiten und fehlende Nebenangaben wie ein Datum. Ausgenommen sind Zeiten, die Plan oder Ticket als Messwert verlangen, etwa die gebrauchte Zeit je Figur in Teil 2b.
 - Lies vor der Arbeit `docs/spielkonzept.md` und `docs/umsetzungsplan.md`.
 - Entwickelt wird mit Godot 4.7 und GDScript. Schreibe typisiert, etwa `var leben: int = 100` oder `for einer: Gegner in liste`, damit Fehler früh auffallen. Die `project.godot` wertet fehlende Typen und Methodenaufrufe auf untypisierten Werten als Fehler (`untyped_declaration`, `unsafe_method_access`).
 - Die Weltsimulation in `sim/` hängt nicht von Szenen, Nodes oder Grafik ab. Das Spiel nutzt später dieselben Klassen, damit die Regeln nur einmal existieren.
@@ -17,7 +18,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 - Bilder, Grafiken, Videos, Audio und 3D-Modelle kommen nie ins Git, auch nicht außerhalb von `assets/`. Das Repo ist öffentlich, die Dateien werden zu groß, und viele Lizenzen erlauben keine Weitergabe. `.gitignore` schließt sie aus. Umgehe das nie, etwa mit `git add -f`. Gesichert sind die Dateien nur über die Datensicherung des Ordners.
 - Nie einen API-Schlüssel ins Repo. Schlüssel liegen außerhalb, etwa in einer Umgebungsvariable.
 - Entscheidungen, die das Konzept betreffen, gehören in `docs/spielkonzept.md`.
-- Berichte am Ende, was geändert und geprüft wurde und was offenbleibt.
+- Berichte am Ende knapp, was geändert und geprüft wurde und was offenbleibt. Offen ist nur, was noch Arbeit oder eine Entscheidung verlangt.
 
 ## Tickets
 

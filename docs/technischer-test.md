@@ -505,3 +505,69 @@ Steht aus. Der Inhaber prüft beim Spielen, ob Linie und Kreis der Ankündigunge
 - **Für später vorgemerkt, ohne Ticket:** Der Inhaber will alle vier Punkte noch deutlich verbessern.
 
 **Nacharbeit nach Code-Review, ebenfalls am 7. Dezember 2026.** Der Kampf-Test verlangte bei vorhandenem Bausatz immer alle drei Teile. Jetzt leitet er die Erwartung je Teil aus dessen Pfad in den Werten ab: Ein Teil mit Pfad muss geladen sein, ein Teil mit leerem Pfad bleibt Grundform, und Oberseite und Fläche des Bodens prüft er nur bei einem Boden mit Pfad. Gegenprobe mit vorübergehend geändertem `kampf_werte.gd`: leerer Pfad zu Wand oder Säule 116 Prüfungen, 0 Fehler, leerer Pfad zum Boden 115, 0 Fehler, Tippfehler im Pfad der Wand 2 Fehler, im Pfad des Bodens 3 Fehler. Mit den Werten der Probe unverändert 116 Prüfungen mit Assets und 91 im frischen Klon, je 0 Fehler. Der Spielcode ist unverändert.
+
+## 8. Dezember 2026, Abnahme von Teil 2a und Entscheidung über Teil 2b (Inhaber und KI, Ticket T10)
+
+Abgenommen ist der Stand des Commits `c606efd` (T09): der Held als CC0-Figur mit Animationen aus beiden Bibliotheken (T08), der Raum aus dem Bausatz (T09) und die fünf Geräusche (T02). Code, Szenen und Werte sind seitdem unverändert. Die Gegner bestehen weiter aus Grundformen.
+
+### Kriterien aus Plan 2, soweit sie Teil 2a betreffen
+
+| Kriterium | Urteil | Beleg |
+|---|---|---|
+| Drei Angriffs- und eine Trefferanimation laufen auf einem gemeinsamen menschenähnlichen Skelett, in Godot per Retargeting übertragen. | erfüllt | **Technisch, am 8. Dezember 2026 neu gelaufen:** Der Prüfmodus endet mit Exit-Code 0. Die Figur hat das Skelett `GeneralSkeleton` mit 65 Knochen, davon 53 Profilknochen, alle 17 Pflichtknochen sind zugeordnet. Je Bibliothek zeigen 43 Animationen mit 2236 Spuren auf `%GeneralSkeleton:<Profilknochen>`. Die Figur bringt keine eigenen Clips mit (Skelett-Befund aus T06), jede Bewegung kommt also über das Humanoid-Profil aus den Bibliotheken. Der Kampf-Test prüft mit Figur, dass sie bei Schlag 1 bis 3 `ual2/Sword_Regular_A`, `_B` und `_C`, beim schweren Schlag `ual1/Sword_Attack` und bei einem Treffer im Stehen `ual1/Hit_Chest` spielt (116 Prüfungen, 0 Fehler). Das sind vier Angriffs- und eine Trefferanimation. **Grenze:** Figur und Bibliotheken nutzen dieselbe Skelettfamilie, mit gleichen Knochennamen und gleicher Hierarchie (Skelett-Befund aus T06). Retargeting zwischen verschieden benannten oder gebauten Skeletten ist damit nicht gezeigt, das prüft Teil 2b an den KI-Figuren. **Urteil des Inhabers:** Die Schläge und die Trefferreaktion sehen beim Spielen richtig aus, ohne verdrehte Glieder oder verzerrtes Netz. |
+| Die Silhouetten sind aus der Spielkamera gut zu erkennen. | erfüllt, für den Helden | **Urteil des Inhabers:** Die Silhouette des Helden ist auch im neuen Raum mit dem helleren Boden gut zu erkennen. Teil 2a hat nur eine Figur. Die Silhouetten von Kriecher und Brecher als Figuren prüft Teil 2b. |
+| Raum, Figuren und die fünf Geräusche wirken zusammen stimmig. | erfüllt, für diesen Stand | **Urteil des Inhabers** nach dem Spielen: Figur, Raum und Geräusche wirken zusammen stimmig. Der Raum soll später noch deutlich besser werden. |
+
+Kein Kriterium ist „nicht erfüllt“, es entsteht deshalb kein Ticket für eine Nacharbeit.
+
+Die übrigen Kriterien aus Plan 2 betreffen die KI-Figuren und sind hier nicht beurteilt. Teil 2b prüft sie: Knochennamen der erzeugten Skelette und „Fix Silhouette“ bei A-Pose, höchstens etwa vier Stunden je neuem Gegner und zwei von drei Figuren ohne Handarbeit an den Gewichten.
+
+### Gebrauchte Zeit aus T07 und T08
+
+Erster Anhaltspunkt für das Ziel von etwa vier Stunden je Gegner. Die Zahlen stammen aus den Abschnitten zu T07 und T08 oben und aus den Zeiten der Commits. Eigens gestoppt wurde nichts.
+
+| Arbeit | Zeit | Quelle |
+|---|---|---|
+| T07, erster Durchgang: Import-Skript, Test und Dokumente | rund 15 Minuten Arbeit der KI | Abschnitt zu T07, gerechnet ab dem Commit von T06 um 17:32 Uhr |
+| T07 bis zum Commit, mit drei Reviews und ihrer Nacharbeit | 2 Stunden nach der Uhr | Commits T06 um 17:32 Uhr und T07 um 19:32 Uhr am 7. Dezember 2026 |
+| T08, erster Durchgang: Messungen, Code, Tests und Notizen | rund 30 Minuten Arbeit der KI | Abschnitt zu T08, gerechnet ab dem Commit von T07 |
+| T08 bis zum Commit, mit Spielen, der Drehung in die Laufrichtung, den Entscheidungen zu Laden und Tod und den zwei Normal-Maps | 4 Stunden nach der Uhr | Commits T07 um 19:32 Uhr und T08 um 23:32 Uhr am 7. Dezember 2026 |
+| Je Lauf: Einrichten, Import der drei Dateien, Prüfmodus | 0,6 Sekunden, 6 bis 9 Sekunden, 0,9 Sekunden | Abschnitt zu T07 |
+| Handarbeit im Editor | keine | Abschnitte zu T07 und T08 |
+
+- **Zusammen:** rund 45 Minuten Arbeit der KI im ersten Durchgang, 6 Stunden nach der Uhr von Commit zu Commit. In den 6 Stunden stecken Reviews, Nacharbeit, Spielen und Wartezeiten. Wie viel davon Arbeitszeit des Inhabers war, ist nicht festgehalten.
+- **Einmalig waren** das Import-Skript mit Prüfmodus und Test, die Rollen des Helden in `held.gd` und die Messung der Treffermomente. Ein weiterer Gegner auf demselben Skelett braucht davon einen Eintrag in der Liste des Skripts, Pfade und Clips in den Werten und ein Abspieltempo je Clip.
+- **Nicht enthalten** ist alles, was Teil 2b erst zeigt: Charakterblatt, Erzeugen des Modells, Skelett und Gewichte aus dem 3D-Werkzeug, Nacharbeit in Blender und die Figuren der Gegner im Code. Die Gegner haben bisher keine Figur und keine Rollen, `gegner.gd` baut sie aus Grundformen.
+- **Folgerung der KI, kein Messwert:** Godots Seite braucht für eine Figur mit sauberem Skelett deutlich weniger als vier Stunden. Ob das Ziel hält, entscheidet sich an den Skeletten und Gewichten der KI-Figuren. Teil 2b hält die Zeit deshalb je Figur fest (Plan 2b).
+
+### Entscheidungen des Inhabers über Teil 2b
+
+Die Vorab-Regel vom 7. Dezember 2026 (Plan 2b) ist bestätigt, mit einer Änderung bei den Charakterblättern.
+
+- **Teil 2b beginnt.** Zuerst der Vergleich im Gratis-Tarif, direkt danach ein bezahlter Monat für den Gewinner, Kündigung nach den drei Figuren. Die Preise prüft der Inhaber vorher auf den Originalseiten. Konten und Abo legt der Inhaber selbst an, die KI schließt nichts ab.
+- **Werkzeuge:** Meshy und Tripo werden verglichen. Dieselben Charakterblätter gehen durch beide Werkzeuge. Erlaubt ein Gratis-Tarif kein Skelett oder keinen Export, dann je ein Monat für beide.
+- **Figuren:** Held, Kriecher und Brecher, wie in der Vorab-Regel.
+- **Charakterblätter, geändert:** Higgsfield-API statt des 3D-Werkzeugs. Die Blätter entstehen mit `werkzeuge/bild.py`. Grund ist die Lücke der Vorab-Regel (Hinweise in T10): Meshys Bilderzeugung gibt es laut Recherche-Notizen nicht im Gratis-Tarif, und Blätter aus einem Gratis-Tarif müssten im bezahlten Monat neu entstehen. Blätter aus der API stammen aus einem bezahlten Tarif, gehen unverändert durch beide Werkzeuge und bleiben nach dem Vergleich nutzbar. Für den Kriecher ist `kriecher_probe5_s168406.png` der aktuelle Stand ([Notizen zu Bildern](notizen-bilder.md)). Die Entscheidung vom 7. Dezember 2026 im Spielkonzept (Abschnitte 1, 9 und 12) ist entsprechend geändert.
+- **Bodenschlag des Brechers und Sprungangriff des Kriechers** (offen aus T06): Die beiden Clips entstehen im bezahlten Monat mit dem 3D-Werkzeug. Taugt das Ergebnis nicht, ist Mixamo der Rückfall (Vorschlag 2 unter „Ersatz für die fehlenden Animationen“ oben). Ob Meshy oder Tripo Bewegung aus Text in brauchbarer Güte liefern, ist ungeprüft (Bericht, „Animationen kommen aus einer CC0-Bibliothek“).
+- **Tickets für Teil 2b:** T14 bis T19, angelegt am 8. Dezember 2026 (`tickets/README.md`).
+
+### Prüfungen auf dem Stand der Abnahme
+
+Am 8. Dezember 2026 auf dem PC des Inhabers mit Assets, Godot 4.7.2:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Skriptprüfung | 21 Skripte, 0 Fehler, Exit-Code 0 |
+| `--quit-after 300` | Exit-Code 0, keine Fehlermeldung in der Ausgabe |
+| Test der Kampf-Probe | 116 Prüfungen, 0 Fehler, Exit-Code 0 |
+| Test des Import-Skripts (T07) | 47 Prüfungen, 0 Fehler, Exit-Code 0 |
+| Test des Zahlenmodells | 25 Prüfungen, 0 Fehler, Exit-Code 0 |
+| Prüfmodus des Import-Skripts | 3 Dateien, 0 mit Fehlern, Exit-Code 0 |
+| Simulation kurz | Exit-Code 0, kein ✗ |
+| Einrichten, `--import`, Prüfmodus | je Exit-Code 0, 3 Dateien, 0 mit Fehlern, keine Fehlermeldung beim Import. Danach `--quit-after 300` ohne Fehlermeldung und Test der Kampf-Probe erneut 116 Prüfungen, 0 Fehler |
+| Simulation voll, 1000 Welten | Exit-Code 0, alle sieben Zielwerte ✓, 308 Sekunden |
+| `--vergleich`, 1000 Welten | Exit-Code 0, 121 Sekunden. Mit allen Regeln: gemischt 38,7 Tage, Vorsprung 20 %, 4,3 Tode, Aufholquote 31 % |
+
+Die letzten drei Zeilen gehören zum Testfall „Regression“ des Tickets, der alle Befehle aus `AGENTS.md` nennt. Regeln und Werte des Zahlenmodells sind unverändert, die Läufe kommen deshalb nicht nach `docs/ergebnisse-zahlenmodell.md`.
+
+Nicht gelaufen: ein frischer Klon ohne Assets. Seit T09 hat sich kein Code, keine Szene und kein Wert geändert.

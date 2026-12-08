@@ -147,7 +147,7 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 
 ## Bilder mit Higgsfield
 
-Vorlagen für Einheiten, Gegenstände, Umgebungen und Hintergründe entstehen über die Higgsfield-API (Spielkonzept, Abschnitt 1). Bezahlt wird nach Verbrauch von einem Guthaben, das in console.higgsfield.ai aufgeladen wird. Die Schlüssel stehen in der Datei `.env` im Wurzelordner. `.gitignore` schließt sie aus:
+Vorlagen für Einheiten, Gegenstände, Umgebungen und Hintergründe und seit dem 8. Dezember 2026 auch die Charakterblätter der 3D-Figuren entstehen über die Higgsfield-API (Spielkonzept, Abschnitt 1). Bezahlt wird nach Verbrauch von einem Guthaben, das in console.higgsfield.ai aufgeladen wird. Die Schlüssel stehen in der Datei `.env` im Wurzelordner. `.gitignore` schließt sie aus:
 
 ```
 HF_API_KEY_ID=...

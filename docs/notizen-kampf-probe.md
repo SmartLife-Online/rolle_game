@@ -84,3 +84,11 @@ Boden, Wände und Säulen der Arena zeigen jetzt Teile des KayKit Dungeon Pack s
 Gut: Lesbarkeit der Ankündigungen auf dem helleren Boden, Fugen und Übergänge, gestauchte Wand und Säulen reichen für den jetzigen Stand.
 Nicht gut: nichts genannt. Alle diese Punkte sollen später noch deutlich besser werden.
 Geänderte Werte: keine bestehenden. Neu aus T09 sind `raum_teile` und `raum_teil_masse`, Einzelheiten in `docs/technischer-test.md`.
+
+## 8. Dezember 2026, Figur, Raum und Geräusche zusammen, Abnahme von Teil 2a aus T10 (Inhaber)
+
+Gespielt wurde der Stand nach T09: Held als Figur, Raum aus dem Bausatz, fünf Geräusche.
+Gut: Raum, Figur und Geräusche wirken zusammen stimmig. Die Silhouette des Helden ist auch auf dem helleren Boden gut zu erkennen. Die drei Schläge, der schwere Schlag und die Trefferreaktion sehen richtig aus, ohne verdrehte Glieder oder verzerrtes Netz.
+Nicht gut: nichts genannt.
+Geänderte Werte: keine.
+Die Abnahme mit Belegen und die Entscheidung über Teil 2b stehen in `docs/technischer-test.md`.

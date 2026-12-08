@@ -5,8 +5,9 @@ Inhalt und Status. Die Phasen sind die Schritte des [Umsetzungsplans](../docs/um
 Arbeitsweise und Werkzeuge.
 
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
-Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Tickets für
-Teil 2b und Schritt 3 entstehen erst nach den Entscheidungen in T10 und T04.
+Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
+für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10. Tickets für Schritt 3
+entstehen nach der Entscheidung in T19.
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -39,13 +40,19 @@ Teil 2b und Schritt 3 entstehen erst nach den Entscheidungen in T10 und T04.
 | [T07](T07.md) | Figuren und Animationen per Skript importieren | 2 | P1 | done |
 | [T08](T08.md) | Held als CC0-Figur mit Animationen in der Kampf-Probe | 2 | P1 | done |
 | [T09](T09.md) | Raum der Kampf-Probe aus einem CC0-Bausatz | 2 | P2 | done |
-| [T10](T10.md) | Teil 2a abnehmen und über Teil 2b entscheiden | 2 | P1 | todo |
+| [T10](T10.md) | Teil 2a abnehmen und über Teil 2b entscheiden | 2 | P1 | done |
+| [T14](T14.md) | Charakterblätter für Held, Kriecher und Brecher aus Higgsfield | 2 | P1 | todo |
+| [T15](T15.md) | Meshy und Tripo im Gratis-Tarif vergleichen | 2 | P1 | todo |
+| [T16](T16.md) | Drei KI-Figuren im bezahlten Monat erzeugen und per Skript importieren | 2 | P1 | todo |
+| [T17](T17.md) | Held, Kriecher und Brecher als KI-Figuren in der Kampf-Probe | 2 | P1 | todo |
+| [T18](T18.md) | Bodenschlag und Sprungangriff als Bewegung aus Text | 2 | P2 | todo |
+| [T19](T19.md) | Teil 2b abnehmen und über KI-Figuren oder Plan B entscheiden | 2 | P1 | todo |
 
 ## Reihenfolge
 
 ```text
 T01 ──► T06 ──► T07 ──► T08 ──┐
-          └───► T09 ──────────┼──► T10
+          └───► T09 ──────────┼──► T10 ──► T14 ──► T15 ──► T16 ──► T17 ──► T18 ──► T19
 T02 ──────────────────────────┘
 T03
 T13
@@ -54,4 +61,5 @@ T11
 ```
 
 T01, T02, T03 und T04 können sofort beginnen. T06 wartet auf die Entscheidung aus T01, weil der Umsetzungsplan nach
-jedem Schritt entscheidet, ob es wie geplant weitergeht.
+jedem Schritt entscheidet, ob es wie geplant weitergeht. T14 bis T19 laufen nacheinander: Der bezahlte Monat beginnt
+in T16, im Rückfall aus Plan 2b schon in T15. Gekündigt wird vor dem Verlängerungstermin.
