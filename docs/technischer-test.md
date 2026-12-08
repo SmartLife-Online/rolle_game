@@ -603,3 +603,81 @@ Sie zählt zur Zeit je Gegner (Plan 2, Abnahme). Gemessen nach der Uhr des PCs.
 
 - Beim Helden fehlt den Ausschnitten vorne und hinten an einer Hand der Rand, in der Rückansicht ist eine Hand um etwa 3 Pixel angeschnitten. Stört das ein 3D-Werkzeug, entsteht ein weiterer Versuch mit demselben Seed.
 - Die Ausschnitte sind unterschiedlich breit. Verlangt ein Werkzeug gleich große Bilder, muss das Zuschneiden angepasst werden.
+
+## 8. Dezember 2026, Meshy und Tripo im Gratis-Tarif (Inhaber und KI, Ticket T15)
+
+Stand: Beide Gratis-Tarife sperren den Export. Kriecher und Brecher sind in Tripos bezahltem Tarif mit Skelett entstanden und in Godot geprüft. Tripo ist das Werkzeug für Teil 2b, Meshy wird nicht gebucht.
+
+### Befund aus den Werkzeugen
+
+Gelesen von der KI in den Oberflächen beider Werkzeuge, ohne Credits zu verbrauchen.
+
+| | Meshy | Tripo |
+|---|---|---|
+| Eingestelltes Modell | Meshy 7.5 Flagship | H3.5 Vorschau |
+| Mehrere Ansichten als Eingabe | nur im Abo („Multi-View“ mit Krone) | nur im Abo („Nur für Abonnenten“) |
+| Netz des Kriechers | 572.280 Dreiecke | 4.999.600 Dreiecke |
+| Skelett | eigener Schritt, nicht geprüft | eigener Schritt „Rig“, Typ Humanoid, Voreinstellung Mixamo, 20 Credits, nicht ausgeführt |
+| Export | nur im Abo, vom Inhaber am Knopf „Herunterladen“ festgestellt | nur im Abo, vom Inhaber festgestellt. Der Knopf „Exportieren“ trägt eine Krone, dazu der Hinweis, ein Upgrade schalte 3D-Modellexporte frei. |
+| Sichtbarkeit und Lizenz | CC BY 4.0, privat nur im Abo | öffentlich, privat nur im Abo |
+
+- Beide Werkzeuge nehmen im Gratis-Tarif nur ein Bild an. Der Kriecher entstand in beiden aus `kriecher_probe5_s168406_vorne.png` (T14).
+- Der Brecher ist nach der Entscheidung des Inhabers unten in keinem Gratis-Tarif erzeugt worden. Meshys Skelett ist für keine Figur geprüft.
+- Beide Gratis-Tarife sperren den Export. Nach Plan 2b folgte daraus je ein bezahlter Monat bei beiden Werkzeugen.
+- **Entscheidung des Inhabers:** Zuerst nur ein Monat bei Tripo. Meshy wird nur gebucht, wenn Tripos Skelett die Prüfung in Godot nicht besteht. Besteht es, ist Tripo das Werkzeug für Teil 2b, und Meshys Skelett bleibt ungeprüft. Grund: Der Look des Kriechers ist bei Tripo besser, und ein zweites Abo kostet nur dann, wenn es gebraucht wird. Offen bleibt damit, ob Tripo Bewegung aus Text liefert. Sonst füllt Mixamo die Lücke bei Bodenschlag und Sprungangriff (Plan 2b).
+- Beide Netze aus den Gratis-Tarifen sind für das Spiel viel zu dicht. Tripo liefert im bezahlten Tarif mit der Grenze von 10.000 Flächen etwa 10.900 Dreiecke (unten). Ob Meshy das Netz vor dem Export verkleinert, bleibt offen.
+
+### Urteil des Inhabers zum Look des Kriechers
+
+- **Meshy:** Die Silhouette ist gut, die Haut sieht komisch aus.
+- **Tripo:** Die Haut sieht besser aus als bei Meshy, und die Silhouette ist gut und etwas besser als bei Meshy, vor allem das Gesicht.
+
+### Abo bei Tripo
+
+- Gebucht vom Inhaber am 8. Dezember 2026: Tripo Pro mit 3.000 Credits je Monat, monatliche Abrechnung.
+- **Verlängerungstermin: 8. Januar 2027.** Tripo zeigt unter „Mein Plan“ „Ablaufen 2027-01-08“. Gekündigt wird vorher.
+- Modelle, die ins Spiel sollen, entstehen ab der Buchung neu. Der Kriecher aus dem Gratis-Tarif bleibt ein Wegwerf-Entwurf.
+
+### Kriecher und Brecher aus Tripos bezahltem Tarif
+
+Erzeugt von der KI über den Tripo-Studio-MCP aus den je drei Ausschnitten vorne, Seite und hinten (T14), abgelegt außerhalb des Repos in `G:\software_projekte\rolle_game_modelle\t15`.
+
+| Schritt | Einstellung | Credits laut Preisseite | Dauer |
+|---|---|---|---|
+| Modell aus mehreren Ansichten | Smart Mesh P2.0, Dreiecke, Grenze 10.000 Flächen, Textur 2K mit PBR | etwa 115 | 80 Sekunden |
+| Skelett | Zweibeiner, Voreinstellung Mixamo | 20 | 12 Sekunden |
+| Export | FBX mit eingebetteten Texturen, Ausrichtung `-y` | keine | 10 Sekunden |
+
+Zusammen etwa 270 Credits für beide Figuren. Den Kontostand zeigt der MCP nicht.
+
+Geprüft in einem Wegwerf-Projekt außerhalb des Repos mit Godot 4.7.2 und beiden Animationsbibliotheken, eingerichtet nach dem Muster von `werkzeuge/figuren_einrichten.gd`.
+
+| | Kriecher | Brecher |
+|---|---|---|
+| Netz | 10.878 Dreiecke, ein Netz, an das Skelett gebunden | 10.842 Dreiecke, ein Netz, an das Skelett gebunden |
+| Skelett | `Armature/Skeleton3D`, 65 Knochen | `Armature/Skeleton3D`, 65 Knochen |
+| Knochennamen | Mixamo mit Vorsatz, etwa `mixamorig_LeftForeArm` | wie Kriecher |
+| Zuordnung zum Humanoid-Profil | alle 17 Pflichtknochen, 52 von 56 Profilknochen, kein falsch zugeordneter Knochen | wie Kriecher |
+| Ruhepose in der Datei | A-Pose, Oberarme etwa 60° unter der Waagerechten | A-Pose, Oberarme etwa 60° unter der Waagerechten |
+| „Fix Silhouette“ | nötig, danach T-Pose mit waagerechten Armen | nötig, danach T-Pose mit waagerechten Armen |
+| `Idle`, `Jog_Fwd`, `Hit_Chest` | keine sichtbare Verformung | keine sichtbare Verformung |
+| `Sword_Regular_A` | keine sichtbare Verformung | Am Ende des Schlags zieht sich die Schulterpanzerung des Schlagarms zu einer Fläche |
+
+- Ohne Zuordnung bleiben `Root`, `Jaw` und beide Augen des Profils, die das Skelett nicht hat. Die Bibliotheken bewegen `Root` nicht sichtbar, die Clips laufen am Platz.
+- **GLB aus Tripo liest Godot nicht.** Export und Originaldatei nutzen `EXT_meshopt_compression` und `KHR_mesh_quantization`, Godot bricht mit „required extension is not supported“ ab. Der MCP bietet keinen Schalter dagegen. FBX liest Godot mit dem eigenen Import (ufbx); in einer von Hand geschriebenen `.import`-Datei muss dafür `fbx/importer=0` stehen, sonst sucht Godot das fehlende Programm FBX2glTF.
+- **Der Export braucht die Ausrichtung `-y`.** In der Standardausrichtung schaut die Figur in Godot nach +X statt +Z. Die Angleichung der Ruhepose legt die Arme dann entlang der Blickrichtung, und das Skelett ist unbrauchbar.
+- „Fix Silhouette“ braucht den Filter `LeftFoot`, `RightFoot`, `LeftToes`, `RightToes`. Ohne ihn kippen die Füße in jedem Clip nach unten.
+- Beide Figuren sind in der Datei etwa 1 Einheit hoch. Die Größe im Spiel stellt der Einbau ein (T17).
+- Der Befund gilt für die beiden abgelegten Dateien `kriecher_tripo_p2.fbx` und `brecher_tripo_p2.fbx`. Sie enthalten keinen Clip. Tripos Nutzungsverlauf zeigt einen weiteren Lauf des Kriechers aus mehreren Ansichten mit Skelett und UV-Abwicklung für 160 Credits. Dieses Modell liegt nur in Tripo und ist nicht in Godot geprüft.
+- Nicht geprüft: Bewegung aus Text für Bodenschlag und Sprungangriff. Der MCP bietet dafür `tripo_text_to_motion` und `tripo_retarget_model`.
+
+### Urteil des Inhabers zum Look aus dem bezahlten Tarif
+
+Beurteilt an Standbildern aus Godot: Ruhepose von vier Seiten und je vier Bilder der vier Clips.
+
+- **Kriecher:** gut.
+- **Brecher:** gut.
+
+### Entscheidung des Inhabers
+
+Tripo ist das Werkzeug für Teil 2b. Meshy wird nicht gebucht, sein Skelett bleibt ungeprüft, und es gibt kein Abo eines Verlierers zu kündigen.
