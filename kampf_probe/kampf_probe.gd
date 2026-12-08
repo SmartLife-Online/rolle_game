@@ -33,6 +33,8 @@ var _stopp_rest: float = 0.0
 var _pause_rest: float = 0.0
 var _welle_laeuft: bool = false
 var _warteschlange: Array[Gegner.Art] = []
+## Figur je Gegnerart, beim ersten Gegner der Art geladen. null heißt Grundformen.
+var _gegner_figuren: Dictionary[int, Figur] = {}
 var _erscheinen_rest: float = 0.0
 var _spielzeit: float = 0.0
 var _echtzeit: float = 0.0
@@ -107,6 +109,14 @@ func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Geg
 	if sofort:
 		neuer.sofort_erscheinen()
 	return neuer
+
+
+## Die Figur einer Gegnerart, null für Grundformen. Geladen und geprüft beim
+## ersten Gegner der Art, so erscheint jeder Fehler einmal.
+func figur_der_art(art: Gegner.Art) -> Figur:
+	if not _gegner_figuren.has(art):
+		_gegner_figuren[art] = Gegner.lade_figur(art, werte)
+	return _gegner_figuren[art]
 
 
 ## Begrenzt, wie viele Gegner gleichzeitig ankündigen oder angreifen.
@@ -290,8 +300,8 @@ func _welle_starten() -> void:
 	_welle_laeuft = true
 	_erscheinen_rest = 0.0
 	_warteschlange.clear()
-	for i in werte.kriecher_basis + welle:
-		_warteschlange.append(Gegner.Art.KRIECHER)
+	for i in werte.imp_basis + welle:
+		_warteschlange.append(Gegner.Art.IMP)
 	for i in floori(welle / 2.0):
 		_warteschlange.append(Gegner.Art.BRECHER)
 	# Mischen mit dem eigenen Zufallsgenerator, damit der Seed gilt.

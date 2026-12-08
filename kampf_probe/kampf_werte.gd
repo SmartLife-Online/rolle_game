@@ -85,23 +85,23 @@ var wackeln_abklingen: float = 1.8
 
 var blitz_dauer: float = 0.1
 
-# --- Kriecher: schnell und schwach --------------------------------------
+# --- Imp: schnell und schwach -------------------------------------------
 
-var kriecher_leben: float = 30.0
-var kriecher_tempo: float = 5.0
-var kriecher_radius: float = 0.4
+var imp_leben: float = 30.0
+var imp_tempo: float = 5.0
+var imp_radius: float = 0.4
 ## Dauer der Ankündigung, angezeigt als Linie am Boden.
-var kriecher_ankuendigung: float = 0.5
-var kriecher_sprung_weite: float = 5.0
-var kriecher_sprung_tempo: float = 18.0
-var kriecher_schaden: float = 10.0
-var kriecher_rueckstoss: float = 8.0
-var kriecher_erholung: float = 0.7
-var kriecher_angriffsabstand: float = 4.5
-var kriecher_abklingzeit: float = 1.5
-var kriecher_standfestigkeit: int = 1
-var kriecher_masse: float = 1.0
-var kriecher_taumeln: float = 0.4
+var imp_ankuendigung: float = 0.5
+var imp_sprung_weite: float = 5.0
+var imp_sprung_tempo: float = 18.0
+var imp_schaden: float = 10.0
+var imp_rueckstoss: float = 8.0
+var imp_erholung: float = 0.7
+var imp_angriffsabstand: float = 4.5
+var imp_abklingzeit: float = 1.5
+var imp_standfestigkeit: int = 1
+var imp_masse: float = 1.0
+var imp_taumeln: float = 0.4
 
 # --- Brecher: langsam und zäh -------------------------------------------
 
@@ -126,8 +126,8 @@ var brecher_taumeln: float = 0.6
 
 var erste_welle_nach: float = 1.5
 var wellen_pause: float = 3.0
-## Welle n bringt kriecher_basis + n Kriecher und n / 2 Brecher (abgerundet).
-var kriecher_basis: int = 2
+## Welle n bringt imp_basis + n Imps und n / 2 Brecher (abgerundet).
+var imp_basis: int = 2
 ## So lange kündigt sich ein Gegner am Boden an, bevor er erscheint.
 var erscheinen_ankuendigung: float = 0.8
 ## Abstand zwischen dem Erscheinen zweier Gegner derselben Welle.
@@ -183,7 +183,13 @@ var lautstaerke_db: float = -4.0
 ## Figur des Helden statt der Grundformen, eingerichtet und importiert mit
 ## werkzeuge/figuren_einrichten.gd. Leer bedeutet die Grundformen.
 ## Herkunft und Lizenz jeder Datei gehören in assets/QUELLEN.md.
-var held_figur: String = "res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf"
+## Die CC0-Figur aus T08 (Plan B) steht unter
+## "res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf"
+## und braucht held_figur_groesse = 1.
+var held_figur: String = "res://assets/figuren/held_tripo/held_tripo_p2.fbx"
+## Maßstab der Figur gegenüber der Datei. Die Figuren aus Tripo sind in der
+## Datei etwa 1 Einheit hoch, der Wert ist dann ihre Höhe in Metern.
+var held_figur_groesse: float = 1.8
 ## Animationsbibliotheken, Name → Pfad. Jede hängt unter ihrem Namen am
 ## AnimationPlayer der Figur.
 var held_bibliotheken: Dictionary[String, String] = {
@@ -224,3 +230,60 @@ var held_ueberblenden: float = 0.05
 ## Wie schnell sich die Figur zur Lauf-, Ausweich- oder Blickrichtung dreht.
 ## Höher dreht schneller, ab etwa 60 springt sie.
 var held_figur_drehen: float = 20.0
+
+# --- Figuren der Gegner -------------------------------------------------
+
+## Figur je Art statt der Grundformen, eingerichtet und importiert mit
+## werkzeuge/figuren_einrichten.gd. Leer bedeutet die Grundformen. Fehlt die
+## Figur oder ein Clip, bleibt die Art aus Grundformen. Die Clips kommen aus
+## held_bibliotheken. Die Kollision folgt weiter imp_radius und
+## brecher_radius, die Größe ist der Maßstab gegenüber der Datei wie bei
+## held_figur_groesse. Herkunft und Lizenz jeder Datei gehören in
+## assets/QUELLEN.md.
+var imp_figur: String = "res://assets/figuren/kriecher_tripo/kriecher_tripo_p2.fbx"
+var imp_figur_groesse: float = 1.2
+var brecher_figur: String = "res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx"
+var brecher_figur_groesse: float = 2.2
+## Clip je Rolle als "bibliothek/clip". Die Rolle folgt aus Gegner.Zustand.
+## Bis T18 als Behelf: Sprungangriff aus Jump_Start, beschleunigt, und
+## Bodenschlag aus Sword_Attack, verlangsamt. Der Brecher hat keine Rolle
+## angriff, sein Schlag fällt am Ende der Ankündigung.
+var imp_clips: Dictionary[String, String] = {
+	"stehen": "ual1/Idle",
+	"laufen": "ual1/Sprint",
+	"ankuendigen": "ual1/Crouch_Idle",
+	"angriff": "ual1/Jump_Start",
+	"erholen": "ual1/Jump_Land",
+	"treffer": "ual1/Hit_Chest",
+	"tod": "ual2/Hit_Knockback",
+}
+var brecher_clips: Dictionary[String, String] = {
+	"stehen": "ual1/Idle",
+	"laufen": "ual1/Walk",
+	"ankuendigen": "ual1/Sword_Attack",
+	"erholen": "ual1/Crouch_Idle",
+	"treffer": "ual1/Hit_Chest",
+	"tod": "ual2/Hit_Knockback",
+}
+## Abspieltempo je Clip, ohne Eintrag 1 (Messung in docs/technischer-test.md).
+## Imp: Der Sprung dauert imp_sprung_weite / imp_sprung_tempo,
+## die Landung imp_erholung. Brecher: Die Hände sind am Ende von
+## brecher_ankuendigung unten vor dem Körper. Der Tod passt in die Zeit, bis
+## der Gegner verschwindet. Die Spielregeln ändern sich dadurch nicht.
+var imp_clip_tempo: Dictionary[String, float] = {
+	"ual1/Jump_Start": 2.0,
+	"ual1/Jump_Land": 1.8,
+	"ual2/Hit_Knockback": 2.8,
+}
+var brecher_clip_tempo: Dictionary[String, float] = {
+	"ual1/Sword_Attack": 0.5,
+	"ual2/Hit_Knockback": 2.8,
+}
+## Überblendzeit beim Wechsel des Clips.
+var gegner_ueberblenden: float = 0.05
+## Überblendzeit beim Wechsel in eine Rolle, nur wo gegner_ueberblenden zu hart
+## wirkt. Beim Brecher gleitet der Schlag so in die Pause danach.
+var imp_rollen_ueberblenden: Dictionary[String, float] = {}
+var brecher_rollen_ueberblenden: Dictionary[String, float] = {
+	"erholen": 0.4,
+}

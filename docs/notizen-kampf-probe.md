@@ -92,3 +92,8 @@ Gut: Raum, Figur und Geräusche wirken zusammen stimmig. Die Silhouette des Held
 Nicht gut: nichts genannt.
 Geänderte Werte: keine.
 Die Abnahme mit Belegen und die Entscheidung über Teil 2b stehen in `docs/technischer-test.md`.
+
+## 8. Dezember 2026, Held, Imp und Brecher als KI-Figuren aus T17 (Inhaber)
+
+Nicht gut: Der Übergang des Brechers vom Schlag in die Pause danach war zu abrupt.
+Geänderte Werte: keine bestehenden. Neu aus T17 sind die Figuren der Gegner mit Größe, Clips und Tempi, Einzelheiten in `docs/technischer-test.md`. Nach der Rückmeldung blendet der Brecher beim Wechsel in die Pause 0,4 s über (`brecher_rollen_ueberblenden`). Noch nicht gesehen.

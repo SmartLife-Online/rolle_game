@@ -12,16 +12,19 @@ func _lauf() -> void:
 	await _teste_schlagfolge()
 	await _teste_schwerer_schlag_unterbricht_brecher()
 	await _teste_stoss()
-	await _teste_kriecher_sprung()
+	await _teste_imp_sprung()
 	await _teste_ausweichen_vor_dem_sprung()
 	await _teste_bodenschlag()
-	await _teste_reaktion_kriecher()
+	await _teste_reaktion_imp()
 	await _teste_reaktion_brecher()
 	await _teste_wellen()
 	await _teste_tod_und_neustart()
 	await _teste_rollen(false)
 	await _teste_rollen(true)
 	await _teste_falscher_pfad_der_figur()
+	await _teste_rollen_der_gegner(false)
+	await _teste_rollen_der_gegner(true)
+	await _teste_fehler_der_gegnerfigur()
 	await _teste_raum()
 
 
@@ -61,18 +64,18 @@ func _weg_von(richtung: Vector3) -> String:
 func _teste_schlagfolge() -> void:
 	var probe := await _neue_probe(false)
 	var held := probe.held
-	var kriecher := probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + held.blick * 1.6, true)
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.6, true)
 	await _klick("angriff_leicht")
-	var getroffen := await warte_bis(func() -> bool: return kriecher.leben < kriecher.max_leben, 0.4)
-	pruefe(getroffen, "Der erste Schlag trifft einen Kriecher vor dem Helden")
-	pruefe(kriecher.zustand == Gegner.Zustand.TAUMELN, "Ein leichter Treffer lässt den Kriecher taumeln")
+	var getroffen := await warte_bis(func() -> bool: return imp.leben < imp.max_leben, 0.4)
+	pruefe(getroffen, "Der erste Schlag trifft einen Imp vor dem Helden")
+	pruefe(imp.zustand == Gegner.Zustand.TAUMELN, "Ein leichter Treffer lässt den Imp taumeln")
 	for i in 6:
-		if not is_instance_valid(kriecher) or kriecher.zustand == Gegner.Zustand.TOT:
+		if not is_instance_valid(imp) or imp.zustand == Gegner.Zustand.TOT:
 			break
 		await warte(0.2)
 		await _klick("angriff_leicht")
 	await warte(0.3)
-	pruefe(not is_instance_valid(kriecher) or kriecher.zustand == Gegner.Zustand.TOT, "Die Schlagfolge besiegt den Kriecher")
+	pruefe(not is_instance_valid(imp) or imp.zustand == Gegner.Zustand.TOT, "Die Schlagfolge besiegt den Imp")
 	pruefe(probe.besiegt_gesamt == 1, "Besiegte Gegner werden gezählt")
 
 
@@ -96,8 +99,8 @@ func _teste_schwerer_schlag_unterbricht_brecher() -> void:
 func _teste_stoss() -> void:
 	var probe := await _neue_probe(false)
 	var held := probe.held
-	var links := probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + Vector3(-2.0, 0.0, 0.0), true)
-	var rechts := probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + Vector3(2.0, 0.0, 0.0), true)
+	var links := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3(-2.0, 0.0, 0.0), true)
+	var rechts := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3(2.0, 0.0, 0.0), true)
 	await _klick("stoss")
 	await warte(0.3)
 	pruefe(links.leben < links.max_leben and rechts.leben < rechts.max_leben, "Der Stoß trifft Gegner auf beiden Seiten")
@@ -109,34 +112,34 @@ func _teste_stoss() -> void:
 	pruefe(links.leben == leben_vorher, "Während der Abklingzeit gibt es keinen zweiten Stoß")
 
 
-func _teste_kriecher_sprung() -> void:
+func _teste_imp_sprung() -> void:
 	var probe := await _neue_probe(false)
 	var held := probe.held
 	var werte := probe.werte
-	var kriecher := probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + held.blick * 3.5, true)
-	var kuendigt_an := await warte_bis(func() -> bool: return kriecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
-	pruefe(kuendigt_an, "Der Kriecher kündigt seinen Sprung an")
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.5, true)
+	var kuendigt_an := await warte_bis(func() -> bool: return imp.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
+	pruefe(kuendigt_an, "Der Imp kündigt seinen Sprung an")
 	var getroffen := await warte_bis(func() -> bool: return held.leben < werte.held_leben, 1.5)
 	pruefe(getroffen, "Der Sprung trifft einen Helden, der stehen bleibt")
-	pruefe(is_equal_approx(werte.held_leben - held.leben, werte.kriecher_schaden), "Der Sprung macht den Schaden aus den Werten")
+	pruefe(is_equal_approx(werte.held_leben - held.leben, werte.imp_schaden), "Der Sprung macht den Schaden aus den Werten")
 
 
 func _teste_ausweichen_vor_dem_sprung() -> void:
 	var probe := await _neue_probe(false)
 	var held := probe.held
 	var werte := probe.werte
-	var kriecher := probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + held.blick * 3.5, true)
-	await warte_bis(func() -> bool: return kriecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.5, true)
+	await warte_bis(func() -> bool: return imp.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
 	# Mitten in der Ankündigung quer zur Linie ausweichen. Die Unverwundbarkeit
 	# ist vorbei, bevor der Sprung ankommt: Er darf nur nicht nachsteuern.
-	await warte(werte.kriecher_ankuendigung * 0.4)
+	await warte(werte.imp_ankuendigung * 0.4)
 	var quer := _quer_zu(held.blick)
 	Input.action_press(quer)
 	await _klick("ausweichen")
 	await warte(0.15)
 	Input.action_release(quer)
 	await warte(1.0)
-	pruefe(kriecher.zustand != Gegner.Zustand.ANKUENDIGEN, "Der Kriecher ist gesprungen")
+	pruefe(imp.zustand != Gegner.Zustand.ANKUENDIGEN, "Der Imp ist gesprungen")
 	pruefe(held.leben == werte.held_leben, "Wer quer zur Linie ausweicht, entgeht dem Sprung")
 
 
@@ -151,20 +154,20 @@ func _teste_bodenschlag() -> void:
 	pruefe(is_equal_approx(werte.held_leben - held.leben, werte.brecher_schaden), "Der Bodenschlag macht den Schaden aus den Werten")
 
 
-func _teste_reaktion_kriecher() -> void:
+func _teste_reaktion_imp() -> void:
 	var probe := await _neue_probe(false)
 	var held := probe.held
 	var werte := probe.werte
-	var kriecher := probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + held.blick * 3.5, true)
-	var beginnt := await warte_bis(func() -> bool: return kriecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
-	pruefe(beginnt, "Der Kriecher beginnt seine Ankündigung für den Reaktionstest")
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.5, true)
+	var beginnt := await warte_bis(func() -> bool: return imp.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
+	pruefe(beginnt, "Der Imp beginnt seine Ankündigung für den Reaktionstest")
 	await warte(REAKTIONSZEIT)
-	pruefe(kriecher.zustand == Gegner.Zustand.ANKUENDIGEN, "Der Kriecher kündigt nach der Reaktionszeit noch an")
+	pruefe(imp.zustand == Gegner.Zustand.ANKUENDIGEN, "Der Imp kündigt nach der Reaktionszeit noch an")
 	var quer := _quer_zu(held.blick)
 	Input.action_press(quer)
 	await _klick("ausweichen")
 	Input.action_release(quer)
-	await warte(werte.kriecher_ankuendigung + werte.kriecher_sprung_weite / werte.kriecher_sprung_tempo)
+	await warte(werte.imp_ankuendigung + werte.imp_sprung_weite / werte.imp_sprung_tempo)
 	pruefe(held.leben == werte.held_leben, "Ausweichen nach der Reaktionszeit entgeht dem Sprung")
 
 
@@ -196,21 +199,21 @@ func _teste_wellen() -> void:
 	var erste := await warte_bis(func() -> bool: return probe.welle == 1, werte.erste_welle_nach + 0.5)
 	pruefe(erste, "Die erste Welle beginnt nach kurzer Pause")
 	await warte(werte.erscheinen_ankuendigung + werte.erscheinen_abstand * 4.0 + 0.2)
-	pruefe(probe.gegner.size() == werte.kriecher_basis + 1, "Welle 1 bringt %d Kriecher" % (werte.kriecher_basis + 1))
+	pruefe(probe.gegner.size() == werte.imp_basis + 1, "Welle 1 bringt %d Imps" % (werte.imp_basis + 1))
 	for einer: Gegner in probe.gegner.duplicate():
 		einer.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
 	var zweite := await warte_bis(func() -> bool: return probe.welle == 2, werte.wellen_pause + 1.0)
 	pruefe(zweite, "Nach einer besiegten Welle folgt die nächste")
 	await warte(werte.erscheinen_ankuendigung + werte.erscheinen_abstand * 6.0 + 0.2)
 	var brecher: int = probe.gegner.filter(func(g: Gegner) -> bool: return g.art == Gegner.Art.BRECHER).size()
-	pruefe(probe.gegner.size() == werte.kriecher_basis + 3 and brecher == 1, "Welle 2 bringt %d Kriecher und einen Brecher" % (werte.kriecher_basis + 2))
+	pruefe(probe.gegner.size() == werte.imp_basis + 3 and brecher == 1, "Welle 2 bringt %d Imps und einen Brecher" % (werte.imp_basis + 2))
 
 
 func _teste_tod_und_neustart() -> void:
 	var probe := await _neue_probe(false)
 	var held := probe.held
 	held.leben = 1.0
-	probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + held.blick * 3.0, true)
+	probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.0, true)
 	var tot := await warte_bis(func() -> bool: return held.zustand == Held.Zustand.TOT, 3.0)
 	pruefe(tot, "Der Held stirbt, wenn sein Leben aufgebraucht ist")
 	await _pruefe_rolle(held, "tod", "Nach dem Tod")
@@ -283,6 +286,13 @@ func _teste_rollen(mit_figur: bool) -> void:
 		# Figur oder eine Bibliothek liegt da: Ein falscher Pfad, ein Lade- oder
 		# Skelettfehler lässt den Test scheitern.
 		pruefe(held.figur != null and held.animation != null, "Die Figur %s ist vorhanden und geladen" % werte.held_figur)
+		if held.figur != null:
+			# Figur und Klinge färben sich gemeinsam bei Treffer, Ausweichen und Unverwundbarkeit.
+			var netze: Array[Node] = held.figur.find_children("*", "MeshInstance3D", true, false)
+			var ohne_faerbung: Array[Node] = netze.filter(
+					func(netz: Node) -> bool: return (netz as MeshInstance3D).material_overlay == null)
+			pruefe(netze.size() > 1 and ohne_faerbung.is_empty(), "Jedes Netz der Figur samt Klinge trägt die Färbung (ohne: %d von %d)" % [
+					ohne_faerbung.size(), netze.size()])
 	else:
 		print("  --      Figur und Bibliotheken fehlen (%s), geprüft wird nur die Rolle" % werte.held_figur)
 
@@ -363,10 +373,161 @@ func _teste_falscher_pfad_der_figur() -> void:
 	var probe := await _neue_probe(false, werte)
 	var held := probe.held
 	pruefe(held.figur == null and held.animation == null, "Mit falschem Pfad zur Figur besteht der Held aus Grundformen")
-	var kriecher := probe.gegner_erzeugen(Gegner.Art.KRIECHER, held.position + held.blick * 1.6, true)
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.6, true)
 	await _klick("angriff_leicht")
-	var getroffen := await warte_bis(func() -> bool: return kriecher.leben < kriecher.max_leben, 0.4)
+	var getroffen := await warte_bis(func() -> bool: return imp.leben < imp.max_leben, 0.4)
 	pruefe(getroffen, "Mit falschem Pfad zur Figur läuft die Probe: Der Schlag trifft")
+
+
+## Clip je Rolle und Pfad der Figur einer Gegnerart aus den Werten.
+func _clips_der_art(werte: KampfWerte, art: Gegner.Art) -> Dictionary[String, String]:
+	return werte.imp_clips if art == Gegner.Art.IMP else werte.brecher_clips
+
+
+func _figur_der_art(werte: KampfWerte, art: Gegner.Art) -> String:
+	return werte.imp_figur if art == Gegner.Art.IMP else werte.brecher_figur
+
+
+## Liegt die Figur der Art vor? In einem frischen Klon fehlt sie.
+func _figur_da(werte: KampfWerte, art: Gegner.Art) -> bool:
+	return FileAccess.file_exists(_figur_der_art(werte, art))
+
+
+## Prüft die Rolle des Gegners und, mit Figur, den Clip, den sie spielt. Direkt
+## nach dem Physikbild aufrufen, in dem der Zustand gewechselt hat.
+func _pruefe_rolle_gegner(einer: Gegner, erwartet: String, wann: String) -> void:
+	pruefe(einer.rolle() == erwartet, "%s: Rolle %s (ist %s)" % [wann, erwartet, einer.rolle()])
+	if einer.figur == null:
+		return
+	var clip: String = _clips_der_art(einer.werte, einer.art).get(erwartet, "")
+	pruefe(einer.figur.animation.current_animation == clip, "%s: Die Figur spielt %s (spielt '%s')" % [wann, clip,
+			einer.figur.animation.current_animation])
+
+
+## Prüft, ob der Gegner die Figur aus den Werten trägt: Liegt die Datei vor, muss
+## sie geladen sein, ein Lade- oder Skelettfehler lässt den Test scheitern.
+func _pruefe_figur_geladen(einer: Gegner, wie: String) -> void:
+	var pfad: String = _figur_der_art(einer.werte, einer.art)
+	if pfad.is_empty():
+		pruefe(einer.figur == null, "%s: Mit leerem Pfad besteht der %s aus Grundformen" % [wie, einer.name])
+	elif _figur_da(einer.werte, einer.art):
+		pruefe(einer.figur != null and einer.figur.animation != null, "%s: Die Figur %s ist vorhanden und geladen" % [wie, pfad])
+	else:
+		print("  --      Die Figur fehlt (%s), geprüft wird nur die Rolle" % pfad)
+
+
+## Die Rolle der Gegner folgt dem Zustand, ohne Figur genauso wie mit. Mit
+## `mit_figur` gelten die Werte aus kampf_werte.gd, auf einem PC mit Assets
+## prüft der Test dann zusätzlich den Clip jeder Rolle.
+func _teste_rollen_der_gegner(mit_figur: bool) -> void:
+	var werte := KampfWerte.new()
+	if not mit_figur:
+		werte.imp_figur = ""
+		werte.brecher_figur = ""
+	var wie: String = "Gegner mit Figur" if mit_figur else "Gegner ohne Figur"
+	if not mit_figur:
+		for art: Gegner.Art in [Gegner.Art.IMP, Gegner.Art.BRECHER]:
+			var clips: Dictionary[String, String] = _clips_der_art(werte, art)
+			var rollen: Array[String] = Gegner.rollen_der_art(art)
+			var ohne_clip: Array[String] = rollen.filter(func(eine: String) -> bool: return clips.get(eine, "") == "")
+			var unbekannt: Array = clips.keys().filter(func(eine: String) -> bool: return not eine in rollen)
+			pruefe(ohne_clip.is_empty() and unbekannt.is_empty(), "%s: Jede Rolle hat einen Clip in den Werten, und jeder Eintrag ist eine Rolle (ohne Clip: %s, unbekannt: %s)" % [
+					Gegner.Art.keys()[art], str(ohne_clip), str(unbekannt)])
+
+	# Imp: laufen, ankündigen, springen, erholen, taumeln, sterben.
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 8.0, true)
+	_pruefe_figur_geladen(imp, wie)
+	await physics_frame
+	await physics_frame
+	_pruefe_rolle_gegner(imp, "laufen", wie + ", Imp jagt")
+	var zustaende: Array = [[Gegner.Zustand.ANKUENDIGEN, "ankuendigen"], [Gegner.Zustand.ANGRIFF, "angriff"],
+			[Gegner.Zustand.ERHOLEN, "erholen"]]
+	for paar: Array in zustaende:
+		var zustand: Gegner.Zustand = paar[0]
+		var erreicht := await warte_bis(func() -> bool: return imp.zustand == zustand, 3.0)
+		pruefe(erreicht, "%s: Der Imp erreicht den Zustand %s" % [wie, Gegner.Zustand.keys()[zustand]])
+		_pruefe_rolle_gegner(imp, paar[1], "%s, Imp im Zustand %s" % [wie, Gegner.Zustand.keys()[zustand]])
+	imp.nimm_treffer(1.0, Vector3.FORWARD, 0.0, 3)
+	await physics_frame
+	_pruefe_rolle_gegner(imp, "treffer", wie + ", Imp taumelt")
+	imp.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
+	await physics_frame
+	_pruefe_rolle_gegner(imp, "tod", wie + ", Imp stirbt")
+
+	# Brecher in der Ferne: Während er erscheint, steht er, danach läuft er.
+	probe = await _neue_probe(false, werte)
+	held = probe.held
+	var ferner := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 8.0)
+	await physics_frame
+	await physics_frame
+	pruefe(ferner.zustand == Gegner.Zustand.ERSCHEINEN, wie + ": Ohne sofort erscheint der Brecher erst")
+	_pruefe_rolle_gegner(ferner, "stehen", wie + ", Brecher erscheint")
+	var jagt_fern := await warte_bis(func() -> bool: return ferner.zustand == Gegner.Zustand.JAGEN, werte.erscheinen_ankuendigung + 0.2)
+	await physics_frame
+	await physics_frame
+	pruefe(jagt_fern, wie + ": Nach dem Erscheinen jagt der Brecher")
+	_pruefe_rolle_gegner(ferner, "laufen", wie + ", Brecher jagt aus der Ferne")
+
+	# Brecher: steht zu Beginn nah am Helden, kündigt an, erholt sich nach dem
+	# Bodenschlag, taumelt und stirbt. Einen Zustand ANGRIFF hat er nicht.
+	probe = await _neue_probe(false, werte)
+	held = probe.held
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 1.8, true)
+	_pruefe_figur_geladen(brecher, wie)
+	await physics_frame
+	await physics_frame
+	_pruefe_rolle_gegner(brecher, "stehen", wie + ", Brecher steht nah am Helden")
+	var kuendigt_an := await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.ANKUENDIGEN, 2.0)
+	pruefe(kuendigt_an, wie + ": Der Brecher kündigt an")
+	_pruefe_rolle_gegner(brecher, "ankuendigen", wie + ", Brecher kündigt an")
+	var erholt := await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.ERHOLEN, 2.0)
+	pruefe(erholt, wie + ": Der Brecher erholt sich nach dem Bodenschlag")
+	_pruefe_rolle_gegner(brecher, "erholen", wie + ", Brecher erholt sich")
+	brecher.nimm_treffer(1.0, Vector3.FORWARD, 0.0, 3)
+	await physics_frame
+	_pruefe_rolle_gegner(brecher, "treffer", wie + ", Brecher taumelt")
+	var jagt := await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.JAGEN, 1.0)
+	pruefe(jagt, wie + ": Nach dem Taumeln jagt der Brecher wieder")
+	pruefe(brecher.rolle() == "stehen" or brecher.rolle() == "laufen", "%s: Beim Jagen steht oder läuft der Brecher (ist %s)" % [
+			wie, brecher.rolle()])
+	brecher.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
+	await physics_frame
+	_pruefe_rolle_gegner(brecher, "tod", wie + ", Brecher stirbt")
+
+
+## Ein falscher Pfad zur Figur des Brechers: Jeder Brecher besteht aus
+## Grundformen, der Imp bleibt eine Figur, und die Probe läuft. Ebenso ein
+## fehlender Clip des Imps. Die Fehlermeldungen prüft der Test nicht, denn
+## test_basis.gd erfasst nur Skriptfehler. Sie sind von Hand geprüft (T17).
+func _teste_fehler_der_gegnerfigur() -> void:
+	var werte := KampfWerte.new()
+	werte.brecher_figur = "res://assets/figuren/gibt_es_nicht.fbx"
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
+	var zweiter := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position - held.blick * 6.0, true)
+	pruefe(brecher.figur == null and zweiter.figur == null, "Mit falschem Pfad zur Figur besteht jeder Brecher aus Grundformen")
+	# Der erste Treffer kommt vom nahen Brecher. Der Imp entsteht erst danach,
+	# damit sein Sprung den Bodenschlag nicht vortäuscht.
+	var getroffen := await warte_bis(func() -> bool: return held.leben < werte.held_leben, 2.5)
+	pruefe(getroffen and is_equal_approx(werte.held_leben - held.leben, werte.brecher_schaden),
+			"Mit falschem Pfad zum Brecher läuft die Probe: Der Bodenschlag trifft mit dem Schaden aus den Werten (Schaden %.1f)" % [
+			werte.held_leben - held.leben])
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3(0.0, 0.0, 6.0), true)
+	_pruefe_figur_geladen(imp, "Mit falschem Pfad zum Brecher")
+
+	var ohne_clip := KampfWerte.new()
+	ohne_clip.imp_clips["angriff"] = "ual1/Gibt_Es_Nicht"
+	probe = await _neue_probe(false, ohne_clip)
+	held = probe.held
+	imp = probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.5, true)
+	brecher = probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position - held.blick * 8.0, true)
+	pruefe(imp.figur == null, "Mit fehlendem Clip besteht der Imp aus Grundformen")
+	_pruefe_figur_geladen(brecher, "Mit fehlendem Clip des Imps")
+	var springt := await warte_bis(func() -> bool: return imp.zustand == Gegner.Zustand.ANGRIFF, 2.0)
+	pruefe(springt, "Mit fehlendem Clip läuft die Probe: Der Imp springt")
 
 
 ## Ort und Maße aller Kollisionsquader der Arena. Sie bestimmen, wo Held und

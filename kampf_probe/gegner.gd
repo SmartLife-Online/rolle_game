@@ -1,12 +1,15 @@
 class_name Gegner
 extends CharacterBody3D
-## Kriecher und Brecher. Beide jagen den Helden und kündigen jeden Angriff
-## am Boden an: der Kriecher mit einer Linie, der Brecher mit einem Kreis.
+## Imp und Brecher. Beide jagen den Helden und kündigen jeden Angriff
+## am Boden an: der Imp mit einer Linie, der Brecher mit einem Kreis.
 ## Die Anzeige füllt sich, bis der Angriff kommt.
+##
+## Aussehen: die Figur der Art aus KampfWerte mit einem Clip je Rolle, sonst
+## Grundformen. Welcher Clip spielt, folgt aus dem Zustand (rolle()).
 
 signal besiegt(gegner: Gegner)
 
-enum Art { KRIECHER, BRECHER }
+enum Art { IMP, BRECHER }
 enum Zustand { ERSCHEINEN, JAGEN, ANKUENDIGEN, ANGRIFF, ERHOLEN, TAUMELN, TOT }
 
 const ENTFERNEN_NACH: float = 0.3
@@ -18,6 +21,8 @@ var zustand: Zustand = Zustand.ERSCHEINEN
 var leben: float
 var max_leben: float
 var radius: float
+## Die Figur aus KampfWerte, etwa imp_figur. null bedeutet Grundformen.
+var figur: Figur.Exemplar
 
 # Werte der Art, beim Erzeugen aus KampfWerte übernommen.
 var _tempo: float
@@ -40,6 +45,9 @@ var _held_getroffen: bool = false
 var _rueckstoss: Vector3 = Vector3.ZERO
 var _blitz: float = 0.0
 var _seite: float = 1.0
+## Bewegung aus dem letzten Physikbild, ohne Rückstoß.
+var _bewegung: Vector3 = Vector3.ZERO
+## Trägt die Grundformen oder die Figur. Sein Maßstab staucht beide.
 var _figur: Node3D
 var _material: StandardMaterial3D
 var _grundfarbe: Color
@@ -57,20 +65,20 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 	probe = kampf_probe
 	_seite = seite
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
-	if art == Art.KRIECHER:
-		name = "Kriecher"
-		max_leben = werte.kriecher_leben
-		radius = werte.kriecher_radius
-		_tempo = werte.kriecher_tempo
-		_ankuendigung = werte.kriecher_ankuendigung
-		_schaden = werte.kriecher_schaden
-		_rueckstoss_auf_held = werte.kriecher_rueckstoss
-		_erholung = werte.kriecher_erholung
-		_angriffsabstand = werte.kriecher_angriffsabstand
-		_abklingzeit_nach_angriff = werte.kriecher_abklingzeit
-		_standfestigkeit = werte.kriecher_standfestigkeit
-		_masse = werte.kriecher_masse
-		_taumeln = werte.kriecher_taumeln
+	if art == Art.IMP:
+		name = "Imp"
+		max_leben = werte.imp_leben
+		radius = werte.imp_radius
+		_tempo = werte.imp_tempo
+		_ankuendigung = werte.imp_ankuendigung
+		_schaden = werte.imp_schaden
+		_rueckstoss_auf_held = werte.imp_rueckstoss
+		_erholung = werte.imp_erholung
+		_angriffsabstand = werte.imp_angriffsabstand
+		_abklingzeit_nach_angriff = werte.imp_abklingzeit
+		_standfestigkeit = werte.imp_standfestigkeit
+		_masse = werte.imp_masse
+		_taumeln = werte.imp_taumeln
 		_hoehe = 1.0
 	else:
 		name = "Brecher"
@@ -104,6 +112,46 @@ func greift_an() -> bool:
 	return zustand == Zustand.ANKUENDIGEN or zustand == Zustand.ANGRIFF
 
 
+## Lädt und prüft die Figur einer Art. Liefert null für die Grundformen, bei
+## einem Fehler mit Meldung. Die Probe ruft das einmal je Art
+## (KampfProbe.figur_der_art()), damit jeder Fehler nur einmal erscheint.
+static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
+	var rollen: Array[String] = rollen_der_art(gegner_art)
+	if gegner_art == Art.IMP:
+		return Figur.laden(kampf_werte.imp_figur, kampf_werte.imp_figur_groesse, rollen,
+				kampf_werte.imp_clips, kampf_werte.imp_clip_tempo, kampf_werte.held_bibliotheken,
+				kampf_werte.gegner_ueberblenden, kampf_werte.imp_rollen_ueberblenden, true, "des Imps", "Jeder Imp bleibt aus Grundformen.", "imp")
+	return Figur.laden(kampf_werte.brecher_figur, kampf_werte.brecher_figur_groesse, rollen,
+			kampf_werte.brecher_clips, kampf_werte.brecher_clip_tempo, kampf_werte.held_bibliotheken,
+			kampf_werte.gegner_ueberblenden, kampf_werte.brecher_rollen_ueberblenden, true, "des Brechers", "Jeder Brecher bleibt aus Grundformen.", "brecher")
+
+
+## Alle Rollen der Animation einer Art. Jede braucht einen Clip in den Werten.
+## Der Brecher hat keinen Zustand ANGRIFF, sein Schlag fällt am Ende der
+## Ankündigung.
+static func rollen_der_art(gegner_art: Art) -> Array[String]:
+	if gegner_art == Art.IMP:
+		return ["stehen", "laufen", "ankuendigen", "angriff", "erholen", "treffer", "tod"]
+	return ["stehen", "laufen", "ankuendigen", "erholen", "treffer", "tod"]
+
+
+## Die Rolle der Animation, allein aus dem Zustand und, beim Jagen, ob sich
+## der Gegner bewegt. Gilt auch ohne Figur.
+func rolle() -> String:
+	match zustand:
+		Zustand.ANKUENDIGEN:
+			return "ankuendigen"
+		Zustand.ANGRIFF:
+			return "angriff"
+		Zustand.ERHOLEN:
+			return "erholen"
+		Zustand.TAUMELN:
+			return "treffer"
+		Zustand.TOT:
+			return "tod"
+	return "laufen" if _bewegung.length() > 0.1 else "stehen"
+
+
 ## Überspringt die Ankündigung des Erscheinens, etwa für Tests.
 func sofort_erscheinen() -> void:
 	_erscheinen()
@@ -134,8 +182,10 @@ func _physics_process(delta: float) -> void:
 		_erscheinen_marke.scale = Vector3.ONE * (0.6 + 0.4 * sin(_zeit * 18.0))
 		if _zeit >= werte.erscheinen_ankuendigung:
 			_erscheinen()
+		_spiele_rolle()
 		return
 	if zustand == Zustand.TOT:
+		_spiele_rolle()
 		_figur.scale = Vector3.ONE * maxf(0.01, 1.0 - _zeit / ENTFERNEN_NACH)
 		if _zeit >= ENTFERNEN_NACH:
 			queue_free()
@@ -165,10 +215,17 @@ func _physics_process(delta: float) -> void:
 			if _zeit >= _taumeln:
 				zustand = Zustand.JAGEN
 
+	_bewegung = bewegung
 	velocity = bewegung + _rueckstoss
 	_rueckstoss = _rueckstoss.lerp(Vector3.ZERO, minf(1.0, 8.0 * delta))
 	move_and_slide()
 	position.y = 0.0
+	_spiele_rolle()
+
+
+func _spiele_rolle() -> void:
+	if figur != null:
+		figur.spiele(rolle())
 
 
 func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
@@ -179,11 +236,11 @@ func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 		_ankuendigen_beginnen(richtung)
 		return Vector3.ZERO
 	var bewegung := Vector3.ZERO
-	var wunschabstand: float = _angriffsabstand * (0.8 if art == Art.KRIECHER else 0.7)
+	var wunschabstand: float = _angriffsabstand * (0.8 if art == Art.IMP else 0.7)
 	if abstand > wunschabstand:
 		bewegung = richtung * _tempo
-	elif art == Art.KRIECHER:
-		# Kreisen, bis ein Angriff frei ist. Das verteilt die Kriecher um den Helden.
+	elif art == Art.IMP:
+		# Kreisen, bis ein Angriff frei ist. Das verteilt die Imps um den Helden.
 		bewegung = Vector3(-richtung.z, 0.0, richtung.x) * _seite * _tempo * 0.5
 	bewegung += _abstand_zu_anderen() * _tempo
 	return bewegung.limit_length(_tempo)
@@ -211,13 +268,13 @@ func _ankuendigen_beginnen(richtung: Vector3) -> void:
 	_anzeige.visible = true
 	_anzeige_fuellung.visible = true
 	_ankuendigen_fortsetzen()
-	probe.geraeusche.spiele("ankuendigung", 1.45 if art == Art.KRIECHER else 0.7)
+	probe.geraeusche.spiele("ankuendigung", 1.45 if art == Art.IMP else 0.7)
 
 
 func _ankuendigen_fortsetzen() -> void:
 	var fortschritt: float = clampf(_zeit / _ankuendigung, 0.0, 1.0)
-	if art == Art.KRIECHER:
-		var laenge: float = werte.kriecher_sprung_weite + radius
+	if art == Art.IMP:
+		var laenge: float = werte.imp_sprung_weite + radius
 		_anzeige_fuellung.scale.z = maxf(0.01, fortschritt)
 		_anzeige_fuellung.position.z = -laenge * fortschritt * 0.5
 		_figur.scale.y = lerpf(1.0, 0.7, fortschritt)
@@ -229,7 +286,7 @@ func _ankuendigen_fortsetzen() -> void:
 		return
 	_anzeige_aus()
 	_zeit = 0.0
-	if art == Art.KRIECHER:
+	if art == Art.IMP:
 		zustand = Zustand.ANGRIFF
 		_gesprungen = 0.0
 		_held_getroffen = false
@@ -239,17 +296,17 @@ func _ankuendigen_fortsetzen() -> void:
 
 
 func _sprung_fortsetzen(delta: float, held: Held) -> Vector3:
-	_gesprungen += werte.kriecher_sprung_tempo * delta
+	_gesprungen += werte.imp_sprung_tempo * delta
 	var abstand: float = Vector2(held.position.x - position.x, held.position.z - position.z).length()
 	if not _held_getroffen and abstand <= radius + werte.held_radius + 0.15:
 		_held_getroffen = held.nimm_schaden(_schaden, position, _rueckstoss_auf_held)
 	# Ende nach voller Weite oder wenn eine Wand oder ein Körper bremst.
-	var gebremst: bool = _zeit > 0.05 and get_real_velocity().length() < werte.kriecher_sprung_tempo * 0.3
-	if _gesprungen >= werte.kriecher_sprung_weite or gebremst:
+	var gebremst: bool = _zeit > 0.05 and get_real_velocity().length() < werte.imp_sprung_tempo * 0.3
+	if _gesprungen >= werte.imp_sprung_weite or gebremst:
 		zustand = Zustand.ERHOLEN
 		_zeit = 0.0
 		return Vector3.ZERO
-	return _angriffs_richtung * werte.kriecher_sprung_tempo
+	return _angriffs_richtung * werte.imp_sprung_tempo
 
 
 func _bodenschlag() -> void:
@@ -303,13 +360,15 @@ func _drehe_zu(richtung: Vector3) -> void:
 
 
 func _aktualisiere_aussehen(delta: float) -> void:
-	if _blitz > 0.0:
+	if figur != null:
+		figur.faerbe(Color.WHITE if _blitz > 0.0 else Color(1.0, 1.0, 1.0, 0.0))
+	elif _blitz > 0.0:
 		_material.albedo_color = Color.WHITE
 		_material.emission = Color.WHITE
 	else:
 		_material.albedo_color = _grundfarbe
 		_material.emission = Color.BLACK
-	var kauert: bool = art == Art.KRIECHER and zustand == Zustand.ANKUENDIGEN
+	var kauert: bool = art == Art.IMP and zustand == Zustand.ANKUENDIGEN
 	if zustand != Zustand.TOT and not kauert:
 		_figur.scale = _figur.scale.lerp(Vector3.ONE, minf(1.0, 12.0 * delta))
 	if _balken != null:
@@ -332,35 +391,21 @@ func _baue_figur() -> void:
 	_figur = Node3D.new()
 	_figur.visible = false
 	add_child(_figur)
-	_material = StandardMaterial3D.new()
-	_material.emission_enabled = true
-	_material.emission_energy_multiplier = 1.2
-	_material.roughness = 0.6
-	var augen_farbe: Color
-	if art == Art.KRIECHER:
-		_grundfarbe = Color(0.55, 0.12, 0.08)
-		_figur.add_child(_quader(Vector3(0.8, 0.55, 1.0), Vector3(0.0, 0.3, 0.0), _material))
-		augen_farbe = Color(1.0, 0.85, 0.2)
-		for x: float in [-0.18, 0.18]:
-			_figur.add_child(_kugel(0.08, Vector3(x, 0.45, -0.5), KampfProbe.leuchtmaterial(augen_farbe, 4.0)))
+	_grundfarbe = Color(0.55, 0.12, 0.08) if art == Art.IMP else Color(0.3, 0.22, 0.32)
+	var vorlage: Figur = probe.figur_der_art(art)
+	if vorlage != null:
+		figur = vorlage.erzeuge()
+		# Die Figur blickt nach +Z, der Gegner nach -Z.
+		figur.knoten.rotation_degrees.y = 180.0
+		_figur.add_child(figur.knoten)
 	else:
-		_grundfarbe = Color(0.3, 0.22, 0.32)
-		_figur.add_child(_quader(Vector3(1.3, 1.8, 1.0), Vector3(0.0, 0.9, 0.0), _material))
-		_figur.add_child(_quader(Vector3(0.6, 0.45, 0.6), Vector3(0.0, 2.0, -0.1), _material))
-		augen_farbe = Color(1.0, 0.4, 0.1)
-		for x: float in [-0.14, 0.14]:
-			_figur.add_child(_kugel(0.07, Vector3(x, 2.05, -0.42), KampfProbe.leuchtmaterial(augen_farbe, 4.0)))
-		for x: float in [-0.9, 0.9]:
-			var arm := _quader(Vector3(0.4, 1.2, 0.45), Vector3(x, 1.0, -0.1), _material)
-			_figur.add_child(arm)
-			_arme.append(arm)
-	_material.albedo_color = _grundfarbe
+		_baue_grundformen()
 
-	# Kriecher rot, Brecher orange: Beide heben sich vom grauen Boden ab.
-	var anzeige_farbe := Color(1.0, 0.12, 0.05, 0.28) if art == Art.KRIECHER else Color(1.0, 0.45, 0.0, 0.25)
-	var fuellung_farbe := Color(1.0, 0.25, 0.1, 0.6) if art == Art.KRIECHER else Color(1.0, 0.6, 0.1, 0.55)
-	if art == Art.KRIECHER:
-		var laenge: float = werte.kriecher_sprung_weite + radius
+	# Imp rot, Brecher orange: Beide heben sich vom grauen Boden ab.
+	var anzeige_farbe := Color(1.0, 0.12, 0.05, 0.28) if art == Art.IMP else Color(1.0, 0.45, 0.0, 0.25)
+	var fuellung_farbe := Color(1.0, 0.25, 0.1, 0.6) if art == Art.IMP else Color(1.0, 0.6, 0.1, 0.55)
+	if art == Art.IMP:
+		var laenge: float = werte.imp_sprung_weite + radius
 		var breite: float = radius * 2.0 + 0.3
 		_anzeige = _bodenflaeche(PlaneMesh.new(), anzeige_farbe)
 		(_anzeige.mesh as PlaneMesh).size = Vector2(breite, laenge)
@@ -391,12 +436,37 @@ func _baue_figur() -> void:
 	add_child(_erscheinen_marke)
 
 
+## Quader mit leuchtenden Augen, beim Brecher mit zwei Armen, die der Code hebt.
+func _baue_grundformen() -> void:
+	_material = StandardMaterial3D.new()
+	_material.emission_enabled = true
+	_material.emission_energy_multiplier = 1.2
+	_material.roughness = 0.6
+	var augen_farbe: Color
+	if art == Art.IMP:
+		_figur.add_child(_quader(Vector3(0.8, 0.55, 1.0), Vector3(0.0, 0.3, 0.0), _material))
+		augen_farbe = Color(1.0, 0.85, 0.2)
+		for x: float in [-0.18, 0.18]:
+			_figur.add_child(_kugel(0.08, Vector3(x, 0.45, -0.5), KampfProbe.leuchtmaterial(augen_farbe, 4.0)))
+	else:
+		_figur.add_child(_quader(Vector3(1.3, 1.8, 1.0), Vector3(0.0, 0.9, 0.0), _material))
+		_figur.add_child(_quader(Vector3(0.6, 0.45, 0.6), Vector3(0.0, 2.0, -0.1), _material))
+		augen_farbe = Color(1.0, 0.4, 0.1)
+		for x: float in [-0.14, 0.14]:
+			_figur.add_child(_kugel(0.07, Vector3(x, 2.05, -0.42), KampfProbe.leuchtmaterial(augen_farbe, 4.0)))
+		for x: float in [-0.9, 0.9]:
+			var arm := _quader(Vector3(0.4, 1.2, 0.45), Vector3(x, 1.0, -0.1), _material)
+			_figur.add_child(arm)
+			_arme.append(arm)
+	_material.albedo_color = _grundfarbe
+
+
 func _baue_lebensbalken() -> void:
 	_balken = Node3D.new()
 	_balken.top_level = true
 	add_child(_balken)
 	_balken.global_basis = probe.kamera_ausrichtung()
-	var breite: float = 1.0 if art == Art.KRIECHER else 1.6
+	var breite: float = 1.0 if art == Art.IMP else 1.6
 	_balken.scale = Vector3(breite, 1.0, 1.0)
 	_balken.add_child(_quader(Vector3(1.0, 0.1, 0.02), Vector3.ZERO, KampfProbe.leuchtmaterial(Color(0.1, 0.05, 0.05), 0.0)))
 	_balken_fuellung = _quader(Vector3(1.0, 0.1, 0.02), Vector3(0.0, 0.0, 0.01), KampfProbe.leuchtmaterial(Color(0.9, 0.15, 0.1), 1.0))

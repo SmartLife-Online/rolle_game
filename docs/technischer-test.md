@@ -760,3 +760,50 @@ Beurteilt an Standbildern aus Godot wie in T15.
 - **Kriecher:** gut (T15, dieselbe Datei).
 - **Brecher:** gut (T15, dieselbe Datei). Der Inhaber hält die Verformung der Schulterpanzerung in `Sword_Regular_A` für hinnehmbar.
 - **Held:** gut.
+
+## 8. Dezember 2026, Held, Imp und Brecher als KI-Figuren in der Kampf-Probe (KI, Ticket T17)
+
+Alle drei Figuren haben T16 bestanden und kämpfen jetzt in der Kampf-Probe. Laden der Figur, Prüfung der Clips und Abspielen je Rolle stehen in `kampf_probe/figur.gd` und gelten für Held und Gegner.
+
+### Einbau
+
+- **Held:** `held_figur` zeigt auf `held_tripo_p2.fbx`, neu `held_figur_groesse` = 1,8. Rollen, Clips und Tempi sind die aus T08. Die Klinge bleibt 1,5 m lang, ihr Ort in der Hand wird durch den Maßstab geteilt. Wie seit T08 färbt sie sich mit der Figur. Die CC0-Figur bleibt als Plan B, mit `held_figur_groesse` = 1.
+- **Größe:** Die Figuren aus Tripo sind in der Datei etwa 1 Einheit hoch (Kopfknochen bei 0,91, 0,89 und 0,89). Der Maßstab ist ungefähr die Höhe im Spiel: Held 1,8 (Kopfknochen dann bei 1,64, die CC0-Figur bei 1,60), Imp 1,2 und Brecher 2,2. Die Kollisionsformen sind unverändert: Imp Kapsel mit Radius 0,4 und Höhe 1,0, Brecher Radius 0,75 und Höhe 2,0. Der Brecher ist in der A-Pose der Datei 0,75 Einheiten breit, im Spiel also 1,66 m bei 1,5 m Durchmesser der Kapsel.
+- **Rolle der Gegner:** `Gegner.rolle()` leitet sie aus `Gegner.Zustand` ab, beim Jagen zusätzlich aus der Bewegung. Neue Zustände gibt es nicht.
+
+  | Zustand | Rolle | Imp | Brecher |
+  |---|---|---|---|
+  | `ERSCHEINEN`, `JAGEN` ohne Bewegung | `stehen` | `ual1/Idle` | `ual1/Idle` |
+  | `JAGEN` mit Bewegung | `laufen` | `ual1/Sprint` | `ual1/Walk` |
+  | `ANKUENDIGEN` | `ankuendigen` | `ual1/Crouch_Idle` | `ual1/Sword_Attack`, Tempo 0,5 |
+  | `ANGRIFF` | `angriff` | `ual1/Jump_Start`, Tempo 2,0 | – (kein solcher Zustand) |
+  | `ERHOLEN` | `erholen` | `ual1/Jump_Land`, Tempo 1,8 | `ual1/Crouch_Idle` |
+  | `TAUMELN` | `treffer` | `ual1/Hit_Chest` | `ual1/Hit_Chest` |
+  | `TOT` | `tod` | `ual2/Hit_Knockback`, Tempo 2,8 | `ual2/Hit_Knockback`, Tempo 2,8 |
+
+- **Behelf bis T18, gemessen an Becken, Hand und Fuß der Figur in 21 Proben je Clip:** `Jump_Start` beginnt in der Hocke (Becken 0,32) und ist ab 0,13 s in der Luft, die Hände oben. Mit Tempo 2,0 zeigen die 0,28 s des Sprungs (`imp_sprung_weite` / `imp_sprung_tempo`) den Absprung bis zur höchsten Haltung. Davor hält `Crouch_Idle` die Hocke (Becken 0,29), danach landet `Jump_Land` in 0,7 s (`imp_erholung`). `Sword_Attack` holt bis 0,31 s hinter den Kopf aus, die Hand ist bei 0,46 s vorn unten und bei 0,54 s am tiefsten, auf Kniehöhe. Mit Tempo 0,5 liegt der tiefste Punkt bei 1,08 s, kurz vor dem Bodenschlag nach `brecher_ankuendigung` (1,1 s). Danach hockt der Brecher in `Crouch_Idle`.
+- **Laufen ohne Tempo:** `Sprint` entspricht 8,2 m/s bei 1,8 m Höhe, beim Imp mit 1,2 m also etwa 5,5 m/s (`imp_tempo` 5,0). `Walk` liegt nach der Schrittlänge bei etwa 1,7 m/s auf 1,8 m, beim Brecher mit 2,2 m bei etwa 2,1 m/s (`brecher_tempo` 2,2). Beides ist abgeschätzt, nicht gemessen wie in T06.
+- **Tod:** Der Gegner schrumpft wie bisher in 0,3 s (`ENTFERNEN_NACH`) und verschwindet. Mit Tempo 2,8 fällt `Hit_Knockback` in dieser Zeit ganz.
+- **Überblenden:** Jeder Wechsel des Clips blendet 0,05 s über (`gegner_ueberblenden`). Beim Wechsel in die Rolle `erholen` blendet der Brecher 0,4 s über (`brecher_rollen_ueberblenden`), damit der Schlag in die Hocke gleitet. `imp_rollen_ueberblenden` ist leer.
+- **Was bleibt:** Stauchen bei Treffern, Kauern des Imps in der Ankündigung (Höhe 0,7) und Schrumpfen beim Tod gelten auch für die Figur. Das Aufblitzen bei Treffern liegt als weißer, halbdurchsichtiger Überzug über der Figur. Anzeigen am Boden, Lebensbalken und Splitter sind unverändert. Die Arme der Grundformen des Brechers gibt es mit Figur nicht.
+- **Fehler:** Imp und Brecher laden ihre Figur einmal je Probe, beim ersten Gegner der Art (`KampfProbe.figur_der_art()`). Fehlt die Figur, fehlt `%GeneralSkeleton`, ist die Größe nicht über 0 oder fehlt einem Gegner ein Clip, erscheint eine Meldung mit Pfad oder Name, und jeder Gegner dieser Art besteht aus Grundformen. Beim Helden lässt ein fehlender Clip wie in T08 nur die Rolle ohne Clip.
+
+### Prüfungen der KI
+
+- **Sichtprobe aus der Spielkamera und aus einer flacheren Kamera, kein Urteil über Look oder Lesbarkeit:** Wegwerf-Skripte außerhalb des Repos haben die Probe mit Fenster gestartet und je Gegner 30 Bilder im Abstand von 0,1 s gespeichert, dazu Rolle und Clip. Beide Gegner schauen zum Helden. Der Imp rennt, hockt in der Ankündigung, springt mit erhobenen Armen und landet in der Hocke. Der Brecher holt hinter den Kopf aus, schlägt mit der Hand vor sich auf Kniehöhe und hockt danach. Der Held trägt die Klinge in der Hand, so lang wie bisher.
+- **Fehlerfälle von Hand,** Wortlaut aus der Ausgabe:
+  - Falscher Pfad mit zwei Brechern: einmal „Figur des Brechers nicht ladbar: res://assets/figuren/gibt_es_nicht.fbx. Jeder Brecher bleibt aus Grundformen.“
+  - Fehlender Clip: „Clip 'ual1/Gibt_Es_Nicht' für die Rolle 'angriff' des Imps fehlt in den Animationsbibliotheken. Jeder Imp bleibt aus Grundformen.“ Dazu „Tempo für einen Clip, den keine Rolle nutzt, in KampfWerte.imp_clip_tempo: ual1/Jump_Start“, weil `Jump_Start` dann keine Rolle mehr hat.
+  - Figur ohne Einrichtung (`Superhero_Female_FullBody.gltf` als Imp): „Figur des Imps ohne %GeneralSkeleton: … Jeder Imp bleibt aus Grundformen.“ Größe 0 beim Brecher: „Größe der Figur des Brechers muss über 0 liegen (KampfWerte.brecher_figur_groesse = 0.0). Jeder Brecher bleibt aus Grundformen.“ Über vier Wellen mit bis zu acht Gegnern erschien jede Meldung einmal.
+  - Fehlende Bibliothek: „Animationsbibliothek 'ual3' nicht ladbar: res://assets/animationen/fehlt.glb“. Sie erscheint je Figur, die die Bibliotheken lädt, also bis zu dreimal.
+  - Im frischen Klon ohne Assets meldet `--quit-after 300` die fehlenden Figuren von Held und Imp mit Pfad, der Brecher erscheint dort erst in Welle 2.
+- **Tests:** Der Kampf-Test prüft die Rolle der Gegner je Zustand, ohne Figur und mit den Werten der Probe, mit Figur auch den Clip. Dazu einen falschen Pfad zum Brecher und einen fehlenden Clip des Imps: Diese Art besteht aus Grundformen, die andere bleibt Figur, und die Probe läuft. Der Bodenschlag des Brechers aus Grundformen ist am Schaden aus `brecher_schaden` erkannt. Mit Figur trägt jedes Netz des Helden samt Klinge die Färbung. Auf dem PC mit Assets 193 Prüfungen, 0 Fehler, im frischen Klon ohne Assets 150 Prüfungen, 0 Fehler.
+
+### Gebrauchte Zeit
+
+- Einbau durch die KI für Held, Imp und Brecher gemeinsam, von den ersten Messungen über Code und Tests bis zu diesen Notizen: nach der Uhr des PCs etwa 22 Minuten, vom Commit von T16 um 14:13 Uhr bis zum ersten vollständigen Stand um 14:35 Uhr. Die Nacharbeit danach ist nicht eingerechnet und nicht gemessen. Handarbeit im Editor gab es keine.
+- **Lücke:** Eine Zeit je Gegner ist nicht belegt. Imp und Brecher entstanden gemeinsam über denselben Code, je Gegner kamen nur Werte dazu (Pfad, Größe, sieben oder sechs Clips, Tempi), bestimmt aus denselben Messungen. T19 weist die Summe je Gegner deshalb für T17 nur als gemeinsamen Anteil aus.
+
+### Urteil des Inhabers aus der Spielkamera
+
+Der Übergang des Brechers vom Schlag in die Pause ist zu abrupt.

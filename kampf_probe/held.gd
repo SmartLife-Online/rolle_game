@@ -20,13 +20,12 @@ const EBENE_GEGNER: int = 4
 ## Ruhelage der Waffe rechts neben dem Helden, in Grad. Nur für die Grundformen.
 const WAFFE_RUHE: float = 50.0
 const FARBE_KAPSEL := Color(0.32, 0.36, 0.45)
-## Deckkraft der Färbung, die bei Treffer, Ausweichen und Unverwundbarkeit über
-## der Figur liegt. Die Kapsel wird stattdessen ganz umgefärbt.
-const DECKKRAFT_FIGUR: float = 0.55
-## Lage der Klinge im Handknochen RightHand der Figur. Die Klinge zeigt in
-## Richtung des Daumens (X-Achse des Knochens im Humanoid-Profil) und beginnt in
-## der Faust.
+## Lage der Klinge im Handknochen RightHand der Figur, in Metern. Die Klinge
+## zeigt in Richtung des Daumens (X-Achse des Knochens im Humanoid-Profil) und
+## beginnt in der Faust.
 const KLINGE_IN_DER_HAND := Vector3(0.78, 0.08, 0.03)
+## Der Held wechselt jede Rolle mit held_ueberblenden.
+const OHNE_UEBERBLENDEN_JE_ROLLE: Dictionary[String, float] = {}
 
 var werte: KampfWerte
 var probe: KampfProbe
@@ -36,10 +35,12 @@ var zustand: Zustand = Zustand.FREI
 var blick: Vector3 = Vector3.FORWARD
 ## Bereitschaft des Stoßes, 0 bis 1, für die Anzeige.
 var stoss_bereitschaft: float = 1.0
-## Die Figur aus KampfWerte.held_figur. null bedeutet Grundformen.
+## Hülle der Figur aus KampfWerte.held_figur. null bedeutet Grundformen.
 var figur: Node3D
 ## Spielt die Clips der Figur. null ohne Figur.
 var animation: AnimationPlayer
+## Die Figur mit Clips und Färbung. null ohne Figur.
+var _exemplar: Figur.Exemplar
 
 var _zeit: float = 0.0
 var _schlag_nr: int = 0
@@ -64,9 +65,6 @@ var _treffer_rest: float = 0.0
 var _laufrichtung: Vector3 = Vector3.ZERO
 ## Drehung der Figur um die Hochachse, in der Welt.
 var _figur_winkel: float = 0.0
-## Clip je Rolle, nur geprüfte Einträge (_pruefe_clips()).
-var _clips: Dictionary[String, String] = {}
-var _gespielte_rolle: String = ""
 
 
 func _init(kampf_werte: KampfWerte, kampf_probe: KampfProbe) -> void:
@@ -155,85 +153,37 @@ func _neue_klinge() -> MeshInstance3D:
 	return klinge
 
 
-## Lädt die Figur aus KampfWerte.held_figur mit Klinge an der rechten Hand und
-## hängt die Animationsbibliotheken an einen AnimationPlayer. Liefert null für
-## die Grundformen: bei leerem Pfad still, bei einem Fehler mit Meldung.
+## Lädt die Figur aus KampfWerte.held_figur mit Klinge an der rechten Hand.
+## Liefert null für die Grundformen: bei leerem Pfad still, bei einem Fehler
+## mit Meldung. Ein fehlender Clip lässt nur seine Rolle ohne Clip.
 func _lade_figur() -> Node3D:
-	var pfad: String = werte.held_figur
-	if pfad.is_empty():
+	var vorlage: Figur = Figur.laden(werte.held_figur, werte.held_figur_groesse, rollen(), werte.held_clips,
+			werte.held_clip_tempo, werte.held_bibliotheken, werte.held_ueberblenden, OHNE_UEBERBLENDEN_JE_ROLLE, false,
+			"des Helden", "Der Held bleibt aus Grundformen.", "held")
+	if vorlage == null:
 		return null
-	var szene := load(pfad) as PackedScene
-	var neue: Node = szene.instantiate() if szene != null else null
-	if not neue is Node3D:
-		push_error("Figur des Helden nicht ladbar: %s. Der Held bleibt aus Grundformen." % pfad)
-		if neue != null:
-			neue.free()
-		return null
-	# Die Bibliotheken sprechen das Skelett als %GeneralSkeleton an. So heißt es
-	# nur nach dem Einrichten mit werkzeuge/figuren_einrichten.gd.
-	var skelett := neue.get_node_or_null("%GeneralSkeleton") as Skeleton3D
-	if skelett == null:
-		push_error("Figur des Helden ohne %%GeneralSkeleton: %s. Einrichten mit werkzeuge/figuren_einrichten.gd, dann importieren. Der Held bleibt aus Grundformen." % pfad)
-		neue.free()
-		return null
-	var geladen := neue as Node3D
+	_exemplar = vorlage.erzeuge()
+	animation = _exemplar.animation
+	_material = _exemplar.faerbung
+	var geladen: Node3D = _exemplar.knoten
 	# Die Figur blickt nach +Z, der Held nach -Z. Danach dreht _drehe_figur() sie.
 	geladen.rotation_degrees.y = 180.0
 	_figur_winkel = atan2(blick.x, blick.z)
 	add_child(geladen)
 
 	# Die Klinge folgt der Hand. Der Code dreht sie nicht, der Clip führt sie.
+	# Sie hängt im Maßstab der Figur und behält so ihre Länge in Metern.
 	var hand := BoneAttachment3D.new()
 	hand.bone_name = "RightHand"
-	skelett.add_child(hand)
+	_exemplar.skelett.add_child(hand)
 	var klinge := _neue_klinge()
 	klinge.rotation_degrees.y = 90.0
-	klinge.position = KLINGE_IN_DER_HAND
+	klinge.position = KLINGE_IN_DER_HAND / vorlage.groesse
+	klinge.scale = Vector3.ONE / vorlage.groesse
+	# Die Klinge färbt sich mit der Figur, wie seit T08.
+	klinge.material_overlay = _exemplar.faerbung
 	hand.add_child(klinge)
-
-	# Färbung über allen Netzen der Figur, ohne Effekt durchsichtig.
-	_material = StandardMaterial3D.new()
-	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_material.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
-	for knoten: Node in geladen.find_children("*", "MeshInstance3D", true, false):
-		(knoten as MeshInstance3D).material_overlay = _material
-
-	animation = AnimationPlayer.new()
-	# Im Physiktakt wie der Zustandsautomat, der die Clips startet. So bleibt der
-	# Schwung bei jeder Bildrate auf den Treffermoment aus den Werten abgestimmt.
-	animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
-	geladen.add_child(animation)
-	for name_bibliothek: String in werte.held_bibliotheken:
-		var bibliothek_pfad: String = werte.held_bibliotheken[name_bibliothek]
-		var bibliothek := load(bibliothek_pfad) as AnimationLibrary
-		if bibliothek == null:
-			push_error("Animationsbibliothek '%s' nicht ladbar: %s" % [name_bibliothek, bibliothek_pfad])
-			continue
-		animation.add_animation_library(name_bibliothek, bibliothek)
-	_pruefe_clips()
 	return geladen
-
-
-## Prüft einmal beim Laden der Figur, ob jede Rolle einen Clip hat, den der
-## AnimationPlayer kennt. Eine Rolle ohne gültigen Clip wird hier gemeldet und
-## spielt danach nichts, statt bei jedem Wechsel erneut zu melden.
-func _pruefe_clips() -> void:
-	var alle: Array[String] = rollen()
-	for eine: String in alle:
-		var clip: String = werte.held_clips.get(eine, "")
-		if clip.is_empty():
-			push_error("Rolle '%s' hat keinen Clip in KampfWerte.held_clips." % eine)
-		elif not animation.has_animation(clip):
-			push_error("Clip '%s' für die Rolle '%s' fehlt in den Animationsbibliotheken." % [clip, eine])
-		else:
-			_clips[eine] = clip
-	for unbekannt: String in werte.held_clips:
-		if not unbekannt in alle:
-			push_error("Unbekannte Rolle in KampfWerte.held_clips: %s" % unbekannt)
-	for clip: String in werte.held_clip_tempo:
-		if not clip in werte.held_clips.values():
-			push_error("Tempo für einen Clip, den keine Rolle nutzt, in KampfWerte.held_clip_tempo: %s" % clip)
 
 
 ## Alle Rollen der Animation. Jede braucht einen Clip in KampfWerte.held_clips.
@@ -292,22 +242,8 @@ func _drehe_figur(delta: float) -> void:
 ## Startet den Clip der Rolle, sobald sie wechselt. Jeder Schlag einer Kette hat
 ## eine eigene Rolle und startet so seinen Clip, auch ohne Wechsel des Zustands.
 func _spiele_rolle() -> void:
-	if animation == null:
-		return
-	var neue: String = rolle()
-	if neue == _gespielte_rolle:
-		return
-	_gespielte_rolle = neue
-	var clip: String = _clips.get(neue, "")
-	if clip.is_empty():
-		return
-	var tempo: float = werte.held_clip_tempo.get(clip, 1.0)
-	var derselbe: bool = animation.current_animation == clip
-	animation.play(clip, werte.held_ueberblenden, tempo)
-	# play() lässt einen laufenden Clip gleichen Namens weiterlaufen. Teilen sich
-	# zwei Rollen einen Clip, beginnt er hier von vorn.
-	if derselbe:
-		animation.seek(0.0, true)
+	if _exemplar != null:
+		_exemplar.spiele(rolle())
 
 
 func ist_unverwundbar() -> bool:
@@ -353,7 +289,7 @@ func _sterben() -> void:
 		rotation_degrees.x = -75.0
 	else:
 		# Den Sturz zeigt der Clip der Rolle tod.
-		_material.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
+		_exemplar.faerbe(Color(0.0, 0.0, 0.0, 0.0))
 	gestorben.emit()
 
 
@@ -581,4 +517,4 @@ func _aktualisiere_aussehen() -> void:
 	if figur == null:
 		_material.albedo_color = effekt if effekt.a > 0.0 else FARBE_KAPSEL
 	else:
-		_material.albedo_color = Color(effekt, effekt.a * DECKKRAFT_FIGUR)
+		_exemplar.faerbe(effekt)

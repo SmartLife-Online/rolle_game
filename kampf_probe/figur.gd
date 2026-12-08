@@ -1,0 +1,176 @@
+class_name Figur
+extends RefCounted
+## Vorlage einer Figur aus einer Datei, eingerichtet mit
+## werkzeuge/figuren_einrichten.gd, mit Animationsbibliotheken und einem Clip
+## je Rolle. Held und Gegner laden ihre Figur hiermit: laden() lädt und prüft
+## einmal und meldet jeden Fehler einmal, erzeuge() baut daraus beliebig viele
+## Exemplare.
+
+## Deckkraft der Färbung, die bei Treffer, Ausweichen und Ähnlichem über der
+## Figur liegt.
+const DECKKRAFT: float = 0.55
+
+## Maßstab gegenüber der Datei.
+var groesse: float
+## Clip je Rolle, nur geprüfte Einträge.
+var clips: Dictionary[String, String] = {}
+var tempo: Dictionary[String, float] = {}
+var ueberblenden: float
+## Überblendzeit beim Wechsel in eine Rolle, wo sie von `ueberblenden` abweicht.
+var ueberblenden_je_rolle: Dictionary[String, float] = {}
+var _szene: PackedScene
+var _bibliotheken: Dictionary[String, AnimationLibrary] = {}
+
+
+## Lädt die Figur und prüft Skelett, Bibliotheken und den Clip jeder Rolle.
+## Liefert null für die Grundformen: bei leerem Pfad still, bei einem Fehler
+## mit Meldung samt Pfad. Mit `streng` gilt auch ein fehlender Clip als Fehler,
+## sonst spielt die Rolle ohne gültigen Clip nichts. `wer` steht in den
+## Meldungen, etwa "des Imps", `folge` sagt, was dann gilt. `werte_name`
+## ist der Anfang der Namen in KampfWerte, etwa "imp" für imp_clips.
+## `blende_je_rolle` gilt beim Wechsel in die genannte Rolle statt `blende`.
+static func laden(pfad: String, figur_groesse: float, rollen: Array[String], rollen_clips: Dictionary[String, String],
+		clip_tempo: Dictionary[String, float], bibliotheken: Dictionary[String, String], blende: float,
+		blende_je_rolle: Dictionary[String, float], streng: bool, wer: String, folge: String,
+		werte_name: String) -> Figur:
+	if pfad.is_empty():
+		return null
+	if figur_groesse <= 0.0:
+		push_error("Größe der Figur %s muss über 0 liegen (KampfWerte.%s_figur_groesse = %s). %s" % [
+				wer, werte_name, figur_groesse, folge])
+		return null
+	var szene := load(pfad) as PackedScene
+	var probe: Node = szene.instantiate() if szene != null else null
+	if not probe is Node3D:
+		push_error("Figur %s nicht ladbar: %s. %s" % [wer, pfad, folge])
+		if probe != null:
+			probe.free()
+		return null
+	# Die Bibliotheken sprechen das Skelett als %GeneralSkeleton an. So heißt es
+	# nur nach dem Einrichten mit werkzeuge/figuren_einrichten.gd.
+	var eingerichtet: bool = probe.get_node_or_null("%GeneralSkeleton") is Skeleton3D
+	probe.free()
+	if not eingerichtet:
+		push_error("Figur %s ohne %%GeneralSkeleton: %s. Einrichten mit werkzeuge/figuren_einrichten.gd, dann importieren. %s" % [
+				wer, pfad, folge])
+		return null
+
+	var figur := Figur.new()
+	figur._szene = szene
+	figur.groesse = figur_groesse
+	figur.tempo = clip_tempo
+	figur.ueberblenden = blende
+	figur.ueberblenden_je_rolle = blende_je_rolle
+	for eine: String in blende_je_rolle:
+		if not eine in rollen:
+			push_error("Unbekannte Rolle in KampfWerte.%s_rollen_ueberblenden: %s" % [werte_name, eine])
+	for name_bibliothek: String in bibliotheken:
+		var bibliothek_pfad: String = bibliotheken[name_bibliothek]
+		var bibliothek := load(bibliothek_pfad) as AnimationLibrary
+		if bibliothek == null:
+			push_error("Animationsbibliothek '%s' nicht ladbar: %s" % [name_bibliothek, bibliothek_pfad])
+			continue
+		figur._bibliotheken[name_bibliothek] = bibliothek
+	var vollstaendig: bool = figur._pruefe_clips(rollen, rollen_clips, streng, wer, folge, werte_name)
+	return figur if vollstaendig or not streng else null
+
+
+## Prüft einmal beim Laden, ob jede Rolle einen Clip hat, den eine Bibliothek
+## kennt. Eine Rolle ohne gültigen Clip wird hier gemeldet und spielt danach
+## nichts, statt bei jedem Wechsel erneut zu melden. Liefert, ob jede Rolle
+## einen gültigen Clip hat.
+func _pruefe_clips(rollen: Array[String], rollen_clips: Dictionary[String, String], streng: bool, wer: String,
+		folge: String, werte_name: String) -> bool:
+	var vollstaendig: bool = true
+	var zusatz: String = (" " + folge) if streng else ""
+	for eine: String in rollen:
+		var clip: String = rollen_clips.get(eine, "")
+		if clip.is_empty():
+			push_error("Rolle '%s' %s hat keinen Clip in KampfWerte.%s_clips.%s" % [eine, wer, werte_name, zusatz])
+			vollstaendig = false
+		elif not _kennt_clip(clip):
+			push_error("Clip '%s' für die Rolle '%s' %s fehlt in den Animationsbibliotheken.%s" % [clip, eine, wer, zusatz])
+			vollstaendig = false
+		else:
+			clips[eine] = clip
+	for unbekannt: String in rollen_clips:
+		if not unbekannt in rollen:
+			push_error("Unbekannte Rolle in KampfWerte.%s_clips: %s" % [werte_name, unbekannt])
+	for clip: String in tempo:
+		if not clip in rollen_clips.values():
+			push_error("Tempo für einen Clip, den keine Rolle nutzt, in KampfWerte.%s_clip_tempo: %s" % [werte_name, clip])
+	return vollstaendig
+
+
+## Kennt eine Bibliothek den Clip "bibliothek/clip"?
+func _kennt_clip(clip: String) -> bool:
+	var teile: PackedStringArray = clip.split("/", true, 1)
+	if teile.size() != 2 or not _bibliotheken.has(teile[0]):
+		return false
+	return _bibliotheken[teile[0]].has_animation(teile[1])
+
+
+## Baut ein Exemplar: die Figur im Maßstab `groesse` in einer Hülle ohne
+## Maßstab, mit Färbung über allen Netzen und einem AnimationPlayer, an dem
+## jede Bibliothek unter ihrem Namen hängt.
+func erzeuge() -> Exemplar:
+	var exemplar := Exemplar.new()
+	exemplar._figur = self
+	exemplar.knoten = Node3D.new()
+	exemplar.knoten.name = "Figur"
+	var modell := _szene.instantiate() as Node3D
+	modell.scale = Vector3.ONE * groesse
+	exemplar.knoten.add_child(modell)
+	exemplar.skelett = modell.get_node("%GeneralSkeleton") as Skeleton3D
+
+	# Färbung über allen Netzen der Figur, ohne Effekt durchsichtig.
+	exemplar.faerbung = StandardMaterial3D.new()
+	exemplar.faerbung.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	exemplar.faerbung.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	exemplar.faerbung.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
+	for knoten: Node in modell.find_children("*", "MeshInstance3D", true, false):
+		(knoten as MeshInstance3D).material_overlay = exemplar.faerbung
+
+	exemplar.animation = AnimationPlayer.new()
+	# Im Physiktakt wie die Zustandsautomaten, die die Clips starten. So bleibt
+	# ein Clip bei jeder Bildrate auf die Zeiten aus den Werten abgestimmt.
+	exemplar.animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+	modell.add_child(exemplar.animation)
+	for name_bibliothek: String in _bibliotheken:
+		exemplar.animation.add_animation_library(name_bibliothek, _bibliotheken[name_bibliothek])
+	return exemplar
+
+
+## Eine Figur im Spiel. Die Hülle `knoten` blickt nach +Z und hat keinen
+## Maßstab, die Figur darin den Maßstab der Vorlage.
+class Exemplar:
+	extends RefCounted
+
+	var knoten: Node3D
+	var skelett: Skeleton3D
+	var animation: AnimationPlayer
+	var faerbung: StandardMaterial3D
+	var _figur: Figur
+	var _gespielte_rolle: String = ""
+
+	## Startet den Clip der Rolle, sobald sie wechselt, mit der Überblendzeit
+	## dieser Rolle. Teilen sich zwei
+	## aufeinanderfolgende Rollen einen Clip, beginnt er von vorn.
+	func spiele(rolle: String) -> void:
+		if rolle == _gespielte_rolle:
+			return
+		_gespielte_rolle = rolle
+		var clip: String = _figur.clips.get(rolle, "")
+		if clip.is_empty():
+			return
+		var clip_tempo: float = _figur.tempo.get(clip, 1.0)
+		var derselbe: bool = animation.current_animation == clip
+		animation.play(clip, _figur.ueberblenden_je_rolle.get(rolle, _figur.ueberblenden), clip_tempo)
+		# play() lässt einen laufenden Clip gleichen Namens weiterlaufen.
+		if derselbe:
+			animation.seek(0.0, true)
+
+	## Legt einen Effekt halbdurchsichtig über die Figur. Durchsichtig heißt:
+	## kein Effekt.
+	func faerbe(effekt: Color) -> void:
+		faerbung.albedo_color = Color(effekt, effekt.a * DECKKRAFT)
