@@ -26,6 +26,8 @@ const FARBE_KAPSEL := Color(0.32, 0.36, 0.45)
 const KLINGE_IN_DER_HAND := Vector3(0.78, 0.08, 0.03)
 ## Der Held wechselt jede Rolle mit held_ueberblenden.
 const OHNE_UEBERBLENDEN_JE_ROLLE: Dictionary[String, float] = {}
+## Beim Helden beginnt jede Rolle ihren Clip von vorn.
+const OHNE_WEITERSPIELEN: Array[String] = []
 
 var werte: KampfWerte
 var probe: KampfProbe
@@ -158,8 +160,8 @@ func _neue_klinge() -> MeshInstance3D:
 ## mit Meldung. Ein fehlender Clip lässt nur seine Rolle ohne Clip.
 func _lade_figur() -> Node3D:
 	var vorlage: Figur = Figur.laden(werte.held_figur, werte.held_figur_groesse, rollen(), werte.held_clips,
-			werte.held_clip_tempo, werte.held_bibliotheken, werte.held_ueberblenden, OHNE_UEBERBLENDEN_JE_ROLLE, false,
-			"des Helden", "Der Held bleibt aus Grundformen.", "held")
+			werte.held_clip_tempo, werte.held_bibliotheken, werte.held_ueberblenden, OHNE_UEBERBLENDEN_JE_ROLLE,
+			OHNE_WEITERSPIELEN, false, "des Helden", "Der Held bleibt aus Grundformen.", "held")
 	if vorlage == null:
 		return null
 	_exemplar = vorlage.erzeuge()

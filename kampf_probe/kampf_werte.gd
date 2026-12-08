@@ -246,10 +246,12 @@ var imp_figur_groesse: float = 1.2
 var brecher_figur: String = "res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx"
 var brecher_figur_groesse: float = 2.2
 ## Clip je Rolle als "bibliothek/clip". Die Rolle folgt aus Gegner.Zustand.
-## Behelf, bis ein eigener Clip vorliegt (T21): Sprungangriff aus Jump_Start,
-## beschleunigt. Der Bodenschlag kommt aus Mixamo (T20), sein Behelf aus T17
-## war "ual1/Sword_Attack" mit Tempo 0,5. Die Bewegungen aus Tripo sind
-## verworfen (docs/technischer-test.md, T18).
+## Behelf aus T17: Sprungangriff aus Jump_Start, beschleunigt. Der
+## Sprungangriff "Jump Attack" aus Mixamo spielt nicht am Platz und ist
+## verworfen, die anderen bietet Mixamo nicht "In Place" an
+## (docs/technischer-test.md, T21). Der Bodenschlag kommt aus Mixamo (T20),
+## sein Behelf aus T17 war "ual1/Sword_Attack" mit Tempo 0,5. Die Bewegungen
+## aus Tripo sind verworfen (docs/technischer-test.md, T18).
 ## Der Brecher hat keine Rolle angriff, sein Schlag fällt am Ende der
 ## Ankündigung.
 var imp_clips: Dictionary[String, String] = {
@@ -291,3 +293,10 @@ var imp_rollen_ueberblenden: Dictionary[String, float] = {}
 var brecher_rollen_ueberblenden: Dictionary[String, float] = {
 	"erholen": 0.4,
 }
+## Rollen, bei deren Beginn ein Clip weiterspielt, den schon die Rolle davor
+## spielt. So liefe ein Clip über Ankündigung und Sprung des Imps (T21). Mit
+## dem Behelf wirkt der Eintrag nicht, beide Rollen haben eigene Clips. Ohne
+## Eintrag beginnt ein geteilter Clip beim Wechsel der Rolle von vorn, beim
+## Helden immer.
+var imp_rollen_weiterspielen: Array[String] = ["angriff"]
+var brecher_rollen_weiterspielen: Array[String] = []

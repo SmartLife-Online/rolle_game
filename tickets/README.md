@@ -48,7 +48,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T18](T18.md) | Bodenschlag und Sprungangriff als Bewegung aus Text | 2 | P2 | done |
 | [T19](T19.md) | Teil 2b abnehmen und über KI-Figuren oder Plan B entscheiden | 2 | P1 | done |
 | [T20](T20.md) | Bodenschlag des Brechers aus Mixamo | 2 | P2 | done |
-| [T21](T21.md) | Sprungangriff des Imps aus Mixamo | 2 | P2 | todo |
+| [T21](T21.md) | Sprungangriff des Imps aus Mixamo | 2 | P2 | done |
 
 ## Übersicht Phase 3: Erste spielbare Schleife
 

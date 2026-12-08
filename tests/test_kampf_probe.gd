@@ -25,6 +25,7 @@ func _lauf() -> void:
 	await _teste_rollen_der_gegner(false)
 	await _teste_rollen_der_gegner(true)
 	await _teste_fehler_der_gegnerfigur()
+	await _teste_geteilter_clip()
 	await _teste_raum()
 
 
@@ -528,6 +529,82 @@ func _teste_fehler_der_gegnerfigur() -> void:
 	_pruefe_figur_geladen(brecher, "Mit fehlendem Clip des Imps")
 	var springt := await warte_bis(func() -> bool: return imp.zustand == Gegner.Zustand.ANGRIFF, 2.0)
 	pruefe(springt, "Mit fehlendem Clip läuft die Probe: Der Imp springt")
+
+
+## Teilen zwei aufeinanderfolgende Rollen einen Clip, spielt er nur in einer
+## Rolle aus imp_rollen_weiterspielen weiter, sonst beginnt er von vorn, beim
+## Helden immer. Läuft ohne Assets: Figur und Bibliothek entstehen unter user://.
+func _teste_geteilter_clip() -> void:
+	var ordner: String = "user://test_kampf_probe_%d" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(ordner)
+	var wurzel := Node3D.new()
+	var skelett := Skeleton3D.new()
+	skelett.name = "GeneralSkeleton"
+	skelett.add_bone("RightHand")
+	wurzel.add_child(skelett)
+	skelett.owner = wurzel
+	skelett.unique_name_in_owner = true
+	var szene := PackedScene.new()
+	szene.pack(wurzel)
+	wurzel.free()
+	var bibliothek := AnimationLibrary.new()
+	var lang := Animation.new()
+	lang.length = 3.0
+	bibliothek.add_animation("lang", lang)
+	var dateien: Dictionary[String, Resource] = {"figur.tscn": szene, "clips.tres": bibliothek}
+	for datei: String in dateien:
+		var gespeichert: Error = ResourceSaver.save(dateien[datei], ordner.path_join(datei))
+		pruefe(gespeichert == OK, "Geteilter Clip: %s ist unter user:// angelegt" % datei)
+
+	var werte := KampfWerte.new()
+	werte.held_bibliotheken = {"test": ordner.path_join("clips.tres")}
+	werte.held_figur = ordner.path_join("figur.tscn")
+	werte.held_figur_groesse = 1.0
+	werte.imp_figur = werte.held_figur
+	werte.imp_figur_groesse = 1.0
+	werte.held_clip_tempo.clear()
+	werte.imp_clip_tempo.clear()
+	for rolle: String in werte.held_clips:
+		werte.held_clips[rolle] = "test/lang"
+	for rolle: String in werte.imp_clips:
+		werte.imp_clips[rolle] = "test/lang"
+	werte.imp_rollen_weiterspielen = ["angriff"]
+
+	# Held: stehen und laufen teilen den Clip, beim Wechsel beginnt er von vorn.
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	pruefe(held.animation != null, "Geteilter Clip: Der Held trägt die Figur des Tests")
+	if held.animation != null:
+		await warte(0.4)
+		var im_stehen: float = held.animation.current_animation_position
+		Input.action_press("rechts")
+		await warte_bis(func() -> bool: return held.rolle() == "laufen", 0.5)
+		await physics_frame
+		await physics_frame
+		var im_laufen: float = held.animation.current_animation_position
+		Input.action_release("rechts")
+		pruefe(held.rolle() == "laufen" and im_stehen > 0.3 and im_laufen < 0.15,
+				"Beim Helden beginnt ein geteilter Clip beim Wechsel der Rolle von vorn (vorher %.2f s, danach %.2f s)" % [
+				im_stehen, im_laufen])
+
+	# Imp: Der Clip läuft von der Ankündigung in den Sprung weiter und beginnt
+	# in der Erholung, die nicht in imp_rollen_weiterspielen steht, von vorn.
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.5, true)
+	pruefe(imp.figur != null, "Geteilter Clip: Der Imp trägt die Figur des Tests")
+	if imp.figur != null:
+		var springt := await warte_bis(func() -> bool: return imp.zustand == Gegner.Zustand.ANGRIFF, 3.0)
+		var im_sprung: float = imp.figur.animation.current_animation_position
+		pruefe(springt and absf(im_sprung - werte.imp_ankuendigung) < 0.1,
+				"Beim Imp spielt der geteilte Clip im Sprung weiter (Stand %.2f s nach %.2f s Ankündigung)" % [
+				im_sprung, werte.imp_ankuendigung])
+		var erholt := await warte_bis(func() -> bool: return imp.zustand == Gegner.Zustand.ERHOLEN, 1.0)
+		var in_erholung: float = imp.figur.animation.current_animation_position
+		pruefe(erholt and in_erholung < 0.1,
+				"Ohne Eintrag in imp_rollen_weiterspielen beginnt der geteilte Clip von vorn (Stand %.2f s)" % in_erholung)
+
+	for datei: String in dateien:
+		DirAccess.remove_absolute(ordner.path_join(datei))
+	DirAccess.remove_absolute(ordner)
 
 
 ## Ort und Maße aller Kollisionsquader der Arena. Sie bestimmen, wo Held und

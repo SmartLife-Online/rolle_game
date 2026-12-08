@@ -18,6 +18,9 @@ var tempo: Dictionary[String, float] = {}
 var ueberblenden: float
 ## Überblendzeit beim Wechsel in eine Rolle, wo sie von `ueberblenden` abweicht.
 var ueberblenden_je_rolle: Dictionary[String, float] = {}
+## Rollen, bei deren Beginn ein Clip weiterspielt, den schon die Rolle davor
+## spielt. Jede andere Rolle beginnt ihren Clip von vorn.
+var weiterspielen: Array[String] = []
 var _szene: PackedScene
 var _bibliotheken: Dictionary[String, AnimationLibrary] = {}
 
@@ -29,10 +32,12 @@ var _bibliotheken: Dictionary[String, AnimationLibrary] = {}
 ## Meldungen, etwa "des Imps", `folge` sagt, was dann gilt. `werte_name`
 ## ist der Anfang der Namen in KampfWerte, etwa "imp" für imp_clips.
 ## `blende_je_rolle` gilt beim Wechsel in die genannte Rolle statt `blende`.
+## `rollen_weiterspielen` nennt die Rollen, die einen laufenden Clip gleichen
+## Namens fortsetzen, statt ihn von vorn zu beginnen.
 static func laden(pfad: String, figur_groesse: float, rollen: Array[String], rollen_clips: Dictionary[String, String],
 		clip_tempo: Dictionary[String, float], bibliotheken: Dictionary[String, String], blende: float,
-		blende_je_rolle: Dictionary[String, float], streng: bool, wer: String, folge: String,
-		werte_name: String) -> Figur:
+		blende_je_rolle: Dictionary[String, float], rollen_weiterspielen: Array[String], streng: bool, wer: String,
+		folge: String, werte_name: String) -> Figur:
 	if pfad.is_empty():
 		return null
 	if figur_groesse <= 0.0:
@@ -64,6 +69,10 @@ static func laden(pfad: String, figur_groesse: float, rollen: Array[String], rol
 	for eine: String in blende_je_rolle:
 		if not eine in rollen:
 			push_error("Unbekannte Rolle in KampfWerte.%s_rollen_ueberblenden: %s" % [werte_name, eine])
+	figur.weiterspielen = rollen_weiterspielen
+	for eine: String in rollen_weiterspielen:
+		if not eine in rollen:
+			push_error("Unbekannte Rolle in KampfWerte.%s_rollen_weiterspielen: %s" % [werte_name, eine])
 	for name_bibliothek: String in bibliotheken:
 		var bibliothek_pfad: String = bibliotheken[name_bibliothek]
 		var bibliothek := load(bibliothek_pfad) as AnimationLibrary
@@ -154,8 +163,9 @@ class Exemplar:
 	var _gespielte_rolle: String = ""
 
 	## Startet den Clip der Rolle, sobald sie wechselt, mit der Überblendzeit
-	## dieser Rolle. Teilen sich zwei
-	## aufeinanderfolgende Rollen einen Clip, beginnt er von vorn.
+	## dieser Rolle. Teilen sich zwei aufeinanderfolgende Rollen einen Clip,
+	## beginnt er von vorn. Nur in einer Rolle aus `weiterspielen` läuft er
+	## weiter, wo er steht.
 	func spiele(rolle: String) -> void:
 		if rolle == _gespielte_rolle:
 			return
@@ -167,7 +177,7 @@ class Exemplar:
 		var derselbe: bool = animation.current_animation == clip
 		animation.play(clip, _figur.ueberblenden_je_rolle.get(rolle, _figur.ueberblenden), clip_tempo)
 		# play() lässt einen laufenden Clip gleichen Namens weiterlaufen.
-		if derselbe:
+		if derselbe and not rolle in _figur.weiterspielen:
 			animation.seek(0.0, true)
 
 	## Legt einen Effekt halbdurchsichtig über die Figur. Durchsichtig heißt:

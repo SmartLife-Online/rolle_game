@@ -120,10 +120,12 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 	if gegner_art == Art.IMP:
 		return Figur.laden(kampf_werte.imp_figur, kampf_werte.imp_figur_groesse, rollen,
 				kampf_werte.imp_clips, kampf_werte.imp_clip_tempo, kampf_werte.held_bibliotheken,
-				kampf_werte.gegner_ueberblenden, kampf_werte.imp_rollen_ueberblenden, true, "des Imps", "Jeder Imp bleibt aus Grundformen.", "imp")
+				kampf_werte.gegner_ueberblenden, kampf_werte.imp_rollen_ueberblenden, kampf_werte.imp_rollen_weiterspielen,
+				true, "des Imps", "Jeder Imp bleibt aus Grundformen.", "imp")
 	return Figur.laden(kampf_werte.brecher_figur, kampf_werte.brecher_figur_groesse, rollen,
 			kampf_werte.brecher_clips, kampf_werte.brecher_clip_tempo, kampf_werte.held_bibliotheken,
-			kampf_werte.gegner_ueberblenden, kampf_werte.brecher_rollen_ueberblenden, true, "des Brechers", "Jeder Brecher bleibt aus Grundformen.", "brecher")
+			kampf_werte.gegner_ueberblenden, kampf_werte.brecher_rollen_ueberblenden, kampf_werte.brecher_rollen_weiterspielen,
+			true, "des Brechers", "Jeder Brecher bleibt aus Grundformen.", "brecher")
 
 
 ## Alle Rollen der Animation einer Art. Jede braucht einen Clip in den Werten.

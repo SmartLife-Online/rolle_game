@@ -959,3 +959,48 @@ Etwa 5 Minuten für den Einbau, von der abgelegten Datei bis zu den bestandenen 
 
 - **Angriff:** Sieht aus der Spielkamera gut aus, unterscheidet sich aber kaum vom Behelf aus T17. Der Abstand der Hände zum Boden reicht so. Der Clip bleibt eingebaut.
 - **Übergang vom Schlag in die Pause:** in Ordnung, nicht mehr zu abrupt.
+
+## 9. Dezember 2026, Sprungangriff des Imps aus Mixamo (KI, Ticket T21)
+
+Ergebnis: Kein Clip eingebaut. Der Imp behält den Behelf aus T17. Die Suche bei Mixamo liefert fünf Sprungangriffe, bei keinem gibt es den Schalter „In Place“. Vermessen ist „Jump Attack“, dort wandert das Becken. Neu ist die Regelung, mit der ein Clip über zwei Rollen weiterspielt.
+
+### Auswahl
+
+- Gewählt hat die KI auf Wunsch des Inhabers, in dessen Adobe-Konto. Die Suche nach „jump attack“ liefert fünf Clips: „Jump Attack“, „Mutant Jump Attack“, „Great Sword Jump Attack“, „Standing Melee Run Jump Attack“ und „Sword And Shield Attack“. „leap“, „pounce“ und „lunge“ liefern nur Sprünge ohne Angriff, Stürze und einen Biss.
+- Den Schalter „In Place“ bietet Mixamo bei keinem der fünf an.
+- Geladen und geprüft wurde „Jump Attack“ (Beschreibung: „Mutant Jump Attack To Ready Pose“), der einzige, der geduckt ohne Waffe und ohne Anlauf beginnt. Export wie in T20: FBX Binary, „Without Skin“, 30 Bilder je Sekunde.
+
+### Befund zu „Jump Attack“
+
+- **Technisch in Ordnung:** Als Bibliothek mit Skelettpfad `Skeleton3D` und `knochen_tripo()`, ohne „Fix Silhouette“, endeten Einrichten, `--import` und Prüfmodus für 8 Einträge mit Exit-Code 0, der `--import` ohne Fehlermeldung.
+
+  ```text
+    ok      Bibliothek res://assets/animationen/mixamo/sprungangriff_imp_mixamo.fbx: 1 Animationen, 53 Spuren, alle auf %GeneralSkeleton:<Profilknochen>
+  8 Dateien, 0 mit Fehlern (Prüfung)
+  ```
+
+- **Inhalt:** ein Clip `mixamo_com`, 3,80 s, keine Schleife.
+- **Messung am Skelett des Imps,** Maßstab 1,2, 15 Proben je Sekunde: Bis 0,47 s duckt sich die Figur (Becken von 0,59 auf 0,39 m), ab 0,53 s heben die Füße ab, bei 1,00 s ist das Becken am höchsten (1,67 m), bei 1,53 s landen die Füße, bei 1,67 s schlagen beide Hände auf den Boden (0,2 m).
+- **Das Becken wandert:** Es liegt bei der Landung 1,07 m vor dem Start und am Ende des Clips 1,47 m. „Auf der Stelle“ heißt seit T06 höchstens 0,10 m. Die Figur liefe ihrer Kollisionsform davon und spränge beim Wechsel in die Erholung zurück. Nach dem Ticket kommt ein solcher Clip nicht in die Werte.
+- **Die Zeiten passen nur am Anfang:** Der Absprung bei 0,53 s liegt fast genau am Ende von `imp_ankuendigung` (0,5 s). Der Flug dauert im Clip aber 1,0 s, im Spiel 0,28 s (`imp_sprung_weite` / `imp_sprung_tempo`). Mit einem Tempo je Clip endete der Sprung im Steigen, der Schlag bei 1,67 s wäre nie zu sehen.
+
+### Stand danach
+
+- Die Datei ist wieder aus der Liste von `werkzeuge/figuren_einrichten.gd` und samt `.import` und `.knochen.tres` aus `assets/` entfernt. Sie liegt nur noch im Download-Ordner des Inhabers und hat keine Zeile in `assets/QUELLEN.md`.
+- Einrichten, `--import` und Prüfmodus enden für die 7 Einträge mit Exit-Code 0, der vollständige `--import` läuft ohne Fehlermeldung.
+- `imp_clips` und `imp_clip_tempo` sind unverändert, ebenso Ankündigungsdauer, Sprungweite und Schaden des Imps.
+- Ein Urteil des Inhabers entfällt, weil kein Angriff eingebaut ist.
+
+### Regelung für geteilte Clips
+
+- `imp_rollen_weiterspielen` und `brecher_rollen_weiterspielen` in `kampf_werte.gd`: In einer dort genannten Rolle läuft ein Clip weiter, den schon die Rolle davor spielt. In jeder anderen Rolle beginnt er von vorn, beim Helden immer. Eine unbekannte Rolle in der Liste erscheint als Fehlermeldung.
+- Beim Imp steht `angriff`. Mit dem Behelf wirkt das nicht, Ankündigung und Sprung haben eigene Clips.
+- Der Kampf-Test prüft die Regelung ohne Assets, mit einer Figur und einer Bibliothek unter `user://`: Held von vorn, Imp im Sprung weiter (Stand 0,53 s nach 0,50 s Ankündigung), Imp in der Erholung von vorn.
+
+### Prüfungen
+
+Auf dem PC des Inhabers mit Assets, Godot 4.7.2: Skriptprüfung 22 Skripte, 0 Fehler. `--quit-after 300` Exit-Code 0, ohne Fehlermeldung. Test der Kampf-Probe 200 Prüfungen, 0 Fehler. Test des Import-Skripts 63, Test des Zahlenmodells 33, je 0 Fehler. Simulation kurz Exit-Code 0, ✗ nur bei der bekannten Dauer der ersten Welt. In einem frischen Klon ohne Assets mit diesen Änderungen: Skriptprüfung 22 Skripte, 0 Fehler, Test der Kampf-Probe 157 Prüfungen, 0 Fehler, Test des Import-Skripts 63, Test des Zahlenmodells 33.
+
+### Arbeitszeit
+
+Etwa 3 Minuten von der abgelegten Datei über Einrichten, Import, Prüfmodus und Messung bis zum wiederhergestellten Stand. Ein Einbau in die Werte fand nicht statt. Nicht gemessen sind Auswahl und Download bei Mixamo, die Regelung für geteilte Clips mit ihrem Test und die Dokumentation. Handarbeit im Editor gab es keine.
