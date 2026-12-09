@@ -2,7 +2,8 @@ class_name KampfWerte
 extends RefCounted
 ## Alle Spielwerte der Kampf-Probe an einer Stelle.
 ##
-## Ändern, speichern und die Probe neu starten (im Editor F5).
+## Ändern, speichern und die Probe neu starten. Im Editor `kampf_probe.tscn`
+## öffnen und F6 drücken oder `godot --path . res://kampf_probe/kampf_probe.tscn` ausführen.
 ## Zeiten in Sekunden, Strecken in Metern, Tempo in Metern pro Sekunde,
 ## Winkel in Grad. Schaden und Leben in Lebenspunkten.
 

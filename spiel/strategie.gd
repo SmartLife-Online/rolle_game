@@ -12,10 +12,12 @@ extends PanelContainer
 ## ihren Ausgang selbst der Welt und lösen danach `beendet` aus. Bei diesem
 ## Signal ruft der Einbettende nur `aktualisiere()` auf. Meldet ein Einsatz
 ## seinen Ausgang nicht selbst, übernimmt das der Einbettende vor `aktualisiere()`.
-## Ohne gesetzte Welt beginnt eine neue.
+## Ohne gesetzte Welt beginnt eine neue. Im Spiel bettet spiel.gd den Bildschirm ein.
 
 ## Der Spieler hat einen Einsatz aus Welt.optionen_held() gewählt. Die Welt ist noch unverändert.
 signal einsatz_gewaehlt(option: Option)
+## Das Bild zeigt einen neuen Stand der Welt, etwa nach einer Handlung oder einem beendeten Tag.
+signal aktualisiert
 
 ## Profil einer Welt, die der Bildschirm selbst anlegt. Die Welt würfelt damit
 ## nur noch den Endkampf um den Thron aus.
@@ -93,6 +95,7 @@ func aktualisiere() -> void:
 		if option.art != "warten":
 			_knopf(_einsaetze, "%s%d" % [option.art, option.ziel], _einsatz_text(option), waehle_einsatz.bind(option))
 	_zeige_anteile()
+	aktualisiert.emit()
 
 
 ## Die Prognose der aktiven Linie als Spanne aus sichtbaren Kräften: die kürzere Zahl gilt,
@@ -137,19 +140,20 @@ func beende_tag() -> void:
 ## Meldet die Wahl nach außen. Gespielt wird der Einsatz dort, die Welt bleibt bis dahin unverändert.
 func waehle_einsatz(option: Option) -> void:
 	if einsatz_gewaehlt.get_connections().is_empty():
-		_melde("An diesen Bildschirm ist kein Einsatz angebunden, „%s“ lässt sich hier nicht spielen." % _einsatz_text(option))
+		melde("An diesen Bildschirm ist kein Einsatz angebunden, „%s“ lässt sich hier nicht spielen." % _einsatz_text(option))
 		return
-	_melde("")
+	melde("")
 	einsatz_gewaehlt.emit(option)
 
 
 ## Zeigt die Meldung der Welt, leer nach einer Handlung, die galt, und danach den neuen Stand.
 func _handle(meldung: String) -> void:
-	_melde(meldung)
+	melde(meldung)
 	aktualisiere()
 
 
-func _melde(meldung: String) -> void:
+## Zeigt eine Meldung unten im Bild. Auch für den Einbettenden, etwa wenn ein Einsatz nicht beginnt.
+func melde(meldung: String) -> void:
 	_meldung.text = meldung
 
 

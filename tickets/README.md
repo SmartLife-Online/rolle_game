@@ -7,7 +7,7 @@ Arbeitsweise und Werkzeuge.
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
 für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
-aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers.
+aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26.
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -58,11 +58,12 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T23](T23.md) | Strategie-Teil der Basis mit Prognose und Tag beenden | 3 | P1 | done |
 | [T24](T24.md) | Höllentiefe als Raumkette für den Einsatz „Energie gewinnen“ | 3 | P1 | done |
 | [T25](T25.md) | Verteidigungseinsatz am Durchbruch | 3 | P1 | done |
-| [T26](T26.md) | Eine Welt von Anfang bis Ende spielen | 3 | P1 | todo |
+| [T26](T26.md) | Eine Welt von Anfang bis Ende spielen | 3 | P1 | done |
 | [T27](T27.md) | Abschlussbericht mit den drei größten Ursachen | 3 | P2 | todo |
 | [T28](T28.md) | Spielzeiten und Einsätze je Welt aufzeichnen | 3 | P2 | todo |
 | [T29](T29.md) | Schritt 3 abnehmen | 3 | P1 | todo |
 | [T30](T30.md) | Normale Hiebe für Imp und Brecher | 3 | P2 | done |
+| [T31](T31.md) | Automatischer Spielstand je Welt | 3 | P1 | todo |
 
 ## Reihenfolge
 
@@ -74,7 +75,8 @@ T02 ─────────────────────────�
 
 T19 ──► T22 ──┬──► T23 ──────────┐
               ├──► T24 ──► T30 ──┼──► T26 ──┬──► T27 ──┐
-              └──► T25 ──────────┘          └──► T28 ──┴──► T29
+              └──► T25 ──────────┘          ├──► T28 ──┼──► T29
+                                            └──► T31 ──┘
 
 T03
 T13
@@ -86,4 +88,4 @@ T01, T02, T03 und T04 können sofort beginnen. T06 wartet auf die Entscheidung a
 jedem Schritt entscheidet, ob es wie geplant weitergeht. T14 bis T19 laufen nacheinander: Der bezahlte Monat beginnt
 in T16, im Rückfall aus Plan 2b schon in T15. Das Abo bei Tripo läuft nach der Entscheidung des Inhabers in T19 weiter. T20 und T21 hängen nur
 an T18 und brauchen kein Abo. T23, T24 und T25 bauen auf T22 auf und können nebeneinander laufen. T30 ändert den Kampf und folgt auf T24, damit T26 und die
-Messungen danach den fertigen Kampf nutzen.
+Messungen danach den fertigen Kampf nutzen. T31 folgt auf T26 und liegt vor der Abnahme in T29, damit sich die Welten dafür über mehrere Sitzungen spielen lassen.

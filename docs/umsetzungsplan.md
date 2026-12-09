@@ -174,6 +174,7 @@ Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lize
 - Spieltage, Tod und Regeneration.
 - Ein einfacher Strategie-Teil: Energie aufteilen, die Einheiten aus der Versorgung zuweisen, Prognose und „Tag beenden“. Ob der Spieler die Art der Einheiten wählt und womit Konter-Einheiten bezahlt werden, wird hier geklärt (Spielkonzept, Abschnitt 10).
 - Der Abschlussbericht mit den drei größten Ursachen.
+- Ein einziger, automatisch gespeicherter Spielstand je Welt (Spielkonzept, Abschnitt 7).
 - Das Spiel zeichnet echte Einsatzzeiten, die Zahl der Einsätze je Welt, die Erfolgsquoten der Verteidigungseinsätze, die Zeit im Strategie-Teil und die gesamte aktive Spielzeit je Welt auf (Spielkonzept, Abschnitte 4 und 7).
 
 **Nicht enthalten:** Portale schließen, Story und Lauschen, Bitten an die Kirche, Account-Stufe und Prolog.

@@ -12,7 +12,7 @@ Ein Spiel am Beginn der Umsetzung: Ein Soldat, an einen gestohlenen dämonischen
 - [Tickets](tickets/README.md): die nächsten Arbeitspakete, im Format von Smart Tickets
 - [Technik und Assets für Hellbound](<reports/Technik und Assets für Hellbound.md>): Recherche vom Dezember 2026 mit Empfehlungen zu Engine, Arbeitsablauf mit KI und Erstellung der Assets
 
-Das Repo enthält auch den Code, gebaut mit Godot 4.7.2 und GDScript. Stand: Schritt 1a (Kampf-Probe) und Schritt 1b (Zahlenmodell) aus dem Umsetzungsplan. Regeln für die Arbeit mit KI stehen in [AGENTS.md](AGENTS.md).
+Das Repo enthält auch den Code, gebaut mit Godot 4.7.2 und GDScript. Stand: Schritt 3 des Umsetzungsplans, die erste spielbare Schleife. Regeln für die Arbeit mit KI stehen in [AGENTS.md](AGENTS.md).
 
 ## Einrichten unter Windows
 
@@ -39,9 +39,19 @@ Voraussetzung ist [Git für Windows](https://git-scm.com/download/win).
 
 Den Editor öffnet der Eintrag „Hellbound (Godot)“ im Startmenü.
 
+## Das Spiel: eine Welt von Anfang bis Ende (Schritt 3)
+
+Starten mit F5 im Editor oder mit `godot --path .`. Die Hauptszene `spiel/spiel.tscn` beginnt eine neue Welt mit zufälligem Seed, der oben im Bild und in der Ausgabe steht.
+
+- Das Spiel beginnt im Strategie-Teil der Basis. Ein gewählter Einsatz wird sofort gespielt: „Energie gewinnen“ in der Höllentiefe, „verteidigen“ an einem offenen Durchbruch. Die drei Abschnitte unten beschreiben die Bildschirme.
+- Nach dem Einsatz bleibt sein Ergebnis im Bild. Die **Eingabetaste** führt zurück in die Basis.
+- Stirbt der Held, zeigt die Basis seine Regeneration und bietet keinen Einsatz an. Jeder Tag der Regeneration vergeht mit „Tag beenden“, die Front kämpft dabei weiter.
+- Endet die Welt, steht das Ende mit Grund und Spieltagen über der Basis. „Neue Welt“ beginnt die nächste.
+- Einen Spielstand gibt es noch nicht (Ticket T31): Esc im Einsatz oder das Schließen des Fensters beendet das Spiel, die Welt geht dabei verloren.
+
 ## Kampf-Probe (Schritt 1a)
 
-Starten mit F5 im Editor oder mit `godot --path .`.
+Starten mit `godot --path . res://kampf_probe/kampf_probe.tscn`, im Editor die Szene öffnen und F6 drücken.
 
 | Taste | Aktion |
 |---|---|
@@ -59,7 +69,7 @@ Gegner:
 - **Brecher** (orange): langsam und zäh. Ein oranger Kreis kündigt seinen Bodenschlag an.
 - Aus der Nähe schlagen beide normale Hiebe, ohne Marke am Boden. Die Schläge des Helden reichen weiter als jeder Hieb.
 
-Alle Spielwerte stehen in `kampf_probe/kampf_werte.gd`, mit Kommentar und Einheit. Nach einer Änderung die Probe neu starten (F5). Die Probe erwartet fünf CC0-Geräusche von Kenney in `assets/geraeusche/`. Welche Dateien das sind und wo sie zu laden sind, steht in `assets/QUELLEN.md`. Sie liegen nicht im Repo. Fehlen sie, etwa in einem frischen Klon, meldet die Probe je Datei einen Fehler mit dem Pfad und spielt den Platzhalter, den der Code erzeugt. Die Pfade stehen in `kampf_werte.gd` unter `geraeusch_dateien`. Ein leerer Pfad schaltet die Meldung ab und behält den Platzhalter. Ebenso erwartet die Probe für Held, Imp und Brecher je eine Figur mit Animationen. Fehlt eine, meldet die Probe den Pfad, und diese Figur bleibt aus Grundformen (Abschnitt „Figuren in der Kampf-Probe“ unten). Boden, Wände und Säulen der Arena kommen aus einem Bausatz. Fehlt er, meldet die Probe je Teil den Pfad, und das Teil bleibt Grundform (Abschnitt „Raum der Kampf-Probe aus dem Bausatz“ unten).
+Alle Spielwerte stehen in `kampf_probe/kampf_werte.gd`, mit Kommentar und Einheit. Nach einer Änderung die Probe neu starten. Die Probe erwartet fünf CC0-Geräusche von Kenney in `assets/geraeusche/`. Welche Dateien das sind und wo sie zu laden sind, steht in `assets/QUELLEN.md`. Sie liegen nicht im Repo. Fehlen sie, etwa in einem frischen Klon, meldet die Probe je Datei einen Fehler mit dem Pfad und spielt den Platzhalter, den der Code erzeugt. Die Pfade stehen in `kampf_werte.gd` unter `geraeusch_dateien`. Ein leerer Pfad schaltet die Meldung ab und behält den Platzhalter. Ebenso erwartet die Probe für Held, Imp und Brecher je eine Figur mit Animationen. Fehlt eine, meldet die Probe den Pfad, und diese Figur bleibt aus Grundformen (Abschnitt „Figuren in der Kampf-Probe“ unten). Boden, Wände und Säulen der Arena kommen aus einem Bausatz. Fehlt er, meldet die Probe je Teil den Pfad, und das Teil bleibt Grundform (Abschnitt „Raum der Kampf-Probe aus dem Bausatz“ unten).
 
 Nach jeder Spielsitzung zwei, drei Sätze in `docs/notizen-kampf-probe.md`.
 
@@ -85,7 +95,7 @@ Starten mit `godot --path . res://spiel/strategie.tscn`. Der Bildschirm führt e
 - Je Frontabschnitt stehen beide Linien, eigene Truppen, Truppen der Kirche, Befestigung und die sichtbaren Dämonenkräfte im Bild. Die Prognose nennt die aktive Linie und schätzt ihre Haltedauer aus sichtbaren Kräften. Die kürzere Zahl rechnet einen sofortigen Sturm des sichtbaren Heers samt seinem Durchbruch ein. Künftige Schübe, neue Portale und neue Durchbrüche ohne Sturm bleiben außen vor.
 - Aktionen: Beute auf Front und Held aufteilen, einen Abschnitt befestigen, eine fertige Einheit aus der Reserve zuweisen, den Helden verbessern, einen Einsatz wählen und den Tag beenden. Die beiden Regler stellen ein, welcher Anteil der Beute an die Front geht und wie viel der Energie für die Front ein Klick auf „Befestigen“ verbaut.
 - Was nicht gilt, etwa Zuweisen ohne Einheit in der Reserve, lehnt die Welt ab. Ihre Meldung steht unten im Bild.
-- Einsätze spielt der Bildschirm nicht selbst. Er meldet die Wahl über das Signal `einsatz_gewaehlt`. Als eigene Szene gestartet zeigt er dafür eine Meldung, bis die Einsätze angebunden sind. Ohne Einsatz entsteht keine Beute.
+- Einsätze spielt der Bildschirm nicht selbst. Er meldet die Wahl über das Signal `einsatz_gewaehlt`, im Spiel startet die Hauptszene dann den Einsatz. Als eigene Szene gestartet zeigt er dafür eine Meldung. Ohne Einsatz entsteht keine Beute.
 - Das Aussehen steht allein in `spiel/thema.tres`.
 
 ## Einsatz in der Hölle: Energie gewinnen (Schritt 3)
@@ -159,10 +169,11 @@ godot --headless --path . --script res://tests/test_sim.gd
 godot --headless --path . --script res://tests/test_strategie.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/test_hoellen_einsatz.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/test_verteidigungs_einsatz.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/test_spiel.gd
 godot --headless --path . --script res://tests/test_figuren_einrichten.gd
 ```
 
-Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die anderen sind die Tests von Kampf-Probe, Zahlenmodell, Strategie-Teil, Einsatz in der Hölle, Verteidigungseinsatz und Import-Skript für Figuren. Alle laufen ohne Assets, nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
+Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die anderen sind die Tests von Kampf-Probe, Zahlenmodell, Strategie-Teil, Einsatz in der Hölle, Verteidigungseinsatz, Hauptszene (eine Welt bis zum Ende) und Import-Skript für Figuren. Alle laufen ohne Assets, nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
 
 ## Ordner
 
@@ -171,7 +182,7 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 | `docs/` | Konzept, Plan, Story, Notizen zur Kampf-Probe und zu Bildern, Ergebnisse des Zahlenmodells |
 | `kampf_probe/` | Kampf-Probe: Held, Gegner, Wellen, Geräusche, Werte |
 | `sim/` | Weltsimulation und Lauf des Zahlenmodells |
-| `spiel/` | Das Spiel ab Schritt 3: Strategie-Teil der Basis und sein Theme, Einsatz in der Hölle und seine Raumkarte, Verteidigungseinsatz, gemeinsame Grundlage der Einsätze |
+| `spiel/` | Das Spiel ab Schritt 3: Hauptszene, die durch eine Welt führt, Strategie-Teil der Basis und sein Theme, Einsatz in der Hölle und seine Raumkarte, Verteidigungseinsatz, gemeinsame Grundlage der Einsätze |
 | `tests/` | Tests und Skriptprüfung im Kopfmodus |
 | `tickets/` | Arbeitspakete im Format von Smart Tickets, mit Vorlage und Übersicht |
 | `werkzeuge/` | Hilfsskripte außerhalb des Spiels, etwa für Bilder aus Higgsfield und den Import von Figuren |
