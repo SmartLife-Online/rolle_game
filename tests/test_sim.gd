@@ -18,6 +18,7 @@ func _lauf() -> void:
 	_teste_von_aussen_wie_bot()
 	_teste_aktionen_von_aussen()
 	_teste_fehler_von_aussen()
+	_teste_prognose_spanne()
 	_teste_setze()
 	_teste_aufruf()
 
@@ -487,6 +488,30 @@ func _abdruck(welt: Welt) -> Array:
 				abschnitt.befestigung, abschnitt.aufmarsch, abschnitt.sturm_tage, abschnitt.portale, abschnitt.bevoelkerung,
 				abschnitt.gefallen, abschnitt.durchbruch_tage, abschnitt.abzug_in])
 	return bild
+
+
+## Die Spanne der Prognose: Stürmt das sichtbare Heer, fällt die Linie so früh, wie es
+## tage_bis_fall() nach einem echten Sturm rechnet.
+func _teste_prognose_spanne() -> void:
+	var werte := SimWerte.new()
+	var front := Front.new(werte)
+	var abschnitt: Front.Abschnitt = front.abschnitte[0]
+	var ohne_heer: float = front.tage_bis_fall(abschnitt, werte.grunddruck, 1.0)
+	abschnitt.aufmarsch = werte.sturm_minimum - 1.0
+	pruefe(ohne_heer < Front.PROGNOSE_HORIZONT and front.tage_bis_fall_bei_sturm(abschnitt, werte.grunddruck, 1.0) == ohne_heer,
+			"Prognose: Ein Heer unter dem Sturm-Minimum ergibt keine Spanne")
+	abschnitt.aufmarsch = 80.0
+	var bei_sturm: float = front.tage_bis_fall_bei_sturm(abschnitt, werte.grunddruck, 1.0)
+	pruefe(bei_sturm >= 1.0 and bei_sturm < ohne_heer and front.tage_bis_fall(abschnitt, werte.grunddruck, 1.0) == ohne_heer,
+			"Prognose: Ein sichtbares Heer verkürzt nur die untere Grenze (%d bis %d Tage)" % [bei_sturm, ohne_heer])
+	# Der Sturm, wie ihn Fuerst.handle auslöst.
+	abschnitt.sturm_tage = werte.sturm_dauer
+	abschnitt.sturm_druck = abschnitt.aufmarsch * werte.sturm_wirkung
+	abschnitt.aufmarsch = 0.0
+	front.oeffne_durchbruch(abschnitt)
+	pruefe(front.tage_bis_fall(abschnitt, werte.grunddruck, 1.0) == bei_sturm
+			and front.tage_bis_fall_bei_sturm(abschnitt, werte.grunddruck, 1.0) == bei_sturm,
+			"Prognose: Die untere Grenze ist die Prognose nach dem Sturm des Heers, im Sturm gibt es keine Spanne")
 
 
 func _teste_setze() -> void:

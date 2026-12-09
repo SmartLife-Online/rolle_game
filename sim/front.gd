@@ -38,6 +38,9 @@ class Abschnitt:
 		nummer = abschnitt_nummer
 
 
+## So viele Tage rechnet tage_bis_fall() höchstens voraus. Der Wert umfasst auch einen Fall am letzten Tag.
+const PROGNOSE_HORIZONT: int = 60
+
 var abschnitte: Array[Abschnitt] = []
 ## Alle Durchbrüche der Welt, auch die durch Stürme.
 var durchbrueche: int = 0
@@ -82,14 +85,29 @@ func verlust(druck_wert: float, verteidigung_wert: float) -> float:
 ## Tage, bis die aktive Linie fällt, wenn alles bleibt, wie es die Menschen
 ## sehen: ohne künftige Schübe, Stürme und Durchbrüche. Laufende zählen nur für ihre Resttage.
 func tage_bis_fall(abschnitt: Abschnitt, grunddruck: float, faktor: float) -> float:
+	return _tage_bis_fall(abschnitt, grunddruck, faktor, abschnitt.sturm_tage, abschnitt.sturm_druck, abschnitt.durchbruch_tage)
+
+
+## Wie tage_bis_fall(), falls das Heer, das sich sichtbar vor dem Abschnitt sammelt, heute
+## stürmt und die Linie bricht (Fuerst.handle). Beide Zahlen zusammen sind die Spanne der
+## Prognose. Ohne ein Heer, das stürmen kann, sind sie gleich.
+func tage_bis_fall_bei_sturm(abschnitt: Abschnitt, grunddruck: float, faktor: float) -> float:
+	if abschnitt.sturm_tage > 0 or abschnitt.aufmarsch < _werte.sturm_minimum:
+		return tage_bis_fall(abschnitt, grunddruck, faktor)
+	return _tage_bis_fall(abschnitt, grunddruck, faktor, _werte.sturm_dauer,
+			abschnitt.aufmarsch * _werte.sturm_wirkung, _werte.durchbruch_dauer)
+
+
+func _tage_bis_fall(abschnitt: Abschnitt, grunddruck: float, faktor: float,
+		sturm_tage: int, sturm_druck: float, durchbruch_tage: int) -> float:
 	var zustand: float = abschnitt.zustand
 	var staerke: float = verteidigung(abschnitt)
 	var ohne_sturm: float = (grunddruck + abschnitt.portale * _werte.portal_druck) * faktor
 	var tage: int = 0
-	while zustand > 0.0 and tage < 60:
-		var sturm: float = abschnitt.sturm_druck * faktor if tage < abschnitt.sturm_tage else 0.0
+	while zustand > 0.0 and tage < PROGNOSE_HORIZONT:
+		var sturm: float = sturm_druck * faktor if tage < sturm_tage else 0.0
 		zustand -= verlust(ohne_sturm + sturm, staerke)
-		if tage < abschnitt.durchbruch_tage:
+		if tage < durchbruch_tage:
 			zustand -= _werte.durchbruch_verlust
 		tage += 1
 	return float(tage)

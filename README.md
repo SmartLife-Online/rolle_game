@@ -77,6 +77,16 @@ godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile m
 - Alle Startwerte stehen in `sim/sim_werte.gd`. Die Schalter des Laufs stehen am Anfang von `sim/lauf.gd`.
 - Ergebnisse und Erklärung: `docs/ergebnisse-zahlenmodell.md`.
 
+## Strategie-Teil der Basis (Schritt 3)
+
+Starten mit `godot --path . res://spiel/strategie.tscn`. Der Bildschirm führt eine Welt der Weltsimulation ohne Bot, mit zufälligem Seed, der oben im Bild steht.
+
+- Je Frontabschnitt stehen beide Linien, eigene Truppen, Truppen der Kirche, Befestigung und die sichtbaren Dämonenkräfte im Bild. Die Prognose nennt die aktive Linie und schätzt ihre Haltedauer aus sichtbaren Kräften. Die kürzere Zahl rechnet einen sofortigen Sturm des sichtbaren Heers samt seinem Durchbruch ein. Künftige Schübe, neue Portale und neue Durchbrüche ohne Sturm bleiben außen vor.
+- Aktionen: Beute auf Front und Held aufteilen, einen Abschnitt befestigen, eine fertige Einheit aus der Reserve zuweisen, den Helden verbessern, einen Einsatz wählen und den Tag beenden. Die beiden Regler stellen ein, welcher Anteil der Beute an die Front geht und wie viel der Energie für die Front ein Klick auf „Befestigen“ verbaut.
+- Was nicht gilt, etwa Zuweisen ohne Einheit in der Reserve, lehnt die Welt ab. Ihre Meldung steht unten im Bild.
+- Einsätze spielt der Bildschirm nicht selbst. Er meldet die Wahl über das Signal `einsatz_gewaehlt`. Als eigene Szene gestartet zeigt er dafür eine Meldung, bis die Einsätze angebunden sind. Ohne Einsatz entsteht keine Beute.
+- Das Aussehen steht allein in `spiel/thema.tres`.
+
 ## Figuren und Animationen (Schritt 2)
 
 Die Import-Einstellungen für Figuren und Animationsdateien schreibt ein Skript, weil `.import`-Dateien nicht im Git stehen. Die benötigten Dateien stehen in `assets/QUELLEN.md` unter „Pakete“ und „Figuren und Bewegungen aus Tripo“ (die drei Figuren).
@@ -123,10 +133,11 @@ Wände und Säulen: Eine Reihe gleicher Teile ersetzt jeden Quader und wird auf 
 godot --headless --path . --script res://tests/pruefe_skripte.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/test_kampf_probe.gd
 godot --headless --path . --script res://tests/test_sim.gd
+godot --headless --path . --script res://tests/test_strategie.gd
 godot --headless --path . --script res://tests/test_figuren_einrichten.gd
 ```
 
-Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die anderen sind die Tests von Kampf-Probe, Zahlenmodell und Import-Skript für Figuren. Alle laufen ohne Assets, nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
+Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die anderen sind die Tests von Kampf-Probe, Zahlenmodell, Strategie-Teil und Import-Skript für Figuren. Alle laufen ohne Assets, nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
 
 ## Ordner
 
@@ -135,6 +146,7 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 | `docs/` | Konzept, Plan, Story, Notizen zur Kampf-Probe und zu Bildern, Ergebnisse des Zahlenmodells |
 | `kampf_probe/` | Kampf-Probe: Held, Gegner, Wellen, Geräusche, Werte |
 | `sim/` | Weltsimulation und Lauf des Zahlenmodells |
+| `spiel/` | Das Spiel ab Schritt 3: Strategie-Teil der Basis und sein Theme |
 | `tests/` | Tests und Skriptprüfung im Kopfmodus |
 | `tickets/` | Arbeitspakete im Format von Smart Tickets, mit Vorlage und Übersicht |
 | `werkzeuge/` | Hilfsskripte außerhalb des Spiels, etwa für Bilder aus Higgsfield und den Import von Figuren |

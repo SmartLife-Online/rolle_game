@@ -1,0 +1,98 @@
+[gd_resource type="Theme" load_steps=6 format=3]
+
+[sub_resource type="StyleBoxFlat" id="hintergrund"]
+content_margin_left = 28.0
+content_margin_top = 14.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(0.06, 0.045, 0.05, 1)
+
+[sub_resource type="StyleBoxFlat" id="feld"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.12, 0.09, 0.095, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.2, 0.14, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="knopf"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.24, 0.13, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.32, 0.18, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="knopf_darueber"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.36, 0.19, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.5, 0.25, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="knopf_gedrueckt"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.5, 0.26, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.62, 0.3, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[resource]
+default_font_size = 20
+Button/colors/font_color = Color(0.93, 0.88, 0.8, 1)
+Button/colors/font_hover_color = Color(1, 0.95, 0.88, 1)
+Button/colors/font_pressed_color = Color(1, 0.95, 0.88, 1)
+Button/styles/hover = SubResource("knopf_darueber")
+Button/styles/normal = SubResource("knopf")
+Button/styles/pressed = SubResource("knopf_gedrueckt")
+HBoxContainer/constants/separation = 16
+Hintergrund/base_type = &"PanelContainer"
+Hintergrund/styles/panel = SubResource("hintergrund")
+Hinweis/base_type = &"Label"
+Hinweis/colors/font_color = Color(0.62, 0.56, 0.52, 1)
+Hinweis/font_sizes/font_size = 16
+Label/colors/font_color = Color(0.9, 0.86, 0.8, 1)
+Meldung/base_type = &"Label"
+Meldung/colors/font_color = Color(1, 0.5, 0.36, 1)
+PanelContainer/styles/panel = SubResource("feld")
+Titel/base_type = &"Label"
+Titel/colors/font_color = Color(1, 0.62, 0.3, 1)
+Titel/font_sizes/font_size = 24
+Ueberschrift/base_type = &"Label"
+Ueberschrift/colors/font_color = Color(1, 0.62, 0.3, 1)
+Ueberschrift/font_sizes/font_size = 30
+VBoxContainer/constants/separation = 8

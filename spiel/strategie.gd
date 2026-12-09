@@ -1,0 +1,312 @@
+class_name StrategieTeil
+extends PanelContainer
+## Der Strategie-Teil der Basis: die Frontabschnitte mit ihren Linien und der
+## Prognose, dazu Energie, Versorgung und die Wahl des Tages.
+##
+## Alle Zahlen und Handlungen kommen aus der Welt (sim/welt.gd), der Bildschirm
+## kennt keine Regel. Was nicht gilt, lehnt die Welt ab, und ihre Meldung steht
+## unten im Bild. Das Aussehen kommt allein aus thema.tres, die Szene bindet es ein.
+##
+## Wer den Bildschirm einbettet, setzt `welt` vor add_child(), verbindet
+## `einsatz_gewaehlt`, spielt den Einsatz, meldet seinen Ausgang der Welt und
+## ruft danach aktualisiere(). Ohne gesetzte Welt beginnt eine neue.
+
+## Der Spieler hat einen Einsatz aus Welt.optionen_held() gewählt. Die Welt ist noch unverändert.
+signal einsatz_gewaehlt(option: Option)
+
+## Profil einer Welt, die der Bildschirm selbst anlegt. Die Welt würfelt damit
+## nur noch den Endkampf um den Thron aus.
+const PROFIL: String = "mittel"
+const ENDE_TEXTE: Dictionary[String, String] = {
+	"thron": "der Thron ist gefallen",
+	"zeitlimit": "das Zeitlimit ist erreicht",
+	"sieg": "der Fürst ist besiegt",
+}
+
+var welt: Welt
+
+var _kopf: Label
+var _linien: Array[Label] = []
+var _kraefte: Array[Label] = []
+var _lage: Array[Label] = []
+var _prognosen: Array[Label] = []
+var _beute: Label
+var _anteil_front: HSlider
+var _anteil_front_text: Label
+var _energie_front: Label
+var _anteil_befestigung: HSlider
+var _anteil_befestigung_text: Label
+var _energie_held: Label
+var _verbessern: Button
+var _versorgung: Label
+var _reserve: Label
+var _rueckhalt: Label
+var _held_status: Label
+var _einsaetze: VBoxContainer
+var _meldung: Label
+
+
+func _ready() -> void:
+	if welt == null:
+		var seed_wert: int = randi()
+		print("Strategie-Teil gestartet, Welt mit Seed %d" % seed_wert)
+		welt = Welt.new(SimWerte.new(), seed_wert, PROFIL, Welt.OHNE_BOT, 0)
+	_baue()
+	aktualisiere()
+
+
+## Zeigt den Stand der Welt. Nach jeder Handlung von außen aufrufen, etwa nach einem gespielten Einsatz.
+func aktualisiere() -> void:
+	var laeuft: bool = welt.ende.is_empty()
+	_kopf.text = ("Basis · Tag %d · Seed %d" % [welt.tag + 1, welt.seed_wert]) if laeuft \
+			else "Basis · Ende nach %s · Seed %d" % [_in_tagen(welt.tag), welt.seed_wert]
+	for abschnitt in welt.front.abschnitte:
+		var nummer: int = abschnitt.nummer
+		_linien[nummer].text = _linien_text(abschnitt)
+		_kraefte[nummer].text = "Eigene Truppen %d · Kirche %d · Befestigung %d" % [
+				roundi(abschnitt.truppen_eigen), roundi(abschnitt.truppen_kirche), roundi(abschnitt.befestigung)]
+		_lage[nummer].text = _lage_text(abschnitt)
+		_prognosen[nummer].text = "Prognose: %s" % prognose(abschnitt)
+	_beute.text = "Beute, noch nicht aufgeteilt: %s" % _zahl(welt.beute_unaufgeteilt)
+	_energie_front.text = "Energie für die Front: %s" % _zahl(welt.energie_front)
+	_energie_held.text = "Eigene Energie des Helden: %s · Verbesserungen: %d" % [_zahl(welt.held.energie), welt.held.kraft]
+	_verbessern.text = "Held verbessern (%s Energie)" % _zahl(welt.held.verbesserung_kosten())
+	_versorgung.text = "Versorgung: %s von %s für den Produktionsstart (Einheit fertig nach %s)" % [
+			_zahl(welt.versorgung), _zahl(welt.werte.einheit_kosten), _in_tagen(welt.werte.produktion_tage)]
+	_reserve.text = "Fertige Einheiten in der Reserve: %d (je Stärke %d)" % [welt.reserve_einheiten, roundi(welt.werte.einheit_staerke)]
+	_rueckhalt.text = "Rückhalt der Kirche: %s (unter %d liefert das Gebiet weniger)" % [
+			_zahl(welt.rueckhalt), roundi(welt.werte.rueckhalt_schwelle)]
+	if not laeuft:
+		_held_status.text = "Die Welt ist beendet: %s." % ENDE_TEXTE.get(welt.ende, welt.ende)
+	elif welt.held.regeneration > 0:
+		_held_status.text = "Der Held regeneriert noch %s." % _tage(welt.held.regeneration)
+	else:
+		_held_status.text = "Der Held ist bereit: einen Einsatz wählen oder den Tag beenden."
+	for knopf in _einsaetze.get_children():
+		_einsaetze.remove_child(knopf)
+		knopf.queue_free()
+	for option in welt.optionen_held():
+		# Warten ist „Tag beenden“.
+		if option.art != "warten":
+			_knopf(_einsaetze, "%s%d" % [option.art, option.ziel], _einsatz_text(option), waehle_einsatz.bind(option))
+	_zeige_anteile()
+
+
+## Die Prognose der aktiven Linie als Spanne aus sichtbaren Kräften: die kürzere Zahl gilt,
+## wenn das Heer vor dem Abschnitt heute stürmt, die längere, wenn nichts Neues geschieht.
+func prognose(abschnitt: Front.Abschnitt) -> String:
+	if abschnitt.gefallen:
+		return "Alle Linien gefallen"
+	var linie: String = "Linie %d" % (abschnitt.linie + 1)
+	var grunddruck: float = welt.grunddruck()
+	var faktor: float = welt.fuerst.druckfaktor(welt)
+	var kurz: int = roundi(welt.front.tage_bis_fall_bei_sturm(abschnitt, grunddruck, faktor))
+	var lang: int = roundi(welt.front.tage_bis_fall(abschnitt, grunddruck, faktor))
+	if kurz >= Front.PROGNOSE_HORIZONT:
+		return "%s hält %d Tage oder länger" % [linie, Front.PROGNOSE_HORIZONT]
+	if lang >= Front.PROGNOSE_HORIZONT:
+		return "%s fällt frühestens in %s" % [linie, _in_tagen(kurz)]
+	if kurz == lang:
+		return "%s fällt in %s" % [linie, _in_tagen(lang)]
+	return "%s fällt in %d bis %s" % [linie, kurz, _in_tagen(lang)]
+
+
+func teile_auf(an_front: float, an_held: float) -> void:
+	_handle(welt.teile_beute_auf(an_front, an_held))
+
+
+func befestige(nummer: int, energie: float) -> void:
+	_handle(welt.befestige(nummer, energie))
+
+
+func weise_zu(nummer: int) -> void:
+	_handle(welt.weise_zu(nummer))
+
+
+func verbessere() -> void:
+	_handle(welt.verbessere_held())
+
+
+func beende_tag() -> void:
+	_handle(welt.beende_tag())
+
+
+## Meldet die Wahl nach außen. Gespielt wird der Einsatz dort, die Welt bleibt bis dahin unverändert.
+func waehle_einsatz(option: Option) -> void:
+	if einsatz_gewaehlt.get_connections().is_empty():
+		_melde("An diesen Bildschirm ist kein Einsatz angebunden, „%s“ lässt sich hier nicht spielen." % _einsatz_text(option))
+		return
+	_melde("")
+	einsatz_gewaehlt.emit(option)
+
+
+## Zeigt die Meldung der Welt, leer nach einer Handlung, die galt, und danach den neuen Stand.
+func _handle(meldung: String) -> void:
+	_melde(meldung)
+	aktualisiere()
+
+
+func _melde(meldung: String) -> void:
+	_meldung.text = meldung
+
+
+func _teile_beute_nach_regler() -> void:
+	var an_front: float = _beute_an_front()
+	# Der Held bekommt den Rest, so bleibt nichts liegen (Welt.teile_beute_auf).
+	teile_auf(an_front, welt.beute_unaufgeteilt - an_front)
+
+
+func _beute_an_front() -> float:
+	return welt.beute_unaufgeteilt * (_anteil_front.value / 100.0)
+
+
+func _energie_je_befestigung() -> float:
+	return welt.energie_front * (_anteil_befestigung.value / 100.0)
+
+
+func _zeige_anteile() -> void:
+	var an_front: float = _beute_an_front()
+	_anteil_front_text.text = "%d %% an die Front: %s, der Rest an den Helden: %s" % [
+			roundi(_anteil_front.value), _zahl(an_front), _zahl(welt.beute_unaufgeteilt - an_front)]
+	var energie: float = _energie_je_befestigung()
+	_anteil_befestigung_text.text = "%d %% je „Befestigen“: %s Energie für %d Befestigung" % [
+			roundi(_anteil_befestigung.value), _zahl(energie), roundi(energie * welt.werte.befestigung_je_energie)]
+
+
+func _linien_text(abschnitt: Front.Abschnitt) -> String:
+	var zeilen: PackedStringArray = []
+	for linie in welt.werte.linien_je_abschnitt:
+		var stand: String = "steht dahinter"
+		if abschnitt.gefallen or linie < abschnitt.linie:
+			stand = "gefallen"
+		elif linie == abschnitt.linie:
+			stand = "Zustand %s von 100" % _zahl(abschnitt.zustand)
+		zeilen.append("Linie %d: %s" % [linie + 1, stand])
+	return "\n".join(zeilen)
+
+
+## Die sichtbaren Kräfte der Dämonen vor dem Abschnitt.
+func _lage_text(abschnitt: Front.Abschnitt) -> String:
+	var teile: PackedStringArray = ["Heer davor %d" % roundi(abschnitt.aufmarsch)]
+	if abschnitt.sturm_tage > 0:
+		teile.append("Sturm noch %s, Druck %d" % [_tage(abschnitt.sturm_tage), roundi(abschnitt.sturm_druck)])
+	if abschnitt.durchbruch_tage > 0:
+		teile.append("Durchbruch offen noch %s" % _tage(abschnitt.durchbruch_tage))
+	if abschnitt.portale > 0:
+		teile.append("Portale %d" % abschnitt.portale)
+	return " · ".join(teile)
+
+
+func _einsatz_text(option: Option) -> String:
+	match option.art:
+		"verteidigen":
+			return "Abschnitt %d verteidigen (Durchbruch)" % (option.ziel + 1)
+		"energie":
+			return "Energie gewinnen (Hölle, Tiefe %d)" % option.tiefe
+	return str(option)
+
+
+func _zahl(wert: float) -> String:
+	return ("%.1f" % wert).replace(".", ",")
+
+
+func _tage(anzahl: int) -> String:
+	return "1 Tag" if anzahl == 1 else "%d Tage" % anzahl
+
+
+func _in_tagen(anzahl: int) -> String:
+	return "1 Tag" if anzahl == 1 else "%d Tagen" % anzahl
+
+
+# --- Aufbau ---------------------------------------------------------------
+
+
+func _baue() -> void:
+	var alles := VBoxContainer.new()
+	add_child(alles)
+	_kopf = _text(alles, "Kopf", &"Ueberschrift")
+	var front := HBoxContainer.new()
+	alles.add_child(front)
+	for abschnitt in welt.front.abschnitte:
+		var nummer: int = abschnitt.nummer
+		var feld: VBoxContainer = _feld(front, "Abschnitt %d" % (nummer + 1))
+		_linien.append(_text(feld, "Linien%d" % nummer))
+		_kraefte.append(_text(feld, "Kraefte%d" % nummer))
+		_lage.append(_text(feld, "Lage%d" % nummer))
+		_prognosen.append(_text(feld, "Prognose%d" % nummer))
+		var knoepfe := HBoxContainer.new()
+		feld.add_child(knoepfe)
+		_knopf(knoepfe, "Befestigen%d" % nummer, "Befestigen",
+				func() -> void: befestige(nummer, _energie_je_befestigung()))
+		_knopf(knoepfe, "Zuweisen%d" % nummer, "Einheit zuweisen", weise_zu.bind(nummer))
+	_text(alles, "Legende", &"Hinweis").text = "Die Prognose der aktiven Linie beruht auf sichtbaren Kräften. " \
+			+ "Die kürzere Zahl rechnet einen sofortigen Sturm des sichtbaren Heers samt seinem Durchbruch ein. " \
+			+ "Künftige Schübe, neue Portale und neue Durchbrüche ohne Sturm bleiben außen vor."
+	var unten := HBoxContainer.new()
+	unten.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	alles.add_child(unten)
+
+	var energie: VBoxContainer = _feld(unten, "Energie")
+	_beute = _text(energie, "Beute")
+	_anteil_front = _regler(energie, "AnteilFront", 50.0)
+	_anteil_front_text = _text(energie, "AnteilFrontText", &"Hinweis")
+	_knopf(energie, "Aufteilen", "Beute aufteilen", _teile_beute_nach_regler)
+	_energie_front = _text(energie, "EnergieFront")
+	_anteil_befestigung = _regler(energie, "AnteilBefestigung", 100.0)
+	_anteil_befestigung_text = _text(energie, "AnteilBefestigungText", &"Hinweis")
+	_energie_held = _text(energie, "EnergieHeld")
+	_verbessern = _knopf(energie, "Verbessern", "", verbessere)
+
+	var versorgung: VBoxContainer = _feld(unten, "Versorgung")
+	_versorgung = _text(versorgung, "Versorgung")
+	_reserve = _text(versorgung, "Reserve")
+	_rueckhalt = _text(versorgung, "Rueckhalt")
+
+	var held: VBoxContainer = _feld(unten, "Held")
+	_held_status = _text(held, "HeldStatus")
+	_einsaetze = VBoxContainer.new()
+	_einsaetze.name = "Einsaetze"
+	held.add_child(_einsaetze)
+	_knopf(held, "TagBeenden", "Tag beenden", beende_tag)
+
+	_meldung = _text(alles, "Meldung", &"Meldung")
+
+
+## Ein umrandetes Feld mit Titel. Liefert den Behälter für seinen Inhalt.
+func _feld(elter: Node, titel: String) -> VBoxContainer:
+	var feld := PanelContainer.new()
+	feld.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	elter.add_child(feld)
+	var inhalt := VBoxContainer.new()
+	feld.add_child(inhalt)
+	_text(inhalt, "Titel", &"Titel").text = titel
+	return inhalt
+
+
+func _text(elter: Node, knoten_name: String, variante: StringName = &"") -> Label:
+	var text := Label.new()
+	text.name = knoten_name
+	text.theme_type_variation = variante
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elter.add_child(text)
+	return text
+
+
+func _knopf(elter: Node, knoten_name: String, beschriftung: String, aktion: Callable) -> Button:
+	var knopf := Button.new()
+	knopf.name = knoten_name
+	knopf.text = beschriftung
+	knopf.pressed.connect(aktion)
+	elter.add_child(knopf)
+	return knopf
+
+
+## Ein Regler von 0 bis 100 Prozent.
+func _regler(elter: Node, knoten_name: String, start: float) -> HSlider:
+	var regler := HSlider.new()
+	regler.name = knoten_name
+	regler.step = 5.0
+	regler.value = start
+	regler.value_changed.connect(func(_wert: float) -> void: _zeige_anteile())
+	elter.add_child(regler)
+	return regler

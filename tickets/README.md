@@ -55,7 +55,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | ID | Titel | Phase | Prio | Status |
 |---|---|---|---|---|
 | [T22](T22.md) | Weltsimulation Tag für Tag aus dem Spiel steuern | 3 | P1 | done |
-| [T23](T23.md) | Strategie-Teil der Basis mit Prognose und Tag beenden | 3 | P1 | todo |
+| [T23](T23.md) | Strategie-Teil der Basis mit Prognose und Tag beenden | 3 | P1 | done |
 | [T24](T24.md) | Höllentiefe als Raumkette für den Einsatz „Energie gewinnen“ | 3 | P1 | todo |
 | [T25](T25.md) | Verteidigungseinsatz am Durchbruch | 3 | P1 | todo |
 | [T26](T26.md) | Eine Welt von Anfang bis Ende spielen | 3 | P1 | todo |
