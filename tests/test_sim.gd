@@ -14,6 +14,10 @@ func _lauf() -> void:
 	_teste_verteidigung_schliesst_durchbruch()
 	_teste_tod_in_der_hoelle()
 	_teste_befreite()
+	_teste_von_aussen_bis_zum_ende()
+	_teste_von_aussen_wie_bot()
+	_teste_aktionen_von_aussen()
+	_teste_fehler_von_aussen()
 	_teste_setze()
 	_teste_aufruf()
 
@@ -208,6 +212,281 @@ func _truppen_je_abschnitt(welt: Welt) -> Array[float]:
 	for abschnitt in welt.front.abschnitte:
 		truppen.append(abschnitt.truppen_eigen)
 	return truppen
+
+
+## Welten ohne Bot laufen von außen geführt bis zu ihrem Ende, mit festen Ausgängen der Einsätze.
+func _teste_von_aussen_bis_zum_ende() -> void:
+	var regeln: bool = true
+	var enden: bool = true
+	var tage_stimmen: bool = true
+	var nur_schritt_3: bool = true
+	var niemand_befreit: bool = true
+	var tode: int = 0
+	var tage_regeneration: int = 0
+	var geschlossen: int = 0
+	var verbesserungen: int = 0
+	var gefangene: float = 0.0
+	for seed_wert in range(1, 6):
+		var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+		regeln = _fuehre_von_aussen(welt) and regeln
+		var statistik: Dictionary[String, int] = welt.statistik
+		enden = enden and welt.ende in ["thron", "zeitlimit"]
+		# Jeder Einsatz von Schritt 3 dauert einen Tag, dazu kommen Warten und Regeneration.
+		tage_stimmen = tage_stimmen and welt.verlauf_linien.size() == welt.tag and statistik["verteidigen"] \
+				+ statistik["energie"] + statistik["tage_warten"] + statistik["tage_regeneration"] == welt.tag
+		nur_schritt_3 = nur_schritt_3 and statistik["energie"] > 0 and statistik["verteidigen"] > 0 \
+				and statistik["nachschub"] + statistik["portal"] + statistik["fuerst"] == 0 \
+				and statistik["tiefe_2"] + statistik["tiefe_3"] == 0
+		niemand_befreit = niemand_befreit and welt.befreite == 0.0 and statistik["bitten"] == 0
+		tode += welt.held.tode
+		tage_regeneration += statistik["tage_regeneration"]
+		geschlossen += statistik["durchbrueche_geschlossen"]
+		verbesserungen += statistik["verbesserungen"]
+		gefangene += welt.gefangene
+	pruefe(enden, "Von außen geführte Welten enden mit Thron oder Zeitlimit")
+	pruefe(regeln, "Von außen: Jede Handlung gilt und kostet einen Tag, ein Tod hängt die Regeneration an")
+	pruefe(tage_stimmen, "Von außen: Einsätze, Warten und Regeneration ergeben die Spieltage")
+	pruefe(nur_schritt_3, "Von außen gibt es nur „Energie gewinnen“ in Tiefe 1, Verteidigen und Warten")
+	pruefe(tode > 0 and tage_regeneration > 0 and geschlossen > 0 and verbesserungen > 0,
+			"Von außen: %d Tode, %d Tage Regeneration, %d geschlossene Durchbrüche, %d Verbesserungen"
+			% [tode, tage_regeneration, geschlossen, verbesserungen])
+	pruefe(niemand_befreit and gefangene > 0.0, "Ohne Bot gibt es trotz Gefangener keine Befreiten und keine Bitten")
+	var erste := Welt.new(SimWerte.new(), 11, "mittel", Welt.OHNE_BOT, 0)
+	var zweite := Welt.new(SimWerte.new(), 11, "mittel", Welt.OHNE_BOT, 0)
+	_fuehre_von_aussen(erste)
+	_fuehre_von_aussen(zweite)
+	pruefe(_abdruck(erste) == _abdruck(zweite), "Von außen: Gleicher Seed und gleiche Ausgänge spielen die gleiche Welt")
+
+
+## Führt eine Welt ohne Bot bis zum Ende. Der Held verteidigt jeden Durchbruch, gewinnt sonst
+## Energie und wartet jeden fünften Tag. Jeder dritte Einsatz endet mit dem Tod. Wahr, wenn
+## jede Handlung galt, genau einen Tag kostete und Tod und Regeneration den Regeln folgten.
+func _fuehre_von_aussen(welt: Welt) -> bool:
+	var regeln: bool = true
+	var einsaetze: int = 0
+	# Nach einem Verstoß endet die Schleife, sonst stünde der Tag und der Test liefe ewig.
+	while regeln and welt.ende.is_empty():
+		regeln = _verwalte_von_aussen(welt)
+		var tag: int = welt.tag
+		var tode: int = welt.held.tode
+		var endkaempfe: int = welt.statistik["endkaempfe"]
+		var optionen: Array[Option] = welt.optionen_held()
+		var wahl: Option = null
+		for option in optionen:
+			if option.art == "verteidigen" or (option.art == "energie" and wahl == null):
+				wahl = option
+		if optionen.is_empty():
+			var rest: int = welt.held.regeneration
+			regeln = regeln and rest > 0 and welt.beende_tag().is_empty() \
+					and (welt.held.regeneration == rest - 1 or welt.statistik["endkaempfe"] > endkaempfe)
+		elif wahl == null or tag % 5 == 4:
+			regeln = regeln and welt.beende_tag().is_empty() and welt.held.tode == tode
+		else:
+			einsaetze += 1
+			var art: String = "tod" if einsaetze % 3 == 0 else "erfolg"
+			var ausgang := Welt.Ausgang.new(art, 10.0 if wahl.art == "energie" else 0.0)
+			regeln = regeln and welt.fuehre_aus(wahl, ausgang).is_empty()
+			# Ein Endkampf am Thron bricht den Einsatz in der Hölle ab und weckt den Helden.
+			if welt.ende.is_empty() and welt.statistik["endkaempfe"] == endkaempfe:
+				var regeneration: int = welt.werte.tod_regeneration[wahl.tiefe] if art == "tod" else 0
+				regeln = regeln and welt.held.tode == tode + (1 if art == "tod" else 0) \
+						and welt.held.regeneration == regeneration
+		regeln = regeln and welt.tag == tag + 1
+	return regeln
+
+
+## Der Strategie-Teil eines Tages: Einheiten zuweisen, Beute je zur Hälfte aufteilen, befestigen
+## und den Helden verbessern. Alles geht an den Abschnitt mit dem schlechtesten Zustand.
+func _verwalte_von_aussen(welt: Welt) -> bool:
+	var ok: bool = true
+	var ziel: Front.Abschnitt = welt.front.abschnitte[0]
+	for abschnitt in welt.front.abschnitte:
+		if abschnitt.zustand < ziel.zustand:
+			ziel = abschnitt
+	while ok and welt.reserve_einheiten > 0:
+		ok = welt.weise_zu(ziel.nummer).is_empty()
+	if welt.beute_unaufgeteilt > 0.0:
+		var haelfte: float = welt.beute_unaufgeteilt * 0.5
+		ok = ok and welt.teile_beute_auf(haelfte, haelfte).is_empty() and welt.beute_unaufgeteilt == 0.0
+	if welt.energie_front > 0.0:
+		ok = ok and welt.befestige(ziel.nummer, welt.energie_front).is_empty() and welt.energie_front == 0.0
+	if welt.held.energie >= welt.held.verbesserung_kosten():
+		ok = ok and welt.verbessere_held().is_empty()
+	return ok
+
+
+## Eine von außen geführte Welt, die nur befestigt und wartet, verläuft wie der Bot-Lauf
+## „untaetig“ mit demselben Seed. Abgestellt ist, was der Bot zu anderer Zeit oder allein
+## tut: Zuweisen der Einheiten am Tagesende, Verbessern und Bitten an die Kirche.
+func _teste_von_aussen_wie_bot() -> void:
+	var gleich: bool = true
+	var befestigt: bool = true
+	for seed_wert in range(1, 6):
+		var werte := SimWerte.new()
+		werte.schalte_ab("versorgung")
+		werte.bitte_kosten = 101.0
+		var bot := Welt.new(werte, seed_wert, "mittel", "untaetig", 0)
+		var aussen := Welt.new(werte, seed_wert, "mittel", Welt.OHNE_BOT, 0)
+		bot.held.energie = 0.0
+		aussen.held.energie = 0.0
+		bot.spiele()
+		while befestigt and aussen.ende.is_empty():
+			if aussen.energie_front > 0.0:
+				var ziel: Front.Abschnitt = bot.spieler.zuweisung(aussen)
+				befestigt = befestigt and aussen.befestige(ziel.nummer, aussen.energie_front).is_empty()
+			# Der Bot würfelt seine Wahl mit dem Seed der Welt, auch wenn er nur warten darf.
+			aussen.rng.randf()
+			befestigt = befestigt and aussen.beende_tag().is_empty()
+		gleich = gleich and bot.ende == "thron" and _abdruck(bot) == _abdruck(aussen)
+	pruefe(befestigt and gleich, "Von außen: Tage, Durchbrüche und Befestigen verlaufen wie im Bot-Lauf mit demselben Seed")
+
+
+## Beute aufteilen, Befestigen, Zuweisen, Verbessern und gespielte Ausgänge wirken auf die Welt.
+func _teste_aktionen_von_aussen() -> void:
+	var werte := SimWerte.new()
+	var energie := Option.new("energie", -1, 1)
+	var welt := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
+	var arten: Array[String] = []
+	for option in welt.optionen_held():
+		arten.append(str(option))
+	pruefe(arten == ["warten(-1, 0)", "energie(-1, 1)"], "Ohne Bot und ohne Durchbruch: nur Warten und Energie in Tiefe 1")
+	var energie_held: float = welt.held.energie - welt.uebergangskosten(1)
+	pruefe(welt.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 10.0)).is_empty() and welt.tag == 1
+			and welt.beute_unaufgeteilt == 10.0 and welt.energie_front == 0.0 and welt.held.energie == energie_held,
+			"Ein Erfolg liefert die gemeldete Beute ab, sie bleibt unaufgeteilt")
+	# Der Bot teilt dieselbe Beute sofort nach seinem festen Anteil auf.
+	var bot := Welt.new(werte, 3, "mittel", "gemischt", 0)
+	bot.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 10.0))
+	var front: float = 10.0 * werte.bot_anteil_front
+	pruefe(welt.teile_beute_auf(front, welt.beute_unaufgeteilt - front).is_empty()
+			and welt.energie_front == bot.energie_front and is_equal_approx(welt.held.energie, bot.held.energie)
+			and bot.beute_unaufgeteilt == 0.0 and welt.beute_unaufgeteilt == 0.0,
+			"Aufgeteilte Beute kommt bei Front und Held an wie im Bot-Lauf")
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
+	pruefe(welt.befestige(1, 4.0).is_empty() and is_equal_approx(abschnitt.befestigung, 4.0 * werte.befestigung_je_energie)
+			and is_equal_approx(welt.energie_front, front - 4.0), "Befestigen verbaut Energie für die Front im Abschnitt")
+	welt.held.energie = welt.held.verbesserung_kosten() + 1.0
+	var rueckhalt: float = welt.rueckhalt
+	pruefe(welt.verbessere_held().is_empty() and welt.held.kraft == 1 and is_equal_approx(welt.held.energie, 1.0)
+			and is_equal_approx(welt.rueckhalt, rueckhalt - werte.rueckhalt_je_verbesserung)
+			and welt.statistik["verbesserungen"] == 1, "Verbessern kostet eigene Energie und Rückhalt")
+	# Fertige Einheiten warten in der Reserve. Bis dahin fällt in dieser Welt keine Linie.
+	var truppen: Array[float] = _truppen_je_abschnitt(welt)
+	var wartet: bool = true
+	for i in 30:
+		if welt.reserve_einheiten > 0:
+			break
+		welt.beende_tag()
+		for nummer in truppen.size():
+			wartet = wartet and welt.front.abschnitte[nummer].truppen_eigen <= truppen[nummer]
+	truppen = _truppen_je_abschnitt(welt)
+	pruefe(welt.reserve_einheiten == 1 and welt.linien_gefallen() == 0 and wartet,
+			"Eine fertige Einheit wartet in der Reserve (Tag %d)" % welt.tag)
+	pruefe(welt.weise_zu(2).is_empty() and welt.reserve_einheiten == 0
+			and welt.front.abschnitte[2].truppen_eigen == truppen[2] + werte.einheit_staerke
+			and welt.front.abschnitte[0].truppen_eigen == truppen[0] and abschnitt.truppen_eigen == truppen[1],
+			"Zuweisen verstärkt nur den gewählten Abschnitt um eine Einheit")
+	# Verteidigen: Nur ein Erfolg schließt den Durchbruch.
+	for art: String in Welt.AUSGAENGE:
+		var probe := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
+		var durchbruch: Front.Abschnitt = probe.front.abschnitte[1]
+		probe.front.oeffne_durchbruch(durchbruch)
+		var gemeldet: String = probe.fuehre_aus(Option.new("verteidigen", 1), Welt.Ausgang.new(art))
+		var zu: bool = durchbruch.durchbruch_tage == 0 and probe.statistik["durchbrueche_geschlossen"] == 1
+		var offen: bool = durchbruch.durchbruch_tage == werte.durchbruch_dauer - 1 and probe.statistik["durchbrueche_geschlossen"] == 0
+		pruefe(gemeldet.is_empty() and probe.tag == 1 and (zu if art == "erfolg" else offen)
+				and probe.held.tode == (1 if art == "tod" else 0)
+				and probe.held.regeneration == (werte.tod_regeneration[0] if art == "tod" else 0),
+				"Gespielter Verteidigungseinsatz mit Ausgang „%s“" % art)
+	# Tod in der Hölle: Energie und getragene Beute gehen anteilig verloren, dann Regeneration.
+	var tote := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
+	energie_held = (tote.held.energie - tote.uebergangskosten(1)) * (1.0 - werte.tod_energie_verlust)
+	pruefe(tote.fuehre_aus(energie, Welt.Ausgang.new("tod", 10.0)).is_empty() and tote.held.tode == 1
+			and is_equal_approx(tote.beute_unaufgeteilt, 10.0 * (1.0 - werte.tod_beute_verlust))
+			and is_equal_approx(tote.held.energie, energie_held) and tote.held.regeneration == werte.tod_regeneration[1]
+			and tote.optionen_held().is_empty(), "Ein gemeldeter Tod kostet Energie und Beute, der Held regeneriert")
+	pruefe(tote.beende_tag().is_empty() and tote.held.regeneration == 0 and tote.statistik["tage_regeneration"] == 1
+			and tote.tag == 2 and not tote.optionen_held().is_empty(), "„Tag beenden“ lässt einen Tag der Regeneration ablaufen")
+
+
+## Was gerade nicht gilt, liefert eine Meldung und lässt die Welt, wie sie ist.
+func _teste_fehler_von_aussen() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
+	var erfolg := Welt.Ausgang.new("erfolg")
+	var energie := Option.new("energie", -1, 1)
+	welt.energie_front = 5.0
+	welt.beute_unaufgeteilt = 5.0
+	welt.front.abschnitte[2].gefallen = true
+	welt.front.oeffne_durchbruch(welt.front.abschnitte[2])
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(Option.new("verteidigen", 1), erfolg)),
+			"„verteidigen“ ohne offenen Durchbruch wird abgelehnt")
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(Option.new("verteidigen", 2), erfolg)),
+			"„verteidigen“ in einem gefallenen Abschnitt wird abgelehnt")
+	pruefe(_abgelehnt(welt, welt.weise_zu.bind(0)), "Zuweisen ohne Einheit in der Reserve wird abgelehnt")
+	var nicht_angeboten: bool = true
+	for option: Option in [Option.new("energie", -1, 2), Option.new("nachschub", 0, 1), Option.new("portal", 0, 3),
+			Option.new("fuerst", -1, 3), Option.new("verteidigen", 7), Option.new("tanzen")]:
+		nicht_angeboten = nicht_angeboten and _abgelehnt(welt, welt.fuehre_aus.bind(option, erfolg))
+	pruefe(nicht_angeboten, "Einsätze außerhalb von Schritt 3 und unbekannte Optionen werden abgelehnt")
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(null, erfolg)) and _abgelehnt(welt, welt.fuehre_aus.bind(null, null)),
+			"Eine fehlende Option wird abgelehnt")
+	var ungueltig: bool = true
+	for ausgang: Welt.Ausgang in [null, Welt.Ausgang.new("sieg"), Welt.Ausgang.new("erfolg", -1.0),
+			Welt.Ausgang.new("erfolg", NAN), Welt.Ausgang.new("tod", INF)]:
+		ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(energie, ausgang))
+	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+	ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("verteidigen", 1), Welt.Ausgang.new("erfolg", 5.0)))
+	ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("warten"), erfolg))
+	pruefe(ungueltig, "Ein fehlender oder ungültiger Ausgang wird abgelehnt")
+	pruefe(_abgelehnt(welt, welt.teile_beute_auf.bind(4.0, 2.0)) and _abgelehnt(welt, welt.teile_beute_auf.bind(-1.0, 1.0))
+			and _abgelehnt(welt, welt.teile_beute_auf.bind(0.0, 0.0)) and _abgelehnt(welt, welt.teile_beute_auf.bind(NAN, 1.0)),
+			"Mehr Beute aufteilen als vorhanden, nichts oder eine negative Menge wird abgelehnt")
+	var leer := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
+	pruefe(_abgelehnt(leer, leer.teile_beute_auf.bind(0.0000005, 0.0)) and _abgelehnt(leer, leer.teile_beute_auf.bind(0.0, 1.0))
+			and _abgelehnt(welt, welt.teile_beute_auf.bind(5.0000005, 0.0)) and _abgelehnt(welt, welt.teile_beute_auf.bind(3.0, 2.0000005)),
+			"Aufteilen aus leerem Vorrat oder knapp über dem Vorrat wird abgelehnt")
+	pruefe(_abgelehnt(welt, welt.befestige.bind(0, 5.5)) and _abgelehnt(welt, welt.befestige.bind(0, 0.0))
+			and _abgelehnt(welt, welt.befestige.bind(0, NAN)),
+			"Befestigen mit mehr Energie als vorhanden oder ohne Energie wird abgelehnt")
+	welt.reserve_einheiten = 1
+	pruefe(_abgelehnt(welt, welt.befestige.bind(2, 1.0)) and _abgelehnt(welt, welt.weise_zu.bind(2)),
+			"Ein gefallener Abschnitt nimmt weder Befestigung noch Einheiten")
+	pruefe(_abgelehnt(welt, welt.befestige.bind(3, 1.0)) and _abgelehnt(welt, welt.weise_zu.bind(-1)),
+			"Ein Abschnitt, den es nicht gibt, wird abgelehnt")
+	welt.held.energie = welt.held.verbesserung_kosten() - 0.5
+	pruefe(_abgelehnt(welt, welt.verbessere_held), "Verbessern ohne genug eigene Energie wird abgelehnt")
+	welt.held.regeneration = 2
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, erfolg)) and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("warten"), null)),
+			"Während der Regeneration gilt kein Einsatz und kein Warten")
+	welt.held.regeneration = 0
+	welt.held.energie = 100.0
+	welt.ende = "zeitlimit"
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, erfolg)) and _abgelehnt(welt, welt.beende_tag)
+			and _abgelehnt(welt, welt.teile_beute_auf.bind(1.0, 1.0)) and _abgelehnt(welt, welt.befestige.bind(0, 1.0))
+			and _abgelehnt(welt, welt.weise_zu.bind(0)) and _abgelehnt(welt, welt.verbessere_held),
+			"Nach dem Ende der Welt gilt keine Handlung mehr")
+
+
+## Wahr, wenn die Aktion eine Meldung liefert und die Welt nicht ändert.
+func _abgelehnt(welt: Welt, aktion: Callable) -> bool:
+	var vorher: Array = _abdruck(welt)
+	var meldung: String = aktion.call()
+	return not meldung.is_empty() and _abdruck(welt) == vorher
+
+
+## Alles, was eine Handlung an der Welt ändern kann, samt dem Stand des Zufalls.
+func _abdruck(welt: Welt) -> Array:
+	var bild: Array = [welt.tag, welt.ende, welt.ursache, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
+			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.verlorene, welt.gefangene,
+			welt.befreite, welt.statistik.duplicate(), welt.verlauf_linien.duplicate(), welt.held.energie, welt.held.kraft,
+			welt.held.regeneration, welt.held.tode, welt.held.taten, welt.kirche.reserve, welt.fuerst.budget,
+			welt.front.durchbrueche]
+	for abschnitt in welt.front.abschnitte:
+		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
+				abschnitt.befestigung, abschnitt.aufmarsch, abschnitt.sturm_tage, abschnitt.portale, abschnitt.bevoelkerung,
+				abschnitt.gefallen, abschnitt.durchbruch_tage, abschnitt.abzug_in])
+	return bild
 
 
 func _teste_setze() -> void:

@@ -3,8 +3,35 @@ extends RefCounted
 ## Eine Spielwelt als Simulation: Front, Fürst, Kirche, Held, Versorgung,
 ## Rückhalt und Gerettete. Ohne Grafik und Szenenbaum, damit dieselben Regeln
 ## später im Spiel laufen. Die Zeit vergeht nur durch Handlungen und Tode.
+##
+## Eine Welt führt entweder der Bot mit spiele() oder, ohne Bot, das Spiel von außen:
+##   optionen_held()               was der Held heute tun kann, leer während der Regeneration
+##   fuehre_aus(option, ausgang)   führt einen Einsatz mit seinem gespielten Ausgang aus
+##   beende_tag()                  „Tag beenden“: warten oder einen Tag regenerieren
+##   teile_beute_auf(), befestige(), weise_zu(), verbessere_held()   der Strategie-Teil, kostet keine Zeit
+## Jede dieser Handlungen liefert einen leeren Text, wenn sie gilt. Sonst liefert
+## sie die Fehlermeldung und ändert die Welt nicht.
 
 const EINSATZARTEN: Array[String] = ["verteidigen", "energie", "nachschub", "portal", "fuerst", "warten"]
+const AUSGAENGE: Array[String] = ["erfolg", "misserfolg", "tod"]
+## Strategie für eine Welt ohne Bot. Das Spiel führt sie von außen.
+const OHNE_BOT: String = ""
+## Ohne Bot gibt es nur die Einsätze aus Schritt 3 des Umsetzungsplans, die Hölle bis zu dieser Tiefe.
+const OHNE_BOT_EINSAETZE: Array[String] = ["verteidigen", "energie", "warten"]
+const OHNE_BOT_TIEFE: int = 1
+
+
+## Ausgang eines gespielten Einsatzes, wie ihn das Spiel meldet.
+class Ausgang:
+	## "erfolg", "misserfolg" oder "tod".
+	var art: String
+	## Energie, die der Held bei der Rückkehr oder beim Tod trägt. Ein Verteidigungseinsatz bringt keine.
+	var beute: float
+
+	func _init(ausgang_art: String, getragene_beute: float = 0.0) -> void:
+		art = ausgang_art
+		beute = getragene_beute
+
 
 var werte: SimWerte
 var rng := RandomNumberGenerator.new()
@@ -16,8 +43,13 @@ var front: Front
 var fuerst: Fuerst
 var kirche: Kirche
 var held: SimHeld
+## Der Bot, der diese Welt führt. null in einer Welt, die das Spiel von außen führt.
 var spieler: Bot
 var energie_front: float = 0.0
+## Abgelieferte Beute, die der Spieler noch nicht auf Front und Held aufgeteilt hat. Der Bot teilt sofort auf.
+var beute_unaufgeteilt: float = 0.0
+## Fertige Einheiten aus der Versorgung, die noch keinem Abschnitt zugewiesen sind. Der Bot weist sofort zu.
+var reserve_einheiten: int = 0
 var versorgung: float = 0.0
 var rueckhalt: float
 var gerettete: float = 0.0
@@ -53,7 +85,8 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	var kirchen: Array = Kirche.PERSOENLICHKEITEN.keys()
 	fuerst = Fuerst.new(rng, werte, fuersten[rng.randi_range(0, fuersten.size() - 1)])
 	kirche = Kirche.new(rng, werte, kirchen[rng.randi_range(0, kirchen.size() - 1)])
-	spieler = Bot.new(rng, werte, strategie)
+	if strategie != OHNE_BOT:
+		spieler = Bot.new(rng, werte, strategie)
 	rueckhalt = werte.rueckhalt_start
 	held.energie = werte.start_energie_held + stufe * werte.stufe_energie
 	held.kraft = floori(stufe * werte.stufe_kraft)
@@ -65,52 +98,76 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	_lagebild_merken()
 
 
-## Spielt die Welt bis zum Ende.
+## Der Bot spielt die Welt bis zum Ende.
 func spiele() -> void:
+	if spieler == null:
+		push_error("Eine Welt ohne Bot spielt nicht von selbst, das Spiel führt sie von außen.")
+		return
 	while ende.is_empty():
 		if held.regeneration > 0:
-			held.regeneration -= 1
-			statistik["tage_regeneration"] += 1
-			tag_vergeht()
+			_regenerationstag()
 			continue
 		spieler.verwalte(self)
-		fuehre_aus(spieler.waehle(self, optionen_held()))
+		# Der Bot wählt aus den Optionen von heute, eine zweite Prüfung kostet nur Laufzeit.
+		_einsatz(spieler.waehle(self, optionen_held()), null)
 
 
+## Was der Held heute tun kann. Leer, wenn die Welt beendet ist oder der Held regeneriert.
 func optionen_held() -> Array[Option]:
-	var liste: Array[Option] = [Option.new("warten")]
+	var liste: Array[Option] = []
+	if not ende.is_empty() or held.regeneration > 0:
+		return liste
+	liste.append(Option.new("warten"))
+	var tiefen: int = 3 if spieler != null else OHNE_BOT_TIEFE
 	for abschnitt in front.abschnitte:
 		if abschnitt.gefallen:
 			continue
-		if spieler.erlaubt("verteidigen") and abschnitt.durchbruch_tage > 0:
+		if _erlaubt("verteidigen") and abschnitt.durchbruch_tage > 0:
 			liste.append(Option.new("verteidigen", abschnitt.nummer))
-		if spieler.erlaubt("portal") and abschnitt.portale > 0:
+		if _erlaubt("portal") and abschnitt.portale > 0:
 			liste.append(Option.new("portal", abschnitt.nummer, werte.portal_tiefe))
-		if spieler.erlaubt("nachschub") and abschnitt.aufmarsch >= werte.sturm_minimum:
-			for tiefe in range(1, 4):
+		if _erlaubt("nachschub") and abschnitt.aufmarsch >= werte.sturm_minimum:
+			for tiefe in range(1, tiefen + 1):
 				if held.energie >= uebergangskosten(tiefe):
 					liste.append(Option.new("nachschub", abschnitt.nummer, tiefe))
-	if spieler.erlaubt("energie"):
-		for tiefe in range(1, 4):
+	if _erlaubt("energie"):
+		for tiefe in range(1, tiefen + 1):
 			if held.energie >= uebergangskosten(tiefe):
 				liste.append(Option.new("energie", -1, tiefe))
-	if spieler.erlaubt("fuerst") and held.taten >= werte.taten_fuer_sieg and held.energie >= uebergangskosten(3):
+	if _erlaubt("fuerst") and held.taten >= werte.taten_fuer_sieg and held.energie >= uebergangskosten(3):
 		liste.append(Option.new("fuerst", -1, 3))
 	return liste
 
 
-func fuehre_aus(option: Option) -> void:
+## Führt eine Option aus optionen_held() aus. Einen Einsatz, den das Spiel gespielt hat,
+## begleitet sein Ausgang. Ohne Ausgang würfelt die Welt ihn aus, das gilt nur im Bot-Lauf.
+func fuehre_aus(option: Option, gespielt: Ausgang = null) -> String:
+	var fehler: String = _pruefe_einsatz(option, gespielt)
+	if fehler.is_empty():
+		_einsatz(option, gespielt)
+	return fehler
+
+
+func _einsatz(option: Option, gespielt: Ausgang) -> void:
 	statistik[option.art] += 1
 	match option.art:
 		"warten":
 			statistik["tage_warten"] += 1
 			tag_vergeht()
 		"verteidigen":
-			_verteidigen(front.abschnitte[option.ziel])
-		"energie", "nachschub", "portal", "fuerst":
-			_hoellen_einsatz(option)
+			_verteidigen(front.abschnitte[option.ziel], gespielt)
 		_:
-			push_error("Unbekannte Einsatzart: %s" % option)
+			_hoellen_einsatz(option, gespielt)
+
+
+## „Tag beenden“ ohne Einsatz: Der Held wartet. Regeneriert er, vergeht ein Tag der Regeneration.
+func beende_tag() -> String:
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if held.regeneration > 0:
+		_regenerationstag()
+		return ""
+	return fuehre_aus(Option.new("warten"))
 
 
 ## Ein Spieltag: Fürst und Kirche entscheiden, die Front kämpft, dann Versorgung und Evakuierung.
@@ -155,15 +212,118 @@ func lagebild_vor(tage: int) -> PackedFloat32Array:
 	return _lagebilder[maxi(0, _lagebilder.size() - 1 - tage)]
 
 
-func verbessere_held() -> void:
+## Teilt abgelieferte Beute auf: Energie für die Front und eigene Energie des Helden.
+## Ein Rest bleibt unaufgeteilt. Wer alles aufteilt, übergibt für den Helden die
+## Differenz beute_unaufgeteilt - an_front. Sie gilt immer, zwei gerundete Anteile nicht.
+func teile_beute_auf(an_front: float, an_held: float) -> String:
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if not (_ist_menge(an_front) and _ist_menge(an_held) and an_front + an_held > 0.0):
+		return "Aufteilen braucht Mengen ab 0 und mindestens eine über 0, nicht %s und %s." % [an_front, an_held]
+	var rest: float = beute_unaufgeteilt - an_front
+	if an_front > beute_unaufgeteilt or an_held > rest:
+		return "Aufteilen von %s und %s Beute geht nicht, unaufgeteilt sind nur %s." % [an_front, an_held, beute_unaufgeteilt]
+	beute_unaufgeteilt = rest - an_held
+	energie_front += an_front
+	held.energie += an_held
+	return ""
+
+
+## Verbaut Energie für die Front als Befestigung eines Abschnitts.
+func befestige(nummer: int, energie: float) -> String:
+	var fehler: String = _pruefe_abschnitt(nummer)
+	if not fehler.is_empty():
+		return fehler
+	if not _ist_menge(energie) or energie <= 0.0:
+		return "Befestigen braucht eine Menge über 0, nicht %s." % energie
+	if energie > energie_front:
+		return "Befestigen mit %s Energie geht nicht, für die Front sind nur %s da." % [energie, energie_front]
+	front.abschnitte[nummer].befestigung += energie * werte.befestigung_je_energie
+	energie_front -= energie
+	return ""
+
+
+## Weist eine fertige Einheit aus der Reserve einem Abschnitt zu.
+func weise_zu(nummer: int) -> String:
+	var fehler: String = _pruefe_abschnitt(nummer)
+	if not fehler.is_empty():
+		return fehler
+	if reserve_einheiten <= 0:
+		return "In der Reserve wartet keine Einheit."
+	_einheit_an(front.abschnitte[nummer])
+	return ""
+
+
+func verbessere_held() -> String:
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if held.energie < held.verbesserung_kosten():
+		return "Eine Verbesserung kostet %s eigene Energie, der Held hat nur %s." % [held.verbesserung_kosten(), held.energie]
 	held.energie -= held.verbesserung_kosten()
 	held.kraft += 1
 	rueckhalt = maxf(0.0, rueckhalt - werte.rueckhalt_je_verbesserung)
 	statistik["verbesserungen"] += 1
+	return ""
 
 
-func _verteidigen(abschnitt: Front.Abschnitt) -> void:
-	var ausgang: String = _wuerfle_ausgang(0)
+func _erlaubt(art: String) -> bool:
+	return spieler.erlaubt(art) if spieler != null else art in OHNE_BOT_EINSAETZE
+
+
+## Leer, wenn die Option heute gilt und ihr Ausgang zu ihr passt.
+func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
+	if option == null:
+		return "Es fehlt die Option."
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if held.regeneration > 0:
+		return "Der Held regeneriert noch %d Tage." % held.regeneration
+	var angeboten: bool = false
+	for gueltig in optionen_held():
+		angeboten = angeboten or (gueltig.art == option.art and gueltig.ziel == option.ziel and gueltig.tiefe == option.tiefe)
+	if not angeboten:
+		return "Die Option %s ist heute nicht angeboten." % option
+	if option.art == "warten":
+		return "" if gespielt == null else "Warten hat keinen Ausgang."
+	if gespielt == null:
+		return "" if spieler != null else "Ohne Bot braucht der Einsatz %s einen gespielten Ausgang." % option
+	if not gespielt.art in AUSGAENGE:
+		return "Unbekannter Ausgang: %s" % gespielt.art
+	if not _ist_menge(gespielt.beute):
+		return "Die Beute eines Ausgangs ist eine Menge ab 0, nicht %s." % gespielt.beute
+	if option.art == "verteidigen" and gespielt.beute > 0.0:
+		return "Ein Verteidigungseinsatz bringt keine Beute."
+	return ""
+
+
+## Leer, wenn die Welt läuft und der Abschnitt Befestigung und Einheiten annehmen kann.
+func _pruefe_abschnitt(nummer: int) -> String:
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if nummer < 0 or nummer >= front.abschnitte.size():
+		return "Es gibt keinen Abschnitt %d." % nummer
+	if front.abschnitte[nummer].gefallen:
+		return "Abschnitt %d ist gefallen." % nummer
+	return ""
+
+
+func _ist_menge(wert: float) -> bool:
+	return is_finite(wert) and wert >= 0.0
+
+
+func _regenerationstag() -> void:
+	held.regeneration -= 1
+	statistik["tage_regeneration"] += 1
+	tag_vergeht()
+
+
+func _einheit_an(abschnitt: Front.Abschnitt) -> void:
+	reserve_einheiten -= 1
+	abschnitt.truppen_eigen += werte.einheit_staerke
+
+
+func _verteidigen(abschnitt: Front.Abschnitt, gespielt: Ausgang) -> void:
+	var ausgang: String = gespielt.art if gespielt != null else _wuerfle_ausgang(0)
 	abschnitt.held_heute = held.verteidigungsstaerke() * (0.5 if ausgang == "tod" else 1.0)
 	held.verteidigt = abschnitt.nummer
 	tag_vergeht()
@@ -180,7 +340,7 @@ func _verteidigen(abschnitt: Front.Abschnitt) -> void:
 		abschnitt.durchbruch_tage = 0
 
 
-func _hoellen_einsatz(option: Option) -> void:
+func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
 	var tiefe: int = option.tiefe
 	var dauer: int = tiefe
 	if option.art == "portal":
@@ -191,7 +351,11 @@ func _hoellen_einsatz(option: Option) -> void:
 	if option.art != "portal":
 		held.energie -= uebergangskosten(tiefe)
 	statistik["tiefe_%d" % tiefe] += 1
-	var ausgang: String = _wuerfle_ausgang(tiefe) if option.art != "fuerst" else _wuerfle_fuerstenkampf()
+	var ausgang: String
+	if gespielt != null:
+		ausgang = gespielt.art
+	else:
+		ausgang = _wuerfle_ausgang(tiefe) if option.art != "fuerst" else _wuerfle_fuerstenkampf()
 	if ausgang == "tod":
 		dauer = rng.randi_range(1, dauer)
 	held.im_einsatz = true
@@ -204,15 +368,25 @@ func _hoellen_einsatz(option: Option) -> void:
 	# Ein Endkampf am Thron ruft den Helden zurück, die Beute bleibt in der Hölle.
 	if not ende.is_empty() or _einsatz_abgebrochen:
 		return
-	var beute: float = werte.beute[tiefe] * werte.beute_anteil[option.art] \
-			* rng.randf_range(1.0 - werte.beute_streuung, 1.0 + werte.beute_streuung)
+	# Was der Held trägt, meldet das Spiel. Der Bot-Lauf würfelt es aus.
+	var getragen: float
+	if gespielt != null:
+		getragen = gespielt.beute
+	else:
+		var beute: float = werte.beute[tiefe] * werte.beute_anteil[option.art] \
+				* rng.randf_range(1.0 - werte.beute_streuung, 1.0 + werte.beute_streuung)
+		if ausgang == "tod":
+			getragen = beute * rng.randf()
+		elif ausgang == "misserfolg":
+			getragen = beute * werte.misserfolg_beute
+		else:
+			getragen = beute
 	if ausgang == "tod":
-		_held_stirbt(tiefe, beute * rng.randf())
+		_held_stirbt(tiefe, getragen)
 		return
+	_beute_abliefern(getragen)
 	if ausgang == "misserfolg":
-		_beute_abliefern(beute * werte.misserfolg_beute)
 		return
-	_beute_abliefern(beute)
 	_befreie_gefangene(tiefe)
 	if tiefe == 3 and not held.tiefe_drei_erreicht:
 		held.tiefe_drei_erreicht = true
@@ -258,14 +432,21 @@ func _held_stirbt(index: int, getragene_beute: float) -> void:
 
 
 ## In der Basis wird die Beute aufgeteilt: ein Teil an die Front, der Rest an den Helden.
+## Ohne Bot bleibt sie liegen, bis der Spieler sie aufteilt.
 func _beute_abliefern(menge: float) -> void:
+	if spieler == null:
+		beute_unaufgeteilt += menge
+		return
 	energie_front += menge * spieler.anteil_front
 	held.energie += menge * (1.0 - spieler.anteil_front)
 
 
 ## Ein erfolgreicher Einsatz befreit einen Anteil der Gefangenen. Sie verstärken
-## sofort den Abschnitt, der Verstärkung am dringendsten braucht.
+## sofort den Abschnitt, der Verstärkung am dringendsten braucht. Ohne Bot wird
+## niemand befreit, das kommt erst in Schritt 4 des Umsetzungsplans ins Spiel.
 func _befreie_gefangene(tiefe: int) -> void:
+	if spieler == null:
+		return
 	var staerke: float = gefangene * werte.befreiung_anteil[tiefe]
 	if staerke <= 0.0:
 		return
@@ -349,9 +530,11 @@ func _versorgen_und_evakuieren() -> void:
 		_produktion[i] -= 1
 		if _produktion[i] <= 0:
 			_produktion.remove_at(i)
-			var ziel: Front.Abschnitt = spieler.zuweisung(self)
+			reserve_einheiten += 1
+			# Der Bot weist sofort zu, der Spieler später aus der Reserve.
+			var ziel: Front.Abschnitt = spieler.zuweisung(self) if spieler != null else null
 			if ziel != null:
-				ziel.truppen_eigen += werte.einheit_staerke
+				_einheit_an(ziel)
 
 
 func _lagebild_merken() -> void:

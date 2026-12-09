@@ -100,12 +100,12 @@ func verwalte(welt: Welt) -> void:
 	if welt.energie_front > 0.0:
 		var ziel: Front.Abschnitt = zuweisung(welt)
 		if ziel != null:
-			ziel.befestigung += welt.energie_front * werte.befestigung_je_energie
-		welt.energie_front = 0.0
+			_gilt(welt.befestige(ziel.nummer, welt.energie_front))
 	# Wer in die Hölle geht, behält Energie für den teuersten Übergang zurück.
 	var reserve: float = 0.0 if strategie == "verteidigen" else welt.uebergangskosten(3)
 	while welt.held.energie >= welt.held.verbesserung_kosten() + reserve:
-		welt.verbessere_held()
+		if not _gilt(welt.verbessere_held()):
+			break
 	for abschnitt in welt.front.abschnitte:
 		if abschnitt.gefallen or not welt.front.letzte_linie(abschnitt):
 			continue
@@ -129,6 +129,13 @@ func zuweisung(welt: Welt) -> Front.Abschnitt:
 			beste_tage = tage
 			beste = abschnitt
 	return beste
+
+
+## Der Bot wählt nur, was gilt. Eine Meldung der Welt zeigt deshalb einen Programmfehler.
+func _gilt(meldung: String) -> bool:
+	if not meldung.is_empty():
+		push_error("Die Welt lehnt eine Handlung des Bots ab: %s" % meldung)
+	return meldung.is_empty()
 
 
 func _lage_erfassen(welt: Welt) -> void:
