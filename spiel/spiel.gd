@@ -10,13 +10,19 @@ extends Node
 ## einem Tod zeigt der Strategie-Teil die Regeneration, ihre Tage vergehen dort
 ## mit „Tag beenden“.
 ##
-## Einen Spielstand gibt es noch nicht: Wer das Spiel beendet, verliert die Welt.
+## Die Welt hat einen einzigen Spielstand (sim/spielstand.gd). Das Spiel sichert
+## ihn nach jeder Handlung in der Basis, bei Beginn eines Einsatzes und gleich
+## nach dessen Ausgang, noch auf dem Ergebnisbildschirm. Beim regulären Start lädt es ihn.
+## Endet das Spiel in einem Einsatz, verarbeitet die Welt ihn beim Laden. Ein
+## unlesbarer Spielstand steht mit Pfad im Bild und bleibt erhalten, bis der
+## Spieler eine neue Welt beginnt.
 ##
-## Tests setzen `welt` und `neue_kampf_werte` vor add_child(). Ohne gesetzte
-## Welt beginnt eine neue.
+## Tests können Welt, Kampfwerte und Speicheroptionen vor add_child() setzen.
 
 const STRATEGIE: PackedScene = preload("res://spiel/strategie.tscn")
 const THEMA: Theme = preload("res://spiel/thema.tres")
+const KOPFMODUS_PFAD: String = "user://kopfmodus.spielstand"
+const WEITER_TEXT: String = "Eingabetaste: zurück zur Basis"
 ## Die Szene je Einsatzart aus Welt.optionen_held().
 const EINSAETZE: Dictionary[String, PackedScene] = {
 	"energie": preload("res://spiel/hoellen_einsatz.tscn"),
@@ -32,6 +38,10 @@ const URSACHEN_TEXTE: Dictionary[String, String] = {
 }
 
 var welt: Welt
+## Die Datei des Spielstands. Tests setzen einen eigenen Pfad.
+var spielstand_pfad: String = KOPFMODUS_PFAD if DisplayServer.get_name() == "headless" else Spielstand.PFAD
+## Im Kopfmodus beginnt eine frische Welt. Neustarttests aktivieren das Laden.
+var lade_spielstand_beim_start: bool = DisplayServer.get_name() != "headless"
 ## Liefert die Kampfwerte für einen Einsatz. Ohne sie legt jeder Einsatz seine
 ## eigenen an. Jeder braucht eigene, weil die Höllentiefe die Maße ihrer Räume
 ## hineinschreibt.
@@ -42,17 +52,25 @@ var schirm: StrategieTeil
 var einsatz: Einsatz
 
 var _ende: ColorRect
+var _ende_titel: Label
 var _ende_text: Label
 var _weiter: Label
+## Der Fehler des Spielstands, der nicht zu laden war. Solange er gilt, sichert
+## das Spiel nicht, damit die Datei erhalten bleibt.
+var _ladefehler: String = ""
+## Der Fehler beim letzten Sichern, sonst leer.
+var _speicherfehler: String = ""
 
 
 func _ready() -> void:
 	_lege_taste_an()
 	_baue_anzeige()
-	if welt == null:
-		neue_welt()
-	else:
+	if welt != null:
 		_baue_basis()
+	elif lade_spielstand_beim_start:
+		_lade()
+	else:
+		neue_welt()
 
 
 func _process(_delta: float) -> void:
@@ -60,13 +78,53 @@ func _process(_delta: float) -> void:
 		_zur_basis()
 
 
-## Beginnt eine neue Welt mit gewürfeltem Seed. Der Knopf dafür steht erst nach
-## dem Ende einer Welt im Bild.
+## Beginnt eine neue Welt mit gewürfeltem Seed. Sie ersetzt den Spielstand. Der
+## Knopf dafür steht erst nach dem Ende einer Welt oder bei einem unlesbaren
+## Spielstand im Bild.
 func neue_welt() -> void:
 	var seed_wert: int = randi()
 	print("Neue Welt mit Seed %d" % seed_wert)
+	_ladefehler = ""
 	welt = Welt.new(SimWerte.new(), seed_wert, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
 	_baue_basis()
+
+
+## Lädt den Spielstand. Ohne Datei beginnt eine neue Welt. Ist sie nicht zu
+## laden, steht der Fehler im Bild, und die Datei bleibt, wie sie ist.
+func _lade() -> void:
+	if not FileAccess.file_exists(spielstand_pfad) and not FileAccess.file_exists(spielstand_pfad + ".neu"):
+		neue_welt()
+		return
+	var geladen: Spielstand.Geladen = Spielstand.lade(spielstand_pfad, SimWerte.new())
+	if not geladen.fehler.is_empty():
+		_ladefehler = geladen.fehler
+		push_error(_ladefehler)
+		_ende_titel.text = "Spielstand nicht geladen"
+		_ende_text.text = "%s\n\nDie Datei bleibt unverändert, bis du eine neue Welt beginnst." % _ladefehler
+		_ende.visible = true
+		return
+	welt = geladen.welt
+	print("Spielstand geladen: Welt mit Seed %d, Tag %d" % [welt.seed_wert, welt.tag + 1])
+	_baue_basis()
+	if geladen.abgebrochen != null:
+		var meldung: String = "Das Spiel endete im Einsatz, er zählt als Tod."
+		if not geladen.abbruch_als_tod:
+			meldung = "Das Spiel endete im Einsatz. Der Held wurde zum Thron zurückgerufen." if welt.ende.is_empty() \
+					else "Das Spiel endete im Einsatz. Die Welt ist dabei zu Ende gegangen."
+		schirm.melde(meldung)
+		if _ende.visible:
+			_ende_text.text += "\n\n" + meldung
+
+
+## Sichert die Welt und meldet das Ergebnis. Ein Fehler steht auch in der Ausgabe.
+func _speichere(laufend: Option = null) -> bool:
+	if not _ladefehler.is_empty():
+		return false
+	_speicherfehler = Spielstand.speichere(welt, spielstand_pfad, laufend)
+	schirm.melde_speicherfehler(_speicherfehler)
+	if not _speicherfehler.is_empty():
+		push_error(_speicherfehler)
+	return _speicherfehler.is_empty()
 
 
 ## Der Strategie-Teil für die Welt, die jetzt gilt.
@@ -77,8 +135,14 @@ func _baue_basis() -> void:
 	schirm = STRATEGIE.instantiate()
 	schirm.welt = welt
 	schirm.einsatz_gewaehlt.connect(_starte_einsatz)
-	schirm.aktualisiert.connect(_zeige_ende)
+	schirm.aktualisiert.connect(_neuer_stand)
 	add_child(schirm)
+
+
+## Der Strategie-Teil zeigt einen neuen Stand, etwa nach einer Handlung.
+func _neuer_stand() -> void:
+	_speichere()
+	_zeige_ende()
 
 
 ## Der Spieler hat im Strategie-Teil einen Einsatz gewählt. Beginnt er nicht,
@@ -105,11 +169,20 @@ func _starte_einsatz(option: Option) -> void:
 		neuer.queue_free()
 		schirm.melde("Der Einsatz beginnt nicht: %s" % neuer.fehler)
 		return
+	# Bevor der Held spielen kann, muss der laufende Einsatz gesichert sein.
+	if not _speichere(option):
+		remove_child(neuer)
+		neuer.queue_free()
+		return
 	einsatz = neuer
 	schirm.visible = false
 
 
+## Die Welt hat den Ausgang verbucht. Ein Sicherungsfehler steht auf dem Ergebnisbildschirm.
 func _einsatz_beendet(_ausgang: Welt.Ausgang) -> void:
+	_weiter.text = WEITER_TEXT
+	if not _speichere():
+		_weiter.text = "%s\nEingabetaste: zurück zur Basis und erneut sichern" % _speicherfehler
 	_weiter.visible = true
 
 
@@ -128,7 +201,10 @@ func _zeige_ende() -> void:
 	_ende.visible = einsatz == null and not welt.ende.is_empty()
 	if _ende.visible:
 		schirm.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+		_ende_titel.text = "Die Welt ist beendet"
 		_ende_text.text = abschlussbericht(welt)
+		if not _speicherfehler.is_empty():
+			_ende_text.text += "\n\n" + _speicherfehler
 
 
 ## Der Abschlussbericht einer beendeten Welt: Grund, Tage, Tode, Gerettete und
@@ -190,10 +266,10 @@ func _baue_anzeige() -> void:
 	mitte.add_child(feld)
 	var inhalt := VBoxContainer.new()
 	feld.add_child(inhalt)
-	var titel := Label.new()
-	titel.theme_type_variation = &"Ueberschrift"
-	titel.text = "Die Welt ist beendet"
-	inhalt.add_child(titel)
+	_ende_titel = Label.new()
+	_ende_titel.name = "EndeTitel"
+	_ende_titel.theme_type_variation = &"Ueberschrift"
+	inhalt.add_child(_ende_titel)
 	_ende_text = Label.new()
 	_ende_text.name = "EndeText"
 	_ende_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -207,13 +283,17 @@ func _baue_anzeige() -> void:
 
 	_weiter = Label.new()
 	_weiter.name = "Weiter"
-	_weiter.text = "Eingabetaste: zurück zur Basis"
+	_weiter.text = WEITER_TEXT
 	_weiter.add_theme_font_size_override("font_size", 26)
 	_weiter.add_theme_color_override("font_color", Color(1.0, 0.85, 0.7))
 	_weiter.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
 	_weiter.add_theme_constant_override("outline_size", 4)
 	_weiter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_weiter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_weiter.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_weiter.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_weiter.offset_left = 24.0
+	_weiter.offset_right = -24.0
 	_weiter.offset_top = -120.0
 	_weiter.offset_bottom = -80.0
 	_weiter.visible = false

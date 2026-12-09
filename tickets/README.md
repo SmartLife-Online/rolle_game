@@ -63,7 +63,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T28](T28.md) | Spielzeiten und Einsätze je Welt aufzeichnen | 3 | P2 | todo |
 | [T29](T29.md) | Schritt 3 abnehmen | 3 | P1 | todo |
 | [T30](T30.md) | Normale Hiebe für Imp und Brecher | 3 | P2 | done |
-| [T31](T31.md) | Automatischer Spielstand je Welt | 3 | P1 | todo |
+| [T31](T31.md) | Automatischer Spielstand je Welt | 3 | P1 | done |
 
 ## Reihenfolge
 

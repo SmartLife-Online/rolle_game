@@ -22,6 +22,13 @@ func _lauf() -> void:
 	_teste_ursachen()
 	_teste_feste_ursachen()
 	_teste_setze()
+	_teste_spielstand_von_aussen()
+	_teste_spielstand_bot()
+	_teste_spielstand_vollstaendig()
+	_teste_spielstand_abbruch_im_einsatz()
+	_teste_spielstand_abbruch_am_thron()
+	_teste_spielstand_nebendatei()
+	_teste_spielstand_fehler()
 	_teste_aufruf()
 
 
@@ -261,14 +268,14 @@ func _teste_von_aussen_bis_zum_ende() -> void:
 	pruefe(_abdruck(erste) == _abdruck(zweite), "Von außen: Gleicher Seed und gleiche Ausgänge spielen die gleiche Welt")
 
 
-## Führt eine Welt ohne Bot bis zum Ende. Der Held verteidigt jeden Durchbruch, gewinnt sonst
-## Energie und wartet jeden fünften Tag. Jeder dritte Einsatz endet mit dem Tod. Wahr, wenn
-## jede Handlung galt, genau einen Tag kostete und Tod und Regeneration den Regeln folgten.
-func _fuehre_von_aussen(welt: Welt) -> bool:
+## Führt eine Welt ohne Bot bis zum Ende oder bis zum Tag `bis_tag`. Der Held verteidigt jeden
+## Durchbruch, gewinnt sonst Energie und wartet jeden fünften Tag. Jeder dritte Einsatz der Welt
+## endet mit dem Tod. Wahr, wenn jede Handlung galt, genau einen Tag kostete und Tod und
+## Regeneration den Regeln folgten.
+func _fuehre_von_aussen(welt: Welt, bis_tag: int = -1) -> bool:
 	var regeln: bool = true
-	var einsaetze: int = 0
 	# Nach einem Verstoß endet die Schleife, sonst stünde der Tag und der Test liefe ewig.
-	while regeln and welt.ende.is_empty():
+	while regeln and welt.ende.is_empty() and welt.tag != bis_tag:
 		regeln = _verwalte_von_aussen(welt)
 		var tag: int = welt.tag
 		var tode: int = welt.held.tode
@@ -285,7 +292,8 @@ func _fuehre_von_aussen(welt: Welt) -> bool:
 		elif wahl == null or tag % 5 == 4:
 			regeln = regeln and welt.beende_tag().is_empty() and welt.held.tode == tode
 		else:
-			einsaetze += 1
+			# Die Zahl kommt aus der Welt, damit eine geladene Welt dieselben Ausgänge bekommt.
+			var einsaetze: int = welt.statistik["energie"] + welt.statistik["verteidigen"] + 1
 			var art: String = "tod" if einsaetze % 3 == 0 else "erfolg"
 			var ausgang := Welt.Ausgang.new(art, 10.0 if wahl.art == "energie" else 0.0)
 			regeln = regeln and welt.fuehre_aus(wahl, ausgang).is_empty()
@@ -631,3 +639,270 @@ func _aufruf(argumente: Array) -> PackedStringArray:
 			"--script", "res://sim/lauf.gd", "--"])
 	liste.append_array(PackedStringArray(argumente))
 	return liste
+
+
+## Eigener Pfad je Lauf, user:// hängt am Projektnamen und ist für alle Läufe derselbe.
+func _spielstand_pfad(name_datei: String) -> String:
+	return "user://test_sim_%d_%s.spielstand" % [OS.get_process_id(), name_datei]
+
+
+func _entferne(pfad: String) -> void:
+	for datei: String in [pfad, pfad + ".neu"]:
+		if FileAccess.file_exists(datei):
+			DirAccess.remove_absolute(datei)
+
+
+## Sichert die Welt und lädt sie zurück. null, wenn eins davon scheitert.
+func _gesichert_und_geladen(welt: Welt, pfad: String) -> Welt:
+	var fehler: String = Spielstand.speichere(welt, pfad)
+	var geladen: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+	if not fehler.is_empty() or not geladen.fehler.is_empty():
+		printerr("  ", fehler, geladen.fehler)
+		return null
+	return geladen.welt
+
+
+## Happy Path: Eine Welt ohne Bot wird nach einigen Tagen gesichert, geladen und mit festen
+## Ausgängen zu Ende gespielt. Sie endet wie dieselbe Welt ohne Unterbrechung.
+func _teste_spielstand_von_aussen() -> void:
+	var pfad: String = _spielstand_pfad("aussen")
+	var gleich: bool = true
+	var unterbrochen: int = 0
+	for seed_wert in range(1, 6):
+		var durchgehend := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+		_fuehre_von_aussen(durchgehend)
+		var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+		# Mehrfach sichern und laden, auch mitten in einer Regeneration.
+		for bis_tag: int in [3, 8, 13, 21]:
+			_fuehre_von_aussen(welt, bis_tag)
+			if not welt.ende.is_empty():
+				break
+			var vorher: Array = _abdruck(welt)
+			var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+			gleich = gleich and geladen != null and _abdruck(geladen) == vorher and geladen != welt
+			if geladen == null:
+				break
+			welt = geladen
+			unterbrochen += 1
+		_fuehre_von_aussen(welt)
+		gleich = gleich and _abdruck(welt) == _abdruck(durchgehend) and welt.ursachen == durchgehend.ursachen \
+				and welt.held.tode > 0 and welt.statistik["tage_regeneration"] > 0
+	_entferne(pfad)
+	pruefe(gleich and unterbrochen >= 10, "Spielstand: Eine geladene Welt ohne Bot endet mit denselben Tagen, Toden und "
+			+ "derselben Statistik wie ohne Unterbrechung (%d Unterbrechungen)" % unterbrochen)
+
+
+## Auch eine Welt mit Bot und allen Einsatzarten, Portalen und Befreiten läuft nach dem Laden gleich weiter.
+func _teste_spielstand_bot() -> void:
+	var pfad: String = _spielstand_pfad("bot")
+	var gleich: bool = true
+	var portale: int = 0
+	var befreite: float = 0.0
+	for seed_wert in range(1, 6):
+		var durchgehend := Welt.new(SimWerte.new(), seed_wert, "stark", "gemischt", 2)
+		durchgehend.spiele()
+		var welt := Welt.new(SimWerte.new(), seed_wert, "stark", "gemischt", 2)
+		var schritte: int = 0
+		while gleich and welt.ende.is_empty():
+			if schritte % 7 == 3:
+				var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+				gleich = gleich and geladen != null and geladen.spieler != null and geladen.spieler.strategie == "gemischt"
+				if not gleich:
+					break
+				welt = geladen
+			schritte += 1
+			# Ein Schritt wie in Welt.spiele(), über die öffentlichen Handlungen.
+			if welt.held.regeneration > 0:
+				gleich = gleich and welt.beende_tag().is_empty()
+				continue
+			welt.spieler.verwalte(welt)
+			gleich = gleich and welt.fuehre_aus(welt.spieler.waehle(welt, welt.optionen_held())).is_empty()
+		gleich = gleich and _abdruck(welt) == _abdruck(durchgehend) and welt.held.artefakte == durchgehend.held.artefakte \
+				and welt.fuerst.persoenlichkeit == durchgehend.fuerst.persoenlichkeit \
+				and welt.kirche.persoenlichkeit == durchgehend.kirche.persoenlichkeit
+		if not gleich:
+			break
+		portale += welt.statistik["portale_geschlossen"]
+		befreite += welt.befreite
+	_entferne(pfad)
+	pruefe(gleich and portale > 0 and befreite > 0.0,
+			"Spielstand: Eine Welt mit Bot läuft nach jedem Laden weiter wie ohne Unterbrechung (%d Portale zu)" % portale)
+
+
+## Jedes Feld der Weltsimulation steht im Spielstand oder ist mit Grund ausgenommen.
+## So fällt ein neues Feld auf, das im Spielstand fehlen würde.
+func _teste_spielstand_vollstaendig() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 1, "mittel", "gemischt", 0)
+	var objekte: Dictionary = {
+		"Welt": [welt, Spielstand.FELDER_WELT], "Front": [welt.front, Spielstand.FELDER_FRONT],
+		"Front.Abschnitt": [welt.front.abschnitte[0], Spielstand.FELDER_ABSCHNITT],
+		"SimHeld": [welt.held, Spielstand.FELDER_HELD],
+		"Fuerst": [welt.fuerst, Spielstand.FELDER_FUERST], "Kirche": [welt.kirche, Spielstand.FELDER_KIRCHE],
+		"Bot": [welt.spieler, [] as Array[String]],
+	}
+	var fehlend: Array[String] = []
+	var geprueft: int = 0
+	for klasse: String in objekte:
+		var objekt: Object = objekte[klasse][0]
+		var felder: Array[String] = objekte[klasse][1]
+		for eigenschaft: Dictionary in (objekt.get_script() as Script).get_script_property_list():
+			var feld: String = eigenschaft["name"]
+			if eigenschaft["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
+				continue
+			geprueft += 1
+			var pfad: String = "%s.%s" % [klasse, feld]
+			if not feld in felder and not Spielstand.NICHT_GESICHERT.has(pfad):
+				fehlend.append(pfad)
+	pruefe(fehlend.is_empty() and geprueft > 60, "Spielstand: Jedes der %d Felder der Welt ist gesichert oder mit Grund ausgenommen, offen: %s"
+			% [geprueft, fehlend])
+
+
+## Endet das Spiel in einem Einsatz, zählt er beim Laden als Tod ohne Beute (Konzept 7).
+func _teste_spielstand_abbruch_im_einsatz() -> void:
+	var pfad: String = _spielstand_pfad("abbruch")
+	var welt := Welt.new(SimWerte.new(), 4, "mittel", Welt.OHNE_BOT, 0)
+	_fuehre_von_aussen(welt, 6)
+	var option: Option = null
+	for angeboten in welt.optionen_held():
+		if angeboten.art == "energie":
+			option = angeboten
+	var tode: int = welt.held.tode
+	var fehler: String = Spielstand.speichere(welt, pfad, option)
+	var inhalt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+	var geladen: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+	# Dieselbe Welt mit dem Tod im Einsatz, ohne Spielstand.
+	pruefe(option != null and fehler.is_empty() and welt.fuehre_aus(option, Welt.Ausgang.new("tod")).is_empty(),
+			"Spielstand: Die Welt vor dem Einsatz ist mit dem laufenden Einsatz gesichert")
+	pruefe(geladen.fehler.is_empty() and geladen.welt != null and geladen.abgebrochen != null
+			and geladen.abgebrochen.art == "energie" and geladen.abbruch_als_tod and geladen.welt.held.tode == tode + 1
+			and geladen.welt.held.regeneration > 0 and _abdruck(geladen.welt) == _abdruck(welt),
+			"Spielstand: Der beim Beenden laufende Einsatz zählt beim Laden als Tod, mit Regeneration und Tagen")
+	geladen = Spielstand.lade(pfad, SimWerte.new())
+	pruefe(FileAccess.get_file_as_bytes(pfad) == inhalt and geladen.welt != null and _abdruck(geladen.welt) == _abdruck(welt),
+			"Spielstand: Laden ändert die Datei nicht, ein zweites Laden verbucht denselben Tod")
+	var ohne := Spielstand.lade(pfad, SimWerte.new())
+	pruefe(ohne.welt != null and Spielstand.speichere(ohne.welt, pfad).is_empty()
+			and Spielstand.lade(pfad, SimWerte.new()).abgebrochen == null,
+			"Spielstand: Nach dem Sichern in der Basis steht kein laufender Einsatz mehr darin")
+	_entferne(pfad)
+
+
+## Der Endkampf bricht einen laufenden Hölleneinsatz ab, bevor die Welt einen Tod dafür verbucht.
+func _teste_spielstand_abbruch_am_thron() -> void:
+	var pfad: String = _spielstand_pfad("thron")
+	var welt := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
+	welt.front.abschnitte[0].linie = welt.werte.linien_je_abschnitt - 1
+	welt.front.abschnitte[0].zustand = 0.1
+	welt.held.tode = 2
+	var fehler: String = Spielstand.speichere(welt, pfad, Option.new("energie", -1, 1))
+	var geladen: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+	pruefe(fehler.is_empty() and geladen.fehler.is_empty() and geladen.welt != null and geladen.abgebrochen != null
+			and geladen.welt.statistik["endkaempfe"] == 1 and geladen.welt.ende.is_empty()
+			and not geladen.abbruch_als_tod and geladen.welt.held.tode == 2,
+			"Spielstand: Wenn der Endkampf den Helden zurückruft und die Welt weiterläuft, zählt kein zusätzlicher Tod")
+	_entferne(pfad)
+
+
+func _teste_spielstand_nebendatei() -> void:
+	var pfad: String = _spielstand_pfad("nebendatei")
+	var neu: String = pfad + ".neu"
+	var welt := Welt.new(SimWerte.new(), 5, "mittel", Welt.OHNE_BOT, 0)
+	welt.beende_tag()
+	var fehler: String = Spielstand.speichere(welt, pfad)
+	var inhalt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+	var verschoben: Error = DirAccess.rename_absolute(pfad, neu)
+	var geladen: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+	pruefe(fehler.is_empty() and verschoben == OK and geladen.fehler.is_empty()
+			and geladen.welt != null and _abdruck(geladen.welt) == _abdruck(welt)
+			and not FileAccess.file_exists(pfad) and FileAccess.get_file_as_bytes(neu) == inhalt,
+			"Spielstand: Fehlt der Hauptstand, lässt sich die Nebendatei unverändert laden")
+	# Ein Verzeichnis am Ziel lässt die Übernahme scheitern, das Schreiben der Nebendatei wäre möglich.
+	var blockiert: Error = DirAccess.make_dir_absolute(pfad)
+	welt.beende_tag()
+	var uebernahme: String = Spielstand.speichere(welt, pfad)
+	pruefe(blockiert == OK and uebernahme.contains("Spielstand " + ProjectSettings.globalize_path(pfad) + " lässt sich nicht durch")
+			and uebernahme.contains(ProjectSettings.globalize_path(neu))
+			and FileAccess.get_file_as_bytes(neu) == inhalt,
+			"Spielstand: Scheitert die Übernahme der einzigen Nebendatei, bleibt sie beim nächsten Sicherungsversuch unverändert")
+	var freigegeben: Error = DirAccess.remove_absolute(pfad)
+	fehler = Spielstand.speichere(welt, pfad)
+	geladen = Spielstand.lade(pfad, SimWerte.new())
+	pruefe(freigegeben == OK and fehler.is_empty() and geladen.welt != null and _abdruck(geladen.welt) == _abdruck(welt)
+			and FileAccess.file_exists(pfad) and not FileAccess.file_exists(neu),
+			"Spielstand: Nach Freigabe des Hauptpfads wird dort der nächste Stand gesichert")
+	_entferne(pfad)
+
+
+## Ersetzt die Nutzdaten eines gültigen Spielstands, übernimmt aber Kennung und Version.
+func _mit_spielstand_daten(echt: PackedByteArray, daten: Dictionary) -> PackedByteArray:
+	var kopf: int = Spielstand.KENNUNG.length()
+	var bytes: PackedByteArray = echt.slice(0, kopf + 8)
+	var inhalt: PackedByteArray = var_to_bytes(daten)
+	bytes.encode_u32(kopf + 4, inhalt.size())
+	bytes.append_array(inhalt)
+	return bytes
+
+
+## Fehlerfall: Unlesbare, unvollständige, fremde und neuere Spielstände melden den Pfad,
+## die Datei bleibt dabei unverändert. Auch Schreibfehler nennen den Pfad.
+func _teste_spielstand_fehler() -> void:
+	var pfad: String = _spielstand_pfad("fehler")
+	var anzeige: String = ProjectSettings.globalize_path(pfad)
+	var welt := Welt.new(SimWerte.new(), 5, "mittel", Welt.OHNE_BOT, 0)
+	Spielstand.speichere(welt, pfad)
+	var echt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+	var kopf: int = Spielstand.KENNUNG.length()
+	var neuere: PackedByteArray = echt.duplicate()
+	neuere.encode_u32(kopf, Spielstand.VERSION + 1)
+	var daten: Dictionary = bytes_to_var(echt.slice(kopf + 8))
+	var mit_falschem_typ: Dictionary = daten.duplicate(true)
+	mit_falschem_typ["welt"]["tag"] = "Tag eins"
+	var ohne_statistik: Dictionary = daten.duplicate(true)
+	var statistik: Dictionary = ohne_statistik["welt"]["statistik"]
+	statistik["warterunden"] = statistik["tage_warten"]
+	statistik.erase("tage_warten")
+	var ohne_ursache: Dictionary = daten.duplicate(true)
+	var ursachen: Dictionary = ohne_ursache["front"]["abschnitte"][0]["ursachen"]
+	ursachen.erase("portale")
+	var unterste_linie: Dictionary = daten.duplicate(true)
+	unterste_linie["front"]["abschnitte"][0]["linie"] = -1
+	var hoechste_linie: Dictionary = daten.duplicate(true)
+	hoechste_linie["front"]["abschnitte"][1]["linie"] = welt.werte.linien_je_abschnitt
+	var faelle: Dictionary[String, PackedByteArray] = {
+		"kein Spielstand": "Das ist kein Spielstand.".to_utf8_buffer(),
+		"leer": PackedByteArray(),
+		"unvollständig": echt.slice(0, echt.size() - 5),
+		"unbekannte Version": neuere,
+		"falscher Typ": _mit_spielstand_daten(echt, mit_falschem_typ),
+		"falscher Statistikschlüssel": _mit_spielstand_daten(echt, ohne_statistik),
+		"fehlende Ursache": _mit_spielstand_daten(echt, ohne_ursache),
+		"Linie unterhalb des Bereichs": _mit_spielstand_daten(echt, unterste_linie),
+		"Linie oberhalb des Bereichs": _mit_spielstand_daten(echt, hoechste_linie),
+	}
+	var meldungen: Dictionary[String, String] = {
+		"kein Spielstand": "kein Spielstand von Hellbound", "leer": "kein Spielstand von Hellbound",
+		"unvollständig": "unvollständig", "unbekannte Version": "unbekannte Version %d" % (Spielstand.VERSION + 1),
+		"falscher Typ": "welt.tag fehlt oder hat den falschen Typ",
+		"falscher Statistikschlüssel": "welt.statistik hat abweichende Schlüssel",
+		"fehlende Ursache": "abschnitt 0.ursachen hat abweichende Schlüssel",
+		"Linie unterhalb des Bereichs": "Abschnitt 0 hat die ungültige Linie -1.",
+		"Linie oberhalb des Bereichs": "Abschnitt 1 hat die ungültige Linie %d." % welt.werte.linien_je_abschnitt,
+	}
+	for fall: String in faelle:
+		var datei := FileAccess.open(pfad, FileAccess.WRITE)
+		datei.store_buffer(faelle[fall])
+		datei.close()
+		var geladen: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+		pruefe(geladen.welt == null and geladen.abgebrochen == null and geladen.fehler.contains(anzeige)
+				and geladen.fehler.contains("beschädigt" if fall != "unbekannte Version" else "Version")
+				and geladen.fehler.contains(meldungen[fall]) and FileAccess.get_file_as_bytes(pfad) == faelle[fall],
+				"Spielstand %s: Meldung mit Pfad, die Datei bleibt erhalten (%s)" % [fall, geladen.fehler])
+	_entferne(pfad)
+	var fehlt: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+	pruefe(fehlt.welt == null and fehlt.fehler.contains(anzeige) and fehlt.fehler.contains("nicht lesen"),
+			"Spielstand: Eine fehlende Datei meldet den Pfad")
+	var ordner: String = "user://test_sim_%d_gibt_es_nicht/welt.spielstand" % OS.get_process_id()
+	var schreibfehler: String = Spielstand.speichere(welt, ordner)
+	pruefe(schreibfehler.contains(ProjectSettings.globalize_path(ordner)) and schreibfehler.contains("nicht schreiben")
+			and not FileAccess.file_exists(ordner), "Spielstand: Ein Schreibfehler meldet den Pfad (%s)" % schreibfehler)

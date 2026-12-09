@@ -49,6 +49,8 @@ var _rueckhalt: Label
 var _held_status: Label
 var _einsaetze: VBoxContainer
 var _meldung: Label
+var _handlungsmeldung: String = ""
+var _speicherfehler: String = ""
 
 
 func _ready() -> void:
@@ -154,7 +156,18 @@ func _handle(meldung: String) -> void:
 
 ## Zeigt eine Meldung unten im Bild. Auch für den Einbettenden, etwa wenn ein Einsatz nicht beginnt.
 func melde(meldung: String) -> void:
-	_meldung.text = meldung
+	_handlungsmeldung = meldung
+	_zeige_meldungen()
+
+
+## Ein erfolgreicher Schreibversuch entfernt nur die Meldung über den Spielstand.
+func melde_speicherfehler(fehler: String) -> void:
+	_speicherfehler = fehler
+	_zeige_meldungen()
+
+
+func _zeige_meldungen() -> void:
+	_meldung.text = "\n".join(PackedStringArray([_handlungsmeldung, _speicherfehler])).strip_edges()
 
 
 func _teile_beute_nach_regler() -> void:

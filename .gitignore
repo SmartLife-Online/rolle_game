@@ -10,6 +10,10 @@
 /builds/
 /sim/ergebnisse/
 
+# Spielstände liegen unter user://, außerhalb des Repos. Kopien gehören nicht hinein.
+*.spielstand
+*.spielstand.neu
+
 # Assets kommen nie ins Git: Sie werden zu groß, und viele Lizenzen erlauben
 # nicht, die Dateien weiterzugeben. Sie liegen nur im Projektordner und in
 # dessen Datensicherung. Herkunft und Lizenz stehen in assets/QUELLEN.md.

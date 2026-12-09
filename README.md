@@ -41,13 +41,14 @@ Den Editor öffnet der Eintrag „Hellbound (Godot)“ im Startmenü.
 
 ## Das Spiel: eine Welt von Anfang bis Ende (Schritt 3)
 
-Starten mit F5 im Editor oder mit `godot --path .`. Die Hauptszene `spiel/spiel.tscn` beginnt eine neue Welt mit zufälligem Seed, der oben im Bild und in der Ausgabe steht.
+Starten mit F5 im Editor oder mit `godot --path .`. Die Hauptszene `spiel/spiel.tscn` setzt die Welt aus dem Spielstand fort. Ohne Spielstand beginnt sie eine neue Welt mit zufälligem Seed, der oben im Bild und in der Ausgabe steht.
 
 - Das Spiel beginnt im Strategie-Teil der Basis. Ein gewählter Einsatz wird sofort gespielt: „Energie gewinnen“ in der Höllentiefe, „verteidigen“ an einem offenen Durchbruch. Die drei Abschnitte unten beschreiben die Bildschirme.
 - Nach dem Einsatz bleibt sein Ergebnis im Bild. Die **Eingabetaste** führt zurück in die Basis.
 - Stirbt der Held, zeigt die Basis seine Regeneration und bietet keinen Einsatz an. Jeder Tag der Regeneration vergeht mit „Tag beenden“, die Front kämpft dabei weiter.
 - Endet die Welt, steht das Ende mit Grund und Spieltagen über der Basis. „Neue Welt“ beginnt die nächste.
-- Einen Spielstand gibt es noch nicht (Ticket T31): Esc im Einsatz oder das Schließen des Fensters beendet das Spiel, die Welt geht dabei verloren.
+- Jede Welt hat einen einzigen Spielstand, `welt.spielstand` im Datenordner von Godot, unter Windows `%APPDATA%\Godot\app_userdata\Hellbound`. Das Spiel sichert ihn nach jeder Handlung in der Basis und gleich nach jedem Einsatz, noch auf dem Ergebnisbildschirm. Endet das Spiel mitten in einem Einsatz, verarbeitet die Welt ihn beim nächsten Start als gemeldeten Tod ohne Beute. Ein Rückruf zum Thron oder das Weltende kann der Verbuchung des Todes zuvorkommen. Fehlt der Hauptstand, prüft das Spiel die Nebendatei `welt.spielstand.neu`. Ist der Spielstand unlesbar, zeigt das Spiel den Fehler mit Pfad und wartet auf „Neue Welt“, bevor es ihn ersetzt.
+- Im Kopfmodus, etwa mit `godot --headless --path . --quit-after 300`, startet die Hauptszene jedes Mal eine neue Welt und sichert sie in `user://kopfmodus.spielstand`.
 
 ## Kampf-Probe (Schritt 1a)
 
