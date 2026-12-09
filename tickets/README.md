@@ -59,7 +59,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T24](T24.md) | Höllentiefe als Raumkette für den Einsatz „Energie gewinnen“ | 3 | P1 | done |
 | [T25](T25.md) | Verteidigungseinsatz am Durchbruch | 3 | P1 | done |
 | [T26](T26.md) | Eine Welt von Anfang bis Ende spielen | 3 | P1 | done |
-| [T27](T27.md) | Abschlussbericht mit den drei größten Ursachen | 3 | P2 | todo |
+| [T27](T27.md) | Abschlussbericht mit den drei größten Ursachen | 3 | P2 | done |
 | [T28](T28.md) | Spielzeiten und Einsätze je Welt aufzeichnen | 3 | P2 | todo |
 | [T29](T29.md) | Schritt 3 abnehmen | 3 | P1 | todo |
 | [T30](T30.md) | Normale Hiebe für Imp und Brecher | 3 | P2 | done |

@@ -37,6 +37,17 @@ class Abschnitt:
 	func _init(abschnitt_nummer: int) -> void:
 		nummer = abschnitt_nummer
 
+	## Alle Ursachen, die größte zuerst. Bei gleichem Gewicht gilt die Reihenfolge in `ursachen`.
+	func ursachen_nach_gewicht() -> Array[String]:
+		var namen: Array[String] = []
+		namen.assign(ursachen.keys())
+		var reihenfolge: Array[String] = namen.duplicate()
+		namen.sort_custom(func(a: String, b: String) -> bool:
+			if ursachen[a] != ursachen[b]:
+				return ursachen[a] > ursachen[b]
+			return reihenfolge.find(a) < reihenfolge.find(b))
+		return namen
+
 
 ## So viele Tage rechnet tage_bis_fall() höchstens voraus. Der Wert umfasst auch einen Fall am letzten Tag.
 const PROGNOSE_HORIZONT: int = 60

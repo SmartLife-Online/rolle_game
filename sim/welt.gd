@@ -19,6 +19,8 @@ const OHNE_BOT: String = ""
 ## Ohne Bot gibt es nur die Einsätze aus Schritt 3 des Umsetzungsplans, die Hölle bis zu dieser Tiefe.
 const OHNE_BOT_EINSAETZE: Array[String] = ["verteidigen", "energie", "warten"]
 const OHNE_BOT_TIEFE: int = 1
+## So viele Ursachen nennt der Abschlussbericht höchstens (Konzept 5).
+const URSACHEN_IM_BERICHT: int = 3
 
 
 ## Ausgang eines gespielten Einsatzes, wie ihn das Spiel meldet.
@@ -62,6 +64,9 @@ var befreite: float = 0.0
 var ende: String = ""
 ## Größte Ursache des Endes, bei einer Niederlage aus den Verlusten des gebrochenen Abschnitts.
 var ursache: String = ""
+## Die größten Ursachen der Niederlage für den Abschlussbericht, die größte zuerst.
+## Höchstens URSACHEN_IM_BERICHT, nur solche mit Mehrverlust. Leer ohne Niederlage.
+var ursachen: Array[String] = []
 var statistik: Dictionary[String, int] = {}
 ## Gefallene Linien am Ende jedes Tages, für den Stand zur Halbzeit.
 var verlauf_linien := PackedInt32Array()
@@ -495,11 +500,11 @@ func _endkampf(abschnitt: Front.Abschnitt) -> void:
 		return
 	abschnitt.gefallen = true
 	ende = "thron"
-	var groesste: float = -INF
-	for name_ursache: String in abschnitt.ursachen:
-		if abschnitt.ursachen[name_ursache] > groesste:
-			groesste = abschnitt.ursachen[name_ursache]
-			ursache = name_ursache
+	var sortiert: Array[String] = abschnitt.ursachen_nach_gewicht()
+	ursache = sortiert[0]
+	for name_ursache: String in sortiert.slice(0, URSACHEN_IM_BERICHT):
+		if abschnitt.ursachen[name_ursache] > 0.0:
+			ursachen.append(name_ursache)
 
 
 func _versorgen_und_evakuieren() -> void:

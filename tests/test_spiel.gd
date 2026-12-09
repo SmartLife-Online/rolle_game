@@ -17,6 +17,7 @@ func _lauf() -> void:
 	await _teste_welt_bis_zum_ende()
 	await _teste_ende_im_einsatz_und_neue_welt()
 	await _teste_ende_in_der_basis()
+	await _teste_bericht_mit_einer_ursache()
 	await _teste_fehlstart()
 
 
@@ -204,6 +205,14 @@ func _teste_welt_bis_zum_ende() -> void:
 			and _text(spiel, "EndeText").contains(StrategieTeil.ENDE_TEXTE[welt.ende])
 			and _text(spiel, "EndeText").contains("Spieltage: %d" % welt.tag) and _text(spiel, "Kopf").contains("Ende nach"),
 			"Das Ende der Welt steht mit Grund und Spieltagen im Bild, Einsätze gibt es keine mehr")
+	var bericht: String = _text(spiel, "EndeText")
+	var saetze: PackedStringArray = []
+	for i in welt.ursachen.size():
+		saetze.append("%d. %s" % [i + 1, Spiel.URSACHEN_TEXTE[welt.ursachen[i]]])
+	pruefe(welt.ende == "thron" and welt.ursachen.size() == 3 and bericht.contains("\n".join(saetze))
+			and bericht.contains("ist gefallen. Die größten Ursachen:\n1. ")
+			and bericht.contains("Tode des Helden: %d" % welt.held.tode) and bericht.contains("Gerettete: %d" % roundi(welt.gerettete)),
+			"Der Abschlussbericht nennt Tode, Gerettete und die drei größten Ursachen nach Gewicht: %s" % [welt.ursachen])
 
 
 ## Endet die Welt am Tag eines Einsatzes, zeigt die Basis danach das Ende. Von dort beginnt eine neue Welt.
@@ -218,7 +227,8 @@ func _teste_ende_im_einsatz_und_neue_welt() -> void:
 			"Endet die Welt am Tag des Einsatzes, zeigt zuerst der Einsatz sein Ergebnis")
 	await _klick("weiter")
 	pruefe(spiel.einsatz == null and spiel.schirm.visible and _sichtbar(spiel, "Ende")
-			and _text(spiel, "EndeText") == "Grund: das Zeitlimit ist erreicht.\nSpieltage: 1\nSeed der Welt: 3",
+			and _text(spiel, "EndeText") == "Grund: das Zeitlimit ist erreicht.\nSpieltage: 1\nTode des Helden: 0\nGerettete: %d\nSeed der Welt: 3"
+					% roundi(welt.gerettete),
 			"Zurück in der Basis steht das Ende der Welt im Bild")
 	await _klick("weiter")
 	pruefe(spiel.welt == welt and root.gui_get_focus_owner() == null,
@@ -267,6 +277,28 @@ func _teste_ende_in_der_basis() -> void:
 				"%s bedient beim Weltende weder Knöpfe noch Regler der Basis" % OS.get_keycode_string(taste))
 	_druecke(spiel, "TagBeenden")
 	pruefe(_text(spiel, "Meldung") == "Die Welt ist beendet." and welt.tag == 1, "Die beendete Welt nimmt keinen weiteren Tag an")
+
+
+## Eine Niederlage mit nur einer Ursache nennt genau diese, ohne Platzhalter.
+## Für jede Ursache, die ein Abschnitt zählt, gibt es einen Satz.
+func _teste_bericht_mit_einer_ursache() -> void:
+	var welt: Welt = _neue_welt()
+	welt.ende = "thron"
+	welt.ursache = "portale"
+	welt.ursachen.assign(["portale"])
+	welt.front.abschnitte[1].gefallen = true
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	var bericht: String = _text(spiel, "EndeText")
+	pruefe(_sichtbar(spiel, "Ende")
+			and bericht.contains("Abschnitt 2 ist gefallen. Die größte Ursache:\n1. %s\n\n" % Spiel.URSACHEN_TEXTE["portale"])
+			and not bericht.contains("2. ") and bericht.ends_with("Seed der Welt: 3"),
+			"Mit einer Ursache nennt der Bericht genau eine")
+	var ohne_text: Array[String] = []
+	for name_ursache: String in welt.front.abschnitte[0].ursachen:
+		if not Spiel.URSACHEN_TEXTE.has(name_ursache):
+			ohne_text.append(name_ursache)
+	pruefe(ohne_text.is_empty() and Spiel.URSACHEN_TEXTE.size() == welt.front.abschnitte[0].ursachen.size(),
+			"Jede Ursache hat einen Satz im Bericht, ohne Satz: %s" % [ohne_text])
 
 
 ## Ein Einsatz, der nicht beginnt, lässt die Basis im Bild und nennt den Grund.

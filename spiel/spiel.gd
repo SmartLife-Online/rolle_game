@@ -22,6 +22,14 @@ const EINSAETZE: Dictionary[String, PackedScene] = {
 	"energie": preload("res://spiel/hoellen_einsatz.tscn"),
 	"verteidigen": preload("res://spiel/verteidigungs_einsatz.tscn"),
 }
+## Ein Satz je Ursache aus Front.Abschnitt.ursachen für den Abschlussbericht.
+const URSACHEN_TEXTE: Dictionary[String, String] = {
+	"truppenmangel": "Zu wenige Verteidiger: Truppen, Befestigung und Held waren schwächer als zu Beginn der Welt.",
+	"schuebe": "Stärkere Dämonen: Mit jedem Schub hat der Fürst den Druck auf die Front erhöht.",
+	"stuerme": "Stürme: Dämonenheere, die sich vor dem Abschnitt gesammelt hatten, haben ihn gestürmt.",
+	"portale": "Offene Portale: Durch Portale kamen zusätzliche Dämonen an den Abschnitt.",
+	"durchbrueche": "Durchbrüche: Solange ein Durchbruch offen war, hat er die Linie jeden Tag zusätzlich geschwächt.",
+}
 
 var welt: Welt
 ## Liefert die Kampfwerte für einen Einsatz. Ohne sie legt jeder Einsatz seine
@@ -120,8 +128,34 @@ func _zeige_ende() -> void:
 	_ende.visible = einsatz == null and not welt.ende.is_empty()
 	if _ende.visible:
 		schirm.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
-		_ende_text.text = "Grund: %s.\nSpieltage: %d\nSeed der Welt: %d" % [
-				StrategieTeil.ENDE_TEXTE.get(welt.ende, welt.ende), welt.tag, welt.seed_wert]
+		_ende_text.text = abschlussbericht(welt)
+
+
+## Der Abschlussbericht einer beendeten Welt: Grund, Tage, Tode, Gerettete und
+## nach einer Niederlage ihre größten Ursachen, die größte zuerst.
+static func abschlussbericht(beendet: Welt) -> String:
+	var zeilen: PackedStringArray = [
+		"Grund: %s." % StrategieTeil.ENDE_TEXTE.get(beendet.ende, beendet.ende),
+		"Spieltage: %d" % beendet.tag,
+		"Tode des Helden: %d" % beendet.held.tode,
+		"Gerettete: %d" % roundi(beendet.gerettete),
+	]
+	if not beendet.ursachen.is_empty():
+		var gefallen: String = ""
+		for abschnitt in beendet.front.abschnitte:
+			if abschnitt.gefallen:
+				gefallen = "Abschnitt %d ist gefallen. " % (abschnitt.nummer + 1)
+		zeilen.append("")
+		var kopf: String = "Die größte Ursache:" if beendet.ursachen.size() == 1 else "Die größten Ursachen:"
+		zeilen.append(gefallen + kopf)
+		for i in beendet.ursachen.size():
+			var name_ursache: String = beendet.ursachen[i]
+			if not URSACHEN_TEXTE.has(name_ursache):
+				push_error("Für die Ursache %s fehlt ein Satz in Spiel.URSACHEN_TEXTE." % name_ursache)
+			zeilen.append("%d. %s" % [i + 1, URSACHEN_TEXTE.get(name_ursache, name_ursache)])
+		zeilen.append("")
+	zeilen.append("Seed der Welt: %d" % beendet.seed_wert)
+	return "\n".join(zeilen)
 
 
 func _lege_taste_an() -> void:
@@ -162,6 +196,8 @@ func _baue_anzeige() -> void:
 	inhalt.add_child(titel)
 	_ende_text = Label.new()
 	_ende_text.name = "EndeText"
+	_ende_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ende_text.custom_minimum_size.x = 640.0
 	inhalt.add_child(_ende_text)
 	var knopf := Button.new()
 	knopf.name = "NeueWelt"

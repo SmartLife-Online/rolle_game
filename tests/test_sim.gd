@@ -19,6 +19,8 @@ func _lauf() -> void:
 	_teste_aktionen_von_aussen()
 	_teste_fehler_von_aussen()
 	_teste_prognose_spanne()
+	_teste_ursachen()
+	_teste_feste_ursachen()
 	_teste_setze()
 	_teste_aufruf()
 
@@ -478,7 +480,7 @@ func _abgelehnt(welt: Welt, aktion: Callable) -> bool:
 
 ## Alles, was eine Handlung an der Welt ändern kann, samt dem Stand des Zufalls.
 func _abdruck(welt: Welt) -> Array:
-	var bild: Array = [welt.tag, welt.ende, welt.ursache, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
+	var bild: Array = [welt.tag, welt.ende, welt.ursache, welt.ursachen.duplicate(), welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.verlorene, welt.gefangene,
 			welt.befreite, welt.statistik.duplicate(), welt.verlauf_linien.duplicate(), welt.held.energie, welt.held.kraft,
 			welt.held.regeneration, welt.held.tode, welt.held.taten, welt.kirche.reserve, welt.fuerst.budget,
@@ -488,6 +490,73 @@ func _abdruck(welt: Welt) -> Array:
 				abschnitt.befestigung, abschnitt.aufmarsch, abschnitt.sturm_tage, abschnitt.portale, abschnitt.bevoelkerung,
 				abschnitt.gefallen, abschnitt.durchbruch_tage, abschnitt.abzug_in])
 	return bild
+
+
+## Nach einer Niederlage nennt die Welt bis zu drei Ursachen des gefallenen Abschnitts,
+## die größte zuerst und nur solche mit Mehrverlust. Die größte bleibt `ursache` für die CSV.
+func _teste_ursachen() -> void:
+	var werte := SimWerte.new()
+	var stimmen: bool = true
+	var niederlagen: int = 0
+	var mit_dreien: int = 0
+	for seed_wert in range(1, 41):
+		var welt := Welt.new(werte, seed_wert, "mittel", "gemischt", 0)
+		welt.spiele()
+		if welt.ende != "thron":
+			stimmen = stimmen and welt.ursachen.is_empty()
+			continue
+		niederlagen += 1
+		var gefallen: Front.Abschnitt = null
+		for abschnitt in welt.front.abschnitte:
+			if abschnitt.gefallen:
+				gefallen = abschnitt
+		var gewichte: Array[float] = []
+		for name_ursache: String in welt.ursachen:
+			gewichte.append(gefallen.ursachen[name_ursache])
+		var sortiert: Array[float] = gewichte.duplicate()
+		sortiert.sort()
+		sortiert.reverse()
+		var positiv: int = 0
+		for name_ursache: String in gefallen.ursachen:
+			positiv += 1 if gefallen.ursachen[name_ursache] > 0.0 else 0
+		stimmen = stimmen and gewichte == sortiert and welt.ursachen.size() == mini(positiv, Welt.URSACHEN_IM_BERICHT) \
+				and welt.ursachen[0] == welt.ursache and gewichte[-1] > 0.0
+		mit_dreien += 1 if welt.ursachen.size() == 3 else 0
+	pruefe(niederlagen > 0 and mit_dreien > 0 and stimmen,
+			"Nach einer Niederlage nennt die Welt bis zu drei Ursachen nach Gewicht, die größte zuerst (%d Niederlagen, %d mit drei)"
+			% [niederlagen, mit_dreien])
+	var bot := Welt.new(werte, 42, "mittel", "gemischt", 0)
+	bot.spiele()
+	pruefe(bot.ende == "thron" and bot.ursachen.size() == 3, "Seed 42 endet am Thron mit drei Ursachen: %s" % [bot.ursachen])
+
+
+## Aus festen Gewichten des gefallenen Abschnitts nennt die Welt die drei größten nach Gewicht.
+## Hat er nur eine Ursache mit Mehrverlust, nennt sie nur diese. Ohne jede bleibt die Liste
+## leer, `ursache` nennt wie bisher die erste.
+func _teste_feste_ursachen() -> void:
+	var faelle: Array[Array] = [
+		[{"schuebe": 1.0, "stuerme": 4.0, "portale": 5.0, "durchbrueche": 2.0, "truppenmangel": 3.0},
+				["portale", "stuerme", "truppenmangel"], "portale", "fünf Ursachen"],
+		[{"portale": 5.0}, ["portale"], "portale", "einer Ursache"],
+		[{}, [], "schuebe", "keiner Ursache"],
+	]
+	for fall in faelle:
+		var gewichte: Dictionary = fall[0]
+		var erwartet: Array[String] = []
+		erwartet.assign(fall[1])
+		var groesste: String = fall[2]
+		var werte := SimWerte.new()
+		werte.profile["chancenlos"] = SimWerte.Profil.new("chancenlos", [0.5, 0.5, 0.5, 0.5], [0.1, 0.1, 0.1, 0.1], 0.0, 0.0)
+		var welt := Welt.new(werte, 5, "chancenlos", Welt.OHNE_BOT, 0)
+		var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
+		for name_ursache: String in abschnitt.ursachen:
+			abschnitt.ursachen[name_ursache] = gewichte.get(name_ursache, 0.0)
+		# Der Endkampf um den Thron hat hier die kleinste Chance. Gewinnt der Held ihn doch, folgt der nächste.
+		for versuch in 50:
+			if welt.ende.is_empty():
+				welt._endkampf(abschnitt)
+		pruefe(welt.ende == "thron" and welt.ursachen == erwartet and welt.ursache == groesste,
+				"Mit %s nennt die Welt %s: %s" % [fall[3], erwartet, welt.ursachen])
 
 
 ## Die Spanne der Prognose: Stürmt das sichtbare Heer, fällt die Linie so früh, wie es
