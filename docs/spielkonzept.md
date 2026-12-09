@@ -29,6 +29,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Die erste Welt hat drei Frontabschnitte mit je zwei Linien. Spätere Welten werden vor allem über zusätzliche Linien länger (Abschnitt 7).
 - Rund acht Freischaltungen für die Account-Stufe, umgesetzt als Regel- und Zahlenänderungen statt als neue Modelle.
 - Körperveränderungen des Helden als Shader- und Leuchteffekte.
+- Der Heldenausbau: Stufen, Attribute, Talente und Ausrüstung (Abschnitt 6, entschieden am 9. Dezember 2026).
 - Der Prolog als spielbare Nachhut-Schlacht mit Standbildern, gespielt nur in der ersten Welt.
 - Die Story-Phasen I bis V, also bis zum Namen „The Revenant“.
 - Das Lauschen am Thron in einfacher Form, mit vorab geschriebenen Texten. Es bleibt, weil der Spieler darüber den Namen „The Revenant“ mithört, den Höhepunkt der Phasen I bis V.
@@ -142,8 +143,21 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Eingebaute Verbesserungen gehen nie verloren.
 - Jeder Tod bringt ein belauschtes Gespräch über diesen Tod.
 - Aussehen des Helden: ein Mann um 40, breitschultrig und muskulös, mit kahl geschorenem Kopf, kurzem Vollbart und einer Brandnarbe über einer Gesichtshälfte (vorgegeben vom Inhaber am 8. Dezember 2026), auf dem Charakterblatt die linke. Das Charakterblatt zeigt ihn in enger dunkler Unterkleidung, ohne Rüstung und ohne Waffe. Waffen sind eigene Modelle (Abschnitt 9).
+- Der Held wird auf drei Wegen stärker, und der Spieler formt ihn dabei nach eigener Wahl (entschieden am 9. Dezember 2026). Vorbild sind klassische Rollenspiele, übernommen werden Grundsätze, keine Inhalte (Abschnitt 4).
+  - **Stufen und Werte:** Mit der Energie, die er sammelt, steigt der Held auf. Jede Stufe bringt Punkte, die der Spieler auf Werte verteilt: mehr aushalten, mehr zaubern, mehr Schaden.
+  - **Talente:** Der Spieler wählt Talente und passt den Helden damit an seine Spielweise an.
+  - **Ausrüstung:** In der Hölle findet der Held Gegenstände, die er anlegt.
 
 **Vorschläge**
+- Einzelheiten zum Heldenausbau, mit Startwerten im [Umsetzungsplan](umsetzungsplan.md), Teil 4a:
+  - Der Held steigt am Thron auf und bezahlt jede Stufe mit eigener Energie (Abschnitt 10). So bleibt Energie für die Front oder für den Helden die zentrale Wahl. Stufen ersetzen die bisherigen Verbesserungen.
+  - Drei Werte: Stärke für den Schaden der Schläge, Zähigkeit für das Leben und Macht für die Zauber.
+  - Zauber kosten Glut, einen Vorrat, der sich im Kampf wieder füllt. Der dämonische Stoß ist der erste Zauber.
+  - Drei Zweige von Talenten: Klinge für den Nahkampf, Bollwerk für das Aushalten und Höllenmacht für die Zauber. Die meisten Talente ändern Werte, das letzte eines Zweigs schaltet eine neue Fähigkeit frei. Eine Welt reicht nicht für alle Talente, damit die Wahl zählt.
+  - Vier Plätze für Ausrüstung: Waffe, Rüstung, Helm und Amulett. Gegenstände haben eine Seltenheit und Boni auf die Werte. Tiefer in der Hölle liegen bessere.
+  - Stufen, Talente und angelegte Ausrüstung sind eingebaute Verbesserungen und bleiben beim Tod. Gefundene Gegenstände zählen bis zur Rückkehr als getragene Beute.
+  - Stufen, Talente und Ausrüstung gelten für eine Welt. In der nächsten baut der Spieler den Helden neu auf, die Account-Stufe gibt ihm Startstufen (Abschnitt 7).
+  - Die dämonischen Verbesserungen an Körperstellen (unten) können später Talente des Zweigs Höllenmacht werden statt eines eigenen Systems.
 - Die Regeneration hat eine Obergrenze. Mit eigener Energie lässt sie sich verkürzen. Bei jedem Tod wägt man dann ab, was gerade wichtiger ist, Zeit oder Stärke.
 - Der Dämon, der den Helden getötet hat, wird zum Ziel. Besiegt ihn der Held nach der Rückkehr, zählt das für die Story (Abschnitt 7). Mittelerde: Mordors Schatten zeigt, wie stark Gegner wirken, die sich erinnern. Das dortige System ist patentiert, vor einer Veröffentlichung prüfen.
 - Der Thron kann den Helden an verschiedene Orte der Hölle schicken. Je tiefer das Ziel, desto mehr eigene Energie kostet der Übergang.
@@ -306,7 +320,10 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - **Konter-Einheiten**, frühestens in Schritt 4: Der Spieler wählt, welche Art Einheit aus der Versorgung entsteht, und Konter-Einheiten kosten zusätzlich Energie für die Front.
 - **Energie:** dämonische Energie aus der Hölle. In der Basis teilt der Spieler sie auf:
   - **Energie für die Front** bezahlt Verteidigungsanlagen und Ausrüstung der Truppen.
-  - **Eigene Energie des Helden** bezahlt seine Verbesserungen, Übergänge in tiefere Höllenebenen und eine kürzere Regeneration. Jeder Tod kostet ihn einen Teil davon.
+  - **Eigene Energie des Helden** bezahlt seine Stufen (Abschnitt 6), Übergänge in tiefere Höllenebenen und eine kürzere Regeneration. Jeder Tod kostet ihn einen Teil davon.
+- **Stufe:** Maß für die Stärke des Helden in einer Welt. Jede Stufe kostet eigene Energie und bringt Punkte für Werte und Talente (Abschnitt 6).
+- **Glut:** der Vorrat des Helden für Zauber im Kampf. Er füllt sich im Kampf wieder und ist keine Währung.
+- **Ausrüstung:** Gegenstände aus der Hölle auf den Plätzen Waffe, Rüstung, Helm und Amulett. Bis zur Rückkehr zählen Funde als Beute (Abschnitt 6).
 - **Beute:** Energie, die der Held in der Hölle bei sich trägt. Aufgeteilt wird sie erst in der Basis, beim Tod geht ein Teil verloren (Abschnitt 6).
 - **Rückhalt der Kirche:** ein Wert von 0 bis 100. Der Spieler gibt ihn für Bitten aus, etwa um Verstärkung für einen Frontabschnitt. Gehaltene Linien, Gerettete und menschlich gebliebene Körperstellen heben ihn, dämonische Verbesserungen senken ihn. Niedriger Rückhalt löst die indirekten Mittel aus der Story aus: weniger Versorgung, weniger Freiwillige, ein Kamerad wendet sich ab. Zum offenen Gegner wird die Kirche in Version 1 nicht, denn sie braucht den Helden ([story.md](story.md), Abschnitt 10).
 - **Gerettete:** Gerettet ist, wer hinter eine gehaltene Linie gebracht wird. Jeder Tag, an dem eine Linie hält, bringt Gerettete. Fällt sie, gehen die Menschen davor verloren. Gerettete heben den Rückhalt der Kirche und zählen für die Account-Erfahrung.
@@ -323,6 +340,7 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
   4. **Ausbau zu Version 1:** Jeder weitere Inhalt kommt einzeln dazu, wenn die Schleife den Bedarf zeigt.
 
   Ziele, Abnahmekriterien und Startwerte stehen im [Umsetzungsplan](umsetzungsplan.md).
+- Die Schritte 1 bis 3 sind als Prototyp abgeschlossen. Er zeigt die Richtung, ist vom fertigen Spiel aber weit entfernt. Schritt 4 baut ihn in Teilen zum Spiel aus: zuerst den Helden, danach Kampfsystem, Höllenräume, Einheiten und Ressourcensystem, dann die übrigen Inhalte von Version 1 (entschieden am 9. Dezember 2026).
 - Vorerst gibt es keine weiteren Analysen auf dem Papier, zwei sind eingearbeitet. Die nächste lohnt sich mit Ergebnissen aus Simulation und Kampf-Probe. Der Prompt dafür steht in [review-prompt.md](review-prompt.md).
 
 ## 12. Offene Fragen
@@ -339,4 +357,5 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - Meshy oder Tripo? Entschieden am 8. Dezember 2026: Tripo. Beide Gratis-Tarife sperren den Export, Imp und Brecher aus Tripos bezahltem Tarif bestehen die Prüfung in Godot, Meshy blieb ungeprüft (Umsetzungsplan, Teil 2b). Offen für T16: Beim Brecher zieht sich in `Sword_Regular_A` die Schulterpanzerung zu einer Fläche, dort zu prüfen als mögliche Handarbeit an den Gewichten. *Geklärt am 8. Dezember 2026:* Der Inhaber hält die Verformung für hinnehmbar, Handarbeit war nicht nötig.
 - Wie gelangt der Held in die nächste Parallelwelt? Ein Vorschlag steht in Abschnitt 7.
 - Für später: Bleibt außer der Account-Stufe etwas zwischen den Welten erhalten, etwa der Ruf des Helden als „Legende“?
+- Bleiben Stufen, Talente oder Ausrüstung des Helden über Welten hinweg erhalten? Vorschlag: nein, wie in Abschnitt 7 entschieden. Jede Welt ist ein neuer Aufbau des Helden, die Account-Stufe gibt Startstufen (Abschnitt 6).
 - Offene Story-Fragen: siehe [story.md](story.md), Abschnitt 16.

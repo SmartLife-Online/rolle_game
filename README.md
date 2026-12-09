@@ -12,7 +12,7 @@ Ein Spiel am Beginn der Umsetzung: Ein Soldat, an einen gestohlenen dämonischen
 - [Tickets](tickets/README.md): die nächsten Arbeitspakete, im Format von Smart Tickets
 - [Technik und Assets für Hellbound](<reports/Technik und Assets für Hellbound.md>): Recherche vom Dezember 2026 mit Empfehlungen zu Engine, Arbeitsablauf mit KI und Erstellung der Assets
 
-Das Repo enthält auch den Code, gebaut mit Godot 4.7.2 und GDScript. Stand: Schritt 3 des Umsetzungsplans, die erste spielbare Schleife. Regeln für die Arbeit mit KI stehen in [AGENTS.md](AGENTS.md).
+Das Repo enthält auch den Code, gebaut mit Godot 4.7.2 und GDScript. Stand: Der Prototyp aus den Schritten 1 bis 3 des Umsetzungsplans ist abgeschlossen, mit der ersten spielbaren Schleife. Schritt 4 baut ihn in Teilen zum Spiel aus, zuerst den Helden. Regeln für die Arbeit mit KI stehen in [AGENTS.md](AGENTS.md).
 
 ## Einrichten unter Windows
 

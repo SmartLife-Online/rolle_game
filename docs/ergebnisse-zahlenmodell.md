@@ -250,3 +250,15 @@ Gegenprobe mit den Seeds 30001, 40001 und 50001, mittleres Profil auf Stufe 0, j
 2. Ob die Dauer der ersten Welt neu kalibriert wird. Die Regel schiebt sie um etwa einen Tag an die obere Grenze. Abhilfe wäre ein kleinerer Wert der Regel oder eine Neukalibrierung bestehender Werte in einem eigenen Ticket.
 
 **Ergebnis vom 8. Dezember 2026**, entschieden vom Inhaber: Zu 1. Befreit wird nebenbei, ohne eigene Einsatzart. So rechnet das Modell bereits. Spielkonzept, Abschnitt 4. Zu 2. Die Dauer der ersten Welt wird jetzt nicht neu kalibriert. Das gehört zur späteren Feinabstimmung, zuerst entsteht die grobe Basis. Regeln und Werte bleiben wie gemessen.
+
+## 9. Dezember 2026: Verbesserungen je Welt
+
+Gemessen für den Heldenausbau (Umsetzungsplan, Teil 4a), ohne Änderung an Regeln oder Werten. Je Profil 300 Welten mit den Seeds 1 bis 300, Strategie „gemischt“, Stufe 0.
+
+| Profil | Verbesserungen je Welt | Eigene Energie am Ende |
+|---|---|---|
+| schwach | 0,95 | 12,5 |
+| mittel | 1,75 | 15,6 |
+| stark | 3,24 | 19,4 |
+
+Die erste Verbesserung kostet 12 Energie, jede weitere 6 mehr (`verbesserung_kosten`, `verbesserung_steigerung`). Für ein Stufensystem mit acht bis zehn Stufen je Welt sind die Schritte zu grob. Ticket T32 teilt sie feiner.

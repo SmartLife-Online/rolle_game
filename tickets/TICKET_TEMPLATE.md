@@ -11,8 +11,8 @@ ergänzen.
   Metadaten. Direkt danach folgt der einzige ```` ```yaml ````-Block des gesamten Tickets mit den sieben Feldern aus
   der Tabelle. Weitere Beispiele stehen in einem ```` ```text ````-Block. Ein zweiter ```` ```yaml ````-Block macht die
   Metadaten ungültig.
-- Die Phasen sind die Schritte des [Umsetzungsplans](../docs/umsetzungsplan.md): `1a`, `1b`, `2`, `3` und `4`.
-  Phase `0` sammelt Arbeitsweise und Werkzeuge, die zu keinem Schritt gehören.
+- Die Phasen sind die Schritte des [Umsetzungsplans](../docs/umsetzungsplan.md): `1a`, `1b`, `2` und `3`, bei
+  Schritt 4 seine Teile `4a` bis `4e`. Phase `0` sammelt Arbeitsweise und Werkzeuge, die zu keinem Schritt gehören.
 - Ein Ticket bleibt kurz: nur die Aufgaben, Kriterien und Hinweise, die das Ergebnis braucht. Je Testfall ein Satz.
 - Ein Ticket beschreibt ein überprüfbares Ergebnis und ist klein genug für einen Durchgang aus Umsetzung und Review.
   Unabhängige Ergebnisse kommen in getrennte Tickets. Reine Mechanik ohne beobachtbares Ergebnis rechtfertigt kein
@@ -46,7 +46,7 @@ ergänzen.
 |---|---|
 | `id` | Ticket-ID `T` plus mindestens zwei Ziffern, identisch zu Dateiname und Kopfzeile. |
 | `titel` | Kurzer, eindeutiger Titel, identisch zur Kopfzeile. |
-| `phase` | Schritt des Umsetzungsplans als String, etwa `"1a"` oder `"2"`. |
+| `phase` | Schritt des Umsetzungsplans als String, etwa `"1a"` oder `"2"`, bei Schritt 4 der Teil, etwa `"4a"`. |
 | `prio` | `P0` kritisch, `P1` hoch, `P2` normal, `P3` nachrangig oder reserviert. |
 | `status` | `todo`, `in_progress`, `review`, `done`, `closed_no_go` oder `reserved` (siehe unten). |
 | `depends_on` | Nur direkte fachliche Vorgänger. `[]`, wenn es keine gibt. |

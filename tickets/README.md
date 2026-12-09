@@ -1,13 +1,13 @@
 # Tickets — Hellbound
 
 Arbeitspakete im Format von Smart Tickets. Die [Ticketvorlage](TICKET_TEMPLATE.md) enthält die Regeln für Format,
-Inhalt und Status. Die Phasen sind die Schritte des [Umsetzungsplans](../docs/umsetzungsplan.md), Phase 0 sammelt
-Arbeitsweise und Werkzeuge.
+Inhalt und Status. Die Phasen sind die Schritte des [Umsetzungsplans](../docs/umsetzungsplan.md), bei Schritt 4 seine
+Teile, etwa 4a. Phase 0 sammelt Arbeitsweise und Werkzeuge.
 
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
 für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
-aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26.
+aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37.
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -61,9 +61,26 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T26](T26.md) | Eine Welt von Anfang bis Ende spielen | 3 | P1 | done |
 | [T27](T27.md) | Abschlussbericht mit den drei größten Ursachen | 3 | P2 | done |
 | [T28](T28.md) | Spielzeiten und Einsätze je Welt aufzeichnen | 3 | P2 | done |
-| [T29](T29.md) | Schritt 3 abnehmen | 3 | P1 | todo |
+| [T29](T29.md) | Schritt 3 abnehmen | 3 | P1 | done |
 | [T30](T30.md) | Normale Hiebe für Imp und Brecher | 3 | P2 | done |
 | [T31](T31.md) | Automatischer Spielstand je Welt | 3 | P1 | done |
+
+## Übersicht Phase 4a: Heldenausbau
+
+| ID | Titel | Phase | Prio | Status |
+|---|---|---|---|---|
+| [T32](T32.md) | Stufen und Punkte des Helden in der Weltsimulation | 4a | P1 | todo |
+| [T33](T33.md) | Heldenbogen in der Basis: aufsteigen und Punkte verteilen | 4a | P1 | todo |
+| [T34](T34.md) | Glut als Vorrat für Zauber | 4a | P1 | todo |
+| [T35](T35.md) | Attribute wirken im Kampf | 4a | P1 | todo |
+| [T36](T36.md) | Talentbaum mit Talenten, die Werte ändern | 4a | P1 | todo |
+| [T37](T37.md) | Erste Fähigkeit aus Talenten: Rundumschlag | 4a | P2 | todo |
+| [T38](T38.md) | Gegenstände und Ausrüstung in der Weltsimulation | 4a | P1 | todo |
+| [T39](T39.md) | Gegenstände in der Hölle finden | 4a | P1 | todo |
+| [T40](T40.md) | Ausrüstung am Thron anlegen | 4a | P1 | todo |
+| [T41](T41.md) | Teil 4a abnehmen | 4a | P1 | todo |
+| [T42](T42.md) | Fähigkeit Eiserne Haut | 4a | P2 | todo |
+| [T43](T43.md) | Fähigkeit Feuerlanze | 4a | P2 | todo |
 
 ## Reihenfolge
 
@@ -78,6 +95,12 @@ T19 ──► T22 ──┬──► T23 ──────────┐
               └──► T25 ──────────┘          ├──► T28 ──┼──► T29
                                             └──► T31 ──┘
 
+T29 ──┬──► T32 ──┬──► T38 ──► T39 ─────┐
+      │          │                     ├──► T40 ─────────────────────┐
+      │          └──► T33 ──┐          │                             │
+      │                     ├──► T35 ──┴──► T36 ──► T37 ──┬──► T42 ──┼──► T41
+      └──► T34 ─────────────┘                             └──► T43 ──┘
+
 T03
 T13
 T04 ──► T12 ──► T05
@@ -89,3 +112,4 @@ jedem Schritt entscheidet, ob es wie geplant weitergeht. T14 bis T19 laufen nach
 in T16, im Rückfall aus Plan 2b schon in T15. Das Abo bei Tripo läuft nach der Entscheidung des Inhabers in T19 weiter. T20 und T21 hängen nur
 an T18 und brauchen kein Abo. T23, T24 und T25 bauen auf T22 auf und können nebeneinander laufen. T30 ändert den Kampf und folgt auf T24, damit T26 und die
 Messungen danach den fertigen Kampf nutzen. T31 folgt auf T26 und liegt vor der Abnahme in T29, damit sich die Welten dafür über mehrere Sitzungen spielen lassen.
+In Teil 4a können T32 und T34 sofort beginnen. Der Strang T38 bis T40 für die Ausrüstung läuft neben dem Strang T35 bis T37 für die Talente. T42 und T43 bauen je eine Fähigkeit auf T37 auf und können nebeneinander laufen.

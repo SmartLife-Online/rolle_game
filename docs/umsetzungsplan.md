@@ -1,6 +1,6 @@
 # Hellbound – Umsetzungsplan
 
-> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 1b ist am 7. Dezember 2026 abgenommen. Die drei offenen Entscheidungen stehen im Spielkonzept (Abschnitte 4, 7 und 10), die Überschlagsrechnung ist an das Modell angepasst. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Teil 2a von Schritt 2 ist am 8. Dezember 2026 abgenommen, alle drei Kriterien sind erfüllt. Entscheidung des Inhabers: Teil 2b beginnt. Der Vergleich von Meshy und Tripo ist am 8. Dezember 2026 entschieden (Ticket T15): Tripo ist das Werkzeug für Teil 2b, Meshy wird nicht gebucht, der bezahlte Monat bei Tripo läuft. Die Charakterblätter für Held, Kriecher und Brecher kommen aus der Higgsfield-API. Bodenschlag und Sprungangriff als Bewegung aus Text aus Tripo sind verworfen (Ticket T18), bis zum Ersatz aus Mixamo (Tickets T20, T21) bleibt der Behelf aus T17 ([Notizen zum technischen Test](technischer-test.md), Tickets T14 bis T19). Teil 2b und damit Schritt 2 sind am 8. Dezember 2026 abgenommen, alle sechs Kriterien sind erfüllt (Ticket T19). Entscheidung des Inhabers: KI-Figuren statt Plan B, 3D, Kamera von schräg oben und Godot sind bestätigt, weiter mit Schritt 3 ohne Testspieler (Tickets T22 bis T29). Das Abo bei Tripo läuft auf Entscheidung des Inhabers weiter. Die Ergebnisse von Schritt 1 stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
+> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 1b ist am 7. Dezember 2026 abgenommen. Die drei offenen Entscheidungen stehen im Spielkonzept (Abschnitte 4, 7 und 10), die Überschlagsrechnung ist an das Modell angepasst. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Teil 2a von Schritt 2 ist am 8. Dezember 2026 abgenommen, alle drei Kriterien sind erfüllt. Entscheidung des Inhabers: Teil 2b beginnt. Der Vergleich von Meshy und Tripo ist am 8. Dezember 2026 entschieden (Ticket T15): Tripo ist das Werkzeug für Teil 2b, Meshy wird nicht gebucht, der bezahlte Monat bei Tripo läuft. Die Charakterblätter für Held, Kriecher und Brecher kommen aus der Higgsfield-API. Bodenschlag und Sprungangriff als Bewegung aus Text aus Tripo sind verworfen (Ticket T18), bis zum Ersatz aus Mixamo (Tickets T20, T21) bleibt der Behelf aus T17 ([Notizen zum technischen Test](technischer-test.md), Tickets T14 bis T19). Teil 2b und damit Schritt 2 sind am 8. Dezember 2026 abgenommen, alle sechs Kriterien sind erfüllt (Ticket T19). Entscheidung des Inhabers: KI-Figuren statt Plan B, 3D, Kamera von schräg oben und Godot sind bestätigt, weiter mit Schritt 3 ohne Testspieler (Tickets T22 bis T29). Das Abo bei Tripo läuft auf Entscheidung des Inhabers weiter. Schritt 3 ist am 9. Dezember 2026 als Prototyp abgeschlossen (Ticket T29). Entscheidung des Inhabers: weiter mit Schritt 4, der den Prototyp in Teilen zum Spiel ausbaut, zuerst den Helden (Teil 4a, Tickets T32 bis T43). Die Ergebnisse von Schritt 1 stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
 
 ## Überblick
 
@@ -10,9 +10,11 @@
 | 1b Zahlenmodell | Trägt die Strategie? | parallel zu 1a | KI baut und wertet aus, du entscheidest |
 | 2 Technischer Test | Kommen KI-erzeugte Modelle mit Animationen ins Spiel? | etwa 1 Woche | du erzeugst Modelle, KI übernimmt den Einbau |
 | 3 Erste spielbare Schleife | Trägt die zentrale Entscheidung eine ganze Welt? | nach Schritt 1 schätzen | gemeinsam |
-| 4 Ausbau zu Version 1 | Welche Inhalte braucht die Schleife? | nach Schritt 3 schätzen | gemeinsam |
+| 4 Ausbau zu Version 1 | Wie wird aus dem Prototyp das Spiel? | je Teil schätzen | gemeinsam |
 
 Nach jedem Schritt wird entschieden, ob es wie geplant weitergeht. Ergebnisse und Entscheidungen fließen ins Spielkonzept zurück.
+
+Die Schritte 1 bis 3 sind der Prototyp und seit dem 9. Dezember 2026 abgeschlossen. Schritt 4 baut ihn Teil für Teil zum Spiel aus.
 
 ## Vorbereitung am PC
 
@@ -185,9 +187,68 @@ Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lize
 - Nach einer Niederlage kann der Spieler sagen, was er anders machen würde.
 - Mit den gemessenen Werten ist die gesamte aktive Spielzeit der ersten Welt neu beurteilt, gegen das Ziel von zwei bis vier Stunden (Spielkonzept, Abschnitt 7). Dabei ist die Annahme aus Plan 1b geprüft, dass Einsätze etwa 80 % der Spielzeit ausmachen und der Rest auf den Strategie-Teil entfällt.
 
+Der Inhaber hält eine aussagekräftige Abnahme des spielbaren Prototyps erst nach deutlicher Überarbeitung der Einheiten, des Ressourcensystems, des Kampfsystems und der Höllenräume für sinnvoll.
+
+Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der Prototyp zeigt die Richtung, ist vom fertigen Spiel aber weit entfernt. Die vier Kriterien sind nicht beurteilt, Messdateien aus abgeschlossenen Welten liegen nicht vor. Beurteilt wird die Schleife nach der Überarbeitung in Schritt 4 (dort „Abnahme der Schleife“). Weiter mit Schritt 4.
+
 ## Schritt 4: Ausbau zu Version 1
 
-Jeder Inhalt kommt einzeln dazu, zuerst ins Zahlenmodell, dann ins Spiel. Nach jedem wird geprüft, ob die Schleife noch trägt und die Zielwerte noch stimmen. Vorschlag für die Reihenfolge:
+**Ziel:** aus dem Prototyp das Spiel machen. Schritt 4 läuft in Teilen, jeder verbessert einen Bereich deutlich. Vor jedem Teil legt der Inhaber fest, was er umfasst. Dann entstehen seine Tickets.
+
+| Teil | Bereich | Stand |
+|---|---|---|
+| 4a | Heldenausbau: Stufen, Attribute, Talente und Ausrüstung | Tickets T32 bis T43 |
+| 4b | Kampfsystem | Umfang offen |
+| 4c | Höllenräume | Umfang offen |
+| 4d | Einheiten und Ressourcensystem | Umfang offen |
+| 4e | Inhalte von Version 1 | Reihenfolge unten |
+
+Die Reihenfolge der Teile 4b bis 4d ist ein Vorschlag.
+
+Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden ändert, kommt zuerst ins Zahlenmodell, dann ins Spiel. Nach jedem wird geprüft, ob die Schleife noch trägt und die Zielwerte noch stimmen.
+
+### Teil 4a: Heldenausbau
+
+**Ziel:** Der Held wird in jeder Welt spürbar stärker, und der Spieler formt ihn nach eigener Wahl ([Spielkonzept, Abschnitt 6](spielkonzept.md#6-held-thron-und-tod)).
+
+**Ausgangslage**
+- Im Prototyp kauft der Spieler „Verbesserungen“. Sie wirken nur im Zahlenmodell, im gespielten Kampf ändern sie nichts.
+- Im Zahlenmodell reicht die eigene Energie einer Welt für wenige Verbesserungen: im Mittel 1,0 beim schwachen, 1,8 beim mittleren und 3,2 beim starken Profil ([Ergebnisse](ergebnisse-zahlenmodell.md), 9. Dezember 2026). Ein Stufensystem braucht feinere Schritte.
+
+**Inhalt.** Zahlen und Namen sind Startwerte.
+- **Stufen:** Am Thron steigt der Held mit eigener Energie auf, mit steigenden Kosten. Stufen ersetzen die Verbesserungen und sind feiner: etwa acht bis zehn Stufen je Welt beim mittleren Profil, bei etwa gleicher Stärke je Energie wie bisher.
+- **Attribute:** Jede Stufe bringt zwei Punkte für drei Werte: Stärke (Schaden der Schläge), Zähigkeit (Leben) und Macht (Glut und Schaden der Zauber).
+- **Glut:** der Vorrat für Zauber im Kampf. Er füllt sich im Kampf wieder. Der dämonische Stoß ist der erste Zauber.
+- **Talente:** Jede Stufe bringt einen Talentpunkt. Drei Zweige mit je fünf Talenten: Klinge (Nahkampf), Bollwerk (Aushalten) und Höllenmacht (Zauber). Ein Talent setzt das davor im Zweig voraus. Vier Talente je Zweig ändern Werte, das letzte schaltet eine neue Fähigkeit frei. Eine Welt reicht nicht für alle Talente.
+- **Ausrüstung:** Gegenstände findet der Held in der Hölle. Die Ausgänge zeigen vorher, welcher Raum einen bringt. Vier Plätze: Waffe, Rüstung, Helm und Amulett. Jeder Gegenstand hat eine Seltenheit und ein bis drei Boni, erzeugt mit Seed. Weiter hinten liegen bessere. Angelegt wird am Thron.
+- **Tod:** Gefundene Gegenstände zählen als getragene Beute, beim Tod geht ein Teil verloren. Stufen, Talente und angelegte Ausrüstung bleiben.
+- **Heldenbogen:** eine Ansicht in der Basis für Stufe, Punkte, Talente und Ausrüstung.
+- Stufen, Talente und Ausrüstung gelten für eine Welt (Spielkonzept, Abschnitt 7).
+
+**Nicht enthalten:** Ausrüstung, die an der Figur zu sehen ist, Bilder für Gegenstände, Gegenstände am Boden zum Aufheben, Händler und Herstellen, Umverteilen vergebener Punkte und die Körperveränderungen.
+
+**Abnahme.** Der Inhaber spielt mindestens eine Welt:
+- Der Held steigt in einer Welt mehrmals auf, und jede Stufe ist im Kampf zu spüren.
+- Zwei Helden mit verschiedenen Talenten spielen sich verschieden.
+- Ein angelegter Gegenstand ändert die Werte des Helden sichtbar, und die Aussicht auf Gegenstände beeinflusst den Weg durch die Räume.
+- Energie für die Front oder für den Helden bleibt eine echte Wahl.
+- Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
+
+### Teile 4b bis 4d
+
+Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
+
+- **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente.
+- **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9).
+- **4d Einheiten und Ressourcensystem:** Art der Einheiten und Konter-Einheiten, Verwendung der Energie für die Front (Abschnitt 10).
+
+### Abnahme der Schleife
+
+Die vier Kriterien aus Schritt 3 gelten weiter. Der Inhaber beurteilt sie nach den Teilen 4a bis 4d, mit den Messwerten aus abgeschlossenen Welten (Ticket T28).
+
+### Teil 4e: Inhalte von Version 1
+
+Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt hier:
 
 1. Portale schließen und das Portal-Budget des Fürsten.
 2. Die Kirche: Rückhalt, Bitten und Absichten in der Prognose.
