@@ -1,8 +1,9 @@
 class_name Gegner
 extends CharacterBody3D
-## Imp und Brecher. Beide jagen den Helden und kündigen jeden Angriff
-## am Boden an: der Imp mit einer Linie, der Brecher mit einem Kreis.
-## Die Anzeige füllt sich, bis der Angriff kommt.
+## Imp und Brecher. Beide jagen den Helden und kündigen ihren großen Angriff
+## am Boden an: der Imp den Ansturm mit einer Linie, der Brecher den
+## Bodenschlag mit einem Kreis. Die Anzeige füllt sich, bis der Angriff kommt.
+## Aus der Nähe schlagen beide Hiebe, ohne Marke am Boden.
 ##
 ## Aussehen: die Figur der Art aus KampfWerte mit einem Clip je Rolle, sonst
 ## Grundformen. Welcher Clip spielt, folgt aus dem Zustand (rolle()).
@@ -10,9 +11,14 @@ extends CharacterBody3D
 signal besiegt(gegner: Gegner)
 
 enum Art { IMP, BRECHER }
-enum Zustand { ERSCHEINEN, JAGEN, ANKUENDIGEN, ANGRIFF, ERHOLEN, TAUMELN, TOT }
+enum Zustand { ERSCHEINEN, JAGEN, ANKUENDIGEN, ANGRIFF, HIEB, ERHOLEN, TAUMELN, TOT }
 
 const ENTFERNEN_NACH: float = 0.3
+## So weit innerhalb der Reichweite seines Hiebs bleibt ein Gegner stehen.
+const HIEB_NAEHER: float = 0.1
+## Grundformen: So weit weicht der Körper im Ausholen zurück und stößt im
+## Treffermoment vor.
+const HIEB_BEWEGUNG: float = 0.3
 
 var art: Art
 var werte: KampfWerte
@@ -23,6 +29,9 @@ var max_leben: float
 var radius: float
 ## Die Figur aus KampfWerte, etwa imp_figur. null bedeutet Grundformen.
 var figur: Figur.Exemplar
+## Eigene Abklingzeit des großen Angriffs, also von Ansturm oder Bodenschlag.
+## Solange sie läuft, schlägt der Gegner nur Hiebe.
+var gross_wartet: float = 0.0
 
 # Werte der Art, beim Erzeugen aus KampfWerte übernommen.
 var _tempo: float
@@ -31,17 +40,25 @@ var _schaden: float
 var _rueckstoss_auf_held: float
 var _erholung: float
 var _angriffsabstand: float
-var _abklingzeit_nach_angriff: float
+var _gross_abklingzeit: float
 var _standfestigkeit: int
 var _masse: float
 var _taumeln: float
 var _hoehe: float
+var _hieb_ausholen: float
+var _hieb_nachlauf: float
+var _hieb_reichweite: float
+var _hieb_winkel: float
+var _hieb_schaden: float
+var _hieb_rueckstoss: float
+var _hieb_abklingzeit: float
 
 var _zeit: float = 0.0
 var _abklingzeit: float = 0.0
 var _angriffs_richtung: Vector3 = Vector3.FORWARD
 var _gesprungen: float = 0.0
 var _held_getroffen: bool = false
+var _hieb_geprueft: bool = false
 var _rueckstoss: Vector3 = Vector3.ZERO
 var _blitz: float = 0.0
 var _seite: float = 1.0
@@ -75,11 +92,18 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 		_rueckstoss_auf_held = werte.imp_rueckstoss
 		_erholung = werte.imp_erholung
 		_angriffsabstand = werte.imp_angriffsabstand
-		_abklingzeit_nach_angriff = werte.imp_abklingzeit
+		_gross_abklingzeit = werte.imp_abklingzeit
 		_standfestigkeit = werte.imp_standfestigkeit
 		_masse = werte.imp_masse
 		_taumeln = werte.imp_taumeln
 		_hoehe = 1.0
+		_hieb_ausholen = werte.imp_hieb_ausholen
+		_hieb_nachlauf = werte.imp_hieb_nachlauf
+		_hieb_reichweite = werte.imp_hieb_reichweite
+		_hieb_winkel = werte.imp_hieb_winkel
+		_hieb_schaden = werte.imp_hieb_schaden
+		_hieb_rueckstoss = werte.imp_hieb_rueckstoss
+		_hieb_abklingzeit = werte.imp_hieb_abklingzeit
 	else:
 		name = "Brecher"
 		max_leben = werte.brecher_leben
@@ -90,11 +114,18 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 		_rueckstoss_auf_held = werte.brecher_rueckstoss
 		_erholung = werte.brecher_erholung
 		_angriffsabstand = werte.brecher_angriffsabstand
-		_abklingzeit_nach_angriff = werte.brecher_abklingzeit
+		_gross_abklingzeit = werte.brecher_bodenschlag_abklingzeit
 		_standfestigkeit = werte.brecher_standfestigkeit
 		_masse = werte.brecher_masse
 		_taumeln = werte.brecher_taumeln
 		_hoehe = 2.0
+		_hieb_ausholen = werte.brecher_hieb_ausholen
+		_hieb_nachlauf = werte.brecher_hieb_nachlauf
+		_hieb_reichweite = werte.brecher_hieb_reichweite
+		_hieb_winkel = werte.brecher_hieb_winkel
+		_hieb_schaden = werte.brecher_hieb_schaden
+		_hieb_rueckstoss = werte.brecher_hieb_rueckstoss
+		_hieb_abklingzeit = werte.brecher_hieb_abklingzeit
 	leben = max_leben
 	_baue_figur()
 	_setze_kollision(false)
@@ -109,7 +140,7 @@ func ist_aktiv() -> bool:
 
 
 func greift_an() -> bool:
-	return zustand == Zustand.ANKUENDIGEN or zustand == Zustand.ANGRIFF
+	return zustand == Zustand.ANKUENDIGEN or zustand == Zustand.ANGRIFF or zustand == Zustand.HIEB
 
 
 ## Lädt und prüft die Figur einer Art. Liefert null für die Grundformen, bei
@@ -133,8 +164,8 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 ## Ankündigung.
 static func rollen_der_art(gegner_art: Art) -> Array[String]:
 	if gegner_art == Art.IMP:
-		return ["stehen", "laufen", "ankuendigen", "angriff", "erholen", "treffer", "tod"]
-	return ["stehen", "laufen", "ankuendigen", "erholen", "treffer", "tod"]
+		return ["stehen", "laufen", "ankuendigen", "angriff", "hieb", "erholen", "treffer", "tod"]
+	return ["stehen", "laufen", "ankuendigen", "hieb", "erholen", "treffer", "tod"]
 
 
 ## Die Rolle der Animation, allein aus dem Zustand und, beim Jagen, ob sich
@@ -145,6 +176,8 @@ func rolle() -> String:
 			return "ankuendigen"
 		Zustand.ANGRIFF:
 			return "angriff"
+		Zustand.HIEB:
+			return "hieb"
 		Zustand.ERHOLEN:
 			return "erholen"
 		Zustand.TAUMELN:
@@ -170,6 +203,10 @@ func nimm_treffer(schaden: float, richtung: Vector3, rueckstoss: float, wucht: i
 		_sterben()
 		return
 	if wucht >= _standfestigkeit:
+		if zustand == Zustand.ERHOLEN:
+			gross_wartet = _gross_abklingzeit
+		elif zustand == Zustand.HIEB and _hieb_geprueft:
+			_abklingzeit = _hieb_abklingzeit
 		_anzeige_aus()
 		zustand = Zustand.TAUMELN
 		_zeit = 0.0
@@ -179,6 +216,7 @@ func _physics_process(delta: float) -> void:
 	_zeit += delta
 	_blitz = maxf(0.0, _blitz - delta)
 	_abklingzeit = maxf(0.0, _abklingzeit - delta)
+	gross_wartet = maxf(0.0, gross_wartet - delta)
 	_aktualisiere_aussehen(delta)
 	if zustand == Zustand.ERSCHEINEN:
 		_erscheinen_marke.scale = Vector3.ONE * (0.6 + 0.4 * sin(_zeit * 18.0))
@@ -207,12 +245,15 @@ func _physics_process(delta: float) -> void:
 			_ankuendigen_fortsetzen()
 		Zustand.ANGRIFF:
 			bewegung = _sprung_fortsetzen(delta, held)
+		Zustand.HIEB:
+			_hieb_fortsetzen(held)
 		Zustand.ERHOLEN:
 			for arm in _arme:
 				arm.position.y = lerpf(arm.position.y, 1.0, 0.08)
 			if _zeit >= _erholung:
 				zustand = Zustand.JAGEN
-				_abklingzeit = _abklingzeit_nach_angriff
+				# Die Pause sperrt nur den nächsten großen Angriff, ein Hieb folgt sofort.
+				gross_wartet = _gross_abklingzeit
 		Zustand.TAUMELN:
 			if _zeit >= _taumeln:
 				zustand = Zustand.JAGEN
@@ -234,15 +275,27 @@ func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 	if held.zustand == Held.Zustand.TOT:
 		return Vector3.ZERO
 	_drehe_zu(richtung)
-	if abstand <= _angriffsabstand and _abklingzeit <= 0.0 and probe.angriff_frei():
-		_ankuendigen_beginnen(richtung)
+	# Der große Angriff hat eine eigene Abklingzeit. Der Imp stürmt zudem nur
+	# aus der Ferne an.
+	var ansturm_zone: bool = art == Art.IMP and abstand >= werte.imp_ansturm_ab
+	var gross: bool = abstand <= _angriffsabstand and gross_wartet <= 0.0 and (ansturm_zone or art == Art.BRECHER)
+	var hieb: bool = abstand <= _hieb_reichweite + werte.held_radius
+	if (gross or hieb) and _abklingzeit <= 0.0 and probe.angriff_frei():
+		if gross:
+			_ankuendigen_beginnen(richtung)
+		else:
+			_hieb_beginnen(richtung)
 		return Vector3.ZERO
 	var bewegung := Vector3.ZERO
-	var wunschabstand: float = _angriffsabstand * (0.8 if art == Art.IMP else 0.7)
+	# Hiebabstand. Nur der Imp in der Zone des Ansturms hält Abstand.
+	var wunschabstand: float = _hieb_reichweite + werte.held_radius - HIEB_NAEHER
+	if ansturm_zone:
+		wunschabstand = _angriffsabstand * 0.8
 	if abstand > wunschabstand:
 		bewegung = richtung * _tempo
-	elif art == Art.IMP:
+	elif ansturm_zone:
 		# Kreisen, bis ein Angriff frei ist. Das verteilt die Imps um den Helden.
+		# In Hiebnähe bleibt der Imp stehen.
 		bewegung = Vector3(-richtung.z, 0.0, richtung.x) * _seite * _tempo * 0.5
 	bewegung += _abstand_zu_anderen() * _tempo
 	return bewegung.limit_length(_tempo)
@@ -311,6 +364,33 @@ func _sprung_fortsetzen(delta: float, held: Held) -> Vector3:
 	return _angriffs_richtung * werte.imp_sprung_tempo
 
 
+## Der Hieb: Die Richtung steht ab dem Beginn fest, der Gegner steht still.
+func _hieb_beginnen(richtung: Vector3) -> void:
+	zustand = Zustand.HIEB
+	_zeit = 0.0
+	_hieb_geprueft = false
+	_angriffs_richtung = richtung
+	look_at(position + richtung, Vector3.UP)
+
+
+## Nach dem Ausholen eine Prüfung, ob der Held im Bogen steht, dann der Nachlauf.
+func _hieb_fortsetzen(held: Held) -> void:
+	if not _hieb_geprueft and _zeit >= _hieb_ausholen:
+		_hieb_geprueft = true
+		if KampfProbe.im_bogen(position, _angriffs_richtung, _hieb_reichweite, _hieb_winkel, held.position, werte.held_radius):
+			held.nimm_schaden(_hieb_schaden, position, _hieb_rueckstoss, false)
+	if figur == null:
+		# Der Körper weicht im Ausholen zurück und stößt im Treffermoment vor.
+		if _hieb_geprueft:
+			_figur.position.z = lerpf(-HIEB_BEWEGUNG, 0.0, clampf((_zeit - _hieb_ausholen) / _hieb_nachlauf, 0.0, 1.0))
+		else:
+			_figur.position.z = lerpf(0.0, HIEB_BEWEGUNG, clampf(_zeit / _hieb_ausholen, 0.0, 1.0))
+	if _zeit >= _hieb_ausholen + _hieb_nachlauf:
+		_anzeige_aus()
+		zustand = Zustand.JAGEN
+		_abklingzeit = _hieb_abklingzeit
+
+
 func _bodenschlag() -> void:
 	var mitte: Vector3 = position - global_basis.z * werte.brecher_schlag_vorne
 	mitte.y = 0.0
@@ -350,10 +430,13 @@ func _setze_kollision(an: bool) -> void:
 	collision_mask = (Held.EBENE_WELT | Held.EBENE_HELD | Held.EBENE_GEGNER) if an else Held.EBENE_WELT
 
 
+## Nimmt zurück, was einen Angriff zeigt: Marke am Boden, Kauern und die
+## Bewegung des Hiebs.
 func _anzeige_aus() -> void:
 	_anzeige.visible = false
 	_anzeige_fuellung.visible = false
 	_figur.scale.y = 1.0
+	_figur.position.z = 0.0
 
 
 func _drehe_zu(richtung: Vector3) -> void:

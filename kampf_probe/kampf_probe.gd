@@ -158,7 +158,8 @@ func figur_der_art(art: Gegner.Art) -> Figur:
 	return _gegner_figuren[art]
 
 
-## Begrenzt, wie viele Gegner gleichzeitig ankündigen oder angreifen.
+## Begrenzt, wie viele Gegner gleichzeitig ankündigen oder angreifen, Hiebe
+## eingeschlossen.
 func angriff_frei() -> bool:
 	var laufend: int = 0
 	for einer in gegner:
@@ -170,24 +171,32 @@ func angriff_frei() -> bool:
 ## Trifft alle Gegner in einem Bogen vor dem Helden. Liefert die Zahl der Treffer.
 func treffe_im_bogen(ursprung: Vector3, richtung: Vector3, reichweite: float, winkel: float,
 		schaden: float, rueckstoss: float, wucht: int) -> int:
-	var halber_winkel: float = deg_to_rad(winkel) * 0.5
 	var treffer: int = 0
 	for einer: Gegner in gegner.duplicate():
-		if not einer.ist_aktiv():
+		if not einer.ist_aktiv() or not im_bogen(ursprung, richtung, reichweite, winkel, einer.position, einer.radius):
 			continue
 		var weg: Vector3 = einer.position - ursprung
 		weg.y = 0.0
-		var abstand: float = weg.length()
-		if abstand > reichweite + einer.radius:
-			continue
-		if abstand > 0.01:
-			# Der Körper zählt mit: ein Treffer am Rand des Bogens reicht.
-			var spielraum: float = asin(minf(1.0, einer.radius / abstand))
-			if richtung.angle_to(weg) > halber_winkel + spielraum:
-				continue
-		einer.nimm_treffer(schaden, weg.normalized() if abstand > 0.01 else richtung, rueckstoss, wucht)
+		einer.nimm_treffer(schaden, weg.normalized() if weg.length() > 0.01 else richtung, rueckstoss, wucht)
 		treffer += 1
 	return treffer
+
+
+## Steht ein Ziel mit Radius `ziel_radius` im Bogen um `richtung`? Die
+## Reichweite zählt vom Ursprung bis zum Rand des Ziels. Für die Schläge des
+## Helden und die Hiebe der Gegner.
+static func im_bogen(ursprung: Vector3, richtung: Vector3, reichweite: float, winkel: float,
+		ziel: Vector3, ziel_radius: float) -> bool:
+	var weg: Vector3 = ziel - ursprung
+	weg.y = 0.0
+	var abstand: float = weg.length()
+	if abstand > reichweite + ziel_radius:
+		return false
+	if abstand <= 0.01:
+		return true
+	# Der Körper zählt mit: ein Treffer am Rand des Bogens reicht.
+	var spielraum: float = asin(minf(1.0, ziel_radius / abstand))
+	return richtung.angle_to(weg) <= deg_to_rad(winkel) * 0.5 + spielraum
 
 
 ## Trifft alle Gegner im Umkreis und wirft sie nach außen.

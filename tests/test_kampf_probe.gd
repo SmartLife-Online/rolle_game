@@ -17,6 +17,16 @@ func _lauf() -> void:
 	await _teste_bodenschlag()
 	await _teste_reaktion_imp()
 	await _teste_reaktion_brecher()
+	await _teste_hieb_trifft()
+	await _teste_bodenschlag_nach_hieb()
+	await _teste_hieb_verfehlt()
+	await _teste_angriffswahl_imp()
+	await _teste_angriffswahl_brecher()
+	await _teste_unterbrochene_erholung()
+	await _teste_hieb_belegt_platz()
+	await _teste_hieb_abbruch()
+	await _teste_hiebpause_bei_abbruch()
+	await _teste_hieb_grundformen()
 	await _teste_wellen()
 	await _teste_tod_und_neustart()
 	await _teste_rollen(false)
@@ -192,6 +202,365 @@ func _teste_reaktion_brecher() -> void:
 	Input.action_release(weg)
 	await warte(werte.brecher_ankuendigung + 0.1)
 	pruefe(held.leben == werte.held_leben, "Ausweichen nach der Reaktionszeit entgeht dem Bodenschlag")
+
+
+## Wartet, bis der Gegner einen Hieb beginnt.
+func _bis_hieb(einer: Gegner, sekunden: float = 2.0) -> bool:
+	return await warte_bis(func() -> bool: return einer.zustand == Gegner.Zustand.HIEB, sekunden)
+
+
+## Zählt die Physikbilder vom Beginn eines Hiebs bis zum Schaden am Helden und
+## liefert sie als Sekunden, -1 ohne Treffer.
+func _zeit_bis_treffer(held: Held, sekunden: float) -> float:
+	var leben_vorher: float = held.leben
+	for bild: int in ceili(sekunden * 60.0):
+		if held.leben < leben_vorher:
+			return bild / 60.0
+		await physics_frame
+	return -1.0
+
+
+## Ohne sichtbare Marke am Boden? Die Marken sind die Bodenflächen des Gegners.
+func _ohne_marke(einer: Gegner) -> bool:
+	for kind: Node in einer.get_children():
+		var flaeche := kind as MeshInstance3D
+		if flaeche != null and flaeche.visible:
+			return false
+	return true
+
+
+func _teste_hieb_trifft() -> void:
+	var werte := KampfWerte.new()
+	pruefe(werte.imp_hieb_reichweite + werte.held_radius < werte.schlag_reichweite[0] + werte.imp_radius
+			and werte.brecher_hieb_reichweite + werte.held_radius < werte.schlag_reichweite[0] + werte.brecher_radius,
+			"Der erste Schlag des Helden reicht weiter als der Hieb jeder Art")
+	# Die Reichweite zählt bis zum Rand des Ziels, der Winkel bis zu dessen Rand.
+	var vorn := Vector3.FORWARD
+	pruefe(KampfProbe.im_bogen(Vector3.ZERO, vorn, 1.6, 110.0, vorn * 1.95, 0.4)
+			and not KampfProbe.im_bogen(Vector3.ZERO, vorn, 1.6, 110.0, vorn * 2.05, 0.4),
+			"Der Bogen reicht bis Reichweite plus Radius des Ziels")
+	pruefe(KampfProbe.im_bogen(Vector3.ZERO, vorn, 1.6, 110.0, Vector3(1.0, 0.0, -0.5), 0.4)
+			and not KampfProbe.im_bogen(Vector3.ZERO, vorn, 1.6, 110.0, Vector3(0.0, 0.0, 1.0), 0.4),
+			"Der Bogen trifft ein Ziel am Rand des Winkels, aber keines im Rücken")
+
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	werte = probe.werte
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.0, true)
+	pruefe(await _bis_hieb(imp), "Ein Imp 1,0 m vor dem Helden beginnt einen Hieb")
+	pruefe(imp.greift_an() and _ohne_marke(imp), "Der Hieb des Imps belegt einen Platz und zeigt keine Marke am Boden")
+	var nach: float = await _zeit_bis_treffer(held, 1.0)
+	pruefe(absf(nach - werte.imp_hieb_ausholen) < 0.04, "Der Hieb des Imps trifft %.1f s nach Beginn (nach %.2f s)" % [
+			werte.imp_hieb_ausholen, nach])
+	pruefe(is_equal_approx(werte.held_leben - held.leben, werte.imp_hieb_schaden), "Der Hieb des Imps macht %d Schaden (macht %.1f)" % [
+			int(werte.imp_hieb_schaden), werte.held_leben - held.leben])
+	pruefe(_ohne_marke(imp), "Auch im Treffermoment zeigt der Hieb keine Marke")
+	pruefe(not held.ist_unverwundbar(), "Ein Hieb macht den Helden nicht unverwundbar")
+	var zurueck := await warte_bis(func() -> bool: return imp.zustand == Gegner.Zustand.JAGEN, werte.imp_hieb_nachlauf + 0.1)
+	pruefe(zurueck, "Nach dem Nachlauf jagt der Imp wieder")
+
+	# Brecher: Solange die Abklingzeit des Bodenschlags läuft, schlägt er Hiebe.
+	probe = await _neue_probe(false)
+	held = probe.held
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 1.9, true)
+	brecher.gross_wartet = 5.0
+	pruefe(await _bis_hieb(brecher), "Ein Brecher mit laufender Abklingzeit des Bodenschlags beginnt einen Hieb")
+	pruefe(_ohne_marke(brecher), "Der Hieb des Brechers zeigt keine Marke am Boden")
+	nach = await _zeit_bis_treffer(held, 1.0)
+	pruefe(absf(nach - werte.brecher_hieb_ausholen) < 0.04, "Der Hieb des Brechers trifft %.1f s nach Beginn (nach %.2f s)" % [
+			werte.brecher_hieb_ausholen, nach])
+	pruefe(is_equal_approx(werte.held_leben - held.leben, werte.brecher_hieb_schaden), "Der Hieb des Brechers macht %d Schaden (macht %.1f)" % [
+			int(werte.brecher_hieb_schaden), werte.held_leben - held.leben])
+
+
+func _teste_bodenschlag_nach_hieb() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3.RIGHT * 1.8, true)
+	pruefe(await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5),
+			"Der Brecher kündigt vor dem Hieb des Imps seinen Bodenschlag an")
+	# Die Erscheinenssperre des Imps und sein Ausholen fallen in die Ankündigung.
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3.LEFT, true)
+	pruefe(await _bis_hieb(imp), "Der Imp beginnt seinen Hieb")
+	await _zeit_bis_treffer(held, werte.imp_hieb_ausholen + 0.1)
+	pruefe(brecher.zustand == Gegner.Zustand.ANKUENDIGEN and is_equal_approx(
+			werte.held_leben - held.leben, werte.imp_hieb_schaden), "Der Imp trifft vor dem Bodenschlag")
+	var abstand: float = await _zeit_bis_treffer(held, werte.held_unverwundbar_nach_treffer)
+	pruefe(abstand > 0.0 and abstand < werte.held_unverwundbar_nach_treffer
+			and is_equal_approx(werte.held_leben - held.leben, werte.imp_hieb_schaden + werte.brecher_schaden),
+			"Der Bodenschlag direkt nach dem Hieb verursacht seinen vollen Schaden")
+
+
+## Der Hieb prüft den Helden an dessen Position im Treffermoment.
+func _teste_hieb_verfehlt() -> void:
+	# [Art, Abstand beim Start, Versatz im Ausholen als Vielfaches der Blickrichtung des Gegners, Beschreibung]
+	var faelle: Array = [
+		[Gegner.Art.IMP, 1.0, 1.6, "außerhalb der Reichweite"],
+		[Gegner.Art.IMP, 1.0, -1.0, "im Rücken des Imps"],
+		[Gegner.Art.BRECHER, 1.9, 2.15, "außerhalb der Reichweite"],
+	]
+	for fall: Array in faelle:
+		var probe := await _neue_probe(false)
+		var held := probe.held
+		var art: Gegner.Art = fall[0]
+		var abstand: float = fall[1]
+		var versatz: float = fall[2]
+		var einer := probe.gegner_erzeugen(art, held.position + held.blick * abstand, true)
+		einer.gross_wartet = 5.0
+		var wer: String = Gegner.Art.keys()[art]
+		pruefe(await _bis_hieb(einer), "%s: beginnt einen Hieb, bevor der Held versetzt wird" % wer)
+		await warte(0.1)
+		held.position = einer.position - einer.global_basis.z * versatz
+		var ausholen: float = probe.werte.imp_hieb_ausholen if art == Gegner.Art.IMP else probe.werte.brecher_hieb_ausholen
+		await warte(ausholen)
+		pruefe(held.leben == probe.werte.held_leben, "%s: Der Hieb trifft den Helden nicht %s" % [wer, fall[3]])
+
+	# Gegenprobe mit dem Brecher: Knapp innerhalb der Reichweite trifft der Hieb.
+	# Ohne held_radius in der Formel träfe er dort nicht.
+	var gegenprobe := await _neue_probe(false)
+	var ziel := gegenprobe.held
+	var brecher := gegenprobe.gegner_erzeugen(Gegner.Art.BRECHER, ziel.position + ziel.blick * 1.9, true)
+	brecher.gross_wartet = 5.0
+	await _bis_hieb(brecher)
+	await warte(0.1)
+	ziel.position = brecher.position - brecher.global_basis.z * 1.95
+	await warte(gegenprobe.werte.brecher_hieb_ausholen)
+	pruefe(is_equal_approx(gegenprobe.werte.held_leben - ziel.leben, gegenprobe.werte.brecher_hieb_schaden),
+			"Brecher: Der Hieb trifft den Helden bei 1,95 m, innerhalb von Reichweite plus held_radius")
+
+
+func _teste_angriffswahl_imp() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	# Knapp über imp_ansturm_ab stürmt er an, mit Linie wie bisher.
+	var ferner := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * (werte.imp_ansturm_ab + 0.2), true)
+	var stuermt := await warte_bis(func() -> bool: return ferner.greift_an(), 1.5)
+	pruefe(stuermt and ferner.zustand == Gegner.Zustand.ANKUENDIGEN and not _ohne_marke(ferner),
+			"Ein Imp zwischen imp_ansturm_ab und imp_angriffsabstand kündigt den Ansturm mit Linie an")
+
+	probe = await _neue_probe(false)
+	held = probe.held
+	var naher := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 2.0, true)
+	var start: float = naher.position.distance_to(held.position)
+	var greift_an := await warte_bis(func() -> bool: return naher.greift_an(), 2.0)
+	var abstand: float = naher.position.distance_to(held.position)
+	pruefe(greift_an and naher.zustand == Gegner.Zustand.HIEB, "Ein Imp bei 2,0 m schlägt einen Hieb statt anzustürmen")
+	pruefe(abstand < start - 0.3 and abstand <= werte.imp_hieb_reichweite + werte.held_radius + 0.01,
+			"Der Imp ist dafür herangelaufen (von %.2f m auf %.2f m)" % [start, abstand])
+	var nach: float = await _zeit_bis_treffer(held, 1.0)
+	pruefe(nach >= 0.0 and is_equal_approx(werte.held_leben - held.leben, werte.imp_hieb_schaden), "Der Hieb nach dem Heranlaufen trifft")
+	# Auch nach der Pause bleibt er beim Hieb und weicht nicht für einen Ansturm zurück.
+	await warte_bis(func() -> bool: return naher.zustand == Gegner.Zustand.JAGEN, 1.0)
+	var wieder := await warte_bis(func() -> bool: return naher.greift_an(), werte.imp_hieb_abklingzeit + 0.5)
+	pruefe(wieder and naher.zustand == Gegner.Zustand.HIEB, "Nach der Pause folgt der nächste Hieb, kein Ansturm")
+
+	# Nach einem Ansturm bleibt der Imp beim Helden stehen und schlägt einen Hieb.
+	probe = await _neue_probe(false)
+	held = probe.held
+	var stuermer := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.5, true)
+	await warte_bis(func() -> bool: return stuermer.zustand == Gegner.Zustand.ERHOLEN, 3.0)
+	var jagt := await warte_bis(func() -> bool: return stuermer.zustand == Gegner.Zustand.JAGEN, werte.imp_erholung + 0.2)
+	pruefe(jagt, "Nach Ansturm und Erholung jagt der Imp wieder")
+	var hiebabstand: float = werte.imp_hieb_reichweite + werte.held_radius - Gegner.HIEB_NAEHER
+	var weg_in_hiebnaehe: float = 0.0
+	var ort: Vector3 = stuermer.position
+	var bis_hieb: float = 0.0
+	for bild: int in ceili((werte.imp_abklingzeit + 1.0) * 60.0):
+		if stuermer.zustand != Gegner.Zustand.JAGEN:
+			break
+		bis_hieb = (bild + 1) / 60.0
+		if stuermer.position.distance_to(held.position) <= hiebabstand:
+			weg_in_hiebnaehe += stuermer.position.distance_to(ort)
+		ort = stuermer.position
+		await physics_frame
+	pruefe(stuermer.zustand == Gegner.Zustand.HIEB, "Nach dem Ansturm schlägt der Imp einen Hieb (ist %s)" % Gegner.Zustand.keys()[stuermer.zustand])
+	pruefe(weg_in_hiebnaehe < 0.15, "Bis dahin bleibt er in Hiebnähe stehen, statt zu kreisen (Weg %.2f m)" % weg_in_hiebnaehe)
+	pruefe(bis_hieb < 0.5, "Der Hieb beginnt kurz nach der Erholung, ohne die Pause des Ansturms (nach %.2f s)" % bis_hieb)
+
+	# Den nächsten Ansturm sperrt die Pause weiter.
+	probe = await _neue_probe(false)
+	held = probe.held
+	stuermer = probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.5, true)
+	await warte_bis(func() -> bool: return stuermer.zustand == Gegner.Zustand.ERHOLEN, 3.0)
+	await warte_bis(func() -> bool: return stuermer.zustand == Gegner.Zustand.JAGEN, werte.imp_erholung + 0.2)
+	held.position = stuermer.position + Vector3(3.5, 0.0, 0.0)
+	var bis_ansturm: float = 0.0
+	for bild: int in ceili((werte.imp_abklingzeit + 1.0) * 60.0):
+		if stuermer.greift_an():
+			break
+		bis_ansturm = (bild + 1) / 60.0
+		await physics_frame
+	pruefe(stuermer.zustand == Gegner.Zustand.ANKUENDIGEN and bis_ansturm >= werte.imp_abklingzeit - 0.05,
+			"Der nächste Ansturm folgt erst nach imp_abklingzeit (nach %.2f s)" % bis_ansturm)
+
+
+## Ein neuer Brecher beginnt mit dem Bodenschlag. Danach schlägt er Hiebe, bis
+## die Abklingzeit des Bodenschlags abgelaufen ist.
+func _teste_angriffswahl_brecher() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
+	var folge: Array[Gegner.Zustand] = []
+	var hieb_ohne_sperre: bool = false
+	var bodenschlag_trotz_sperre: bool = false
+	var letzter: Gegner.Zustand = brecher.zustand
+	# Zeit vom Ende der Erholung bis zum ersten Hieb, -1 ohne Hieb.
+	var erholt_bei: int = -1
+	var bis_hieb: float = -1.0
+	for bild: int in 60 * 14:
+		# Der Held soll die ganze Folge überleben.
+		held.leben = werte.held_leben
+		if brecher.zustand != letzter:
+			letzter = brecher.zustand
+			if letzter == Gegner.Zustand.ANKUENDIGEN:
+				folge.append(letzter)
+				bodenschlag_trotz_sperre = bodenschlag_trotz_sperre or brecher.gross_wartet > 0.0
+			elif letzter == Gegner.Zustand.JAGEN and erholt_bei < 0 and not folge.is_empty():
+				erholt_bei = bild
+			elif letzter == Gegner.Zustand.HIEB:
+				if bis_hieb < 0.0:
+					bis_hieb = (bild - erholt_bei) / 60.0
+				folge.append(letzter)
+				hieb_ohne_sperre = hieb_ohne_sperre or brecher.gross_wartet <= 0.0
+		if folge.count(Gegner.Zustand.ANKUENDIGEN) == 2:
+			break
+		await physics_frame
+	var hiebe: int = folge.count(Gegner.Zustand.HIEB)
+	pruefe(not folge.is_empty() and folge[0] == Gegner.Zustand.ANKUENDIGEN, "Ein neuer Brecher kündigt zuerst den Bodenschlag an")
+	pruefe(folge.size() >= 3 and folge[-1] == Gegner.Zustand.ANKUENDIGEN and hiebe == folge.size() - 2 and hiebe >= 1,
+			"Zwischen zwei Bodenschlägen schlägt der Brecher Hiebe (%d Hiebe)" % hiebe)
+	pruefe(folge.size() >= 2 and folge[1] == Gegner.Zustand.HIEB and bis_hieb >= 0.0 and bis_hieb < 0.8,
+			"Der erste Hieb beginnt kurz nach der Erholung vom Bodenschlag (nach %.2f s)" % bis_hieb)
+	pruefe(not hieb_ohne_sperre and not bodenschlag_trotz_sperre,
+			"Hiebe fallen nur bei laufender Abklingzeit des Bodenschlags, der Bodenschlag erst danach")
+
+	# Ein abgebrochener Bodenschlag setzt seine Abklingzeit nicht.
+	probe = await _neue_probe(false)
+	held = probe.held
+	brecher = probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
+	await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
+	brecher.nimm_treffer(1.0, Vector3.FORWARD, 0.0, 3)
+	var wieder := await warte_bis(func() -> bool: return brecher.greift_an(), werte.brecher_taumeln + 0.5)
+	pruefe(wieder and brecher.zustand == Gegner.Zustand.ANKUENDIGEN and brecher.gross_wartet <= 0.0,
+			"Nach einem abgebrochenen Bodenschlag folgt wieder ein Bodenschlag")
+
+
+func _teste_unterbrochene_erholung() -> void:
+	for art: Gegner.Art in [Gegner.Art.BRECHER, Gegner.Art.IMP]:
+		var probe := await _neue_probe(false)
+		var abstand: float = 1.8 if art == Gegner.Art.BRECHER else 3.5
+		var einer := probe.gegner_erzeugen(art, probe.held.position + Vector3.RIGHT * abstand, true)
+		var wer: String = Gegner.Art.keys()[art]
+		pruefe(await warte_bis(func() -> bool: return einer.zustand == Gegner.Zustand.ERHOLEN, 3.0),
+				"%s erholt sich nach dem großen Angriff" % wer)
+		einer.nimm_treffer(1.0, Vector3.ZERO, 0.0, 3 if art == Gegner.Art.BRECHER else 1)
+		pruefe(einer.zustand == Gegner.Zustand.TAUMELN and einer.gross_wartet > 0.0,
+				"%s: Taumeln in der Erholung sperrt den nächsten großen Angriff" % wer)
+		if art == Gegner.Art.BRECHER:
+			var beginnt := await warte_bis(func() -> bool: return einer.greift_an(), 2.0)
+			pruefe(beginnt and einer.zustand == Gegner.Zustand.HIEB, "Nach dem Taumeln schlägt der Brecher einen Hieb")
+
+
+func _teste_hieb_belegt_platz() -> void:
+	var werte := KampfWerte.new()
+	werte.max_gleichzeitige_angriffe = 1
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var erster := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3(-1.0, 0.0, 0.0), true)
+	var zweiter := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3(1.0, 0.0, 0.0), true)
+	var beginnt := await warte_bis(func() -> bool: return erster.greift_an() or zweiter.greift_an(), 2.0)
+	var schlaeger: Gegner = erster if erster.greift_an() else zweiter
+	var wartender: Gegner = zweiter if schlaeger == erster else erster
+	pruefe(beginnt and schlaeger.zustand == Gegner.Zustand.HIEB and not probe.angriff_frei(), "Ein laufender Hieb belegt den einzigen Platz")
+	var gleichzeitig: bool = false
+	for bild: int in ceili((werte.imp_hieb_ausholen + werte.imp_hieb_nachlauf + 0.2) * 60.0):
+		if schlaeger.zustand != Gegner.Zustand.HIEB:
+			break
+		gleichzeitig = gleichzeitig or wartender.greift_an()
+		await physics_frame
+	pruefe(schlaeger.zustand != Gegner.Zustand.HIEB, "Der Hieb endet nach Ausholen und Nachlauf")
+	pruefe(not gleichzeitig, "Der zweite Imp wartet, solange der Hieb läuft")
+	var danach := await warte_bis(func() -> bool: return wartender.zustand == Gegner.Zustand.HIEB, 1.0)
+	pruefe(danach, "Nach dem Ende des Hiebs schlägt der zweite Imp")
+
+
+## Ein Treffer mit Wucht ab der Standfestigkeit bricht den Hieb ab.
+func _teste_hieb_abbruch() -> void:
+	# [Art, Abstand, Wucht, bricht ab]
+	var faelle: Array = [
+		[Gegner.Art.IMP, 1.0, 1, true],
+		[Gegner.Art.IMP, 1.0, 3, true],
+		[Gegner.Art.BRECHER, 1.9, 1, false],
+		[Gegner.Art.BRECHER, 1.9, 3, true],
+	]
+	for fall: Array in faelle:
+		var probe := await _neue_probe(false)
+		var held := probe.held
+		var werte := probe.werte
+		var art: Gegner.Art = fall[0]
+		var abstand: float = fall[1]
+		var wucht: int = fall[2]
+		var bricht_ab: bool = fall[3]
+		var einer := probe.gegner_erzeugen(art, held.position + held.blick * abstand, true)
+		einer.gross_wartet = 5.0
+		var wer: String = "%s, Wucht %d" % [Gegner.Art.keys()[art], wucht]
+		pruefe(await _bis_hieb(einer), "%s: beginnt einen Hieb" % wer)
+		await warte(0.1)
+		einer.nimm_treffer(1.0, Vector3.ZERO, 0.0, wucht)
+		# Bis kurz nach dem Treffermoment, aber vor dem Ende des Taumelns.
+		var ausholen: float = werte.imp_hieb_ausholen if art == Gegner.Art.IMP else werte.brecher_hieb_ausholen
+		await warte(ausholen)
+		var schaden: float = werte.held_leben - held.leben
+		if bricht_ab:
+			pruefe(einer.zustand == Gegner.Zustand.TAUMELN and schaden == 0.0 and not einer.greift_an(),
+					"%s: Der Hieb bricht ab und macht keinen Schaden (Schaden %.1f)" % [wer, schaden])
+		else:
+			pruefe(einer.zustand == Gegner.Zustand.HIEB and is_equal_approx(schaden, werte.brecher_hieb_schaden),
+					"%s: Der Hieb läuft weiter und trifft (Schaden %.1f)" % [wer, schaden])
+
+
+func _teste_hiebpause_bei_abbruch() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3.RIGHT, true)
+	pruefe(await _bis_hieb(imp), "Der Imp holt zum Hieb aus")
+	imp.nimm_treffer(1.0, Vector3.ZERO, 0.0, 1)
+	pruefe(imp.zustand == Gegner.Zustand.TAUMELN and is_zero_approx(imp._abklingzeit),
+			"Wucht 1 im Ausholen lässt die Hiebpause bei null")
+
+	pruefe(await _bis_hieb(imp), "Nach dem Taumeln holt der Imp erneut aus")
+	var getroffen: float = await _zeit_bis_treffer(held, werte.imp_hieb_ausholen + 0.2)
+	pruefe(getroffen >= 0.0 and imp.zustand == Gegner.Zustand.HIEB, "Der Hieb trifft und ist im Nachlauf")
+	imp.nimm_treffer(1.0, Vector3.ZERO, 0.0, 1)
+	pruefe(imp.zustand == Gegner.Zustand.TAUMELN and is_equal_approx(imp._abklingzeit, werte.imp_hieb_abklingzeit),
+			"Wucht 1 im Nachlauf startet die volle Hiebpause")
+	var startbild: int = Engine.get_physics_frames()
+	var greift_an := await warte_bis(func() -> bool: return imp.greift_an(), werte.imp_hieb_abklingzeit + 1.0)
+	var vergangen: float = float(Engine.get_physics_frames() - startbild) / Engine.physics_ticks_per_second
+	pruefe(greift_an and vergangen >= werte.imp_hieb_abklingzeit,
+			"Der nächste Angriff beginnt frühestens nach der Hiebpause (nach %.2f s)" % vergangen)
+
+
+func _teste_hieb_grundformen() -> void:
+	for ende: Gegner.Zustand in [Gegner.Zustand.JAGEN, Gegner.Zustand.TAUMELN, Gegner.Zustand.TOT]:
+		var werte := KampfWerte.new()
+		werte.imp_figur = ""
+		var probe := await _neue_probe(false, werte)
+		var imp := probe.gegner_erzeugen(Gegner.Art.IMP, probe.held.position + Vector3.RIGHT, true)
+		pruefe(await _bis_hieb(imp), "Der Imp aus Grundformen beginnt den Hieb")
+		await warte(0.1)
+		pruefe(not is_zero_approx(imp._figur.position.z), "Im Ausholen bewegt sich der Körper des Imps")
+		if ende == Gegner.Zustand.JAGEN:
+			await warte_bis(func() -> bool: return imp.zustand != Gegner.Zustand.HIEB,
+					werte.imp_hieb_ausholen + werte.imp_hieb_nachlauf + 0.2)
+		else:
+			imp.nimm_treffer(imp.leben if ende == Gegner.Zustand.TOT else 1.0, Vector3.ZERO, 0.0, 1)
+		pruefe(imp.zustand == ende and is_zero_approx(imp._figur.position.z),
+				"Beim Wechsel vom Hieb zu %s steht der Körper wieder auf z = 0" % Gegner.Zustand.keys()[ende])
 
 
 func _teste_wellen() -> void:
@@ -496,6 +865,19 @@ func _teste_rollen_der_gegner(mit_figur: bool) -> void:
 	brecher.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
 	await physics_frame
 	_pruefe_rolle_gegner(brecher, "tod", wie + ", Brecher stirbt")
+
+	# Hieb: Imp aus der Nähe, Brecher bei laufender Abklingzeit des Bodenschlags.
+	probe = await _neue_probe(false, werte)
+	held = probe.held
+	imp = probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.0, true)
+	pruefe(await _bis_hieb(imp), wie + ": Der Imp erreicht den Zustand HIEB")
+	_pruefe_rolle_gegner(imp, "hieb", wie + ", Imp im Zustand HIEB")
+	probe = await _neue_probe(false, werte)
+	held = probe.held
+	brecher = probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 1.9, true)
+	brecher.gross_wartet = 5.0
+	pruefe(await _bis_hieb(brecher), wie + ": Der Brecher erreicht den Zustand HIEB")
+	_pruefe_rolle_gegner(brecher, "hieb", wie + ", Brecher im Zustand HIEB")
 
 
 ## Ein falscher Pfad zur Figur des Brechers: Jeder Brecher besteht aus

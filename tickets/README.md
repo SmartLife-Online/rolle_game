@@ -62,7 +62,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T27](T27.md) | Abschlussbericht mit den drei größten Ursachen | 3 | P2 | todo |
 | [T28](T28.md) | Spielzeiten und Einsätze je Welt aufzeichnen | 3 | P2 | todo |
 | [T29](T29.md) | Schritt 3 abnehmen | 3 | P1 | todo |
-| [T30](T30.md) | Normale Hiebe für Imp und Brecher | 3 | P2 | todo |
+| [T30](T30.md) | Normale Hiebe für Imp und Brecher | 3 | P2 | done |
 
 ## Reihenfolge
 
@@ -72,13 +72,12 @@ T01 ──► T06 ──► T07 ──► T08 ──┐
 T02 ──────────────────────────┘                                              ├───► T20
                                                                              └───► T21
 
-T19 ──► T22 ──┬──► T23 ──┐
-              ├──► T24 ──┼──► T26 ──┬──► T27 ──┐
-              └──► T25 ──┘          └──► T28 ──┴──► T29
+T19 ──► T22 ──┬──► T23 ──────────┐
+              ├──► T24 ──► T30 ──┼──► T26 ──┬──► T27 ──┐
+              └──► T25 ──────────┘          └──► T28 ──┴──► T29
 
 T03
 T13
-T30
 T04 ──► T12 ──► T05
 T11
 ```
@@ -86,4 +85,5 @@ T11
 T01, T02, T03 und T04 können sofort beginnen. T06 wartet auf die Entscheidung aus T01, weil der Umsetzungsplan nach
 jedem Schritt entscheidet, ob es wie geplant weitergeht. T14 bis T19 laufen nacheinander: Der bezahlte Monat beginnt
 in T16, im Rückfall aus Plan 2b schon in T15. Das Abo bei Tripo läuft nach der Entscheidung des Inhabers in T19 weiter. T20 und T21 hängen nur
-an T18 und brauchen kein Abo. T23, T24 und T25 bauen auf T22 auf und können nebeneinander laufen.
+an T18 und brauchen kein Abo. T23, T24 und T25 bauen auf T22 auf und können nebeneinander laufen. T30 ändert den Kampf und folgt auf T24, damit T26 und die
+Messungen danach den fertigen Kampf nutzen.

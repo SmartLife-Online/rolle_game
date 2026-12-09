@@ -1004,3 +1004,32 @@ Auf dem PC des Inhabers mit Assets, Godot 4.7.2: Skriptprüfung 22 Skripte, 0 Fe
 ### Arbeitszeit
 
 Etwa 3 Minuten von der abgelegten Datei über Einrichten, Import, Prüfmodus und Messung bis zum wiederhergestellten Stand. Ein Einbau in die Werte fand nicht statt. Nicht gemessen sind Auswahl und Download bei Mixamo, die Regelung für geteilte Clips mit ihrem Test und die Dokumentation. Handarbeit im Editor gab es keine.
+
+## 9. Dezember 2026, Hiebe von Imp und Brecher (KI, Ticket T30)
+
+Ergebnis: Beide Arten spielen in der Rolle `hieb` den Clip `ual2/Zombie_Scratch`, einen Klauenhieb mit der rechten Hand. Die Bibliothek UAL2 liegt schon im Projekt.
+
+### Urteil des Inhabers zu den Faustschlägen
+
+`ual1/Punch_Jab` und `ual1/Punch_Cross` sahen nach Faustschlägen aus und sind verworfen. Die Hiebe sollen nach einer Kreatur mit Klauen aussehen.
+
+### Moment der Klaue im Clip
+
+Gemessen mit einem Wegwerf-Skript außerhalb des Repos am Skelett der Figur jeder Art: Lage der rechten Hand zum Becken, 30 Proben je Sekunde. Der Clip dauert 1,80 s. Bis 0,50 s zieht die Figur die Hand hinter den Körper und über die Schulter, von 0,53 bis 0,67 s schlägt sie von rechts oben nach links unten. Am weitesten vorn ist die Hand bei 0,60 s.
+
+| Art | Ausholen in den Werten | Tempo | Klaue vorn dann bei | Dauer des Clips | Dauer des Hiebs |
+|---|---|---|---|---|---|
+| Imp | `imp_hieb_ausholen` = 0,3 s | 2,0 | 0,30 s | 0,90 s | 0,6 s |
+| Brecher | `brecher_hieb_ausholen` = 0,5 s | 1,2 | 0,50 s | 1,50 s | 0,9 s |
+
+- Das Ausholen füllt die ganze Zeit bis zum Treffermoment und kündigt den Hieb an.
+- Der Clip endet nach dem Hieb, die Überblendung zum Jagen führt den Arm zurück.
+- Das Becken lehnt sich im Ausholen zurück, beim Imp bis 0,13 m, beim Brecher bis 0,23 m, und steht am Ende wieder am Start. `ual2/Melee_Hook` ist verworfen: Dort bleibt das Becken am Ende 0,22 m vor dem Start.
+
+### Prüfungen
+
+Auf dem PC des Inhabers mit Assets, Godot 4.7.2: Skriptprüfung 27 Skripte, 0 Fehler. `--quit-after 300` Exit-Code 0, ohne Fehlermeldung. Test der Kampf-Probe 258 Prüfungen, 0 Fehler, darunter der Clip der Rolle `hieb` je Art. Test des Einsatzes in der Hölle 55, Test des Zahlenmodells 70, Test des Strategie-Teils 41, Test des Import-Skripts 63, je 0 Fehler. Simulation kurz Exit-Code 0, ✗ nur bei der bekannten Dauer der ersten Welt. In einer Kopie der versionierten Dateien ohne Assets: Skriptprüfung 27 Skripte, 0 Fehler, `--quit-after 300` Exit-Code 0, Test der Kampf-Probe 213 Prüfungen, Test des Einsatzes in der Hölle 55, je 0 Fehler.
+
+### Urteil des Inhabers zum Klauenhieb
+
+Der Hieb sieht gut aus. Der Clip bleibt eingebaut.

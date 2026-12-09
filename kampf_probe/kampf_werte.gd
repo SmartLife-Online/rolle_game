@@ -14,7 +14,8 @@ var held_tempo: float = 6.5
 var held_tempo_im_angriff: float = 2.0
 var held_radius: float = 0.4
 ## Kurze Unverwundbarkeit nach einem erlittenen Treffer, damit mehrere
-## Gegner den Helden nicht im selben Augenblick zerlegen.
+## Gegner den Helden nicht im selben Augenblick zerlegen. Ein Hieb löst sie
+## nicht aus, sonst schluckte er einen folgenden großen Angriff.
 var held_unverwundbar_nach_treffer: float = 0.5
 
 # Schlagfolge aus drei Treffern, je Feld ein Wert pro Treffer.
@@ -97,11 +98,28 @@ var imp_sprung_tempo: float = 18.0
 var imp_schaden: float = 10.0
 var imp_rueckstoss: float = 8.0
 var imp_erholung: float = 0.7
+## Der Imp stürmt zwischen imp_ansturm_ab und imp_angriffsabstand an. Näher
+## am Helden schließt er auf und schlägt Hiebe.
 var imp_angriffsabstand: float = 4.5
+var imp_ansturm_ab: float = 2.5
+## Pause nach dem Ansturm bis zum nächsten Ansturm. Ein Hieb darf gleich nach
+## der Erholung folgen.
 var imp_abklingzeit: float = 1.5
 var imp_standfestigkeit: int = 1
 var imp_masse: float = 1.0
 var imp_taumeln: float = 0.4
+# Hieb: der normale Angriff aus der Nähe, ohne Marke am Boden.
+## Zeit vom Beginn des Hiebs bis zum Treffermoment.
+var imp_hieb_ausholen: float = 0.3
+## Zeit nach dem Treffermoment, bis der Imp wieder jagt.
+var imp_hieb_nachlauf: float = 0.3
+## Vom Mittelpunkt des Imps, dazu kommt held_radius.
+var imp_hieb_reichweite: float = 1.0
+var imp_hieb_winkel: float = 110.0
+var imp_hieb_schaden: float = 6.0
+var imp_hieb_rueckstoss: float = 2.0
+## Pause nach einem Hieb, bis zum nächsten Angriff.
+var imp_hieb_abklingzeit: float = 0.6
 
 # --- Brecher: langsam und zäh -------------------------------------------
 
@@ -117,10 +135,21 @@ var brecher_schaden: float = 28.0
 var brecher_rueckstoss: float = 14.0
 var brecher_erholung: float = 1.1
 var brecher_angriffsabstand: float = 2.8
-var brecher_abklingzeit: float = 2.0
+## Pause nach dem Bodenschlag bis zum nächsten Bodenschlag. Bis dahin schlägt
+## der Brecher Hiebe, den ersten gleich nach der Erholung.
+var brecher_bodenschlag_abklingzeit: float = 5.0
 var brecher_standfestigkeit: int = 3
 var brecher_masse: float = 3.0
 var brecher_taumeln: float = 0.6
+# Hieb, wie beim Imp.
+var brecher_hieb_ausholen: float = 0.5
+var brecher_hieb_nachlauf: float = 0.4
+## Vom Mittelpunkt des Brechers, dazu kommt held_radius.
+var brecher_hieb_reichweite: float = 1.6
+var brecher_hieb_winkel: float = 110.0
+var brecher_hieb_schaden: float = 15.0
+var brecher_hieb_rueckstoss: float = 4.0
+var brecher_hieb_abklingzeit: float = 1.0
 
 # --- Wellen -------------------------------------------------------------
 
@@ -297,12 +326,13 @@ var brecher_figur_groesse: float = 2.2
 ## sein Behelf aus T17 war "ual1/Sword_Attack" mit Tempo 0,5. Die Bewegungen
 ## aus Tripo sind verworfen (docs/technischer-test.md, T18).
 ## Der Brecher hat keine Rolle angriff, sein Schlag fällt am Ende der
-## Ankündigung.
+## Ankündigung. Die Rolle hieb ist der normale Angriff aus der Nähe (T30).
 var imp_clips: Dictionary[String, String] = {
 	"stehen": "ual1/Idle",
 	"laufen": "ual1/Sprint",
 	"ankuendigen": "ual1/Crouch_Idle",
 	"angriff": "ual1/Jump_Start",
+	"hieb": "ual2/Zombie_Scratch",
 	"erholen": "ual1/Jump_Land",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual2/Hit_Knockback",
@@ -311,6 +341,7 @@ var brecher_clips: Dictionary[String, String] = {
 	"stehen": "ual1/Idle",
 	"laufen": "ual1/Walk",
 	"ankuendigen": "mixamo/mixamo_com",
+	"hieb": "ual2/Zombie_Scratch",
 	"erholen": "ual1/Crouch_Idle",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual2/Hit_Knockback",
@@ -319,14 +350,18 @@ var brecher_clips: Dictionary[String, String] = {
 ## Imp: Der Sprung dauert imp_sprung_weite / imp_sprung_tempo,
 ## die Landung imp_erholung. Brecher: Die Hände sind am Ende von
 ## brecher_ankuendigung unten vor dem Körper. Der Tod passt in die Zeit, bis
-## der Gegner verschwindet. Die Spielregeln ändern sich dadurch nicht.
+## der Gegner verschwindet. Hieb: Die Klaue ist am Ende von imp_hieb_ausholen
+## und brecher_hieb_ausholen vorn. Die Spielregeln ändern sich dadurch
+## nicht.
 var imp_clip_tempo: Dictionary[String, float] = {
 	"ual1/Jump_Start": 2.0,
+	"ual2/Zombie_Scratch": 2.0,
 	"ual1/Jump_Land": 1.8,
 	"ual2/Hit_Knockback": 2.8,
 }
 var brecher_clip_tempo: Dictionary[String, float] = {
 	"mixamo/mixamo_com": 1.27,
+	"ual2/Zombie_Scratch": 1.2,
 	"ual2/Hit_Knockback": 2.8,
 }
 ## Überblendzeit beim Wechsel des Clips.

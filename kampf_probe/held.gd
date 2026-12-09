@@ -253,11 +253,13 @@ func ist_unverwundbar() -> bool:
 
 
 ## Ein Gegner trifft den Helden. Liefert false, wenn der Treffer nicht zählt.
-func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float) -> bool:
+## Ohne `unverwundbar_danach` schützt der Treffer nicht vor dem nächsten.
+func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar_danach: bool = true) -> bool:
 	if ist_unverwundbar():
 		return false
 	leben = maxf(0.0, leben - menge)
-	_unverwundbar = werte.held_unverwundbar_nach_treffer
+	if unverwundbar_danach:
+		_unverwundbar = werte.held_unverwundbar_nach_treffer
 	# Die Trefferreaktion nur, wenn der Held frei ist. Sonst läuft die Aktion weiter.
 	if zustand == Zustand.FREI:
 		_treffer_rest = werte.held_unverwundbar_nach_treffer

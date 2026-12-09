@@ -97,3 +97,19 @@ Die Abnahme mit Belegen und die Entscheidung über Teil 2b stehen in `docs/techn
 
 Nicht gut: Der Übergang des Brechers vom Schlag in die Pause danach war zu abrupt.
 Geänderte Werte: keine bestehenden. Neu aus T17 sind die Figuren der Gegner mit Größe, Clips und Tempi, Einzelheiten in `docs/technischer-test.md`. Nach der Rückmeldung blendet der Brecher beim Wechsel in die Pause 0,4 s über (`brecher_rollen_ueberblenden`). Noch nicht gesehen.
+
+## 9. Dezember 2026, Hiebe von Imp und Brecher aus T30 (Inhaber)
+
+Nicht gut: Die Hiebe sahen nach Faustschlägen aus statt nach einer Kreatur mit Klauen. Die Imps liefen nach dem Ansturm um den Helden herum, statt stehenzubleiben und anzugreifen.
+Geänderte Werte: Die Rolle `hieb` nutzt für beide Arten `ual2/Zombie_Scratch` mit Tempo 2,0 (Imp) und 1,2 (Brecher). In Hiebnähe bleibt der Imp stehen. Neu aus T30 sind die Werte `imp_hieb_*`, `brecher_hieb_*`, `imp_ansturm_ab` und `brecher_bodenschlag_abklingzeit`.
+
+## 9. Dezember 2026, Klauenhieb aus T30 (Inhaber)
+
+Gut: Der Klauenhieb sieht gut aus.
+Nicht gut: Nach dem Ansturm dauerte es zu lange bis zum ersten Hieb.
+Geänderte Werte: keine. `imp_abklingzeit` sperrt jetzt nur noch den nächsten Ansturm, ein Hieb folgt gleich nach der Erholung. Noch nicht gesehen.
+
+## 9. Dezember 2026, Tempo der Hiebe aus T30 (Inhaber)
+
+Nicht gut: Die Gegner schlugen insgesamt zu langsam zu, auch nach dem großen Angriff.
+Geänderte Werte: `imp_hieb_abklingzeit` 1,0 → 0,6 s, `brecher_hieb_abklingzeit` 1,6 → 1,0 s. `brecher_abklingzeit` (2,0 s) entfällt: Auch der Brecher schlägt gleich nach der Erholung vom Bodenschlag einen Hieb, der nächste Bodenschlag folgt weiter nach `brecher_bodenschlag_abklingzeit`. Noch nicht gesehen.
