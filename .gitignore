@@ -13,6 +13,8 @@
 # Spielstände liegen unter user://, außerhalb des Repos. Kopien gehören nicht hinein.
 *.spielstand
 *.spielstand.neu
+*.spielzeiten.csv
+*.spielzeiten.csv.neu
 
 # Assets kommen nie ins Git: Sie werden zu groß, und viele Lizenzen erlauben
 # nicht, die Dateien weiterzugeben. Sie liegen nur im Projektordner und in

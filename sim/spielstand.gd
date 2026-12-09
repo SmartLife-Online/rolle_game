@@ -71,6 +71,8 @@ const NICHT_GESICHERT: Dictionary[String, String] = {
 class Geladen:
 	## null, wenn der Spielstand nicht gilt.
 	var welt: Welt
+	## Optionale Messdaten der Hauptszene. Ältere Spielstände haben keine.
+	var spielzeiten: Variant = null
 	## Leer, wenn die Welt geladen ist.
 	var fehler: String = ""
 	## Der Einsatz, in dem das Spiel endete, sonst null.
@@ -81,7 +83,11 @@ class Geladen:
 
 ## Sichert die Welt. Läuft ein Einsatz, ist die Welt noch die vor dem Einsatz,
 ## und `einsatz` nennt ihn. Liefert einen leeren Text oder den Fehler mit Pfad.
-static func speichere(welt: Welt, pfad: String, einsatz: Option = null) -> String:
+## Optionale Messdaten in `spielzeiten` werden ungeprüft mitgesichert.
+## Bei `einsatz_laeuft_bereits` bleibt der Einsatz in der Nebendatei erhalten,
+## wenn die Übernahme als Hauptstand scheitert.
+static func speichere(welt: Welt, pfad: String, einsatz: Option = null, spielzeiten: Dictionary = {},
+		einsatz_laeuft_bereits: bool = false) -> String:
 	if welt == null:
 		return "Spielstand %s: Es fehlt die Welt." % _zeige(pfad)
 	if welt.held.im_einsatz:
@@ -91,16 +97,16 @@ static func speichere(welt: Welt, pfad: String, einsatz: Option = null) -> Strin
 		var uebernahme: String = uebernehme_nebendatei(pfad)
 		if not uebernahme.is_empty():
 			return uebernahme
-	var fehler: String = _schreibe_nebendatei(welt, neu, einsatz)
+	var fehler: String = _schreibe_nebendatei(welt, neu, einsatz, spielzeiten)
 	if not fehler.is_empty():
 		return fehler
 	fehler = uebernehme_nebendatei(pfad)
-	if einsatz == null or fehler.is_empty():
+	if einsatz == null or einsatz_laeuft_bereits or fehler.is_empty():
 		return fehler
 
-	# Die Übernahme ist gescheitert. Nur die eben geschriebene Nebendatei
-	# enthält den Einsatz, den das Spiel deshalb nicht beginnt.
-	var korrektur: String = _schreibe_nebendatei(welt, neu, null)
+	# Nur bei einem abgewiesenen Start den Einsatz aus der Nebendatei nehmen.
+	# Bei einer Zeitsicherung im laufenden Einsatz muss der Abbruch weiter zählen.
+	var korrektur: String = _schreibe_nebendatei(welt, neu, null, spielzeiten)
 	if korrektur.is_empty():
 		korrektur = uebernehme_nebendatei(pfad)
 	if not korrektur.is_empty():
@@ -108,8 +114,11 @@ static func speichere(welt: Welt, pfad: String, einsatz: Option = null) -> Strin
 	return fehler
 
 
-static func _schreibe_nebendatei(welt: Welt, neu: String, einsatz: Option) -> String:
-	var inhalt: PackedByteArray = var_to_bytes(_daten(welt, einsatz))
+static func _schreibe_nebendatei(welt: Welt, neu: String, einsatz: Option, spielzeiten: Dictionary) -> String:
+	var daten: Dictionary = _daten(welt, einsatz)
+	if not spielzeiten.is_empty():
+		daten["spielzeiten"] = spielzeiten
+	var inhalt: PackedByteArray = var_to_bytes(daten)
 	var bytes: PackedByteArray = KENNUNG.to_ascii_buffer()
 	var kopf: int = bytes.size()
 	bytes.resize(kopf + 8)
@@ -182,6 +191,7 @@ static func _lade_datei(pfad: String, werte: SimWerte) -> Geladen:
 		geladen.abgebrochen = null
 		return geladen
 	geladen.welt = welt
+	geladen.spielzeiten = (daten as Dictionary).get("spielzeiten")
 	return geladen
 
 

@@ -12,7 +12,9 @@ extends Node
 ##
 ## Die Welt hat einen einzigen Spielstand (sim/spielstand.gd). Das Spiel sichert
 ## ihn nach jeder Handlung in der Basis, bei Beginn eines Einsatzes und gleich
-## nach dessen Ausgang, noch auf dem Ergebnisbildschirm. Beim regulären Start lädt es ihn.
+## nach dessen Ausgang, noch auf dem Ergebnisbildschirm. Fensterschluss, Esc im
+## Einsatz und das Pausieren der Anwendung sichern auch die letzte Spielzeit.
+## Beim regulären Start lädt das Spiel den Stand.
 ## Endet das Spiel in einem Einsatz, verarbeitet die Welt ihn beim Laden. Ein
 ## unlesbarer Spielstand steht mit Pfad im Bild und bleibt erhalten, bis der
 ## Spieler eine neue Welt beginnt.
@@ -40,6 +42,8 @@ const URSACHEN_TEXTE: Dictionary[String, String] = {
 var welt: Welt
 ## Die Datei des Spielstands. Tests setzen einen eigenen Pfad.
 var spielstand_pfad: String = KOPFMODUS_PFAD if DisplayServer.get_name() == "headless" else Spielstand.PFAD
+## Unterordner von user:// für die Weltberichte. Tests verwenden einen eigenen Namen.
+var messordner_name: String = "spielzeiten_kopfmodus" if DisplayServer.get_name() == "headless" else "spielzeiten"
 ## Im Kopfmodus beginnt eine frische Welt. Neustarttests aktivieren das Laden.
 var lade_spielstand_beim_start: bool = DisplayServer.get_name() != "headless"
 ## Liefert die Kampfwerte für einen Einsatz. Ohne sie legt jeder Einsatz seine
@@ -60,12 +64,20 @@ var _weiter: Label
 var _ladefehler: String = ""
 ## Der Fehler beim letzten Sichern, sonst leer.
 var _speicherfehler: String = ""
+var _zeiten := Spielzeiten.new()
+var _im_hintergrund: bool = false
+var _anwendung_pausiert: bool = false
+var _csv_geschrieben: bool = false
+var _welt_ohne_messdaten: bool = false
+var _endkaempfe_beim_start: int = 0
+var _csv_fehler: String = ""
 
 
 func _ready() -> void:
 	_lege_taste_an()
 	_baue_anzeige()
 	if welt != null:
+		_beginne_messung()
 		_baue_basis()
 	elif lade_spielstand_beim_start:
 		_lade()
@@ -74,8 +86,46 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if einsatz != null and Input.is_action_just_pressed("beenden"):
+		_sichere_spielzeit()
 	if einsatz != null and einsatz.ausgang != null and Input.is_action_just_pressed("weiter"):
 		_zur_basis()
+
+
+func _notification(was: int) -> void:
+	match was:
+		NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			_im_hintergrund = true
+		NOTIFICATION_WM_WINDOW_FOCUS_IN, NOTIFICATION_APPLICATION_FOCUS_IN:
+			_im_hintergrund = false
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_RESUMED:
+			_anwendung_pausiert = was == NOTIFICATION_APPLICATION_PAUSED
+		NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED:
+			pass
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			_sichere_spielzeit()
+			return
+		_:
+			return
+	if is_inside_tree():
+		_zeiten.pausiere(_im_hintergrund or _anwendung_pausiert or get_tree().paused)
+		if was == NOTIFICATION_APPLICATION_PAUSED:
+			_sichere_spielzeit()
+
+
+## Vor Fensterschluss, Suspend oder Esc auch die Zeit seit der letzten Handlung sichern.
+func _sichere_spielzeit() -> void:
+	if schirm != null and welt.ende.is_empty() and _speicherfehler.is_empty():
+		_speichere(einsatz.option if einsatz != null and einsatz.ausgang == null else null)
+
+
+func _beginne_messung() -> void:
+	_zeiten = Spielzeiten.new()
+	_zeiten.ab_spieltag = welt.tag + 1
+	_zeiten.pausiere(_im_hintergrund or _anwendung_pausiert or get_tree().paused)
+	_csv_geschrieben = false
+	_welt_ohne_messdaten = false
+	_csv_fehler = ""
 
 
 ## Beginnt eine neue Welt mit gewürfeltem Seed. Sie ersetzt den Spielstand. Der
@@ -86,6 +136,7 @@ func neue_welt() -> void:
 	print("Neue Welt mit Seed %d" % seed_wert)
 	_ladefehler = ""
 	welt = Welt.new(SimWerte.new(), seed_wert, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
+	_beginne_messung()
 	_baue_basis()
 
 
@@ -104,6 +155,16 @@ func _lade() -> void:
 		_ende.visible = true
 		return
 	welt = geladen.welt
+	_beginne_messung()
+	if not _zeiten.uebernimm(geladen.spielzeiten):
+		_welt_ohne_messdaten = not welt.ende.is_empty()
+		if geladen.spielzeiten != null:
+			push_error("Ungültige Spielzeiten in %s." % ProjectSettings.globalize_path(spielstand_pfad))
+	elif geladen.abgebrochen != null:
+		var ausgang: String = "tod"
+		if not geladen.abbruch_als_tod:
+			ausgang = "rueckruf" if welt.ende.is_empty() else "weltende"
+		_zeiten.beende_einsatz(geladen.abgebrochen, ausgang)
 	print("Spielstand geladen: Welt mit Seed %d, Tag %d" % [welt.seed_wert, welt.tag + 1])
 	_baue_basis()
 	if geladen.abgebrochen != null:
@@ -120,7 +181,8 @@ func _lade() -> void:
 func _speichere(laufend: Option = null) -> bool:
 	if not _ladefehler.is_empty():
 		return false
-	_speicherfehler = Spielstand.speichere(welt, spielstand_pfad, laufend)
+	var messdaten: Dictionary = {} if _welt_ohne_messdaten else _zeiten.stand()
+	_speicherfehler = Spielstand.speichere(welt, spielstand_pfad, laufend, messdaten, einsatz != null)
 	schirm.melde_speicherfehler(_speicherfehler)
 	if not _speicherfehler.is_empty():
 		push_error(_speicherfehler)
@@ -141,8 +203,19 @@ func _baue_basis() -> void:
 
 ## Der Strategie-Teil zeigt einen neuen Stand, etwa nach einer Handlung.
 func _neuer_stand() -> void:
+	_zeiten.wechsle(Spielzeiten.Phase.BASIS if welt.ende.is_empty() else Spielzeiten.Phase.INAKTIV)
 	_speichere()
+	_schreibe_weltbericht()
 	_zeige_ende()
+
+
+func _schreibe_weltbericht() -> void:
+	if welt.ende.is_empty() or _welt_ohne_messdaten or _csv_geschrieben:
+		return
+	_csv_fehler = _zeiten.schreibe_csv(messordner_name, welt.seed_wert)
+	_csv_geschrieben = _csv_fehler.is_empty()
+	if not _csv_geschrieben:
+		push_error(_csv_fehler)
 
 
 ## Der Spieler hat im Strategie-Teil einen Einsatz gewählt. Beginnt er nicht,
@@ -175,14 +248,25 @@ func _starte_einsatz(option: Option) -> void:
 		neuer.queue_free()
 		return
 	einsatz = neuer
+	_endkaempfe_beim_start = welt.statistik["endkaempfe"]
 	schirm.visible = false
+	_zeiten.wechsle(Spielzeiten.Phase.EINSATZ)
 
 
 ## Die Welt hat den Ausgang verbucht. Ein Sicherungsfehler steht auf dem Ergebnisbildschirm.
-func _einsatz_beendet(_ausgang: Welt.Ausgang) -> void:
+func _einsatz_beendet(ausgang: Welt.Ausgang) -> void:
+	var art: String = ausgang.art
+	if not welt.ende.is_empty():
+		art = "weltende"
+	elif einsatz.option.art == "energie" and welt.statistik["endkaempfe"] > _endkaempfe_beim_start:
+		art = "rueckruf"
+	_zeiten.beende_einsatz(einsatz.option, art)
 	_weiter.text = WEITER_TEXT
 	if not _speichere():
 		_weiter.text = "%s\nEingabetaste: zurück zur Basis und erneut sichern" % _speicherfehler
+	_schreibe_weltbericht()
+	if not _csv_fehler.is_empty():
+		_weiter.text += "\n" + _csv_fehler
 	_weiter.visible = true
 
 
@@ -205,6 +289,8 @@ func _zeige_ende() -> void:
 		_ende_text.text = abschlussbericht(welt)
 		if not _speicherfehler.is_empty():
 			_ende_text.text += "\n\n" + _speicherfehler
+		if not _csv_fehler.is_empty():
+			_ende_text.text += "\n\n" + _csv_fehler
 
 
 ## Der Abschlussbericht einer beendeten Welt: Grund, Tage, Tode, Gerettete und

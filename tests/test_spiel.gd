@@ -14,16 +14,24 @@ const AUSGAENGE: Array[String] = ["erfolg", "erfolg", "tod"]
 
 ## Eigener Spielstand je Lauf, der des Spielers bleibt unberührt.
 var _pfad: String = "user://test_spiel_%d.spielstand" % OS.get_process_id()
+var _messordner: String = "test_spielzeiten_%d" % OS.get_process_id()
 
 
 func _lauf() -> void:
 	_entferne_spielstand()
-	await _teste_kopfmodus_pfad()
+	if DisplayServer.get_name() == "headless":
+		await _teste_kopfmodus_pfad()
 	await _teste_start()
 	await _teste_neustart_in_der_basis()
 	await _teste_neustart_nach_tod_auf_dem_ergebnis()
 	await _teste_neustart_im_einsatz()
+	await _teste_zeitsicherung_im_einsatz()
+	await _teste_messpausen()
+	await _teste_csv_schreibfehler()
 	await _teste_neustart_nach_endkampf()
+	await _teste_csv_nach_endkampf()
+	await _teste_verteidigung_am_letzten_tag()
+	await _teste_beendete_welt_ohne_messdaten()
 	await _teste_unlesbarer_spielstand()
 	await _teste_neustart_aus_nebendatei()
 	await _teste_speicherfehler_beim_einsatzstart()
@@ -36,6 +44,11 @@ func _lauf() -> void:
 	await _teste_bericht_mit_einer_ursache()
 	await _teste_fehlstart()
 	_entferne_spielstand()
+	var ordner: String = "user://".path_join(_messordner)
+	for datei: String in DirAccess.get_files_at(ordner):
+		if datei.ends_with(".spielzeiten.csv"):
+			DirAccess.remove_absolute(ordner.path_join(datei))
+	DirAccess.remove_absolute(ordner)
 
 
 func _entferne_spielstand() -> void:
@@ -78,6 +91,7 @@ func _neues_spiel(welt: Welt, werte: Callable) -> Spiel:
 	spiel.welt = welt
 	spiel.neue_kampf_werte = werte
 	spiel.spielstand_pfad = _pfad
+	spiel.messordner_name = _messordner
 	spiel.lade_spielstand_beim_start = true
 	root.add_child(spiel)
 	current_scene = spiel
@@ -180,6 +194,12 @@ func _teste_start() -> void:
 	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.new())
 	pruefe(geladen.welt != null and geladen.welt.seed_wert == welt.seed_wert and geladen.welt.tag == 0,
 			"Die neue Welt steht sofort im Spielstand")
+	var beginn: int = geladen.spielzeiten["basis_us"]
+	await warte(0.1)
+	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var basis_us: int = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten["basis_us"]
+	pruefe((DisplayServer.get_name() == "headless" or root.has_focus()) and basis_us > beginn,
+			"Nach dem Start wächst die Basiszeit von %d auf %d µs" % [beginn, basis_us])
 
 
 ## Happy Path: Nach Beenden und Neustart zeigt die Basis die laufende Welt am selben Tag mit denselben Zahlen.
@@ -239,6 +259,8 @@ func _teste_neustart_im_einsatz() -> void:
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	var option: Option = spiel.einsatz.option
+	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var zeiten: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
 	pruefe(spiel.einsatz != null and spiel.einsatz.ausgang == null and welt.tag == 0, "Der Einsatz läuft, als das Spiel endet")
 	spiel = await _neues_spiel(null, _kampf_werte)
 	var geladen: Welt = spiel.welt
@@ -251,6 +273,65 @@ func _teste_neustart_im_einsatz() -> void:
 	spiel = await _neues_spiel(null, _kampf_werte)
 	pruefe(spiel.welt.held.tode == 1 and _abdruck(spiel.welt) == _abdruck(vergleich) and _text(spiel, "Meldung").is_empty(),
 			"Ein weiterer Neustart verbucht den Tod nicht noch einmal")
+	var fortgesetzt: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	pruefe(zeiten["einsatz_us"] > 0 and fortgesetzt["kennung"] == zeiten["kennung"]
+			and fortgesetzt["einsaetze"] == [[option.art, option.tiefe, zeiten["einsatz_us"], "tod"]],
+			"Der abgebrochene Einsatz behält seine aktive Dauer und steht nach zwei Neustarts genau einmal im Messstand")
+
+
+func _teste_messpausen() -> void:
+	var spiel: Spiel = await _neues_spiel(_neue_welt(), _kampf_werte)
+	paused = true
+	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var vorher: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	OS.delay_msec(15)
+	spiel.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	paused = false
+	OS.delay_msec(15)
+	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var nachher: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	pruefe(nachher["basis_us"] == vorher["basis_us"], "Baumpause und Fokusverlust zählen auch bei Überlappung keine Zeit")
+	spiel.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	OS.delay_msec(15)
+	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	nachher = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	pruefe(nachher["basis_us"] - vorher["basis_us"] >= 10000, "Nach der Rückkehr zählt wieder echte Zeit in der Basis")
+	spiel.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	var angehalten: int = spiel._zeiten.stand()["basis_us"]
+	OS.delay_msec(15)
+	pruefe(spiel._zeiten.stand()["basis_us"] == angehalten, "Ohne Fensterfokus ruht die Basiszeit")
+	spiel.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	OS.delay_msec(15)
+	pruefe(spiel._zeiten.stand()["basis_us"] - angehalten >= 10000, "Mit Fensterfokus läuft die Basiszeit weiter")
+
+
+func _teste_zeitsicherung_im_einsatz() -> void:
+	var spiel: Spiel = await _neues_spiel(_neue_welt(), _kampf_werte)
+	_druecke(spiel, ENERGIE)
+	# Die Übernahme scheitert nach dem erfolgreichen Start eines echten Einsatzes.
+	var entfernt: Error = DirAccess.remove_absolute(_pfad)
+	var blockiert: Error = DirAccess.make_dir_absolute(_pfad)
+	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var freigegeben: Error = DirAccess.remove_absolute(_pfad)
+	spiel = await _neues_spiel(null, _kampf_werte)
+	pruefe(entfernt == OK and blockiert == OK and freigegeben == OK and spiel.welt.held.tode == 1
+			and spiel.welt.held.regeneration > 0,
+			"Eine gescheiterte Zeitsicherung beim Schließen macht den laufenden Einsatz beim Laden der Nebendatei nicht rückgängig")
+
+
+func _teste_csv_schreibfehler() -> void:
+	var welt: Welt = _neue_welt()
+	welt.werte.max_tage = 1
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	# Die bestehende Spielstanddatei verhindert den gleichnamigen Ausgabeordner.
+	spiel.messordner_name = _pfad.get_file()
+	_druecke(spiel, "TagBeenden")
+	var meldung: String = _text(spiel, "EndeText")
+	pruefe(welt.ende == "zeitlimit" and meldung.contains(ProjectSettings.globalize_path(_pfad) + "/welt_")
+			and meldung.contains(".spielzeiten.csv"), "Bei einem CSV-Schreibfehler zeigt der Abschlussbericht den Dateipfad")
+	_druecke(spiel, "NeueWelt")
+	pruefe(spiel.schirm.visible and spiel.welt != welt and spiel.welt.tag == 0,
+			"Nach einem CSV-Schreibfehler lässt sich die nächste Welt spielen")
 
 
 func _teste_neustart_nach_endkampf() -> void:
@@ -267,6 +348,61 @@ func _teste_neustart_nach_endkampf() -> void:
 		pruefe(fehler.is_empty() and spiel.welt != null and spiel.welt.held.tode == 0
 				and _sichtbar(spiel, "Ende") != gehalten and text.contains(erwartet) and not text.contains("als Tod"),
 				"Nach einem Abbruch am Thron nennt das Spiel den Ausgang (%s)" % erwartet)
+
+
+func _teste_csv_nach_endkampf() -> void:
+	for seed_wert: int in [2, 3]:
+		var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+		welt.front.abschnitte[0].linie = welt.werte.linien_je_abschnitt - 1
+		welt.front.abschnitte[0].zustand = 0.1
+		var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+		_druecke(spiel, ENERGIE)
+		await _spiele(spiel, "erfolg")
+		var gehalten: bool = seed_wert == 2
+		pruefe(welt.statistik["endkaempfe"] == 1 and welt.ende.is_empty() == gehalten,
+				"Der Endkampf unterbricht den Hölleneinsatz bei Seed %d" % seed_wert)
+		if gehalten:
+			await _klick("weiter")
+			welt.werte.max_tage = welt.tag + 1
+			_druecke(spiel, "TagBeenden")
+		var messstand: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+		var pfad: String = "user://%s/welt_%d_%d.spielzeiten.csv" % [_messordner, seed_wert, messstand["kennung"]]
+		var datei := FileAccess.open(pfad, FileAccess.READ)
+		var zeile: PackedStringArray = []
+		if datei != null:
+			datei.get_csv_line()
+			zeile = datei.get_csv_line()
+		var erwartet: String = "rueckruf" if gehalten else "weltende"
+		pruefe(zeile.size() == 13 and zeile[0] == "einsatz" and zeile[3] == "energie" and zeile[6] == erwartet,
+				"Die CSV nennt den Ausgang des Hölleneinsatzes am Thron: %s" % erwartet)
+
+
+func _teste_verteidigung_am_letzten_tag() -> void:
+	var welt: Welt = _neue_welt()
+	welt.werte.max_tage = 1
+	welt.front.abschnitte[0].durchbruch_tage = welt.werte.durchbruch_dauer
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	(_einsaetze(spiel)[0] as Button).pressed.emit()
+	await _spiele(spiel, "erfolg")
+	pruefe(spiel.einsatz is VerteidigungsEinsatz and spiel.einsatz.ausgang.art == "erfolg"
+			and welt.ende == "zeitlimit", "Die erfolgreiche Verteidigung fällt auf den letzten Spieltag")
+	_pruefe_csv(welt, [PackedStringArray(["verteidigen", str(spiel.einsatz.option.tiefe), "weltende"])], 1, 0)
+
+
+func _teste_beendete_welt_ohne_messdaten() -> void:
+	var welt: Welt = _neue_welt()
+	welt.ende = "zeitlimit"
+	var ordner: String = "user://".path_join(_messordner)
+	var dateien: PackedStringArray = DirAccess.get_files_at(ordner)
+	for daten: Dictionary in [{}, {"kennung": -1}]:
+		pruefe(Spielstand.speichere(welt, _pfad, null, daten).is_empty(), "Beendete Welt als Teststand gesichert")
+		for start in 2:
+			var spiel: Spiel = await _neues_spiel(null, _kampf_werte)
+			pruefe(DirAccess.get_files_at(ordner) == dateien and _sichtbar(spiel, "Ende")
+					and _text(spiel, "EndeText") == Spiel.abschlussbericht(welt),
+					"Start %d einer beendeten Welt ohne gültige Messdaten zeigt nur den Abschlussbericht" % (start + 1))
+		_druecke(current_scene as Spiel, "NeueWelt")
+		pruefe(Spielstand.lade(_pfad, SimWerte.new()).spielzeiten != null, "Die nächste Welt zeichnet wieder Zeiten auf")
 
 
 ## Fehlerfall: Ein unlesbarer Spielstand steht mit Pfad im Bild und bleibt erhalten,
@@ -434,6 +570,8 @@ func _teste_welt_bis_zum_ende() -> void:
 	var regeneriert: int = 0
 	var wechsel: bool = true
 	var ausgaenge: bool = true
+	var erwartet: Array[PackedStringArray] = []
+	var erfolge: int = 0
 	for runde in 500:
 		if not welt.ende.is_empty():
 			break
@@ -458,12 +596,19 @@ func _teste_welt_bis_zum_ende() -> void:
 		wechsel = wechsel and not spiel.schirm.visible
 		var art: String = AUSGAENGE[gespielt % AUSGAENGE.size()]
 		gespielt += 1
+		await _spiele(spiel, art)
+		var csv_ausgang: String = art if welt.ende.is_empty() else "weltende"
 		if einsatz is VerteidigungsEinsatz:
 			verteidigt += 1
-		await _spiele(spiel, art)
+			if csv_ausgang == "erfolg":
+				erfolge += 1
+		erwartet.append(PackedStringArray([einsatz.option.art, str(einsatz.option.tiefe), csv_ausgang]))
 		ausgaenge = ausgaenge and einsatz.ausgang != null and einsatz.ausgang.art == art and einsatz.fehler.is_empty()
 		await _klick("weiter")
 		wechsel = wechsel and spiel.einsatz == null and spiel.schirm.visible
+		if gespielt == 1:
+			spiel = await _neues_spiel(null, _kampf_werte)
+			welt = spiel.welt
 	pruefe(not welt.ende.is_empty() and welt.tag > 1 and gespielt > 1, "Die Welt läuft vom ersten Tag bis zum Ende (%s nach %d Tagen, Seed %d)" % [
 			welt.ende, welt.tag, welt.seed_wert])
 	pruefe(wechsel and ausgaenge, "Jeder gewählte Einsatz beginnt, meldet seinen festen Ausgang ohne Fehler und führt zurück in die Basis")
@@ -472,6 +617,7 @@ func _teste_welt_bis_zum_ende() -> void:
 			"Die Welt zählt jeden gespielten Einsatz: %d in der Hölle, %d zur Verteidigung" % [gespielt - verteidigt, verteidigt])
 	pruefe(welt.held.tode > 0 and regeneriert > 0 and welt.statistik["tage_regeneration"] == regeneriert,
 			"Nach jedem Tod laufen die Tage der Regeneration im Strategie-Teil ab (%d Tode, %d Tage)" % [welt.held.tode, regeneriert])
+	_pruefe_csv(welt, erwartet, verteidigt, erfolge)
 	pruefe(spiel.einsatz == null and spiel.schirm.visible and _sichtbar(spiel, "Ende") and _einsaetze(spiel).is_empty()
 			and _text(spiel, "EndeText").contains(StrategieTeil.ENDE_TEXTE[welt.ende])
 			and _text(spiel, "EndeText").contains("Spieltage: %d" % welt.tag) and _text(spiel, "Kopf").contains("Ende nach"),
@@ -484,6 +630,37 @@ func _teste_welt_bis_zum_ende() -> void:
 			and bericht.contains("ist gefallen. Die größten Ursachen:\n1. ")
 			and bericht.contains("Tode des Helden: %d" % welt.held.tode) and bericht.contains("Gerettete: %d" % roundi(welt.gerettete)),
 			"Der Abschlussbericht nennt Tode, Gerettete und die drei größten Ursachen nach Gewicht: %s" % [welt.ursachen])
+
+
+func _pruefe_csv(welt: Welt, erwartet: Array[PackedStringArray], verteidigt: int, erfolge: int) -> void:
+	var stand_daten: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	var pfad: String = "user://%s/welt_%d_%d.spielzeiten.csv" % [_messordner, welt.seed_wert, stand_daten["kennung"]]
+	var datei := FileAccess.open(pfad, FileAccess.READ)
+	pruefe(datei != null and not ProjectSettings.globalize_path(pfad).begins_with(ProjectSettings.globalize_path("res://")),
+			"Die Welt-CSV liegt außerhalb des Projekts")
+	if datei == null:
+		return
+	var kopf: PackedStringArray = datei.get_csv_line()
+	pruefe(",".join(kopf) == "zeile,seed,ab_spieltag,art,tiefe,dauer_s,ausgang,einsaetze,verteidigungen,verteidigungen_erfolgreich,verteidigung_erfolgsquote,strategie_s,aktiv_s",
+			"Die CSV benennt alle Einsatz- und Weltspalten mit Zeiteinheit")
+	var richtig: bool = true
+	var dauer: float = 0.0
+	for soll: PackedStringArray in erwartet:
+		var zeile: PackedStringArray = datei.get_csv_line()
+		if zeile.size() != kopf.size():
+			richtig = false
+			break
+		richtig = richtig and zeile[0] == "einsatz" and zeile[1] == str(welt.seed_wert) and zeile[2] == "1" \
+				and [zeile[3], zeile[4], zeile[6]] == Array(soll) and zeile[5].to_float() > 0.0
+		dauer += zeile[5].to_float()
+	pruefe(richtig, "Je gespieltem Einsatz stimmen Art, Tiefe, Dauer und Ausgang in der CSV, auch über einen Neustart")
+	var summe: PackedStringArray = datei.get_csv_line()
+	pruefe(summe.size() == kopf.size() and summe[0] == "welt" and summe[7].to_int() == erwartet.size()
+			and summe[8].to_int() == verteidigt and summe[9].to_int() == erfolge
+			and absf(summe[10].to_float() - float(erfolge) / verteidigt) < 0.000001
+			and summe[11].to_float() > 0.0 and absf(summe[12].to_float() - summe[11].to_float() - dauer) < 0.000001
+			and datei.get_position() == datei.get_length(),
+			"Die Weltzeile enthält die Einsatzzahlen, die Erfolgsquote und die Summe aus Strategie- und Einsatzzeit")
 
 
 ## Endet die Welt am Tag eines Einsatzes, zeigt die Basis danach das Ende. Von dort beginnt eine neue Welt.
@@ -552,9 +729,30 @@ func _teste_ende_in_der_basis() -> void:
 	_druecke(spiel, "TagBeenden")
 	pruefe(_text(spiel, "Meldung") == "Die Welt ist beendet." and welt.tag == 1, "Die beendete Welt nimmt keinen weiteren Tag an")
 	var bericht: String = _text(spiel, "EndeText")
+	var messstand: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	var csv: String = "user://%s/welt_%d_%d.spielzeiten.csv" % [_messordner, welt.seed_wert, messstand["kennung"]]
+	var datei := FileAccess.open(csv, FileAccess.READ)
+	pruefe(datei != null, "Auch ohne Einsätze gibt es eine Welt-CSV")
+	if datei != null:
+		datei.get_csv_line()
+		var summe: PackedStringArray = datei.get_csv_line()
+		pruefe(summe.size() == 13 and summe[0] == "welt" and summe[7] == "0" and summe[8] == "0"
+				and summe[10].is_empty() and summe[11] == summe[12],
+				"Ohne Einsätze bleibt die Verteidigungsquote offen und die Strategiezeit ist die gesamte aktive Spielzeit")
+		datei.close()
+	var original: PackedByteArray = FileAccess.get_file_as_bytes(csv)
+	var nebendatei: String = csv + ".neu"
+	pruefe(DirAccess.make_dir_absolute(nebendatei) == OK, "Der Test blockiert den Schreibpfad der CSV")
 	spiel = await _neues_spiel(null, _kampf_werte)
 	pruefe(spiel.welt.ende == "zeitlimit" and _sichtbar(spiel, "Ende") and _text(spiel, "EndeText") == bericht,
-			"Nach einem Neustart steht die beendete Welt mit ihrem Abschlussbericht im Bild")
+			"Beim Neustart genügt die vollständige CSV auch bei blockiertem Schreibpfad")
+	pruefe(DirAccess.remove_absolute(nebendatei) == OK, "Der Schreibpfad ist wieder frei")
+	datei = FileAccess.open(csv, FileAccess.WRITE)
+	datei.store_string("unvollständig")
+	datei.close()
+	spiel = await _neues_spiel(null, _kampf_werte)
+	pruefe(FileAccess.get_file_as_bytes(csv) == original and _text(spiel, "EndeText") == bericht,
+			"Eine abweichende CSV wird beim Neustart vollständig wiederhergestellt")
 
 
 ## Eine Niederlage mit nur einer Ursache nennt genau diese, ohne Platzhalter.
