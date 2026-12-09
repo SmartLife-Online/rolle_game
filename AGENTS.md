@@ -18,6 +18,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 - Bilder, Grafiken, Videos, Audio und 3D-Modelle kommen nie ins Git, auch nicht außerhalb von `assets/`. Das Repo ist öffentlich, die Dateien werden zu groß, und viele Lizenzen erlauben keine Weitergabe. `.gitignore` schließt sie aus. Umgehe das nie, etwa mit `git add -f`. Gesichert sind die Dateien nur über die Datensicherung des Ordners.
 - Nie einen API-Schlüssel ins Repo. Schlüssel liegen außerhalb, etwa in einer Umgebungsvariable.
 - Entscheidungen, die das Konzept betreffen, gehören in `docs/spielkonzept.md`.
+- Die Diablo-Spiele sind Ideengeber für das Kampfsystem, keine Vorlage zum Nachbauen. Übernommen werden Grundsätze, keine Namen, Figuren, Grafik, Klänge oder Abläufe (Konzept 4).
 - Berichte am Ende knapp, was geändert und geprüft wurde und was offenbleibt. Offen ist nur, was noch Arbeit oder eine Entscheidung verlangt.
 
 ## Tickets
@@ -37,6 +38,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 | Test der Kampf-Probe | `godot --headless --path . --fixed-fps 60 --script res://tests/test_kampf_probe.gd` | etwa 1 Minute |
 | Test des Zahlenmodells | `godot --headless --path . --script res://tests/test_sim.gd` | wenige Sekunden |
 | Test des Strategie-Teils | `godot --headless --path . --script res://tests/test_strategie.gd` | etwa 1 Sekunde |
+| Test des Einsatzes in der Hölle | `godot --headless --path . --fixed-fps 60 --script res://tests/test_hoellen_einsatz.gd` | etwa 5 Sekunden |
 | Test des Import-Skripts für Figuren | `godot --headless --path . --script res://tests/test_figuren_einrichten.gd` | etwa 1 Sekunde |
 | Import von Figuren und Animationen einrichten, braucht die Assets, danach `--import` (README) | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd` | etwa 1 Sekunde |
 | Eingerichteten Import prüfen, nach `--import` | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd -- --pruefen` | etwa 1 Sekunde |

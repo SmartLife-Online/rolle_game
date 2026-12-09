@@ -87,6 +87,18 @@ Starten mit `godot --path . res://spiel/strategie.tscn`. Der Bildschirm führt e
 - Einsätze spielt der Bildschirm nicht selbst. Er meldet die Wahl über das Signal `einsatz_gewaehlt`. Als eigene Szene gestartet zeigt er dafür eine Meldung, bis die Einsätze angebunden sind. Ohne Einsatz entsteht keine Beute.
 - Das Aussehen steht allein in `spiel/thema.tres`.
 
+## Einsatz in der Hölle: Energie gewinnen (Schritt 3)
+
+Starten mit `godot --path . res://spiel/hoellen_einsatz.tscn`. Der Einsatz führt durch die Räume einer Höllentiefe, mit dem Kampf, den Figuren und dem Bausatz der Kampf-Probe. Fehlt ein Bauteil oder eine Figur, meldet er den Pfad und nutzt Grundformen, wie die Kampf-Probe.
+
+- Die Räume bilden eine Karte ohne Ende, jeder hat mehrere Ausgänge. Im Kampf sind sie durch Tore verschlossen. Ist der Raum geräumt, bringt er Beute, die Tore öffnen sich, und der Held läuft frei hindurch, auch zurück. Mit jeder weiteren Reihe steigen die Gesamtstärke der Gegner und die Beute pro Raum ohne Obergrenze. Wer nicht zurückkehrt, fällt irgendwann.
+- Das Schild über jedem Ausgang und die Karte oben rechts zeigen Gegner und Beute der Nachbarräume. So entscheidet der Weg über Risiko und Beute.
+- In jedem geräumten Raum beginnt **F** das Rückkehr-Ritual.
+- Rückkehr-Ritual: Der Held hält den violetten Kreis in der Raummitte gegen Wellen. Die Zeit läuft nur, solange er im Kreis steht, und sie wächst mit der getragenen Beute.
+- Der Tod ist der Notrückruf. Was von der getragenen Beute ankommt, rechnet die Welt.
+- Maße, Säulen, Gegner und Beute jedes Raums würfelt `spiel/raumkarte.gd` aus einem Seed, der aus Seed und Tag der Welt folgt. Alle Werte stehen in `kampf_probe/kampf_werte.gd`, Abschnitt „Höllentiefe“.
+- Der Einsatz meldet seinen Ausgang der Welt (`Welt.fuehre_aus()`) und sendet danach das Signal `beendet`. Wer ihn einbettet, setzt vorher `welt` und `option`. Als eigene Szene gestartet legt er eine neue Welt an, zeigt am Ende, was ankommt, und startet mit R einen neuen Einsatz.
+
 ## Figuren und Animationen (Schritt 2)
 
 Die Import-Einstellungen für Figuren und Animationsdateien schreibt ein Skript, weil `.import`-Dateien nicht im Git stehen. Die benötigten Dateien stehen in `assets/QUELLEN.md` unter „Pakete“ und „Figuren und Bewegungen aus Tripo“ (die drei Figuren).
@@ -134,10 +146,11 @@ godot --headless --path . --script res://tests/pruefe_skripte.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/test_kampf_probe.gd
 godot --headless --path . --script res://tests/test_sim.gd
 godot --headless --path . --script res://tests/test_strategie.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/test_hoellen_einsatz.gd
 godot --headless --path . --script res://tests/test_figuren_einrichten.gd
 ```
 
-Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die anderen sind die Tests von Kampf-Probe, Zahlenmodell, Strategie-Teil und Import-Skript für Figuren. Alle laufen ohne Assets, nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
+Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die anderen sind die Tests von Kampf-Probe, Zahlenmodell, Strategie-Teil, Einsatz in der Hölle und Import-Skript für Figuren. Alle laufen ohne Assets, nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
 
 ## Ordner
 
@@ -146,7 +159,7 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 | `docs/` | Konzept, Plan, Story, Notizen zur Kampf-Probe und zu Bildern, Ergebnisse des Zahlenmodells |
 | `kampf_probe/` | Kampf-Probe: Held, Gegner, Wellen, Geräusche, Werte |
 | `sim/` | Weltsimulation und Lauf des Zahlenmodells |
-| `spiel/` | Das Spiel ab Schritt 3: Strategie-Teil der Basis und sein Theme |
+| `spiel/` | Das Spiel ab Schritt 3: Strategie-Teil der Basis und sein Theme, Einsatz in der Hölle und seine Raumkarte |
 | `tests/` | Tests und Skriptprüfung im Kopfmodus |
 | `tickets/` | Arbeitspakete im Format von Smart Tickets, mit Vorlage und Übersicht |
 | `werkzeuge/` | Hilfsskripte außerhalb des Spiels, etwa für Bilder aus Higgsfield und den Import von Figuren |

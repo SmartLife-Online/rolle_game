@@ -164,6 +164,50 @@ var raum_teil_masse: Dictionary[String, Vector3] = {
 	"saeule": Vector3(1.5, 4.0, 1.5),
 }
 
+# --- Höllentiefe: Raumkarte und Rückkehr-Ritual ---------------------------
+# Für den Einsatz „Energie gewinnen“ (spiel/hoellen_einsatz.gd). Er setzt
+# arena_breite, arena_tiefe und saeulen je Raum aus spiel/raumkarte.gd.
+
+## So viele Räume liegen nebeneinander. Nach hinten folgen Reihen ohne Ende.
+## Benachbarte Räume verbindet ein Ausgang. Der Held beginnt vorn in der Mitte.
+var hoelle_spalten: int = 3
+## Kleinstes und größtes Maß eines Raums. Der Seed wählt dazwischen, in
+## Schritten von 2 m.
+var hoelle_raum_breite := Vector2(20.0, 28.0)
+var hoelle_raum_tiefe := Vector2(14.0, 20.0)
+## Säulen stehen paarweise gespiegelt: kleinste und größte Zahl der Paare.
+var hoelle_saeulenpaare := Vector2i(1, 3)
+## So breit bleibt jeder Durchgang zwischen Säulen und zu den Wänden. So weit
+## vor der Wand betritt der Held einen Raum.
+var hoelle_durchgang: float = 2.5
+## Breite eines Ausgangs in der Mitte seiner Wand.
+var hoelle_ausgang_breite: float = 3.0
+## Stärke der Gegner eines Raums: Ein Imp zählt 1, ein Brecher
+## hoelle_brecher_staerke. Die vorderste Reihe hat hoelle_staerke_erste_reihe,
+## jede Reihe dahinter hoelle_staerke_je_reihe mehr, ohne Grenze: Irgendwann
+## fällt jeder Held. Der Seed legt je Raum bis zu hoelle_staerke_streuung drauf
+## und teilt die Stärke auf beide Arten auf.
+var hoelle_staerke_erste_reihe: int = 2
+var hoelle_staerke_je_reihe: int = 2
+var hoelle_staerke_streuung: int = 1
+var hoelle_brecher_staerke: int = 3
+## Beute eines Raums in Energie je Stärke seiner Gegner. Die ersten drei
+## Reihen bringen damit zusammen etwa 10, die höchste Beute der Tiefe 1 im
+## Zahlenmodell (beute und beute_streuung in sim_werte.gd).
+var hoelle_beute_je_staerke: float = 0.25
+var hoelle_heilung_nach_raum: float = 15.0
+
+## Rückkehr-Ritual: Der Held hält den Kreis in der Raummitte gegen Wellen. Die
+## Zeit läuft nur, solange er im Kreis steht.
+var ritual_radius: float = 3.0
+## Dauer ohne Beute, dazu ritual_dauer_je_beute je Energie getragener Beute.
+var ritual_grunddauer: float = 20.0
+var ritual_dauer_je_beute: float = 4.0
+var ritual_wellen_abstand: float = 8.0
+var ritual_imps_je_welle: int = 3
+## Jede so vielte Welle bringt zusätzlich einen Brecher, 0 bringt nie einen.
+var ritual_brecher_jede_welle: int = 2
+
 # --- Geräusche ----------------------------------------------------------
 
 ## Eigene Dateien statt der erzeugten Platzhalter, etwa

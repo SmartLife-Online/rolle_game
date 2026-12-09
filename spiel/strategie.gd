@@ -8,8 +8,11 @@ extends PanelContainer
 ## unten im Bild. Das Aussehen kommt allein aus thema.tres, die Szene bindet es ein.
 ##
 ## Wer den Bildschirm einbettet, setzt `welt` vor add_child(), verbindet
-## `einsatz_gewaehlt`, spielt den Einsatz, meldet seinen Ausgang der Welt und
-## ruft danach aktualisiere(). Ohne gesetzte Welt beginnt eine neue.
+## `einsatz_gewaehlt` und startet den Einsatz. Einsätze wie HoellenEinsatz melden
+## ihren Ausgang selbst der Welt und lösen danach `beendet` aus. Bei diesem
+## Signal ruft der Einbettende nur `aktualisiere()` auf. Meldet ein Einsatz
+## seinen Ausgang nicht selbst, übernimmt das der Einbettende vor `aktualisiere()`.
+## Ohne gesetzte Welt beginnt eine neue.
 
 ## Der Spieler hat einen Einsatz aus Welt.optionen_held() gewählt. Die Welt ist noch unverändert.
 signal einsatz_gewaehlt(option: Option)

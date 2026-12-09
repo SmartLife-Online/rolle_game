@@ -1,0 +1,138 @@
+class_name Raumkarte
+extends RefCounted
+## Die Räume einer Höllentiefe für einen Einsatz als Karte ohne Ende, gewürfelt
+## aus einem Seed: nebeneinander KampfWerte.hoelle_spalten Räume, nach hinten
+## beliebig viele Reihen. Benachbarte Räume verbindet ein Ausgang. So hat jeder
+## Raum mehrere Ausgänge, und jeder Weg führt zu anderen Gegnern und anderer
+## Beute. Jede Reihe ist stärker als die davor, ohne Grenze.
+##
+## Ein Raum entsteht, sobald er gebraucht wird, allein aus dem Seed der Karte
+## und seinem Platz. Derselbe Seed liefert so dieselbe Karte, gleich auf
+## welchem Weg. Alle Zahlen kommen aus dem Abschnitt „Höllentiefe“ in
+## kampf_werte.gd.
+
+## Versuche, ein Säulenpaar zu setzen. Findet sich kein freier Platz, entfällt das Paar.
+const VERSUCHE_JE_PAAR: int = 20
+## Schritt auf der Karte je Seite eines Raums: Spalte und Reihe. Hinten liegt
+## die nächste Reihe, dort geht es tiefer.
+const SCHRITT: Dictionary[int, Vector2i] = {
+	KampfProbe.Seite.HINTEN: Vector2i(0, 1),
+	KampfProbe.Seite.VORN: Vector2i(0, -1),
+	KampfProbe.Seite.LINKS: Vector2i(-1, 0),
+	KampfProbe.Seite.RECHTS: Vector2i(1, 0),
+}
+## Wer einen Raum durch eine Seite verlässt, betritt den nächsten durch diese.
+const GEGENUEBER: Dictionary[int, int] = {
+	KampfProbe.Seite.HINTEN: KampfProbe.Seite.VORN,
+	KampfProbe.Seite.VORN: KampfProbe.Seite.HINTEN,
+	KampfProbe.Seite.LINKS: KampfProbe.Seite.RECHTS,
+	KampfProbe.Seite.RECHTS: KampfProbe.Seite.LINKS,
+}
+
+
+class Raum:
+	## Platz auf der Karte: Spalte und Reihe. Reihe 0 ist die vorderste, jede
+	## weitere liegt tiefer.
+	var platz: Vector2i
+	var breite: float
+	var tiefe: float
+	## Mittelpunkte der Säulen am Boden, x und z.
+	var saeulen: Array[Vector2] = []
+	## Ausgänge: Seite (KampfProbe.Seite) → Platz des Raums dahinter.
+	var nachbarn: Dictionary[int, Vector2i] = {}
+	## Stärke der Gegner: ein Imp zählt 1, ein Brecher KampfWerte.hoelle_brecher_staerke.
+	var staerke: int
+	var imps: int
+	var brecher: int
+	## Energie, die der geräumte Raum bringt.
+	var beute: float
+	## Der Einsatz setzt das, sobald alle Gegner des Raums besiegt sind.
+	var geraeumt: bool = false
+
+	## Der Punkt `abstand` vor der Mitte der Wand einer Seite, x und z. Dort
+	## liegt ihr Ausgang.
+	func vor_wand(seite: int, abstand: float) -> Vector2:
+		match seite:
+			KampfProbe.Seite.HINTEN:
+				return Vector2(0.0, abstand - tiefe * 0.5)
+			KampfProbe.Seite.VORN:
+				return Vector2(0.0, tiefe * 0.5 - abstand)
+			KampfProbe.Seite.LINKS:
+				return Vector2(abstand - breite * 0.5, 0.0)
+		return Vector2(breite * 0.5 - abstand, 0.0)
+
+
+## Platz des Raums, in dem der Einsatz beginnt: vorn in der Mitte.
+var start: Vector2i
+var seed_wert: int
+
+var _werte: KampfWerte
+var _raeume: Dictionary[Vector2i, Raum] = {}
+
+
+func _init(werte: KampfWerte, karten_seed: int) -> void:
+	_werte = werte
+	seed_wert = karten_seed
+	start = Vector2i(floori(werte.hoelle_spalten / 2.0), 0)
+
+
+## Liegt an diesem Platz ein Raum? Nach hinten hat die Karte kein Ende.
+func gibt_es(platz: Vector2i) -> bool:
+	return platz.x >= 0 and platz.x < _werte.hoelle_spalten and platz.y >= 0
+
+
+## Der Raum an einem Platz, für den gibt_es() gilt.
+func raum(platz: Vector2i) -> Raum:
+	if not _raeume.has(platz):
+		_raeume[platz] = _wuerfle(platz)
+	return _raeume[platz]
+
+
+func _wuerfle(platz: Vector2i) -> Raum:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_wert, platz.x, platz.y])
+	var neuer := Raum.new()
+	neuer.platz = platz
+	neuer.breite = _mass(rng, _werte.hoelle_raum_breite)
+	neuer.tiefe = _mass(rng, _werte.hoelle_raum_tiefe)
+	for seite: int in SCHRITT:
+		if gibt_es(platz + SCHRITT[seite]):
+			neuer.nachbarn[seite] = platz + SCHRITT[seite]
+	_setze_saeulen(neuer, rng)
+	neuer.staerke = _werte.hoelle_staerke_erste_reihe + platz.y * _werte.hoelle_staerke_je_reihe \
+			+ rng.randi_range(0, _werte.hoelle_staerke_streuung)
+	# Höchstens so viele Brecher, dass je Brecher noch ein Imp bleibt.
+	neuer.brecher = rng.randi_range(0, floori(float(neuer.staerke) / (_werte.hoelle_brecher_staerke + 1)))
+	neuer.imps = neuer.staerke - neuer.brecher * _werte.hoelle_brecher_staerke
+	neuer.beute = _werte.hoelle_beute_je_staerke * neuer.staerke
+	return neuer
+
+
+func _mass(rng: RandomNumberGenerator, spanne: Vector2) -> float:
+	return snappedf(rng.randf_range(spanne.x, spanne.y), 2.0)
+
+
+## Säulenpaare, gespiegelt an der Längsachse. Frei bleiben der Ritualkreis in
+## der Mitte, der Weg von jeder Wandmitte in den Raum und zwischen Säulen und
+## Wänden je ein Durchgang.
+func _setze_saeulen(neuer: Raum, rng: RandomNumberGenerator) -> void:
+	var halbe_saeule: float = _werte.saeulen_groesse * 0.5
+	var abstand: float = _werte.hoelle_durchgang + _werte.saeulen_groesse
+	var grenze_x: float = neuer.breite * 0.5 - _werte.hoelle_durchgang - halbe_saeule
+	var grenze_z: float = neuer.tiefe * 0.5 - _werte.hoelle_durchgang - halbe_saeule
+	if grenze_x < abstand * 0.5 or grenze_z < 0.0:
+		return
+	for paar in rng.randi_range(_werte.hoelle_saeulenpaare.x, _werte.hoelle_saeulenpaare.y):
+		for versuch in VERSUCHE_JE_PAAR:
+			var ort := Vector2(rng.randf_range(abstand * 0.5, grenze_x), rng.randf_range(-grenze_z, grenze_z))
+			var frei: bool = ort.length() >= _werte.ritual_radius + _werte.saeulen_groesse
+			for seite: int in SCHRITT:
+				frei = frei and ort.distance_to(neuer.vor_wand(seite, _werte.hoelle_durchgang)) >= _werte.hoelle_durchgang + halbe_saeule
+			# Zwischen quadratischen Säulen muss der Durchgang auf einer Achse frei sein.
+			for andere: Vector2 in neuer.saeulen:
+				var versatz: Vector2 = (ort - andere).abs()
+				frei = frei and maxf(versatz.x, versatz.y) >= abstand
+			if frei:
+				neuer.saeulen.append(ort)
+				neuer.saeulen.append(Vector2(-ort.x, ort.y))
+				break

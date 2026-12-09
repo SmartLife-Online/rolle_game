@@ -7,7 +7,7 @@ Arbeitsweise und Werkzeuge.
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
 für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
-aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19.
+aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers.
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -56,12 +56,13 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 |---|---|---|---|---|
 | [T22](T22.md) | Weltsimulation Tag für Tag aus dem Spiel steuern | 3 | P1 | done |
 | [T23](T23.md) | Strategie-Teil der Basis mit Prognose und Tag beenden | 3 | P1 | done |
-| [T24](T24.md) | Höllentiefe als Raumkette für den Einsatz „Energie gewinnen“ | 3 | P1 | todo |
+| [T24](T24.md) | Höllentiefe als Raumkette für den Einsatz „Energie gewinnen“ | 3 | P1 | done |
 | [T25](T25.md) | Verteidigungseinsatz am Durchbruch | 3 | P1 | todo |
 | [T26](T26.md) | Eine Welt von Anfang bis Ende spielen | 3 | P1 | todo |
 | [T27](T27.md) | Abschlussbericht mit den drei größten Ursachen | 3 | P2 | todo |
 | [T28](T28.md) | Spielzeiten und Einsätze je Welt aufzeichnen | 3 | P2 | todo |
 | [T29](T29.md) | Schritt 3 abnehmen | 3 | P1 | todo |
+| [T30](T30.md) | Normale Hiebe für Imp und Brecher | 3 | P2 | todo |
 
 ## Reihenfolge
 
@@ -77,6 +78,7 @@ T19 ──► T22 ──┬──► T23 ──┐
 
 T03
 T13
+T30
 T04 ──► T12 ──► T05
 T11
 ```

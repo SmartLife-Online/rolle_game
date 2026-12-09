@@ -167,7 +167,7 @@ Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lize
 **Ziel:** prüfen, ob die zentrale Entscheidung zwischen Front und Hölle eine ganze Welt trägt.
 
 **Inhalt**
-- Eine Höllentiefe mit Raumketten: nach jedem Raum „tiefer oder zurück“, Rückkehr über das Ritual.
+- Die Räume einer Höllentiefe bilden eine Karte ohne Ende und haben jeweils mehrere Ausgänge. In jedem geräumten Raum geht es durch einen Ausgang weiter oder über das Rückkehr-Ritual zurück ([Spielkonzept, Abschnitt 4](spielkonzept.md#4-einsätze-des-helden)).
 - Die zwei Gegnertypen aus der Kampf-Probe.
 - Zwei Einsatzarten: Energie gewinnen und Verteidigung.
 - Drei Frontabschnitte mit je zwei Linien, berechnet von der Weltsimulation aus Schritt 1b.

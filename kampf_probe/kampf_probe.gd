@@ -7,6 +7,15 @@ extends Node3D
 
 ## Teile des Raums, die ein Bausatzteil aus KampfWerte.raum_teile ersetzen kann.
 const RAUM_TEILE: Array[String] = ["boden", "wand", "saeule"]
+## Die Steuerung des Helden für die Hilfezeile.
+const HILFE_KAMPF: String = "WASD bewegen · Maus zielen · Linke Maustaste: Schlagfolge · Rechte Maustaste halten: schwerer Schlag · Q: dämonischer Stoß · Leertaste: ausweichen"
+
+## Die vier Wände des Raums, in der Reihenfolge, in der sie entstehen. Hinten
+## ist von der Kamera aus die ferne Wand, bei -z.
+enum Seite { HINTEN, VORN, LINKS, RECHTS }
+
+const WAND_DICKE: float = 1.0
+const WAND_HOEHE: float = 1.6
 
 ## Bleibt über Neustarts erhalten, solange das Spiel läuft.
 static var beste_welle: int = 0
@@ -39,6 +48,8 @@ var _erscheinen_rest: float = 0.0
 var _spielzeit: float = 0.0
 var _echtzeit: float = 0.0
 var _feuer: Array[OmniLight3D] = []
+## Alle Knoten des Raums, damit baue_raum_neu() ihn ersetzen kann.
+var _raum_knoten: Array[Node] = []
 var _leben_balken: ProgressBar
 var _stoss_balken: ProgressBar
 var _info: Label
@@ -51,10 +62,10 @@ func _ready() -> void:
 	# Tests setzen eigene Werte vor add_child().
 	if werte == null:
 		werte = KampfWerte.new()
-	rng.randomize()
-	print("Kampf-Probe gestartet, Seed %d" % rng.seed)
+	_starte_zufall()
 	_eingaben_anlegen()
 	_baue_umgebung()
+	_lade_raum_teile()
 	_baue_raum()
 	geraeusche = Geraeusche.new(werte, rng)
 	add_child(geraeusche)
@@ -87,9 +98,26 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("beenden"):
 		get_tree().quit()
 		return
-	if held.zustand == Held.Zustand.TOT:
+	if not _spiel_laeuft():
 		return
 	_spielzeit += delta
+	_spielablauf(delta)
+
+
+## Läuft der Spielablauf samt Spielzeit weiter?
+func _spiel_laeuft() -> bool:
+	return held.zustand != Held.Zustand.TOT
+
+
+## Der Seed des Zufalls. Die Probe würfelt ihn, ein Einsatz gibt ihn vor.
+func _starte_zufall() -> void:
+	rng.randomize()
+	print("Kampf-Probe gestartet, Seed %d" % rng.seed)
+
+
+## Was die Szene spielt, solange der Held lebt: in der Probe Gegner in Wellen.
+## Ein Einsatz ersetzt das durch seinen eigenen Ablauf.
+func _spielablauf(delta: float) -> void:
 	if wellen_aktiv:
 		_wellen(delta)
 
@@ -97,6 +125,17 @@ func _process(delta: float) -> void:
 func neu_starten() -> void:
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
+
+
+## Ersetzt den Raum durch einen mit den Maßen, die jetzt in den Werten stehen
+## (arena_breite, arena_tiefe, saeulen). Die Bausatzteile bleiben geladen.
+func baue_raum_neu() -> void:
+	for knoten: Node in _raum_knoten:
+		remove_child(knoten)
+		knoten.queue_free()
+	_raum_knoten.clear()
+	_feuer.clear()
+	_baue_raum()
 
 
 ## Erzeugt einen Gegner. Ohne `sofort` kündigt er sich erst am Boden an.
@@ -279,10 +318,7 @@ static func flaechenmaterial(farbe: Color) -> StandardMaterial3D:
 
 func _wellen(delta: float) -> void:
 	if _welle_laeuft:
-		_erscheinen_rest -= delta
-		while _erscheinen_rest <= 0.0 and not _warteschlange.is_empty():
-			gegner_erzeugen(_warteschlange.pop_back(), _erscheinungsort())
-			_erscheinen_rest += werte.erscheinen_abstand
+		_lasse_erscheinen(delta)
 		if _warteschlange.is_empty() and gegner.is_empty():
 			_welle_laeuft = false
 			_pause_rest = werte.wellen_pause
@@ -298,11 +334,17 @@ func _welle_starten() -> void:
 	welle += 1
 	beste_welle = maxi(beste_welle, welle)
 	_welle_laeuft = true
-	_erscheinen_rest = 0.0
-	_warteschlange.clear()
-	for i in werte.imp_basis + welle:
+	_stelle_gegner_bereit(werte.imp_basis + welle, floori(welle / 2.0))
+	zeige_meldung("Welle %d" % welle, 1.2)
+
+
+## Stellt Gegner in die Warteschlange. Der erste erscheint nach `nach` Sekunden,
+## die übrigen im Abstand erscheinen_abstand (_lasse_erscheinen()).
+func _stelle_gegner_bereit(imps: int, brecher: int, nach: float = 0.0) -> void:
+	_erscheinen_rest = nach
+	for i in imps:
 		_warteschlange.append(Gegner.Art.IMP)
-	for i in floori(welle / 2.0):
+	for i in brecher:
 		_warteschlange.append(Gegner.Art.BRECHER)
 	# Mischen mit dem eigenen Zufallsgenerator, damit der Seed gilt.
 	for i in range(_warteschlange.size() - 1, 0, -1):
@@ -310,7 +352,14 @@ func _welle_starten() -> void:
 		var tausch: Gegner.Art = _warteschlange[i]
 		_warteschlange[i] = _warteschlange[j]
 		_warteschlange[j] = tausch
-	zeige_meldung("Welle %d" % welle, 1.2)
+
+
+## Lässt die Gegner der Warteschlange nacheinander erscheinen.
+func _lasse_erscheinen(delta: float) -> void:
+	_erscheinen_rest -= delta
+	while _erscheinen_rest <= 0.0 and not _warteschlange.is_empty():
+		gegner_erzeugen(_warteschlange.pop_back(), _erscheinungsort())
+		_erscheinen_rest += werte.erscheinen_abstand
 
 
 func _erscheinungsort() -> Vector3:
@@ -358,14 +407,27 @@ func _kamera_folgen(echt: float) -> void:
 
 func _anzeige_aktualisieren(echt: float) -> void:
 	_stoss_balken.value = held.stoss_bereitschaft * 100.0
-	var minuten: int = floori(_spielzeit / 60.0)
-	var sekunden: int = floori(_spielzeit) % 60
-	_info.text = "Welle %d   Besiegt %d   Beste Welle %d   Zeit %d:%02d" % [welle, besiegt_gesamt, beste_welle, minuten, sekunden]
+	_info.text = _info_text()
 	_meldung_rest -= echt
 	_meldung.visible = _meldung_rest > 0.0
 	_schaden_blende.color.a = maxf(0.0, _schaden_blende.color.a - echt * 1.5)
 	for i in _feuer.size():
 		_feuer[i].light_energy = 2.2 + 0.35 * sin(_echtzeit * 9.0 + i * 1.7) + 0.2 * sin(_echtzeit * 23.0 + i * 3.1)
+
+
+## Die Zeile unter den Balken.
+func _info_text() -> String:
+	return "Welle %d   Besiegt %d   Beste Welle %d   Zeit %s" % [welle, besiegt_gesamt, beste_welle, _zeit_text()]
+
+
+## Die Spielzeit als Minuten:Sekunden.
+func _zeit_text() -> String:
+	return "%d:%02d" % [floori(_spielzeit / 60.0), floori(_spielzeit) % 60]
+
+
+## Die Hilfezeile am unteren Rand.
+func _hilfe_text() -> String:
+	return HILFE_KAMPF + " · R: neu starten · Esc: beenden"
 
 
 func _eingaben_anlegen() -> void:
@@ -381,13 +443,7 @@ func _eingaben_anlegen() -> void:
 		"beenden": [KEY_ESCAPE],
 	}
 	for aktion: String in tasten:
-		if InputMap.has_action(aktion):
-			continue
-		InputMap.add_action(aktion)
-		for taste: int in tasten[aktion]:
-			var ereignis := InputEventKey.new()
-			ereignis.physical_keycode = taste as Key
-			InputMap.action_add_event(aktion, ereignis)
+		_taste_anlegen(aktion, tasten[aktion])
 	var maustasten: Dictionary[String, MouseButton] = {
 		"angriff_leicht": MOUSE_BUTTON_LEFT,
 		"angriff_schwer": MOUSE_BUTTON_RIGHT,
@@ -399,6 +455,16 @@ func _eingaben_anlegen() -> void:
 		var klick := InputEventMouseButton.new()
 		klick.button_index = maustasten[aktion]
 		InputMap.action_add_event(aktion, klick)
+
+
+func _taste_anlegen(aktion: String, tasten: Array) -> void:
+	if InputMap.has_action(aktion):
+		return
+	InputMap.add_action(aktion)
+	for taste: int in tasten:
+		var ereignis := InputEventKey.new()
+		ereignis.physical_keycode = taste as Key
+		InputMap.action_add_event(aktion, ereignis)
 
 
 func _baue_umgebung() -> void:
@@ -429,7 +495,6 @@ func _baue_umgebung() -> void:
 
 
 func _baue_raum() -> void:
-	_lade_raum_teile()
 	var breite: float = werte.arena_breite
 	var tiefe: float = werte.arena_tiefe
 	var boden_flaeche := Vector2(breite + 12.0, tiefe + 12.0)
@@ -444,17 +509,17 @@ func _baue_raum() -> void:
 		var boden_material := ShaderMaterial.new()
 		boden_material.shader = load("res://kampf_probe/boden.gdshader")
 		boden.material_override = boden_material
-		add_child(boden)
+		_raum_teil(boden)
 
 	var stein := StandardMaterial3D.new()
 	stein.albedo_color = Color(0.18, 0.16, 0.16)
 	stein.roughness = 0.9
-	var dicke: float = 1.0
-	var hoehe: float = 1.6
-	_baue_block(Vector3(0.0, hoehe * 0.5, -(tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein, "wand")
-	_baue_block(Vector3(0.0, hoehe * 0.5, (tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein, "wand")
-	_baue_block(Vector3(-(breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein, "wand")
-	_baue_block(Vector3((breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein, "wand")
+	var dicke: float = WAND_DICKE
+	var hoehe: float = WAND_HOEHE
+	_baue_wand(Seite.HINTEN, Vector3(0.0, hoehe * 0.5, -(tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein)
+	_baue_wand(Seite.VORN, Vector3(0.0, hoehe * 0.5, (tiefe + dicke) * 0.5), Vector3(breite + dicke * 2.0, hoehe, dicke), stein)
+	_baue_wand(Seite.LINKS, Vector3(-(breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein)
+	_baue_wand(Seite.RECHTS, Vector3((breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein)
 	for saeule in werte.saeulen:
 		_baue_block(Vector3(saeule.x, 1.5, saeule.y), Vector3(werte.saeulen_groesse, 3.0, werte.saeulen_groesse), stein, "saeule")
 
@@ -470,7 +535,7 @@ func _baue_raum() -> void:
 			schale.mesh = schale_netz
 			schale.material_override = stein
 			schale.position = ort + Vector3(0.0, 0.45, 0.0)
-			add_child(schale)
+			_raum_teil(schale)
 			var glut := MeshInstance3D.new()
 			var glut_netz := SphereMesh.new()
 			glut_netz.radius = 0.35
@@ -478,13 +543,24 @@ func _baue_raum() -> void:
 			glut.mesh = glut_netz
 			glut.material_override = leuchtmaterial(Color(1.0, 0.4, 0.1), 4.0)
 			glut.position = ort + Vector3(0.0, 0.95, 0.0)
-			add_child(glut)
+			_raum_teil(glut)
 			var licht := OmniLight3D.new()
 			licht.light_color = Color(1.0, 0.45, 0.15)
 			licht.omni_range = 9.0
 			licht.position = ort + Vector3(0.0, 1.6, 0.0)
-			add_child(licht)
+			_raum_teil(licht)
 			_feuer.append(licht)
+
+
+## Eine Wand des Raums. Ein Einsatz lässt darin Platz für einen Ausgang.
+func _baue_wand(_seite: Seite, ort: Vector3, groesse: Vector3, material: Material) -> void:
+	_baue_block(ort, groesse, material, "wand")
+
+
+## Hängt einen Knoten des Raums ein und merkt ihn für baue_raum_neu().
+func _raum_teil(knoten: Node) -> void:
+	add_child(knoten)
+	_raum_knoten.append(knoten)
 
 
 ## Lädt die Bausatzteile aus KampfWerte.raum_teile. Ein Teil, das sich nicht
@@ -521,7 +597,7 @@ func _baue_boden_aus_teilen(flaeche: Vector2) -> void:
 	var reihen: int = ceili(flaeche.y / masse.z)
 	var boden := Node3D.new()
 	boden.name = "Boden"
-	add_child(boden)
+	_raum_teil(boden)
 	for spalte in spalten:
 		for reihe in reihen:
 			var teil := raum_szenen["boden"].instantiate() as Node3D
@@ -532,7 +608,7 @@ func _baue_boden_aus_teilen(flaeche: Vector2) -> void:
 
 ## Ein Quader der Arena mit Kollision. Sichtbar ist er als Bausatzteil `teil`,
 ## wenn es geladen ist, sonst als Grundform mit `material`.
-func _baue_block(ort: Vector3, groesse: Vector3, material: Material, teil: String) -> void:
+func _baue_block(ort: Vector3, groesse: Vector3, material: Material, teil: String) -> StaticBody3D:
 	var koerper := StaticBody3D.new()
 	koerper.collision_layer = Held.EBENE_WELT
 	koerper.collision_mask = 0
@@ -551,7 +627,8 @@ func _baue_block(ort: Vector3, groesse: Vector3, material: Material, teil: Strin
 		ansicht.mesh = netz
 		ansicht.material_override = material
 		koerper.add_child(ansicht)
-	add_child(koerper)
+	_raum_teil(koerper)
+	return koerper
 
 
 ## Sichtbare Hülle eines Quaders: eine Reihe gleicher Bausatzteile entlang
@@ -614,7 +691,7 @@ func _baue_anzeige() -> void:
 	ebene.add_child(_meldung)
 
 	var hilfe := _text(15, Color(0.85, 0.8, 0.75, 0.75))
-	hilfe.text = "WASD bewegen · Maus zielen · Linke Maustaste: Schlagfolge · Rechte Maustaste halten: schwerer Schlag · Q: dämonischer Stoß · Leertaste: ausweichen · R: neu starten · Esc: beenden"
+	hilfe.text = _hilfe_text()
 	hilfe.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	hilfe.offset_left = 24.0
 	hilfe.offset_top = -36.0
