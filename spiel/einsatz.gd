@@ -1,0 +1,182 @@
+class_name Einsatz
+extends KampfProbe
+## Gemeinsame Grundlage der Einsätze des Helden: die Anbindung an die Welt und
+## der Spielmodus „Halten gegen Wellen“. Der Held hält darin einen Kreis in der
+## Raummitte, während Wellen kommen. Der Modus trägt das Rückkehr-Ritual der
+## Höllentiefe und den Verteidigungseinsatz am Durchbruch.
+##
+## Kampf, Figuren, Raumbau und Anzeige kommen aus der Kampf-Probe, von der
+## jeder Einsatz erbt. Alle Werte stehen in kampf_werte.gd.
+##
+## Wer einen Einsatz einbettet, setzt `welt` und `option` vor add_child() und
+## verbindet `beendet`. Der Einsatz meldet seinen Ausgang selbst der Welt
+## (Welt.fuehre_aus()) und sendet danach `beendet`. Ohne gesetzte Welt beginnt
+## eine neue, und R startet einen neuen Einsatz.
+
+## Die Welt hat den gemeldeten Ausgang verarbeitet. Bei einem Abbruch entscheidet
+## der Zustand der Welt über die Folgen. Eine Ablehnung steht in `fehler`.
+signal beendet(ausgang: Welt.Ausgang)
+
+var welt: Welt
+## Die Option aus Welt.optionen_held(), die der Einsatz spielt.
+var option: Option
+## Der gemeldete Ausgang. null, solange der Einsatz läuft.
+var ausgang: Welt.Ausgang
+## Leer, solange alles gilt. Sonst der Grund, aus dem der Einsatz nicht beginnt
+## oder die Welt seinen Ausgang ablehnt.
+var fehler: String = ""
+## Halten gegen Wellen: So viele Sekunden muss der Held den Kreis halten, und
+## so viele hält er ihn schon.
+var halte_dauer: float = 0.0
+var gehalten: float = 0.0
+## Nummer der letzten Welle, die beim Halten kam.
+var halte_welle: int = 0
+
+var _eigene_welt: bool = false
+var _halte_radius: float = 0.0
+var _welle_rest: float = 0.0
+var _anzeige: CanvasLayer
+var _hinweis: Label
+var _kreis: MeshInstance3D
+var _kreis_fuellung: MeshInstance3D
+
+
+## Steht der Held im Kreis?
+func haelt_kreis() -> bool:
+	return Vector2(held.position.x, held.position.z).length() <= _halte_radius
+
+
+## Nur der Einsatz mit eigener Welt startet neu. In einer Welt von außen machte
+## ein Neustart den Tod ungeschehen.
+func neu_starten() -> void:
+	if _eigene_welt:
+		super()
+
+
+## Am Anfang von _ready(): Tests setzen eigene Werte vor add_child(). Ohne
+## übergebene Welt beginnt eine neue ohne Bot.
+func _lege_welt_an() -> void:
+	if werte == null:
+		werte = KampfWerte.new()
+	_eigene_welt = welt == null
+	if _eigene_welt:
+		welt = Welt.new(SimWerte.new(), randi(), StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
+
+
+## Leer, wenn das Spiel die Welt führt und sie den Einsatz heute anbietet.
+func _pruefe_angebot() -> String:
+	if option == null:
+		return "Es fehlt die Option des Einsatzes."
+	if welt.spieler != null:
+		return "Ein gespielter Einsatz braucht eine Welt ohne Bot."
+	for gueltig in welt.optionen_held():
+		if gueltig.art == option.art and gueltig.ziel == option.ziel and gueltig.tiefe == option.tiefe:
+			return ""
+	return "Die Welt bietet den Einsatz %s heute nicht an." % option
+
+
+## Der Einsatz beginnt nicht: Der Grund steht im Bild und in der Ausgabe.
+func _melde_fehlstart() -> void:
+	push_error("Der Einsatz beginnt nicht: %s" % fehler)
+	zeige_meldung("Der Einsatz beginnt nicht", INF)
+	_zeige_hinweis(fehler)
+
+
+## Beginnt „Halten gegen Wellen“: Der Kreis erscheint, die erste Welle folgt
+## nach erste_welle_nach.
+func _beginne_halten(dauer: float) -> void:
+	halte_dauer = dauer
+	gehalten = 0.0
+	halte_welle = 0
+	_welle_rest = werte.erste_welle_nach
+	_kreis.visible = true
+	_kreis_fuellung.visible = true
+
+
+## Ein Schritt „Halten gegen Wellen“. Wellen kommen im Abstand `abstand`, ob der
+## Held im Kreis steht oder nicht: `imps` Imps und in jeder `brecher_jede`-ten
+## Welle ein Brecher, bei 0 nie. Jede Welle nach der ersten heilt den Helden um
+## `heilung`. Die Zeit läuft nur im Kreis. Liefert wahr, sobald der Kreis lange
+## genug gehalten ist. Die Gegner verschwinden dann.
+func _halte(delta: float, abstand: float, imps: int, brecher_jede: int, heilung: float = 0.0) -> bool:
+	_lasse_erscheinen(delta)
+	_welle_rest -= delta
+	if _welle_rest <= 0.0:
+		_welle_rest += abstand
+		halte_welle += 1
+		if halte_welle > 1 and heilung > 0.0:
+			held.heilen(heilung)
+		var mit_brecher: bool = brecher_jede > 0 and halte_welle % brecher_jede == 0
+		_stelle_gegner_bereit(imps, 1 if mit_brecher else 0)
+	if haelt_kreis():
+		gehalten += delta
+	var anteil: float = clampf(gehalten / halte_dauer, 0.01, 1.0)
+	_kreis_fuellung.scale = Vector3(anteil, 1.0, anteil)
+	if gehalten < halte_dauer:
+		return false
+	for einer: Gegner in gegner:
+		einer.queue_free()
+	gegner.clear()
+	_warteschlange.clear()
+	return true
+
+
+## Der Stand von „Halten gegen Wellen“ für die Hinweiszeile.
+func _halte_text() -> String:
+	return "den Kreis halten · %d von %d Sekunden%s" % [
+			floori(gehalten), ceili(halte_dauer), "" if haelt_kreis() else " · in den Kreis!"]
+
+
+func _beende_halten() -> void:
+	_kreis.visible = false
+	_kreis_fuellung.visible = false
+
+
+func _zeige_hinweis(text: String) -> void:
+	_hinweis.text = text
+	_hinweis.visible = true
+
+
+func _zahl(wert: float) -> String:
+	return ("%.1f" % wert).replace(".", ",")
+
+
+func _hilfe_text() -> String:
+	return "%s%s · Esc: beenden" % [HILFE_KAMPF, " · R: neuer Einsatz" if _eigene_welt else ""]
+
+
+## Die Zeile unter der Meldung: der Stand und das Ergebnis des Einsatzes.
+func _baue_anzeige() -> void:
+	super()
+	_anzeige = CanvasLayer.new()
+	add_child(_anzeige)
+	_hinweis = _text(22, Color(0.9, 0.85, 1.0))
+	_hinweis.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hinweis.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_hinweis.offset_top = 190.0
+	_hinweis.visible = false
+	_anzeige.add_child(_hinweis)
+
+
+## Der Kreis in der Raummitte, violett und unter den roten Ankündigungen der
+## Gegner. Seine Füllung wächst mit der gehaltenen Zeit.
+func _baue_haltekreis(radius: float) -> void:
+	_halte_radius = radius
+	var netz := CylinderMesh.new()
+	netz.top_radius = radius
+	netz.bottom_radius = radius
+	netz.height = 0.01
+	netz.radial_segments = 48
+	_kreis = _kreisflaeche(netz, Color(0.55, 0.35, 1.0, 0.22), 0.01)
+	_kreis_fuellung = _kreisflaeche(netz, Color(0.7, 0.5, 1.0, 0.45), 0.02)
+
+
+func _kreisflaeche(netz: Mesh, farbe: Color, hoehe: float) -> MeshInstance3D:
+	var flaeche := MeshInstance3D.new()
+	flaeche.mesh = netz
+	flaeche.material_override = flaechenmaterial(farbe)
+	flaeche.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flaeche.position.y = hoehe
+	flaeche.visible = false
+	add_child(flaeche)
+	return flaeche

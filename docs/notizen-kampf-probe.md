@@ -113,3 +113,8 @@ Geänderte Werte: keine. `imp_abklingzeit` sperrt jetzt nur noch den nächsten A
 
 Nicht gut: Die Gegner schlugen insgesamt zu langsam zu, auch nach dem großen Angriff.
 Geänderte Werte: `imp_hieb_abklingzeit` 1,0 → 0,6 s, `brecher_hieb_abklingzeit` 1,6 → 1,0 s. `brecher_abklingzeit` (2,0 s) entfällt: Auch der Brecher schlägt gleich nach der Erholung vom Bodenschlag einen Hieb, der nächste Bodenschlag folgt weiter nach `brecher_bodenschlag_abklingzeit`. Noch nicht gesehen.
+
+## 9. Dezember 2026, Kreis in Verteidigung und Rückkehr-Ritual aus T25 (Inhaber)
+
+Mit 4,5 m bietet der Kreis genug Platz zum Ausweichen, mit 3,0 m war er zu klein.
+Geänderte Werte: `ritual_radius` und `verteidigung_radius` 3,0 → 4,5 m.

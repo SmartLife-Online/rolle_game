@@ -1,5 +1,5 @@
 class_name HoellenEinsatz
-extends KampfProbe
+extends Einsatz
 ## Der Einsatz „Energie gewinnen“: die Räume einer Höllentiefe als Karte ohne
 ## Ende. Jeder Raum hat mehrere Ausgänge. Sie öffnen sich, sobald der Raum
 ## geräumt ist, und der Held läuft frei hindurch: Je nach Weg trifft er andere
@@ -8,19 +8,12 @@ extends KampfProbe
 ## Rückkehr ist ein Ritual: Der Held hält einen Kreis gegen Wellen, umso
 ## länger, je mehr Beute er trägt. Der Tod ist der Notrückruf.
 ##
-## Kampf, Figuren, Raumbau und Anzeige kommen aus der Kampf-Probe, von der die
-## Szene erbt. Die Räume würfelt Raumkarte aus einem Seed, alle Werte stehen im
-## Abschnitt „Höllentiefe“ von kampf_werte.gd. Der Einsatz setzt je Raum
-## arena_breite, arena_tiefe und saeulen seiner Werte.
-##
-## Wer den Einsatz einbettet, setzt `welt` und `option` vor add_child() und
-## verbindet `beendet`. Der Einsatz meldet seinen Ausgang selbst der Welt
-## (Welt.fuehre_aus()) und sendet danach `beendet`. Ohne gesetzte Welt beginnt
-## eine neue, und R startet einen neuen Einsatz.
-
-## Die Welt hat den gemeldeten Ausgang verarbeitet. Bei einem Abbruch entscheidet
-## der Zustand der Welt über die Folgen. Eine Ablehnung steht in `fehler`.
-signal beendet(ausgang: Welt.Ausgang)
+## Die Anbindung an die Welt und das Halten des Kreises kommen aus einsatz.gd,
+## Kampf, Figuren, Raumbau und Anzeige aus der Kampf-Probe. Die Räume würfelt
+## Raumkarte aus einem Seed, alle Werte stehen im Abschnitt „Höllentiefe“ von
+## kampf_werte.gd. Der Einsatz setzt je Raum arena_breite, arena_tiefe und
+## saeulen seiner Werte. Er spielt die Option „energie“ aus
+## Welt.optionen_held().
 
 ## KAMPF: Gegner im Raum, die Ausgänge sind zu. FREI: Der Raum ist geräumt, die
 ## Ausgänge sind offen.
@@ -29,9 +22,6 @@ enum Phase { KAMPF, FREI, RITUAL, ENDE }
 ## So viele Reihen zeigt die Karte im Bild.
 const KARTEN_REIHEN: int = 3
 
-var welt: Welt
-## Die Option „energie“ aus Welt.optionen_held(), die der Einsatz spielt.
-var option: Option
 var karte: Raumkarte
 var phase: Phase = Phase.KAMPF
 ## Platz des Raums auf der Karte, in dem der Held steht: Spalte und Reihe.
@@ -40,34 +30,16 @@ var platz: Vector2i
 var geraeumt: int = 0
 ## Energie, die der Held trägt.
 var beute: float = 0.0
-## So viele Sekunden muss der Held den Kreis halten, und so viele hält er ihn schon.
-var ritual_dauer: float = 0.0
-var ritual_gehalten: float = 0.0
-## Der gemeldete Ausgang. null, solange der Einsatz läuft.
-var ausgang: Welt.Ausgang
-## Leer, solange alles gilt. Sonst der Grund, aus dem der Einsatz nicht beginnt
-## oder die Welt seinen Ausgang ablehnt.
-var fehler: String = ""
 ## Die Tore in den Ausgängen des Raums, Seite (KampfProbe.Seite) → Tor. Ein
 ## geschlossenes Tor ist sichtbar und versperrt den Ausgang.
 var tore: Dictionary[int, StaticBody3D] = {}
 
-var _eigene_welt: bool = false
-var _ritual_welle: int = 0
-var _welle_rest: float = 0.0
-var _hinweis: Label
 var _karten_felder: Array[Label] = []
-var _kreis: MeshInstance3D
-var _kreis_fuellung: MeshInstance3D
 
 
 func _ready() -> void:
-	# Tests setzen eigene Werte vor add_child().
-	if werte == null:
-		werte = KampfWerte.new()
-	_eigene_welt = welt == null
+	_lege_welt_an()
 	if _eigene_welt:
-		welt = Welt.new(SimWerte.new(), randi(), StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
 		option = Option.new("energie", -1, Welt.OHNE_BOT_TIEFE)
 	# Je Welt und Tag eine eigene Karte, die sich nachstellen lässt.
 	karte = Raumkarte.new(werte, hash([welt.seed_wert, welt.tag]))
@@ -76,32 +48,18 @@ func _ready() -> void:
 		platz = karte.start
 		_uebernimm_masse()
 	super()
-	_baue_ritualkreis()
+	_baue_haltekreis(werte.ritual_radius)
 	if not fehler.is_empty():
-		push_error("Der Einsatz in der Hölle beginnt nicht: %s" % fehler)
 		phase = Phase.ENDE
-		zeige_meldung("Der Einsatz beginnt nicht", INF)
-		_zeige_hinweis(fehler)
+		_melde_fehlstart()
 		return
 	_stelle_held(Seite.VORN)
 	_beginne_raum()
 
 
-## Steht der Held im Kreis des Rituals?
-func haelt_kreis() -> bool:
-	return Vector2(held.position.x, held.position.z).length() <= werte.ritual_radius
-
-
 ## Dauer des Rituals mit der Beute, die der Held jetzt trägt.
 func ritual_dauer_jetzt() -> float:
 	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * beute
-
-
-## Nur der Einsatz mit eigener Welt startet neu. In einer Welt von außen machte
-## ein Neustart den Tod ungeschehen.
-func neu_starten() -> void:
-	if _eigene_welt:
-		super()
 
 
 func _starte_zufall() -> void:
@@ -112,22 +70,15 @@ func _starte_zufall() -> void:
 
 ## Leer, wenn die Welt den Einsatz heute anbietet und die Karte spielbar ist.
 func _pruefe_auftrag() -> String:
-	if option == null:
-		return "Es fehlt die Option des Einsatzes."
-	if option.art != "energie":
+	if option != null and option.art != "energie":
 		return "Die Höllentiefe spielt nur den Einsatz „Energie gewinnen“, nicht %s." % option
-	if welt.spieler != null:
-		return "Die Höllentiefe braucht eine Welt ohne Bot."
 	if werte.hoelle_spalten < 1:
 		return "Die Raumkarte ist leer (KampfWerte.hoelle_spalten = %d)." % werte.hoelle_spalten
 	for spalte in werte.hoelle_spalten:
 		var raum: Raumkarte.Raum = karte.raum(Vector2i(spalte, 0))
 		if raum.imps < 1:
 			return "Ein Raum der ersten Reihe hat keinen Imp (Stärke %d aus KampfWerte.hoelle_staerke_…)." % raum.staerke
-	for gueltig in welt.optionen_held():
-		if gueltig.art == option.art and gueltig.ziel == option.ziel and gueltig.tiefe == option.tiefe:
-			return ""
-	return "Die Welt bietet den Einsatz %s heute nicht an." % option
+	return _pruefe_angebot()
 
 
 func _spiel_laeuft() -> bool:
@@ -235,38 +186,17 @@ func _beginne_ritual() -> void:
 	held.position.x = clampf(held.position.x, -halb.x, halb.x)
 	held.position.z = clampf(held.position.z, -halb.y, halb.y)
 	_setze_tore(false)
-	ritual_dauer = ritual_dauer_jetzt()
-	ritual_gehalten = 0.0
-	_ritual_welle = 0
-	_welle_rest = werte.erste_welle_nach
-	_kreis.visible = true
-	_kreis_fuellung.visible = true
+	_beginne_halten(ritual_dauer_jetzt())
 	zeige_meldung("Rückkehr-Ritual", 1.5)
 
 
-## Wellen kommen in festem Abstand, ob der Held im Kreis steht oder nicht. Die
-## Zeit des Rituals läuft nur im Kreis.
+## Das Ritual ist „Halten gegen Wellen“ (einsatz.gd). Ist der Kreis gehalten,
+## bleiben die Gegner in der Hölle zurück.
 func _ritual(delta: float) -> void:
-	_lasse_erscheinen(delta)
-	_welle_rest -= delta
-	if _welle_rest <= 0.0:
-		_welle_rest += werte.ritual_wellen_abstand
-		_ritual_welle += 1
-		var mit_brecher: bool = werte.ritual_brecher_jede_welle > 0 and _ritual_welle % werte.ritual_brecher_jede_welle == 0
-		_stelle_gegner_bereit(werte.ritual_imps_je_welle, 1 if mit_brecher else 0)
-	var im_kreis: bool = haelt_kreis()
-	if im_kreis:
-		ritual_gehalten += delta
-	var anteil: float = clampf(ritual_gehalten / ritual_dauer, 0.01, 1.0)
-	_kreis_fuellung.scale = Vector3(anteil, 1.0, anteil)
-	_zeige_hinweis("Rückkehr-Ritual: den Kreis halten · %d von %d Sekunden%s" % [
-			floori(ritual_gehalten), ceili(ritual_dauer), "" if im_kreis else " · in den Kreis!"])
-	if ritual_gehalten >= ritual_dauer:
-		# Die Gegner bleiben in der Hölle zurück.
-		for einer: Gegner in gegner:
-			einer.queue_free()
-		gegner.clear()
-		_warteschlange.clear()
+	var gehalten_bis_zum_ende: bool = _halte(delta, werte.ritual_wellen_abstand, werte.ritual_imps_je_welle,
+			werte.ritual_brecher_jede_welle)
+	_zeige_hinweis("Rückkehr-Ritual: %s" % _halte_text())
+	if gehalten_bis_zum_ende:
 		_schliesse_ab("erfolg")
 
 
@@ -282,8 +212,7 @@ func _schliesse_ab(art: String) -> void:
 	var meldung: String = "Zurück am Thron" if art == "erfolg" else (
 			"Gefallen im Ritual" if phase == Phase.RITUAL else "Gefallen im Kampf")
 	phase = Phase.ENDE
-	_kreis.visible = false
-	_kreis_fuellung.visible = false
+	_beende_halten()
 	ausgang = Welt.Ausgang.new(art, beute)
 	var beute_vorher: float = welt.beute_unaufgeteilt
 	var endkaempfe_vorher: int = welt.statistik["endkaempfe"]
@@ -310,11 +239,6 @@ func _schliesse_ab(art: String) -> void:
 	beendet.emit(ausgang)
 
 
-func _zeige_hinweis(text: String) -> void:
-	_hinweis.text = text
-	_hinweis.visible = true
-
-
 func _gegner_text(raum: Raumkarte.Raum) -> String:
 	var text: String = "1 Imp" if raum.imps == 1 else "%d Imps" % raum.imps
 	return text if raum.brecher == 0 else "%s, %d Brecher" % [text, raum.brecher]
@@ -323,10 +247,6 @@ func _gegner_text(raum: Raumkarte.Raum) -> String:
 ## Was in einem Raum wartet, für das Schild über dem Ausgang und die Karte.
 func _raum_text(raum: Raumkarte.Raum) -> String:
 	return "geräumt" if raum.geraeumt else "%s\nBeute +%s" % [_gegner_text(raum), _zahl(raum.beute)]
-
-
-func _zahl(wert: float) -> String:
-	return ("%.1f" % wert).replace(".", ",")
 
 
 func _info_text() -> String:
@@ -374,20 +294,11 @@ func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material
 	_raum_teil(schild)
 
 
-## Die Zeile unter der Meldung: der Stand nach einem Raum, der Stand des
-## Rituals und das Ergebnis des Einsatzes. Oben rechts die Karte.
+## Oben rechts die Karte.
 func _baue_anzeige() -> void:
 	super()
-	var ebene := CanvasLayer.new()
-	add_child(ebene)
-	_hinweis = _text(22, Color(0.9, 0.85, 1.0))
-	_hinweis.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hinweis.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_hinweis.offset_top = 190.0
-	_hinweis.visible = false
-	ebene.add_child(_hinweis)
 	if fehler.is_empty():
-		_baue_karte(ebene)
+		_baue_karte(_anzeige)
 
 
 ## Die Karte der Höllentiefe: ein Feld je Raum, KARTEN_REIHEN Reihen um den
@@ -438,26 +349,3 @@ func _aktualisiere_karte() -> void:
 			flaeche.border_color = Color(1.0, 0.85, 0.6)
 		_karten_felder[i].text = _raum_text(raum) if bekannt else "?"
 		_karten_felder[i].add_theme_stylebox_override("normal", flaeche)
-
-
-## Der Kreis des Rituals in der Raummitte, violett und unter den roten
-## Ankündigungen der Gegner. Seine Füllung wächst mit der gehaltenen Zeit.
-func _baue_ritualkreis() -> void:
-	var netz := CylinderMesh.new()
-	netz.top_radius = werte.ritual_radius
-	netz.bottom_radius = werte.ritual_radius
-	netz.height = 0.01
-	netz.radial_segments = 48
-	_kreis = _kreisflaeche(netz, Color(0.55, 0.35, 1.0, 0.22), 0.01)
-	_kreis_fuellung = _kreisflaeche(netz, Color(0.7, 0.5, 1.0, 0.45), 0.02)
-
-
-func _kreisflaeche(netz: Mesh, farbe: Color, hoehe: float) -> MeshInstance3D:
-	var flaeche := MeshInstance3D.new()
-	flaeche.mesh = netz
-	flaeche.material_override = flaechenmaterial(farbe)
-	flaeche.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	flaeche.position.y = hoehe
-	flaeche.visible = false
-	add_child(flaeche)
-	return flaeche

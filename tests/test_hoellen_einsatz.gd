@@ -316,17 +316,19 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	var kurz: float = werte.ritual_grunddauer + werte.ritual_dauer_je_beute * erster.beute
 	# Die erste Welle des Rituals kommt, bevor es endet.
 	werte.erste_welle_nach = 0.2
+	# An der Wand steht der Held außerhalb des Kreises.
+	_stelle(einsatz, HINTEN, 1.0)
 	await _klick("rueckkehr")
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.RITUAL and _tore_offen(einsatz, false)
-			and is_equal_approx(einsatz.ritual_dauer, werte.ritual_grunddauer + werte.ritual_dauer_je_beute * getragen)
-			and einsatz.ritual_dauer > kurz, "Mehr Beute verlängert das Ritual (%.1f s statt %.1f s nach einem Raum), die Ausgänge schließen sich" % [
-			einsatz.ritual_dauer, kurz])
+			and is_equal_approx(einsatz.halte_dauer, werte.ritual_grunddauer + werte.ritual_dauer_je_beute * getragen)
+			and einsatz.halte_dauer > kurz, "Mehr Beute verlängert das Ritual (%.1f s statt %.1f s nach einem Raum), die Ausgänge schließen sich" % [
+			einsatz.halte_dauer, kurz])
 	await warte(0.3)
-	pruefe(not einsatz.haelt_kreis() and einsatz.ritual_gehalten == 0.0 and _hinweis(einsatz).contains("in den Kreis!"),
+	pruefe(not einsatz.haelt_kreis() and einsatz.gehalten == 0.0 and _hinweis(einsatz).contains("in den Kreis!"),
 			"Außerhalb des Kreises läuft die Zeit des Rituals nicht")
 	einsatz.held.position = Vector3.ZERO
 	var besiegt_vorher: int = einsatz.besiegt_gesamt
-	var zurueck: bool = await _raeume(einsatz, HoellenEinsatz.Phase.RITUAL, einsatz.ritual_dauer + 3.0)
+	var zurueck: bool = await _raeume(einsatz, HoellenEinsatz.Phase.RITUAL, einsatz.halte_dauer + 3.0)
 	pruefe(zurueck and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.besiegt_gesamt - besiegt_vorher >= werte.ritual_imps_je_welle,
 			"Der Held hält den Kreis gegen Wellen, bis das Ritual endet (%d Gegner besiegt)" % (einsatz.besiegt_gesamt - besiegt_vorher))
 	pruefe(gemeldet.size() == 1 and gemeldet[0] == einsatz.ausgang and einsatz.ausgang.art == "erfolg"
@@ -412,7 +414,7 @@ func _teste_abbruch_durch_welt() -> void:
 		else:
 			einsatz.held.position = Vector3.ZERO
 			await _klick("rueckkehr")
-			await _raeume(einsatz, HoellenEinsatz.Phase.RITUAL, einsatz.ritual_dauer + 3.0)
+			await _raeume(einsatz, HoellenEinsatz.Phase.RITUAL, einsatz.halte_dauer + 3.0)
 		pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.is_empty() and gemeldet.size() == 1
 				and welt.tag == 1 and welt.statistik["energie"] == 1 and welt.ende == ("" if grund == "rueckruf" else grund)
 				and welt.statistik["endkaempfe"] == (0 if grund == "zeitlimit" else 1)
@@ -455,7 +457,7 @@ func _teste_ohne_ende() -> void:
 			"Die Beute wächst mit der Stärke, die Karte im Bild zeigt die Reihen um den Helden")
 	await _klick("rueckkehr")
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.RITUAL
-			and is_equal_approx(einsatz.ritual_dauer, werte.ritual_grunddauer + werte.ritual_dauer_je_beute * einsatz.beute),
+			and is_equal_approx(einsatz.halte_dauer, werte.ritual_grunddauer + werte.ritual_dauer_je_beute * einsatz.beute),
 			"Die Rückkehr bleibt in jeder Reihe möglich")
 
 

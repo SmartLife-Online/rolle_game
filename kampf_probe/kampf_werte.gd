@@ -228,7 +228,10 @@ var hoelle_heilung_nach_raum: float = 15.0
 
 ## Rückkehr-Ritual: Der Held hält den Kreis in der Raummitte gegen Wellen. Die
 ## Zeit läuft nur, solange er im Kreis steht.
-var ritual_radius: float = 3.0
+## So groß, dass der Held im Kreis ausweichen kann: Ein Ausweichen reicht
+## ausweichen_tempo × ausweichen_dauer weit, der Bodenschlag des Brechers hat
+## brecher_schlag_radius.
+var ritual_radius: float = 4.5
 ## Dauer ohne Beute, dazu ritual_dauer_je_beute je Energie getragener Beute.
 var ritual_grunddauer: float = 20.0
 var ritual_dauer_je_beute: float = 4.0
@@ -236,6 +239,23 @@ var ritual_wellen_abstand: float = 8.0
 var ritual_imps_je_welle: int = 3
 ## Jede so vielte Welle bringt zusätzlich einen Brecher, 0 bringt nie einen.
 var ritual_brecher_jede_welle: int = 2
+
+# --- Verteidigung am Durchbruch -------------------------------------------
+# Für den Verteidigungseinsatz (spiel/verteidigungs_einsatz.gd) in der Arena
+# oben. Der Held hält den Kreis in der Raummitte gegen Wellen, wie im
+# Rückkehr-Ritual: Die Zeit läuft nur, solange er im Kreis steht.
+
+## Wie ritual_radius.
+var verteidigung_radius: float = 4.5
+## So lange hält der Held den Kreis. Mit den Schritten aus dem Kreis soll ein
+## Einsatz etwa 5 Minuten dauern.
+var verteidigung_dauer: float = 240.0
+var verteidigung_wellen_abstand: float = 15.0
+var verteidigung_imps_je_welle: int = 4
+## Jede so vielte Welle bringt zusätzlich einen Brecher, 0 bringt nie einen.
+var verteidigung_brecher_jede_welle: int = 2
+## Jede Welle nach der ersten heilt den Helden um so viel.
+var verteidigung_heilung_je_welle: float = 15.0
 
 # --- Geräusche ----------------------------------------------------------
 

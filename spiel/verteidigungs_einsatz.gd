@@ -1,0 +1,122 @@
+class_name VerteidigungsEinsatz
+extends Einsatz
+## Der Verteidigungseinsatz am Durchbruch: Der Held hält an der Front einen
+## Kreis gegen Wellen aus Imps und Brechern. Die Zeit läuft nur, solange er im
+## Kreis steht. Hält er ihn lange genug, meldet der Einsatz Erfolg an die Welt.
+## Fällt er, meldet der Einsatz den Tod des Helden.
+##
+## Die Anbindung an die Welt und das Halten des Kreises kommen aus einsatz.gd,
+## Kampf, Figuren und Raum aus der Kampf-Probe. Alle Werte stehen im Abschnitt
+## „Verteidigung am Durchbruch“ von kampf_werte.gd. Der Einsatz spielt eine
+## Option „verteidigen“ aus Welt.optionen_held(). Verbündete zeigt er nicht.
+##
+## Ohne gesetzte Welt beginnt eine neue mit einem offenen Durchbruch im ersten
+## Abschnitt.
+
+
+func _ready() -> void:
+	_lege_welt_an()
+	if _eigene_welt:
+		welt.front.oeffne_durchbruch(welt.front.abschnitte[0])
+		option = Option.new("verteidigen", 0)
+	fehler = _pruefe_auftrag()
+	super()
+	_baue_haltekreis(werte.verteidigung_radius)
+	if not fehler.is_empty():
+		_melde_fehlstart()
+		return
+	_beginne_halten(werte.verteidigung_dauer)
+	zeige_meldung("Durchbruch in Abschnitt %d" % (option.ziel + 1), 1.5)
+
+
+func _starte_zufall() -> void:
+	rng.seed = hash([welt.seed_wert, welt.tag])
+	print("Verteidigungseinsatz gestartet, Welt mit Seed %d, Tag %d" % [welt.seed_wert, welt.tag + 1])
+
+
+## Leer, wenn die Welt den Einsatz heute anbietet, also der Durchbruch offen
+## ist, und die Werte spielbar sind.
+func _pruefe_auftrag() -> String:
+	if option != null and option.art != "verteidigen":
+		return "Der Verteidigungseinsatz spielt nur den Einsatz „verteidigen“, nicht %s." % option
+	if werte.verteidigung_dauer <= 0.0 or werte.verteidigung_wellen_abstand <= 0.0 or werte.verteidigung_imps_je_welle < 1:
+		return "Der Verteidigungseinsatz braucht eine Dauer und einen Wellenabstand über 0 und mindestens einen Imp je Welle " \
+				+ "(KampfWerte.verteidigung_dauer = %s, verteidigung_wellen_abstand = %s, verteidigung_imps_je_welle = %d)." % [
+				werte.verteidigung_dauer, werte.verteidigung_wellen_abstand, werte.verteidigung_imps_je_welle]
+	return _pruefe_angebot()
+
+
+func _spiel_laeuft() -> bool:
+	return ausgang == null and fehler.is_empty() and super()
+
+
+func _spielablauf(delta: float) -> void:
+	var gehalten_bis_zum_ende: bool = _halte(delta, werte.verteidigung_wellen_abstand, werte.verteidigung_imps_je_welle,
+			werte.verteidigung_brecher_jede_welle, werte.verteidigung_heilung_je_welle)
+	_zeige_hinweis("Durchbruch in Abschnitt %d: %s" % [option.ziel + 1, _halte_text()])
+	if gehalten_bis_zum_ende:
+		_schliesse_ab("erfolg")
+
+
+func _held_gestorben() -> void:
+	_schliesse_ab("tod")
+
+
+## Meldet den Ausgang der Welt. Ob sich der Durchbruch schließt und wie lange
+## der Held regeneriert, rechnet die Welt.
+func _schliesse_ab(art: String) -> void:
+	if ausgang != null:
+		return
+	_beende_halten()
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[option.ziel]
+	var nummer: int = abschnitt.nummer + 1
+	var linie_vorher: int = abschnitt.linie
+	var durchbruch_tage_vorher: int = abschnitt.durchbruch_tage
+	var endkaempfe_vorher: int = welt.statistik["endkaempfe"]
+	var geschlossene_durchbrueche_vorher: int = welt.statistik["durchbrueche_geschlossen"]
+	ausgang = Welt.Ausgang.new(art)
+	fehler = welt.fuehre_aus(option, ausgang)
+	var meldung: String = "Punkt gehalten" if art == "erfolg" else "Gefallen am Durchbruch"
+	var zeilen: PackedStringArray = []
+	if not fehler.is_empty():
+		meldung = "Ausgang abgelehnt"
+		push_error("Die Welt nimmt den Ausgang des Einsatzes %s nicht an: %s" % [option, fehler])
+		zeilen.append("Die Welt nimmt den Ausgang nicht an: %s" % fehler)
+	elif not welt.ende.is_empty():
+		meldung = "Die Welt ist beendet"
+		zeilen.append("Weltende: %s." % StrategieTeil.ENDE_TEXTE.get(welt.ende, welt.ende))
+	else:
+		var endkampf_gewonnen: bool = welt.statistik["endkaempfe"] > endkaempfe_vorher
+		var durchbruch_geschlossen: bool = welt.statistik["durchbrueche_geschlossen"] > geschlossene_durchbrueche_vorher
+		var linie_gefallen: bool = abschnitt.linie != linie_vorher
+		if endkampf_gewonnen:
+			zeilen.append("Die Front hat die Basis erreicht. Der Thron ist gehalten.")
+		elif linie_gefallen and art == "erfolg":
+			meldung = "Linie gefallen"
+		elif durchbruch_geschlossen:
+			meldung = "Durchbruch geschlossen"
+		if durchbruch_geschlossen:
+			zeilen.append("Der Durchbruch in Abschnitt %d ist geschlossen." % nummer)
+		elif abschnitt.durchbruch_tage > 0:
+			zeilen.append("Der Durchbruch in Abschnitt %d bleibt offen, noch %s." % [nummer, _tage(abschnitt.durchbruch_tage)])
+		elif linie_gefallen and (not endkampf_gewonnen or durchbruch_tage_vorher != 1):
+			zeilen.append("Linie %d von Abschnitt %d ist heute gefallen, der Durchbruch mit ihr." % [linie_vorher + 1, nummer])
+		elif endkampf_gewonnen and durchbruch_tage_vorher != 1:
+			zeilen.append("Die letzte Linie von Abschnitt %d ist heute gefallen, der Durchbruch mit ihr." % nummer)
+		else:
+			zeilen.append("Der Durchbruch in Abschnitt %d endet heute von selbst." % nummer)
+	if welt.ende.is_empty() and welt.held.regeneration > 0:
+		zeilen.append("Der Held regeneriert %s." % _tage(welt.held.regeneration))
+	if _eigene_welt:
+		zeilen.append("R: neuer Einsatz")
+	zeige_meldung(meldung, INF)
+	_zeige_hinweis("\n".join(zeilen))
+	beendet.emit(ausgang)
+
+
+func _tage(anzahl: int) -> String:
+	return "1 Tag" if anzahl == 1 else "%d Tage" % anzahl
+
+
+func _info_text() -> String:
+	return "Welle %d   Besiegt %d   Zeit %s" % [halte_welle, besiegt_gesamt, _zeit_text()]

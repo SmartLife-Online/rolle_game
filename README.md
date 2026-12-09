@@ -100,6 +100,16 @@ Starten mit `godot --path . res://spiel/hoellen_einsatz.tscn`. Der Einsatz führ
 - Maße, Säulen, Gegner und Beute jedes Raums würfelt `spiel/raumkarte.gd` aus einem Seed, der aus Seed und Tag der Welt folgt. Alle Werte stehen in `kampf_probe/kampf_werte.gd`, Abschnitt „Höllentiefe“.
 - Der Einsatz meldet seinen Ausgang der Welt (`Welt.fuehre_aus()`) und sendet danach das Signal `beendet`. Wer ihn einbettet, setzt vorher `welt` und `option`. Als eigene Szene gestartet legt er eine neue Welt an, zeigt am Ende, was ankommt, und startet mit R einen neuen Einsatz.
 
+## Verteidigungseinsatz am Durchbruch (Schritt 3)
+
+Starten mit `godot --path . res://spiel/verteidigungs_einsatz.tscn`. Der Held hält an einem Durchbruch der Front einen Punkt gegen Wellen, in der Arena und mit dem Kampf der Kampf-Probe.
+
+- Der Held hält den violetten Kreis in der Raummitte gegen Wellen aus Imps und Brechern. Die Zeit läuft nur, solange er im Kreis steht. Die Wellen kommen in festem Abstand, jede Welle nach der ersten heilt ihn etwas.
+- Am Tag des Einsatzes kann der Durchbruch von selbst auslaufen oder mit der Linie fallen. Hält der Held den Kreis lange genug, schließt die Welt einen noch offenen Durchbruch, sofern sie weiterläuft. Stirbt der Held, bleibt ein offener Durchbruch bestehen. Geht die Welt weiter, beginnt seine Regeneration.
+- Die Welt bietet den Einsatz nur für einen Abschnitt mit offenem Durchbruch an. Ohne ihn beginnt der Einsatz nicht und nennt den Grund.
+- Alle Werte stehen in `kampf_probe/kampf_werte.gd`, Abschnitt „Verteidigung am Durchbruch“. Das Halten des Kreises teilt der Einsatz mit dem Rückkehr-Ritual (`spiel/einsatz.gd`).
+- Eingebettet wird er wie der Einsatz in der Hölle: `welt` und `option` setzen, `beendet` verbinden. Als eigene Szene gestartet legt er eine neue Welt mit einem offenen Durchbruch im ersten Abschnitt an und startet mit R einen neuen Einsatz.
+
 ## Figuren und Animationen (Schritt 2)
 
 Die Import-Einstellungen für Figuren und Animationsdateien schreibt ein Skript, weil `.import`-Dateien nicht im Git stehen. Die benötigten Dateien stehen in `assets/QUELLEN.md` unter „Pakete“ und „Figuren und Bewegungen aus Tripo“ (die drei Figuren).
@@ -148,10 +158,11 @@ godot --headless --path . --fixed-fps 60 --script res://tests/test_kampf_probe.g
 godot --headless --path . --script res://tests/test_sim.gd
 godot --headless --path . --script res://tests/test_strategie.gd
 godot --headless --path . --fixed-fps 60 --script res://tests/test_hoellen_einsatz.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/test_verteidigungs_einsatz.gd
 godot --headless --path . --script res://tests/test_figuren_einrichten.gd
 ```
 
-Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die anderen sind die Tests von Kampf-Probe, Zahlenmodell, Strategie-Teil, Einsatz in der Hölle und Import-Skript für Figuren. Alle laufen ohne Assets, nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
+Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine Szene lädt. Die anderen sind die Tests von Kampf-Probe, Zahlenmodell, Strategie-Teil, Einsatz in der Hölle, Verteidigungseinsatz und Import-Skript für Figuren. Alle laufen ohne Assets, nennen am Ende die Zahl der Fehler und enden bei einem Fehler mit Exit-Code 1.
 
 ## Ordner
 
@@ -160,7 +171,7 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 | `docs/` | Konzept, Plan, Story, Notizen zur Kampf-Probe und zu Bildern, Ergebnisse des Zahlenmodells |
 | `kampf_probe/` | Kampf-Probe: Held, Gegner, Wellen, Geräusche, Werte |
 | `sim/` | Weltsimulation und Lauf des Zahlenmodells |
-| `spiel/` | Das Spiel ab Schritt 3: Strategie-Teil der Basis und sein Theme, Einsatz in der Hölle und seine Raumkarte |
+| `spiel/` | Das Spiel ab Schritt 3: Strategie-Teil der Basis und sein Theme, Einsatz in der Hölle und seine Raumkarte, Verteidigungseinsatz, gemeinsame Grundlage der Einsätze |
 | `tests/` | Tests und Skriptprüfung im Kopfmodus |
 | `tickets/` | Arbeitspakete im Format von Smart Tickets, mit Vorlage und Übersicht |
 | `werkzeuge/` | Hilfsskripte außerhalb des Spiels, etwa für Bilder aus Higgsfield und den Import von Figuren |

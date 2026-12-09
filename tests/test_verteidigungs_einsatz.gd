@@ -1,0 +1,336 @@
+extends "res://tests/test_basis.gd"
+## Test des Verteidigungseinsatzes am Durchbruch: Halten gegen Wellen, Erfolg,
+## Tod und die Meldung an die Welt. Die Testfälle steuern Held und Gegner.
+##
+## Aufruf: godot --headless --path . --fixed-fps 60 --script res://tests/test_verteidigungs_einsatz.gd
+
+## Gegner, die der laufende Einsatz gezeigt hat: Instanz → Art.
+var _gesehen: Dictionary[int, Gegner.Art] = {}
+
+
+func _lauf() -> void:
+	await _teste_halten_schliesst_durchbruch()
+	await _teste_halten_mit_lebendem_gegner()
+	await _teste_tod_laesst_durchbruch_offen()
+	await _teste_ohne_durchbruch_nicht_waehlbar()
+	await _teste_ungueltiger_auftrag()
+	await _teste_tag_der_welt()
+	await _teste_endkampf_am_einsatztag()
+	await _teste_durchbruch_laeuft_aus()
+	await _teste_eigene_welt()
+
+
+## Werte mit kurzen Wartezeiten und kurzer Dauer. Alles andere gilt wie im Spiel.
+func _werte() -> KampfWerte:
+	var werte := KampfWerte.new()
+	werte.erste_welle_nach = 0.2
+	werte.erscheinen_ankuendigung = 0.1
+	werte.erscheinen_abstand = 0.05
+	werte.verteidigung_dauer = 2.0
+	werte.verteidigung_wellen_abstand = 0.6
+	return werte
+
+
+## Eine Welt ohne Bot mit einem offenen Durchbruch in diesem Abschnitt.
+func _welt_mit_durchbruch(nummer: int) -> Welt:
+	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	welt.front.oeffne_durchbruch(welt.front.abschnitte[nummer])
+	return welt
+
+
+## Die Option „verteidigen“ für diesen Abschnitt, wie die Welt sie heute anbietet.
+func _verteidigen(welt: Welt, nummer: int) -> Option:
+	for option in welt.optionen_held():
+		if option.art == "verteidigen" and option.ziel == nummer:
+			return option
+	return null
+
+
+## Ohne Welt legt der Einsatz selbst eine an.
+func _neuer_einsatz(welt: Welt, option: Option, werte: KampfWerte) -> VerteidigungsEinsatz:
+	if current_scene != null:
+		current_scene.queue_free()
+		await process_frame
+	_gesehen.clear()
+	var einsatz: VerteidigungsEinsatz = (load("res://spiel/verteidigungs_einsatz.tscn") as PackedScene).instantiate()
+	einsatz.welt = welt
+	einsatz.option = option
+	einsatz.werte = werte
+	root.add_child(einsatz)
+	current_scene = einsatz
+	await warte(0.05)
+	return einsatz
+
+
+func _klick(aktion: String) -> void:
+	Input.action_press(aktion)
+	await physics_frame
+	await physics_frame
+	Input.action_release(aktion)
+	await physics_frame
+
+
+## Merkt sich jeden Gegner und besiegt ihn, sobald er erschienen ist, bis die
+## Bedingung gilt.
+func _halte_durch(einsatz: VerteidigungsEinsatz, bedingung: Callable, sekunden: float) -> bool:
+	return await warte_bis(func() -> bool:
+		for einer: Gegner in einsatz.gegner.duplicate():
+			_gesehen[einer.get_instance_id()] = einer.art
+			einer.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
+		return bedingung.call(), sekunden)
+
+
+## Spielt den Einsatz bis zum Ausgang: Der Held hält den Kreis oder fällt.
+func _spiele_bis(einsatz: VerteidigungsEinsatz, art: String) -> void:
+	if art == "tod":
+		einsatz.held.nimm_schaden(1000.0, einsatz.held.position + Vector3.RIGHT, 0.0)
+		await warte(0.2)
+		return
+	einsatz.held.position = Vector3.ZERO
+	await _halte_durch(einsatz, func() -> bool: return einsatz.ausgang != null, einsatz.halte_dauer + 3.0)
+
+
+func _gesehene(art: Gegner.Art) -> int:
+	return _gesehen.values().count(art)
+
+
+func _hinweis(einsatz: VerteidigungsEinsatz) -> String:
+	return einsatz._hinweis.text if einsatz._hinweis.visible else ""
+
+
+## Happy Path: Der Held hält den Punkt, und der Durchbruch ist danach geschlossen.
+func _teste_halten_schliesst_durchbruch() -> void:
+	var welt: Welt = _welt_mit_durchbruch(1)
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
+	var werte: KampfWerte = _werte()
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+	var gemeldet: Array[Welt.Ausgang] = []
+	einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
+	pruefe(einsatz.fehler.is_empty() and einsatz.ausgang == null and einsatz._kreis.visible and einsatz.haelt_kreis()
+			and is_equal_approx(einsatz.halte_dauer, werte.verteidigung_dauer) and einsatz.rng.seed == hash([welt.seed_wert, welt.tag]),
+			"Der Einsatz beginnt am offenen Durchbruch, der Held steht im Kreis, der Zufall folgt aus Seed und Tag der Welt")
+
+	# Außerhalb des Kreises kommen die Wellen, die Zeit läuft nicht.
+	einsatz.held.position = Vector3(werte.verteidigung_radius + 2.0, 0.0, 0.0)
+	einsatz.held.leben = 50.0
+	var gehalten: float = einsatz.gehalten
+	var erste: bool = await _halte_durch(einsatz, func() -> bool: return einsatz.halte_welle == 1, 2.0)
+	var leben_erste: float = einsatz.held.leben
+	var zweite: bool = await _halte_durch(einsatz,
+			func() -> bool: return einsatz.halte_welle == 2 and einsatz._warteschlange.is_empty() and not einsatz.gegner.is_empty(), 2.0)
+	pruefe(erste and zweite and _gesehene(Gegner.Art.IMP) == 2 * werte.verteidigung_imps_je_welle and _gesehene(Gegner.Art.BRECHER) == 1,
+			"Wellen kommen in festem Abstand: nach zwei Wellen %d Imps und %d Brecher" % [
+			_gesehene(Gegner.Art.IMP), _gesehene(Gegner.Art.BRECHER)])
+	pruefe(is_equal_approx(leben_erste, 50.0) and is_equal_approx(einsatz.held.leben, 50.0 + werte.verteidigung_heilung_je_welle),
+			"Jede Welle nach der ersten heilt den Helden (Leben %.0f nach %.0f)" % [einsatz.held.leben, leben_erste])
+	pruefe(not einsatz.haelt_kreis() and einsatz.gehalten == gehalten and _hinweis(einsatz).contains("Durchbruch in Abschnitt 2")
+			and _hinweis(einsatz).contains("in den Kreis!"), "Außerhalb des Kreises läuft die Zeit nicht, der Hinweis steht im Bild")
+	pruefe(welt.tag == 0 and abschnitt.durchbruch_tage == welt.werte.durchbruch_dauer and welt.statistik["verteidigen"] == 0,
+			"Solange der Einsatz läuft, ist die Welt unverändert")
+
+	await _spiele_bis(einsatz, "erfolg")
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.ausgang.beute == 0.0 and einsatz.fehler.is_empty()
+			and gemeldet.size() == 1 and gemeldet[0] == einsatz.ausgang and einsatz.gehalten >= einsatz.halte_dauer,
+			"Hält der Held den Kreis, meldet der Einsatz einmal den Ausgang „erfolg“")
+	pruefe(abschnitt.durchbruch_tage == 0 and welt.statistik["durchbrueche_geschlossen"] == 1 and welt.statistik["verteidigen"] == 1
+			and welt.tag == 1 and welt.held.tode == 0 and welt.held.regeneration == 0,
+			"Die Welt schließt den Durchbruch, ein Tag ist vergangen")
+	pruefe(einsatz.gegner.is_empty() and not einsatz._kreis.visible and einsatz._meldung.text == "Durchbruch geschlossen"
+			and _hinweis(einsatz) == "Der Durchbruch in Abschnitt 2 ist geschlossen.",
+			"Danach sind keine Gegner mehr da, das Ergebnis steht im Bild")
+	var endzeit: float = einsatz._spielzeit
+	await warte(1.0)
+	pruefe(endzeit > 0.0 and einsatz._spielzeit == endzeit and einsatz.gegner.is_empty() and welt.tag == 1,
+			"Nach dem Ausgang steht der Einsatz: keine Zeit, keine Wellen, kein zweiter Tag")
+
+
+func _teste_halten_mit_lebendem_gegner() -> void:
+	var welt: Welt = _welt_mit_durchbruch(1)
+	var werte: KampfWerte = _werte()
+	werte.verteidigung_dauer = 0.5
+	werte.verteidigung_imps_je_welle = 1
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+	var gemeldet: Array[Welt.Ausgang] = []
+	einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
+	var schritt: float = einsatz.get_process_delta_time()
+	var letzter_schritt: bool = await warte_bis(func() -> bool:
+		return einsatz.gehalten + schritt >= einsatz.halte_dauer, 1.0)
+	pruefe(letzter_schritt and einsatz.ausgang == null and einsatz.gehalten < einsatz.halte_dauer
+			and einsatz.gegner.size() == 1 and einsatz.gegner[0].leben > 0.0,
+			"Unmittelbar vor Ablauf der Haltezeit lebt der Imp")
+	await physics_frame
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.fehler.is_empty()
+			and einsatz.gegner.is_empty() and einsatz.besiegt_gesamt == 0,
+			"Die Haltezeit endet sofort mit Erfolg und räumt den lebenden Gegner ab")
+	await warte(1.0)
+	pruefe(gemeldet.size() == 1 and gemeldet[0] == einsatz.ausgang and welt.statistik["verteidigen"] == 1
+			and welt.tag == 1 and einsatz.gegner.is_empty(),
+			"Der Einsatz meldet den Erfolg einmal, die Welt verarbeitet ihn einmal und es kommen keine Gegner mehr")
+
+
+## Fehlerfall: Der Held stirbt, der Durchbruch bleibt offen, die Welt zählt einen Tod.
+func _teste_tod_laesst_durchbruch_offen() -> void:
+	var welt: Welt = _welt_mit_durchbruch(1)
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), _werte())
+	var gemeldet: Array[Welt.Ausgang] = []
+	einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
+	await _spiele_bis(einsatz, "tod")
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "tod" and gemeldet.size() == 1 and einsatz.fehler.is_empty(),
+			"Der Tod beendet den Einsatz mit dem Ausgang „tod“")
+	pruefe(abschnitt.durchbruch_tage == welt.werte.durchbruch_dauer - 1 and welt.statistik["durchbrueche_geschlossen"] == 0,
+			"Der Durchbruch bleibt offen, noch %d Tage" % abschnitt.durchbruch_tage)
+	pruefe(welt.held.tode == 1 and welt.held.regeneration == welt.werte.tod_regeneration[0] and welt.tag == 1
+			and welt.optionen_held().is_empty(), "Die Welt zählt einen Tod und beginnt die Regeneration")
+	pruefe(einsatz._meldung.text == "Gefallen am Durchbruch" and _hinweis(einsatz).contains("bleibt offen, noch 4 Tage")
+			and _hinweis(einsatz).contains("Der Held regeneriert 1 Tag."), "Offener Durchbruch und Regeneration stehen im Bild")
+	await _klick("neustart")
+	await warte(0.1)
+	pruefe(current_scene == einsatz and einsatz.ausgang.art == "tod" and welt.statistik["verteidigen"] == 1,
+			"In einer Welt von außen startet R den Einsatz nicht neu")
+
+
+## Ohne offenen Durchbruch bieten weder Welt noch Strategie-Teil den Einsatz
+## an, und der Einsatz selbst beginnt nicht.
+func _teste_ohne_durchbruch_nicht_waehlbar() -> void:
+	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var schirm: StrategieTeil = (load("res://spiel/strategie.tscn") as PackedScene).instantiate()
+	schirm.welt = welt
+	root.add_child(schirm)
+	var knoepfe: int = 0
+	for knopf: Button in schirm._einsaetze.get_children():
+		if knopf.text.contains("verteidigen"):
+			knoepfe += 1
+	pruefe(_verteidigen(welt, 1) == null and knoepfe == 0,
+			"Ohne offenen Durchbruch bieten Welt und Strategie-Teil keinen Verteidigungseinsatz an")
+	schirm.queue_free()
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, Option.new("verteidigen", 1), _werte())
+	var gemeldet: Array[Welt.Ausgang] = []
+	einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
+	await _halte_durch(einsatz, func() -> bool: return false, 1.0)
+	pruefe(einsatz.fehler.contains("heute nicht an") and _hinweis(einsatz) == einsatz.fehler and _gesehen.is_empty()
+			and not einsatz._kreis.visible and einsatz._meldung.text == "Der Einsatz beginnt nicht",
+			"Ohne offenen Durchbruch beginnt der Einsatz nicht und nennt den Grund")
+	pruefe(gemeldet.is_empty() and einsatz.ausgang == null and welt.tag == 0 and welt.statistik["verteidigen"] == 0,
+			"Die Welt bleibt dabei unverändert")
+
+
+## Ein Auftrag, der nicht gilt, beginnt nicht und ändert die Welt nicht.
+func _teste_ungueltiger_auftrag() -> void:
+	var welt: Welt = _welt_mit_durchbruch(1)
+	var option: Option = _verteidigen(welt, 1)
+	welt.held.regeneration = 2
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, option, _werte())
+	var regeneration: bool = einsatz.fehler.contains("heute nicht an")
+	welt.held.regeneration = 0
+	einsatz = await _neuer_einsatz(welt, null, _werte())
+	pruefe(regeneration and einsatz.fehler.contains("Es fehlt die Option") and welt.tag == 0,
+			"Während der Regeneration und ohne Option beginnt der Einsatz nicht")
+	for option_energie in welt.optionen_held():
+		if option_energie.art == "energie":
+			einsatz = await _neuer_einsatz(welt, option_energie, _werte())
+	pruefe(einsatz.option != null and einsatz.option.art == "energie" and einsatz.fehler.contains("nur den Einsatz „verteidigen“"),
+			"Eine andere Einsatzart spielt der Verteidigungseinsatz nicht")
+	var werte: KampfWerte = _werte()
+	werte.verteidigung_dauer = 0.0
+	einsatz = await _neuer_einsatz(welt, option, werte)
+	var ohne_dauer: bool = einsatz.fehler.contains("verteidigung_dauer = 0")
+	werte = _werte()
+	werte.verteidigung_wellen_abstand = 0.0
+	einsatz = await _neuer_einsatz(welt, option, werte)
+	pruefe(ohne_dauer and einsatz.fehler.contains("verteidigung_wellen_abstand = 0") and einsatz.ausgang == null and welt.tag == 0,
+			"Ohne Dauer oder ohne Wellenabstand beginnt der Einsatz nicht und nennt die Werte")
+	var bot_welt := Welt.new(SimWerte.new(), 3, "mittel", "gemischt", 0)
+	bot_welt.front.oeffne_durchbruch(bot_welt.front.abschnitte[1])
+	option = _verteidigen(bot_welt, 1)
+	var statistik: Dictionary[String, int] = bot_welt.statistik.duplicate()
+	einsatz = await _neuer_einsatz(bot_welt, option, _werte())
+	await warte(0.5)
+	pruefe(option != null and einsatz.fehler.contains("Bot") and einsatz.gegner.is_empty() and einsatz.ausgang == null
+			and bot_welt.tag == 0 and bot_welt.statistik == statistik,
+			"Auch eine gültige Option startet in einer Welt mit Bot keinen Einsatz")
+
+
+## Am Tag des Einsatzes kann die Linie fallen oder die Welt enden. Der
+## Durchbruch gilt dann nicht als geschlossen.
+func _teste_tag_der_welt() -> void:
+	var welt: Welt = _welt_mit_durchbruch(0)
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
+	abschnitt.zustand = 0.01
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 0), _werte())
+	await _spiele_bis(einsatz, "erfolg")
+	pruefe(einsatz.ausgang != null and einsatz.fehler.is_empty() and abschnitt.linie == 1 and welt.statistik["linien_gefallen"] == 1
+			and welt.statistik["durchbrueche_geschlossen"] == 0 and einsatz._meldung.text == "Linie gefallen"
+			and _hinweis(einsatz) == "Linie 1 von Abschnitt 1 ist heute gefallen, der Durchbruch mit ihr.",
+			"Fällt die Linie am Tag des Einsatzes, steht das im Bild statt eines geschlossenen Durchbruchs")
+	welt = _welt_mit_durchbruch(1)
+	welt.werte.max_tage = 1
+	einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), _werte())
+	await _spiele_bis(einsatz, "erfolg")
+	pruefe(einsatz.ausgang != null and einsatz.fehler.is_empty() and welt.ende == "zeitlimit" and welt.tag == 1
+			and welt.statistik["durchbrueche_geschlossen"] == 0 and einsatz._meldung.text == "Die Welt ist beendet"
+			and _hinweis(einsatz) == "Weltende: das Zeitlimit ist erreicht.",
+			"Endet die Welt am Tag des Einsatzes, steht das Weltende im Bild")
+
+
+func _teste_endkampf_am_einsatztag() -> void:
+	await _pruefe_endkampf(0, "erfolg", 5, 0, "Die letzte Linie von Abschnitt 1 ist heute gefallen, der Durchbruch mit ihr.")
+	await _pruefe_endkampf(1, "erfolg", 5, 1, "Der Durchbruch in Abschnitt 1 ist geschlossen.")
+	await _pruefe_endkampf(1, "tod", 5, 0, "Der Durchbruch in Abschnitt 1 bleibt offen, noch 4 Tage.\nDer Held regeneriert 1 Tag.")
+	await _pruefe_endkampf(1, "erfolg", 1, 0, "Der Durchbruch in Abschnitt 1 endet heute von selbst.")
+	await _pruefe_endkampf(1, "erfolg", 5, 0, "Linie 1 von Abschnitt 1 ist heute gefallen, der Durchbruch mit ihr.", true)
+
+
+func _pruefe_endkampf(nummer: int, art: String, durchbruch_tage: int, geschlossen: int, abschnitt_text: String,
+		erste_linie_faellt: bool = false) -> void:
+	var welt: Welt = _welt_mit_durchbruch(0)
+	welt.profil.endkampf = 1.0
+	var verteidigt: Front.Abschnitt = welt.front.abschnitte[0]
+	verteidigt.durchbruch_tage = durchbruch_tage
+	if erste_linie_faellt:
+		verteidigt.zustand = 0.01
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[nummer]
+	var letzte_linie: int = welt.werte.linien_je_abschnitt - 1
+	abschnitt.linie = letzte_linie
+	abschnitt.zustand = 0.01
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 0), _werte())
+	await _spiele_bis(einsatz, art)
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == art and einsatz.fehler.is_empty()
+			and welt.tag == 1 and welt.statistik["endkaempfe"] == 1 and welt.ende.is_empty()
+			and welt.statistik["linien_gefallen"] == (2 if erste_linie_faellt else 1) and abschnitt.linie == letzte_linie
+			and welt.statistik["durchbrueche_geschlossen"] == geschlossen,
+			"Die letzte Linie in Abschnitt %d fällt und der Endkampf wird gewonnen" % (nummer + 1))
+	var meldung: String = "Punkt gehalten" if art == "erfolg" else "Gefallen am Durchbruch"
+	pruefe(einsatz._meldung.text == meldung
+			and _hinweis(einsatz) == "Die Front hat die Basis erreicht. Der Thron ist gehalten.\n" + abschnitt_text,
+			"Das Bild zeigt Einsatzausgang, Endkampf und Durchbruch (%s)" % abschnitt_text.get_slice("\n", 0))
+
+
+func _teste_durchbruch_laeuft_aus() -> void:
+	var welt: Welt = _welt_mit_durchbruch(1)
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
+	abschnitt.durchbruch_tage = 1
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), _werte())
+	await _spiele_bis(einsatz, "erfolg")
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.fehler.is_empty()
+			and welt.tag == 1 and abschnitt.durchbruch_tage == 0 and welt.statistik["durchbrueche_geschlossen"] == 0,
+			"Am letzten Tag läuft der Durchbruch trotz erfolgreichem Halten von selbst aus")
+	pruefe(einsatz._meldung.text == "Punkt gehalten"
+			and _hinweis(einsatz) == "Der Durchbruch in Abschnitt 2 endet heute von selbst.",
+			"Der natürliche Ablauf steht im Bild")
+
+
+## Als eigene Szene gestartet legt der Einsatz eine Welt mit offenem Durchbruch an, und R startet einen neuen.
+func _teste_eigene_welt() -> void:
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(null, null, _werte())
+	var welt: Welt = einsatz.welt
+	pruefe(welt != null and welt.spieler == null and einsatz.option.art == "verteidigen" and einsatz.fehler.is_empty()
+			and welt.front.abschnitte[einsatz.option.ziel].durchbruch_tage > 0 and einsatz._kreis.visible,
+			"Ohne übergebene Welt beginnt der Einsatz in einer neuen Welt ohne Bot mit offenem Durchbruch")
+	await _spiele_bis(einsatz, "tod")
+	pruefe(welt.held.tode == 1 and _hinweis(einsatz).contains("R: neuer Einsatz"), "Auch die eigene Welt erhält den Ausgang")
+	await _klick("neustart")
+	await warte(0.1)
+	var neuer := current_scene as VerteidigungsEinsatz
+	pruefe(neuer != null and neuer != einsatz and neuer.welt != welt and neuer.ausgang == null and neuer._kreis.visible,
+			"R startet einen neuen Einsatz in einer neuen Welt")

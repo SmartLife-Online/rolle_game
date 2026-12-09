@@ -112,6 +112,7 @@ Pruefe 'Test des Strategie-Teils' '--script', 'res://tests/test_strategie.gd'
 Pruefe 'Test des Import-Skripts für Figuren' '--script', 'res://tests/test_figuren_einrichten.gd'
 Pruefe 'Test der Kampf-Probe' '--fixed-fps', '60', '--script', 'res://tests/test_kampf_probe.gd'
 Pruefe 'Test des Einsatzes in der Hölle' '--fixed-fps', '60', '--script', 'res://tests/test_hoellen_einsatz.gd'
+Pruefe 'Test des Verteidigungseinsatzes' '--fixed-fps', '60', '--script', 'res://tests/test_verteidigungs_einsatz.gd'
 
 Write-Host ""
 Write-Host "Fertig. In einem neuen Terminal steht der Befehl godot bereit, etwa: godot --version"

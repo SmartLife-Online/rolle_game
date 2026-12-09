@@ -39,6 +39,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 | Test des Zahlenmodells | `godot --headless --path . --script res://tests/test_sim.gd` | wenige Sekunden |
 | Test des Strategie-Teils | `godot --headless --path . --script res://tests/test_strategie.gd` | etwa 1 Sekunde |
 | Test des Einsatzes in der Hölle | `godot --headless --path . --fixed-fps 60 --script res://tests/test_hoellen_einsatz.gd` | etwa 5 Sekunden |
+| Test des Verteidigungseinsatzes | `godot --headless --path . --fixed-fps 60 --script res://tests/test_verteidigungs_einsatz.gd` | etwa 5 Sekunden |
 | Test des Import-Skripts für Figuren | `godot --headless --path . --script res://tests/test_figuren_einrichten.gd` | etwa 1 Sekunde |
 | Import von Figuren und Animationen einrichten, braucht die Assets, danach `--import` (README) | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd` | etwa 1 Sekunde |
 | Eingerichteten Import prüfen, nach `--import` | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd -- --pruefen` | etwa 1 Sekunde |
