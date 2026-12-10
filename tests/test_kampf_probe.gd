@@ -48,6 +48,13 @@ func _lauf() -> void:
 	await _teste_hieb_abbruch()
 	await _teste_hiebpause_bei_abbruch()
 	await _teste_hieb_grundformen()
+	await _teste_hexer_zaubert()
+	await _teste_hexer_abbruch()
+	await _teste_hexer_haelt_abstand()
+	await _teste_hexer_in_der_ecke()
+	await _teste_hexer_deckung()
+	await _teste_hexer_ausweichen()
+	await _teste_hexer_ohne_zauber()
 	await _teste_wellen()
 	await _teste_tod_und_neustart()
 	await _teste_rollen(false)
@@ -1728,6 +1735,182 @@ func _teste_hieb_grundformen() -> void:
 				"Beim Wechsel vom Hieb zu %s steht der Körper wieder auf z = 0" % Gegner.Zustand.keys()[ende])
 
 
+## Ein Hexer in der Mitte zwischen Fluchtabstand und Reichweite, seitlich vom
+## Helden: Dort steht in der Arena der Probe keine Säule dazwischen.
+func _hexer_in_reichweite(probe: KampfProbe) -> Gegner:
+	var abstand: float = (probe.werte.hexer_fluchtabstand + probe.werte.hexer_zauber_reichweite) * 0.5
+	return probe.gegner_erzeugen(Gegner.Art.HEXER, probe.held.position + Vector3(abstand, 0.0, 0.0), true)
+
+
+func _bis_zauber(hexer: Gegner, sekunden: float = 0.5) -> bool:
+	return await warte_bis(func() -> bool: return hexer.zustand == Gegner.Zustand.ZAUBERN, sekunden)
+
+
+## Happy Path: Der Hexer zaubert aus der Ferne. Die Linie am Boden wächst über
+## die Wirkzeit zum Helden, an ihrem Ende trifft der Zauber.
+func _teste_hexer_zaubert() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var hexer := _hexer_in_reichweite(probe)
+	var abstand: float = hexer.position.distance_to(held.position)
+	pruefe(hexer.max_leben == werte.hexer_leben and werte.hexer_leben < werte.imp_leben,
+			"Der Hexer hält weniger aus als ein Imp (%.0f Leben)" % hexer.max_leben)
+	var zaubert := await _bis_zauber(hexer)
+	pruefe(zaubert and hexer._anzeige.visible and hexer._anzeige_fuellung.visible and is_equal_approx(hexer._anzeige.scale.z, abstand),
+			"In Reichweite beginnt der Hexer zu zaubern, eine Linie am Boden reicht von ihm zum Helden")
+	pruefe(not hexer.greift_an() and probe.angriff_frei(), "Der Zauber belegt keinen Platz der gleichzeitigen Angriffe")
+	await warte(werte.hexer_wirkzeit * 0.5)
+	pruefe(hexer.zustand == Gegner.Zustand.ZAUBERN and held.leben == werte.held_leben
+			and absf(hexer._anzeige_fuellung.scale.z - abstand * 0.5) < abstand * 0.1 and hexer.position.distance_to(held.position) == abstand,
+			"Nach der halben Wirkzeit steht der Hexer, die Linie ist halb gefüllt, der Held unverletzt")
+	var getroffen := await warte_bis(func() -> bool: return held.leben < werte.held_leben, werte.hexer_wirkzeit * 0.5 + 0.2)
+	pruefe(getroffen and is_equal_approx(werte.held_leben - held.leben, werte.hexer_zauber_schaden),
+			"Am Ende der Wirkzeit trifft der Zauber mit dem Schaden aus den Werten (Schaden %.1f)" % (werte.held_leben - held.leben))
+	pruefe(hexer.zustand == Gegner.Zustand.JAGEN and _ohne_marke(hexer) and hexer.gross_wartet > 0.0,
+			"Danach ist die Linie weg, und die Abklingzeit des Zaubers läuft")
+	# Der Rückstoß hat den Helden bewegt, er bleibt aber in Reichweite.
+	var leben: float = held.leben
+	var wieder := await _bis_zauber(hexer, werte.hexer_zauber_abklingzeit + 0.5)
+	pruefe(wieder and held.leben == leben, "Nach der Abklingzeit zaubert der Hexer erneut")
+
+
+## Jeder Treffer bricht den Zauber ab, auch einer ohne Wucht. Der Hexer beginnt
+## danach von vorn und braucht wieder die ganze Wirkzeit.
+func _teste_hexer_abbruch() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var hexer := _hexer_in_reichweite(probe)
+	await _bis_zauber(hexer)
+	await warte(werte.hexer_wirkzeit * 0.8)
+	hexer.nimm_treffer(1.0, Vector3.RIGHT, 0.0, 0)
+	pruefe(hexer.zustand == Gegner.Zustand.TAUMELN and _ohne_marke(hexer) and is_equal_approx(hexer.leben, werte.hexer_leben - 1.0),
+			"Ein Treffer ohne Wucht bricht den Zauber ab, die Linie verschwindet")
+	var neu := await _bis_zauber(hexer, werte.hexer_taumeln + 0.3)
+	pruefe(neu and held.leben == werte.held_leben, "Der abgebrochene Zauber trifft nicht, der Hexer beginnt von vorn")
+	var dauer: float = await _zeit_bis_treffer(held, werte.hexer_wirkzeit + 0.5)
+	pruefe(absf(dauer - werte.hexer_wirkzeit) < 0.1, "Der neue Zauber braucht wieder die ganze Wirkzeit (%.2f s bei %.2f s)" % [
+			dauer, werte.hexer_wirkzeit])
+
+	# Regression: Andere Arten bricht nur ein Treffer mit genug Wucht ab.
+	probe = await _neue_probe(false)
+	held = probe.held
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
+	await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
+	brecher.nimm_treffer(1.0, Vector3.FORWARD, 0.0, 0)
+	pruefe(brecher.zustand == Gegner.Zustand.ANKUENDIGEN, "Ein Treffer ohne Wucht bricht die Ankündigung des Brechers nicht ab")
+
+
+## Der Hexer hält Abstand: Kommt der Held zu nah, weicht er zurück und zaubert
+## erst wieder aus der Ferne. Ist der Held zu weit weg, rückt er nach.
+func _teste_hexer_haelt_abstand() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var hexer := probe.gegner_erzeugen(Gegner.Art.HEXER, held.position + Vector3(3.0, 0.0, 0.0), true)
+	await warte(0.4)
+	var abstand: float = hexer.position.distance_to(held.position)
+	pruefe(hexer.zustand == Gegner.Zustand.JAGEN and abstand > 3.5 and abstand < werte.hexer_fluchtabstand and held.leben == werte.held_leben,
+			"Ein Hexer nah am Helden weicht zurück, statt zu zaubern (Abstand %.1f m nach 3,0 m)" % abstand)
+	var zaubert := await _bis_zauber(hexer, 1.5)
+	abstand = hexer.position.distance_to(held.position)
+	pruefe(zaubert and abstand >= werte.hexer_fluchtabstand and abstand < werte.hexer_fluchtabstand + 0.5,
+			"Hinter dem Fluchtabstand bleibt er stehen und zaubert (Abstand %.1f m bei %.1f m)" % [abstand, werte.hexer_fluchtabstand])
+
+	probe = await _neue_probe(false)
+	held = probe.held
+	held.position = Vector3(-6.0, 0.0, 0.0)
+	var weit: float = werte.hexer_zauber_reichweite + 2.5
+	hexer = probe.gegner_erzeugen(Gegner.Art.HEXER, held.position + Vector3(weit, 0.0, 0.0), true)
+	await warte(0.3)
+	pruefe(hexer.zustand == Gegner.Zustand.JAGEN and hexer.position.distance_to(held.position) < weit - 0.5,
+			"Ein Hexer außer Reichweite rückt nach, ohne zu zaubern")
+	zaubert = await _bis_zauber(hexer, 1.5)
+	abstand = hexer.position.distance_to(held.position)
+	pruefe(zaubert and abstand <= werte.hexer_zauber_reichweite and abstand > werte.hexer_zauber_reichweite - 0.5,
+			"In Reichweite bleibt er stehen und zaubert (Abstand %.1f m bei %.1f m)" % [abstand, werte.hexer_zauber_reichweite])
+
+
+## In der Ecke kann der Hexer nicht weiter zurück. Erreicht ihn der Held dort,
+## schlägt er einen Hieb, zaubern kann er aus der Nähe nicht.
+func _teste_hexer_in_der_ecke() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var ecke := Vector3(werte.arena_breite * 0.5 - werte.hexer_radius, 0.0, werte.arena_tiefe * 0.5 - werte.hexer_radius)
+	held.position = ecke - Vector3(0.85, 0.0, 0.85)
+	var hexer := probe.gegner_erzeugen(Gegner.Art.HEXER, ecke, true)
+	var gezaubert: Array[bool] = [false]
+	var schlaegt := await warte_bis(func() -> bool:
+		gezaubert[0] = gezaubert[0] or hexer.zustand == Gegner.Zustand.ZAUBERN
+		return hexer.zustand == Gegner.Zustand.HIEB, 2.0)
+	pruefe(schlaegt and hexer.greift_an() and not gezaubert[0], "Ein Hexer in der Ecke schlägt einen Hieb, statt zu zaubern")
+	var getroffen := await warte_bis(func() -> bool: return held.leben < werte.held_leben, werte.hexer_hieb_ausholen + 0.2)
+	pruefe(getroffen and is_equal_approx(werte.held_leben - held.leben, werte.hexer_hieb_schaden)
+			and werte.hexer_hieb_schaden < werte.hexer_zauber_schaden,
+			"Der Hieb des Hexers trifft mit dem Schaden aus den Werten, schwächer als sein Zauber (Schaden %.1f)" % (werte.held_leben - held.leben))
+
+
+## Eine Säule zwischen Hexer und Held hält den Zauber auf. Die Linie am Boden
+## reicht schon vorher nur bis zur Säule.
+func _teste_hexer_deckung() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var saeule: Vector2 = werte.saeulen[1]
+	held.position = Vector3(saeule.x - 3.0, 0.0, saeule.y)
+	var hexer := probe.gegner_erzeugen(Gegner.Art.HEXER, Vector3(saeule.x + 5.0, 0.0, saeule.y), true)
+	var zaubert := await _bis_zauber(hexer)
+	await physics_frame
+	var bis_saeule: float = 5.0 - werte.saeulen_groesse * 0.5
+	pruefe(zaubert and absf(hexer._anzeige.scale.z - bis_saeule) < 0.05,
+			"Steht eine Säule dazwischen, reicht die Linie nur bis zur Säule (%.2f m bei %.2f m)" % [hexer._anzeige.scale.z, bis_saeule])
+	var fertig := await warte_bis(func() -> bool: return hexer.zustand != Gegner.Zustand.ZAUBERN, werte.hexer_wirkzeit + 0.3)
+	await warte(0.2)
+	pruefe(fertig and hexer.gross_wartet > 0.0 and held.leben == werte.held_leben, "Der Zauber endet an der Säule, der Held bleibt unverletzt")
+
+
+## Wer im Augenblick des Zaubers ausweicht, bleibt unverletzt.
+func _teste_hexer_ausweichen() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var werte := probe.werte
+	var hexer := _hexer_in_reichweite(probe)
+	await _bis_zauber(hexer)
+	await warte_bis(func() -> bool: return hexer._zeit >= werte.hexer_wirkzeit - 0.1, werte.hexer_wirkzeit)
+	Input.action_press("hoch")
+	await _klick("ausweichen")
+	Input.action_release("hoch")
+	var fertig := await warte_bis(func() -> bool: return hexer.zustand != Gegner.Zustand.ZAUBERN, 0.5)
+	await warte(0.3)
+	pruefe(fertig and hexer.gross_wartet > 0.0 and held.leben == werte.held_leben, "Wer im Augenblick des Zaubers ausweicht, bleibt unverletzt")
+
+
+## Fehlerfall: Mit Werten, die keinen Zauber erlauben, zaubert kein Hexer. Die
+## Probe läuft weiter, die Meldung nennt den Wert.
+func _teste_hexer_ohne_zauber() -> void:
+	var ohne_wirkzeit := KampfWerte.new()
+	ohne_wirkzeit.hexer_wirkzeit = 0.0
+	var ohne_platz := KampfWerte.new()
+	ohne_platz.hexer_zauber_reichweite = ohne_platz.hexer_fluchtabstand
+	pruefe(Gegner.pruefe_zauber(KampfWerte.new()).is_empty() and Gegner.pruefe_zauber(ohne_wirkzeit).contains("hexer_wirkzeit")
+			and Gegner.pruefe_zauber(ohne_platz).contains("hexer_zauber_reichweite"),
+			"Die Werte aus kampf_werte.gd erlauben den Zauber, ohne Wirkzeit oder ohne Platz hinter dem Fluchtabstand nennt die Prüfung den Wert")
+	var probe := await _neue_probe(false, ohne_wirkzeit)
+	var held := probe.held
+	var hexer := _hexer_in_reichweite(probe)
+	var gezaubert: Array[bool] = [false]
+	await warte_bis(func() -> bool:
+		gezaubert[0] = gezaubert[0] or hexer.zustand == Gegner.Zustand.ZAUBERN
+		return false, 1.0)
+	pruefe(not probe.hexer_zaubert and not gezaubert[0] and held.leben == ohne_wirkzeit.held_leben and hexer.ist_aktiv(),
+			"Ohne Wirkzeit zaubert der Hexer nicht, die Probe läuft weiter")
+	held.position = hexer.position - Vector3(2.0, 0.0, 0.0)
+	await warte(0.4)
+	pruefe(hexer.position.distance_to(held.position) > 2.5, "Auch ohne Zauber weicht der Hexer vor dem Helden zurück")
+
+
 func _teste_wellen() -> void:
 	var probe := await _neue_probe(true)
 	var werte := probe.werte
@@ -1741,7 +1924,18 @@ func _teste_wellen() -> void:
 	pruefe(zweite, "Nach einer besiegten Welle folgt die nächste")
 	await warte(werte.erscheinen_ankuendigung + werte.erscheinen_abstand * 6.0 + 0.2)
 	var brecher: int = probe.gegner.filter(func(g: Gegner) -> bool: return g.art == Gegner.Art.BRECHER).size()
-	pruefe(probe.gegner.size() == werte.imp_basis + 3 and brecher == 1, "Welle 2 bringt %d Imps und einen Brecher" % (werte.imp_basis + 2))
+	var hexer: int = probe.gegner.filter(func(g: Gegner) -> bool: return g.art == Gegner.Art.HEXER).size()
+	pruefe(probe.gegner.size() == werte.imp_basis + 3 and brecher == 1 and hexer == 0,
+			"Welle 2 bringt %d Imps und einen Brecher, keinen Hexer" % (werte.imp_basis + 2))
+	for einer: Gegner in probe.gegner.duplicate():
+		einer.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
+	var dritte := await warte_bis(func() -> bool: return probe.welle == 3, werte.wellen_pause + 1.0)
+	await warte(werte.erscheinen_abstand * 7.0 + 0.1)
+	brecher = probe.gegner.filter(func(g: Gegner) -> bool: return g.art == Gegner.Art.BRECHER).size()
+	hexer = probe.gegner.filter(func(g: Gegner) -> bool: return g.art == Gegner.Art.HEXER).size()
+	pruefe(dritte and probe.gegner.size() == werte.imp_basis + 5 and brecher == 1 and hexer == 1,
+			"Welle 3 bringt %d Imps, einen Brecher und einen Hexer (%d Gegner, %d Hexer)" % [
+			werte.imp_basis + 3, probe.gegner.size(), hexer])
 
 
 func _teste_tod_und_neustart() -> void:
@@ -1937,10 +2131,14 @@ func _teste_falscher_pfad_der_figur() -> void:
 
 ## Clip je Rolle und Pfad der Figur einer Gegnerart aus den Werten.
 func _clips_der_art(werte: KampfWerte, art: Gegner.Art) -> Dictionary[String, String]:
+	if art == Gegner.Art.HEXER:
+		return werte.hexer_clips
 	return werte.imp_clips if art == Gegner.Art.IMP else werte.brecher_clips
 
 
 func _figur_der_art(werte: KampfWerte, art: Gegner.Art) -> String:
+	if art == Gegner.Art.HEXER:
+		return werte.hexer_figur
 	return werte.imp_figur if art == Gegner.Art.IMP else werte.brecher_figur
 
 
@@ -1980,9 +2178,10 @@ func _teste_rollen_der_gegner(mit_figur: bool) -> void:
 	if not mit_figur:
 		werte.imp_figur = ""
 		werte.brecher_figur = ""
+		werte.hexer_figur = ""
 	var wie: String = "Gegner mit Figur" if mit_figur else "Gegner ohne Figur"
 	if not mit_figur:
-		for art: Gegner.Art in [Gegner.Art.IMP, Gegner.Art.BRECHER]:
+		for art: Gegner.Art in [Gegner.Art.IMP, Gegner.Art.BRECHER, Gegner.Art.HEXER]:
 			var clips: Dictionary[String, String] = _clips_der_art(werte, art)
 			var rollen: Array[String] = Gegner.rollen_der_art(art)
 			var ohne_clip: Array[String] = rollen.filter(func(eine: String) -> bool: return clips.get(eine, "") == "")
@@ -2064,6 +2263,30 @@ func _teste_rollen_der_gegner(mit_figur: bool) -> void:
 	brecher.gross_wartet = 5.0
 	pruefe(await _bis_hieb(brecher), wie + ": Der Brecher erreicht den Zustand HIEB")
 	_pruefe_rolle_gegner(brecher, "hieb", wie + ", Brecher im Zustand HIEB")
+
+	# Hexer: weicht zurück, zaubert, taumelt und stirbt. In der Ecke schlägt er einen Hieb.
+	probe = await _neue_probe(false, werte)
+	held = probe.held
+	var hexer := probe.gegner_erzeugen(Gegner.Art.HEXER, held.position + Vector3(3.0, 0.0, 0.0), true)
+	_pruefe_figur_geladen(hexer, wie)
+	await physics_frame
+	await physics_frame
+	_pruefe_rolle_gegner(hexer, "laufen", wie + ", Hexer weicht zurück")
+	pruefe(await _bis_zauber(hexer, 1.5), wie + ": Der Hexer erreicht den Zustand ZAUBERN")
+	_pruefe_rolle_gegner(hexer, "zaubern", wie + ", Hexer zaubert")
+	hexer.nimm_treffer(1.0, Vector3.FORWARD, 0.0, 0)
+	await physics_frame
+	_pruefe_rolle_gegner(hexer, "treffer", wie + ", Hexer taumelt")
+	hexer.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
+	await physics_frame
+	_pruefe_rolle_gegner(hexer, "tod", wie + ", Hexer stirbt")
+	probe = await _neue_probe(false, werte)
+	held = probe.held
+	var ecke := Vector3(werte.arena_breite * 0.5 - werte.hexer_radius, 0.0, werte.arena_tiefe * 0.5 - werte.hexer_radius)
+	held.position = ecke - Vector3(0.85, 0.0, 0.85)
+	hexer = probe.gegner_erzeugen(Gegner.Art.HEXER, ecke, true)
+	pruefe(await _bis_hieb(hexer), wie + ": Der Hexer erreicht den Zustand HIEB")
+	_pruefe_rolle_gegner(hexer, "hieb", wie + ", Hexer im Zustand HIEB")
 
 
 ## Ein falscher Pfad zur Figur des Brechers: Jeder Brecher besteht aus

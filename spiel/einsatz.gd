@@ -107,11 +107,12 @@ func _beginne_halten(dauer: float) -> void:
 
 
 ## Ein Schritt „Halten gegen Wellen“. Wellen kommen im Abstand `abstand`, ob der
-## Held im Kreis steht oder nicht: `imps` Imps und in jeder `brecher_jede`-ten
-## Welle ein Brecher, bei 0 nie. Jede Welle nach der ersten heilt den Helden um
-## `heilung`. Die Zeit läuft nur im Kreis. Liefert wahr, sobald der Kreis lange
-## genug gehalten ist. Die Gegner verschwinden dann.
-func _halte(delta: float, abstand: float, imps: int, brecher_jede: int, heilung: float = 0.0) -> bool:
+## Held im Kreis steht oder nicht: `imps` Imps, in jeder `brecher_jede`-ten
+## Welle ein Brecher und in jeder `hexer_jede`-ten ein Hexer, bei 0 nie. Jede
+## Welle nach der ersten heilt den Helden um `heilung`. Die Zeit läuft nur im
+## Kreis. Liefert wahr, sobald der Kreis lange genug gehalten ist. Die Gegner
+## verschwinden dann.
+func _halte(delta: float, abstand: float, imps: int, brecher_jede: int, hexer_jede: int, heilung: float = 0.0) -> bool:
 	_lasse_erscheinen(delta)
 	_welle_rest -= delta
 	if _welle_rest <= 0.0:
@@ -120,7 +121,8 @@ func _halte(delta: float, abstand: float, imps: int, brecher_jede: int, heilung:
 		if halte_welle > 1 and heilung > 0.0:
 			held.heilen(heilung)
 		var mit_brecher: bool = brecher_jede > 0 and halte_welle % brecher_jede == 0
-		_stelle_gegner_bereit(imps, 1 if mit_brecher else 0)
+		var mit_hexer: bool = hexer_jede > 0 and halte_welle % hexer_jede == 0
+		_stelle_gegner_bereit(imps, 1 if mit_brecher else 0, 1 if mit_hexer else 0)
 	if haelt_kreis():
 		gehalten += delta
 	var anteil: float = clampf(gehalten / halte_dauer, 0.01, 1.0)

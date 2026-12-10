@@ -1,6 +1,7 @@
 class_name KampfProbe
 extends Node3D
 ## Die Kampf-Probe: ein Raum, ein Held, Gegner in Wellen ("Halten gegen Wellen").
+## Ab Welle 2 kommen Brecher dazu, ab Welle 3 Hexer.
 ##
 ## Raum, Licht, Kamera und Anzeige entstehen im Code. So steht der ganze Aufbau
 ## lesbar an einer Stelle, und alle Spielwerte stehen in kampf_werte.gd.
@@ -32,6 +33,9 @@ var wellen_aktiv: bool = true
 var werte: KampfWerte
 var held: Held
 var gegner: Array[Gegner] = []
+## Falsch, wenn die Werte dem Hexer keinen Zauber erlauben (Gegner.pruefe_zauber()).
+## Hexer weichen dann nur aus und schlagen Hiebe. _ready() meldet den Grund einmal.
+var hexer_zaubert: bool = true
 var geraeusche: Geraeusche
 ## Geladene Bausatzteile, Name → Szene. Ein Teil ohne Eintrag besteht aus der
 ## Grundform.
@@ -81,6 +85,10 @@ func _ready() -> void:
 		werte = KampfWerte.new()
 	# Vor Held.new(): Held._init() liest held_leben und glut_max.
 	_bilde_heldenwerte()
+	var zauber_fehler: String = Gegner.pruefe_zauber(werte)
+	hexer_zaubert = zauber_fehler.is_empty()
+	if not hexer_zaubert:
+		push_error("Hexer zaubern nicht: %s" % zauber_fehler)
 	_starte_zufall()
 	_eingaben_anlegen()
 	_baue_umgebung()
@@ -207,7 +215,7 @@ func figur_der_art(art: Gegner.Art) -> Figur:
 
 
 ## Begrenzt, wie viele Gegner gleichzeitig ankündigen oder angreifen, Hiebe
-## eingeschlossen.
+## eingeschlossen. Der Zauber des Hexers zählt nicht dazu (Gegner.greift_an()).
 func angriff_frei() -> bool:
 	var laufend: int = 0
 	for einer in gegner:
@@ -354,6 +362,18 @@ func zeige_ring(mitte: Vector3, radius: float, farbe: Color) -> void:
 	ring.position = Vector3(mitte.x, 0.08, mitte.z)
 
 
+## Kurz aufleuchtender Strahl von `von` nach `nach`, etwa der Zauber des Hexers.
+func zeige_strahl(von: Vector3, nach: Vector3, farbe: Color) -> void:
+	var laenge: float = von.distance_to(nach)
+	if laenge <= 0.01:
+		return
+	var netz := BoxMesh.new()
+	netz.size = Vector3(0.12, 0.12, laenge)
+	var strahl := Verblassen.new(netz, flaechenmaterial(farbe), 0.2)
+	add_child(strahl)
+	strahl.look_at_from_position((von + nach) * 0.5, nach, Vector3.UP)
+
+
 ## Splitter beim Tod eines Gegners.
 func splitter(ort: Vector3, farbe: Color) -> void:
 	var teile := CPUParticles3D.new()
@@ -416,18 +436,20 @@ func _welle_starten() -> void:
 	welle += 1
 	beste_welle = maxi(beste_welle, welle)
 	_welle_laeuft = true
-	_stelle_gegner_bereit(werte.imp_basis + welle, floori(welle / 2.0))
+	_stelle_gegner_bereit(werte.imp_basis + welle, floori(welle / 2.0), floori(welle / 3.0))
 	zeige_meldung("Welle %d" % welle, 1.2)
 
 
 ## Stellt Gegner in die Warteschlange. Der erste erscheint nach `nach` Sekunden,
 ## die übrigen im Abstand erscheinen_abstand (_lasse_erscheinen()).
-func _stelle_gegner_bereit(imps: int, brecher: int, nach: float = 0.0) -> void:
+func _stelle_gegner_bereit(imps: int, brecher: int, hexer: int = 0, nach: float = 0.0) -> void:
 	_erscheinen_rest = nach
 	for i in imps:
 		_warteschlange.append(Gegner.Art.IMP)
 	for i in brecher:
 		_warteschlange.append(Gegner.Art.BRECHER)
+	for i in hexer:
+		_warteschlange.append(Gegner.Art.HEXER)
 	# Mischen mit dem eigenen Zufallsgenerator, damit der Seed gilt.
 	for i in range(_warteschlange.size() - 1, 0, -1):
 		var j: int = rng.randi_range(0, i)

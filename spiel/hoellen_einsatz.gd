@@ -9,8 +9,7 @@ extends Einsatz
 ## geräumte Räume. Die Gegner eines Raums stehen schon darin, wenn der Held
 ## ihn betritt. Je länger er in der Hölle ist, desto aufmerksamer wird sie:
 ## Solange er in einem Raum kämpft, schickt sie Verstärkung nach. Nach hinten
-## werden die Räume immer
-## stärker, bis der Held fällt. In jedem geräumten Raum kann er vorher
+## werden die Räume immer stärker, bis der Held fällt. In jedem geräumten Raum kann er vorher
 ## zurückkehren. Die Rückkehr ist ein Ritual: Der Held hält einen Kreis gegen
 ## Wellen, umso länger, je mehr Beute und Funde er trägt. Der Tod ist der
 ## Notrückruf.
@@ -210,16 +209,18 @@ func _beginne_raum() -> void:
 			gegner_erzeugen(Gegner.Art.IMP, _erscheinungsort(), true)
 		for i in raum.brecher:
 			gegner_erzeugen(Gegner.Art.BRECHER, _erscheinungsort(), true)
+		for i in raum.hexer:
+			gegner_erzeugen(Gegner.Art.HEXER, _erscheinungsort(), true)
 		_verstaerkung_rest = werte.hoelle_verstaerkung_abstand
 		_hinweis.visible = false
-		zeige_meldung(_gegner_text(raum.imps, raum.brecher), 1.5)
+		zeige_meldung(_gegner_text(raum.imps, raum.brecher, raum.hexer), 1.5)
 	_aktualisiere_karte()
 
 
 ## Solange im Raum gekämpft wird, schickt die Hölle im Abstand
 ## hoelle_verstaerkung_abstand Verstärkung mit der Stärke ihrer Aufmerksamkeit,
-## aufgeteilt auf Imps und Brecher wie die Gegner eines Raums (Raumkarte). Sie
-## kündigt sich am Boden an und bringt keine Beute.
+## aufgeteilt auf Imps, Brecher und Hexer wie die Gegner eines Raums
+## (Raumkarte.teile_auf()). Sie kündigt sich am Boden an und bringt keine Beute.
 func _verstaerke(delta: float) -> void:
 	_verstaerkung_rest -= delta
 	if _verstaerkung_rest > 0.0:
@@ -228,11 +229,10 @@ func _verstaerke(delta: float) -> void:
 	var staerke: int = aufmerksamkeit()
 	if staerke < 1:
 		return
-	var brecher: int = rng.randi_range(0, floori(float(staerke) / (werte.hoelle_brecher_staerke + 1)))
-	var imps: int = staerke - brecher * werte.hoelle_brecher_staerke
-	_stelle_gegner_bereit(imps, brecher)
+	var trupp: Vector3i = Raumkarte.teile_auf(werte, rng, staerke)
+	_stelle_gegner_bereit(trupp.x, trupp.y, trupp.z)
 	verstaerkungen += 1
-	zeige_meldung("Verstärkung: %s" % _gegner_text(imps, brecher), 1.5)
+	zeige_meldung("Verstärkung: %s" % _gegner_text(trupp.x, trupp.y, trupp.z), 1.5)
 
 
 func _raum_geraeumt() -> void:
@@ -285,7 +285,7 @@ func _beginne_ritual() -> void:
 ## bleiben die Gegner in der Hölle zurück.
 func _ritual(delta: float) -> void:
 	var gehalten_bis_zum_ende: bool = _halte(delta, werte.ritual_wellen_abstand, werte.ritual_imps_je_welle,
-			werte.ritual_brecher_jede_welle)
+			werte.ritual_brecher_jede_welle, werte.ritual_hexer_jede_welle)
 	_zeige_hinweis("Rückkehr-Ritual: %s" % _halte_text())
 	if gehalten_bis_zum_ende:
 		_schliesse_ab("erfolg")
@@ -336,9 +336,13 @@ func _schliesse_ab(art: String) -> void:
 	beendet.emit(ausgang)
 
 
-func _gegner_text(imps: int, brecher: int) -> String:
+func _gegner_text(imps: int, brecher: int, hexer: int) -> String:
 	var text: String = "1 Imp" if imps == 1 else "%d Imps" % imps
-	return text if brecher == 0 else "%s, %d Brecher" % [text, brecher]
+	if brecher > 0:
+		text += ", %d Brecher" % brecher
+	if hexer > 0:
+		text += ", %d Hexer" % hexer
+	return text
 
 
 ## Was das Schild über einem Ausgang und die Karte von einem Raum zeigen: nur,

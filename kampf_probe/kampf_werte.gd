@@ -322,18 +322,59 @@ var brecher_hieb_schaden: float = 15.0
 var brecher_hieb_rueckstoss: float = 4.0
 var brecher_hieb_abklingzeit: float = 1.0
 
+# --- Hexer: schwach, zaubert aus der Ferne ---------------------------------
+# Der Hexer hält Abstand zum Helden und wirkt aus der Ferne einen Zauber. Der
+# Zauber braucht seine Wirkzeit: Eine grüne Linie am Boden wächst vom Hexer zum
+# Helden. Erreicht sie ihn, trifft der Zauber. Jeder Treffer am Hexer bricht ihn
+# ab, dann beginnt der Hexer von vorn. Einen anderen Fernangriff hat er nicht.
+
+var hexer_leben: float = 20.0
+var hexer_tempo: float = 4.0
+var hexer_radius: float = 0.4
+## Wirkzeit des Zaubers, angezeigt als Linie am Boden. Muss über 0 liegen.
+var hexer_wirkzeit: float = 2.0
+## Der Hexer zaubert, solange der Held zwischen hexer_fluchtabstand und
+## hexer_zauber_reichweite entfernt ist. Ist der Held näher, weicht er zurück,
+## ist er weiter weg, rückt er nach. Einen begonnenen Zauber wirkt er im Stehen
+## zu Ende, gleich wohin der Held läuft. Die Reichweite muss über dem
+## Fluchtabstand liegen.
+var hexer_fluchtabstand: float = 6.0
+var hexer_zauber_reichweite: float = 12.0
+## Der Zauber trifft am Ende der Wirkzeit, wenn keine Wand, keine Säule und
+## kein geschlossenes Tor zwischen Hexer und Held steht. Das Ausweichen schützt
+## wie vor jedem Treffer.
+var hexer_zauber_schaden: float = 18.0
+var hexer_zauber_rueckstoss: float = 6.0
+## Pause nach einem gewirkten Zauber bis zum nächsten. Nach einem abgebrochenen
+## Zauber gilt sie nicht, dort bremst das Taumeln.
+var hexer_zauber_abklingzeit: float = 1.5
+## Den Zauber bricht jeder Treffer ab, auch einer mit weniger Wucht.
+var hexer_standfestigkeit: int = 1
+var hexer_masse: float = 1.0
+var hexer_taumeln: float = 0.5
+# Hieb, wie beim Imp: nur wenn der Held den Hexer erreicht.
+var hexer_hieb_ausholen: float = 0.4
+var hexer_hieb_nachlauf: float = 0.4
+## Vom Mittelpunkt des Hexers, dazu kommt held_radius.
+var hexer_hieb_reichweite: float = 1.0
+var hexer_hieb_winkel: float = 110.0
+var hexer_hieb_schaden: float = 4.0
+var hexer_hieb_rueckstoss: float = 2.0
+var hexer_hieb_abklingzeit: float = 1.0
+
 # --- Wellen -------------------------------------------------------------
 
 var erste_welle_nach: float = 1.5
 var wellen_pause: float = 3.0
-## Welle n bringt imp_basis + n Imps und n / 2 Brecher (abgerundet).
+## Welle n bringt imp_basis + n Imps, n / 2 Brecher und n / 3 Hexer (abgerundet).
 var imp_basis: int = 2
 ## So lange kündigt sich ein Gegner am Boden an, bevor er erscheint.
 var erscheinen_ankuendigung: float = 0.8
 ## Abstand zwischen dem Erscheinen zweier Gegner derselben Welle.
 var erscheinen_abstand: float = 0.25
 var erscheinen_mindestabstand_zum_held: float = 7.0
-## Höchstens so viele Gegner kündigen gleichzeitig an oder greifen an.
+## Höchstens so viele Gegner kündigen gleichzeitig an oder greifen an. Der
+## Zauber des Hexers zählt nicht dazu.
 var max_gleichzeitige_angriffe: int = 2
 var heilung_nach_welle: float = 15.0
 
@@ -383,14 +424,17 @@ var hoelle_durchgang: float = 2.5
 ## Breite eines Ausgangs in der Mitte seiner Wand.
 var hoelle_ausgang_breite: float = 3.0
 ## Stärke der Gegner eines Raums: Ein Imp zählt 1, ein Brecher
-## hoelle_brecher_staerke. Die vorderste Reihe hat hoelle_staerke_erste_reihe,
-## jede Reihe dahinter hoelle_staerke_je_reihe mehr, ohne Grenze: Irgendwann
-## fällt jeder Held. Der Seed legt je Raum bis zu hoelle_staerke_streuung drauf
-## und teilt die Stärke auf beide Arten auf.
+## hoelle_brecher_staerke, ein Hexer hoelle_hexer_staerke. Die vorderste Reihe
+## hat hoelle_staerke_erste_reihe, jede Reihe dahinter hoelle_staerke_je_reihe
+## mehr, ohne Grenze: Irgendwann fällt jeder Held. Der Seed legt je Raum bis zu
+## hoelle_staerke_streuung drauf und teilt die Stärke auf die Arten auf
+## (Raumkarte.teile_auf()): Je Brecher bleibt mindestens ein Imp, je Hexer
+## bleiben mindestens zwei weitere. Die vorderste Reihe hat so keinen Hexer.
 var hoelle_staerke_erste_reihe: int = 2
 var hoelle_staerke_je_reihe: int = 2
 var hoelle_staerke_streuung: int = 1
 var hoelle_brecher_staerke: int = 3
+var hoelle_hexer_staerke: int = 2
 ## Die Gegner eines Raums stehen schon darin, wenn der Held ihn betritt. Dazu
 ## kommt Verstärkung: Die Hölle wird auf den Helden aufmerksam, je
 ## hoelle_aufmerksamkeit_alle Sekunden im Einsatz um 1. Solange in einem Raum
@@ -431,6 +475,8 @@ var ritual_wellen_abstand: float = 8.0
 var ritual_imps_je_welle: int = 3
 ## Jede so vielte Welle bringt zusätzlich einen Brecher, 0 bringt nie einen.
 var ritual_brecher_jede_welle: int = 2
+## Jede so vielte Welle bringt zusätzlich einen Hexer, 0 bringt nie einen.
+var ritual_hexer_jede_welle: int = 3
 
 # --- Verteidigung am Durchbruch -------------------------------------------
 # Für den Verteidigungseinsatz (spiel/verteidigungs_einsatz.gd) in der Arena
@@ -446,6 +492,8 @@ var verteidigung_wellen_abstand: float = 15.0
 var verteidigung_imps_je_welle: int = 4
 ## Jede so vielte Welle bringt zusätzlich einen Brecher, 0 bringt nie einen.
 var verteidigung_brecher_jede_welle: int = 2
+## Jede so vielte Welle bringt zusätzlich einen Hexer, 0 bringt nie einen.
+var verteidigung_hexer_jede_welle: int = 3
 ## Jede Welle nach der ersten heilt den Helden um so viel.
 var verteidigung_heilung_je_welle: float = 15.0
 
@@ -528,14 +576,17 @@ var held_figur_drehen: float = 20.0
 ## Figur je Art statt der Grundformen, eingerichtet und importiert mit
 ## werkzeuge/figuren_einrichten.gd. Leer bedeutet die Grundformen. Fehlt die
 ## Figur oder ein Clip, bleibt die Art aus Grundformen. Die Clips kommen aus
-## held_bibliotheken. Die Kollision folgt weiter imp_radius und
-## brecher_radius, die Größe ist der Maßstab gegenüber der Datei wie bei
+## held_bibliotheken. Die Kollision folgt weiter imp_radius, brecher_radius
+## und hexer_radius, die Größe ist der Maßstab gegenüber der Datei wie bei
 ## held_figur_groesse. Herkunft und Lizenz jeder Datei gehören in
 ## assets/QUELLEN.md.
 var imp_figur: String = "res://assets/figuren/kriecher_tripo/kriecher_tripo_p2.fbx"
 var imp_figur_groesse: float = 1.2
 var brecher_figur: String = "res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx"
 var brecher_figur_groesse: float = 2.2
+## Der Hexer hat noch keine Figur und besteht aus Grundformen.
+var hexer_figur: String = ""
+var hexer_figur_groesse: float = 1.7
 ## Clip je Rolle als "bibliothek/clip". Die Rolle folgt aus Gegner.Zustand.
 ## Behelf aus T17: Sprungangriff aus Jump_Start, beschleunigt. Der
 ## Sprungangriff "Jump Attack" aus Mixamo spielt nicht am Platz und ist
@@ -582,6 +633,21 @@ var brecher_clip_tempo: Dictionary[String, float] = {
 	"ual2/Zombie_Scratch": 1.2,
 	"ual2/Hit_Knockback": 2.8,
 }
+## Clips und Tempo des Hexers sind ein Vorschlag aus den Clips der anderen
+## Figuren, an keiner Figur gemessen. Die Rolle zaubern läuft über die ganze
+## Wirkzeit, einen Zustand ERHOLEN hat der Hexer nicht.
+var hexer_clips: Dictionary[String, String] = {
+	"stehen": "ual1/Idle",
+	"laufen": "ual1/Jog_Fwd",
+	"zaubern": "ual1/Spell_Simple_Idle",
+	"hieb": "ual2/Zombie_Scratch",
+	"treffer": "ual1/Hit_Chest",
+	"tod": "ual2/Hit_Knockback",
+}
+var hexer_clip_tempo: Dictionary[String, float] = {
+	"ual2/Zombie_Scratch": 1.5,
+	"ual2/Hit_Knockback": 2.8,
+}
 ## Überblendzeit beim Wechsel des Clips.
 var gegner_ueberblenden: float = 0.05
 ## Überblendzeit beim Wechsel in eine Rolle, nur wo gegner_ueberblenden zu hart
@@ -590,6 +656,7 @@ var imp_rollen_ueberblenden: Dictionary[String, float] = {}
 var brecher_rollen_ueberblenden: Dictionary[String, float] = {
 	"erholen": 0.4,
 }
+var hexer_rollen_ueberblenden: Dictionary[String, float] = {}
 ## Rollen, bei deren Beginn ein Clip weiterspielt, den schon die Rolle davor
 ## spielt. So liefe ein Clip über Ankündigung und Sprung des Imps (T21). Mit
 ## dem Behelf wirkt der Eintrag nicht, beide Rollen haben eigene Clips. Ohne
@@ -597,6 +664,7 @@ var brecher_rollen_ueberblenden: Dictionary[String, float] = {
 ## Helden immer.
 var imp_rollen_weiterspielen: Array[String] = ["angriff"]
 var brecher_rollen_weiterspielen: Array[String] = []
+var hexer_rollen_weiterspielen: Array[String] = []
 
 
 ## Ein Talent, wie es der Heldenbogen zeigt (Abschnitt „Heldenausbau“).

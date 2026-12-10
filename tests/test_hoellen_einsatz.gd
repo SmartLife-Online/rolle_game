@@ -22,6 +22,7 @@ func _lauf() -> void:
 	await _teste_fund_im_zweiten_raum()
 	await _teste_gegner_stehen_im_raum()
 	await _teste_verstaerkung()
+	await _teste_verstaerkung_mit_hexern()
 	await _teste_ohne_aufmerksamkeit()
 	await _teste_tod_im_zweiten_raum()
 	await _teste_tod_mit_drei_funden()
@@ -109,14 +110,19 @@ func _raum(einsatz: HoellenEinsatz) -> Raumkarte.Raum:
 
 
 ## Stärke aller Gegner im Raum und in der Warteschlange: ein Imp zählt 1, ein
-## Brecher hoelle_brecher_staerke.
+## Brecher hoelle_brecher_staerke, ein Hexer hoelle_hexer_staerke.
 func _staerke_im_raum(einsatz: HoellenEinsatz) -> int:
 	var arten: Array[Gegner.Art] = einsatz._warteschlange.duplicate()
 	for einer: Gegner in einsatz.gegner:
 		arten.append(einer.art)
 	var staerke: int = 0
 	for art: Gegner.Art in arten:
-		staerke += einsatz.werte.hoelle_brecher_staerke if art == Gegner.Art.BRECHER else 1
+		if art == Gegner.Art.BRECHER:
+			staerke += einsatz.werte.hoelle_brecher_staerke
+		elif art == Gegner.Art.HEXER:
+			staerke += einsatz.werte.hoelle_hexer_staerke
+		else:
+			staerke += 1
 	return staerke
 
 
@@ -206,7 +212,8 @@ func _tore_offen(einsatz: HoellenEinsatz, offen: bool) -> bool:
 
 ## Alle Würfe eines Raums außer seinem Erzfund und seinem Gegenstand.
 func _masse(raum: Raumkarte.Raum) -> String:
-	return "%s %s %s %s %d %d %s" % [raum.breite, raum.tiefe, raum.saeulen, raum.nachbarn, raum.imps, raum.brecher, raum.energie]
+	return "%s %s %s %s %d %d %d %s" % [raum.breite, raum.tiefe, raum.saeulen, raum.nachbarn, raum.imps, raum.brecher, raum.hexer,
+			raum.energie]
 
 
 func _abdruck(raum: Raumkarte.Raum) -> String:
@@ -236,6 +243,8 @@ func _teste_raumkarte() -> void:
 	var saeulen: bool = true
 	var erzfunde: bool = true
 	var erz_raeume: int = 0
+	var deckung: bool = true
+	var hexer_raeume: int = 0
 	var ohne_erz_werte := KampfWerte.new()
 	ohne_erz_werte.hoelle_erz_chance = 0.0
 	var immer_erz_werte := KampfWerte.new()
@@ -255,7 +264,8 @@ func _teste_raumkarte() -> void:
 		ausgaenge = ausgaenge and karte.start == Vector2i(1, 0) and not start.nachbarn.has(VORN)
 		var hinter_start: Dictionary[String, bool] = {}
 		for nachbar: Vector2i in start.nachbarn.values():
-			hinter_start["%d %d %s" % [karte.raum(nachbar).imps, karte.raum(nachbar).brecher, karte.raum(nachbar).energie]] = true
+			hinter_start["%d %d %d %s" % [karte.raum(nachbar).imps, karte.raum(nachbar).brecher, karte.raum(nachbar).hexer,
+					karte.raum(nachbar).energie]] = true
 		wege = wege and hinter_start.size() > 1
 		for reihe in REIHEN:
 			for spalte in werte.hoelle_spalten:
@@ -271,12 +281,14 @@ func _teste_raumkarte() -> void:
 					ausgaenge = ausgaenge and karte.gibt_es(nachbar.platz) and nachbar.platz == platz + Raumkarte.SCHRITT[seite] \
 							and nachbar.nachbarn.get(Raumkarte.GEGENUEBER[seite], Vector2i(-1, -1)) == platz
 				var mindestens: int = werte.hoelle_staerke_erste_reihe + reihe * werte.hoelle_staerke_je_reihe
-				staerke = staerke and raum.imps >= 1 and raum.brecher >= 0 \
-						and raum.imps + raum.brecher * werte.hoelle_brecher_staerke == raum.staerke \
+				staerke = staerke and raum.imps >= 1 and raum.brecher >= 0 and raum.hexer >= 0 \
+						and raum.imps + raum.brecher * werte.hoelle_brecher_staerke + raum.hexer * werte.hoelle_hexer_staerke == raum.staerke \
 						and raum.staerke >= mindestens and raum.staerke <= mindestens + werte.hoelle_staerke_streuung \
 						and is_equal_approx(raum.energie, werte.hoelle_energie_je_staerke * raum.staerke) \
 						and (raum.erz == 0.0 or is_equal_approx(raum.erz, werte.hoelle_erz_je_staerke * raum.staerke))
 				erz_raeume += 1 if raum.erz > 0.0 else 0
+				deckung = deckung and raum.imps >= raum.brecher + 2 * raum.hexer and (reihe > 0 or raum.hexer == 0)
+				hexer_raeume += 1 if raum.hexer > 0 else 0
 				for andere: Raumkarte.Raum in [ohne_erz.raum(platz), immer_erz.raum(platz)]:
 					erzfunde = erzfunde and _masse(andere) == _masse(raum) and andere.gegenstand == raum.gegenstand
 				erzfunde = erzfunde and ohne_erz.raum(platz).erz == 0.0 \
@@ -299,6 +311,8 @@ func _teste_raumkarte() -> void:
 	pruefe(ausgaenge, "Jeder Raum hat mehr als einen Ausgang, einen davon nach hinten, jeder führt in den Nachbarraum und zurück, der Start liegt vorn in der Mitte")
 	pruefe(staerke, "Die Stärke wächst je Reihe wie in den Werten, Energie und Erzfund folgen der Stärke, jeder Raum hat mindestens einen Imp")
 	pruefe(wege, "Hinter den Ausgängen des ersten Raums warten verschiedene Gegner und verschiedene Beute")
+	pruefe(deckung and hexer_raeume > 0 and hexer_raeume < 100 * (REIHEN - 1) * werte.hoelle_spalten,
+			"Manche Räume hinter der ersten Reihe haben Hexer, je Brecher bleibt ein Imp und je Hexer bleiben zwei weitere (%d Räume mit Hexer)" % hexer_raeume)
 	pruefe(saeulen, "Säulen stehen paarweise und lassen Ritualkreis, Ausgänge und Durchgänge frei")
 	var raeume: int = 100 * REIHEN * werte.hoelle_spalten
 	pruefe(absf(float(erz_raeume) / raeume - werte.hoelle_erz_chance) < 0.03 and werte.hoelle_erz_chance < 0.5,
@@ -449,7 +463,7 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	Input.action_release("hoch")
 	var geraeumt: bool = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	pruefe(geraeumt and einsatz.phase == HoellenEinsatz.Phase.FREI and erster.geraeumt and einsatz.geraeumt == 1
-			and einsatz.besiegt_gesamt == erster.imps + erster.brecher,
+			and einsatz.besiegt_gesamt == erster.imps + erster.brecher and erster.hexer == 0,
 			"Nach %d Imps und %d Brechern ist der erste Raum geräumt" % [erster.imps, erster.brecher])
 	pruefe(is_equal_approx(einsatz.energie, erster.energie) and einsatz.erz == 0.0
 			and einsatz._meldung.text == "Raum geräumt · Energie +%s" % einsatz._zahl(erster.energie)
@@ -658,35 +672,81 @@ func _teste_gegner_stehen_im_raum() -> void:
 	var stehen: bool = true
 	var gegner_gesamt: int = 0
 	var brecher_gesamt: int = 0
-	# So viele Reihen, dass beide Arten vorkommen.
-	var reihen: int = 5
+	var hexer_gesamt: int = 0
+	# So viele Reihen, dass alle Arten vorkommen.
+	var reihen: int = 8
 	for reihe in reihen:
 		var raum: Raumkarte.Raum = _raum(einsatz)
 		var imps: int = 0
 		var brecher: int = 0
+		var hexer: int = 0
 		for einer: Gegner in einsatz.gegner:
 			stehen = stehen and einer.ist_aktiv()
 			if einer.art == Gegner.Art.BRECHER:
 				brecher += 1
+			elif einer.art == Gegner.Art.HEXER:
+				hexer += 1
 			else:
 				imps += 1
-		gegner_gesamt += raum.imps + raum.brecher
+		gegner_gesamt += raum.imps + raum.brecher + raum.hexer
 		brecher_gesamt += raum.brecher
+		hexer_gesamt += raum.hexer
 		stehen = stehen and einsatz.phase == HoellenEinsatz.Phase.KAMPF and imps == raum.imps and brecher == raum.brecher \
-				and einsatz._warteschlange.is_empty() and abstaende.size() == gegner_gesamt \
-				and einsatz._meldung.text == einsatz._gegner_text(raum.imps, raum.brecher)
+				and hexer == raum.hexer and einsatz._warteschlange.is_empty() and abstaende.size() == gegner_gesamt \
+				and einsatz._meldung.text == einsatz._gegner_text(raum.imps, raum.brecher, raum.hexer)
 		stehen = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 2.0) and stehen
 		if reihe < reihen - 1:
 			await _gehe_durch(einsatz, HINTEN)
 	pruefe(stehen and einsatz.geraeumt == reihen and einsatz.besiegt_gesamt == gegner_gesamt
-			and brecher_gesamt > 0 and gegner_gesamt > brecher_gesamt,
-			"Beim Betreten stehen alle Imps und Brecher eines Raums schon darin, ohne Ankündigung (%d Gegner in %d Räumen, davon %d Brecher)" % [
-			gegner_gesamt, reihen, brecher_gesamt])
+			and brecher_gesamt > 0 and hexer_gesamt > 0 and gegner_gesamt > brecher_gesamt + hexer_gesamt,
+			"Beim Betreten stehen alle Imps, Brecher und Hexer eines Raums schon darin, ohne Ankündigung (%d Gegner in %d Räumen, davon %d Brecher und %d Hexer)" % [
+			gegner_gesamt, reihen, brecher_gesamt, hexer_gesamt])
 	pruefe(abstaende.min() >= werte.erscheinen_mindestabstand_zum_held and not im_raum.has(false),
 			"Kein Gegner steht näher am Helden als der Mindestabstand (kleinster Abstand %.1f m bei %.1f m)" % [
 			abstaende.min(), werte.erscheinen_mindestabstand_zum_held])
 	pruefe(einsatz.verstaerkungen == 0 and einsatz.aufmerksamkeit() == 0 and einsatz._info.text.contains("Aufmerksamkeit 0"),
 			"Wer die Räume schnell räumt, sieht keine Verstärkung, die Kopfzeile nennt die Aufmerksamkeit")
+
+
+## Die Verstärkung teilt ihre Stärke wie ein Raum auf: Bei hoher
+## Aufmerksamkeit kommen auch Hexer, und die Meldung nennt sie.
+func _teste_verstaerkung_mit_hexern() -> void:
+	var werte: KampfWerte = _werte()
+	var aufteilung: bool = true
+	var mit_hexer: int = 0
+	var rng := RandomNumberGenerator.new()
+	for staerke in range(1, 31):
+		for wurf in 20:
+			rng.seed = hash([staerke, wurf])
+			var trupp: Vector3i = Raumkarte.teile_auf(werte, rng, staerke)
+			aufteilung = aufteilung and trupp.x >= 1 and trupp.y >= 0 and trupp.z >= 0 and trupp.x >= trupp.y + 2 * trupp.z \
+					and trupp.x + trupp.y * werte.hoelle_brecher_staerke + trupp.z * werte.hoelle_hexer_staerke == staerke
+			mit_hexer += 1 if trupp.z > 0 else 0
+	pruefe(aufteilung and mit_hexer > 0, "Jede Aufteilung ergibt genau die Stärke und lässt je Brecher einen Imp und je Hexer zwei weitere (%d von 600 mit Hexer)" % mit_hexer)
+
+	werte.hoelle_aufmerksamkeit_alle = 0.05
+	werte.hoelle_verstaerkung_abstand = 1.0
+	werte.held_leben = 100000.0
+	var welt: Welt = _neue_welt()
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var raum: Raumkarte.Raum = _raum(einsatz)
+	var hexer_gekommen: bool = false
+	var staerke_stimmt: bool = true
+	for nr in range(1, 9):
+		var gekommen: bool = await warte_bis(func() -> bool: return einsatz.verstaerkungen == nr, 1.5)
+		var hexer: int = einsatz._warteschlange.count(Gegner.Art.HEXER)
+		for einer: Gegner in einsatz.gegner:
+			hexer += 1 if einer.art == Gegner.Art.HEXER and not einer.ist_aktiv() else 0
+		staerke_stimmt = staerke_stimmt and gekommen and einsatz._meldung.text.begins_with("Verstärkung: ") \
+				and einsatz._meldung.text.contains(" Hexer") == (hexer > 0)
+		hexer_gekommen = hexer_gekommen or hexer > 0
+		for einer: Gegner in einsatz.gegner.duplicate():
+			if einer.ist_aktiv():
+				einer.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
+		if hexer_gekommen:
+			break
+	pruefe(raum.hexer == 0 and staerke_stimmt and hexer_gekommen,
+			"Bei hoher Aufmerksamkeit bringt die Verstärkung auch Hexer, die Meldung nennt sie (nach %d Verstärkungen)" % einsatz.verstaerkungen)
 
 
 ## Happy Path der Verstärkung: Die Aufmerksamkeit wächst mit der Zeit im
@@ -722,10 +782,10 @@ func _teste_verstaerkung() -> void:
 	await process_frame
 	pruefe(einsatz._info.text.contains("Aufmerksamkeit 4"), "Die Kopfzeile zeigt die Aufmerksamkeit")
 	var geraeumt: bool = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 2.2)
-	pruefe(geraeumt and einsatz.verstaerkungen == 2 and einsatz.besiegt_gesamt > raum.imps + raum.brecher
+	pruefe(geraeumt and einsatz.verstaerkungen == 2 and einsatz.besiegt_gesamt > raum.imps + raum.brecher + raum.hexer
 			and is_equal_approx(einsatz.energie, raum.energie) and is_equal_approx(einsatz.erz, raum.erz),
 			"Geräumt ist der Raum erst ohne die Verstärkung, seine Beute hängt nicht von ihr ab (%d Gegner besiegt, %d aus dem Raum)" % [
-			einsatz.besiegt_gesamt, raum.imps + raum.brecher])
+			einsatz.besiegt_gesamt, raum.imps + raum.brecher + raum.hexer])
 	var vorher: int = einsatz.aufmerksamkeit()
 	await warte(werte.hoelle_verstaerkung_abstand + 0.7)
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.FREI and einsatz.verstaerkungen == 2 and einsatz.gegner.is_empty()

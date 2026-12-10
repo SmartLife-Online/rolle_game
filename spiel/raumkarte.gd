@@ -6,7 +6,8 @@ extends RefCounted
 ## Raum mehrere Ausgänge, und jeder Weg führt zu anderen Gegnern und anderer
 ## Beute: Jeder Raum bringt Energie für den Helden. In manchen liegt als Fund
 ## Erz für die Basis, in manchen ein Gegenstand, weiter hinten häufiger und
-## bessere. Jede Reihe ist stärker als die davor, ohne Grenze.
+## bessere. Jede Reihe ist stärker als die davor, ohne Grenze. Ihre Stärke
+## teilt sich auf Imps, Brecher und Hexer auf (teile_auf()).
 ##
 ## Ein Raum entsteht, sobald er gebraucht wird, allein aus dem Seed der Karte
 ## und seinem Platz. Derselbe Seed liefert so dieselbe Karte, gleich auf
@@ -43,10 +44,12 @@ class Raum:
 	var saeulen: Array[Vector2] = []
 	## Ausgänge: Seite (KampfProbe.Seite) → Platz des Raums dahinter.
 	var nachbarn: Dictionary[int, Vector2i] = {}
-	## Stärke der Gegner: ein Imp zählt 1, ein Brecher KampfWerte.hoelle_brecher_staerke.
+	## Stärke der Gegner: ein Imp zählt 1, ein Brecher
+	## KampfWerte.hoelle_brecher_staerke, ein Hexer hoelle_hexer_staerke.
 	var staerke: int
 	var imps: int
 	var brecher: int
+	var hexer: int
 	## Energie für den Helden, die der geräumte Raum bringt.
 	var energie: float
 	## Erz für die Basis, das als Fund im Raum liegt. 0 ohne Fund.
@@ -114,9 +117,10 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	_setze_saeulen(neuer, rng)
 	neuer.staerke = _werte.hoelle_staerke_erste_reihe + platz.y * _werte.hoelle_staerke_je_reihe \
 			+ rng.randi_range(0, _werte.hoelle_staerke_streuung)
-	# Höchstens so viele Brecher, dass je Brecher noch ein Imp bleibt.
-	neuer.brecher = rng.randi_range(0, floori(float(neuer.staerke) / (_werte.hoelle_brecher_staerke + 1)))
-	neuer.imps = neuer.staerke - neuer.brecher * _werte.hoelle_brecher_staerke
+	var trupp: Vector3i = teile_auf(_werte, rng, neuer.staerke)
+	neuer.imps = trupp.x
+	neuer.brecher = trupp.y
+	neuer.hexer = trupp.z
 	neuer.energie = _werte.hoelle_energie_je_staerke * neuer.staerke
 	if rng.randf() < _werte.hoelle_erz_chance:
 		neuer.erz = _werte.hoelle_erz_je_staerke * neuer.staerke
@@ -126,6 +130,19 @@ func _wuerfle(platz: Vector2i) -> Raum:
 		# Ungültige Werte meldet erzeuge(), der Raum bleibt dann ohne Gegenstand.
 		neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, _tiefe, platz.y)
 	return neuer
+
+
+## Teilt eine Stärke mit dem Zufall aus `rng` auf die Arten auf, für die Gegner
+## eines Raums und für die Verstärkung. Liefert die Zahl der Imps als x, der
+## Brecher als y und der Hexer als z. Zusammen ergeben sie genau die Stärke.
+static func teile_auf(werte: KampfWerte, rng: RandomNumberGenerator, staerke: int) -> Vector3i:
+	# Höchstens so viele Brecher, dass je Brecher noch ein Imp bleibt.
+	var brecher: int = rng.randi_range(0, floori(float(staerke) / (werte.hoelle_brecher_staerke + 1)))
+	var rest: int = staerke - brecher * werte.hoelle_brecher_staerke
+	# Höchstens so viele Hexer, dass je Hexer noch zwei weitere Imps bleiben:
+	# Sie stehen zwischen ihm und dem Helden.
+	var hexer: int = rng.randi_range(0, floori(float(rest - brecher) / (werte.hoelle_hexer_staerke + 2)))
+	return Vector3i(rest - hexer * werte.hoelle_hexer_staerke, brecher, hexer)
 
 
 func _mass(rng: RandomNumberGenerator, spanne: Vector2) -> float:

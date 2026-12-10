@@ -1,17 +1,21 @@
 class_name Gegner
 extends CharacterBody3D
-## Imp und Brecher. Beide jagen den Helden und kündigen ihren großen Angriff
-## am Boden an: der Imp den Ansturm mit einer Linie, der Brecher den
-## Bodenschlag mit einem Kreis. Die Anzeige füllt sich, bis der Angriff kommt.
-## Aus der Nähe schlagen beide Hiebe, ohne Marke am Boden.
+## Imp, Brecher und Hexer. Imp und Brecher jagen den Helden und kündigen ihren
+## großen Angriff am Boden an: der Imp den Ansturm mit einer Linie, der Brecher
+## den Bodenschlag mit einem Kreis. Die Anzeige füllt sich, bis der Angriff
+## kommt. Aus der Nähe schlagen beide Hiebe, ohne Marke am Boden.
+##
+## Der Hexer hält Abstand und wirkt aus der Ferne einen Zauber: Eine Linie am
+## Boden wächst vom Hexer zum Helden, an ihrem Ende trifft der Zauber. Jeder
+## Treffer am Hexer bricht ihn ab. Erreicht ihn der Held, schlägt er Hiebe.
 ##
 ## Aussehen: die Figur der Art aus KampfWerte mit einem Clip je Rolle, sonst
 ## Grundformen. Welcher Clip spielt, folgt aus dem Zustand (rolle()).
 
 signal besiegt(gegner: Gegner)
 
-enum Art { IMP, BRECHER }
-enum Zustand { ERSCHEINEN, JAGEN, ANKUENDIGEN, ANGRIFF, HIEB, ERHOLEN, TAUMELN, TOT }
+enum Art { IMP, BRECHER, HEXER }
+enum Zustand { ERSCHEINEN, JAGEN, ANKUENDIGEN, ANGRIFF, ZAUBERN, HIEB, ERHOLEN, TAUMELN, TOT }
 
 const ENTFERNEN_NACH: float = 0.3
 ## So weit innerhalb der Reichweite seines Hiebs bleibt ein Gegner stehen.
@@ -19,6 +23,12 @@ const HIEB_NAEHER: float = 0.1
 ## Grundformen: So weit weicht der Körper im Ausholen zurück und stößt im
 ## Treffermoment vor.
 const HIEB_BEWEGUNG: float = 0.3
+## Höhe über dem Boden, in der der Zauber des Hexers fliegt, unter der
+## Oberkante der Wände (KampfProbe.WAND_HOEHE): Wände und Säulen halten ihn auf.
+const ZAUBER_HOEHE: float = 1.0
+const ZAUBER_FARBE := Color(0.4, 1.0, 0.4)
+## Breite der Linie am Boden, die den Zauber ankündigt.
+const ZAUBER_BREITE: float = 0.3
 
 var art: Art
 var werte: KampfWerte
@@ -29,8 +39,8 @@ var max_leben: float
 var radius: float
 ## Die Figur aus KampfWerte, etwa imp_figur. null bedeutet Grundformen.
 var figur: Figur.Exemplar
-## Eigene Abklingzeit des großen Angriffs, also von Ansturm oder Bodenschlag.
-## Solange sie läuft, schlägt der Gegner nur Hiebe.
+## Eigene Abklingzeit des großen Angriffs, also von Ansturm, Bodenschlag oder
+## Zauber. Solange sie läuft, schlägt der Gegner nur Hiebe.
 var gross_wartet: float = 0.0
 
 # Werte der Art, beim Erzeugen aus KampfWerte übernommen.
@@ -71,6 +81,8 @@ var _grundfarbe: Color
 var _anzeige: MeshInstance3D
 var _anzeige_fuellung: MeshInstance3D
 var _arme: Array[MeshInstance3D] = []
+## Grundformen des Hexers: die Kugel vor ihm, die mit dem Zauber wächst.
+var _zauberkugel: MeshInstance3D
 var _erscheinen_marke: MeshInstance3D
 var _balken: Node3D
 var _balken_fuellung: MeshInstance3D
@@ -104,7 +116,7 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 		_hieb_schaden = werte.imp_hieb_schaden
 		_hieb_rueckstoss = werte.imp_hieb_rueckstoss
 		_hieb_abklingzeit = werte.imp_hieb_abklingzeit
-	else:
+	elif art == Art.BRECHER:
 		name = "Brecher"
 		max_leben = werte.brecher_leben
 		radius = werte.brecher_radius
@@ -126,6 +138,26 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 		_hieb_schaden = werte.brecher_hieb_schaden
 		_hieb_rueckstoss = werte.brecher_hieb_rueckstoss
 		_hieb_abklingzeit = werte.brecher_hieb_abklingzeit
+	else:
+		# Der Hexer hat weder Ansturm noch Bodenschlag: Sein großer Angriff ist
+		# der Zauber, die Ankündigung dessen Wirkzeit.
+		name = "Hexer"
+		max_leben = werte.hexer_leben
+		radius = werte.hexer_radius
+		_tempo = werte.hexer_tempo
+		_ankuendigung = werte.hexer_wirkzeit
+		_gross_abklingzeit = werte.hexer_zauber_abklingzeit
+		_standfestigkeit = werte.hexer_standfestigkeit
+		_masse = werte.hexer_masse
+		_taumeln = werte.hexer_taumeln
+		_hoehe = 1.7
+		_hieb_ausholen = werte.hexer_hieb_ausholen
+		_hieb_nachlauf = werte.hexer_hieb_nachlauf
+		_hieb_reichweite = werte.hexer_hieb_reichweite
+		_hieb_winkel = werte.hexer_hieb_winkel
+		_hieb_schaden = werte.hexer_hieb_schaden
+		_hieb_rueckstoss = werte.hexer_hieb_rueckstoss
+		_hieb_abklingzeit = werte.hexer_hieb_abklingzeit
 	leben = max_leben
 	_baue_figur()
 	_setze_kollision(false)
@@ -139,6 +171,9 @@ func ist_aktiv() -> bool:
 	return zustand != Zustand.ERSCHEINEN and zustand != Zustand.TOT
 
 
+## Belegt der Gegner einen Platz der gleichzeitigen Angriffe
+## (KampfProbe.angriff_frei())? Der Zauber des Hexers zählt nicht dazu: Er kommt
+## aus der Ferne zu den Angriffen der anderen dazu.
 func greift_an() -> bool:
 	return zustand == Zustand.ANKUENDIGEN or zustand == Zustand.ANGRIFF or zustand == Zustand.HIEB
 
@@ -153,18 +188,38 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 				kampf_werte.imp_clips, kampf_werte.imp_clip_tempo, kampf_werte.held_bibliotheken,
 				kampf_werte.gegner_ueberblenden, kampf_werte.imp_rollen_ueberblenden, kampf_werte.imp_rollen_weiterspielen,
 				true, "des Imps", "Jeder Imp bleibt aus Grundformen.", "imp")
+	if gegner_art == Art.HEXER:
+		return Figur.laden(kampf_werte.hexer_figur, kampf_werte.hexer_figur_groesse, rollen,
+				kampf_werte.hexer_clips, kampf_werte.hexer_clip_tempo, kampf_werte.held_bibliotheken,
+				kampf_werte.gegner_ueberblenden, kampf_werte.hexer_rollen_ueberblenden, kampf_werte.hexer_rollen_weiterspielen,
+				true, "des Hexers", "Jeder Hexer bleibt aus Grundformen.", "hexer")
 	return Figur.laden(kampf_werte.brecher_figur, kampf_werte.brecher_figur_groesse, rollen,
 			kampf_werte.brecher_clips, kampf_werte.brecher_clip_tempo, kampf_werte.held_bibliotheken,
 			kampf_werte.gegner_ueberblenden, kampf_werte.brecher_rollen_ueberblenden, kampf_werte.brecher_rollen_weiterspielen,
 			true, "des Brechers", "Jeder Brecher bleibt aus Grundformen.", "brecher")
 
 
+## Leer, wenn die Werte dem Hexer einen Zauber erlauben. Sonst der Grund: Ohne
+## Wirkzeit träfe der Zauber ohne Ankündigung, und ohne Platz zwischen
+## Fluchtabstand und Reichweite begänne er nie. Die Probe prüft das einmal
+## (KampfProbe.hexer_zaubert).
+static func pruefe_zauber(kampf_werte: KampfWerte) -> String:
+	if not kampf_werte.hexer_wirkzeit > 0.0:
+		return "KampfWerte.hexer_wirkzeit muss über 0 liegen, nicht %s." % kampf_werte.hexer_wirkzeit
+	if not kampf_werte.hexer_zauber_reichweite > kampf_werte.hexer_fluchtabstand:
+		return "KampfWerte.hexer_zauber_reichweite (%s) muss über hexer_fluchtabstand (%s) liegen." % [
+				kampf_werte.hexer_zauber_reichweite, kampf_werte.hexer_fluchtabstand]
+	return ""
+
+
 ## Alle Rollen der Animation einer Art. Jede braucht einen Clip in den Werten.
 ## Der Brecher hat keinen Zustand ANGRIFF, sein Schlag fällt am Ende der
-## Ankündigung.
+## Ankündigung. Der Hexer zaubert, statt anzukündigen, und erholt sich nicht.
 static func rollen_der_art(gegner_art: Art) -> Array[String]:
 	if gegner_art == Art.IMP:
 		return ["stehen", "laufen", "ankuendigen", "angriff", "hieb", "erholen", "treffer", "tod"]
+	if gegner_art == Art.HEXER:
+		return ["stehen", "laufen", "zaubern", "hieb", "treffer", "tod"]
 	return ["stehen", "laufen", "ankuendigen", "hieb", "erholen", "treffer", "tod"]
 
 
@@ -176,6 +231,8 @@ func rolle() -> String:
 			return "ankuendigen"
 		Zustand.ANGRIFF:
 			return "angriff"
+		Zustand.ZAUBERN:
+			return "zaubern"
 		Zustand.HIEB:
 			return "hieb"
 		Zustand.ERHOLEN:
@@ -202,7 +259,8 @@ func nimm_treffer(schaden: float, richtung: Vector3, rueckstoss: float, wucht: i
 	if leben <= 0.0:
 		_sterben()
 		return
-	if wucht >= _standfestigkeit:
+	# Den Zauber des Hexers bricht jeder Treffer ab, gleich mit welcher Wucht.
+	if wucht >= _standfestigkeit or zustand == Zustand.ZAUBERN:
 		if zustand == Zustand.ERHOLEN:
 			gross_wartet = _gross_abklingzeit
 		elif zustand == Zustand.HIEB and _hieb_geprueft:
@@ -240,11 +298,13 @@ func _physics_process(delta: float) -> void:
 
 	match zustand:
 		Zustand.JAGEN:
-			bewegung = _jagen(richtung, abstand, held)
+			bewegung = _halte_abstand(richtung, abstand, held) if art == Art.HEXER else _jagen(richtung, abstand, held)
 		Zustand.ANKUENDIGEN:
 			_ankuendigen_fortsetzen()
 		Zustand.ANGRIFF:
 			bewegung = _sprung_fortsetzen(delta, held)
+		Zustand.ZAUBERN:
+			_zaubern_fortsetzen(richtung, abstand, held)
 		Zustand.HIEB:
 			_hieb_fortsetzen(held)
 		Zustand.ERHOLEN:
@@ -299,6 +359,75 @@ func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 		bewegung = Vector3(-richtung.z, 0.0, richtung.x) * _seite * _tempo * 0.5
 	bewegung += _abstand_zu_anderen() * _tempo
 	return bewegung.limit_length(_tempo)
+
+
+## Der Hexer jagt nicht: Näher als hexer_fluchtabstand weicht er vor dem Helden
+## zurück, weiter als hexer_zauber_reichweite rückt er nach, dazwischen zaubert
+## er. Erreicht ihn der Held trotzdem, schlägt er einen Hieb.
+func _halte_abstand(richtung: Vector3, abstand: float, held: Held) -> Vector3:
+	if held.zustand == Held.Zustand.TOT:
+		return Vector3.ZERO
+	if abstand <= _hieb_reichweite + werte.held_radius and _abklingzeit <= 0.0 and probe.angriff_frei():
+		_hieb_beginnen(richtung)
+		return Vector3.ZERO
+	var bewegung := Vector3.ZERO
+	if abstand < werte.hexer_fluchtabstand:
+		bewegung = -richtung * _tempo
+	elif abstand > werte.hexer_zauber_reichweite:
+		bewegung = richtung * _tempo
+	elif gross_wartet <= 0.0 and probe.hexer_zaubert:
+		_zauber_beginnen(richtung, abstand, held)
+		return Vector3.ZERO
+	# Auf der Flucht blickt er dorthin, wohin er läuft, sonst zum Helden.
+	_drehe_zu(-richtung if abstand < werte.hexer_fluchtabstand else richtung)
+	bewegung += _abstand_zu_anderen() * _tempo
+	return bewegung.limit_length(_tempo)
+
+
+func _zauber_beginnen(richtung: Vector3, abstand: float, held: Held) -> void:
+	zustand = Zustand.ZAUBERN
+	_zeit = 0.0
+	_anzeige.visible = true
+	_anzeige_fuellung.visible = true
+	if _zauberkugel != null:
+		_zauberkugel.visible = true
+	_zaubern_fortsetzen(richtung, abstand, held)
+	probe.geraeusche.spiele("ankuendigung", 1.9)
+
+
+## Der Zauber braucht seine Wirkzeit: Der Hexer steht und blickt zum Helden,
+## die Linie am Boden wächst von ihm zum Helden. An ihrem Ende trifft der
+## Zauber, wenn kein Hindernis der Welt dazwischen steht. Sonst endet er dort,
+## und die Linie reicht schon vorher nur so weit.
+func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
+	if held.zustand == Held.Zustand.TOT:
+		_anzeige_aus()
+		zustand = Zustand.JAGEN
+		return
+	look_at(position + richtung, Vector3.UP)
+	var hoehe := Vector3(0.0, ZAUBER_HOEHE, 0.0)
+	var abfrage := PhysicsRayQueryParameters3D.create(position + hoehe, held.position + hoehe, Held.EBENE_WELT)
+	var hindernis: Dictionary = get_world_3d().direct_space_state.intersect_ray(abfrage)
+	var weite: float = abstand
+	if not hindernis.is_empty():
+		var ort: Vector3 = hindernis["position"]
+		weite = Vector2(ort.x - position.x, ort.z - position.z).length()
+	var fortschritt: float = clampf(_zeit / _ankuendigung, 0.0, 1.0)
+	_anzeige.scale.z = maxf(0.01, weite)
+	_anzeige.position.z = -weite * 0.5
+	_anzeige_fuellung.scale.z = maxf(0.01, weite * fortschritt)
+	_anzeige_fuellung.position.z = -weite * fortschritt * 0.5
+	if _zauberkugel != null:
+		_zauberkugel.scale = Vector3.ONE * lerpf(0.3, 1.0, fortschritt)
+	if fortschritt < 1.0:
+		return
+	_anzeige_aus()
+	zustand = Zustand.JAGEN
+	gross_wartet = _gross_abklingzeit
+	probe.zeige_strahl(position + hoehe, position + hoehe + richtung * weite, ZAUBER_FARBE)
+	probe.geraeusche.spiele("schlag", 0.7)
+	if hindernis.is_empty():
+		held.nimm_schaden(werte.hexer_zauber_schaden, position, werte.hexer_zauber_rueckstoss)
 
 
 func _abstand_zu_anderen() -> Vector3:
@@ -435,6 +564,8 @@ func _setze_kollision(an: bool) -> void:
 func _anzeige_aus() -> void:
 	_anzeige.visible = false
 	_anzeige_fuellung.visible = false
+	if _zauberkugel != null:
+		_zauberkugel.visible = false
 	_figur.scale.y = 1.0
 	_figur.position.z = 0.0
 
@@ -476,7 +607,11 @@ func _baue_figur() -> void:
 	_figur = Node3D.new()
 	_figur.visible = false
 	add_child(_figur)
-	_grundfarbe = Color(0.55, 0.12, 0.08) if art == Art.IMP else Color(0.3, 0.22, 0.32)
+	_grundfarbe = Color(0.55, 0.12, 0.08)
+	if art == Art.BRECHER:
+		_grundfarbe = Color(0.3, 0.22, 0.32)
+	elif art == Art.HEXER:
+		_grundfarbe = Color(0.16, 0.45, 0.3)
 	var vorlage: Figur = probe.figur_der_art(art)
 	if vorlage != null:
 		figur = vorlage.erzeuge()
@@ -486,10 +621,19 @@ func _baue_figur() -> void:
 	else:
 		_baue_grundformen()
 
-	# Imp rot, Brecher orange: Beide heben sich vom grauen Boden ab.
+	# Imp rot, Brecher orange, Hexer grün: Alle heben sich vom grauen Boden ab,
+	# der Hexer auch vom violetten Kreis der Einsätze.
 	var anzeige_farbe := Color(1.0, 0.12, 0.05, 0.28) if art == Art.IMP else Color(1.0, 0.45, 0.0, 0.25)
 	var fuellung_farbe := Color(1.0, 0.25, 0.1, 0.6) if art == Art.IMP else Color(1.0, 0.6, 0.1, 0.55)
-	if art == Art.IMP:
+	if art == Art.HEXER:
+		# Eine Linie von 1 m, die _zaubern_fortsetzen() bis zum Helden streckt.
+		_anzeige = _bodenflaeche(PlaneMesh.new(), Color(ZAUBER_FARBE, 0.22))
+		(_anzeige.mesh as PlaneMesh).size = Vector2(ZAUBER_BREITE, 1.0)
+		_anzeige.position.y = 0.03
+		_anzeige_fuellung = _bodenflaeche(PlaneMesh.new(), Color(ZAUBER_FARBE, 0.6))
+		(_anzeige_fuellung.mesh as PlaneMesh).size = Vector2(ZAUBER_BREITE, 1.0)
+		_anzeige_fuellung.position.y = 0.04
+	elif art == Art.IMP:
 		var laenge: float = werte.imp_sprung_weite + radius
 		var breite: float = radius * 2.0 + 0.3
 		_anzeige = _bodenflaeche(PlaneMesh.new(), anzeige_farbe)
@@ -521,7 +665,8 @@ func _baue_figur() -> void:
 	add_child(_erscheinen_marke)
 
 
-## Quader mit leuchtenden Augen, beim Brecher mit zwei Armen, die der Code hebt.
+## Quader mit leuchtenden Augen, beim Brecher mit zwei Armen, die der Code
+## hebt, beim Hexer mit einer Kugel, die mit dem Zauber wächst.
 func _baue_grundformen() -> void:
 	_material = StandardMaterial3D.new()
 	_material.emission_enabled = true
@@ -533,6 +678,14 @@ func _baue_grundformen() -> void:
 		augen_farbe = Color(1.0, 0.85, 0.2)
 		for x: float in [-0.18, 0.18]:
 			_figur.add_child(_kugel(0.08, Vector3(x, 0.45, -0.5), KampfProbe.leuchtmaterial(augen_farbe, 4.0)))
+	elif art == Art.HEXER:
+		_figur.add_child(_quader(Vector3(0.6, 1.3, 0.5), Vector3(0.0, 0.65, 0.0), _material))
+		_figur.add_child(_quader(Vector3(0.4, 0.35, 0.4), Vector3(0.0, 1.5, -0.05), _material))
+		for x: float in [-0.1, 0.1]:
+			_figur.add_child(_kugel(0.05, Vector3(x, 1.55, -0.26), KampfProbe.leuchtmaterial(ZAUBER_FARBE, 4.0)))
+		_zauberkugel = _kugel(0.25, Vector3(0.0, ZAUBER_HOEHE, -0.6), KampfProbe.leuchtmaterial(ZAUBER_FARBE, 5.0))
+		_zauberkugel.visible = false
+		_figur.add_child(_zauberkugel)
 	else:
 		_figur.add_child(_quader(Vector3(1.3, 1.8, 1.0), Vector3(0.0, 0.9, 0.0), _material))
 		_figur.add_child(_quader(Vector3(0.6, 0.45, 0.6), Vector3(0.0, 2.0, -0.1), _material))
@@ -551,7 +704,7 @@ func _baue_lebensbalken() -> void:
 	_balken.top_level = true
 	add_child(_balken)
 	_balken.global_basis = probe.kamera_ausrichtung()
-	var breite: float = 1.0 if art == Art.IMP else 1.6
+	var breite: float = 1.6 if art == Art.BRECHER else 1.0
 	_balken.scale = Vector3(breite, 1.0, 1.0)
 	_balken.add_child(_quader(Vector3(1.0, 0.1, 0.02), Vector3.ZERO, KampfProbe.leuchtmaterial(Color(0.1, 0.05, 0.05), 0.0)))
 	_balken_fuellung = _quader(Vector3(1.0, 0.1, 0.02), Vector3(0.0, 0.0, 0.01), KampfProbe.leuchtmaterial(Color(0.9, 0.15, 0.1), 1.0))

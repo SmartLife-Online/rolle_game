@@ -61,7 +61,7 @@ func _spiel_laeuft() -> bool:
 
 func _spielablauf(delta: float) -> void:
 	var gehalten_bis_zum_ende: bool = _halte(delta, werte.verteidigung_wellen_abstand, werte.verteidigung_imps_je_welle,
-			werte.verteidigung_brecher_jede_welle, werte.verteidigung_heilung_je_welle)
+			werte.verteidigung_brecher_jede_welle, werte.verteidigung_hexer_jede_welle, werte.verteidigung_heilung_je_welle)
 	_zeige_hinweis("Durchbruch in Abschnitt %d: %s · Energie %s von %s" % [
 			option.ziel + 1, _halte_text(), _zahl(energie()), _zahl(welt.werte.verteidigung_energie)])
 	if gehalten_bis_zum_ende:

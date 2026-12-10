@@ -18,6 +18,7 @@ func _lauf() -> void:
 	await _teste_tag_der_welt()
 	await _teste_endkampf_am_einsatztag()
 	await _teste_durchbruch_laeuft_aus()
+	await _teste_hexer_in_wellen()
 	await _teste_eigene_welt()
 	await _teste_attribute()
 	await _teste_talente()
@@ -104,6 +105,24 @@ func _gesehene(art: Gegner.Art) -> int:
 
 func _hinweis(einsatz: VerteidigungsEinsatz) -> String:
 	return einsatz._hinweis.text if einsatz._hinweis.visible else ""
+
+
+## Jede so vielte Welle aus den Werten bringt einen Hexer, mit 0 keine.
+func _teste_hexer_in_wellen() -> void:
+	for jede: int in [3, 0]:
+		var welt: Welt = _welt_mit_durchbruch(1)
+		var werte: KampfWerte = _werte()
+		werte.verteidigung_dauer = 10.0
+		werte.verteidigung_brecher_jede_welle = 2
+		werte.verteidigung_hexer_jede_welle = jede
+		var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+		var dritte: bool = await _halte_durch(einsatz,
+				func() -> bool: return einsatz.halte_welle == 3 and einsatz._warteschlange.is_empty() and not einsatz.gegner.is_empty(), 3.0)
+		var hexer: int = 1 if jede > 0 else 0
+		pruefe(dritte and _gesehene(Gegner.Art.HEXER) == hexer and _gesehene(Gegner.Art.BRECHER) == 1
+				and _gesehene(Gegner.Art.IMP) == 3 * werte.verteidigung_imps_je_welle,
+				"Mit verteidigung_hexer_jede_welle = %d bringen drei Wellen %d Hexer (gesehen %d)" % [
+				jede, hexer, _gesehene(Gegner.Art.HEXER)])
 
 
 ## Happy Path: Der Held hält den Punkt, und der Durchbruch ist danach geschlossen.
