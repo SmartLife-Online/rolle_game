@@ -102,7 +102,7 @@ var evakuierung_mit_held: float = 2.0
 
 # --- Versorgung ---------------------------------------------------------
 
-## Aus: gleich viel Nachschub als Energie, aber unabhängig vom gehaltenen Gebiet.
+## Aus: gleich viel Nachschub als Erz, aber unabhängig vom gehaltenen Gebiet.
 var versorgung_aktiv: bool = true
 var versorgung_je_abschnitt: float = 4.0
 ## Anteil des Gebiets, der hinter der jeweiligen Linie noch Versorgung liefert.
@@ -112,9 +112,13 @@ var einheit_kosten: float = 40.0
 var einheit_staerke: float = 12.0
 var produktion_tage: int = 3
 
-# --- Energie ------------------------------------------------------------
+# --- Energie und Erz (Spielkonzept, Abschnitt 10) --------------------------
+# Zwei getrennte Währungen: Energie gehört dem Helden und bezahlt Stufen und
+# Übergänge, Erz gehört der Basis und bezahlt Befestigung. Beute ist beides,
+# solange der Held es im Einsatz trägt.
 
-## Die Beute wächst mit der Tiefe schneller als die Dauer, damit sich Risiko lohnt:
+## Beute eines Einsatzes in der Hölle je Tiefe, Energie und Erz zusammen. Sie
+## wächst mit der Tiefe schneller als die Dauer, damit sich Risiko lohnt:
 ## Je besser der Spieler, desto öfter geht er in Tiefe 3.
 var beute: Array[float] = [0.0, 8.0, 32.0, 70.0]
 var beute_streuung: float = 0.25
@@ -122,7 +126,12 @@ var beute_streuung: float = 0.25
 var beute_anteil: Dictionary[String, float] = {"energie": 1.0, "nachschub": 0.5, "portal": 0.3, "fuerst": 0.0}
 ## Anteil der Beute, mit dem der Held nach einem Misserfolg zurückkehrt.
 var misserfolg_beute: float = 0.4
-var befestigung_je_energie: float = 4.0
+## Energie, die ein ganz gehaltener Verteidigungseinsatz dem Helden bringt,
+## bewusst weniger als die Energie aus einem Einsatz in der Hölle. Erz und
+## Gegenstände bringt nur die Hölle. Im Spiel wächst sie mit der gehaltenen
+## Zeit. Im Bot-Lauf mindern Misserfolg und Tod sie wie die Beute der Hölle.
+var verteidigung_energie: float = 2.0
+var befestigung_je_erz: float = 4.0
 var uebergang_kosten: Array[float] = [0.0, 0.0, 3.0, 8.0]
 
 # --- Held ---------------------------------------------------------------
@@ -201,9 +210,10 @@ var gegenstand_reihe: Array[int] = [0, 2, 2, 2]
 var ausruestung_kraft_je_punkt: float = 1.0 / HELD_ATTRIBUTPUNKTE_JE_STUFE
 
 # --- Account-Stufe ------------------------------------------------------
-# Platzhalter für die Freischaltungen: Startenergie, Kraft, günstigere Übergänge.
+# Platzhalter für die Freischaltungen: Startvorrat, Kraft, günstigere Übergänge.
 
 var max_stufe: int = 8
+## Je Account-Stufe beginnt der Held mit so viel Energie mehr und die Basis mit so viel Erz.
 var stufe_energie: float = 12.0
 var kraft_je_account_stufe: float = 2.0
 var stufe_uebergang_rabatt: float = 0.08
@@ -216,10 +226,11 @@ var max_tage: int = 200
 # Spieltag: wie viel Zustand der Front ein Einsatz voraussichtlich bewahrt,
 # geteilt durch die erwarteten Tage samt Regeneration nach einem Tod.
 
-## Anteil der Beute für die Front, der Rest bleibt beim Helden.
+## Anteil der Beute aus der Hölle, den der Bot als Erz für die Front sammelt.
+## Der Rest ist Energie für den Helden. Im Spiel wählt das der Weg durch die Räume.
 var bot_anteil_front: float = 0.6
 ## Wert eines Punkts Befestigung in Linienpunkten über seine Lebensdauer.
-## Eine Energieeinheit ist so viel wert, mal befestigung_je_energie.
+## Eine Einheit Beute ist so viel wert, mal befestigung_je_erz.
 var bot_staerkewert: float = 0.2
 ## Wert einer Tat auf dem Weg zum Sieg und eines Sieges.
 var bot_tatwert: float = 6.0
@@ -295,6 +306,8 @@ func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]
 				return "kraft_kosten muss mindestens %s betragen." % KRAFT_MIN_KOSTEN
 			if name_wert == "kraft_kostenanstieg" and zahl < 0.0:
 				return "kraft_kostenanstieg braucht einen Zuwachs ab 0."
+			if name_wert == "verteidigung_energie" and zahl < 0.0:
+				return "verteidigung_energie braucht eine Menge ab 0."
 			aenderungen[name_wert] = zahl
 		TYPE_INT:
 			if not text.is_valid_int():

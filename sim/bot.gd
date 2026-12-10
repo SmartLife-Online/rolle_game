@@ -18,6 +18,7 @@ const ERLAUBT: Dictionary = {
 }
 
 var strategie: String
+## Anteil der Beute aus der Hölle, den der Bot als Erz sammelt (SimWerte.bot_anteil_front).
 var anteil_front: float
 var _werte: SimWerte
 
@@ -58,7 +59,9 @@ func bewerte(welt: Welt, option: Option) -> float:
 		var entlastung: float = welt.front.verlust(druck, staerke) - welt.front.verlust(druck, staerke + held.verteidigungsstaerke())
 		# Ein geschlossener Durchbruch erspart dessen restlichen Zusatzverlust.
 		var geschlossen: float = werte.verteidigung_reparatur + werte.durchbruch_verlust * maxi(0, abschnitt.durchbruch_tage - 1)
-		var gewinn: float = (entlastung + _erfolg(held, 0) * geschlossen) * _wichtigkeit[option.ziel]
+		# Dazu die erwartete Energie des Helden aus dem Einsatz.
+		var gewinn: float = (entlastung + _erfolg(held, 0) * geschlossen) * _wichtigkeit[option.ziel] \
+				+ werte.verteidigung_energie * _beuteanteil(held, 0) * _energiewert()
 		return _je_tag(welt, gewinn, 1, 0)
 	# Einsätze in der Hölle: Wirkung und Befreite bei Erfolg, dazu die erwartete Beute, abzüglich Übergang.
 	var tiefe: int = option.tiefe
@@ -92,15 +95,15 @@ func bewerte(welt: Welt, option: Option) -> float:
 	return _je_tag(welt, gewinn, dauer, tiefe)
 
 
-## Der Strategie-Teil: Energie für die Front verbauen, den Helden aufsteigen lassen,
+## Der Strategie-Teil: das Erz der Basis verbauen, den Helden aufsteigen lassen,
 ## bessere Gegenstände anlegen, bei drohendem Fall einer letzten Linie die Kirche um Hilfe bitten.
 func verwalte(welt: Welt) -> void:
 	_lage_erfassen(welt)
 	var werte: SimWerte = welt.werte
-	if welt.energie_front > 0.0:
+	if welt.erz > 0.0:
 		var ziel: Front.Abschnitt = zuweisung(welt)
 		if ziel != null:
-			_gilt(welt.befestige(ziel.nummer, welt.energie_front))
+			_gilt(welt.befestige(ziel.nummer, welt.erz))
 	# Wer in die Hölle geht, behält Energie für den teuersten Übergang zurück.
 	var reserve: float = 0.0 if strategie == "verteidigen" else welt.uebergangskosten(3)
 	while true:
@@ -166,8 +169,9 @@ func _lage_erfassen(welt: Welt) -> void:
 			_knappste_letzte_linie = minf(_knappste_letzte_linie, tage)
 
 
+## Wert einer Einheit Beute in Linienpunkten, Energie wie Erz.
 func _energiewert() -> float:
-	return _werte.bot_staerkewert * _werte.befestigung_je_energie
+	return _werte.bot_staerkewert * _werte.befestigung_je_erz
 
 
 ## Chance, den Einsatz zu überleben und sein Ziel zu erreichen.
@@ -175,7 +179,8 @@ func _erfolg(held: SimHeld, index: int) -> float:
 	return (1.0 - held.todeschance(index)) * held.erfolgschance(index)
 
 
-## Erwarteter Anteil der Beute, der in der Basis ankommt, wie ihn Welt._hoellen_einsatz verteilt.
+## Erwarteter Anteil der Beute, der in der Basis ankommt, wie ihn Welt._hoellen_einsatz
+## und Welt._verteidigungsenergie verteilen.
 func _beuteanteil(held: SimHeld, index: int) -> float:
 	var tod: float = held.todeschance(index)
 	var erfolg: float = held.erfolgschance(index)

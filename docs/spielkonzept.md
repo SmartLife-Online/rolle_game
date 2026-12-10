@@ -63,7 +63,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Der Strategie-Teil bleibt bewusst einfach: Karte, Menüs, Zahlen und Kampfberichte. Einheiten brauchen dann nur Bilder, keine 3D-Modelle. Trotzdem braucht er echte Entscheidungen:
   - Einheiten als Konter gegen bestimmte Gegner, falls der Spieler die Art der Einheiten wählt (in Schritt 3 klären, Abschnitt 10);
   - Zuweisungen mit Risiko;
-  - die Verwendung der Energie, für Front oder Held, sofort oder später;
+  - die Verwendung von Erz für die Front und Energie für den Helden, sofort oder später (Abschnitt 10);
   - Bitten an die Kirche, die Rückhalt kosten (Abschnitt 10).
 - Drei bis fünf benannte Hellbound-Kameraden kämpfen als besondere Einheiten an der Front und können endgültig sterben: Der Held kehrt zurück, sie nicht. Sie gehörten nicht zur Nachhut, die im Prolog fällt.
 
@@ -73,6 +73,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Einsätze in der Hölle mit den Aufgaben aus der Story: Infrastruktur zerstören, Nachschub stören, Dämonen ausschalten, Artefakte bergen, Energie gewinnen.
 - Verteidigungseinsätze in der Menschenwelt, wenn eine Linie bricht.
 - Portale der Dämonen schließen (Abschnitt 5).
+- Auch ein Verteidigungseinsatz bringt dem Helden Energie, aber weniger als ein Einsatz in der Hölle (entschieden am 10. Dezember 2026, Ticket T45). Höhe und Einzelheiten stehen unter den Vorschlägen.
 - Der Prolog wird nur in der ersten Welt gespielt.
 - Verteidigungseinsätze entstehen nur aus Durchbrüchen. Durchbrüche sind die zentrale Mechanik der Front: Bei einem Sturm und mit kleiner Wahrscheinlichkeit an jedem Tag bricht eine Linie an einer Stelle. Der Durchbruch bleibt einige Tage offen, im Modell fünf, und kostet die Linie täglich zusätzlich. Danach endet er von selbst. Vorzeitig schließt ihn nur ein erfolgreicher Verteidigungseinsatz des Helden. Erst dadurch ist Verteidigen je nach Lage die richtige Wahl (entschieden am 7. Dezember 2026, [Ergebnisse des Zahlenmodells](ergebnisse-zahlenmodell.md)). Die Balance hängt daran, wie schwer Verteidigungseinsätze im Spiel wirklich sind. Schritt 3 zeichnet deshalb ihre echten Erfolgsquoten auf.
 - In der Hölle liegen gefallene Soldaten der Menschen in Ketten, und die Dämonen saugen ihre Lebensenergie ab. Der Held kann sie befreien. Sie kehren in die Menschenwelt zurück und kämpfen dort an der Front. Befreite ergänzen den Nachschub aus dem gehaltenen Gebiet, sie ersetzen ihn nicht (Abschnitt 10). Wer an der Front viel verliert, findet unten mehr Gefangene. Das kann als bremsende Regel wirken (Abschnitt 5). Entschieden am 7. Dezember 2026. Das Zahlenmodell trägt die Regel: Alle Zielwerte gelten weiter, die Dauer der ersten Welt aber nur knapp. Der Vorsprung der gemischten Strategie wächst leicht, und als bremsende Regel wirkt sie schwach ([Ergebnisse](ergebnisse-zahlenmodell.md), 8. Dezember 2026). Befreit wird nebenbei bei jedem erfolgreichen Einsatz in der Hölle, eine eigene Einsatzart gibt es nicht (entschieden am 8. Dezember 2026). Für spätere Versionen denkbar: Der Held sammelt Informationen über die Hölle und sucht damit gezielter nach Zielen. Ins Spiel kommt die Befreiung frühestens in Schritt 4.
@@ -83,15 +84,20 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Eine Höllentiefe hat kein Ende: Die Räume gehen endlos weiter und werden immer schwerer, bis der Held zurückkehrt oder zwangsläufig fällt (entschieden am 9. Dezember 2026, Ticket T24).
 - Bei der Rückkehr nimmt der Held die ganze Beute mit. Eine frühe Rückkehr bringt keinen zusätzlichen Einsatz: Jeder Einsatz kostet seine Spieltage, gleich wie viele Räume er hatte (entschieden am 9. Dezember 2026, Ticket T24).
 - Die Rückkehr aus der Hölle ist ein Ritual: Der Held hält einen Punkt gegen Wellen, umso länger, je mehr Beute er trägt. Der Tod ist der Notrückruf, einen eigenen Rückruf gibt es nicht (bestätigt am 9. Dezember 2026, Ticket T24).
+- Was in einem Raum der Hölle wartet, sieht der Held nicht vorher: weder Gegner noch Beute noch Funde. Er erfährt es erst im Raum. Das ersetzt den Vorschlag, Risiko und Nutzen vor jedem Raum zu zeigen (entschieden am 10. Dezember 2026, Ticket T46).
+- Die Gegner eines Raums der Hölle sind zweigeteilt: Die einen stehen im Raum, wenn der Held ihn betritt. Dazu kommt Verstärkung im Kampf, umso mehr, je länger der Held schon in der Hölle ist: Die Hölle wird auf ihn aufmerksam (entschieden am 10. Dezember 2026, Ticket T48).
 
 **Vorschläge**
-- Einsätze in der Hölle bestehen in Version 1 aus Räumen aus Bausteinen. Vor jedem Raum wählt man zwischen Belohnungen, Risiko und Nutzen sind sichtbar. Nach jedem Raum entscheidet man: weitergehen oder zurückkehren.
+- Einsätze in der Hölle bestehen in Version 1 aus Räumen aus Bausteinen. Nach jedem Raum entscheidet man: weitergehen oder zurückkehren.
+- Schilder und Karte zeigen von den Räumen nur die Lage und welche geräumt sind. Denkbar für später: Der Held deckt den Inhalt eines Raums auf, etwa mit gesammelten Informationen über die Hölle.
+- Verstärkung in der Hölle, Startwerte: Die Aufmerksamkeit steigt je Minute im Einsatz um 1, auch in geräumten Räumen. Solange in einem Raum gekämpft wird, erscheint alle 15 Sekunden Verstärkung mit der Stärke der Aufmerksamkeit, aufgeteilt auf Imps und Brecher. Sie kündigt sich am Boden an und bringt keine Beute. Wer einen Raum schneller räumt, sieht keine. Im Rückkehr-Ritual kommen nur dessen Wellen. Ob der Druck stimmt, zeigt das Spielen.
 - Alle Einsatzarten nutzen dasselbe Kampfsystem, aber jede bekommt einen eigenen Regelkniff:
   - Portal schließen: Von außen lässt sich ein Portal nicht schließen. Der Held geht hindurch, der Anker steht im letzten Raum der Kette, und ein Zeitlimit läuft über die ganze Kette.
   - Infrastruktur zerstören: eine Alarmstufe, die Wellen auslöst.
   - Verteidigung: einen Punkt halten.
   - Einen mächtigen Dämon ausschalten: ein starker Gegner mit erkennbaren Angriffsmustern.
   - Energie gewinnen: Mehr Beute verlängert das Rückkehr-Ritual.
+- Energie aus der Verteidigung: Sie wächst mit der gehaltenen Zeit, ein ganz gehaltener Durchbruch bringt 2 Energie. Das ist ein Viertel der Beute, die ein Einsatz in Tiefe 1 im Mittel bringt. Erz und Gegenstände bringt nur die Hölle. Stirbt der Held, verliert er von der Energie den Anteil wie von der Beute der Hölle (Abschnitt 6). Das Zahlenmodell trägt den Wert: Kein Zielwert kippt, die drei schon verfehlten liegen etwas weiter vom Ziel ([Ergebnisse](ergebnisse-zahlenmodell.md), 10. Dezember 2026).
 - Ein einziger Spielmodus „Halten gegen Wellen“ trägt Prolog, Verteidigung, Rückkehr-Ritual und den Endkampf um den Thron.
 - Die Zeit macht die Front stärker, die Tiefe die Einsätze. So wählt jeder Spieler seine Kampfschwierigkeit selbst.
 - Bei Verteidigungseinsätzen kämpft der Held am Durchbruch. Verbündete stehen höchstens als gescriptete Figuren an festen Plätzen, ohne eigenes Kampfverhalten. So bleiben die Einheiten des Strategie-Teils Bilder (Abschnitt 3), und die Nachhut im Prolog ist trotzdem sichtbar.
@@ -138,7 +144,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Der Thron steht in der eigenen Basis des Helden in der Menschenwelt.
 - Der Thron ist der Zugang der Hellbound zur Hölle. Nur der Held, der an ihn gebunden ist, kann hindurch.
 - Für Menschen ist der Weg durch ein Dämonenportal fast immer tödlich. Vor dem Thronraub haben die Hellbound dafür viele Leben geopfert. Heute geht nur der Held hindurch, weil er nach dem Tod zurückkehrt. Deshalb kämpft er allein in der Hölle, und seine Truppen bleiben an der Front.
-- Stirbt der Held, kehrt er am Thron zurück. Das kostet ihn eigene Energie, Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht, und einen Teil der Beute, die er bei sich trägt. Energie, die der Menschheit zugutekommt, wird dafür nicht verbraucht: Die Beute ist noch nicht aufgeteilt, verloren geht ein Transport (Begriffe in Abschnitt 10). Ohne diesen Verlust wäre der Tod der bequemste Heimweg.
+- Stirbt der Held, kehrt er am Thron zurück. Das kostet ihn eigene Energie, Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht, und einen Teil der Beute, die er bei sich trägt. Was der Menschheit schon zugutekommt, wird dafür nicht verbraucht: Das Erz in der Basis bleibt, verloren geht ein Teil des Transports (Begriffe in Abschnitt 10). Ohne diesen Verlust wäre der Tod der bequemste Heimweg.
 - Die Kosten des Todes richten sich nach einer Zielzahl: Die erste Welt soll vier bis sechs Tode tragen, ohne zu kippen.
 - Eingebaute Verbesserungen gehen nie verloren.
 - Jeder Tod bringt ein belauschtes Gespräch über diesen Tod.
@@ -150,7 +156,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 
 **Vorschläge**
 - Einzelheiten zum Heldenausbau, mit Startwerten im [Umsetzungsplan](umsetzungsplan.md), Teil 4a:
-  - Der Held steigt am Thron auf und bezahlt jede Stufe mit eigener Energie (Abschnitt 10). So bleibt Energie für die Front oder für den Helden die zentrale Wahl. Stufen ersetzen die bisherigen Verbesserungen.
+  - Der Held steigt am Thron auf und bezahlt jede Stufe mit eigener Energie (Abschnitt 10). Stufen ersetzen die bisherigen Verbesserungen.
   - Drei Werte: Stärke für den Schaden der Schläge, Zähigkeit für das Leben und Macht für die Zauber.
   - Zauber kosten Glut, einen Vorrat, der sich im Kampf wieder füllt. Der dämonische Stoß ist der erste Zauber.
   - Drei Zweige von Talenten: Klinge für den Nahkampf, Bollwerk für das Aushalten und Höllenmacht für die Zauber. Die meisten Talente ändern Werte, das letzte eines Zweigs schaltet eine neue Fähigkeit frei. Eine Welt reicht nicht für alle Talente, damit die Wahl zählt.
@@ -309,22 +315,24 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - **Eigene Truppen:** kämpfen nur in der Menschenwelt, in automatisch berechneten Schlachten (Abschnitte 3 und 6).
 - **Truppen der Kirche:** halten die übrigen Frontabschnitte, gesteuert von der KI (Abschnitte 3 und 8).
 - **Dämonen:** kämpfen in der Hölle und kommen über Portale an die Front (Abschnitt 5).
-- **Tod des Helden:** kostet ihn eigene Energie, Zeit und einen Teil der Beute, die er bei sich trägt, aber keine Energie, die der Menschheit zugutekommt. Eingebaute Verbesserungen bleiben (Abschnitt 6).
+- **Tod des Helden:** kostet ihn eigene Energie, Zeit und einen Teil der Beute, die er bei sich trägt, aber nichts, was der Menschheit schon zugutekommt: Das Erz in der Basis bleibt. Eingebaute Verbesserungen bleiben (Abschnitt 6).
 - **Spielzeit:** vergeht durch Handlungen und Tode des Helden (Abschnitt 7).
 - **Gerettete:** das Erfolgsmaß, das jede Welt erreicht (Abschnitt 5).
 - **Versorgung:** Rekruten und Material aus dem Gebiet, das die Menschheit hält. Sie ist keine Währung, die der Spieler ausgibt, sondern automatischer Nachschub: Aus ihr entstehen nach und nach Einheiten, und der Spieler entscheidet, welchem Abschnitt er sie zuweist. Fallen Linien, schrumpft sie. Dadurch lohnt sich Verteidigen auch dann, wenn ein Einsatz in der Hölle mehr Energie bringt. Entschieden am 7. Dezember 2026: Das Zahlenmodell rechnet schon so, und ohne Versorgung fiele der Vorsprung der gemischten Strategie unter den Zielwert ([Ergebnisse](ergebnisse-zahlenmodell.md)). Offen ist, ob der Spieler die Art der Einheiten wählt und womit Konter-Einheiten bezahlt werden. Das wird in Schritt 3 geklärt (Vorschläge unten).
 - **Befreite:** gefallene Soldaten, die der Held in der Hölle aus den Ketten befreit. Sie kämpfen als eigene Truppen an der Front und ergänzen den Nachschub aus der Versorgung. Die seltenen Offiziere der Nachhut sind Elite-Einheiten (Abschnitt 4). Entschieden am 7. Dezember 2026. Im Zahlenmodell gelten mit ihnen alle Zielwerte weiter ([Ergebnisse](ergebnisse-zahlenmodell.md), 8. Dezember 2026).
+- **Getrennte Währungen:** Basis und Held haben je eine eigene Währung. Die Beute wird nicht mehr in der Basis aufgeteilt (entschieden am 10. Dezember 2026, Ticket T44). Namen und Einzelheiten stehen unter den Vorschlägen.
+- **Erz als Fund:** Die Währung der Basis liegt nicht in jedem Raum der Hölle. Der Held findet sie wie einen Gegenstand, sie zählt aber als Währung und nicht als Gegenstand. Das ersetzt den Vorschlag, dass ein Raum entweder Erz oder Energie bringt (entschieden am 10. Dezember 2026, Ticket T47).
 
 **Vorschläge**
 - **Art der Einheiten:** In Schritt 3 entsteht aus der Versorgung eine einzige Art Einheit, wie im Zahlenmodell. Konter-Einheiten kommen frühestens in Schritt 4 und zunächst ins Zahlenmodell, sobald es dort Gegnerarten gibt. Die Bezahlung erst bei ihrer Einführung festzulegen, ist Teil des Vorschlags zu T23.
-- **Konter-Einheiten**, frühestens in Schritt 4: Der Spieler wählt, welche Art Einheit aus der Versorgung entsteht, und Konter-Einheiten kosten zusätzlich Energie für die Front.
-- **Energie:** dämonische Energie aus der Hölle. In der Basis teilt der Spieler sie auf:
-  - **Energie für die Front** bezahlt Verteidigungsanlagen und Ausrüstung der Truppen.
-  - **Eigene Energie des Helden** bezahlt seine Stufen (Abschnitt 6), Übergänge in tiefere Höllenebenen und eine kürzere Regeneration. Jeder Tod kostet ihn einen Teil davon.
+- **Konter-Einheiten**, frühestens in Schritt 4: Der Spieler wählt, welche Art Einheit aus der Versorgung entsteht, und Konter-Einheiten kosten zusätzlich Erz.
+- **Energie:** die Währung des Helden, dämonische Energie, auch eigene Energie genannt. Er gewinnt sie in der Hölle und, weniger, bei Verteidigungseinsätzen (Abschnitt 4). Sie bezahlt seine Stufen (Abschnitt 6), Übergänge in tiefere Höllenebenen und eine kürzere Regeneration. Jeder Tod kostet ihn einen Teil davon.
+- **Erz** (Arbeitsname): die Währung der Basis, Höllenerz, das der Held in manchen Räumen der Hölle findet. Es bezahlt Verteidigungsanlagen und Ausrüstung der Truppen, im Spiel bisher die Befestigung der Abschnitte.
+- **Energie und Erz in der Hölle:** Jeder geräumte Raum bringt Energie. Startwerte: In einem Viertel der Räume liegt zusätzlich ein Erzfund, viermal so groß wie die Energie des Raums. Im Mittel bringt ein Raum damit so viel Erz wie Energie, und das Zahlenmodell bleibt unverändert. Folge: Der Spieler wählt im Einsatz nicht mehr zwischen Front und Held, er entscheidet nur, wie weit er geht.
 - **Stufe:** Maß für die Stärke des Helden in einer Welt. Jede Stufe kostet eigene Energie und bringt Punkte für Werte und Talente (Abschnitt 6).
 - **Glut:** der Vorrat des Helden für Zauber im Kampf. Er füllt sich im Kampf wieder und ist keine Währung.
 - **Ausrüstung:** Gegenstände aus der Hölle auf den Plätzen Waffe, Rüstung, Helm und Amulett. Bis zur Rückkehr zählen Funde als Beute (Abschnitt 6).
-- **Beute:** Energie, die der Held in der Hölle bei sich trägt. Aufgeteilt wird sie erst in der Basis, beim Tod geht ein Teil verloren (Abschnitt 6).
+- **Beute:** Energie, Erz und Funde, die der Held in der Hölle bei sich trägt. Bei der Rückkehr geht die Energie an den Helden und das Erz an die Basis, beim Tod geht von allem ein Teil verloren (Abschnitt 6).
 - **Rückhalt der Kirche:** ein Wert von 0 bis 100. Der Spieler gibt ihn für Bitten aus, etwa um Verstärkung für einen Frontabschnitt. Gehaltene Linien, Gerettete und menschlich gebliebene Körperstellen heben ihn, dämonische Verbesserungen senken ihn. Niedriger Rückhalt löst die indirekten Mittel aus der Story aus: weniger Versorgung, weniger Freiwillige, ein Kamerad wendet sich ab. Zum offenen Gegner wird die Kirche in Version 1 nicht, denn sie braucht den Helden ([story.md](story.md), Abschnitt 10).
 - **Gerettete:** Gerettet ist, wer hinter eine gehaltene Linie gebracht wird. Jeder Tag, an dem eine Linie hält, bringt Gerettete. Fällt sie, gehen die Menschen davor verloren. Gerettete heben den Rückhalt der Kirche und zählen für die Account-Erfahrung.
 - Die Spielzeit wird in Spieltagen gemessen.

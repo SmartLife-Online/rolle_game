@@ -3,8 +3,13 @@ extends Einsatz
 ## Der Einsatz „Energie gewinnen“: die Räume einer Höllentiefe als Karte ohne
 ## Ende. Jeder Raum hat mehrere Ausgänge. Sie öffnen sich, sobald der Raum
 ## geräumt ist, und der Held läuft frei hindurch: Je nach Weg trifft er andere
-## Gegner und findet andere Beute. Manche Räume bringen einen Gegenstand, das
-## Schild am Ausgang zeigt ihn vorher. Nach hinten werden die Räume immer
+## Gegner und findet andere Beute. Jeder Raum bringt Energie für den Helden.
+## In manchen liegt ein Fund: Erz für die Basis oder ein Gegenstand. Was in
+## einem Raum wartet, sieht der Held erst darin: Schilder und Karte nennen nur
+## geräumte Räume. Die Gegner eines Raums stehen schon darin, wenn der Held
+## ihn betritt. Je länger er in der Hölle ist, desto aufmerksamer wird sie:
+## Solange er in einem Raum kämpft, schickt sie Verstärkung nach. Nach hinten
+## werden die Räume immer
 ## stärker, bis der Held fällt. In jedem geräumten Raum kann er vorher
 ## zurückkehren. Die Rückkehr ist ein Ritual: Der Held hält einen Kreis gegen
 ## Wellen, umso länger, je mehr Beute und Funde er trägt. Der Tod ist der
@@ -17,13 +22,13 @@ extends Einsatz
 ## saeulen seiner Werte. Er spielt die Option „energie“ aus
 ## Welt.optionen_held().
 
-## KAMPF: Gegner im Raum, die Ausgänge sind zu. FREI: Der Raum ist geräumt, die
-## Ausgänge sind offen.
+## KAMPF: Gegner im Raum, die Ausgänge sind zu, Verstärkung kann kommen. FREI:
+## Der Raum ist geräumt, die Ausgänge sind offen.
 enum Phase { KAMPF, FREI, RITUAL, ENDE }
 
 ## So viele Reihen zeigt die Karte im Bild.
 const KARTEN_REIHEN: int = 3
-## Namen der Plätze und Seltenheiten aus SimWerte für Schild, Karte und Meldung.
+## Namen der Plätze und Seltenheiten aus SimWerte für die Meldung eines Gegenstands.
 const PLATZ_TEXTE: Dictionary[String, String] = {
 	"waffe": "Waffe", "ruestung": "Rüstung", "helm": "Helm", "amulett": "Amulett",
 }
@@ -37,15 +42,22 @@ var phase: Phase = Phase.KAMPF
 var platz: Vector2i
 ## Zahl der geräumten Räume.
 var geraeumt: int = 0
-## Energie, die der Held trägt.
-var beute: float = 0.0
+## Beute, die der Held trägt: Energie für ihn selbst aus jedem geräumten Raum
+## und Erz für die Basis aus seinen Erzfunden. Erz zählt als Menge, nicht als
+## Gegenstand.
+var energie: float = 0.0
+var erz: float = 0.0
 ## Gegenstände, die der Held trägt, aus den geräumten Räumen.
 var funde: Array[Dictionary] = []
+## So oft hat die Hölle in diesem Einsatz Verstärkung geschickt.
+var verstaerkungen: int = 0
 ## Die Tore in den Ausgängen des Raums, Seite (KampfProbe.Seite) → Tor. Ein
 ## geschlossenes Tor ist sichtbar und versperrt den Ausgang.
 var tore: Dictionary[int, StaticBody3D] = {}
 
 var _karten_felder: Array[Label] = []
+## Sekunden bis zur nächsten Verstärkung im laufenden Kampf.
+var _verstaerkung_rest: float = 0.0
 
 
 func _ready() -> void:
@@ -69,9 +81,20 @@ func _ready() -> void:
 	_beginne_raum()
 
 
+## Die getragene Beute, Energie und Erz zusammen.
+func beute() -> float:
+	return energie + erz
+
+
 ## Dauer des Rituals mit der Beute und den Funden, die der Held jetzt trägt.
 func ritual_dauer_jetzt() -> float:
-	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * beute + werte.ritual_dauer_je_fund * funde.size()
+	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * beute() + werte.ritual_dauer_je_fund * funde.size()
+
+
+## Wie aufmerksam die Hölle auf den Helden ist: 1 mehr je
+## hoelle_aufmerksamkeit_alle Sekunden im Einsatz. So stark ist jede Verstärkung.
+func aufmerksamkeit() -> int:
+	return floori(_spielzeit / werte.hoelle_aufmerksamkeit_alle)
 
 
 ## Platz und Seltenheit eines geprüften Gegenstands, etwa „Helm, selten“.
@@ -95,6 +118,13 @@ func _pruefe_auftrag() -> String:
 	var chance: float = werte.hoelle_gegenstand_chance_je_reihe
 	if not (chance >= 0.0 and chance <= 1.0):
 		return "KampfWerte.hoelle_gegenstand_chance_je_reihe muss zwischen 0 und 1 liegen, nicht %s." % chance
+	var erz_chance: float = werte.hoelle_erz_chance
+	if not (erz_chance >= 0.0 and erz_chance <= 1.0):
+		return "KampfWerte.hoelle_erz_chance muss zwischen 0 und 1 liegen, nicht %s." % erz_chance
+	for name: String in ["hoelle_aufmerksamkeit_alle", "hoelle_verstaerkung_abstand"]:
+		var sekunden: float = werte.get(name)
+		if not sekunden > 0.0:
+			return "KampfWerte.%s muss größer als 0 sein, nicht %s." % [name, sekunden]
 	var angebot: String = _pruefe_angebot()
 	if not angebot.is_empty():
 		return angebot
@@ -114,6 +144,7 @@ func _spiel_laeuft() -> bool:
 func _spielablauf(delta: float) -> void:
 	match phase:
 		Phase.KAMPF:
+			_verstaerke(delta)
 			_lasse_erscheinen(delta)
 			if _warteschlange.is_empty() and gegner.is_empty():
 				_raum_geraeumt()
@@ -174,25 +205,52 @@ func _beginne_raum() -> void:
 		_gib_raum_frei()
 	else:
 		phase = Phase.KAMPF
-		_stelle_gegner_bereit(raum.imps, raum.brecher, werte.erste_welle_nach)
+		# Die Gegner des Raums stehen schon darin, mit Abstand zum Helden.
+		for i in raum.imps:
+			gegner_erzeugen(Gegner.Art.IMP, _erscheinungsort(), true)
+		for i in raum.brecher:
+			gegner_erzeugen(Gegner.Art.BRECHER, _erscheinungsort(), true)
+		_verstaerkung_rest = werte.hoelle_verstaerkung_abstand
 		_hinweis.visible = false
-		zeige_meldung(_gegner_text(raum), 1.5)
+		zeige_meldung(_gegner_text(raum.imps, raum.brecher), 1.5)
 	_aktualisiere_karte()
+
+
+## Solange im Raum gekämpft wird, schickt die Hölle im Abstand
+## hoelle_verstaerkung_abstand Verstärkung mit der Stärke ihrer Aufmerksamkeit,
+## aufgeteilt auf Imps und Brecher wie die Gegner eines Raums (Raumkarte). Sie
+## kündigt sich am Boden an und bringt keine Beute.
+func _verstaerke(delta: float) -> void:
+	_verstaerkung_rest -= delta
+	if _verstaerkung_rest > 0.0:
+		return
+	_verstaerkung_rest += werte.hoelle_verstaerkung_abstand
+	var staerke: int = aufmerksamkeit()
+	if staerke < 1:
+		return
+	var brecher: int = rng.randi_range(0, floori(float(staerke) / (werte.hoelle_brecher_staerke + 1)))
+	var imps: int = staerke - brecher * werte.hoelle_brecher_staerke
+	_stelle_gegner_bereit(imps, brecher)
+	verstaerkungen += 1
+	zeige_meldung("Verstärkung: %s" % _gegner_text(imps, brecher), 1.5)
 
 
 func _raum_geraeumt() -> void:
 	var raum: Raumkarte.Raum = _raum()
 	raum.geraeumt = true
 	geraeumt += 1
-	beute += raum.beute
+	energie += raum.energie
+	erz += raum.erz
 	held.heilen(werte.hoelle_heilung_nach_raum)
-	if raum.gegenstand.is_empty():
-		zeige_meldung("Raum geräumt · Beute +%s" % _zahl(raum.beute), 1.5)
-	else:
+	if not raum.gegenstand.is_empty():
 		funde.append(raum.gegenstand.duplicate(true))
+	var fund: String = _fund_text(raum)
+	if fund.is_empty():
+		zeige_meldung("Raum geräumt · Energie +%s" % _zahl(raum.energie), 1.5)
+	else:
 		# Kurz und einzeilig, damit weder der Hinweis darunter noch die Karte oben
-		# rechts sie verdeckt. Die Beute nennt der Hinweis.
-		zeige_meldung("Fund: %s" % gegenstand_text(raum.gegenstand), 2.5)
+		# rechts sie verdeckt. Die getragene Beute nennt der Hinweis.
+		zeige_meldung("Fund: %s" % fund, 2.5)
 	_gib_raum_frei()
 	_aktualisiere_karte()
 
@@ -201,8 +259,8 @@ func _raum_geraeumt() -> void:
 func _gib_raum_frei() -> void:
 	phase = Phase.FREI
 	_setze_tore(true)
-	_zeige_hinweis("Getragene Beute: %s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
-			_zahl(beute), "" if funde.is_empty() else " · Funde: %d" % funde.size(),
+	_zeige_hinweis("Getragene Beute: Energie %s · Erz %s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
+			_zahl(energie), _zahl(erz), "" if funde.is_empty() else " · Funde: %d" % funde.size(),
 			"" if tore.is_empty() else " · Die Ausgänge sind offen", ceili(ritual_dauer_jetzt())])
 
 
@@ -246,8 +304,7 @@ func _schliesse_ab(art: String) -> void:
 			"Gefallen im Ritual" if phase == Phase.RITUAL else "Gefallen im Kampf")
 	phase = Phase.ENDE
 	_beende_halten()
-	ausgang = Welt.Ausgang.new(art, beute, funde)
-	var beute_vorher: float = welt.beute_unaufgeteilt
+	ausgang = Welt.Ausgang.new(art, energie, erz, funde)
 	var rucksack_vorher: int = welt.held.rucksack.size()
 	var zurueck: String = "Die Beute bleibt in der Hölle." if funde.is_empty() else "Beute und Funde bleiben in der Hölle."
 	var endkaempfe_vorher: int = welt.statistik["endkaempfe"]
@@ -264,7 +321,8 @@ func _schliesse_ab(art: String) -> void:
 		meldung = "Zum Thron zurückgerufen"
 		zeilen.append("Die Front hat die Basis erreicht. %s" % zurueck)
 	else:
-		zeilen.append("Von %s Beute kommen %s am Thron an." % [_zahl(beute), _zahl(welt.beute_unaufgeteilt - beute_vorher)])
+		zeilen.append("Am Thron kommen an: %s von %s Energie für den Helden und %s von %s Erz für die Basis." % [
+				_zahl(ausgang.energie_angekommen), _zahl(energie), _zahl(ausgang.erz_angekommen), _zahl(erz)])
 		if not funde.is_empty():
 			var angekommen: int = welt.held.rucksack.size() - rucksack_vorher
 			zeilen.append("Von %s %s %d am Thron an." % ["1 Fund" if funde.size() == 1 else "%d Funden" % funde.size(),
@@ -278,21 +336,33 @@ func _schliesse_ab(art: String) -> void:
 	beendet.emit(ausgang)
 
 
-func _gegner_text(raum: Raumkarte.Raum) -> String:
-	var text: String = "1 Imp" if raum.imps == 1 else "%d Imps" % raum.imps
-	return text if raum.brecher == 0 else "%s, %d Brecher" % [text, raum.brecher]
+func _gegner_text(imps: int, brecher: int) -> String:
+	var text: String = "1 Imp" if imps == 1 else "%d Imps" % imps
+	return text if brecher == 0 else "%s, %d Brecher" % [text, brecher]
 
 
-## Was in einem Raum wartet, für das Schild über dem Ausgang und die Karte.
+## Was das Schild über einem Ausgang und die Karte von einem Raum zeigen: nur,
+## ob er geräumt ist oder der Held darin kämpft. Gegner, Beute und Gegenstand
+## eines Raums sieht der Held erst darin.
 func _raum_text(raum: Raumkarte.Raum) -> String:
 	if raum.geraeumt:
 		return "geräumt"
-	var text: String = "%s\nBeute +%s" % [_gegner_text(raum), _zahl(raum.beute)]
-	return text if raum.gegenstand.is_empty() else "%s\n%s" % [text, gegenstand_text(raum.gegenstand)]
+	return "Kampf" if raum.platz == platz else "?"
+
+
+## Die Funde eines Raums für die Meldung, etwa „Erz +1,5 · Helm, selten“. Leer ohne Fund.
+func _fund_text(raum: Raumkarte.Raum) -> String:
+	var teile: PackedStringArray = []
+	if raum.erz > 0.0:
+		teile.append("Erz +%s" % _zahl(raum.erz))
+	if not raum.gegenstand.is_empty():
+		teile.append(gegenstand_text(raum.gegenstand))
+	return " · ".join(teile)
 
 
 func _info_text() -> String:
-	return "Reihe %d   Geräumt %d   Beute %s   Zeit %s" % [platz.y + 1, geraeumt, _zahl(beute), _zeit_text()]
+	return "Reihe %d   Geräumt %d   Energie %s   Erz %s   Aufmerksamkeit %d   Zeit %s" % [
+			platz.y + 1, geraeumt, _zahl(energie), _zahl(erz), aufmerksamkeit(), _zeit_text()]
 
 
 func _hilfe_text() -> String:
@@ -310,8 +380,8 @@ func _baue_raum() -> void:
 
 
 ## Eine Wand mit Nachbarraum bekommt in der Mitte einen Ausgang: zwei
-## Wandstücke, dazwischen ein Tor und darüber ein Schild mit dem, was dahinter
-## wartet. Das Tor ist zu, bis der Raum freigegeben wird.
+## Wandstücke, dazwischen ein Tor und darüber ein Schild, das einen geräumten
+## Raum dahinter nennt. Das Tor ist zu, bis der Raum freigegeben wird.
 func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material) -> void:
 	if not fehler.is_empty() or not _raum().nachbarn.has(seite):
 		super(seite, ort, groesse, material)
@@ -344,8 +414,7 @@ func _baue_anzeige() -> void:
 
 
 ## Die Karte der Höllentiefe: ein Feld je Raum, KARTEN_REIHEN Reihen um den
-## Helden, die tiefste oben, so wie sie im Raum hinten liegt. Lange Texte brechen
-## um, so bleibt die Karte gleich breit und rückt nicht unter die Meldung.
+## Helden, die tiefste oben, so wie sie im Raum hinten liegt.
 func _baue_karte(ebene: CanvasLayer) -> void:
 	var gitter := GridContainer.new()
 	gitter.columns = werte.hoelle_spalten
@@ -357,10 +426,9 @@ func _baue_karte(ebene: CanvasLayer) -> void:
 	ebene.add_child(gitter)
 	for i in KARTEN_REIHEN * werte.hoelle_spalten:
 		var feld: Label = _text(13, Color(0.95, 0.9, 0.85))
-		feld.custom_minimum_size = Vector2(124.0, 46.0)
+		feld.custom_minimum_size = Vector2(76.0, 32.0)
 		feld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		feld.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		feld.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		gitter.add_child(feld)
 		_karten_felder.append(feld)
 
@@ -374,22 +442,23 @@ func karten_raum(feld: int) -> Raumkarte.Raum:
 	return karte.raum(Vector2i(feld % werte.hoelle_spalten, unterste + KARTEN_REIHEN - 1 - zeile))
 
 
-## Bekannt sind die Räume, die der Held betreten hat, und ihre Nachbarn. Der
-## Raum des Helden ist hell umrandet.
+## Die Karte zeigt die Lage der Räume, nicht ihren Inhalt: grau die geräumten,
+## rot die Räume, in die ein Ausgang aus einem betretenen Raum führt, hell
+## umrandet den Raum des Helden.
 func _aktualisiere_karte() -> void:
 	for i in _karten_felder.size():
 		var raum: Raumkarte.Raum = karten_raum(i)
-		var bekannt: bool = raum.geraeumt or raum.platz == platz
+		var erreichbar: bool = raum.platz == platz
 		for nachbar: Vector2i in raum.nachbarn.values():
-			bekannt = bekannt or karte.raum(nachbar).geraeumt or nachbar == platz
+			erreichbar = erreichbar or karte.raum(nachbar).geraeumt or nachbar == platz
 		var flaeche := StyleBoxFlat.new()
 		flaeche.bg_color = Color(0.05, 0.04, 0.04, 0.6)
 		if raum.geraeumt:
 			flaeche.bg_color = Color(0.16, 0.18, 0.2, 0.85)
-		elif bekannt:
+		elif erreichbar:
 			flaeche.bg_color = Color(0.36, 0.08, 0.05, 0.85)
 		if raum.platz == platz:
 			flaeche.set_border_width_all(3)
 			flaeche.border_color = Color(1.0, 0.85, 0.6)
-		_karten_felder[i].text = _raum_text(raum) if bekannt else "?"
+		_karten_felder[i].text = _raum_text(raum)
 		_karten_felder[i].add_theme_stylebox_override("normal", flaeche)

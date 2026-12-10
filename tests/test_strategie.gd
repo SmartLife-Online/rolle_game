@@ -82,7 +82,7 @@ func _abgelehnt(schirm: StrategieTeil, aktion: Callable) -> bool:
 
 ## Alles, was eine Handlung des Bildschirms an der Welt ändern kann, samt dem Stand des Zufalls.
 func _abdruck(welt: Welt) -> Array:
-	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
+	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.erz,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.statistik.duplicate(), welt.held.energie,
 			welt.held.kraft, welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration, welt.held.tode,
 			welt.held.rucksack.duplicate(true), welt.held.plaetze.duplicate(true)]
@@ -92,7 +92,7 @@ func _abdruck(welt: Welt) -> Array:
 	return bild
 
 
-## Drei Abschnitte mit je zwei Linien, Prognose, Energie und Versorgung, alles aus der Welt.
+## Drei Abschnitte mit je zwei Linien, Prognose, Erz, Energie und Versorgung, alles aus der Welt.
 func _teste_anzeige() -> void:
 	var welt: Welt = _neue_welt()
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
@@ -106,14 +106,18 @@ func _teste_anzeige() -> void:
 	pruefe(_text(schirm, "Kraefte0") == "Eigene Truppen 100 · Kirche 0 · Befestigung 0"
 			and _text(schirm, "Kraefte1") == "Eigene Truppen 0 · Kirche 100 · Befestigung 0",
 			"Eigene Truppen, Truppen der Kirche und Befestigung stehen je Abschnitt")
-	pruefe(_text(schirm, "Kopf") == "Basis · Tag 1 · Seed 3" and _text(schirm, "Beute").ends_with(" 0,0")
-			and _text(schirm, "EnergieFront").ends_with(" 0,0") and _text(schirm, "EnergieHeld").contains(" 10,0 ")
+	pruefe(_text(schirm, "Kopf") == "Basis · Tag 1 · Seed 3" and _text(schirm, "Erz") == "Erz der Basis: 0,0"
+			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: 10,0 · Heldenstufe: 0"
 			and _text(schirm, "Reserve").contains(": 0 ")
-			and _text(schirm, "Rueckhalt").contains(" 50,0 "), "Tag, Seed, Energie, Reserve und Rückhalt stehen im Bild")
+			and _text(schirm, "Rueckhalt").contains(" 50,0 "), "Tag, Seed, Erz der Basis, Energie des Helden, Reserve und Rückhalt stehen im Bild")
+	pruefe(_text(schirm, "ErzHinweis").contains("Befestigung") and _text(schirm, "EnergieHinweis").contains("Stufen") and _text(schirm, "EnergieHinweis").contains("beim Verteidigen")
+			and schirm.find_child("Aufteilen", true, false) == null and schirm.find_child("AnteilFront", true, false) == null
+			and schirm.find_child("Beute", true, false) == null,
+			"Je Währung steht, wofür sie gilt, einen Schritt zum Aufteilen der Beute gibt es nicht")
 	pruefe(_text(schirm, "Versorgung") == "Versorgung: 0,0 von 40,0 für den Produktionsstart (Einheit fertig nach 3 Tagen)",
 			"Die Versorgung nennt die Schwelle für den Produktionsstart und die Dauer")
-	pruefe(_einsaetze(schirm) == PackedStringArray(["Energie gewinnen (Hölle, Tiefe 1)"])
-			and _text(schirm, "HeldStatus").contains("bereit"), "Ohne Durchbruch steht nur „Energie gewinnen“ zur Wahl")
+	pruefe(_einsaetze(schirm) == PackedStringArray(["Energie und Erz gewinnen (Hölle, Tiefe 1)"])
+			and _text(schirm, "HeldStatus").contains("bereit"), "Ohne Durchbruch steht nur der Einsatz in der Hölle zur Wahl")
 	# Ein sichtbares Heer macht aus der Prognose eine Spanne.
 	var bedroht: Front.Abschnitt = welt.front.abschnitte[1]
 	bedroht.aufmarsch = 80.0
@@ -162,7 +166,7 @@ func _teste_prognose_horizont() -> void:
 			"Erreicht nur die Prognose ohne Sturm den Horizont, zeigt der Bildschirm den frühesten Fall")
 
 
-## Happy Path: Einsatz wählen, Beute aufteilen, befestigen, aufsteigen, Einheit zuweisen, Tag beenden.
+## Happy Path: Einsatz wählen, Energie und Erz kommen getrennt an, befestigen, aufsteigen, Einheit zuweisen, Tag beenden.
 func _teste_aktionen() -> void:
 	var welt: Welt = _neue_welt()
 	var werte: SimWerte = welt.werte
@@ -174,40 +178,36 @@ func _teste_aktionen() -> void:
 	pruefe(gewaehlt.size() == 1 and gewaehlt[0].art == "energie" and gewaehlt[0].tiefe == 1 and _abdruck(welt) == vorher,
 			"Ein gewählter Einsatz geht als Option nach außen, die Welt bleibt bis zum Ausgang unverändert")
 	# Den Einsatz spielt später das Spiel. Hier meldet der Test den Ausgang.
-	welt.fuehre_aus(gewaehlt[0], Welt.Ausgang.new("erfolg", 10.0))
-	schirm.aktualisiere()
-	pruefe(_text(schirm, "Beute").ends_with(" 10,0") and _text(schirm, "Kopf").contains("Tag 2"),
-			"Nach dem Einsatz zeigt der Bildschirm die Beute und den neuen Tag")
-
 	var energie_held: float = welt.held.energie
-	_stelle(schirm, "AnteilFront", 60.0)
-	pruefe(_text(schirm, "AnteilFrontText").contains("60 %") and _text(schirm, "AnteilFrontText").contains(" 6,0")
-			and _text(schirm, "AnteilFrontText").ends_with(" 4,0"), "Der Regler zeigt, wie die Beute aufgeteilt wird")
-	_druecke(schirm, "Aufteilen")
-	pruefe(is_equal_approx(welt.energie_front, 6.0) and is_equal_approx(welt.held.energie, energie_held + 4.0)
-			and welt.beute_unaufgeteilt == 0.0, "„Beute aufteilen“ teilt die Beute in der Welt auf Front und Held auf")
-	pruefe(_text(schirm, "Beute").ends_with(" 0,0") and _text(schirm, "EnergieFront").ends_with(" 6,0")
-			and _text(schirm, "EnergieHeld").contains(" %s " % ("%.1f" % welt.held.energie).replace(".", ","))
-			and _text(schirm, "Meldung").is_empty(), "Danach zeigt der Bildschirm die aufgeteilte Energie, ohne Meldung")
+	welt.fuehre_aus(gewaehlt[0], Welt.Ausgang.new("erfolg", 4.0, 6.0))
+	schirm.aktualisiere()
+	pruefe(is_equal_approx(welt.erz, 6.0) and is_equal_approx(welt.held.energie, energie_held + 4.0)
+			and _text(schirm, "Erz") == "Erz der Basis: 6,0"
+			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: %s · Heldenstufe: 0" % _zahl(energie_held + 4.0)
+			and _text(schirm, "Kopf").contains("Tag 2") and _text(schirm, "Meldung").is_empty(),
+			"Nach dem Einsatz zeigt der Bildschirm das Erz der Basis, die Energie des Helden und den neuen Tag, ohne Schritt dazwischen")
 
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
 	var prognose: String = _text(schirm, "Prognose0")
 	_stelle(schirm, "AnteilBefestigung", 50.0)
+	pruefe(_text(schirm, "AnteilBefestigungText") == "50 % je „Befestigen“: 3,0 Erz für 12 Befestigung",
+			"Der Regler zeigt, wie viel Erz ein Druck auf „Befestigen“ verbaut")
+	energie_held = welt.held.energie
 	_druecke(schirm, "Befestigen0")
-	pruefe(is_equal_approx(abschnitt.befestigung, 3.0 * werte.befestigung_je_energie) and is_equal_approx(welt.energie_front, 3.0),
-			"„Befestigen“ verbaut den eingestellten Anteil der Energie im Abschnitt")
-	pruefe(_text(schirm, "Kraefte0").ends_with("Befestigung 12") and _text(schirm, "EnergieFront").ends_with(" 3,0")
+	pruefe(is_equal_approx(abschnitt.befestigung, 3.0 * werte.befestigung_je_erz) and is_equal_approx(welt.erz, 3.0)
+			and welt.held.energie == energie_held,
+			"„Befestigen“ verbaut den eingestellten Anteil des Erzes im Abschnitt, die Energie des Helden bleibt")
+	pruefe(_text(schirm, "Kraefte0").ends_with("Befestigung 12") and _text(schirm, "Erz").ends_with(" 3,0")
 			and _prognose_stimmt(schirm, 0) and _text(schirm, "Prognose0") != prognose,
-			"Danach zeigt der Bildschirm Befestigung, Restenergie und eine längere Prognose")
+			"Danach zeigt der Bildschirm Befestigung, restliches Erz und eine längere Prognose")
 
 	var kosten: float = welt.held.aufstiegskosten()
 	var rueckhalt: String = _text(schirm, "Rueckhalt")
-	energie_held = welt.held.energie
 	_druecke(schirm, "Ansicht")
 	_druecke(schirm, "Aufsteigen")
 	_druecke(schirm, "Ansicht")
-	pruefe(welt.held.kraft == 1 and is_equal_approx(welt.held.energie, energie_held - kosten),
-			"„Aufsteigen“ im Heldenbogen kostet eigene Energie in der Welt")
+	pruefe(welt.held.kraft == 1 and is_equal_approx(welt.held.energie, energie_held - kosten) and is_equal_approx(welt.erz, 3.0),
+			"„Aufsteigen“ im Heldenbogen kostet eigene Energie in der Welt, das Erz der Basis bleibt")
 	pruefe(_text(schirm, "EnergieHeld") == "Eigene Energie des Helden: %s · Heldenstufe: 1" % Heldenbogen.energie_text(welt.held.energie)
 			and _text(schirm, "Rueckhalt") != rueckhalt and schirm.find_child("Verbessern", true, false) == null,
 			"Zurück in der Basis stehen die Stufe, die Restenergie und der Rückhalt im Bild, „Held verbessern“ gibt es nicht mehr")
@@ -245,21 +245,14 @@ func _teste_aktionen() -> void:
 func _teste_volle_anteile() -> void:
 	var welt: Welt = _neue_welt()
 	var vorrat: float = 169.48674738744654
-	welt.beute_unaufgeteilt = vorrat
+	welt.erz = vorrat
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	var energie_held: float = welt.held.energie
-	_stelle(schirm, "AnteilFront", 100.0)
-	_druecke(schirm, "Aufteilen")
-	pruefe(welt.beute_unaufgeteilt == 0.0 and welt.energie_front == vorrat
-			and welt.held.energie == energie_held and _text(schirm, "Meldung").is_empty(),
-			"100 % übertragen die ganze Beute ohne Meldung an die Front")
-
-	welt.energie_front = vorrat
 	_stelle(schirm, "AnteilBefestigung", 100.0)
 	_druecke(schirm, "Befestigen0")
-	pruefe(welt.energie_front == 0.0
-			and welt.front.abschnitte[0].befestigung == vorrat * welt.werte.befestigung_je_energie
-			and _text(schirm, "Meldung").is_empty(), "100 % verbauen die ganze Frontenergie ohne Meldung")
+	pruefe(welt.erz == 0.0 and welt.held.energie == energie_held
+			and welt.front.abschnitte[0].befestigung == vorrat * welt.werte.befestigung_je_erz
+			and _text(schirm, "Meldung").is_empty(), "100 % verbauen das ganze Erz ohne Meldung")
 
 
 ## Was nicht gilt, zeigt eine Meldung und ändert die Welt nicht.
@@ -269,10 +262,21 @@ func _teste_fehler() -> void:
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Zuweisen0")) and _text(schirm, "Meldung").contains("Reserve"),
 			"Zuweisen ohne Einheit in der Reserve bleibt ohne Wirkung und zeigt eine Meldung")
-	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Aufteilen")) and _abgelehnt(schirm, schirm.teile_auf.bind(5.0, 0.0)),
-			"Beute aufteilen ohne Beute oder mit mehr als vorhanden zeigt eine Meldung")
 	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Befestigen1")) and _abgelehnt(schirm, schirm.befestige.bind(1, 99.0)),
-			"Befestigen ohne Energie oder mit mehr als vorhanden zeigt eine Meldung")
+			"Befestigen ohne Erz oder mit mehr als vorhanden zeigt eine Meldung")
+	welt.held.energie = 50.0
+	schirm.aktualisiere()
+	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Befestigen1")) and _text(schirm, "Meldung").contains("Erz"),
+			"Die Energie des Helden bezahlt keine Befestigung")
+	welt.held.energie = 0.0
+	welt.erz = 50.0
+	schirm.aktualisiere()
+	_druecke(schirm, "Ansicht")
+	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Aufsteigen")) and _text(schirm, "Meldung").begins_with("Ein Aufstieg kostet "),
+			"Das Erz der Basis bezahlt keine Stufe des Helden")
+	_druecke(schirm, "Ansicht")
+	welt.erz = 0.0
+	schirm.aktualisiere()
 	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, ENERGIE)), "Ein Einsatz ohne angebundenes Spiel zeigt eine Meldung")
 	_druecke(schirm, "TagBeenden")
 	pruefe(_text(schirm, "Meldung").is_empty() and schirm.welt.tag == 1, "Eine Handlung, die gilt, räumt die Meldung ab")
@@ -732,13 +736,18 @@ func _teste_einsatz_und_regeneration() -> void:
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
 	schirm.aktualisiere()
-	pruefe(_einsaetze(schirm) == PackedStringArray(["Abschnitt 2 verteidigen (Durchbruch)", "Energie gewinnen (Hölle, Tiefe 1)"])
+	pruefe(_einsaetze(schirm) == PackedStringArray(["Abschnitt 2 verteidigen (Durchbruch, bis 2,0 Energie)", "Energie und Erz gewinnen (Hölle, Tiefe 1)"])
 			and _text(schirm, "Lage1").contains("Durchbruch offen noch 5 Tage"),
 			"Ein offener Durchbruch steht im Bild und bietet den Verteidigungseinsatz an")
-	welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("tod", 10.0))
+	var energie_held: float = welt.held.energie * (1.0 - welt.werte.tod_energie_verlust)
+	var bleibt: float = 1.0 - welt.werte.tod_beute_verlust
+	welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("tod", 10.0, 6.0))
 	schirm.aktualisiere()
-	pruefe(_einsaetze(schirm).is_empty() and _text(schirm, "HeldStatus").contains("regeneriert noch 1 Tag")
-			and _text(schirm, "Beute").ends_with(" 5,0"), "Nach einem Tod zeigt der Bildschirm die Regeneration und keinen Einsatz")
+	pruefe(_einsaetze(schirm).is_empty() and _text(schirm, "HeldStatus").contains("regeneriert noch 1 Tag"),
+			"Nach einem Tod zeigt der Bildschirm die Regeneration und keinen Einsatz")
+	pruefe(bleibt < 1.0 and _text(schirm, "Erz") == "Erz der Basis: %s" % _zahl(6.0 * bleibt)
+			and _text(schirm, "EnergieHeld").begins_with("Eigene Energie des Helden: %s " % _zahl(energie_held + 10.0 * bleibt)),
+			"Von der getragenen Beute zeigt der Bildschirm je Währung den Teil, der ankam")
 	var tag: int = welt.tag
 	_druecke(schirm, "TagBeenden")
 	pruefe(welt.tag == tag + 1 and welt.held.regeneration == 0 and welt.statistik["tage_regeneration"] == 1
@@ -751,8 +760,7 @@ func _teste_ende() -> void:
 	var welt: Welt = _neue_welt()
 	welt.held.rucksack.append({"platz": "helm", "seltenheit": "gewoehnlich", "guete": 1, "boni": [{"attribut": "macht", "betrag": 1}]})
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
-	welt.energie_front = 5.0
-	welt.beute_unaufgeteilt = 5.0
+	welt.erz = 5.0
 	welt.reserve_einheiten = 1
 	welt.front.abschnitte[0].gefallen = true
 	welt.ende = "thron"
@@ -762,7 +770,7 @@ func _teste_ende() -> void:
 	pruefe(_text(schirm, "HeldStatus") == "Die Welt ist beendet: der Thron ist gefallen." and _einsaetze(schirm).is_empty()
 			and _text(schirm, "Kopf").contains("Ende nach"), "Das Ende der Welt steht im Bild")
 	var gesperrt: bool = true
-	for knoten: String in ["TagBeenden", "Aufteilen", "Befestigen0", "Zuweisen0", "Aufsteigen", "Verteilen_macht", "Waehlen_klinge", "Anlegen_0"]:
+	for knoten: String in ["TagBeenden", "Befestigen0", "Zuweisen0", "Aufsteigen", "Verteilen_macht", "Waehlen_klinge", "Anlegen_0"]:
 		gesperrt = gesperrt and _abgelehnt(schirm, _druecke.bind(schirm, knoten)) and _text(schirm, "Meldung") == "Die Welt ist beendet."
 	pruefe(gesperrt, "Nach dem Ende der Welt zeigt jede Handlung eine Meldung")
 

@@ -15,13 +15,13 @@ extends RefCounted
 ## die Welt vor dem Einsatz. Beim Laden wird der Einsatz als Tod ohne getragene
 ## Beute gemeldet. Die Welt verarbeitet ihn nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 4
+const VERSION: int = 5
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
 const PFAD: String = "user://welt.spielstand"
 
 ## Was je Objekt in den Spielstand kommt, Feld für Feld mit seinem Typ.
-const FELDER_WELT: Array[String] = ["seed_wert", "stufe", "tag", "energie_front", "beute_unaufgeteilt",
+const FELDER_WELT: Array[String] = ["seed_wert", "stufe", "tag", "erz",
 		"reserve_einheiten", "versorgung", "rueckhalt", "gerettete", "verlorene", "gefangene", "befreite", "ende",
 		"ursache", "ursachen", "statistik", "verlauf_linien", "_produktion", "_lagebilder", "_linien_gefallen"]
 const FELDER_FRONT: Array[String] = ["durchbrueche"]

@@ -1,7 +1,8 @@
 class_name StrategieTeil
 extends PanelContainer
 ## Der Strategie-Teil der Basis: die Frontabschnitte mit ihren Linien und der
-## Prognose, dazu Energie, Versorgung und die Wahl des Tages. Ein Knopf oben
+## Prognose, dazu das Erz der Basis, die Versorgung, die Energie des Helden und
+## die Wahl des Tages. Erz und Energie sind getrennte Währungen (Konzept 10). Ein Knopf oben
 ## wechselt zum Heldenbogen (heldenbogen.gd) und zurück. Dort steigt der Held auf,
 ## verteilt Punkte, wählt Talente und legt Gegenstände an.
 ##
@@ -40,10 +41,7 @@ var _linien: Array[Label] = []
 var _kraefte: Array[Label] = []
 var _lage: Array[Label] = []
 var _prognosen: Array[Label] = []
-var _beute: Label
-var _anteil_front: HSlider
-var _anteil_front_text: Label
-var _energie_front: Label
+var _erz: Label
 var _anteil_befestigung: HSlider
 var _anteil_befestigung_text: Label
 var _energie_held: Label
@@ -77,8 +75,7 @@ func aktualisiere() -> void:
 				roundi(abschnitt.truppen_eigen), roundi(abschnitt.truppen_kirche), roundi(abschnitt.befestigung)]
 		_lage[nummer].text = _lage_text(abschnitt)
 		_prognosen[nummer].text = "Prognose: %s" % prognose(abschnitt)
-	_beute.text = "Beute, noch nicht aufgeteilt: %s" % _zahl(welt.beute_unaufgeteilt)
-	_energie_front.text = "Energie für die Front: %s" % _zahl(welt.energie_front)
+	_erz.text = "Erz der Basis: %s" % _zahl(welt.erz)
 	_energie_held.text = "Eigene Energie des Helden: %s · Heldenstufe: %d" % [Heldenbogen.energie_text(welt.held.energie), welt.held.kraft]
 	_versorgung.text = "Versorgung: %s von %s für den Produktionsstart (Einheit fertig nach %s)" % [
 			_zahl(welt.versorgung), _zahl(welt.werte.einheit_kosten), _in_tagen(welt.werte.produktion_tage)]
@@ -122,12 +119,8 @@ func prognose(abschnitt: Front.Abschnitt) -> String:
 	return "%s fällt in %d bis %s" % [linie, kurz, _in_tagen(lang)]
 
 
-func teile_auf(an_front: float, an_held: float) -> void:
-	_handle(welt.teile_beute_auf(an_front, an_held))
-
-
-func befestige(nummer: int, energie: float) -> void:
-	_handle(welt.befestige(nummer, energie))
+func befestige(nummer: int, menge: float) -> void:
+	_handle(welt.befestige(nummer, menge))
 
 
 func weise_zu(nummer: int) -> void:
@@ -201,27 +194,14 @@ func _zeige_kopf() -> void:
 			else "%s · Ende nach %s · Seed %d" % [ansicht, _in_tagen(welt.tag), welt.seed_wert]
 
 
-func _teile_beute_nach_regler() -> void:
-	var an_front: float = _beute_an_front()
-	# Der Held bekommt den Rest, so bleibt nichts liegen (Welt.teile_beute_auf).
-	teile_auf(an_front, welt.beute_unaufgeteilt - an_front)
-
-
-func _beute_an_front() -> float:
-	return welt.beute_unaufgeteilt * (_anteil_front.value / 100.0)
-
-
-func _energie_je_befestigung() -> float:
-	return welt.energie_front * (_anteil_befestigung.value / 100.0)
+func _erz_je_befestigung() -> float:
+	return welt.erz * (_anteil_befestigung.value / 100.0)
 
 
 func _zeige_anteile() -> void:
-	var an_front: float = _beute_an_front()
-	_anteil_front_text.text = "%d %% an die Front: %s, der Rest an den Helden: %s" % [
-			roundi(_anteil_front.value), _zahl(an_front), _zahl(welt.beute_unaufgeteilt - an_front)]
-	var energie: float = _energie_je_befestigung()
-	_anteil_befestigung_text.text = "%d %% je „Befestigen“: %s Energie für %d Befestigung" % [
-			roundi(_anteil_befestigung.value), _zahl(energie), roundi(energie * welt.werte.befestigung_je_energie)]
+	var menge: float = _erz_je_befestigung()
+	_anteil_befestigung_text.text = "%d %% je „Befestigen“: %s Erz für %d Befestigung" % [
+			roundi(_anteil_befestigung.value), _zahl(menge), roundi(menge * welt.werte.befestigung_je_erz)]
 
 
 func _linien_text(abschnitt: Front.Abschnitt) -> String:
@@ -251,9 +231,9 @@ func _lage_text(abschnitt: Front.Abschnitt) -> String:
 func _einsatz_text(option: Option) -> String:
 	match option.art:
 		"verteidigen":
-			return "Abschnitt %d verteidigen (Durchbruch)" % (option.ziel + 1)
+			return "Abschnitt %d verteidigen (Durchbruch, bis %s Energie)" % [option.ziel + 1, _zahl(welt.werte.verteidigung_energie)]
 		"energie":
-			return "Energie gewinnen (Hölle, Tiefe %d)" % option.tiefe
+			return "Energie und Erz gewinnen (Hölle, Tiefe %d)" % option.tiefe
 	return str(option)
 
 
@@ -298,7 +278,7 @@ func _baue() -> void:
 		var knoepfe := HBoxContainer.new()
 		feld.add_child(knoepfe)
 		_knopf(knoepfe, "Befestigen%d" % nummer, "Befestigen",
-				func() -> void: befestige(nummer, _energie_je_befestigung()))
+				func() -> void: befestige(nummer, _erz_je_befestigung()))
 		_knopf(knoepfe, "Zuweisen%d" % nummer, "Einheit zuweisen", weise_zu.bind(nummer))
 	_text(_basis, "Legende", &"Hinweis").text = "Die Prognose der aktiven Linie beruht auf sichtbaren Kräften. " \
 			+ "Die kürzere Zahl rechnet einen sofortigen Sturm des sichtbaren Heers samt seinem Durchbruch ein. " \
@@ -307,15 +287,11 @@ func _baue() -> void:
 	unten.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_basis.add_child(unten)
 
-	var energie: VBoxContainer = _feld(unten, "Energie")
-	_beute = _text(energie, "Beute")
-	_anteil_front = _regler(energie, "AnteilFront", 50.0)
-	_anteil_front_text = _text(energie, "AnteilFrontText", &"Hinweis")
-	_knopf(energie, "Aufteilen", "Beute aufteilen", _teile_beute_nach_regler)
-	_energie_front = _text(energie, "EnergieFront")
-	_anteil_befestigung = _regler(energie, "AnteilBefestigung", 100.0)
-	_anteil_befestigung_text = _text(energie, "AnteilBefestigungText", &"Hinweis")
-	_energie_held = _text(energie, "EnergieHeld")
+	var basis: VBoxContainer = _feld(unten, "Erz der Basis")
+	_erz = _text(basis, "Erz")
+	_anteil_befestigung = _regler(basis, "AnteilBefestigung", 100.0)
+	_anteil_befestigung_text = _text(basis, "AnteilBefestigungText", &"Hinweis")
+	_text(basis, "ErzHinweis", &"Hinweis").text = "Erz bringt der Held aus Räumen der Hölle mit. Es bezahlt die Befestigung der Abschnitte."
 
 	var versorgung: VBoxContainer = _feld(unten, "Versorgung")
 	_versorgung = _text(versorgung, "Versorgung")
@@ -324,6 +300,8 @@ func _baue() -> void:
 
 	var held: VBoxContainer = _feld(unten, "Held")
 	_held_status = _text(held, "HeldStatus")
+	_energie_held = _text(held, "EnergieHeld")
+	_text(held, "EnergieHinweis", &"Hinweis").text = "Energie gewinnt der Held in Räumen der Hölle und, weniger, beim Verteidigen. Sie bezahlt seine Stufen im Heldenbogen."
 	_einsaetze = VBoxContainer.new()
 	_einsaetze.name = "Einsaetze"
 	held.add_child(_einsaetze)

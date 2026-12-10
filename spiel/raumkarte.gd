@@ -4,8 +4,9 @@ extends RefCounted
 ## aus einem Seed: nebeneinander KampfWerte.hoelle_spalten Räume, nach hinten
 ## beliebig viele Reihen. Benachbarte Räume verbindet ein Ausgang. So hat jeder
 ## Raum mehrere Ausgänge, und jeder Weg führt zu anderen Gegnern und anderer
-## Beute. Jede Reihe ist stärker als die davor, ohne Grenze. Manche Räume
-## bringen einen Gegenstand, weiter hinten häufiger und bessere.
+## Beute: Jeder Raum bringt Energie für den Helden. In manchen liegt als Fund
+## Erz für die Basis, in manchen ein Gegenstand, weiter hinten häufiger und
+## bessere. Jede Reihe ist stärker als die davor, ohne Grenze.
 ##
 ## Ein Raum entsteht, sobald er gebraucht wird, allein aus dem Seed der Karte
 ## und seinem Platz. Derselbe Seed liefert so dieselbe Karte, gleich auf
@@ -46,8 +47,10 @@ class Raum:
 	var staerke: int
 	var imps: int
 	var brecher: int
-	## Energie, die der geräumte Raum bringt.
-	var beute: float
+	## Energie für den Helden, die der geräumte Raum bringt.
+	var energie: float
+	## Erz für die Basis, das als Fund im Raum liegt. 0 ohne Fund.
+	var erz: float = 0.0
 	## Gegenstand, den der geräumte Raum bringt (sim/gegenstand.gd). Leer ohne.
 	var gegenstand: Dictionary = {}
 	## Der Einsatz setzt das, sobald alle Gegner des Raums besiegt sind.
@@ -114,7 +117,9 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	# Höchstens so viele Brecher, dass je Brecher noch ein Imp bleibt.
 	neuer.brecher = rng.randi_range(0, floori(float(neuer.staerke) / (_werte.hoelle_brecher_staerke + 1)))
 	neuer.imps = neuer.staerke - neuer.brecher * _werte.hoelle_brecher_staerke
-	neuer.beute = _werte.hoelle_beute_je_staerke * neuer.staerke
+	neuer.energie = _werte.hoelle_energie_je_staerke * neuer.staerke
+	if rng.randf() < _werte.hoelle_erz_chance:
+		neuer.erz = _werte.hoelle_erz_je_staerke * neuer.staerke
 	# Der Gegenstand kommt nach allen anderen Würfen, so bleibt der Rest des Raums gleich.
 	var chance: float = minf(1.0, _werte.hoelle_gegenstand_chance_je_reihe * (platz.y + 1))
 	if _sim_werte.ausruestung_aktiv and rng.randf() < chance:

@@ -77,6 +77,13 @@ func _kampf_werte() -> KampfWerte:
 	return werte
 
 
+## Wie _kampf_werte(), aber in jedem Raum der Hölle liegt ein Erzfund.
+func _kampf_werte_mit_erz() -> KampfWerte:
+	var werte: KampfWerte = _kampf_werte()
+	werte.hoelle_erz_chance = 1.0
+	return werte
+
+
 ## Werte, mit denen die Höllentiefe nicht beginnt.
 func _werte_ohne_raeume() -> KampfWerte:
 	var werte: KampfWerte = _kampf_werte()
@@ -211,13 +218,18 @@ func _teste_start() -> void:
 ## Happy Path: Nach Beenden und Neustart zeigt die Basis die laufende Welt am selben Tag mit denselben Zahlen.
 func _teste_neustart_in_der_basis() -> void:
 	var welt: Welt = _neue_welt()
-	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte_mit_erz)
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	await _spiele(spiel, "erfolg")
 	await _klick("weiter")
-	_druecke(spiel, "Aufteilen")
+	var erz: float = welt.erz
+	# Der Regler verbaut die Hälfte des Erzes, der Rest bleibt in der Basis. Seine Stellung steht nicht im Spielstand.
+	var regler := spiel.schirm.find_child("AnteilBefestigung", true, false) as HSlider
+	regler.value = 50.0
 	_druecke(spiel, "Befestigen1")
+	regler.value = 100.0
+	var befestigung: float = welt.front.abschnitte[1].befestigung
 	_druecke(spiel, "TagBeenden")
 	_druecke(spiel, "TagBeenden")
 	var texte: PackedStringArray = _texte(spiel)
@@ -227,6 +239,11 @@ func _teste_neustart_in_der_basis() -> void:
 	pruefe(geladen != welt and geladen.seed_wert == welt.seed_wert and geladen.tag == tag and tag == 3
 			and geladen.statistik == welt.statistik and geladen.rng.state == welt.rng.state,
 			"Nach dem Neustart läuft dieselbe Welt am selben Tag weiter, samt dem Stand ihres Zufalls")
+	pruefe(erz > 0.0 and is_equal_approx(befestigung, erz * 0.5 * welt.werte.befestigung_je_erz)
+			and is_equal_approx(welt.erz, erz * 0.5) and geladen.erz == welt.erz
+			and welt.front.abschnitte[1].befestigung > 0.0
+			and geladen.front.abschnitte[1].befestigung == welt.front.abschnitte[1].befestigung,
+			"Das Erz aus dem Einsatz, die Befestigung daraus und der Rest in der Basis stehen im Spielstand")
 	pruefe(_texte(spiel) == texte and _text(spiel, "Kopf").contains("Tag 4 ") and spiel.schirm.visible
 			and not _sichtbar(spiel, "Ende") and _text(spiel, "Meldung").is_empty(),
 			"Die Basis zeigt nach dem Neustart dieselben Zahlen wie vor dem Beenden")
@@ -552,6 +569,7 @@ func _teste_ersetzen_scheitert_beim_einsatzstart() -> void:
 func _teste_speicherfehler_beim_einsatzausgang() -> void:
 	var welt: Welt = _neue_welt()
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	var besitz: float = welt.held.energie + welt.erz
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	var gesichert: PackedByteArray = FileAccess.get_file_as_bytes(_pfad)
@@ -562,7 +580,7 @@ func _teste_speicherfehler_beim_einsatzausgang() -> void:
 	var meldung: String = _text(spiel, "Weiter")
 	pruefe(blockiert == OK and spiel.einsatz != null and spiel.einsatz.ausgang != null and _sichtbar(spiel, "Weiter")
 			and not spiel.schirm.visible and welt.statistik["energie"] == 1 and welt.held.tode == 0
-			and welt.beute_unaufgeteilt > 0.0 and meldung.contains(ProjectSettings.globalize_path(neu))
+			and welt.held.energie + welt.erz > besitz and meldung.contains(ProjectSettings.globalize_path(neu))
 			and meldung.contains("Eingabetaste: zurück zur Basis und erneut sichern")
 			and FileAccess.get_file_as_bytes(_pfad) == gesichert,
 			"Der Ergebnisbildschirm zeigt den Schreibfehler mit Pfad und erklärt, wie erneut gesichert wird")
@@ -618,13 +636,13 @@ func _teste_welt_bis_zum_ende() -> void:
 	var ausgaenge: bool = true
 	var erwartet: Array[PackedStringArray] = []
 	var erfolge: int = 0
+	var belohnt: int = 0
+	var lohn: bool = true
 	for runde in 500:
 		if not welt.ende.is_empty():
 			break
 		# Die Handlungen des Strategie-Teils, die keine Zeit kosten.
-		if welt.beute_unaufgeteilt > 0.0:
-			_druecke(spiel, "Aufteilen")
-		if welt.energie_front > 0.0:
+		if welt.erz > 0.0:
 			_druecke(spiel, "Befestigen0")
 		if welt.reserve_einheiten > 0:
 			_druecke(spiel, "Zuweisen0")
@@ -642,12 +660,15 @@ func _teste_welt_bis_zum_ende() -> void:
 		wechsel = wechsel and not spiel.schirm.visible
 		var art: String = AUSGAENGE[gespielt % AUSGAENGE.size()]
 		gespielt += 1
+		var energie_vorher: float = welt.held.energie
 		await _spiele(spiel, art)
 		var csv_ausgang: String = art if welt.ende.is_empty() else "weltende"
 		if einsatz is VerteidigungsEinsatz:
 			verteidigt += 1
 			if csv_ausgang == "erfolg":
 				erfolge += 1
+				belohnt += 1
+				lohn = lohn and is_equal_approx(welt.held.energie, energie_vorher + welt.werte.verteidigung_energie)
 		erwartet.append(PackedStringArray([einsatz.option.art, str(einsatz.option.tiefe), csv_ausgang]))
 		ausgaenge = ausgaenge and einsatz.ausgang != null and einsatz.ausgang.art == art and einsatz.fehler.is_empty()
 		await _klick("weiter")
@@ -661,6 +682,7 @@ func _teste_welt_bis_zum_ende() -> void:
 	pruefe(welt.statistik["energie"] + welt.statistik["verteidigen"] == gespielt and welt.statistik["verteidigen"] == verteidigt
 			and verteidigt > 0 and verteidigt < gespielt,
 			"Die Welt zählt jeden gespielten Einsatz: %d in der Hölle, %d zur Verteidigung" % [gespielt - verteidigt, verteidigt])
+	pruefe(lohn and belohnt > 0, "Jede gehaltene Verteidigung bringt dem Helden die Energie aus den Werten der Welt (%d Einsätze)" % belohnt)
 	pruefe(welt.held.tode > 0 and regeneriert > 0 and welt.statistik["tage_regeneration"] == regeneriert,
 			"Nach jedem Tod laufen die Tage der Regeneration im Strategie-Teil ab (%d Tode, %d Tage)" % [welt.held.tode, regeneriert])
 	_pruefe_csv(welt, erwartet, verteidigt, erfolge)
@@ -758,7 +780,7 @@ func _teste_ende_in_der_basis() -> void:
 	pruefe(welt.ende == "zeitlimit" and _sichtbar(spiel, "Ende") and _text(spiel, "EndeText").contains("das Zeitlimit ist erreicht")
 			and _einsaetze(spiel).is_empty(), "Endet die Welt mit „Tag beenden“, steht das Ende sofort im Bild")
 	pruefe(root.gui_get_focus_owner() == null, "Beim Weltende verliert die Basis den Tastaturfokus")
-	var regler := spiel.schirm.find_child("AnteilFront", true, false) as HSlider
+	var regler := spiel.schirm.find_child("AnteilBefestigung", true, false) as HSlider
 	var anteil: float = regler.value
 	var meldung: String = _text(spiel, "Meldung")
 	for taste: Key in [KEY_ENTER, KEY_SPACE, KEY_TAB, KEY_LEFT, KEY_UP, KEY_RIGHT, KEY_DOWN]:
@@ -1018,7 +1040,7 @@ func _kampfwert(wert: float) -> String:
 
 ## Was eine Handlung an der Welt ändern kann, samt dem Stand des Zufalls.
 func _abdruck(welt: Welt) -> Array:
-	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
+	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.erz,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.statistik.duplicate(),
 			welt.held.energie, welt.held.kraft, welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration,
 			welt.held.tode, welt.held.rucksack.duplicate(true), welt.held.plaetze.duplicate(true),
