@@ -140,7 +140,7 @@ func _teste_halten_schliesst_durchbruch() -> void:
 			"Mit Gegnern im Raum wächst die Glut über die Zeit (Glut %.1f nach %.1f)" % [einsatz.held.glut, glut_nach_stoss])
 
 	await _spiele_bis(einsatz, "erfolg")
-	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.ausgang.beute == 0.0 and einsatz.fehler.is_empty()
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.ausgang.energie == 0.0 and einsatz.ausgang.erz == 0.0 and einsatz.fehler.is_empty()
 			and gemeldet.size() == 1 and gemeldet[0] == einsatz.ausgang and einsatz.gehalten >= einsatz.halte_dauer,
 			"Hält der Held den Kreis, meldet der Einsatz einmal den Ausgang „erfolg“")
 	pruefe(abschnitt.durchbruch_tage == 0 and welt.statistik["durchbrueche_geschlossen"] == 1 and welt.statistik["verteidigen"] == 1

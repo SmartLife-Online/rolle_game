@@ -391,16 +391,20 @@ var hoelle_staerke_erste_reihe: int = 2
 var hoelle_staerke_je_reihe: int = 2
 var hoelle_staerke_streuung: int = 1
 var hoelle_brecher_staerke: int = 3
-## Beute eines Raums in Energie je Stärke seiner Gegner. Die ersten drei
-## Reihen bringen damit zusammen etwa 10, die höchste Beute der Tiefe 1 im
-## Zahlenmodell (beute und beute_streuung in sim_werte.gd).
+## Beute eines Raums je Stärke seiner Gegner. Die ersten drei Reihen bringen
+## damit zusammen etwa 10, die höchste Beute der Tiefe 1 im Zahlenmodell
+## (beute und beute_streuung in sim_werte.gd).
 var hoelle_beute_je_staerke: float = 0.25
+## Die Beute eines Raums ist eine von zwei Währungen: Erz für die Basis oder
+## Energie für den Helden. Mit dieser Chance ist es Erz. Das Schild am Ausgang
+## zeigt die Art vorher, so wählt der Weg durch die Räume zwischen Basis und Held.
+var hoelle_anteil_erz_raeume: float = 0.5
 var hoelle_heilung_nach_raum: float = 15.0
 ## Chance eines Raums auf einen Gegenstand: in Reihe 0 diese, in jeder Reihe
 ## dahinter diese mehr, höchstens 1. Die Räume der ersten drei Reihen bringen
-## damit je Energie Beute etwa so viele Gegenstände wie ein erfolgreicher
+## damit je Einheit Beute etwa so viele Gegenstände wie ein erfolgreicher
 ## Einsatz der Tiefe 1 im Zahlenmodell (gegenstand_chance und beute in
-## sim_werte.gd: 0,3 Gegenstände zu 8 Energie).
+## sim_werte.gd: 0,3 Gegenstände zu 8 Beute).
 var hoelle_gegenstand_chance_je_reihe: float = 0.02
 
 ## Rückkehr-Ritual: Der Held hält den Kreis in der Raummitte gegen Wellen. Die
@@ -409,10 +413,10 @@ var hoelle_gegenstand_chance_je_reihe: float = 0.02
 ## ausweichen_tempo × ausweichen_dauer weit, der Bodenschlag des Brechers hat
 ## brecher_schlag_radius.
 var ritual_radius: float = 4.5
-## Dauer ohne Beute und Funde, dazu ritual_dauer_je_beute je Energie getragener Beute.
+## Dauer ohne Beute und Funde, dazu ritual_dauer_je_beute je Einheit getragener Beute, Energie wie Erz.
 var ritual_grunddauer: float = 20.0
 var ritual_dauer_je_beute: float = 4.0
-## Dazu je getragenem Fund, so viel wie 2 Energie Beute.
+## Dazu je getragenem Fund, so viel wie 2 Einheiten Beute.
 var ritual_dauer_je_fund: float = 8.0
 var ritual_wellen_abstand: float = 8.0
 var ritual_imps_je_welle: int = 3

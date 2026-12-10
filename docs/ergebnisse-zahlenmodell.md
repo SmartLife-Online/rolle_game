@@ -403,3 +403,11 @@ Voller Lauf und `--vergleich` mit je 1.000 Welten je Kombination bestätigen fü
 Die Talentgrenze für Höllenmacht steigt von vier auf fünf. Der Bot wählt keine Talente. Kurzer Lauf mit Seed 1, mittlerem Profil und Account-Stufe 0, voller Lauf und `--vergleich` mit je 1.000 Welten für die Seeds 1, 7001 und 20001 stimmen mit dem Stand vor T43 überein: Die CSV-Dateien sind bytegleich, die Tabellen des Vergleichs gleich.
 
 Bei allen drei Seeds bleiben dieselben Zielwerte verfehlt wie nach T42. Die erste Welt dauert beim mittleren Profil mit gemischter Strategie auf Stufe 0 im Mittel 41,9 bis 42,6 Spieltage (Ziel 35 bis 40). Mit starkem Profil und gemischter Strategie beträgt die Siegquote 2,4 bis 2,7 % auf Account-Stufe 0 (Ziel höchstens 1 %) und 17,9 bis 20,6 % auf Stufe 8 (Ziel 7 bis 13 %).
+
+## 10. Dezember 2026 – Getrennte Währungen (T44)
+
+Basis und Held haben getrennte Währungen: Erz bezahlt die Befestigung, Energie die Stufen und Übergänge des Helden. Das Aufteilen der Beute entfällt. Der Bot sammelt den Anteil `bot_anteil_front` seiner gewürfelten Beute als Erz, den Rest als Energie. Die Werte bleiben unverändert.
+
+Kurzer Lauf mit Seed 1, mittlerem Profil und Account-Stufe 0, voller Lauf und `--vergleich` mit je 1.000 Welten für die Seeds 1, 7001 und 20001 stimmen mit dem Stand vor T44 überein: Die CSV-Dateien sind bytegleich, die Tabellen des Vergleichs gleich.
+
+Bei allen drei Seeds bleiben dieselben Zielwerte verfehlt wie nach T43. Die erste Welt dauert beim mittleren Profil mit gemischter Strategie auf Stufe 0 im Mittel 41,9 bis 42,6 Spieltage (Ziel 35 bis 40). Mit starkem Profil und gemischter Strategie beträgt die Siegquote 2,4 bis 2,7 % auf Account-Stufe 0 (Ziel höchstens 1 %) und 17,9 bis 20,6 % auf Stufe 8 (Ziel 7 bis 13 %).

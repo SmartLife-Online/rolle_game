@@ -300,7 +300,8 @@ func _fuehre_von_aussen(welt: Welt, bis_tag: int = -1) -> bool:
 			# Die Zahl kommt aus der Welt, damit eine geladene Welt dieselben Ausgänge bekommt.
 			var einsaetze: int = welt.statistik["energie"] + welt.statistik["verteidigen"] + 1
 			var art: String = "tod" if einsaetze % 3 == 0 else "erfolg"
-			var ausgang := Welt.Ausgang.new(art, 10.0 if wahl.art == "energie" else 0.0)
+			var beute: float = 5.0 if wahl.art == "energie" else 0.0
+			var ausgang := Welt.Ausgang.new(art, beute, beute)
 			regeln = regeln and welt.fuehre_aus(wahl, ausgang).is_empty()
 			# Ein Endkampf am Thron bricht den Einsatz in der Hölle ab und weckt den Helden.
 			if welt.ende.is_empty() and welt.statistik["endkaempfe"] == endkaempfe:
@@ -311,8 +312,8 @@ func _fuehre_von_aussen(welt: Welt, bis_tag: int = -1) -> bool:
 	return regeln
 
 
-## Der Strategie-Teil eines Tages: Einheiten zuweisen, Beute je zur Hälfte aufteilen, befestigen
-## und den Helden aufsteigen lassen. Alles geht an den Abschnitt mit dem schlechtesten Zustand.
+## Der Strategie-Teil eines Tages: Einheiten zuweisen, mit dem Erz der Basis befestigen und den
+## Helden aufsteigen lassen. Alles geht an den Abschnitt mit dem schlechtesten Zustand.
 func _verwalte_von_aussen(welt: Welt) -> bool:
 	var ok: bool = true
 	var ziel: Front.Abschnitt = welt.front.abschnitte[0]
@@ -321,11 +322,8 @@ func _verwalte_von_aussen(welt: Welt) -> bool:
 			ziel = abschnitt
 	while ok and welt.reserve_einheiten > 0:
 		ok = welt.weise_zu(ziel.nummer).is_empty()
-	if welt.beute_unaufgeteilt > 0.0:
-		var haelfte: float = welt.beute_unaufgeteilt * 0.5
-		ok = ok and welt.teile_beute_auf(haelfte, haelfte).is_empty() and welt.beute_unaufgeteilt == 0.0
-	if welt.energie_front > 0.0:
-		ok = ok and welt.befestige(ziel.nummer, welt.energie_front).is_empty() and welt.energie_front == 0.0
+	if welt.erz > 0.0:
+		ok = ok and welt.befestige(ziel.nummer, welt.erz).is_empty() and welt.erz == 0.0
 	if welt.held.energie >= welt.held.aufstiegskosten():
 		ok = ok and welt.steige_auf().is_empty()
 	return ok
@@ -347,9 +345,9 @@ func _teste_von_aussen_wie_bot() -> void:
 		aussen.held.energie = 0.0
 		bot.spiele()
 		while befestigt and aussen.ende.is_empty():
-			if aussen.energie_front > 0.0:
+			if aussen.erz > 0.0:
 				var ziel: Front.Abschnitt = bot.spieler.zuweisung(aussen)
-				befestigt = befestigt and aussen.befestige(ziel.nummer, aussen.energie_front).is_empty()
+				befestigt = befestigt and aussen.befestige(ziel.nummer, aussen.erz).is_empty()
 			# Der Bot würfelt seine Wahl mit dem Seed der Welt, auch wenn er nur warten darf.
 			aussen.rng.randf()
 			befestigt = befestigt and aussen.beende_tag().is_empty()
@@ -357,7 +355,7 @@ func _teste_von_aussen_wie_bot() -> void:
 	pruefe(befestigt and gleich, "Von außen: Tage, Durchbrüche und Befestigen verlaufen wie im Bot-Lauf mit demselben Seed")
 
 
-## Beute aufteilen, Befestigen, Zuweisen, Aufsteigen und gespielte Ausgänge wirken auf die Welt.
+## Abgelieferte Beute, Befestigen, Zuweisen, Aufsteigen und gespielte Ausgänge wirken auf die Welt.
 func _teste_aktionen_von_aussen() -> void:
 	var werte := SimWerte.new()
 	var energie := Option.new("energie", -1, 1)
@@ -367,25 +365,37 @@ func _teste_aktionen_von_aussen() -> void:
 		arten.append(str(option))
 	pruefe(arten == ["warten(-1, 0)", "energie(-1, 1)"], "Ohne Bot und ohne Durchbruch: nur Warten und Energie in Tiefe 1")
 	var energie_held: float = welt.held.energie - welt.uebergangskosten(1)
-	pruefe(welt.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 10.0)).is_empty() and welt.tag == 1
-			and welt.beute_unaufgeteilt == 10.0 and welt.energie_front == 0.0 and welt.held.energie == energie_held,
-			"Ein Erfolg liefert die gemeldete Beute ab, sie bleibt unaufgeteilt")
-	# Der Bot teilt dieselbe Beute sofort nach seinem festen Anteil auf.
-	var bot := Welt.new(werte, 3, "mittel", "gemischt", 0)
-	bot.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 10.0))
-	var front: float = 10.0 * werte.bot_anteil_front
-	pruefe(welt.teile_beute_auf(front, welt.beute_unaufgeteilt - front).is_empty()
-			and welt.energie_front == bot.energie_front and is_equal_approx(welt.held.energie, bot.held.energie)
-			and bot.beute_unaufgeteilt == 0.0 and welt.beute_unaufgeteilt == 0.0,
-			"Aufgeteilte Beute kommt bei Front und Held an wie im Bot-Lauf")
+	var gemeldet_erfolg := Welt.Ausgang.new("erfolg", 4.0, 6.0)
+	pruefe(welt.fuehre_aus(energie, gemeldet_erfolg).is_empty() and welt.tag == 1
+			and welt.erz == 6.0 and welt.held.energie == energie_held + 4.0
+			and gemeldet_erfolg.energie_angekommen == 4.0 and gemeldet_erfolg.erz_angekommen == 6.0,
+			"Ein Erfolg liefert die gemeldete Beute ab: die Energie an den Helden, das Erz an die Basis")
+	# Der Bot würfelt die Beute aus und sammelt davon seinen festen Anteil als Erz.
+	var anteile: bool = true
+	var rueckkehrer: int = 0
+	for seed_wert in range(1, 11):
+		var bot := Welt.new(werte, seed_wert, "mittel", "gemischt", 0)
+		var energie_bot: float = bot.held.energie - bot.uebergangskosten(1)
+		bot.fuehre_aus(energie)
+		if bot.held.tode > 0:
+			continue
+		rueckkehrer += 1
+		var beute: float = bot.erz + bot.held.energie - energie_bot
+		anteile = anteile and beute >= werte.beute[1] * werte.misserfolg_beute * (1.0 - werte.beute_streuung) - 0.001 \
+				and beute <= werte.beute[1] * (1.0 + werte.beute_streuung) + 0.001 \
+				and is_equal_approx(bot.erz, beute * werte.bot_anteil_front)
+	pruefe(anteile and rueckkehrer >= 5,
+			"Im Bot-Lauf kommt von der gewürfelten Beute der Anteil bot_anteil_front als Erz an, der Rest als Energie (%d von 10)" % rueckkehrer)
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
-	pruefe(welt.befestige(1, 4.0).is_empty() and is_equal_approx(abschnitt.befestigung, 4.0 * werte.befestigung_je_energie)
-			and is_equal_approx(welt.energie_front, front - 4.0), "Befestigen verbaut Energie für die Front im Abschnitt")
+	pruefe(welt.befestige(1, 4.0).is_empty() and is_equal_approx(abschnitt.befestigung, 4.0 * werte.befestigung_je_erz)
+			and is_equal_approx(welt.erz, 2.0) and welt.held.energie == energie_held + 4.0,
+			"Befestigen verbaut Erz der Basis im Abschnitt, die Energie des Helden bleibt")
 	welt.held.energie = welt.held.aufstiegskosten() + 1.0
 	var rueckhalt: float = welt.rueckhalt
 	pruefe(welt.steige_auf().is_empty() and welt.held.kraft == 1 and is_equal_approx(welt.held.energie, 1.0)
 			and is_equal_approx(welt.rueckhalt, rueckhalt - werte.kraft_rueckhalt)
-			and welt.statistik["aufstiege"] == 1, "Aufsteigen kostet eigene Energie und Rückhalt")
+			and welt.statistik["aufstiege"] == 1 and is_equal_approx(welt.erz, 2.0),
+			"Aufsteigen kostet Energie des Helden und Rückhalt, das Erz der Basis bleibt")
 	# Fertige Einheiten warten in der Reserve. Bis dahin fällt in dieser Welt keine Linie.
 	var truppen: Array[float] = _truppen_je_abschnitt(welt)
 	var wartet: bool = true
@@ -415,12 +425,17 @@ func _teste_aktionen_von_aussen() -> void:
 				and probe.held.regeneration == (werte.tod_regeneration[0] if art == "tod" else 0),
 				"Gespielter Verteidigungseinsatz mit Ausgang „%s“" % art)
 	# Tod in der Hölle: Energie und getragene Beute gehen anteilig verloren, dann Regeneration.
+	# Das Erz, das die Basis schon hat, bleibt.
 	var tote := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
-	energie_held = (tote.held.energie - tote.uebergangskosten(1)) * (1.0 - werte.tod_energie_verlust)
-	pruefe(tote.fuehre_aus(energie, Welt.Ausgang.new("tod", 10.0)).is_empty() and tote.held.tode == 1
-			and is_equal_approx(tote.beute_unaufgeteilt, 10.0 * (1.0 - werte.tod_beute_verlust))
-			and is_equal_approx(tote.held.energie, energie_held) and tote.held.regeneration == werte.tod_regeneration[1]
-			and tote.optionen_held().is_empty(), "Ein gemeldeter Tod kostet Energie und Beute, der Held regeneriert")
+	tote.erz = 7.0
+	var bleibt: float = 1.0 - werte.tod_beute_verlust
+	energie_held = (tote.held.energie - tote.uebergangskosten(1)) * (1.0 - werte.tod_energie_verlust) + 4.0 * bleibt
+	var gemeldet_tod := Welt.Ausgang.new("tod", 4.0, 6.0)
+	pruefe(tote.fuehre_aus(energie, gemeldet_tod).is_empty() and tote.held.tode == 1
+			and is_equal_approx(tote.erz, 7.0 + 6.0 * bleibt) and is_equal_approx(tote.held.energie, energie_held)
+			and is_equal_approx(gemeldet_tod.energie_angekommen, 4.0 * bleibt) and is_equal_approx(gemeldet_tod.erz_angekommen, 6.0 * bleibt)
+			and tote.held.regeneration == werte.tod_regeneration[1] and tote.optionen_held().is_empty(),
+			"Ein gemeldeter Tod kostet Energie des Helden und von der getragenen Beute beider Währungen, der Held regeneriert")
 	pruefe(tote.beende_tag().is_empty() and tote.held.regeneration == 0 and tote.statistik["tage_regeneration"] == 1
 			and tote.tag == 2 and not tote.optionen_held().is_empty(), "„Tag beenden“ lässt einen Tag der Regeneration ablaufen")
 
@@ -729,9 +744,9 @@ func _teste_funde_von_aussen() -> void:
 	# Happy Path: zwei Funde.
 	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
 	var zwei: Array[Dictionary] = [funde[0], funde[1]]
-	pruefe(welt.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 2.0, zwei)).is_empty() and welt.held.rucksack == zwei
+	pruefe(welt.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 0.0, 2.0, zwei)).is_empty() and welt.held.rucksack == zwei
 			and not is_same(welt.held.rucksack[0], zwei[0]) and welt.statistik["gegenstaende"] == 2
-			and is_equal_approx(welt.beute_unaufgeteilt, 2.0), "Nach einer Rückkehr mit zwei Funden liegen beide im Rucksack")
+			and is_equal_approx(welt.erz, 2.0), "Nach einer Rückkehr mit zwei Funden liegen beide im Rucksack")
 	var pfad: String = _spielstand_pfad("funde")
 	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
 	pruefe(geladen != null and geladen.held.rucksack == zwei, "Beide Funde stehen auch im Spielstand")
@@ -745,7 +760,7 @@ func _teste_funde_von_aussen() -> void:
 		var gestorben := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
 		gestorben.held.rucksack.append(im_rucksack.duplicate(true))
 		gestorben.held.plaetze["waffe"] = angelegt.duplicate(true)
-		var fehler: String = gestorben.fuehre_aus(energie, Welt.Ausgang.new("tod", 0.0, funde))
+		var fehler: String = gestorben.fuehre_aus(energie, Welt.Ausgang.new("tod", 0.0, 0.0, funde))
 		var rucksack: Array[Dictionary] = gestorben.held.rucksack
 		tod_gilt = tod_gilt and fehler.is_empty() and gestorben.held.tode == 1 and rucksack.size() == 2 \
 				and rucksack[0] == im_rucksack and rucksack[1] in funde and gestorben.held.plaetze["waffe"] == angelegt \
@@ -764,8 +779,10 @@ func _teste_funde_von_aussen() -> void:
 			abschnitt.linie = abgebrochen.werte.linien_je_abschnitt - 1
 			abschnitt.zustand = 0.01
 			abgebrochen.profil.endkampf = 1.0
-		var fehler: String = abgebrochen.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 1.0, zwei))
-		abbruch_gilt = abbruch_gilt and fehler.is_empty() and abgebrochen.held.rucksack.is_empty() and abgebrochen.beute_unaufgeteilt == 0.0 \
+		var energie_vorher: float = abgebrochen.held.energie - abgebrochen.uebergangskosten(1)
+		var fehler: String = abgebrochen.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 1.0, 1.0, zwei))
+		abbruch_gilt = abbruch_gilt and fehler.is_empty() and abgebrochen.held.rucksack.is_empty() \
+				and abgebrochen.erz == 0.0 and abgebrochen.held.energie == energie_vorher \
 				and abgebrochen.statistik["gegenstaende"] == 0 \
 				and (abgebrochen.ende == "zeitlimit" if grund == "zeitlimit" else abgebrochen.statistik["endkaempfe"] == 1)
 	pruefe(abbruch_gilt, "Bricht ein Endkampf oder das Weltende den Einsatz ab, bleiben die Funde wie die Beute in der Hölle")
@@ -773,14 +790,14 @@ func _teste_funde_von_aussen() -> void:
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
 	var verteidigen := Option.new("verteidigen", 1)
 	var einer: Array[Dictionary] = [funde[2]]
-	var mit_funden := Welt.Ausgang.new("erfolg", 0.0, einer)
+	var mit_funden := Welt.Ausgang.new("erfolg", 0.0, 0.0, einer)
 	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(verteidigen, mit_funden))
 			and welt.fuehre_aus(verteidigen, mit_funden) == "Ein Verteidigungseinsatz bringt keine Funde.",
 			"Meldet ein Verteidigungseinsatz Funde, lehnt die Welt den Ausgang mit einer Meldung ab")
 	var falsch: Dictionary = funde[2].duplicate(true)
 	falsch["platz"] = "schild"
 	var kaputt: Array[Dictionary] = [funde[2], falsch]
-	var ungueltig := Welt.Ausgang.new("erfolg", 1.0, kaputt)
+	var ungueltig := Welt.Ausgang.new("erfolg", 1.0, 0.0, kaputt)
 	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, ungueltig))
 			and welt.fuehre_aus(energie, ungueltig).begins_with("Fund 2 des Ausgangs ist ungültig. Unbekannter Platz"),
 			"Ist ein gemeldeter Fund ungültig, lehnt die Welt den Ausgang mit einer Meldung ab")
@@ -880,8 +897,7 @@ func _teste_fehler_von_aussen() -> void:
 	var welt := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
 	var erfolg := Welt.Ausgang.new("erfolg")
 	var energie := Option.new("energie", -1, 1)
-	welt.energie_front = 5.0
-	welt.beute_unaufgeteilt = 5.0
+	welt.erz = 5.0
 	welt.front.abschnitte[2].gefallen = true
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[2])
 	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(Option.new("verteidigen", 1), erfolg)),
@@ -898,29 +914,29 @@ func _teste_fehler_von_aussen() -> void:
 			"Eine fehlende Option wird abgelehnt")
 	var ungueltig: bool = true
 	for ausgang: Welt.Ausgang in [null, Welt.Ausgang.new("sieg"), Welt.Ausgang.new("erfolg", -1.0),
-			Welt.Ausgang.new("erfolg", NAN), Welt.Ausgang.new("tod", INF)]:
+			Welt.Ausgang.new("erfolg", NAN), Welt.Ausgang.new("tod", INF), Welt.Ausgang.new("erfolg", 1.0, -1.0),
+			Welt.Ausgang.new("erfolg", 1.0, NAN), Welt.Ausgang.new("tod", 0.0, INF)]:
 		ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(energie, ausgang))
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
-	ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("verteidigen", 1), Welt.Ausgang.new("erfolg", 5.0)))
+	for beute: Welt.Ausgang in [Welt.Ausgang.new("erfolg", 5.0), Welt.Ausgang.new("erfolg", 0.0, 5.0)]:
+		ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("verteidigen", 1), beute))
 	ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("warten"), erfolg))
-	pruefe(ungueltig, "Ein fehlender oder ungültiger Ausgang wird abgelehnt")
-	pruefe(_abgelehnt(welt, welt.teile_beute_auf.bind(4.0, 2.0)) and _abgelehnt(welt, welt.teile_beute_auf.bind(-1.0, 1.0))
-			and _abgelehnt(welt, welt.teile_beute_auf.bind(0.0, 0.0)) and _abgelehnt(welt, welt.teile_beute_auf.bind(NAN, 1.0)),
-			"Mehr Beute aufteilen als vorhanden, nichts oder eine negative Menge wird abgelehnt")
+	pruefe(ungueltig, "Ein fehlender oder ungültiger Ausgang wird abgelehnt, auch mit ungültigem Erz")
 	var leer := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
-	pruefe(_abgelehnt(leer, leer.teile_beute_auf.bind(0.0000005, 0.0)) and _abgelehnt(leer, leer.teile_beute_auf.bind(0.0, 1.0))
-			and _abgelehnt(welt, welt.teile_beute_auf.bind(5.0000005, 0.0)) and _abgelehnt(welt, welt.teile_beute_auf.bind(3.0, 2.0000005)),
-			"Aufteilen aus leerem Vorrat oder knapp über dem Vorrat wird abgelehnt")
-	pruefe(_abgelehnt(welt, welt.befestige.bind(0, 5.5)) and _abgelehnt(welt, welt.befestige.bind(0, 0.0))
-			and _abgelehnt(welt, welt.befestige.bind(0, NAN)),
-			"Befestigen mit mehr Energie als vorhanden oder ohne Energie wird abgelehnt")
+	leer.held.energie = 50.0
+	pruefe(_abgelehnt(leer, leer.befestige.bind(0, 0.0000005)) and _abgelehnt(leer, leer.befestige.bind(0, 1.0)),
+			"Ohne Erz gilt kein Befestigen, auch wenn der Held Energie hat: Die Währungen sind getrennt")
+	pruefe(_abgelehnt(welt, welt.befestige.bind(0, 5.5)) and _abgelehnt(welt, welt.befestige.bind(0, 5.0000005))
+			and _abgelehnt(welt, welt.befestige.bind(0, 0.0)) and _abgelehnt(welt, welt.befestige.bind(0, NAN)),
+			"Befestigen mit mehr Erz als vorhanden oder ohne Erz wird abgelehnt")
 	welt.reserve_einheiten = 1
 	pruefe(_abgelehnt(welt, welt.befestige.bind(2, 1.0)) and _abgelehnt(welt, welt.weise_zu.bind(2)),
 			"Ein gefallener Abschnitt nimmt weder Befestigung noch Einheiten")
 	pruefe(_abgelehnt(welt, welt.befestige.bind(3, 1.0)) and _abgelehnt(welt, welt.weise_zu.bind(-1)),
 			"Ein Abschnitt, den es nicht gibt, wird abgelehnt")
 	welt.held.energie = welt.held.aufstiegskosten() - 0.5
-	pruefe(_abgelehnt(welt, welt.steige_auf), "Aufsteigen ohne genug eigene Energie wird abgelehnt")
+	pruefe(_abgelehnt(welt, welt.steige_auf) and welt.erz == 5.0,
+			"Aufsteigen ohne genug Energie wird abgelehnt, auch wenn die Basis Erz hat: Die Währungen sind getrennt")
 	welt.held.regeneration = 2
 	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, erfolg)) and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("warten"), null)),
 			"Während der Regeneration gilt kein Einsatz und kein Warten")
@@ -928,7 +944,7 @@ func _teste_fehler_von_aussen() -> void:
 	welt.held.energie = 100.0
 	welt.ende = "zeitlimit"
 	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, erfolg)) and _abgelehnt(welt, welt.beende_tag)
-			and _abgelehnt(welt, welt.teile_beute_auf.bind(1.0, 1.0)) and _abgelehnt(welt, welt.befestige.bind(0, 1.0))
+			and _abgelehnt(welt, welt.befestige.bind(0, 1.0))
 			and _abgelehnt(welt, welt.weise_zu.bind(0)) and _abgelehnt(welt, welt.steige_auf),
 			"Nach dem Ende der Welt gilt keine Handlung mehr")
 
@@ -942,7 +958,7 @@ func _abgelehnt(welt: Welt, aktion: Callable) -> bool:
 
 ## Alles, was eine Handlung an der Welt ändern kann, samt dem Stand des Zufalls.
 func _abdruck(welt: Welt) -> Array:
-	var bild: Array = [welt.tag, welt.ende, welt.ursache, welt.ursachen.duplicate(), welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
+	var bild: Array = [welt.tag, welt.ende, welt.ursache, welt.ursachen.duplicate(), welt.rng.state, welt.erz,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.verlorene, welt.gefangene,
 			welt.befreite, welt.statistik.duplicate(), welt.verlauf_linien.duplicate(), welt.held.energie, welt.held.kraft,
 			welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.rucksack.duplicate(true),

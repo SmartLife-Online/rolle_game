@@ -4,7 +4,8 @@ extends RefCounted
 ## aus einem Seed: nebeneinander KampfWerte.hoelle_spalten Räume, nach hinten
 ## beliebig viele Reihen. Benachbarte Räume verbindet ein Ausgang. So hat jeder
 ## Raum mehrere Ausgänge, und jeder Weg führt zu anderen Gegnern und anderer
-## Beute. Jede Reihe ist stärker als die davor, ohne Grenze. Manche Räume
+## Beute: Ein Raum bringt entweder Erz für die Basis oder Energie für den
+## Helden. Jede Reihe ist stärker als die davor, ohne Grenze. Manche Räume
 ## bringen einen Gegenstand, weiter hinten häufiger und bessere.
 ##
 ## Ein Raum entsteht, sobald er gebraucht wird, allein aus dem Seed der Karte
@@ -46,8 +47,9 @@ class Raum:
 	var staerke: int
 	var imps: int
 	var brecher: int
-	## Energie, die der geräumte Raum bringt.
+	## Beute, die der geräumte Raum bringt: Erz für die Basis, sonst Energie für den Helden.
 	var beute: float
+	var bringt_erz: bool = false
 	## Gegenstand, den der geräumte Raum bringt (sim/gegenstand.gd). Leer ohne.
 	var gegenstand: Dictionary = {}
 	## Der Einsatz setzt das, sobald alle Gegner des Raums besiegt sind.
@@ -115,6 +117,7 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	neuer.brecher = rng.randi_range(0, floori(float(neuer.staerke) / (_werte.hoelle_brecher_staerke + 1)))
 	neuer.imps = neuer.staerke - neuer.brecher * _werte.hoelle_brecher_staerke
 	neuer.beute = _werte.hoelle_beute_je_staerke * neuer.staerke
+	neuer.bringt_erz = rng.randf() < _werte.hoelle_anteil_erz_raeume
 	# Der Gegenstand kommt nach allen anderen Würfen, so bleibt der Rest des Raums gleich.
 	var chance: float = minf(1.0, _werte.hoelle_gegenstand_chance_je_reihe * (platz.y + 1))
 	if _sim_werte.ausruestung_aktiv and rng.randf() < chance:

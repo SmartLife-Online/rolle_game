@@ -18,6 +18,7 @@ const ERLAUBT: Dictionary = {
 }
 
 var strategie: String
+## Anteil der Beute aus der Hölle, den der Bot als Erz sammelt (SimWerte.bot_anteil_front).
 var anteil_front: float
 var _werte: SimWerte
 
@@ -92,15 +93,15 @@ func bewerte(welt: Welt, option: Option) -> float:
 	return _je_tag(welt, gewinn, dauer, tiefe)
 
 
-## Der Strategie-Teil: Energie für die Front verbauen, den Helden aufsteigen lassen,
+## Der Strategie-Teil: das Erz der Basis verbauen, den Helden aufsteigen lassen,
 ## bessere Gegenstände anlegen, bei drohendem Fall einer letzten Linie die Kirche um Hilfe bitten.
 func verwalte(welt: Welt) -> void:
 	_lage_erfassen(welt)
 	var werte: SimWerte = welt.werte
-	if welt.energie_front > 0.0:
+	if welt.erz > 0.0:
 		var ziel: Front.Abschnitt = zuweisung(welt)
 		if ziel != null:
-			_gilt(welt.befestige(ziel.nummer, welt.energie_front))
+			_gilt(welt.befestige(ziel.nummer, welt.erz))
 	# Wer in die Hölle geht, behält Energie für den teuersten Übergang zurück.
 	var reserve: float = 0.0 if strategie == "verteidigen" else welt.uebergangskosten(3)
 	while true:
@@ -166,8 +167,9 @@ func _lage_erfassen(welt: Welt) -> void:
 			_knappste_letzte_linie = minf(_knappste_letzte_linie, tage)
 
 
+## Wert einer Einheit Beute in Linienpunkten, Energie wie Erz.
 func _energiewert() -> float:
-	return _werte.bot_staerkewert * _werte.befestigung_je_energie
+	return _werte.bot_staerkewert * _werte.befestigung_je_erz
 
 
 ## Chance, den Einsatz zu überleben und sein Ziel zu erreichen.

@@ -3,8 +3,9 @@ extends Einsatz
 ## Der Einsatz „Energie gewinnen“: die Räume einer Höllentiefe als Karte ohne
 ## Ende. Jeder Raum hat mehrere Ausgänge. Sie öffnen sich, sobald der Raum
 ## geräumt ist, und der Held läuft frei hindurch: Je nach Weg trifft er andere
-## Gegner und findet andere Beute. Manche Räume bringen einen Gegenstand, das
-## Schild am Ausgang zeigt ihn vorher. Nach hinten werden die Räume immer
+## Gegner und findet andere Beute. Ein Raum bringt entweder Erz für die Basis
+## oder Energie für den Helden, manche Räume dazu einen Gegenstand. Das Schild
+## am Ausgang zeigt beides vorher. Nach hinten werden die Räume immer
 ## stärker, bis der Held fällt. In jedem geräumten Raum kann er vorher
 ## zurückkehren. Die Rückkehr ist ein Ritual: Der Held hält einen Kreis gegen
 ## Wellen, umso länger, je mehr Beute und Funde er trägt. Der Tod ist der
@@ -37,8 +38,9 @@ var phase: Phase = Phase.KAMPF
 var platz: Vector2i
 ## Zahl der geräumten Räume.
 var geraeumt: int = 0
-## Energie, die der Held trägt.
-var beute: float = 0.0
+## Beute, die der Held trägt: Energie für ihn selbst und Erz für die Basis.
+var energie: float = 0.0
+var erz: float = 0.0
 ## Gegenstände, die der Held trägt, aus den geräumten Räumen.
 var funde: Array[Dictionary] = []
 ## Die Tore in den Ausgängen des Raums, Seite (KampfProbe.Seite) → Tor. Ein
@@ -69,9 +71,14 @@ func _ready() -> void:
 	_beginne_raum()
 
 
+## Die getragene Beute, Energie und Erz zusammen.
+func beute() -> float:
+	return energie + erz
+
+
 ## Dauer des Rituals mit der Beute und den Funden, die der Held jetzt trägt.
 func ritual_dauer_jetzt() -> float:
-	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * beute + werte.ritual_dauer_je_fund * funde.size()
+	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * beute() + werte.ritual_dauer_je_fund * funde.size()
 
 
 ## Platz und Seltenheit eines geprüften Gegenstands, etwa „Helm, selten“.
@@ -95,6 +102,9 @@ func _pruefe_auftrag() -> String:
 	var chance: float = werte.hoelle_gegenstand_chance_je_reihe
 	if not (chance >= 0.0 and chance <= 1.0):
 		return "KampfWerte.hoelle_gegenstand_chance_je_reihe muss zwischen 0 und 1 liegen, nicht %s." % chance
+	var anteil_erz: float = werte.hoelle_anteil_erz_raeume
+	if not (anteil_erz >= 0.0 and anteil_erz <= 1.0):
+		return "KampfWerte.hoelle_anteil_erz_raeume muss zwischen 0 und 1 liegen, nicht %s." % anteil_erz
 	var angebot: String = _pruefe_angebot()
 	if not angebot.is_empty():
 		return angebot
@@ -184,10 +194,13 @@ func _raum_geraeumt() -> void:
 	var raum: Raumkarte.Raum = _raum()
 	raum.geraeumt = true
 	geraeumt += 1
-	beute += raum.beute
+	if raum.bringt_erz:
+		erz += raum.beute
+	else:
+		energie += raum.beute
 	held.heilen(werte.hoelle_heilung_nach_raum)
 	if raum.gegenstand.is_empty():
-		zeige_meldung("Raum geräumt · Beute +%s" % _zahl(raum.beute), 1.5)
+		zeige_meldung("Raum geräumt · %s" % _beute_text(raum), 1.5)
 	else:
 		funde.append(raum.gegenstand.duplicate(true))
 		# Kurz und einzeilig, damit weder der Hinweis darunter noch die Karte oben
@@ -201,8 +214,8 @@ func _raum_geraeumt() -> void:
 func _gib_raum_frei() -> void:
 	phase = Phase.FREI
 	_setze_tore(true)
-	_zeige_hinweis("Getragene Beute: %s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
-			_zahl(beute), "" if funde.is_empty() else " · Funde: %d" % funde.size(),
+	_zeige_hinweis("Getragene Beute: Energie %s · Erz %s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
+			_zahl(energie), _zahl(erz), "" if funde.is_empty() else " · Funde: %d" % funde.size(),
 			"" if tore.is_empty() else " · Die Ausgänge sind offen", ceili(ritual_dauer_jetzt())])
 
 
@@ -246,8 +259,7 @@ func _schliesse_ab(art: String) -> void:
 			"Gefallen im Ritual" if phase == Phase.RITUAL else "Gefallen im Kampf")
 	phase = Phase.ENDE
 	_beende_halten()
-	ausgang = Welt.Ausgang.new(art, beute, funde)
-	var beute_vorher: float = welt.beute_unaufgeteilt
+	ausgang = Welt.Ausgang.new(art, energie, erz, funde)
 	var rucksack_vorher: int = welt.held.rucksack.size()
 	var zurueck: String = "Die Beute bleibt in der Hölle." if funde.is_empty() else "Beute und Funde bleiben in der Hölle."
 	var endkaempfe_vorher: int = welt.statistik["endkaempfe"]
@@ -264,7 +276,8 @@ func _schliesse_ab(art: String) -> void:
 		meldung = "Zum Thron zurückgerufen"
 		zeilen.append("Die Front hat die Basis erreicht. %s" % zurueck)
 	else:
-		zeilen.append("Von %s Beute kommen %s am Thron an." % [_zahl(beute), _zahl(welt.beute_unaufgeteilt - beute_vorher)])
+		zeilen.append("Am Thron kommen an: %s von %s Energie für den Helden und %s von %s Erz für die Basis." % [
+				_zahl(ausgang.energie_angekommen), _zahl(energie), _zahl(ausgang.erz_angekommen), _zahl(erz)])
 		if not funde.is_empty():
 			var angekommen: int = welt.held.rucksack.size() - rucksack_vorher
 			zeilen.append("Von %s %s %d am Thron an." % ["1 Fund" if funde.size() == 1 else "%d Funden" % funde.size(),
@@ -287,12 +300,17 @@ func _gegner_text(raum: Raumkarte.Raum) -> String:
 func _raum_text(raum: Raumkarte.Raum) -> String:
 	if raum.geraeumt:
 		return "geräumt"
-	var text: String = "%s\nBeute +%s" % [_gegner_text(raum), _zahl(raum.beute)]
+	var text: String = "%s\n%s" % [_gegner_text(raum), _beute_text(raum)]
 	return text if raum.gegenstand.is_empty() else "%s\n%s" % [text, gegenstand_text(raum.gegenstand)]
 
 
+## Die Beute eines Raums mit ihrer Währung, etwa „Erz +0,8“.
+func _beute_text(raum: Raumkarte.Raum) -> String:
+	return "%s +%s" % ["Erz" if raum.bringt_erz else "Energie", _zahl(raum.beute)]
+
+
 func _info_text() -> String:
-	return "Reihe %d   Geräumt %d   Beute %s   Zeit %s" % [platz.y + 1, geraeumt, _zahl(beute), _zeit_text()]
+	return "Reihe %d   Geräumt %d   Energie %s   Erz %s   Zeit %s" % [platz.y + 1, geraeumt, _zahl(energie), _zahl(erz), _zeit_text()]
 
 
 func _hilfe_text() -> String:

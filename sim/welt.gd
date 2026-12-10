@@ -8,7 +8,7 @@ extends RefCounted
 ##   optionen_held()               was der Held heute tun kann, leer während der Regeneration
 ##   fuehre_aus(option, ausgang)   führt einen Einsatz mit seinem gespielten Ausgang aus
 ##   beende_tag()                  „Tag beenden“: warten oder einen Tag regenerieren
-##   teile_beute_auf(), befestige(), weise_zu(), steige_auf(), verteile_attribut(), waehle_talent(), lege_an()   kosten keine Zeit
+##   befestige(), weise_zu(), steige_auf(), verteile_attribut(), waehle_talent(), lege_an()   kosten keine Zeit
 ## Jede dieser Handlungen liefert einen leeren Text, wenn sie gilt. Sonst liefert
 ## sie die Fehlermeldung und ändert die Welt nicht.
 
@@ -27,14 +27,21 @@ const URSACHEN_IM_BERICHT: int = 3
 class Ausgang:
 	## "erfolg", "misserfolg" oder "tod".
 	var art: String
-	## Energie, die der Held bei der Rückkehr oder beim Tod trägt. Ein Verteidigungseinsatz bringt keine.
-	var beute: float
+	## Beute, die der Held bei der Rückkehr oder beim Tod trägt: Energie für ihn
+	## selbst und Erz für die Basis. Ein Verteidigungseinsatz bringt keine.
+	var energie: float
+	var erz: float
 	## Gegenstände, die der Held trägt (sim/gegenstand.gd). Ein Verteidigungseinsatz bringt keine.
 	var funde: Array[Dictionary] = []
+	## Was von der Beute am Thron angekommen ist. Die Welt trägt es ein, sobald sie den Ausgang verbucht.
+	var energie_angekommen: float = 0.0
+	var erz_angekommen: float = 0.0
 
-	func _init(ausgang_art: String, getragene_beute: float = 0.0, getragene_funde: Array[Dictionary] = []) -> void:
+	func _init(ausgang_art: String, getragene_energie: float = 0.0, getragenes_erz: float = 0.0,
+			getragene_funde: Array[Dictionary] = []) -> void:
 		art = ausgang_art
-		beute = getragene_beute
+		energie = getragene_energie
+		erz = getragenes_erz
 		funde = getragene_funde
 
 
@@ -50,9 +57,9 @@ var kirche: Kirche
 var held: SimHeld
 ## Der Bot, der diese Welt führt. null in einer Welt, die das Spiel von außen führt.
 var spieler: Bot
-var energie_front: float = 0.0
-## Abgelieferte Beute, die der Spieler noch nicht auf Front und Held aufgeteilt hat. Der Bot teilt sofort auf.
-var beute_unaufgeteilt: float = 0.0
+## Erz der Basis, die Währung der Front: bezahlt Befestigung. Die Währung des
+## Helden ist seine eigene Energie (SimHeld.energie).
+var erz: float = 0.0
 ## Fertige Einheiten aus der Versorgung, die noch keinem Abschnitt zugewiesen sind. Der Bot weist sofort zu.
 var reserve_einheiten: int = 0
 var versorgung: float = 0.0
@@ -98,7 +105,7 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	rueckhalt = werte.rueckhalt_start
 	held.energie = werte.start_energie_held + stufe * werte.stufe_energie
 	held.kraft = floori(stufe * werte.kraft_je_account_stufe)
-	energie_front = stufe * werte.stufe_energie
+	erz = stufe * werte.stufe_energie
 	for schluessel: String in EINSATZARTEN + ["linien_gefallen", "portale_geoeffnet", "portale_geschlossen",
 			"endkaempfe", "bitten", "abzuege", "aufstiege", "tage_regeneration", "tage_warten",
 			"tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche_geschlossen", "gegenstaende"]:
@@ -220,34 +227,17 @@ func lagebild_vor(tage: int) -> PackedFloat32Array:
 	return _lagebilder[maxi(0, _lagebilder.size() - 1 - tage)]
 
 
-## Teilt abgelieferte Beute auf: Energie für die Front und eigene Energie des Helden.
-## Ein Rest bleibt unaufgeteilt. Wer alles aufteilt, übergibt für den Helden die
-## Differenz beute_unaufgeteilt - an_front. Sie gilt immer, zwei gerundete Anteile nicht.
-func teile_beute_auf(an_front: float, an_held: float) -> String:
-	if not ende.is_empty():
-		return "Die Welt ist beendet."
-	if not (_ist_menge(an_front) and _ist_menge(an_held) and an_front + an_held > 0.0):
-		return "Aufteilen braucht Mengen ab 0 und mindestens eine über 0, nicht %s und %s." % [an_front, an_held]
-	var rest: float = beute_unaufgeteilt - an_front
-	if an_front > beute_unaufgeteilt or an_held > rest:
-		return "Aufteilen von %s und %s Beute geht nicht, unaufgeteilt sind nur %s." % [an_front, an_held, beute_unaufgeteilt]
-	beute_unaufgeteilt = rest - an_held
-	energie_front += an_front
-	held.energie += an_held
-	return ""
-
-
-## Verbaut Energie für die Front als Befestigung eines Abschnitts.
-func befestige(nummer: int, energie: float) -> String:
+## Verbaut Erz der Basis als Befestigung eines Abschnitts.
+func befestige(nummer: int, menge: float) -> String:
 	var fehler: String = _pruefe_abschnitt(nummer)
 	if not fehler.is_empty():
 		return fehler
-	if not _ist_menge(energie) or energie <= 0.0:
-		return "Befestigen braucht eine Menge über 0, nicht %s." % energie
-	if energie > energie_front:
-		return "Befestigen mit %s Energie geht nicht, für die Front sind nur %s da." % [energie, energie_front]
-	front.abschnitte[nummer].befestigung += energie * werte.befestigung_je_energie
-	energie_front -= energie
+	if not _ist_menge(menge) or menge <= 0.0:
+		return "Befestigen braucht eine Menge Erz über 0, nicht %s." % menge
+	if menge > erz:
+		return "Befestigen mit %s Erz geht nicht, die Basis hat nur %s." % [menge, erz]
+	front.abschnitte[nummer].befestigung += menge * werte.befestigung_je_erz
+	erz -= menge
 	return ""
 
 
@@ -359,9 +349,9 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 		return "" if spieler != null else "Ohne Bot braucht der Einsatz %s einen gespielten Ausgang." % option
 	if not gespielt.art in AUSGAENGE:
 		return "Unbekannter Ausgang: %s" % gespielt.art
-	if not _ist_menge(gespielt.beute):
-		return "Die Beute eines Ausgangs ist eine Menge ab 0, nicht %s." % gespielt.beute
-	if option.art == "verteidigen" and gespielt.beute > 0.0:
+	if not (_ist_menge(gespielt.energie) and _ist_menge(gespielt.erz)):
+		return "Die Beute eines Ausgangs sind Mengen ab 0, nicht %s Energie und %s Erz." % [gespielt.energie, gespielt.erz]
+	if option.art == "verteidigen" and gespielt.energie + gespielt.erz > 0.0:
 		return "Ein Verteidigungseinsatz bringt keine Beute."
 	if option.art == "verteidigen" and not gespielt.funde.is_empty():
 		return "Ein Verteidigungseinsatz bringt keine Funde."
@@ -408,7 +398,7 @@ func _verteidigen(abschnitt: Front.Abschnitt, gespielt: Ausgang) -> void:
 	if not ende.is_empty():
 		return
 	if ausgang == "tod":
-		_held_stirbt(0, 0.0)
+		_held_stirbt(0, gespielt, 0.0, 0.0)
 	elif ausgang == "erfolg" and not abschnitt.gefallen:
 		abschnitt.zustand = minf(100.0, abschnitt.zustand + werte.verteidigung_reparatur)
 		if abschnitt.durchbruch_tage > 0:
@@ -444,25 +434,28 @@ func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
 	# Ein Endkampf am Thron ruft den Helden zurück, die Beute bleibt in der Hölle.
 	if not ende.is_empty() or _einsatz_abgebrochen:
 		return
-	# Was der Held trägt, meldet das Spiel. Der Bot-Lauf würfelt es aus.
-	var getragen: float
+	# Was der Held trägt, meldet das Spiel. Der Bot-Lauf würfelt es aus und
+	# sammelt davon seinen festen Anteil als Erz.
+	var energie: float
+	var getragenes_erz: float
 	var funde: Array[Dictionary] = []
 	if gespielt != null:
-		getragen = gespielt.beute
+		energie = gespielt.energie
+		getragenes_erz = gespielt.erz
 		funde = gespielt.funde.duplicate(true)
 	else:
 		var beute: float = werte.beute[tiefe] * werte.beute_anteil[option.art] \
 				* rng.randf_range(1.0 - werte.beute_streuung, 1.0 + werte.beute_streuung)
 		if ausgang == "tod":
-			getragen = beute * rng.randf()
+			beute *= rng.randf()
 		elif ausgang == "misserfolg":
-			getragen = beute * werte.misserfolg_beute
-		else:
-			getragen = beute
+			beute *= werte.misserfolg_beute
+		getragenes_erz = beute * spieler.anteil_front
+		energie = beute * (1.0 - spieler.anteil_front)
 	if ausgang == "tod":
-		_held_stirbt(tiefe, getragen, funde)
+		_held_stirbt(tiefe, gespielt, energie, getragenes_erz, funde)
 		return
-	_beute_abliefern(getragen)
+	_liefere_ab(energie, getragenes_erz, gespielt)
 	_funde_abliefern(funde)
 	if ausgang == "misserfolg":
 		return
@@ -505,29 +498,31 @@ func _wuerfle_fuerstenkampf() -> String:
 
 
 ## Tod: Regeneration je nach Tiefe, ein Teil der eigenen Energie und der
-## getragenen Beute geht verloren. Von den Funden fehlen danach ihre Zahl mal
-## tod_beute_verlust, aufgerundet. Welche, würfelt der Zufall der Welt, ohne Funde
-## gibt er keine Zahl her. Heldenstufe, Attribute, Talente, angelegte
-## Ausrüstung und Rucksack bleiben erhalten.
-func _held_stirbt(index: int, getragene_beute: float, funde: Array[Dictionary] = []) -> void:
+## getragenen Beute geht verloren, Energie wie Erz. Das Erz, das die Basis schon
+## hat, bleibt. Von den Funden fehlen danach ihre Zahl mal tod_beute_verlust,
+## aufgerundet. Welche, würfelt der Zufall der Welt, ohne Funde gibt er keine
+## Zahl her. Heldenstufe, Attribute, Talente, angelegte Ausrüstung und Rucksack
+## bleiben erhalten.
+func _held_stirbt(index: int, gespielt: Ausgang, energie: float, getragenes_erz: float, funde: Array[Dictionary] = []) -> void:
 	held.tode += 1
 	held.regeneration = werte.tod_regeneration[index]
 	held.energie *= 1.0 - werte.tod_energie_verlust
-	_beute_abliefern(getragene_beute * (1.0 - werte.tod_beute_verlust))
+	var bleibt: float = 1.0 - werte.tod_beute_verlust
+	_liefere_ab(energie * bleibt, getragenes_erz * bleibt, gespielt)
 	var verlust: int = mini(funde.size(), ceili(funde.size() * werte.tod_beute_verlust))
 	for i in verlust:
 		funde.remove_at(rng.randi_range(0, funde.size() - 1))
 	_funde_abliefern(funde)
 
 
-## In der Basis wird die Beute aufgeteilt: ein Teil an die Front, der Rest an den Helden.
-## Ohne Bot bleibt sie liegen, bis der Spieler sie aufteilt.
-func _beute_abliefern(menge: float) -> void:
-	if spieler == null:
-		beute_unaufgeteilt += menge
-		return
-	energie_front += menge * spieler.anteil_front
-	held.energie += menge * (1.0 - spieler.anteil_front)
+## Beute, die am Thron ankommt: Die Energie geht an den Helden, das Erz an die
+## Basis. Ein gespielter Ausgang bekommt eingetragen, was angekommen ist.
+func _liefere_ab(energie: float, getragenes_erz: float, gespielt: Ausgang) -> void:
+	erz += getragenes_erz
+	held.energie += energie
+	if gespielt != null:
+		gespielt.energie_angekommen = energie
+		gespielt.erz_angekommen = getragenes_erz
 
 
 ## Ein erfolgreicher Einsatz befreit einen Anteil der Gefangenen. Sie verstärken
@@ -632,9 +627,9 @@ func _versorgen_und_evakuieren() -> void:
 			_produktion.append(werte.produktion_tage)
 	else:
 		# Gleich viel Nachschub wie mit voller Versorgung, aber unabhängig vom
-		# gehaltenen Gebiet, als Energie für die Front.
+		# gehaltenen Gebiet, als Erz der Basis.
 		var voll: float = werte.versorgung_je_abschnitt * werte.abschnitte
-		energie_front += voll * misstrauen * werte.einheit_staerke / werte.einheit_kosten / werte.befestigung_je_energie
+		erz += voll * misstrauen * werte.einheit_staerke / werte.einheit_kosten / werte.befestigung_je_erz
 	for i in range(_produktion.size() - 1, -1, -1):
 		_produktion[i] -= 1
 		if _produktion[i] <= 0:
