@@ -65,7 +65,7 @@ func uebernimm(daten: Variant) -> bool:
 			return false
 		var zeile: Array = eintrag
 		if zeile.size() != 4 or zeile[0] not in ["energie", "verteidigen"] or not zeile[1] is int \
-				or not zeile[2] is int or zeile[2] < 0 or zeile[3] not in ["erfolg", "misserfolg", "tod", "rueckruf", "weltende"]:
+				or not zeile[2] is int or zeile[2] < 0 or zeile[3] not in ["erfolg", "misserfolg", "tod", "rueckruf", "weltende", "abgelehnt"]:
 			return false
 	kennung = stand_daten["kennung"]
 	ab_spieltag = stand_daten["ab_spieltag"]

@@ -29,10 +29,13 @@ class Ausgang:
 	var art: String
 	## Energie, die der Held bei der Rückkehr oder beim Tod trägt. Ein Verteidigungseinsatz bringt keine.
 	var beute: float
+	## Gegenstände, die der Held trägt (sim/gegenstand.gd). Ein Verteidigungseinsatz bringt keine.
+	var funde: Array[Dictionary] = []
 
-	func _init(ausgang_art: String, getragene_beute: float = 0.0) -> void:
+	func _init(ausgang_art: String, getragene_beute: float = 0.0, getragene_funde: Array[Dictionary] = []) -> void:
 		art = ausgang_art
 		beute = getragene_beute
+		funde = getragene_funde
 
 
 var werte: SimWerte
@@ -360,6 +363,12 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 		return "Die Beute eines Ausgangs ist eine Menge ab 0, nicht %s." % gespielt.beute
 	if option.art == "verteidigen" and gespielt.beute > 0.0:
 		return "Ein Verteidigungseinsatz bringt keine Beute."
+	if option.art == "verteidigen" and not gespielt.funde.is_empty():
+		return "Ein Verteidigungseinsatz bringt keine Funde."
+	for i in gespielt.funde.size():
+		var mangel: String = Gegenstand.pruefe(gespielt.funde[i])
+		if not mangel.is_empty():
+			return "Fund %d des Ausgangs ist ungültig. %s" % [i + 1, mangel]
 	return ""
 
 
@@ -437,8 +446,10 @@ func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
 		return
 	# Was der Held trägt, meldet das Spiel. Der Bot-Lauf würfelt es aus.
 	var getragen: float
+	var funde: Array[Dictionary] = []
 	if gespielt != null:
 		getragen = gespielt.beute
+		funde = gespielt.funde.duplicate(true)
 	else:
 		var beute: float = werte.beute[tiefe] * werte.beute_anteil[option.art] \
 				* rng.randf_range(1.0 - werte.beute_streuung, 1.0 + werte.beute_streuung)
@@ -449,13 +460,14 @@ func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
 		else:
 			getragen = beute
 	if ausgang == "tod":
-		_held_stirbt(tiefe, getragen)
+		_held_stirbt(tiefe, getragen, funde)
 		return
 	_beute_abliefern(getragen)
+	_funde_abliefern(funde)
 	if ausgang == "misserfolg":
 		return
 	_befreie_gefangene(tiefe)
-	# Die Funde eines gespielten Einsatzes meldet das Spiel. Der Bot-Lauf würfelt sie aus.
+	# Die Funde eines gespielten Einsatzes sind schon im Rucksack. Der Bot-Lauf würfelt sie aus.
 	if gespielt == null:
 		_finde_gegenstand(tiefe)
 	if tiefe == 3 and not held.tiefe_drei_erreicht:
@@ -493,12 +505,19 @@ func _wuerfle_fuerstenkampf() -> String:
 
 
 ## Tod: Regeneration je nach Tiefe, ein Teil der eigenen Energie und der
-## getragenen Beute geht verloren. Heldenstufe, Attribute und Talente bleiben erhalten.
-func _held_stirbt(index: int, getragene_beute: float) -> void:
+## getragenen Beute geht verloren. Von den Funden fehlen danach ihre Zahl mal
+## tod_beute_verlust, aufgerundet. Welche, würfelt der Zufall der Welt, ohne Funde
+## gibt er keine Zahl her. Heldenstufe, Attribute, Talente, angelegte
+## Ausrüstung und Rucksack bleiben erhalten.
+func _held_stirbt(index: int, getragene_beute: float, funde: Array[Dictionary] = []) -> void:
 	held.tode += 1
 	held.regeneration = werte.tod_regeneration[index]
 	held.energie *= 1.0 - werte.tod_energie_verlust
 	_beute_abliefern(getragene_beute * (1.0 - werte.tod_beute_verlust))
+	var verlust: int = mini(funde.size(), ceili(funde.size() * werte.tod_beute_verlust))
+	for i in verlust:
+		funde.remove_at(rng.randi_range(0, funde.size() - 1))
+	_funde_abliefern(funde)
 
 
 ## In der Basis wird die Beute aufgeteilt: ein Teil an die Front, der Rest an den Helden.
@@ -526,6 +545,12 @@ func _befreie_gefangene(tiefe: int) -> void:
 	gefangene -= staerke
 	befreite += staerke
 	ziel.truppen_eigen += staerke
+
+
+## Gemeldete Funde, die am Thron ankommen, kommen in den Rucksack.
+func _funde_abliefern(funde: Array[Dictionary]) -> void:
+	held.rucksack.append_array(funde)
+	statistik["gegenstaende"] += funde.size()
 
 
 ## Zahlenmodell: Ein erfolgreicher Einsatz in der Hölle bringt mit der Chance

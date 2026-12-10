@@ -4,12 +4,14 @@ extends RefCounted
 ## aus einem Seed: nebeneinander KampfWerte.hoelle_spalten Räume, nach hinten
 ## beliebig viele Reihen. Benachbarte Räume verbindet ein Ausgang. So hat jeder
 ## Raum mehrere Ausgänge, und jeder Weg führt zu anderen Gegnern und anderer
-## Beute. Jede Reihe ist stärker als die davor, ohne Grenze.
+## Beute. Jede Reihe ist stärker als die davor, ohne Grenze. Manche Räume
+## bringen einen Gegenstand, weiter hinten häufiger und bessere.
 ##
 ## Ein Raum entsteht, sobald er gebraucht wird, allein aus dem Seed der Karte
 ## und seinem Platz. Derselbe Seed liefert so dieselbe Karte, gleich auf
-## welchem Weg. Alle Zahlen kommen aus dem Abschnitt „Höllentiefe“ in
-## kampf_werte.gd.
+## welchem Weg. Die Karte nutzt nie den Zufall der Welt. Alle Zahlen kommen aus
+## dem Abschnitt „Höllentiefe“ in kampf_werte.gd, die Gegenstände erzeugt
+## Gegenstand.erzeuge() mit den Werten der Welt und der Höllentiefe des Einsatzes.
 
 ## Versuche, ein Säulenpaar zu setzen. Findet sich kein freier Platz, entfällt das Paar.
 const VERSUCHE_JE_PAAR: int = 20
@@ -46,6 +48,8 @@ class Raum:
 	var brecher: int
 	## Energie, die der geräumte Raum bringt.
 	var beute: float
+	## Gegenstand, den der geräumte Raum bringt (sim/gegenstand.gd). Leer ohne.
+	var gegenstand: Dictionary = {}
 	## Der Einsatz setzt das, sobald alle Gegner des Raums besiegt sind.
 	var geraeumt: bool = false
 
@@ -67,11 +71,17 @@ var start: Vector2i
 var seed_wert: int
 
 var _werte: KampfWerte
+var _sim_werte: SimWerte
+var _tiefe: int
 var _raeume: Dictionary[Vector2i, Raum] = {}
 
 
-func _init(werte: KampfWerte, karten_seed: int) -> void:
+## `sim_werte` sind die Werte der Welt, `tiefe` die Höllentiefe des Einsatzes.
+## Beide bestimmen die Gegenstände.
+func _init(werte: KampfWerte, sim_werte: SimWerte, tiefe: int, karten_seed: int) -> void:
 	_werte = werte
+	_sim_werte = sim_werte
+	_tiefe = tiefe
 	seed_wert = karten_seed
 	start = Vector2i(floori(werte.hoelle_spalten / 2.0), 0)
 
@@ -105,6 +115,11 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	neuer.brecher = rng.randi_range(0, floori(float(neuer.staerke) / (_werte.hoelle_brecher_staerke + 1)))
 	neuer.imps = neuer.staerke - neuer.brecher * _werte.hoelle_brecher_staerke
 	neuer.beute = _werte.hoelle_beute_je_staerke * neuer.staerke
+	# Der Gegenstand kommt nach allen anderen Würfen, so bleibt der Rest des Raums gleich.
+	var chance: float = minf(1.0, _werte.hoelle_gegenstand_chance_je_reihe * (platz.y + 1))
+	if _sim_werte.ausruestung_aktiv and rng.randf() < chance:
+		# Ungültige Werte meldet erzeuge(), der Raum bleibt dann ohne Gegenstand.
+		neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, _tiefe, platz.y)
 	return neuer
 
 

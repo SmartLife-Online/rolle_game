@@ -21,6 +21,7 @@ func _lauf() -> void:
 	_teste_talente()
 	_teste_gegenstaende()
 	_teste_ausruestung()
+	_teste_funde_von_aussen()
 	_teste_gegenstaende_im_bot_lauf()
 	_teste_fehler_von_aussen()
 	_teste_prognose_spanne()
@@ -704,6 +705,76 @@ func _teste_ausruestung() -> void:
 			"Ein ungültiger Gegenstand im Rucksack lässt sich nicht anlegen, mit Meldung")
 	welt.ende = "zeitlimit"
 	pruefe(_abgelehnt(welt, welt.lege_an.bind(0)) and welt.lege_an(0) == "Die Welt ist beendet.", "Nach dem Weltende gilt kein Anlegen mehr")
+
+
+## Funde eines gespielten Einsatzes: Bei der Rückkehr kommen alle in den Rucksack,
+## beim Tod fehlen ihre Zahl mal tod_beute_verlust, aufgerundet. Ein Abbruch lässt
+## sie in der Hölle. Funde eines Verteidigungseinsatzes oder ungültige lehnt die Welt ab.
+func _teste_funde_von_aussen() -> void:
+	var energie := Option.new("energie", -1, 1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var funde: Array[Dictionary] = []
+	for reihe in 3:
+		funde.append(Gegenstand.erzeuge(SimWerte.new(), rng, 1, reihe))
+	# Happy Path: zwei Funde.
+	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var zwei: Array[Dictionary] = [funde[0], funde[1]]
+	pruefe(welt.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 2.0, zwei)).is_empty() and welt.held.rucksack == zwei
+			and not is_same(welt.held.rucksack[0], zwei[0]) and welt.statistik["gegenstaende"] == 2
+			and is_equal_approx(welt.beute_unaufgeteilt, 2.0), "Nach einer Rückkehr mit zwei Funden liegen beide im Rucksack")
+	var pfad: String = _spielstand_pfad("funde")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.held.rucksack == zwei, "Beide Funde stehen auch im Spielstand")
+	_entferne(pfad)
+	# Fehlerfall: Tod mit drei Funden, zweimal mit demselben Seed.
+	var nach_tod: Array = []
+	var tod_gilt: bool = true
+	var im_rucksack: Dictionary = _gegenstand("helm", "zaehigkeit", [2])
+	var angelegt: Dictionary = _gegenstand("waffe", "staerke", [1])
+	for durchgang in 2:
+		var gestorben := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+		gestorben.held.rucksack.append(im_rucksack.duplicate(true))
+		gestorben.held.plaetze["waffe"] = angelegt.duplicate(true)
+		var fehler: String = gestorben.fuehre_aus(energie, Welt.Ausgang.new("tod", 0.0, funde))
+		var rucksack: Array[Dictionary] = gestorben.held.rucksack
+		tod_gilt = tod_gilt and fehler.is_empty() and gestorben.held.tode == 1 and rucksack.size() == 2 \
+				and rucksack[0] == im_rucksack and rucksack[1] in funde and gestorben.held.plaetze["waffe"] == angelegt \
+				and gestorben.statistik["gegenstaende"] == 1
+		nach_tod.append([rucksack.duplicate(true), gestorben.rng.state])
+	pruefe(tod_gilt and funde.size() == 3, "Nach einem Tod mit drei Funden fehlen genau zwei, angelegte Ausrüstung und Rucksack bleiben")
+	pruefe(nach_tod[0] == nach_tod[1], "Derselbe Seed ergibt denselben Verlust")
+	# Abbruch durch das Zeitlimit und durch einen Endkampf: Die Funde bleiben in der Hölle.
+	var abbruch_gilt: bool = true
+	for grund: String in ["zeitlimit", "rueckruf"]:
+		var abgebrochen := Welt.new(SimWerte.new(), 4, "mittel", Welt.OHNE_BOT, 0)
+		if grund == "zeitlimit":
+			abgebrochen.werte.max_tage = 1
+		else:
+			var abschnitt: Front.Abschnitt = abgebrochen.front.abschnitte[0]
+			abschnitt.linie = abgebrochen.werte.linien_je_abschnitt - 1
+			abschnitt.zustand = 0.01
+			abgebrochen.profil.endkampf = 1.0
+		var fehler: String = abgebrochen.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 1.0, zwei))
+		abbruch_gilt = abbruch_gilt and fehler.is_empty() and abgebrochen.held.rucksack.is_empty() and abgebrochen.beute_unaufgeteilt == 0.0 \
+				and abgebrochen.statistik["gegenstaende"] == 0 \
+				and (abgebrochen.ende == "zeitlimit" if grund == "zeitlimit" else abgebrochen.statistik["endkaempfe"] == 1)
+	pruefe(abbruch_gilt, "Bricht ein Endkampf oder das Weltende den Einsatz ab, bleiben die Funde wie die Beute in der Hölle")
+	# Abgelehnt: Funde eines Verteidigungseinsatzes und ein ungültiger Fund.
+	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+	var verteidigen := Option.new("verteidigen", 1)
+	var einer: Array[Dictionary] = [funde[2]]
+	var mit_funden := Welt.Ausgang.new("erfolg", 0.0, einer)
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(verteidigen, mit_funden))
+			and welt.fuehre_aus(verteidigen, mit_funden) == "Ein Verteidigungseinsatz bringt keine Funde.",
+			"Meldet ein Verteidigungseinsatz Funde, lehnt die Welt den Ausgang mit einer Meldung ab")
+	var falsch: Dictionary = funde[2].duplicate(true)
+	falsch["platz"] = "schild"
+	var kaputt: Array[Dictionary] = [funde[2], falsch]
+	var ungueltig := Welt.Ausgang.new("erfolg", 1.0, kaputt)
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, ungueltig))
+			and welt.fuehre_aus(energie, ungueltig).begins_with("Fund 2 des Ausgangs ist ungültig. Unbekannter Platz"),
+			"Ist ein gemeldeter Fund ungültig, lehnt die Welt den Ausgang mit einer Meldung ab")
 
 
 ## Zahlenmodell: Der Bot findet Gegenstände nur bei einem gewürfelten Erfolg in der

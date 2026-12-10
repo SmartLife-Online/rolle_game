@@ -1,12 +1,13 @@
 extends "res://tests/test_basis.gd"
 ## Test des Einsatzes „Energie gewinnen“: Raumkarte ohne Ende aus dem Seed,
-## Ausgänge und Tore, freier Weg durch die Räume, Rückkehr-Ritual, Tod und die
-## Meldung an die Welt. Der Test besiegt die Gegner selbst, das Spielen ersetzt er nicht.
+## Ausgänge und Tore, freier Weg durch die Räume, Gegenstände als Funde,
+## Rückkehr-Ritual, Tod und die Meldung an die Welt. Der Test besiegt die Gegner selbst, das Spielen ersetzt er nicht.
 ##
 ## Aufruf: godot --headless --path . --fixed-fps 60 --script res://tests/test_hoellen_einsatz.gd
 
 const HINTEN: int = KampfProbe.Seite.HINTEN
 const VORN: int = KampfProbe.Seite.VORN
+const RECHTS: int = KampfProbe.Seite.RECHTS
 ## So viele Reihen der Karte prüft der Test je Seed.
 const REIHEN: int = 12
 
@@ -16,8 +17,11 @@ var _meldungen := Meldungen.new()
 func _lauf() -> void:
 	OS.add_logger(_meldungen)
 	_teste_raumkarte()
+	_teste_gegenstaende_der_karte()
 	await _teste_zwei_raeume_und_rueckkehr()
+	await _teste_fund_im_zweiten_raum()
 	await _teste_tod_im_zweiten_raum()
+	await _teste_tod_mit_drei_funden()
 	await _teste_tod_im_ritual()
 	await _teste_abbruch_durch_welt()
 	await _teste_ohne_ende()
@@ -34,14 +38,17 @@ func _lauf() -> void:
 	OS.remove_logger(_meldungen)
 
 
-## Werte mit kurzen Wartezeiten und kurzem Ritual. Alles andere gilt wie im Spiel.
+## Werte mit kurzen Wartezeiten und kurzem Ritual, ohne Räume mit Gegenstand.
+## Die Tests der Funde setzen die Chance selbst. Alles andere gilt wie im Spiel.
 func _werte() -> KampfWerte:
 	var werte := KampfWerte.new()
 	werte.erste_welle_nach = 0.2
 	werte.erscheinen_ankuendigung = 0.1
 	werte.ritual_grunddauer = 1.0
 	werte.ritual_dauer_je_beute = 0.5
+	werte.ritual_dauer_je_fund = 1.0
 	werte.ritual_wellen_abstand = 0.6
+	werte.hoelle_gegenstand_chance_je_reihe = 0.0
 	return werte
 
 
@@ -160,6 +167,14 @@ func _raum_gebaut(einsatz: HoellenEinsatz) -> bool:
 	return passt
 
 
+## Das Rechteck, das ein einzeiliger Text in einem Label mit Text in der Mitte belegt.
+func _textbereich(label: Label, text: String) -> Rect2:
+	var breite: float = label.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			label.get_theme_font_size("font_size")).x
+	var ganz: Rect2 = label.get_global_rect()
+	return Rect2(ganz.position.x + (ganz.size.x - breite) * 0.5, ganz.position.y, breite, label.get_combined_minimum_size().y)
+
+
 ## Wahr, wenn alle Tore des Raums offen oder alle zu sind.
 func _tore_offen(einsatz: HoellenEinsatz, offen: bool) -> bool:
 	for tor: StaticBody3D in einsatz.tore.values():
@@ -184,9 +199,9 @@ func _teste_raumkarte() -> void:
 	var saeulen: bool = true
 	var abdruecke: Dictionary[String, bool] = {}
 	for karten_seed in 100:
-		var karte := Raumkarte.new(werte, karten_seed)
+		var karte := Raumkarte.new(werte, SimWerte.new(), 1, karten_seed)
 		# Die zweite Karte fragt ihre Räume von hinten nach vorn ab.
-		var zweite := Raumkarte.new(werte, karten_seed)
+		var zweite := Raumkarte.new(werte, SimWerte.new(), 1, karten_seed)
 		for reihe in range(REIHEN - 1, -1, -1):
 			for spalte in range(werte.hoelle_spalten - 1, -1, -1):
 				zweite.raum(Vector2i(spalte, reihe))
@@ -237,10 +252,10 @@ func _teste_raumkarte() -> void:
 	var schmale_werte := KampfWerte.new()
 	schmale_werte.hoelle_saeulenpaare = Vector2i.ONE
 	schmale_werte.hoelle_raum_breite = Vector2(8.0, 8.0)
-	var schmale_karte := Raumkarte.new(schmale_werte, 1)
+	var schmale_karte := Raumkarte.new(schmale_werte, SimWerte.new(), 1, 1)
 	pruefe(schmale_karte.raum(schmale_karte.start).saeulen.is_empty(),
 			"Ein Raum ohne Platz für beide Säulen und ihre Durchgänge bleibt frei")
-	var karte := Raumkarte.new(werte, 1)
+	var karte := Raumkarte.new(werte, SimWerte.new(), 1, 1)
 	var fern: Raumkarte.Raum = karte.raum(Vector2i(0, 500))
 	pruefe(karte.gibt_es(Vector2i(2, 1000000)) and not karte.gibt_es(Vector2i(3, 0)) and not karte.gibt_es(Vector2i(0, -1))
 			and fern.nachbarn.has(HINTEN) and fern.staerke >= werte.hoelle_staerke_erste_reihe + 500 * werte.hoelle_staerke_je_reihe,
@@ -256,6 +271,82 @@ func _teste_raumkarte() -> void:
 			"Die ersten drei Reihen bringen etwa die höchste Beute der Tiefe 1 im Zahlenmodell (%.1f zu %.1f)" % [beute, hoechste])
 
 
+## Gegenstände der Karte: Der Seed legt fest, welcher Raum einen bringt, weiter
+## hinten häufiger und bessere. Alle anderen Würfe des Raums bleiben dabei gleich.
+func _teste_gegenstaende_der_karte() -> void:
+	var sim := SimWerte.new()
+	var werte := KampfWerte.new()
+	werte.hoelle_gegenstand_chance_je_reihe = 0.05
+	var ohne_werte := KampfWerte.new()
+	ohne_werte.hoelle_gegenstand_chance_je_reihe = 0.0
+	var alle_werte := KampfWerte.new()
+	alle_werte.hoelle_gegenstand_chance_je_reihe = 1.0
+	var gleich: bool = true
+	var gueltig: bool = true
+	var raeume_gleich: bool = true
+	var vorn: int = 0
+	var hinten: int = 0
+	for karten_seed in 100:
+		var karte := Raumkarte.new(werte, sim, 2, karten_seed)
+		var zweite := Raumkarte.new(werte, sim, 2, karten_seed)
+		var ohne := Raumkarte.new(ohne_werte, sim, 2, karten_seed)
+		var alle := Raumkarte.new(alle_werte, sim, 2, karten_seed)
+		for reihe in range(REIHEN - 1, -1, -1):
+			for spalte in range(werte.hoelle_spalten - 1, -1, -1):
+				zweite.raum(Vector2i(spalte, reihe))
+		for reihe in REIHEN:
+			for spalte in werte.hoelle_spalten:
+				var platz := Vector2i(spalte, reihe)
+				var raum: Raumkarte.Raum = karte.raum(platz)
+				gleich = gleich and raum.gegenstand == zweite.raum(platz).gegenstand
+				for mit: Raumkarte.Raum in [raum, alle.raum(platz)]:
+					if not mit.gegenstand.is_empty():
+						gueltig = gueltig and Gegenstand.pruefe(mit.gegenstand).is_empty() \
+								and mit.gegenstand["guete"] == Gegenstand.guete(sim, 2, reihe)
+				raeume_gleich = raeume_gleich and _abdruck(ohne.raum(platz)) == _abdruck(raum) and _abdruck(alle.raum(platz)) == _abdruck(raum) \
+						and ohne.raum(platz).gegenstand.is_empty() and not alle.raum(platz).gegenstand.is_empty()
+				if not raum.gegenstand.is_empty() and reihe < 3:
+					vorn += 1
+				elif not raum.gegenstand.is_empty() and reihe >= REIHEN - 3:
+					hinten += 1
+	pruefe(gleich, "Derselbe Seed ergibt dieselben Gegenstände, gleich in welcher Folge die Räume entstehen")
+	pruefe(gueltig, "Jeder Gegenstand der Karte ist gültig, seine Güte folgt aus Tiefe und Reihe")
+	pruefe(hinten > vorn * 2 and vorn > 0, "Weiter hinten bringen mehr Räume einen Gegenstand (%d in den ersten, %d in den letzten drei Reihen)" % [vorn, hinten])
+	var tief := Raumkarte.new(alle_werte, sim, 2, 1)
+	pruefe(tief.raum(Vector2i(0, REIHEN - 1)).gegenstand["guete"] > tief.raum(Vector2i(0, 0)).gegenstand["guete"],
+			"Weiter hinten liegen bessere Gegenstände")
+	pruefe(raeume_gleich, "Ohne und mit Gegenständen in jedem Raum sind Maße, Säulen, Ausgänge, Gegner und Beute der Karte gleich")
+	var abgeschaltet := SimWerte.new()
+	abgeschaltet.schalte_ab("ausruestung")
+	var leer := Raumkarte.new(alle_werte, abgeschaltet, 1, 1)
+	var keiner: bool = true
+	for reihe in REIHEN:
+		keiner = keiner and leer.raum(Vector2i(0, reihe)).gegenstand.is_empty()
+	pruefe(keiner, "Mit abgeschalteter Ausrüstung bringt kein Raum einen Gegenstand")
+	var welt: Welt = _neue_welt()
+	var zufall: int = welt.rng.state
+	var karte := Raumkarte.new(alle_werte, welt.werte, 1, hash([welt.seed_wert, welt.tag]))
+	for reihe in REIHEN:
+		for spalte in alle_werte.hoelle_spalten:
+			karte.raum(Vector2i(spalte, reihe))
+	pruefe(welt.rng.state == zufall, "Die Karte erzeugt ihre Gegenstände ohne den Zufall der Welt")
+	# Die Räume der ersten drei Reihen bringen je Energie so viele Gegenstände wie das Zahlenmodell.
+	var standard := KampfWerte.new()
+	var chancen: float = 0.0
+	var beute: float = 0.0
+	for reihe in 3:
+		chancen += minf(1.0, standard.hoelle_gegenstand_chance_je_reihe * (reihe + 1))
+		beute += standard.hoelle_beute_je_staerke * (standard.hoelle_staerke_erste_reihe + reihe * standard.hoelle_staerke_je_reihe
+				+ standard.hoelle_staerke_streuung * 0.5)
+	var modell: float = sim.gegenstand_chance[1] / sim.beute[1]
+	pruefe(absf(chancen / beute - modell) < modell * 0.1,
+			"Je Energie Beute bringen die ersten drei Reihen etwa so viele Gegenstände wie die Tiefe 1 im Zahlenmodell (%.4f zu %.4f)" % [
+			chancen / beute, modell])
+	pruefe(HoellenEinsatz.PLATZ_TEXTE.keys() == SimWerte.GEGENSTAND_PLAETZE.keys()
+			and HoellenEinsatz.SELTENHEIT_TEXTE.keys() == SimWerte.GEGENSTAND_SELTENHEITEN.keys(),
+			"Jeder Platz und jede Seltenheit hat einen Namen im Bild")
+
+
 ## Happy Path: zwei Räume, dann zurück, das Ritual hält, die Beute kommt in der Welt an.
 func _teste_zwei_raeume_und_rueckkehr() -> void:
 	var welt: Welt = _neue_welt()
@@ -269,7 +360,7 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	var karte: Raumkarte = einsatz.karte
 	var erster: Raumkarte.Raum = karte.raum(karte.start)
 	var zweiter: Raumkarte.Raum = karte.raum(erster.nachbarn[HINTEN])
-	pruefe(karte.seed_wert == hash([welt.seed_wert, welt.tag]) and _abdruck(Raumkarte.new(werte, karte.seed_wert).raum(zweiter.platz)) == _abdruck(zweiter),
+	pruefe(karte.seed_wert == hash([welt.seed_wert, welt.tag]) and _abdruck(Raumkarte.new(werte, welt.werte, 1, karte.seed_wert).raum(zweiter.platz)) == _abdruck(zweiter),
 			"Die Karte folgt aus Seed und Tag der Welt")
 	var eingang: Vector2 = erster.vor_wand(VORN, werte.hoelle_durchgang)
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.platz == karte.start and _raum_gebaut(einsatz)
@@ -349,16 +440,86 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	pruefe(zurueck and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.besiegt_gesamt - besiegt_vorher >= werte.ritual_imps_je_welle,
 			"Der Held hält den Kreis gegen Wellen, bis das Ritual endet (%d Gegner besiegt)" % (einsatz.besiegt_gesamt - besiegt_vorher))
 	pruefe(gemeldet.size() == 1 and gemeldet[0] == einsatz.ausgang and einsatz.ausgang.art == "erfolg"
-			and is_equal_approx(einsatz.ausgang.beute, getragen) and einsatz.fehler.is_empty(),
-			"Der Einsatz meldet einmal den Ausgang „erfolg“ mit der getragenen Beute")
+			and is_equal_approx(einsatz.ausgang.beute, getragen) and einsatz.ausgang.funde.is_empty() and einsatz.fehler.is_empty(),
+			"Der Einsatz meldet einmal den Ausgang „erfolg“ mit der getragenen Beute und ohne Funde")
 	pruefe(is_equal_approx(welt.beute_unaufgeteilt, getragen) and welt.tag == 1 and welt.statistik["energie"] == 1
 			and welt.held.tode == 0 and welt.held.regeneration == 0, "Die Beute kommt in der Welt an, ein Tag ist vergangen")
-	pruefe(einsatz.gegner.is_empty() and _hinweis(einsatz).contains("kommen %s am Thron an" % ("%.1f" % getragen).replace(".", ",")),
-			"Nach der Rückkehr sind keine Gegner mehr da, das Ergebnis steht im Bild")
+	pruefe(einsatz.gegner.is_empty() and _hinweis(einsatz).contains("kommen %s am Thron an" % ("%.1f" % getragen).replace(".", ","))
+			and not _hinweis(einsatz).contains("Fund") and welt.held.rucksack.is_empty(),
+			"Nach der Rückkehr sind keine Gegner mehr da, das Ergebnis steht im Bild, ohne Funde")
 	var endzeit: float = einsatz._spielzeit
 	await warte(1.1)
 	pruefe(endzeit > 0.0 and einsatz._spielzeit == endzeit and einsatz._info.text.contains("Zeit " + einsatz._zeit_text()),
 			"Nach dem Ritual bleibt die angezeigte Einsatzzeit stehen")
+
+
+## Happy Path der Funde: Der zweite Raum bringt einen Gegenstand. Das Schild zeigt
+## ihn vorher, geräumt trägt ihn der Held, und nach dem Ritual liegt er im Rucksack.
+func _teste_fund_im_zweiten_raum() -> void:
+	var werte: KampfWerte = _werte()
+	werte.hoelle_gegenstand_chance_je_reihe = 0.4
+	# Eine Welt, deren Karte im Startraum und rechts davon keinen, dahinter einen Gegenstand hat.
+	var welt: Welt = null
+	for seed_wert in 200:
+		var probe := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+		var probe_karte := Raumkarte.new(werte, probe.werte, 1, hash([probe.seed_wert, probe.tag]))
+		var start: Raumkarte.Raum = probe_karte.raum(probe_karte.start)
+		if _energie(probe) != null and start.gegenstand.is_empty() and probe_karte.raum(start.nachbarn[RECHTS]).gegenstand.is_empty() \
+				and not probe_karte.raum(start.nachbarn[HINTEN]).gegenstand.is_empty():
+			welt = probe
+			break
+	pruefe(welt != null, "Eine Welt mit einem Gegenstand nur im Raum hinter dem Start findet sich")
+	if welt == null:
+		return
+	var zufall: int = welt.rng.state
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var erster: Raumkarte.Raum = _raum(einsatz)
+	var zweiter: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[HINTEN])
+	var rechts: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[RECHTS])
+	var text: String = HoellenEinsatz.gegenstand_text(zweiter.gegenstand)
+	pruefe(text == "%s, %s" % [HoellenEinsatz.PLATZ_TEXTE[zweiter.gegenstand["platz"]], HoellenEinsatz.SELTENHEIT_TEXTE[zweiter.gegenstand["seltenheit"]]]
+			and _schild(einsatz, HINTEN) == "%s\nBeute +%s\n%s" % [einsatz._gegner_text(zweiter), einsatz._zahl(zweiter.beute), text]
+			and _feld(einsatz, zweiter.platz) == _schild(einsatz, HINTEN)
+			and _schild(einsatz, RECHTS) == "%s\nBeute +%s" % [einsatz._gegner_text(rechts), einsatz._zahl(rechts.beute)],
+			"Das Schild eines Raums mit Gegenstand nennt Platz und Seltenheit (%s), das eines Raums ohne nennt keinen" % text)
+	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+	pruefe(einsatz.funde.is_empty() and not einsatz._meldung.text.contains("Fund") and not _hinweis(einsatz).contains("Funde"),
+			"Ein Raum ohne Gegenstand bringt keinen Fund")
+	await _gehe_durch(einsatz, HINTEN)
+	var geraeumt: bool = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+	pruefe(geraeumt and einsatz.funde.size() == 1 and einsatz.funde[0] == zweiter.gegenstand
+			and einsatz._meldung.text == "Fund: " + text and _hinweis(einsatz).contains("Funde: 1"),
+			"Der geräumte Raum gibt seinen Gegenstand als Fund, mit Meldung im Bild")
+	await process_frame
+	var meldung: Label = einsatz._meldung
+	var gitter := einsatz._karten_felder[0].get_parent() as GridContainer
+	var karte: Rect2 = gitter.get_global_rect()
+	var hinweis: Rect2 = einsatz._hinweis.get_global_rect()
+	var spalten: int = werte.hoelle_spalten
+	var kartenbreite: float = spalten * einsatz._karten_felder[0].custom_minimum_size.x + (spalten - 1) * gitter.get_theme_constant("h_separation")
+	var bereich: Rect2 = _textbereich(meldung, meldung.text)
+	pruefe(meldung.visible and meldung.get_line_count() == 1 and meldung.size.x == 1600.0 and is_equal_approx(karte.size.x, kartenbreite)
+			and not bereich.intersects(karte) and not bereich.intersects(hinweis),
+			"Die Meldung des Funds überschneidet bei 1600 px Breite weder die Karte noch den Hinweis (x %.0f bis %.0f, Karte ab x %.0f)" % [
+			bereich.position.x, bereich.end.x, karte.position.x])
+	var frei: bool = true
+	for platz: String in HoellenEinsatz.PLATZ_TEXTE:
+		for seltenheit: String in HoellenEinsatz.SELTENHEIT_TEXTE:
+			var laengster: Rect2 = _textbereich(meldung, "Fund: %s, %s" % [HoellenEinsatz.PLATZ_TEXTE[platz], HoellenEinsatz.SELTENHEIT_TEXTE[seltenheit]])
+			frei = frei and not laengster.intersects(karte) and not laengster.intersects(hinweis)
+	pruefe(frei, "Auch mit jedem anderen Platz und jeder Seltenheit bleibt die Meldung frei von Karte und Hinweis")
+	pruefe(welt.rng.state == zufall and welt.tag == 0 and welt.held.rucksack.is_empty(),
+			"Erzeugen, Anzeigen und Betreten der Karte lassen den Zufall der Welt unverändert")
+	einsatz.held.position = Vector3.ZERO
+	await _klick("rueckkehr")
+	var ohne_fund: float = werte.ritual_grunddauer + werte.ritual_dauer_je_beute * einsatz.beute
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.RITUAL and is_equal_approx(einsatz.halte_dauer, ohne_fund + werte.ritual_dauer_je_fund),
+			"Der Fund verlängert das Ritual um den festen Wert (%.1f s statt %.1f s)" % [einsatz.halte_dauer, ohne_fund])
+	await _raeume(einsatz, HoellenEinsatz.Phase.RITUAL, einsatz.halte_dauer + 3.0)
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.ausgang.funde.size() == 1
+			and welt.held.rucksack.size() == 1 and welt.held.rucksack[0] == zweiter.gegenstand and welt.statistik["gegenstaende"] == 1
+			and _hinweis(einsatz).contains("Von 1 Fund kommt 1 am Thron an."),
+			"Nach dem Ritual liegt der Fund im Rucksack, die Anzeige nennt ihn")
 
 
 ## Fehlerfall: Tod im zweiten Raum, ein Teil der Beute geht verloren, die Welt zählt einen Tod.
@@ -388,6 +549,41 @@ func _teste_tod_im_zweiten_raum() -> void:
 	await warte(0.1)
 	pruefe(current_scene == einsatz and einsatz.phase == HoellenEinsatz.Phase.ENDE and welt.statistik["energie"] == 1,
 			"In einer Welt von außen startet R den Einsatz nicht neu")
+
+
+## Fehlerfall der Funde: Mit drei Funden stirbt der Held. Genau einer kommt an,
+## derselbe Seed ergibt denselben Verlust, Ausrüstung und Rucksack bleiben.
+func _teste_tod_mit_drei_funden() -> void:
+	var werte: KampfWerte = _werte()
+	werte.hoelle_gegenstand_chance_je_reihe = 1.0
+	var welt: Welt = _neue_welt()
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = 11
+	var im_rucksack: Dictionary = Gegenstand.erzeuge(welt.werte, zufall, 1, 0)
+	var angelegt: Dictionary = Gegenstand.erzeuge(welt.werte, zufall, 1, 0)
+	welt.held.rucksack.append(im_rucksack.duplicate(true))
+	welt.held.plaetze[angelegt["platz"]] = angelegt.duplicate(true)
+	var vergleich: Welt = _neue_welt()
+	vergleich.held.rucksack = welt.held.rucksack.duplicate(true)
+	vergleich.held.plaetze = welt.held.plaetze.duplicate(true)
+	var option: Option = _energie(welt)
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, option, werte)
+	for raum in 3:
+		await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 10.0)
+		if raum < 2:
+			await _gehe_durch(einsatz, HINTEN)
+	var funde: Array[Dictionary] = einsatz.funde.duplicate(true)
+	einsatz.held.nimm_schaden(1000.0, einsatz.held.position + Vector3.RIGHT, 0.0)
+	await warte(0.2)
+	var rucksack: Array[Dictionary] = welt.held.rucksack
+	pruefe(funde.size() == 3 and einsatz.ausgang != null and einsatz.ausgang.art == "tod" and welt.held.tode == 1
+			and rucksack.size() == 2 and rucksack[0] == im_rucksack and rucksack[1] in funde and welt.statistik["gegenstaende"] == 1
+			and welt.held.plaetze[angelegt["platz"]] == angelegt,
+			"Nach einem Tod mit drei Funden kommt genau einer an, angelegte Ausrüstung und Rucksack bleiben")
+	pruefe(_hinweis(einsatz).contains("Von 3 Funden kommt 1 am Thron an."), "Die Anzeige nennt, wie viele Funde ankommen")
+	pruefe(vergleich.fuehre_aus(option, Welt.Ausgang.new("tod", einsatz.ausgang.beute, funde)).is_empty()
+			and vergleich.held.rucksack == rucksack and vergleich.rng.state == welt.rng.state,
+			"Derselbe Seed ergibt denselben Verlust")
 
 
 ## Der Tod ist auch im Ritual der Notrückruf.
@@ -421,7 +617,10 @@ func _teste_abbruch_durch_welt() -> void:
 			abschnitt.linie = welt.werte.linien_je_abschnitt - 1
 			abschnitt.zustand = 0.01
 			welt.profil.endkampf = 1.0 if grund == "rueckruf" else 0.0
-		var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
+		# Jeder Raum bringt einen Gegenstand.
+		var werte: KampfWerte = _werte()
+		werte.hoelle_gegenstand_chance_je_reihe = 1.0
+		var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
 		var gemeldet: Array[Welt.Ausgang] = []
 		einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
 		await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
@@ -435,13 +634,14 @@ func _teste_abbruch_durch_welt() -> void:
 		pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.is_empty() and gemeldet.size() == 1
 				and welt.tag == 1 and welt.statistik["energie"] == 1 and welt.ende == ("" if grund == "rueckruf" else grund)
 				and welt.statistik["endkaempfe"] == (0 if grund == "zeitlimit" else 1)
-				and einsatz.beute > 0.0 and welt.beute_unaufgeteilt == 4.0 and welt.held.tode == 0 and welt.held.regeneration == 0,
-				"Abbruch (%s): Ein Einsatztag vergeht, Beute und Tod werden nicht verbucht" % grund)
+				and einsatz.beute > 0.0 and welt.beute_unaufgeteilt == 4.0 and welt.held.tode == 0 and welt.held.regeneration == 0
+				and einsatz.ausgang.funde.size() == 1 and welt.held.rucksack.is_empty() and welt.statistik["gegenstaende"] == 0,
+				"Abbruch (%s): Ein Einsatztag vergeht, Beute, Funde und Tod werden nicht verbucht" % grund)
 		var meldung: String = "Zum Thron zurückgerufen" if grund == "rueckruf" else "Die Welt ist beendet"
 		var ursache: String = "Die Front hat die Basis erreicht." if grund == "rueckruf" else (
 				"der Thron ist gefallen" if grund == "thron" else "das Zeitlimit ist erreicht")
 		pruefe(einsatz._meldung.text == meldung and _hinweis(einsatz).contains(ursache)
-				and _hinweis(einsatz).contains("Die Beute bleibt in der Hölle.") and not _hinweis(einsatz).contains("kommen"),
+				and _hinweis(einsatz).contains("Beute und Funde bleiben in der Hölle.") and not _hinweis(einsatz).contains("kommen"),
 				"Abbruch (%s): Meldung und Hinweis geben den tatsächlichen Abschluss an" % grund)
 
 
@@ -556,6 +756,18 @@ func _teste_ungueltiger_auftrag() -> void:
 	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
 	pruefe(leer and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("keinen Imp") and welt.tag == 0,
 			"Eine Karte ohne Räume oder mit einem Raum ohne Gegner spielt der Einsatz nicht")
+	var ungueltige_chance: bool = true
+	for chance: float in [-0.1, 1.5, NAN]:
+		werte = _werte()
+		werte.hoelle_gegenstand_chance_je_reihe = chance
+		einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+		ungueltige_chance = ungueltige_chance and einsatz.phase == HoellenEinsatz.Phase.ENDE \
+				and einsatz.fehler.contains("hoelle_gegenstand_chance_je_reihe") and _hinweis(einsatz) == einsatz.fehler
+	welt.werte.gegenstand_reihen_je_guete = 0
+	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
+	pruefe(ungueltige_chance and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("kein Gegenstand")
+			and welt.tag == 0 and welt.statistik["energie"] == 0,
+			"Mit einer Chance auf Gegenstände außerhalb von 0 bis 1 oder ohne gültige Güte beginnt der Einsatz nicht und nennt den Grund")
 
 
 ## Als eigene Szene gestartet legt der Einsatz eine Welt an, und R startet einen neuen.

@@ -46,6 +46,7 @@ func _lauf() -> void:
 	await _teste_fehlstart()
 	await _teste_attribute_im_einsatz()
 	await _teste_talente_im_spiel()
+	await _teste_funde_im_spiel()
 	_entferne_spielstand()
 	var ordner: String = "user://".path_join(_messordner)
 	for datei: String in DirAccess.get_files_at(ordner):
@@ -68,6 +69,7 @@ func _kampf_werte() -> KampfWerte:
 	werte.erscheinen_abstand = 0.05
 	werte.ritual_grunddauer = 0.5
 	werte.ritual_dauer_je_beute = 0.1
+	werte.ritual_dauer_je_fund = 0.1
 	werte.ritual_wellen_abstand = 0.6
 	werte.verteidigung_dauer = 1.0
 	werte.verteidigung_wellen_abstand = 0.6
@@ -913,6 +915,54 @@ func _teste_talente_im_spiel() -> void:
 			and werte.ausweichen_unverwundbar == grund.ausweichen_unverwundbar and werte.held_hieb_schaden_faktor == 1.0,
 			"Nach dem Neustart gelten im Einsatz die ersten zwei Talente des Bollwerks, die weiteren nicht (Leben %.0f)" % (
 			einsatz.held.leben if einsatz != null else 0.0))
+
+
+## Funde im Spiel: Nach einer Rückkehr mit zwei Funden liegen beide im Rucksack
+## und im Spielstand. Einen ungültigen Fund lehnt die Welt ab, und die Spielzeiten
+## führen den Einsatz als „abgelehnt“, auch nach einem Neustart.
+func _teste_funde_im_spiel() -> void:
+	var mit_funden: Callable = func() -> KampfWerte:
+		var werte: KampfWerte = _kampf_werte()
+		werte.hoelle_gegenstand_chance_je_reihe = 1.0
+		return werte
+	var welt: Welt = _neue_welt()
+	var spiel: Spiel = await _neues_spiel(welt, mit_funden)
+	_druecke(spiel, ENERGIE)
+	await warte(0.05)
+	var hoelle := spiel.einsatz as HoellenEinsatz
+	await _besiege_bis(hoelle, func() -> bool: return hoelle.phase != HoellenEinsatz.Phase.KAMPF, 10.0)
+	var ort: Vector2 = hoelle.karte.raum(hoelle.platz).vor_wand(KampfProbe.Seite.HINTEN, -1.0)
+	hoelle.held.position = Vector3(ort.x, 0.0, ort.y)
+	await warte(0.1)
+	await _besiege_bis(hoelle, func() -> bool: return hoelle.phase == HoellenEinsatz.Phase.FREI and hoelle.geraeumt == 2, 10.0)
+	hoelle.held.position = Vector3.ZERO
+	await _klick("rueckkehr")
+	await _besiege_bis(hoelle, func() -> bool: return hoelle.ausgang != null, 20.0)
+	var funde: Array[Dictionary] = hoelle.funde
+	var gesichert: Welt = Spielstand.lade(_pfad, SimWerte.new()).welt
+	pruefe(hoelle.ausgang != null and hoelle.ausgang.art == "erfolg" and funde.size() == 2 and welt.held.rucksack == funde
+			and gesichert != null and gesichert.held.rucksack == funde,
+			"Nach einer Rückkehr mit zwei Funden liegen beide im Rucksack der Welt und im Spielstand")
+
+	welt = _neue_welt()
+	spiel = await _neues_spiel(welt, _kampf_werte)
+	_druecke(spiel, ENERGIE)
+	await warte(0.05)
+	var vorher: Array = _abdruck(welt)
+	hoelle = spiel.einsatz as HoellenEinsatz
+	hoelle.funde.append({"platz": "schild", "seltenheit": "selten", "guete": 1, "boni": []})
+	await _spiele(spiel, "tod")
+	var zeiten: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	pruefe(hoelle.fehler.begins_with("Fund 1 des Ausgangs ist ungültig.") and hoelle._meldung.text == "Ausgang abgelehnt"
+			and _abdruck(welt) == vorher and welt.held.rucksack.is_empty() and _sichtbar(spiel, "Weiter"),
+			"Einen ungültigen Fund lehnt die Welt mit einer Meldung ab und bleibt unverändert")
+	var eintrag: Array = [["energie", 1, zeiten["einsaetze"][0][2], "abgelehnt"]]
+	pruefe(zeiten["einsaetze"] == eintrag, "Die Spielzeiten führen den abgelehnten Einsatz als „abgelehnt“")
+	spiel = await _neues_spiel(null, _kampf_werte)
+	var neu: Dictionary = spiel._zeiten.stand()
+	pruefe(spiel.welt != null and spiel.welt.held.tode == 0 and spiel.welt.tag == 0 and neu["kennung"] == zeiten["kennung"]
+			and neu["einsaetze"] == eintrag and _text(spiel, "Meldung").is_empty(),
+			"Nach einem Neustart übernimmt das Spiel die Spielzeiten mit dem abgelehnten Einsatz")
 
 
 ## Ein Kampfwert, wie der Heldenbogen ihn schreibt.

@@ -253,10 +253,13 @@ func _starte_einsatz(option: Option) -> void:
 	_zeiten.wechsle(Spielzeiten.Phase.EINSATZ)
 
 
-## Die Welt hat den Ausgang verbucht. Ein Sicherungsfehler steht auf dem Ergebnisbildschirm.
+## Die Welt hat den Ausgang verbucht oder abgelehnt. Ein Sicherungsfehler steht
+## auf dem Ergebnisbildschirm.
 func _einsatz_beendet(ausgang: Welt.Ausgang) -> void:
 	var art: String = ausgang.art
-	if not welt.ende.is_empty():
+	if not einsatz.fehler.is_empty():
+		art = "abgelehnt"
+	elif not welt.ende.is_empty():
 		art = "weltende"
 	elif einsatz.option.art == "energie" and welt.statistik["endkaempfe"] > _endkaempfe_beim_start:
 		art = "rueckruf"
