@@ -240,7 +240,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 
 Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 
-- **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49).
+- **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52.
 - **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48).
 - **4d Einheiten und Ressourcensystem:** Art der Einheiten und Konter-Einheiten, Verwendung des Erzes der Basis (Abschnitt 10). Begonnen: getrennte Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45), Erz als Fund in der Hölle (T47).
 
