@@ -77,7 +77,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T37](T37.md) | Erste Fähigkeit aus Talenten: Rundumschlag | 4a | P2 | done |
 | [T38](T38.md) | Gegenstände und Ausrüstung in der Weltsimulation | 4a | P1 | done |
 | [T39](T39.md) | Gegenstände in der Hölle finden | 4a | P1 | done |
-| [T40](T40.md) | Ausrüstung am Thron anlegen | 4a | P1 | todo |
+| [T40](T40.md) | Ausrüstung am Thron anlegen | 4a | P1 | done |
 | [T41](T41.md) | Teil 4a abnehmen | 4a | P1 | todo |
 | [T42](T42.md) | Fähigkeit Eiserne Haut | 4a | P2 | todo |
 | [T43](T43.md) | Fähigkeit Feuerlanze | 4a | P2 | todo |

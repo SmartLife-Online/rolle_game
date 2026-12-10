@@ -47,6 +47,7 @@ func _lauf() -> void:
 	await _teste_attribute_im_einsatz()
 	await _teste_talente_im_spiel()
 	await _teste_funde_im_spiel()
+	await _teste_ausruestung_im_spiel()
 	_entferne_spielstand()
 	var ordner: String = "user://".path_join(_messordner)
 	for datei: String in DirAccess.get_files_at(ordner):
@@ -965,6 +966,51 @@ func _teste_funde_im_spiel() -> void:
 			"Nach einem Neustart übernimmt das Spiel die Spielzeiten mit dem abgelehnten Einsatz")
 
 
+## Ausrüstung im Spiel: Ein angelegter Gegenstand steht direkt nach dem Anlegen im
+## Spielstand, ohne Namen. Anlegen aus dem leeren Rucksack zeigt die Meldung der
+## Welt und ändert nichts. Nach einem Neustart zeigt der Heldenbogen ihn wieder,
+## und der Held beginnt den Einsatz mit dem Leben, das der Heldenbogen nennt.
+func _teste_ausruestung_im_spiel() -> void:
+	var grund := KampfWerte.new()
+	var ruestung: Dictionary = {"platz": "ruestung", "seltenheit": "gewoehnlich", "guete": 2, "boni": [{"attribut": "zaehigkeit", "betrag": 3}]}
+	var welt: Welt = _neue_welt()
+	welt.held.rucksack.append(ruestung.duplicate(true))
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	_druecke(spiel, "Ansicht")
+	var ohne: String = _text(spiel, "Kampfwerte")
+	_druecke(spiel, "Anlegen_0")
+	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	pruefe(welt.held.plaetze["ruestung"] == ruestung and welt.held.rucksack.is_empty() and held.plaetze == welt.held.plaetze
+			and held.rucksack.is_empty() and _text(spiel, "Meldung").is_empty(),
+			"Der angelegte Gegenstand steht direkt nach dem Anlegen im Spielstand")
+	var datei: String = FileAccess.get_file_as_bytes(_pfad).hex_encode()
+	pruefe(_text(spiel, "Angelegt_ruestung") == "Angelegt: Gewöhnliche Rüstung der Güte 2" and held.plaetze["ruestung"] == ruestung
+			and datei.contains("ruestung".to_utf8_buffer().hex_encode()) and not datei.contains("Rüstung".to_utf8_buffer().hex_encode())
+			and not datei.contains("Güte".to_utf8_buffer().hex_encode()),
+			"Der Name des Gegenstands steht im Bild, im Spielstand steht keiner")
+	var gezeigt: String = _text(spiel, "Kampfwerte")
+	var leben: float = grund.held_leben + 3.0 * grund.zaehigkeit_leben_je_punkt
+	pruefe(gezeigt != ohne and gezeigt.begins_with("Leben: %s\n" % _kampfwert(leben)) and ohne.begins_with("Leben: %s\n" % _kampfwert(grund.held_leben))
+			and gezeigt.get_slice("\n", 1) == ohne.get_slice("\n", 1),
+			"Der Heldenbogen zeigt das Leben mit dem Bonus der Rüstung, der Schaden bleibt (%s)" % gezeigt.get_slice("\n", 0))
+
+	var vorher: Array = _abdruck(welt)
+	spiel.schirm.lege_an(0)
+	pruefe(_text(spiel, "Meldung") == "Im Rucksack liegt kein Gegenstand an Stelle 0, er enthält 0." and _abdruck(welt) == vorher
+			and _abdruck(Spielstand.lade(_pfad, SimWerte.new()).welt) == vorher and _text(spiel, "Kampfwerte") == gezeigt,
+			"Anlegen aus dem leeren Rucksack zeigt die Meldung der Welt, Plätze, Kampfwerte und Spielstand bleiben")
+
+	spiel = await _neues_spiel(null, _kampf_werte)
+	pruefe(spiel.welt != welt and _abdruck(spiel.welt) == vorher and _text(spiel, "Angelegt_ruestung") == "Angelegt: Gewöhnliche Rüstung der Güte 2"
+			and _text(spiel, "Kampfwerte") == gezeigt, "Nach dem Neustart zeigt der Heldenbogen denselben Gegenstand und dieselben Kampfwerte")
+	_druecke(spiel, ENERGIE)
+	await warte(0.05)
+	var einsatz: Einsatz = spiel.einsatz
+	pruefe(einsatz != null and einsatz.fehler.is_empty() and is_equal_approx(einsatz.held.leben, leben)
+			and gezeigt.begins_with("Leben: %s\n" % _kampfwert(einsatz.held.leben)),
+			"Im Einsatz beginnt der Held mit dem Leben, das der Heldenbogen zeigt (%.0f)" % (einsatz.held.leben if einsatz != null else 0.0))
+
+
 ## Ein Kampfwert, wie der Heldenbogen ihn schreibt.
 func _kampfwert(wert: float) -> String:
 	return str(roundi(wert)) if is_equal_approx(wert, roundf(wert)) else ("%.1f" % wert).replace(".", ",")
@@ -975,7 +1021,7 @@ func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.statistik.duplicate(),
 			welt.held.energie, welt.held.kraft, welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration,
-			welt.held.tode,
+			welt.held.tode, welt.held.rucksack.duplicate(true), welt.held.plaetze.duplicate(true),
 			welt.fuerst.budget, welt.kirche.reserve]
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.befestigung,

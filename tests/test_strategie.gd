@@ -17,6 +17,7 @@ func _lauf() -> void:
 	await _teste_kampfwerte_im_heldenbogen()
 	await _teste_talente_im_heldenbogen()
 	await _teste_rundumschlag_im_heldenbogen()
+	await _teste_ausruestung_im_heldenbogen()
 	await _teste_einsatz_und_regeneration()
 	await _teste_ende()
 	await _teste_eigene_welt()
@@ -82,7 +83,8 @@ func _abgelehnt(schirm: StrategieTeil, aktion: Callable) -> bool:
 func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.statistik.duplicate(), welt.held.energie,
-			welt.held.kraft, welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration, welt.held.tode]
+			welt.held.kraft, welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration, welt.held.tode,
+			welt.held.rucksack.duplicate(true), welt.held.plaetze.duplicate(true)]
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
 				abschnitt.befestigung, abschnitt.durchbruch_tage])
@@ -495,6 +497,143 @@ func _teste_rundumschlag_im_heldenbogen() -> void:
 			"Ein Punkt in Stärke hebt den gezeigten Schaden des Rundumschlags")
 
 
+## Der Heldenbogen zeigt die vier Plätze und den Rucksack: je Gegenstand Name,
+## Farbe der Seltenheit und Boni, im Rucksack dazu den Unterschied zum angelegten.
+## Angelegt wird über die Welt. Ein angelegter Gegenstand ändert die Kampfwerte,
+## ein Tausch nimmt die Boni des alten zurück. Was nicht gilt, lehnt die Welt ab.
+func _teste_ausruestung_im_heldenbogen() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var bogen := schirm.find_child("Heldenbogen", true, false) as Heldenbogen
+	_druecke(schirm, "Ansicht")
+	var tabellen: bool = Heldenbogen.PLATZ_ENDUNGEN.size() == SimWerte.GEGENSTAND_PLAETZE.size() \
+			and Heldenbogen.SELTENHEIT_VARIANTEN.size() == SimWerte.GEGENSTAND_SELTENHEITEN.size()
+	for platz: String in SimWerte.GEGENSTAND_PLAETZE:
+		tabellen = tabellen and Heldenbogen.PLATZ_ENDUNGEN.has(platz) and HoellenEinsatz.PLATZ_TEXTE.has(platz)
+		for attribut: String in SimWerte.GEGENSTAND_PLAETZE[platz]:
+			tabellen = tabellen and Heldenbogen.ATTRIBUT_NAMEN.has(attribut)
+	var farben: Array[Color] = []
+	for seltenheit: String in SimWerte.GEGENSTAND_SELTENHEITEN:
+		var variante: StringName = Heldenbogen.SELTENHEIT_VARIANTEN.get(seltenheit, &"")
+		var farbe: Color = schirm.theme.get_color(&"font_color", variante)
+		tabellen = tabellen and schirm.theme.has_color(&"font_color", variante) and not farbe in farben \
+				and schirm.theme.get_type_variation_base(variante) == &"Label"
+		farben.append(farbe)
+	pruefe(tabellen, "Jeder Platz hat Name und Endung, jedes Attribut der Boni einen Namen und jede Seltenheit eine eigene Farbe im Theme")
+	pruefe(Heldenbogen.gegenstand_name({"platz": "waffe", "seltenheit": "gewoehnlich", "guete": 1, "boni": []}) == "Gewöhnliche Waffe der Güte 1"
+			and Heldenbogen.gegenstand_name({"platz": "amulett", "seltenheit": "selten", "guete": 5, "boni": []}) == "Seltenes Amulett der Güte 5",
+			"Der Name eines Gegenstands entsteht aus Seltenheit, Platz und Güte")
+
+	var frei: bool = _text(schirm, "RucksackStand") == "Im Rucksack: 0 Gegenstände" and welt.held.plaetze.size() == 4
+	for platz: String in welt.held.plaetze:
+		frei = frei and _text(schirm, "Angelegt_%s" % platz) == "Angelegt: nichts" and _fach(schirm, platz).is_empty()
+	pruefe(frei and _text(schirm, "Kampfwerte") == _kampfwerte(grund) and not _label(schirm, "RucksackFehler").visible,
+			"Ohne Gegenstände zeigt der Heldenbogen vier freie Plätze, einen leeren Rucksack und die Grundwerte")
+	# Fehlerfall: leerer Rucksack.
+	var texte: PackedStringArray = _texte(bogen)
+	pruefe(_abgelehnt(schirm, schirm.lege_an.bind(0))
+			and _text(schirm, "Meldung") == "Im Rucksack liegt kein Gegenstand an Stelle 0, er enthält 0." and _texte(bogen) == texte,
+			"Anlegen aus einem leeren Rucksack zeigt die Meldung der Welt, Plätze und Kampfwerte bleiben")
+
+	var ruestung: Dictionary = {"platz": "ruestung", "seltenheit": "selten", "guete": 2,
+			"boni": [{"attribut": "zaehigkeit", "betrag": 3}, {"attribut": "staerke", "betrag": 1}]}
+	var helm: Dictionary = {"platz": "helm", "seltenheit": "aussergewoehnlich", "guete": 3,
+			"boni": [{"attribut": "macht", "betrag": 2}, {"attribut": "macht", "betrag": 3}, {"attribut": "zaehigkeit", "betrag": 2}]}
+	var schwache: Dictionary = {"platz": "ruestung", "seltenheit": "gewoehnlich", "guete": 1, "boni": [{"attribut": "zaehigkeit", "betrag": 2}]}
+	welt.held.kraft = 1
+	welt.held.attribute["staerke"] = 1
+	for gegenstand: Dictionary in [ruestung, helm, schwache]:
+		welt.held.rucksack.append(gegenstand.duplicate(true))
+	schirm.aktualisiere()
+	var nur_punkte := KampfWerte.new()
+	var gilt: String = HeldWerte.wende_an(nur_punkte, welt.held.attribute, welt.held.talente)
+	pruefe(_text(schirm, "RucksackStand") == "Im Rucksack: 3 Gegenstände" and _fach(schirm, "ruestung") == PackedStringArray([
+			"Gegenstand_0", "Boni_0", "Unterschied_0", "Anlegen_0", "Gegenstand_2", "Boni_2", "Unterschied_2", "Anlegen_2"])
+			and _fach(schirm, "helm") == PackedStringArray(["Gegenstand_1", "Boni_1", "Unterschied_1", "Anlegen_1"])
+			and _fach(schirm, "waffe").is_empty() and _fach(schirm, "amulett").is_empty(),
+			"Der Rucksack steht je Platz im Bild, jeder Gegenstand mit einem Knopf zum Anlegen")
+	pruefe(_text(schirm, "Gegenstand_0") == "Seltene Rüstung der Güte 2" and _label(schirm, "Gegenstand_0").theme_type_variation == &"Selten"
+			and _text(schirm, "Boni_0") == "Stärke +1, Zähigkeit +3"
+			and _text(schirm, "Gegenstand_1") == "Außergewöhnlicher Helm der Güte 3"
+			and _label(schirm, "Gegenstand_1").theme_type_variation == &"Aussergewoehnlich" and _text(schirm, "Boni_1") == "Zähigkeit +2, Macht +5"
+			and _text(schirm, "Gegenstand_2") == "Gewöhnliche Rüstung der Güte 1"
+			and _label(schirm, "Gegenstand_2").theme_type_variation == &"Gewoehnlich" and _text(schirm, "Boni_2") == "Zähigkeit +2",
+			"Je Gegenstand stehen der Name, die Seltenheit als Farbe und die Boni je Attribut da")
+	pruefe(gilt.is_empty() and _text(schirm, "Unterschied_0") == "Der Platz ist frei." and _text(schirm, "Kampfwerte") == _kampfwerte(nur_punkte)
+			and _attribute(schirm) == "Stärke: 1, Zähigkeit: 0, Macht: 0",
+			"Ein Gegenstand im Rucksack ändert die Kampfwerte nicht, sein Platz steht als frei da")
+
+	# Happy Path: anlegen.
+	_druecke(schirm, "Anlegen_0")
+	var erwartet := KampfWerte.new()
+	var stand: Dictionary[String, int] = {"staerke": 2, "zaehigkeit": 3, "macht": 0}
+	gilt = HeldWerte.wende_an(erwartet, stand, welt.held.talente)
+	pruefe(welt.held.plaetze["ruestung"] == ruestung and welt.held.rucksack == [helm, schwache] and _text(schirm, "Meldung").is_empty()
+			and _text(schirm, "Angelegt_ruestung") == "Angelegt: Seltene Rüstung der Güte 2"
+			and _label(schirm, "Angelegt_ruestung").theme_type_variation == &"Selten"
+			and _text(schirm, "AngelegtBoni_ruestung") == "Stärke +1, Zähigkeit +3" and _text(schirm, "RucksackStand") == "Im Rucksack: 2 Gegenstände",
+			"„Anlegen“ legt den Gegenstand über die Welt auf seinen Platz, der Heldenbogen zeigt ihn dort")
+	pruefe(gilt.is_empty() and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet) and _text(schirm, "Kampfwerte") != _kampfwerte(nur_punkte)
+			and _text(schirm, "Kampfwerte").begins_with("Leben: %s\n" % _wert(grund.held_leben + 3.0 * grund.zaehigkeit_leben_je_punkt))
+			and _text(schirm, "Naechster_zaehigkeit") == "Nächster Punkt: Leben %s" % _wert(grund.held_leben + 4.0 * grund.zaehigkeit_leben_je_punkt),
+			"Der angelegte Gegenstand ändert die Kampfwerte nach seinen Boni und der Wirkung je Punkt (%s)" % _text(
+			schirm, "Kampfwerte").get_slice("\n", 0))
+	pruefe(welt.held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 0} and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 1"
+			and _attribute(schirm) == "Stärke: 1 +1 Ausrüstung, Zähigkeit: 0 +3 Ausrüstung, Macht: 0",
+			"Die verteilten Punkte bleiben, die Boni der Ausrüstung stehen daneben")
+	pruefe(_text(schirm, "Unterschied_1") == "Zum angelegten: Stärke -1, Zähigkeit -1" and _text(schirm, "Unterschied_0") == "Der Platz ist frei.",
+			"Im Rucksack steht der Unterschied zum angelegten Gegenstand desselben Platzes")
+
+	# Tausch: Die Boni des alten Gegenstands gelten nicht mehr.
+	_druecke(schirm, "Anlegen_1")
+	erwartet = KampfWerte.new()
+	stand = {"staerke": 1, "zaehigkeit": 2, "macht": 0}
+	gilt = HeldWerte.wende_an(erwartet, stand, welt.held.talente)
+	welt.held.rucksack.append(schwache.duplicate(true))
+	schirm.aktualisiere()
+	pruefe(gilt.is_empty() and welt.held.plaetze["ruestung"] == schwache and welt.held.rucksack == [helm, ruestung, schwache]
+			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
+			and _text(schirm, "Angelegt_ruestung") == "Angelegt: Gewöhnliche Rüstung der Güte 1"
+			and _attribute(schirm) == "Stärke: 1, Zähigkeit: 0 +2 Ausrüstung, Macht: 0",
+			"Ein Tausch nimmt die Boni des alten Gegenstands zurück, er liegt wieder im Rucksack")
+	pruefe(_text(schirm, "Unterschied_1") == "Zum angelegten: Stärke +1, Zähigkeit +1"
+			and _text(schirm, "Unterschied_2") == "Zum angelegten: kein Unterschied",
+			"Der Unterschied gilt dem neuen angelegten Gegenstand, ein gleicher zeigt keinen")
+
+	# Fehlerfälle: Index außerhalb des Rucksacks und ein Gegenstand, der nicht gilt.
+	texte = _texte(bogen)
+	pruefe(_abgelehnt(schirm, schirm.lege_an.bind(7))
+			and _text(schirm, "Meldung") == "Im Rucksack liegt kein Gegenstand an Stelle 7, er enthält 3."
+			and _abgelehnt(schirm, schirm.lege_an.bind(-1)) and _texte(bogen) == texte,
+			"Anlegen mit einem ungültigen Index zeigt die Meldung der Welt, Plätze und Kampfwerte bleiben")
+	welt.held.rucksack.append({"platz": "schild", "seltenheit": "selten", "guete": 1, "boni": []})
+	schirm.aktualisiere()
+	pruefe(_label(schirm, "RucksackFehler").visible and _text(schirm, "RucksackFehler").begins_with("Der Gegenstand an Stelle 3 des Rucksacks ist ungültig.")
+			and _text(schirm, "RucksackFehler").contains("schild") and schirm.find_child("Anlegen_3", true, false) == null
+			and _abgelehnt(schirm, schirm.lege_an.bind(3)) and _text(schirm, "Meldung").contains("lässt sich nicht anlegen"),
+			"Ein ungültiger Gegenstand im Rucksack steht mit Stelle und Grund im Bild und lässt sich nicht anlegen")
+	# Ein Bonus verdeckt keine negativen Punkte: -1 Zähigkeit mit angelegtem Bonus +2 bleibt abgelehnt.
+	welt.held.attribute["zaehigkeit"] = -1
+	schirm.aktualisiere()
+	var grund_negativ: String = HeldWerte.wende_an(KampfWerte.new(), welt.held.attribute, welt.held.talente)
+	pruefe(welt.held.plaetze["ruestung"] == schwache and grund_negativ.contains("zaehigkeit")
+			and _text(schirm, "Kampfwerte") == grund_negativ and _text(schirm, "Naechster_zaehigkeit") == grund_negativ,
+			"Negative verteilte Punkte nennt der Heldenbogen als Grund, auch wenn ein Bonus sie ausgleichen würde")
+
+
+func _label(schirm: StrategieTeil, knoten: String) -> Label:
+	return schirm.find_child(knoten, true, false) as Label
+
+
+## Die Namen der Knoten im Fach eines Platzes: die Gegenstände des Rucksacks für diesen Platz.
+func _fach(schirm: StrategieTeil, platz: String) -> PackedStringArray:
+	var namen: PackedStringArray = []
+	for knoten: Node in schirm.find_child("Fach_%s" % platz, true, false).get_children():
+		namen.append(knoten.name)
+	return namen
+
+
 ## Der Stand je Talent eines Zweigs im Heldenbogen, in der Reihenfolge im Bild.
 func _staende(schirm: StrategieTeil, zweig: String) -> String:
 	var staende: PackedStringArray = []
@@ -569,6 +708,7 @@ func _teste_einsatz_und_regeneration() -> void:
 ## Nach dem Ende der Welt gilt keine Handlung mehr.
 func _teste_ende() -> void:
 	var welt: Welt = _neue_welt()
+	welt.held.rucksack.append({"platz": "helm", "seltenheit": "gewoehnlich", "guete": 1, "boni": [{"attribut": "macht", "betrag": 1}]})
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	welt.energie_front = 5.0
 	welt.beute_unaufgeteilt = 5.0
@@ -581,7 +721,7 @@ func _teste_ende() -> void:
 	pruefe(_text(schirm, "HeldStatus") == "Die Welt ist beendet: der Thron ist gefallen." and _einsaetze(schirm).is_empty()
 			and _text(schirm, "Kopf").contains("Ende nach"), "Das Ende der Welt steht im Bild")
 	var gesperrt: bool = true
-	for knoten: String in ["TagBeenden", "Aufteilen", "Befestigen0", "Zuweisen0", "Aufsteigen", "Verteilen_macht", "Waehlen_klinge"]:
+	for knoten: String in ["TagBeenden", "Aufteilen", "Befestigen0", "Zuweisen0", "Aufsteigen", "Verteilen_macht", "Waehlen_klinge", "Anlegen_0"]:
 		gesperrt = gesperrt and _abgelehnt(schirm, _druecke.bind(schirm, knoten)) and _text(schirm, "Meldung") == "Die Welt ist beendet."
 	pruefe(gesperrt, "Nach dem Ende der Welt zeigt jede Handlung eine Meldung")
 

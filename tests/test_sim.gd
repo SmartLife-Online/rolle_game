@@ -690,12 +690,21 @@ func _teste_ausruestung() -> void:
 			and punkte == [held.freie_attributpunkte(), held.freie_talentpunkte()]
 			and held.attribute == {"staerke": 0, "zaehigkeit": 0, "macht": 0},
 			"Angelegte Ausrüstung ändert weder Stufe noch freie Punkte, verteilte Attribute oder die Kosten des Aufstiegs")
+	# Wirksame Attribute für den gespielten Kampf: verteilte Punkte plus Boni der angelegten Gegenstände.
+	held.attribute["zaehigkeit"] = 1
+	var wirksam: Dictionary[String, int] = held.wirksame_attribute()
+	wirksam["staerke"] = 9
+	pruefe(held.wirksame_attribute() == {"staerke": 0, "zaehigkeit": 1, "macht": 5}
+			and held.attribute == {"staerke": 0, "zaehigkeit": 1, "macht": 0} and held.freie_attributpunkte() == 7,
+			"Die wirksamen Attribute sind die verteilten Punkte plus die Boni der angelegten Gegenstände, die verteilten Punkte bleiben")
 	# Regression: Mit abgeschalteter Regel ist die wirksame Kraft die Stufe, auch mit angelegter Ausrüstung.
 	werte.schalte_ab("ausruestung")
 	pruefe(not werte.ausruestung_aktiv and held.ausruestungswert() == 5 and held.wirksame_kraft() == 4.0
 			and ohne == [held.todeschance(2), held.erfolgschance(2), held.fuerst_chance(), held.endkampf_chance(0),
-			held.verteidigungsstaerke()], "Mit abgeschalteter Regel ist die wirksame Kraft gleich `kraft`")
+			held.verteidigungsstaerke()] and held.wirksame_attribute() == held.attribute,
+			"Mit abgeschalteter Regel ist die wirksame Kraft gleich `kraft`, und die wirksamen Attribute sind die verteilten Punkte")
 	werte.ausruestung_aktiv = true
+	held.attribute["zaehigkeit"] = 0
 	var angelegt: Dictionary = held.plaetze.duplicate(true)
 	var getragen: Array = held.rucksack.duplicate(true)
 	pruefe(welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("tod")).is_empty() and held.tode == 1

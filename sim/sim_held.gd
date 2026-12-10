@@ -61,6 +61,22 @@ func wirksame_kraft() -> float:
 	return kraft + ausruestungswert() * _werte.ausruestung_kraft_je_punkt
 
 
+## Attribute für den gespielten Kampf: die verteilten Punkte und, solange die
+## Regel gilt, die Boni der angelegten Gegenstände. `attribute` bleibt unverändert.
+## Ist ein verteilter Wert negativ, kommen keine Boni hinzu, damit HeldWerte den
+## Stand ablehnt, statt dass ein Bonus den Fehler verdeckt.
+func wirksame_attribute() -> Dictionary[String, int]:
+	var wirksam: Dictionary[String, int] = attribute.duplicate()
+	if not _werte.ausruestung_aktiv or wirksam.values().any(func(wert: int) -> bool: return wert < 0):
+		return wirksam
+	for platz: String in plaetze:
+		for bonus: Dictionary in plaetze[platz].get("boni", []):
+			var name_attribut: String = bonus["attribut"]
+			var betrag: int = bonus["betrag"]
+			wirksam[name_attribut] = wirksam.get(name_attribut, 0) + betrag
+	return wirksam
+
+
 ## Index 0 ist der Verteidigungseinsatz, 1 bis 3 die Höllentiefe.
 func todeschance(index: int) -> float:
 	return clampf(_profil.tod[index] * pow(1.0 - _werte.kraft_tod, wirksame_kraft()), 0.01, 0.95)

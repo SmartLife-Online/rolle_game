@@ -3,7 +3,7 @@ extends PanelContainer
 ## Der Strategie-Teil der Basis: die Frontabschnitte mit ihren Linien und der
 ## Prognose, dazu Energie, Versorgung und die Wahl des Tages. Ein Knopf oben
 ## wechselt zum Heldenbogen (heldenbogen.gd) und zurück. Dort steigt der Held auf,
-## verteilt Punkte und wählt Talente.
+## verteilt Punkte, wählt Talente und legt Gegenstände an.
 ##
 ## Alle Zahlen und Handlungen kommen aus der Welt (sim/welt.gd), der Bildschirm
 ## kennt keine Regel. Was nicht gilt, lehnt die Welt ab, und ihre Meldung steht
@@ -144,6 +144,11 @@ func verteile_attribut(name_attribut: String) -> void:
 
 func waehle_talent(zweig: String) -> void:
 	_handle(welt.waehle_talent(zweig))
+
+
+## Legt den Gegenstand an dieser Stelle des Rucksacks an.
+func lege_an(index: int) -> void:
+	_handle(welt.lege_an(index))
 
 
 ## Zeigt den Heldenbogen statt der Basis oder umgekehrt. Die Welt bleibt unverändert.
@@ -331,6 +336,7 @@ func _baue() -> void:
 	_heldenbogen.aufstieg_gewaehlt.connect(steige_auf)
 	_heldenbogen.attribut_gewaehlt.connect(verteile_attribut)
 	_heldenbogen.talent_gewaehlt.connect(waehle_talent)
+	_heldenbogen.anlegen_gewaehlt.connect(lege_an)
 	alles.add_child(_heldenbogen)
 
 	_meldung = _text(alles, "Meldung", &"Meldung")

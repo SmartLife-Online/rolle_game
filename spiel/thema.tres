@@ -73,12 +73,16 @@ corner_radius_bottom_left = 4
 
 [resource]
 default_font_size = 20
+Aussergewoehnlich/base_type = &"Label"
+Aussergewoehnlich/colors/font_color = Color(0.82, 0.55, 1, 1)
 Button/colors/font_color = Color(0.93, 0.88, 0.8, 1)
 Button/colors/font_hover_color = Color(1, 0.95, 0.88, 1)
 Button/colors/font_pressed_color = Color(1, 0.95, 0.88, 1)
 Button/styles/hover = SubResource("knopf_darueber")
 Button/styles/normal = SubResource("knopf")
 Button/styles/pressed = SubResource("knopf_gedrueckt")
+Gewoehnlich/base_type = &"Label"
+Gewoehnlich/colors/font_color = Color(0.9, 0.86, 0.8, 1)
 HBoxContainer/constants/separation = 16
 Hintergrund/base_type = &"PanelContainer"
 Hintergrund/styles/panel = SubResource("hintergrund")
@@ -89,6 +93,8 @@ Label/colors/font_color = Color(0.9, 0.86, 0.8, 1)
 Meldung/base_type = &"Label"
 Meldung/colors/font_color = Color(1, 0.5, 0.36, 1)
 PanelContainer/styles/panel = SubResource("feld")
+Selten/base_type = &"Label"
+Selten/colors/font_color = Color(0.5, 0.72, 1, 1)
 Titel/base_type = &"Label"
 Titel/colors/font_color = Color(1, 0.62, 0.3, 1)
 Titel/font_sizes/font_size = 24

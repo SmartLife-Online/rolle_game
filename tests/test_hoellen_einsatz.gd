@@ -35,6 +35,7 @@ func _lauf() -> void:
 	await _teste_talente_im_einsatz()
 	await _teste_talente_ohne_geltung()
 	await _teste_rundumschlag_im_einsatz()
+	await _teste_ausruestung_im_einsatz()
 	OS.remove_logger(_meldungen)
 
 
@@ -1038,6 +1039,57 @@ func _teste_rundumschlag_im_einsatz() -> void:
 			print("  --      Die Figur des Helden fehlt (%s), die Meldung zum Clip ist nur mit Assets prüfbar" % grund.held_figur)
 			pruefe(held.figur == null and _meldungen.mit("Figur des Helden nicht ladbar: " + grund.held_figur) == 1,
 					"Ohne Clip und ohne Assets: Der Held besteht aus Grundformen, die Meldung nennt den Pfad")
+
+
+## Ausrüstung im Einsatz. Regression: Mit Attributen und ohne angelegte Gegenstände
+## sind die Kampfwerte wie zuvor. Happy Path: Eine angelegte Rüstung mit Bonus auf
+## Zähigkeit hebt das Leben beim Start um Bonus mal Wirkung je Punkt. Ein Tausch
+## nimmt die Boni des alten Gegenstands zurück.
+func _teste_ausruestung_im_einsatz() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 1
+	welt.held.attribute = {"staerke": 1, "zaehigkeit": 0, "macht": 1}
+	var ruestung: Dictionary = {"platz": "ruestung", "seltenheit": "gewoehnlich", "guete": 2, "boni": [{"attribut": "zaehigkeit", "betrag": 3}]}
+	var waffe: Dictionary = {"platz": "waffe", "seltenheit": "selten", "guete": 2,
+			"boni": [{"attribut": "staerke", "betrag": 2}, {"attribut": "macht", "betrag": 1}]}
+	var schwache: Dictionary = {"platz": "waffe", "seltenheit": "gewoehnlich", "guete": 1, "boni": [{"attribut": "staerke", "betrag": 1}]}
+	for gegenstand: Dictionary in [ruestung, waffe, schwache]:
+		welt.held.rucksack.append(gegenstand.duplicate(true))
+	var nur_punkte: KampfWerte = _werte()
+	var gilt: String = HeldWerte.wende_an(nur_punkte, welt.held.attribute, welt.held.talente)
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
+	pruefe(gilt.is_empty() and einsatz.fehler.is_empty() and _heldenwerte(einsatz.werte) == _heldenwerte(nur_punkte)
+			and _talentwerte(einsatz.werte) == _talentwerte(grund) and einsatz.held.leben == grund.held_leben,
+			"Mit Attributen und ohne angelegte Gegenstände sind die Kampfwerte wie zuvor, der Rucksack zählt nicht")
+
+	pruefe(welt.lege_an(0).is_empty() and welt.lege_an(0).is_empty() and welt.held.plaetze["ruestung"] == ruestung
+			and welt.held.plaetze["waffe"] == waffe, "Die Welt legt Rüstung und Waffe an")
+	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
+	var leben: float = grund.held_leben + 3.0 * grund.zaehigkeit_leben_je_punkt
+	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF and is_equal_approx(einsatz.held.leben, leben)
+			and leben > grund.held_leben, "Mit der angelegten Rüstung beginnt der Held mit so viel mehr Leben, wie Bonus und Wirkung je Punkt ergeben (%.0f)"
+			% einsatz.held.leben)
+	pruefe(is_equal_approx(einsatz.werte.schlag_schaden[0], grund.schlag_schaden[0] * (1.0 + 3.0 * grund.staerke_schaden_je_punkt))
+			and is_equal_approx(einsatz.held.glut, grund.glut_max + 2.0 * grund.macht_glut_je_punkt)
+			and is_equal_approx(einsatz.werte.stoss_schaden, grund.stoss_schaden * (1.0 + 2.0 * grund.macht_zauber_schaden_je_punkt))
+			and welt.held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 1} and welt.held.freie_attributpunkte() == 0,
+			"Die Boni der Waffe zählen zu den verteilten Punkten in Stärke und Macht, die verteilten Punkte bleiben")
+
+	pruefe(welt.lege_an(0).is_empty() and welt.held.plaetze["waffe"] == schwache and welt.held.rucksack == [waffe],
+			"Die Welt tauscht die Waffe gegen die schwächere")
+	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
+	pruefe(einsatz.fehler.is_empty() and is_equal_approx(einsatz.werte.schlag_schaden[0], grund.schlag_schaden[0] * (1.0 + 2.0 * grund.staerke_schaden_je_punkt))
+			and is_equal_approx(einsatz.held.glut, grund.glut_max + grund.macht_glut_je_punkt) and is_equal_approx(einsatz.held.leben, leben),
+			"Nach dem Tausch gelten die Boni der alten Waffe nicht mehr, die der Rüstung bleiben")
+
+	# Fehlerfall: Ein Bonus verdeckt keine negativen Punkte. -1 Stärke mit angelegtem Bonus +1 bleibt abgelehnt.
+	welt.held.attribute["staerke"] = -1
+	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
+	pruefe(welt.held.plaetze["waffe"] == schwache and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.gegner.is_empty()
+			and einsatz.fehler == HeldWerte.wende_an(KampfWerte.new(), welt.held.attribute, welt.held.talente)
+			and einsatz.fehler.contains("staerke"),
+			"Mit negativen verteilten Punkten beginnt der Einsatz nicht, auch wenn ein Bonus sie ausgleichen würde")
 
 
 ## Sammelt Fehlermeldungen des Spiels (push_error), um Meldungen mit Pfad zu prüfen.
