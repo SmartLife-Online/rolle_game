@@ -118,3 +118,7 @@ Geänderte Werte: `imp_hieb_abklingzeit` 1,0 → 0,6 s, `brecher_hieb_abklingzei
 
 Mit 4,5 m bietet der Kreis genug Platz zum Ausweichen, mit 3,0 m war er zu klein.
 Geänderte Werte: `ritual_radius` und `verteidigung_radius` 3,0 → 4,5 m.
+
+## 10. Dezember 2026, Glut für den Stoß aus T34 (KI, ohne Spielen)
+
+Geänderte Werte: `stoss_abklingzeit` 6,0 → 1,0 s, die Glut begrenzt jetzt den Stoß. Neu sind `glut_max` (100), `glut_je_treffer` (3 je getroffenem Gegner), `glut_je_sekunde` (2, nur mit Gegnern im Raum) und `stoss_glut` (40). Die volle Glut reicht für zwei Stöße, ohne Treffer füllt die Zeit die Kosten eines Stoßes in 20 Sekunden. Noch nicht gesehen.

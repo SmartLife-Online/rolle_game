@@ -110,6 +110,13 @@ func _teste_halten_schliesst_durchbruch() -> void:
 			and is_equal_approx(einsatz.halte_dauer, werte.verteidigung_dauer) and einsatz.rng.seed == hash([welt.seed_wert, welt.tag]),
 			"Der Einsatz beginnt am offenen Durchbruch, der Held steht im Kreis, der Zufall folgt aus Seed und Tag der Welt")
 
+	# Glut: Der Stoß kostet sie auch im Einsatz.
+	await _klick("stoss")
+	var glut_nach_stoss: float = einsatz.held.glut
+	pruefe(einsatz.gegner.is_empty() and is_equal_approx(glut_nach_stoss, werte.glut_max - werte.stoss_glut)
+			and absf(einsatz._glut_balken.value - glut_nach_stoss / werte.glut_max * 100.0) < 0.02,
+			"Der Stoß kostet im Einsatz Glut, der Balken zeigt sie (Glut %.1f)" % glut_nach_stoss)
+
 	# Außerhalb des Kreises kommen die Wellen, die Zeit läuft nicht.
 	einsatz.held.position = Vector3(werte.verteidigung_radius + 2.0, 0.0, 0.0)
 	einsatz.held.leben = 50.0
@@ -127,6 +134,8 @@ func _teste_halten_schliesst_durchbruch() -> void:
 			and _hinweis(einsatz).contains("in den Kreis!"), "Außerhalb des Kreises läuft die Zeit nicht, der Hinweis steht im Bild")
 	pruefe(welt.tag == 0 and abschnitt.durchbruch_tage == welt.werte.durchbruch_dauer and welt.statistik["verteidigen"] == 0,
 			"Solange der Einsatz läuft, ist die Welt unverändert")
+	pruefe(einsatz.held.glut > glut_nach_stoss and einsatz.held.glut <= werte.glut_max,
+			"Mit Gegnern im Raum wächst die Glut über die Zeit (Glut %.1f nach %.1f)" % [einsatz.held.glut, glut_nach_stoss])
 
 	await _spiele_bis(einsatz, "erfolg")
 	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.ausgang.beute == 0.0 and einsatz.fehler.is_empty()
@@ -139,9 +148,12 @@ func _teste_halten_schliesst_durchbruch() -> void:
 			and _hinweis(einsatz) == "Der Durchbruch in Abschnitt 2 ist geschlossen.",
 			"Danach sind keine Gegner mehr da, das Ergebnis steht im Bild")
 	var endzeit: float = einsatz._spielzeit
+	einsatz.held.aendere_glut(-1.0)
+	var glut_am_ende: float = einsatz.held.glut
 	await warte(1.0)
 	pruefe(endzeit > 0.0 and einsatz._spielzeit == endzeit and einsatz.gegner.is_empty() and welt.tag == 1,
 			"Nach dem Ausgang steht der Einsatz: keine Zeit, keine Wellen, kein zweiter Tag")
+	pruefe(glut_am_ende < werte.glut_max and einsatz.held.glut == glut_am_ende, "Ohne Gegner im Raum wächst die Glut nicht")
 
 
 func _teste_halten_mit_lebendem_gegner() -> void:

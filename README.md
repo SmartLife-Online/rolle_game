@@ -61,10 +61,12 @@ Starten mit `godot --path . res://kampf_probe/kampf_probe.tscn`, im Editor die S
 | Maus | zielen |
 | Linke Maustaste | Schlagfolge aus drei Treffern, der dritte trifft breiter und härter |
 | Rechte Maustaste halten und loslassen | schwerer Schlag, länger geladen ist er stärker, ab 60 % Ladung unterbricht er auch den Brecher |
-| Q | dämonischer Stoß, wirft Gegner im Umkreis zurück, Abklingzeit 6 Sekunden |
+| Q | dämonischer Stoß, wirft Gegner im Umkreis zurück, kostet 40 Glut |
 | Leertaste oder Umschalt | ausweichen mit kurzer Unverwundbarkeit, bricht auch das Aufladen und das Ausschwingen eines Schlags ab |
 | R | neu starten |
 | Esc | beenden |
+
+Glut ist der Vorrat für Zauber, der Balken unter dem Leben zeigt sie. Der Held beginnt mit 100. Jeder Gegner, den ein Schlag trifft, bringt 3 Glut. Solange Gegner im Raum sind, kommen 2 je Sekunde dazu. Reicht die Glut nicht, löst der Stoß nicht aus, und die Anzeige meldet „Zu wenig Glut“. Die Glut gilt ebenso in den Einsätzen.
 
 Gegner:
 - **Imp** (rot): schnell und schwach. Eine rote Linie am Boden kündigt seinen Sprung an.

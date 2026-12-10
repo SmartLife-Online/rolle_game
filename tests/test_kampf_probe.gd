@@ -12,6 +12,8 @@ func _lauf() -> void:
 	await _teste_schlagfolge()
 	await _teste_schwerer_schlag_unterbricht_brecher()
 	await _teste_stoss()
+	await _teste_glut()
+	await _teste_stoss_ohne_glut()
 	await _teste_imp_sprung()
 	await _teste_ausweichen_vor_dem_sprung()
 	await _teste_bodenschlag()
@@ -107,20 +109,144 @@ func _teste_schwerer_schlag_unterbricht_brecher() -> void:
 	pruefe(held.leben == werte.held_leben, "Der unterbrochene Bodenschlag trifft nicht")
 
 
+## Werte ohne Glut über die Zeit, damit die Glut nur durch Stoß und Treffer
+## wechselt. Höchstwert und Kosten stehen fest, damit die Tests nicht an den
+## Startwerten in kampf_werte.gd hängen: Die volle Glut reicht für zwei Stöße.
+func _werte_ohne_glut_ueber_zeit() -> KampfWerte:
+	var werte := KampfWerte.new()
+	werte.glut_je_sekunde = 0.0
+	werte.glut_max = 100.0
+	werte.stoss_glut = 40.0
+	return werte
+
+
 func _teste_stoss() -> void:
-	var probe := await _neue_probe(false)
+	var werte := _werte_ohne_glut_ueber_zeit()
+	var probe := await _neue_probe(false, werte)
 	var held := probe.held
 	var links := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3(-2.0, 0.0, 0.0), true)
 	var rechts := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3(2.0, 0.0, 0.0), true)
+	pruefe(held.glut == werte.glut_max, "Der Held beginnt mit voller Glut")
 	await _klick("stoss")
 	await warte(0.3)
 	pruefe(links.leben < links.max_leben and rechts.leben < rechts.max_leben, "Der Stoß trifft Gegner auf beiden Seiten")
 	pruefe(links.position.distance_to(held.position) > 3.0 and rechts.position.distance_to(held.position) > 3.0, "Der Stoß wirft Gegner zurück")
-	pruefe(held.stoss_bereitschaft < 0.2, "Der Stoß hat eine Abklingzeit")
+	pruefe(is_equal_approx(held.glut, werte.glut_max - werte.stoss_glut), "Der Stoß kostet %d Glut (Glut %.1f)" % [
+			roundi(werte.stoss_glut), held.glut])
+	pruefe(_balken_zeigt_glut(probe), "Der Balken zeigt die Glut")
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
 	var leben_vorher := links.leben
+	var glut_vorher := held.glut
 	await _klick("stoss")
-	await warte(0.1)
-	pruefe(links.leben == leben_vorher, "Während der Abklingzeit gibt es keinen zweiten Stoß")
+	pruefe(held._stoss_wartet > 0.0 and held.zustand == Held.Zustand.FREI and links.leben == leben_vorher
+			and held.glut == glut_vorher and probe._glut_fehlt_rest == 0.0,
+			"Während der Abklingzeit gibt es keinen zweiten Stoß, Glut und Zustand des Helden bleiben")
+	await warte_bis(func() -> bool: return held._stoss_wartet <= 0.0, werte.stoss_abklingzeit + 1.0)
+	await _klick("stoss")
+	pruefe(held.zustand == Held.Zustand.STOSS and is_equal_approx(held.glut, werte.glut_max - 2.0 * werte.stoss_glut),
+			"Nach der Abklingzeit fällt der zweite Stoß und kostet wieder Glut")
+
+	# In der Abklingzeit mit zu wenig Glut: Die Anzeige meldet die fehlende Glut.
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
+	var wartet_vorher: float = held._stoss_wartet
+	leben_vorher = links.leben
+	glut_vorher = held.glut
+	await _klick("stoss")
+	pruefe(wartet_vorher > 0.0 and glut_vorher < werte.stoss_glut and probe._glut_fehlt_rest > 0.0,
+			"Fehlt in der Abklingzeit die Glut, meldet die Anzeige das")
+	pruefe(held.zustand == Held.Zustand.FREI and links.leben == leben_vorher and held.glut == glut_vorher
+			and held._stoss_wartet < wartet_vorher,
+			"Dabei bleiben Glut und Zustand des Helden, und die Abklingzeit beginnt nicht neu")
+
+
+## Zeigt der Balken den Anteil der Glut am Höchstwert?
+func _balken_zeigt_glut(probe: KampfProbe) -> bool:
+	return absf(probe._glut_balken.value - probe.held.glut / probe.werte.glut_max * 100.0) < 0.02
+
+
+## Happy Path: Der Stoß kostet Glut, jeder getroffene Gegner füllt sie, über die
+## Zeit wächst sie nur, solange Gegner im Raum sind.
+func _teste_glut() -> void:
+	var werte := _werte_ohne_glut_ueber_zeit()
+	# Ohne Rückstoß bleiben die Gegner in Reichweite der Schläge.
+	werte.stoss_rueckstoss = 0.0
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var quer: Vector3 = held.blick.cross(Vector3.UP)
+	var links := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.6 + quer * 0.6, true)
+	var rechts := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.6 - quer * 0.6, true)
+	await _klick("stoss")
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
+	var nach_stoss: float = held.glut
+	var leben_links: float = links.leben
+	var leben_rechts: float = rechts.leben
+	await _klick("angriff_leicht")
+	await warte_bis(func() -> bool: return links.leben < leben_links and rechts.leben < leben_rechts, 0.4)
+	pruefe(is_equal_approx(nach_stoss, werte.glut_max - werte.stoss_glut)
+			and is_equal_approx(held.glut, nach_stoss + 2.0 * werte.glut_je_treffer),
+			"Nach dem Stoß füllt ein Schlag die Glut je getroffenem Gegner (Glut %.1f nach %.1f)" % [held.glut, nach_stoss])
+	pruefe(_balken_zeigt_glut(probe), "Der Balken folgt der Glut")
+
+	probe = await _neue_probe(false, werte)
+	held = probe.held
+	held.aendere_glut(-50.0)
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
+	Input.action_press("angriff_schwer")
+	await warte(0.3)
+	Input.action_release("angriff_schwer")
+	await warte_bis(func() -> bool: return brecher.leben < brecher.max_leben, 0.4)
+	pruefe(is_equal_approx(held.glut, werte.glut_max - 50.0 + werte.glut_je_treffer), "Auch der schwere Schlag füllt die Glut je Treffer")
+	held.aendere_glut(werte.glut_max)
+	pruefe(held.glut == werte.glut_max, "Die Glut steigt nicht über den Höchstwert")
+
+	# Über die Zeit, mit den Werten aus kampf_werte.gd.
+	probe = await _neue_probe(false)
+	held = probe.held
+	werte = probe.werte
+	var halb: float = werte.glut_max * 0.5
+	held.aendere_glut(halb - held.glut)
+	await warte(0.5)
+	pruefe(held.glut == halb, "Ohne Gegner im Raum wächst die Glut nicht")
+	probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 8.0, true)
+	await warte(0.5)
+	var gewachsen: float = held.glut - halb
+	var erwartet: float = werte.glut_je_sekunde * 0.5
+	pruefe(erwartet > 0.0 and absf(gewachsen - erwartet) < 0.05,
+			"Mit einem Gegner im Raum wächst die Glut um glut_je_sekunde (%.2f in 0,5 s, erwartet %.2f)" % [gewachsen, erwartet])
+
+
+## Fehlerfall: Ohne genug Glut löst der Stoß nicht aus, und die Anzeige zeigt es.
+func _teste_stoss_ohne_glut() -> void:
+	var werte := _werte_ohne_glut_ueber_zeit()
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var links := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3(-2.0, 0.0, 0.0), true)
+	var rechts := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + Vector3(2.0, 0.0, 0.0), true)
+	held.aendere_glut(werte.stoss_glut - 1.0 - held.glut)
+	var glut_vorher: float = held.glut
+	await warte(0.05)
+	pruefe(probe._glut_text.text.contains("Stoß (Q)") and probe._glut_text.modulate.a < 1.0,
+			"Reicht die Glut nicht für den Stoß, ist sein Text in der Anzeige blass")
+	await _klick("stoss")
+	await warte(0.05)
+	pruefe(held.zustand == Held.Zustand.FREI and held.rolle() != "stoss", "Ohne genug Glut bleibt der Held frei")
+	pruefe(links.leben == links.max_leben and rechts.leben == rechts.max_leben, "Ohne genug Glut trifft der Stoß keinen Gegner")
+	pruefe(held.glut == glut_vorher and is_zero_approx(held._stoss_wartet), "Die Glut bleibt, und es beginnt keine Abklingzeit")
+	pruefe(probe._glut_text.text == "Zu wenig Glut" and probe._glut_text.modulate.a == 1.0,
+			"Die Anzeige meldet die fehlende Glut")
+	await warte(KampfProbe.GLUT_FEHLT_DAUER + 0.1)
+	pruefe(probe._glut_text.text.contains("Stoß (Q)"), "Danach zeigt die Anzeige wieder die Kosten des Stoßes")
+	await _klick("stoss")
+	pruefe(probe._glut_fehlt_rest > 0.0, "Ein zweiter Versuch meldet die fehlende Glut erneut")
+	held.aendere_glut(1.0)
+	await warte(0.05)
+	pruefe(probe._glut_text.text.contains("Stoß (Q)") and probe._glut_text.modulate == Color.WHITE
+			and probe._glut_balken.modulate == Color.WHITE,
+			"Reicht die Glut wieder, endet der Hinweis vor seiner Zeit")
+	await _klick("stoss")
+	pruefe(links.leben < links.max_leben and is_zero_approx(held.glut), "Mit genau genug Glut fällt der Stoß")
+	await warte(0.05)
+	pruefe(probe._glut_text.text.contains("Stoß (Q)"), "Nach dem Stoß kehrt der überholte Hinweis nicht zurück")
 
 
 func _teste_imp_sprung() -> void:

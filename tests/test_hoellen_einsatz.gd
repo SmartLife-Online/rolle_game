@@ -290,6 +290,14 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 			and _hinweis(einsatz).contains("F – Rückkehr-Ritual: den Kreis %d Sekunden" % ceili(einsatz.ritual_dauer_jetzt())),
 			"Nach dem Raum sind die Ausgänge offen, Beute und Dauer des Rituals stehen im Bild")
 
+	# Glut: Der Stoß kostet sie auch im Einsatz. Im geräumten Raum wächst sie nicht.
+	await _klick("stoss")
+	var glut_nach_stoss: float = einsatz.held.glut
+	await warte(0.5)
+	pruefe(is_equal_approx(glut_nach_stoss, werte.glut_max - werte.stoss_glut) and einsatz.held.glut == glut_nach_stoss
+			and absf(einsatz._glut_balken.value - glut_nach_stoss / werte.glut_max * 100.0) < 0.02,
+			"Der Stoß kostet im Einsatz Glut, im geräumten Raum wächst sie nicht, der Balken zeigt sie (Glut %.1f)" % einsatz.held.glut)
+
 	# Der Held läuft selbst durch den hinteren Ausgang.
 	_stelle(einsatz, HINTEN, 1.5)
 	Input.action_press("hoch")
@@ -303,6 +311,8 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	var getragen: float = erster.beute + zweiter.beute
 	pruefe(geraeumt and is_equal_approx(einsatz.beute, getragen) and zweiter.beute > erster.beute and einsatz.geraeumt == 2,
 			"Der tiefere Raum bringt mehr Beute als der erste (%.1f nach %.1f)" % [zweiter.beute, erster.beute])
+	pruefe(einsatz.held.glut > glut_nach_stoss and einsatz.held.glut <= werte.glut_max,
+			"Mit Gegnern im Raum wächst die Glut über die Zeit (Glut %.1f nach %.1f)" % [einsatz.held.glut, glut_nach_stoss])
 
 	# Zurück in den geräumten Raum: keine Gegner, keine Beute.
 	await _gehe_durch(einsatz, VORN)

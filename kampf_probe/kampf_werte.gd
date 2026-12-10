@@ -49,12 +49,22 @@ var schwer_volle_wucht_ab: float = 0.6
 var schwer_ausholen: float = 0.06
 var schwer_nachlauf: float = 0.4
 
+# Glut: der Vorrat für Zauber. Der Held beginnt jeden Kampf mit voller Glut.
+var glut_max: float = 100.0
+## Glut je Gegner, den ein Schlag der Schlagfolge oder der schwere Schlag trifft.
+var glut_je_treffer: float = 3.0
+## Glut je Sekunde, nur solange Gegner im Raum sind.
+var glut_je_sekunde: float = 2.0
+
 # Dämonischer Stoß: trifft alle Gegner im Umkreis und wirft sie zurück.
 var stoss_radius: float = 4.0
 var stoss_schaden: float = 12.0
 var stoss_rueckstoss: float = 16.0
 var stoss_wucht: int = 3
-var stoss_abklingzeit: float = 6.0
+## Kosten in Glut. Die Glut begrenzt, wie oft der Stoß fällt.
+var stoss_glut: float = 40.0
+## Kurze Sperre nach dem Stoß. Wie oft er fällt, begrenzt die Glut (stoss_glut).
+var stoss_abklingzeit: float = 1.0
 var stoss_nachlauf: float = 0.3
 
 # Ausweichen

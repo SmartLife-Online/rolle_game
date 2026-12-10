@@ -14,6 +14,9 @@ const HILFE_KAMPF: String = "WASD bewegen · Maus zielen · Linke Maustaste: Sch
 ## ist von der Kamera aus die ferne Wand, bei -z.
 enum Seite { HINTEN, VORN, LINKS, RECHTS }
 
+## So lange zeigt die Anzeige, dass die Glut für einen Zauber fehlte, in Sekunden.
+const GLUT_FEHLT_DAUER: float = 0.8
+
 const WAND_DICKE: float = 1.0
 const WAND_HOEHE: float = 1.6
 
@@ -51,7 +54,10 @@ var _feuer: Array[OmniLight3D] = []
 ## Alle Knoten des Raums, damit baue_raum_neu() ihn ersetzen kann.
 var _raum_knoten: Array[Node] = []
 var _leben_balken: ProgressBar
-var _stoss_balken: ProgressBar
+var _glut_balken: ProgressBar
+var _glut_text: Label
+## Restzeit des Hinweises auf fehlende Glut, in echter Zeit.
+var _glut_fehlt_rest: float = 0.0
 var _info: Label
 var _meldung: Label
 var _meldung_rest: float = 0.0
@@ -75,6 +81,8 @@ func _ready() -> void:
 	_baue_kamera()
 	_baue_anzeige()
 	held.leben_geaendert.connect(func(leben: float, maximum: float) -> void: _leben_balken.value = leben / maximum * 100.0)
+	held.glut_geaendert.connect(_glut_geaendert)
+	held.glut_fehlt.connect(func() -> void: _glut_fehlt_rest = GLUT_FEHLT_DAUER)
 	_pause_rest = werte.erste_welle_nach
 
 
@@ -415,13 +423,35 @@ func _kamera_folgen(echt: float) -> void:
 
 
 func _anzeige_aktualisieren(echt: float) -> void:
-	_stoss_balken.value = held.stoss_bereitschaft * 100.0
+	_glut_anzeigen(echt)
 	_info.text = _info_text()
 	_meldung_rest -= echt
 	_meldung.visible = _meldung_rest > 0.0
 	_schaden_blende.color.a = maxf(0.0, _schaden_blende.color.a - echt * 1.5)
 	for i in _feuer.size():
 		_feuer[i].light_energy = 2.2 + 0.35 * sin(_echtzeit * 9.0 + i * 1.7) + 0.2 * sin(_echtzeit * 23.0 + i * 3.1)
+
+
+## Reicht die Glut wieder für den Stoß, ist der Hinweis auf fehlende Glut
+## überholt. Er endet hier und nicht erst in der Anzeige, sonst kehrte er nach
+## einem gelungenen Stoß für seine Restzeit zurück.
+func _glut_geaendert(glut: float, maximum: float) -> void:
+	_glut_balken.value = glut / maximum * 100.0
+	if glut >= werte.stoss_glut:
+		_glut_fehlt_rest = 0.0
+
+
+## Der Text neben dem Balken der Glut: blass, solange die Glut nicht für den
+## Stoß reicht, und kurz rot nach einem Stoß, der deshalb nicht auslöste.
+func _glut_anzeigen(echt: float) -> void:
+	_glut_fehlt_rest = maxf(0.0, _glut_fehlt_rest - echt)
+	var fehlte: bool = _glut_fehlt_rest > 0.0
+	_glut_text.text = "Zu wenig Glut" if fehlte else "Glut · Stoß (Q) kostet %d" % roundi(werte.stoss_glut)
+	if fehlte:
+		_glut_text.modulate = Color(1.0, 0.3, 0.25)
+	else:
+		_glut_text.modulate = Color.WHITE if held.glut >= werte.stoss_glut else Color(1.0, 1.0, 1.0, 0.45)
+	_glut_balken.modulate = Color(1.0, 0.45, 0.4) if fehlte else Color.WHITE
 
 
 ## Die Zeile unter den Balken.
@@ -681,12 +711,11 @@ func _baue_anzeige() -> void:
 
 	_leben_balken = _balken(Vector2(24.0, 20.0), Vector2(340.0, 22.0), Color(0.75, 0.12, 0.1))
 	ebene.add_child(_leben_balken)
-	_stoss_balken = _balken(Vector2(24.0, 50.0), Vector2(170.0, 10.0), Color(0.6, 0.2, 0.9))
-	ebene.add_child(_stoss_balken)
-	var stoss_text := _text(14, Color(0.8, 0.7, 0.9))
-	stoss_text.text = "Stoß (Q)"
-	stoss_text.position = Vector2(202.0, 44.0)
-	ebene.add_child(stoss_text)
+	_glut_balken = _balken(Vector2(24.0, 48.0), Vector2(340.0, 12.0), Color(1.0, 0.55, 0.1))
+	ebene.add_child(_glut_balken)
+	_glut_text = _text(14, Color(1.0, 0.8, 0.6))
+	_glut_text.position = Vector2(372.0, 43.0)
+	ebene.add_child(_glut_text)
 
 	_info = _text(18, Color(0.95, 0.85, 0.8))
 	_info.position = Vector2(24.0, 68.0)
@@ -710,9 +739,10 @@ func _baue_anzeige() -> void:
 
 func _balken(ort: Vector2, groesse: Vector2, farbe: Color) -> ProgressBar:
 	var balken := ProgressBar.new()
+	# Vor der Größe: Mit Prozentzahl wäre der Balken mindestens so hoch wie die Schrift.
+	balken.show_percentage = false
 	balken.position = ort
 	balken.size = groesse
-	balken.show_percentage = false
 	balken.value = 100.0
 	var fuellung := StyleBoxFlat.new()
 	fuellung.bg_color = farbe

@@ -9,6 +9,9 @@ extends CharacterBody3D
 ## (rolle()), die Clips ändern nichts am Kampf.
 
 signal leben_geaendert(leben: float, maximum: float)
+signal glut_geaendert(glut: float, maximum: float)
+## Der Spieler wollte stoßen, aber die Glut reicht nicht.
+signal glut_fehlt
 signal gestorben
 
 enum Zustand { FREI, SCHLAG, LADEN, SCHWER, STOSS, AUSWEICHEN, TOT }
@@ -32,11 +35,11 @@ const OHNE_WEITERSPIELEN: Array[String] = []
 var werte: KampfWerte
 var probe: KampfProbe
 var leben: float
+## Vorrat für Zauber, 0 bis KampfWerte.glut_max. Ändern nur über aendere_glut().
+var glut: float
 var zustand: Zustand = Zustand.FREI
 ## Blickrichtung auf dem Boden, normiert. Folgt der Maus.
 var blick: Vector3 = Vector3.FORWARD
-## Bereitschaft des Stoßes, 0 bis 1, für die Anzeige.
-var stoss_bereitschaft: float = 1.0
 ## Hülle der Figur aus KampfWerte.held_figur. null bedeutet Grundformen.
 var figur: Node3D
 ## Spielt die Clips der Figur. null ohne Figur.
@@ -73,6 +76,7 @@ func _init(kampf_werte: KampfWerte, kampf_probe: KampfProbe) -> void:
 	werte = kampf_werte
 	probe = kampf_probe
 	leben = werte.held_leben
+	glut = werte.glut_max
 	name = "Held"
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	collision_layer = EBENE_HELD
@@ -285,6 +289,15 @@ func heilen(menge: float) -> void:
 	leben_geaendert.emit(leben, werte.held_leben)
 
 
+## Füllt die Glut bis zum Höchstwert, eine negative Menge verbraucht sie.
+func aendere_glut(menge: float) -> void:
+	var neu: float = clampf(glut + menge, 0.0, werte.glut_max)
+	if neu == glut:
+		return
+	glut = neu
+	glut_geaendert.emit(glut, werte.glut_max)
+
+
 func _sterben() -> void:
 	zustand = Zustand.TOT
 	_ladering.visible = false
@@ -303,13 +316,16 @@ func _physics_process(delta: float) -> void:
 	_stoss_wartet = maxf(0.0, _stoss_wartet - delta)
 	_ausweichen_wartet = maxf(0.0, _ausweichen_wartet - delta)
 	_kette_offen = maxf(0.0, _kette_offen - delta)
-	stoss_bereitschaft = 1.0 - _stoss_wartet / werte.stoss_abklingzeit
 	_blitz = maxf(0.0, _blitz - delta)
 	_treffer_rest = maxf(0.0, _treffer_rest - delta) if zustand == Zustand.FREI else 0.0
 	_aktualisiere_aussehen()
 	if zustand == Zustand.TOT:
 		_spiele_rolle()
 		return
+	# Über die Zeit füllt sich die Glut nur im Kampf. Sonst lohnte es sich, vor
+	# jedem Raum auf volle Glut zu warten.
+	if not probe.gegner.is_empty():
+		aendere_glut(werte.glut_je_sekunde * delta)
 
 	var eingabe := Input.get_vector("links", "rechts", "hoch", "runter")
 	var richtung := Vector3(eingabe.x, 0.0, eingabe.y)
@@ -362,7 +378,7 @@ func _ziele() -> void:
 func _pruefe_neue_aktion(richtung: Vector3) -> void:
 	if Input.is_action_just_pressed("ausweichen") and _ausweichen_wartet <= 0.0:
 		_ausweichen_beginnen(richtung)
-	elif Input.is_action_just_pressed("stoss") and _stoss_wartet <= 0.0:
+	elif Input.is_action_just_pressed("stoss") and _darf_stossen():
 		_stoss_ausfuehren()
 	elif Input.is_action_just_pressed("angriff_leicht"):
 		_schlag_beginnen(_schlag_nr if _kette_offen > 0.0 else 0)
@@ -419,6 +435,7 @@ func _schlag_treffen() -> void:
 	probe.zeige_bogen(position, blick, werte.schlag_reichweite[nr], werte.schlag_winkel[nr], farbe)
 	var treffer: int = probe.treffe_im_bogen(position, blick, werte.schlag_reichweite[nr], werte.schlag_winkel[nr],
 			werte.schlag_schaden[nr], werte.schlag_rueckstoss[nr], werte.schlag_wucht[nr])
+	aendere_glut(werte.glut_je_treffer * treffer)
 	if treffer > 0:
 		probe.trefferstopp(werte.trefferstopp_abschluss if abschluss else werte.trefferstopp_leicht)
 		probe.wackeln(werte.wackeln_abschluss if abschluss else werte.wackeln_leicht)
@@ -458,6 +475,7 @@ func _schwer_fortsetzen() -> void:
 		probe.zeige_bogen(position, blick, reichweite, werte.schwer_winkel, Color(1.0, 0.35, 0.15, 0.75))
 		var treffer: int = probe.treffe_im_bogen(position, blick, reichweite, werte.schwer_winkel,
 				schaden, werte.schwer_rueckstoss * (0.5 + 0.5 * _ladung), wucht)
+		aendere_glut(werte.glut_je_treffer * treffer)
 		if treffer > 0:
 			probe.trefferstopp(lerpf(werte.trefferstopp_schwer_min, werte.trefferstopp_schwer_max, _ladung))
 			probe.wackeln(werte.wackeln_schwer * (0.5 + 0.5 * _ladung))
@@ -467,10 +485,20 @@ func _schwer_fortsetzen() -> void:
 		_schlag_nr = 0
 
 
+## Reicht die Glut, und ist die Abklingzeit vorbei? Fehlt die Glut, meldet der
+## Held das der Anzeige, auch in der Abklingzeit.
+func _darf_stossen() -> bool:
+	if glut < werte.stoss_glut:
+		glut_fehlt.emit()
+		return false
+	return _stoss_wartet <= 0.0
+
+
 func _stoss_ausfuehren() -> void:
 	zustand = Zustand.STOSS
 	_zeit = 0.0
 	_stoss_wartet = werte.stoss_abklingzeit
+	aendere_glut(-werte.stoss_glut)
 	probe.zeige_ring(position, werte.stoss_radius, Color(0.75, 0.2, 1.0, 0.8))
 	probe.treffe_im_umkreis(position, werte.stoss_radius, werte.stoss_schaden, werte.stoss_rueckstoss, werte.stoss_wucht)
 	probe.trefferstopp(werte.trefferstopp_stoss)
