@@ -391,3 +391,9 @@ Die Ausrüstung verlängert die gemischte Welt um 1,2 bis 2,4 Tage und hebt den 
 Mit `--ohne ausruestung` gleicht die CSV in allen 37 bisherigen Spalten Zeile für Zeile dem Stand vor T38: beim kurzen Lauf mit Seed 1 (600 Welten) und beim vollen Lauf mit Seed 1 (27.000 Welten). Neu sind die Spalten `gegenstaende` und `ausruestung`.
 
 Der kurze Lauf mit Seed 1 ergibt mit der Regel 42,2 Spieltage und 10,4 Heldenstufen für die erste Welt, ohne sie 40,5 und 10,1.
+
+## 10. Dezember 2026 – Fünftes Bollwerk-Talent (T42)
+
+Die Talentgrenze für Bollwerk steigt von vier auf fünf. Der Bot wählt keine Talente. Im kurzen Lauf mit Seed 1, mittlerem Profil und Account-Stufe 0 stimmen alle Ergebniszeilen mit dem Stand vor T42 überein. Die CSV mit 200 Welten je Strategie ist bytegleich.
+
+Voller Lauf und `--vergleich` mit je 1.000 Welten je Kombination bestätigen für die Seeds 1, 7001 und 20001 die Kennzahlen aus T38. Bei allen drei Seeds bleiben dieselben Zielwerte verfehlt. Die erste Welt dauert beim mittleren Profil mit gemischter Strategie auf Stufe 0 im Mittel 41,9 bis 42,6 Spieltage (Ziel 35 bis 40). Mit starkem Profil und gemischter Strategie beträgt die Siegquote 2,4 bis 2,7 % auf Account-Stufe 0 (Ziel höchstens 1 %) und 17,9 bis 20,6 % auf Stufe 8 (Ziel 7 bis 13 %).

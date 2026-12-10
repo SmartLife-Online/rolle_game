@@ -78,6 +78,8 @@ static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], tale
 		werte.ausweichen_unverwundbar += werte.bollwerk_ausweichen_unverwundbar
 	if bollwerk >= 4:
 		werte.held_hieb_schaden_faktor *= 1.0 - werte.bollwerk_hieb_schaden_weniger
+	if bollwerk >= 5:
+		werte.glutbastion_frei = true
 
 	if hoellenmacht >= 1:
 		werte.glut_max += werte.hoellenmacht_glut

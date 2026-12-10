@@ -423,19 +423,19 @@ func _teste_talente_im_heldenbogen() -> void:
 	welt.held.kraft = 2
 	schirm.aktualisiere()
 	pruefe(_text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 2" and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt"
-			and _staende(schirm, "bollwerk") == "Wählbar, Gesperrt, Gesperrt, Gesperrt"
+			and _staende(schirm, "bollwerk") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "hoellenmacht") == "Wählbar, Gesperrt, Gesperrt, Gesperrt",
 			"Mit freien Talentpunkten ist das erste Talent jedes Zweigs wählbar")
 	_druecke(schirm, "Waehlen_bollwerk")
 	pruefe(welt.held.talente["bollwerk"] == 1 and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 1"
-			and _staende(schirm, "bollwerk") == "Gewählt, Wählbar, Gesperrt, Gesperrt"
+			and _staende(schirm, "bollwerk") == "Gewählt, Wählbar, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt" and _text(schirm, "Meldung").is_empty(),
 			"Ein gewähltes Talent erscheint sofort, das nächste des Zweigs wird wählbar")
 	_druecke(schirm, "Waehlen_bollwerk")
 	var erwartet := KampfWerte.new()
 	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
 	pruefe(welt.held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0"
-			and _staende(schirm, "bollwerk") == "Gewählt, Gewählt, Gesperrt, Gesperrt"
+			and _staende(schirm, "bollwerk") == "Gewählt, Gewählt, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "klinge") == "Gesperrt, Gesperrt, Gesperrt, Gesperrt, Gesperrt",
 			"Nach zwei Talenten sind die Punkte verbraucht, alle übrigen Talente sind gesperrt")
 	pruefe(gilt.is_empty() and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
@@ -446,7 +446,7 @@ func _teste_talente_im_heldenbogen() -> void:
 	var voll: int = welt.werte.held_talente_je_zweig["bollwerk"]
 	for nr: int in voll - 2:
 		_druecke(schirm, "Waehlen_bollwerk")
-	pruefe(welt.held.talente["bollwerk"] == voll and _staende(schirm, "bollwerk") == "Gewählt, Gewählt, Gewählt, Gewählt"
+	pruefe(welt.held.talente["bollwerk"] == voll and _staende(schirm, "bollwerk") == "Gewählt, Gewählt, Gewählt, Gewählt, Gewählt"
 			and _abgelehnt(schirm, _druecke.bind(schirm, "Waehlen_bollwerk"))
 			and _text(schirm, "Meldung") == "Im Zweig bollwerk sind alle %d Talente gewählt." % voll,
 			"In einem vollen Zweig ändert Wählen nichts, der Grund steht im Bild")

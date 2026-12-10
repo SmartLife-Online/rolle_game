@@ -88,6 +88,24 @@ var rundumschlag_ausholen: float = 0.18
 ## Zeit nach dem Treffermoment, bis der Held wieder frei ist.
 var rundumschlag_nachlauf: float = 0.35
 
+# Glutbastion: die Fähigkeit aus dem fünften Talent des Bollwerks. Für kurze
+# Zeit nimmt der Held weniger Schaden und wird nicht zurückgeworfen.
+## Schaltet die Fähigkeit frei. held_werte.gd setzt den Wert mit dem Talent.
+var glutbastion_frei: bool = false
+## So lange wirkt sie.
+var glutbastion_dauer: float = 5.0
+## Faktor auf jeden Schaden am Helden, solange sie wirkt (0,5 = halber Schaden).
+## Bei einem Hieb kommt held_hieb_schaden_faktor dazu.
+var glutbastion_schaden_faktor: float = 0.5
+## Kosten in Glut.
+var glutbastion_glut: float = 30.0
+## Sperre nach dem Auslösen. Sie läuft schon, während die Glutbastion wirkt.
+var glutbastion_abklingzeit: float = 12.0
+## Zeit von der Taste bis zur Wirkung. Mit 0 wirkt sie sofort beim Auslösen.
+var glutbastion_ausholen: float = 0.0
+## Zeit danach, bis der Held wieder frei ist.
+var glutbastion_nachlauf: float = 0.3
+
 # Ausweichen
 var ausweichen_tempo: float = 17.0
 var ausweichen_dauer: float = 0.2
@@ -131,6 +149,7 @@ var bollwerk_heilung: float = 10.0
 var bollwerk_ausweichen_unverwundbar: float = 0.1
 ## Bollwerk 4: Anteil, um den held_hieb_schaden_faktor sinkt.
 var bollwerk_hieb_schaden_weniger: float = 0.3
+# Bollwerk 5 schaltet die Glutbastion frei (glutbastion_frei, Werte oben beim Helden).
 
 ## Höllenmacht 1: Glut auf glut_max.
 var hoellenmacht_glut: float = 30.0
@@ -159,6 +178,8 @@ var talente: Dictionary[String, Array] = {
 		Talent.new("Kurze Rast", "Nach einem geräumten Raum der Hölle und nach jeder Welle der Verteidigung und der Kampf-Probe heilt der Held %s Leben mehr." % _zahl(bollwerk_heilung)),
 		Talent.new("Sicherer Schritt", "Beim Ausweichen bleibt der Held %s s länger unverwundbar." % _zahl(bollwerk_ausweichen_unverwundbar)),
 		Talent.new("Feste Deckung", "Hiebe der Gegner machen %s weniger Schaden." % _prozent(bollwerk_hieb_schaden_weniger)),
+		Talent.new("Glutbastion", "Schaltet die Glutbastion frei: %s s lang nimmt der Held %s weniger Schaden und wird nicht zurückgeworfen. Sie kostet %s Glut." % [
+				_zahl(glutbastion_dauer), _prozent(1.0 - glutbastion_schaden_faktor), _zahl(glutbastion_glut)]),
 	],
 	"hoellenmacht": [
 		Talent.new("Tiefe Glut", "%s mehr Glut." % _zahl(hoellenmacht_glut)),
@@ -429,6 +450,7 @@ var held_clips: Dictionary[String, String] = {
 	"schwer": "ual1/Sword_Attack",
 	"stoss": "ual1/Spell_Simple_Shoot",
 	"rundumschlag": "ual2/Sword_Dash",
+	"glutbastion": "ual2/Idle_Shield_Break",
 	"ausweichen": "ual1/Roll",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual1/Death01",

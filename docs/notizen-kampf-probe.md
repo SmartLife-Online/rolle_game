@@ -126,3 +126,7 @@ Geänderte Werte: `stoss_abklingzeit` 6,0 → 1,0 s, die Glut begrenzt jetzt den
 ## 10. Dezember 2026, Rundumschlag aus T37 (KI, ohne Spielen)
 
 Neue Werte: `rundumschlag_radius` (3,2 m), `rundumschlag_schaden` (25, wächst mit der Stärke), `rundumschlag_rueckstoss` (9), `rundumschlag_wucht` (2), `rundumschlag_glut` (30), `rundumschlag_abklingzeit` (4 s), `rundumschlag_ausholen` (0,18 s), `rundumschlag_nachlauf` (0,35 s), `trefferstopp_rundumschlag` (0,09 s) und `wackeln_rundumschlag` (0,3). Ein Imp überlebt den Rundumschlag ohne Stärke mit 5 Leben, ab zwei Punkten Stärke fällt er. Clip `ual2/Sword_Dash` mit Tempo 1,78. Noch nicht gesehen.
+
+## 10. Dezember 2026, Glutbastion aus T42 (KI, ohne Spielen)
+
+Neue Werte: `glutbastion_dauer` (5 s), `glutbastion_schaden_faktor` (0,5, gilt für jeden Schaden am Helden, bei Hieben zusätzlich zu `held_hieb_schaden_faktor`), `glutbastion_glut` (30), `glutbastion_abklingzeit` (12 s ab dem Auslösen), `glutbastion_ausholen` (0 s) und `glutbastion_nachlauf` (0,3 s). Der Bodenschlag des Brechers kostet mit ihr 14 statt 28 Leben und wirft den Helden nicht zurück. Clip `ual2/Idle_Shield_Break`, Geräusch `ausweichen` tiefer gespielt, dazu ein Ring am Boden und eine helle Hülle um den Helden, die in der letzten Sekunde blinkt. Noch nicht gesehen.

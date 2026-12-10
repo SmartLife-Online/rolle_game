@@ -1042,3 +1042,11 @@ Die Rolle `rundumschlag` des Helden spielt `ual2/Sword_Dash` (1,57 s, auf der St
 - Mit Tempo 1,78 liegt dieser Moment bei 0,18 s, dem Treffermoment aus `rundumschlag_ausholen`. Am Ende des Nachlaufs steht der Clip bei 0,94 s, noch in der Endpose.
 - Einen Clip mit voller Drehung haben die Bibliotheken nicht. `Sword_Heavy_Combo` (4,33 s) enthält einen ähnlichen Schwung erst ab 1,76 s und ist deshalb verworfen.
 - Sichtprobe der KI, kein Urteil über den Look: je vier Bildschirmfotos mit Figur und mit Grundformen zeigen die Zeile der Fähigkeit in der Anzeige, den Kreis am Boden im Treffermoment und die Klinge im Schwung.
+
+## 10. Dezember 2026, Clip der Glutbastion (KI, Ticket T42)
+
+Die Rolle `glutbastion` des Helden spielt `ual2/Idle_Shield_Break` (1,07 s, auf der Stelle) mit Tempo 1. Die Fähigkeit hat keinen Treffermoment, der Clip braucht deshalb kein eigenes Tempo.
+
+- Sichtprobe der KI, kein Urteil über den Look: Bildschirmfotos bei 0,1, 0,2, 0,3 und 0,6 s. Von 0,1 bis 0,3 s, also über den ganzen Nachlauf, steht die Figur breit, mit vorgewölbter Brust und angespannten Armen. Danach löst sich die Haltung.
+- Verglichen und verworfen: `ual2/Sword_Block` (schon die Rolle `laden`, mit dem Aufladen zu verwechseln), `ual2/Shield_OneShot` und `ual2/Idle_Shield` (ein Arm vor der Brust wie mit Schild, den der Held nicht trägt) und `ual1/Spell_Simple_Enter` (in dieser Zeit kaum Bewegung).
+- Hülle und Ring sind mit Figur und mit Grundformen in der Sicht der Kampf-Probe zu sehen.

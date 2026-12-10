@@ -32,6 +32,12 @@ const FARBE_KAPSEL := Color(0.32, 0.36, 0.45)
 ## zeigt in Richtung des Daumens (X-Achse des Knochens im Humanoid-Profil) und
 ## beginnt in der Faust.
 const KLINGE_IN_DER_HAND := Vector3(0.78, 0.08, 0.03)
+## Farbe der Glutbastion: Hülle um den Helden und Ring am Boden beim Auslösen.
+const FARBE_GLUTBASTION := Color(0.8, 0.85, 0.95)
+## Radius des Rings am Boden, wenn die Glutbastion beginnt, in Metern.
+const GLUTBASTION_RING: float = 1.8
+## So lange vor ihrem Ende blinkt die Hülle der Glutbastion, in Sekunden.
+const GLUTBASTION_BLINKEN: float = 1.0
 ## Der Held wechselt jede Rolle mit held_ueberblenden.
 const OHNE_UEBERBLENDEN_JE_ROLLE: Dictionary[String, float] = {}
 ## Beim Helden beginnt jede Rolle ihren Clip von vorn.
@@ -72,6 +78,10 @@ var _material: StandardMaterial3D
 var _waffe: Node3D
 var _ladering: MeshInstance3D
 var _ladering_material: StandardMaterial3D
+## Restzeit der Glutbastion. Abfragen über hat_glutbastion().
+var _glutbastion_rest: float = 0.0
+## Hülle um den Helden, sichtbar, solange die Glutbastion wirkt.
+var _glutbastion_huelle: MeshInstance3D
 ## Restzeit der Trefferreaktion. Sie beginnt nur bei einem Treffer im Zustand
 ## FREI, und jede Aktion beendet sie.
 var _treffer_rest: float = 0.0
@@ -101,6 +111,9 @@ func _sammle_faehigkeiten() -> void:
 				werte.rundumschlag_abklingzeit, werte.rundumschlag_ausholen, werte.rundumschlag_nachlauf, _rundumschlag_treffen)
 		rundumschlag.schwung = _rundumschlag_schwingen
 		faehigkeiten.append(rundumschlag)
+	if werte.glutbastion_frei:
+		faehigkeiten.append(Faehigkeit.new("glutbastion", "Glutbastion", werte.glutbastion_glut,
+				werte.glutbastion_abklingzeit, werte.glutbastion_ausholen, werte.glutbastion_nachlauf, _glutbastion_beginnen))
 
 
 func _baue_figur() -> void:
@@ -126,6 +139,17 @@ func _baue_figur() -> void:
 	_ladering.position.y = 0.05
 	_ladering.visible = false
 	add_child(_ladering)
+
+	_glutbastion_huelle = MeshInstance3D.new()
+	var huelle_netz := CapsuleMesh.new()
+	huelle_netz.radius = werte.held_radius + 0.3
+	huelle_netz.height = 2.2
+	_glutbastion_huelle.mesh = huelle_netz
+	_glutbastion_huelle.material_override = KampfProbe.flaechenmaterial(Color(FARBE_GLUTBASTION, 0.18))
+	_glutbastion_huelle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_glutbastion_huelle.position.y = 1.0
+	_glutbastion_huelle.visible = false
+	add_child(_glutbastion_huelle)
 
 	var licht := OmniLight3D.new()
 	licht.position = Vector3(0.0, 2.5, 0.0)
@@ -217,7 +241,7 @@ func rollen() -> Array[String]:
 	var alle: Array[String] = ["stehen", "laufen"]
 	for nr: int in werte.schlag_schaden.size():
 		alle.append("schlag_%d" % (nr + 1))
-	alle.append_array(["laden", "schwer", "stoss", "rundumschlag", "ausweichen", "treffer", "tod"])
+	alle.append_array(["laden", "schwer", "stoss", "rundumschlag", "glutbastion", "ausweichen", "treffer", "tod"])
 	return alle
 
 
@@ -278,11 +302,21 @@ func ist_unverwundbar() -> bool:
 	return _unverwundbar > 0.0 or zustand == Zustand.TOT
 
 
+## Wirkt die Glutbastion gerade?
+func hat_glutbastion() -> bool:
+	return _glutbastion_rest > 0.0
+
+
 ## Ein Gegner trifft den Helden. Liefert false, wenn der Treffer nicht zählt.
 ## Ohne `unverwundbar_danach` schützt der Treffer nicht vor dem nächsten.
+## Solange die Glutbastion wirkt, sinkt der Schaden um ihren Faktor, und der
+## Treffer wirft den Helden nicht zurück.
 func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar_danach: bool = true) -> bool:
 	if ist_unverwundbar():
 		return false
+	var geschuetzt: bool = hat_glutbastion()
+	if geschuetzt:
+		menge *= werte.glutbastion_schaden_faktor
 	leben = maxf(0.0, leben - menge)
 	if unverwundbar_danach:
 		_unverwundbar = werte.held_unverwundbar_nach_treffer
@@ -292,7 +326,7 @@ func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar
 	_blitz = werte.blitz_dauer
 	var weg := position - quelle
 	weg.y = 0.0
-	if weg.length() > 0.01:
+	if not geschuetzt and weg.length() > 0.01:
 		_rueckstoss = weg.normalized() * rueckstoss
 	probe.trefferstopp(werte.trefferstopp_held)
 	probe.wackeln(werte.wackeln_held)
@@ -323,6 +357,8 @@ func aendere_glut(menge: float) -> void:
 func _sterben() -> void:
 	zustand = Zustand.TOT
 	_ladering.visible = false
+	_glutbastion_rest = 0.0
+	_glutbastion_huelle.visible = false
 	if figur == null:
 		_material.albedo_color = Color(0.12, 0.12, 0.14)
 		rotation_degrees.x = -75.0
@@ -336,6 +372,7 @@ func _physics_process(delta: float) -> void:
 	_zeit += delta
 	_unverwundbar = maxf(0.0, _unverwundbar - delta)
 	_stoss_wartet = maxf(0.0, _stoss_wartet - delta)
+	_glutbastion_rest = maxf(0.0, _glutbastion_rest - delta)
 	for eine: Faehigkeit in faehigkeiten:
 		eine.wartet = maxf(0.0, eine.wartet - delta)
 	_ausweichen_wartet = maxf(0.0, _ausweichen_wartet - delta)
@@ -541,9 +578,9 @@ func ist_bereit(eine: Faehigkeit) -> bool:
 
 
 ## Beginnt die freigeschaltete Fähigkeit, deren Taste gerade gedrückt wurde, wenn
-## sie bereit ist. Sie kostet sofort Glut und wirkt nach ihrem Ausholen. Fehlt
-## die Glut, meldet der Held das der Anzeige, auch in der Abklingzeit, wie beim
-## Stoß. Liefert, ob eine begann.
+## sie bereit ist. Sie kostet sofort Glut und wirkt mit Ausholen erst danach.
+## Fehlt die Glut, meldet der Held das der Anzeige, auch in der Abklingzeit,
+## wie beim Stoß. Liefert, ob eine begann.
 func _beginne_faehigkeit() -> bool:
 	for eine: Faehigkeit in faehigkeiten:
 		if not Input.is_action_just_pressed(eine.aktion):
@@ -558,6 +595,8 @@ func _beginne_faehigkeit() -> bool:
 			_kette_offen = 0.0
 			eine.wartet = eine.abklingzeit
 			aendere_glut(-eine.glut)
+			if eine.ausholen <= 0.0:
+				_faehigkeit_fortsetzen()
 			return true
 	return false
 
@@ -593,6 +632,14 @@ func _rundumschlag_schwingen() -> void:
 	_schwinge(WAFFE_RUHE - 360.0 * anteil if anteil < 1.0 else WAFFE_RUHE)
 
 
+## Wirkung der Glutbastion: Sie beginnt und hält glutbastion_dauer. Was sie
+## bewirkt, steht in nimm_schaden().
+func _glutbastion_beginnen() -> void:
+	_glutbastion_rest = werte.glutbastion_dauer
+	probe.zeige_ring(position, GLUTBASTION_RING, Color(FARBE_GLUTBASTION, 0.8))
+	probe.geraeusche.spiele("ausweichen", 0.55, 3.0)
+
+
 func _ausweichen_beginnen(richtung: Vector3) -> void:
 	zustand = Zustand.AUSWEICHEN
 	_zeit = 0.0
@@ -625,6 +672,8 @@ func _aktualisiere_aussehen() -> void:
 		return
 	if zustand == Zustand.FREI and _waffe != null:
 		_schwinge(lerpf(_waffe.rotation_degrees.y, WAFFE_RUHE, 0.25))
+	_glutbastion_huelle.visible = hat_glutbastion() and (
+			_glutbastion_rest > GLUTBASTION_BLINKEN or int(_glutbastion_rest * 8.0) % 2 == 0)
 	# Durchsichtig heißt: kein Effekt.
 	var effekt := Color(0.0, 0.0, 0.0, 0.0)
 	if _blitz > 0.0:

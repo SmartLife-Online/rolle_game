@@ -35,6 +35,7 @@ func _lauf() -> void:
 	await _teste_talente_im_einsatz()
 	await _teste_talente_ohne_geltung()
 	await _teste_rundumschlag_im_einsatz()
+	await _teste_glutbastion_im_einsatz()
 	await _teste_ausruestung_im_einsatz()
 	OS.remove_logger(_meldungen)
 
@@ -1039,6 +1040,31 @@ func _teste_rundumschlag_im_einsatz() -> void:
 			print("  --      Die Figur des Helden fehlt (%s), die Meldung zum Clip ist nur mit Assets prüfbar" % grund.held_figur)
 			pruefe(held.figur == null and _meldungen.mit("Figur des Helden nicht ladbar: " + grund.held_figur) == 1,
 					"Ohne Clip und ohne Assets: Der Held besteht aus Grundformen, die Meldung nennt den Pfad")
+
+
+## Die Glutbastion im Einsatz: Ein Held der Welt wählt alle fünf Talente des
+## Bollwerks, löst sie aus und nimmt weniger Schaden.
+func _teste_glutbastion_im_einsatz() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 5
+	var gewaehlt: bool = true
+	for nr: int in 5:
+		gewaehlt = gewaehlt and welt.waehle_talent("bollwerk").is_empty()
+	var werte: KampfWerte = _werte()
+	werte.glut_je_sekunde = 0.0
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var held: Held = einsatz.held
+	pruefe(gewaehlt and welt.held.talente["bollwerk"] == 5 and einsatz.fehler.is_empty() and werte.glutbastion_frei
+			and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Glutbastion" and einsatz._faehigkeit_texte.size() == 1,
+			"Im Einsatz hat der Held der Welt die Glutbastion aus dem fünften Talent des Bollwerks")
+	await _klick("glutbastion")
+	await physics_frame
+	var leben: float = held.leben
+	var zaehlt: bool = held.nimm_schaden(20.0, held.position + Vector3.RIGHT, 0.0)
+	pruefe(held.hat_glutbastion() and zaehlt and is_equal_approx(leben - held.leben, 20.0 * grund.glutbastion_schaden_faktor)
+			and grund.glutbastion_schaden_faktor < 1.0 and is_equal_approx(held.glut, grund.glut_max - grund.glutbastion_glut),
+			"Die Glutbastion kostet Glut und senkt den Schaden (Schaden %.1f)" % (leben - held.leben))
 
 
 ## Ausrüstung im Einsatz. Regression: Mit Attributen und ohne angelegte Gegenstände

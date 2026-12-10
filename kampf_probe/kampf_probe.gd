@@ -18,7 +18,7 @@ enum Seite { HINTEN, VORN, LINKS, RECHTS }
 const GLUT_FEHLT_DAUER: float = 0.8
 ## Die Taste je Fähigkeit aus Talenten, Aktion aus Held.Faehigkeit → Taste. Die
 ## Anzeige nennt sie bei jeder freigeschalteten Fähigkeit.
-const TASTEN_FAEHIGKEITEN: Dictionary[String, Key] = {"rundumschlag": KEY_1}
+const TASTEN_FAEHIGKEITEN: Dictionary[String, Key] = {"rundumschlag": KEY_1, "glutbastion": KEY_2}
 
 const WAND_DICKE: float = 1.0
 const WAND_HOEHE: float = 1.6

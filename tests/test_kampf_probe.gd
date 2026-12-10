@@ -17,6 +17,11 @@ func _lauf() -> void:
 	await _teste_rundumschlag()
 	await _teste_rundumschlag_ohne_wirkung()
 	await _teste_rundumschlag_mit_staerke()
+	await _teste_glutbastion_sofort()
+	await _teste_glutbastion()
+	await _teste_glutbastion_ende()
+	await _teste_glutbastion_ohne_wirkung()
+	await _teste_glutbastion_neben_rundumschlag()
 	_teste_heldenwerte()
 	_teste_talente()
 	await _teste_probestand()
@@ -426,6 +431,214 @@ func _teste_rundumschlag_mit_staerke() -> void:
 			"Mit zwei Punkten in Stärke trifft der Rundumschlag stärker (Schaden %.1f statt %.1f)" % [schaden, grund.rundumschlag_schaden])
 
 
+## Werte für die Glutbastion: Der Probestand wählt alle fünf Talente des
+## Bollwerks. Die Glut wechselt nur durch die Fähigkeit. Kosten, Dauer,
+## Abklingzeit, Faktor und Zeiten stehen fest, damit die Tests nicht an den
+## Startwerten in kampf_werte.gd hängen.
+func _werte_mit_glutbastion() -> KampfWerte:
+	var werte := _werte_ohne_glut_ueber_zeit()
+	werte.probe_talente = {"bollwerk": 5}
+	werte.glutbastion_glut = 30.0
+	werte.glutbastion_dauer = 1.0
+	werte.glutbastion_abklingzeit = 1.5
+	werte.glutbastion_schaden_faktor = 0.4
+	werte.glutbastion_ausholen = 0.0
+	werte.glutbastion_nachlauf = 0.2
+	return werte
+
+
+## Wie weit steht der Held nach `sekunden` von `ort` entfernt?
+func _weg_nach(held: Held, ort: Vector3, sekunden: float) -> float:
+	await warte(sekunden)
+	return held.position.distance_to(ort)
+
+
+## Prüft einen Treffer im Physikschritt, in dem die Taste Glut verbraucht.
+func _teste_glutbastion_sofort() -> void:
+	var werte := _werte_mit_glutbastion()
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var glut_vorher: float = held.glut
+	Input.action_press("glutbastion")
+	var ausgeloest := await warte_bis(func() -> bool: return held.glut < glut_vorher, 0.5)
+	Input.action_release("glutbastion")
+	pruefe(ausgeloest and held.hat_glutbastion(), "Glutbastion schützt, sobald die Taste Glut verbraucht")
+	var leben: float = held.leben
+	var getroffen := held.nimm_schaden(20.0, held.position + Vector3.RIGHT, 10.0)
+	pruefe(getroffen and is_equal_approx(leben - held.leben, 20.0 * werte.glutbastion_schaden_faktor)
+			and held._rueckstoss == Vector3.ZERO, "Ein Treffer beim Auslösen macht verringerten Schaden ohne Rückstoß")
+
+
+## Happy Path: Mit Bollwerk 5 löst die Taste die Glutbastion aus. Sie kostet
+## Glut und verringert den Schaden eines Brechers ohne Rückstoß.
+func _teste_glutbastion() -> void:
+	var werte := _werte_mit_glutbastion()
+	werte.glutbastion_dauer = werte.brecher_ankuendigung + 1.0
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	pruefe(werte.glutbastion_frei and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Glutbastion"
+			and held.ist_bereit(held.faehigkeiten[0]) and not held.hat_glutbastion() and not held._glutbastion_huelle.visible,
+			"Das fünfte Talent des Bollwerks schaltet die Glutbastion frei")
+	pruefe(probe._faehigkeit_texte.size() == 1 and _zeile_der_faehigkeit(probe).text == "2: Glutbastion · kostet 30 Glut · bereit"
+			and _zeile_der_faehigkeit(probe).modulate == Color.WHITE,
+			"Die Anzeige zeigt die Fähigkeit mit Taste, Kosten und Bereitschaft (%s)" % _zeile_der_faehigkeit(probe).text)
+
+	var leben: float = held.leben
+	var ort: Vector3 = held.position
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
+	var kuendigt_an := await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
+	await _klick("glutbastion")
+	pruefe(kuendigt_an and held.zustand == Held.Zustand.FAEHIGKEIT and held.rolle() == "glutbastion" and held.hat_glutbastion()
+			and is_equal_approx(held.glut, werte.glut_max - werte.glutbastion_glut) and _balken_zeigt_glut(probe),
+			"Die Taste löst die Glutbastion aus, sie kostet %d Glut (Glut %.1f)" % [roundi(werte.glutbastion_glut), held.glut])
+	await warte(0.05)
+	pruefe(held._glutbastion_huelle.visible and _zeile_der_faehigkeit(probe).text.contains("bereit in ")
+			and _zeile_der_faehigkeit(probe).modulate.a < 1.0,
+			"Solange sie wirkt, umgibt den Helden die Hülle, und die Anzeige nennt die Abklingzeit (%s)" % _zeile_der_faehigkeit(probe).text)
+	var getroffen := await warte_bis(func() -> bool: return held.leben < leben, werte.brecher_ankuendigung + 0.5)
+	var schaden: float = leben - held.leben
+	pruefe(getroffen and held.hat_glutbastion() and is_equal_approx(schaden, werte.brecher_schaden * werte.glutbastion_schaden_faktor)
+			and schaden < werte.brecher_schaden and schaden > 0.0,
+			"Der Bodenschlag des Brechers macht nur den verringerten Schaden (%.1f statt %.1f)" % [schaden, werte.brecher_schaden])
+	var weg: float = await _weg_nach(held, ort, 0.3)
+	pruefe(werte.brecher_rueckstoss > 0.0 and weg < 0.01 and held._rueckstoss == Vector3.ZERO,
+			"Der Bodenschlag wirft den Helden nicht zurück (Weg %.2f m)" % weg)
+
+
+## Regression: In der Abklingzeit bewirkt die Taste nichts. Nach ihrer Dauer
+## endet die Glutbastion, und der Bodenschlag eines Brechers macht wieder vollen
+## Schaden mit Rückstoß. Nach der Abklingzeit löst sie erneut aus.
+func _teste_glutbastion_ende() -> void:
+	var werte := _werte_mit_glutbastion()
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	Input.action_press("glutbastion")
+	var begann := await warte_bis(held.hat_glutbastion, 0.5)
+	Input.action_release("glutbastion")
+	var ablauf: int = Engine.get_physics_frames() + roundi(werte.glutbastion_dauer * Engine.physics_ticks_per_second)
+	var frei := await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI,
+			werte.glutbastion_ausholen + werte.glutbastion_nachlauf + 0.5)
+	var glut_vorher: float = held.glut
+	var rest_vorher: float = held._glutbastion_rest
+	var wartet_vorher: float = held.faehigkeiten[0].wartet
+	await _klick("glutbastion")
+	pruefe(frei and wartet_vorher > 0.0 and held.zustand == Held.Zustand.FREI and held.glut == glut_vorher
+			and held.hat_glutbastion() and held._glutbastion_rest < rest_vorher and held.faehigkeiten[0].wartet < wartet_vorher
+			and probe._glut_fehlt_rest == 0.0,
+			"In der Abklingzeit passiert nichts: Glut und Zustand bleiben, Wirkung und Abklingzeit beginnen nicht neu")
+
+	var kurz_vor_ablauf := await warte_bis(func() -> bool: return Engine.get_physics_frames() >= ablauf - 3,
+			werte.glutbastion_dauer)
+	pruefe(begann and kurz_vor_ablauf and held.hat_glutbastion(), "Drei Physikschritte vor Ablauf wirkt die Glutbastion noch")
+	for bild: int in 6:
+		await physics_frame
+	pruefe(not held.hat_glutbastion() and not held._glutbastion_huelle.visible,
+			"Drei Physikschritte nach Ablauf sind Schutz und Hülle aus")
+	var leben: float = held.leben
+	var ort: Vector3 = held.position
+	probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
+	var getroffen := await warte_bis(func() -> bool: return held.leben < leben, 1.5 + werte.brecher_ankuendigung + 0.5)
+	var schaden: float = leben - held.leben
+	var weg: float = await _weg_nach(held, ort, 0.3)
+	pruefe(getroffen and is_equal_approx(schaden, werte.brecher_schaden) and weg > 0.5,
+			"Nach ihrem Ende macht der Bodenschlag vollen Schaden und wirft den Helden zurück (Schaden %.1f, Weg %.2f m)" % [schaden, weg])
+
+	var bereit := await warte_bis(func() -> bool: return held.ist_bereit(held.faehigkeiten[0]) and held.zustand == Held.Zustand.FREI,
+			werte.glutbastion_abklingzeit + 1.0)
+	await _klick("glutbastion")
+	pruefe(bereit and held.hat_glutbastion() and is_equal_approx(held.glut, werte.glut_max - 2.0 * werte.glutbastion_glut),
+			"Nach der Abklingzeit löst die Glutbastion erneut aus und kostet wieder Glut")
+
+
+## Fehlerfälle: Ohne das Talent und ohne genug Glut passiert nichts, Glut und
+## Zustand des Helden bleiben, und ein Treffer macht vollen Schaden mit Rückstoß.
+func _teste_glutbastion_ohne_wirkung() -> void:
+	# Ohne das Talent, auch mit vier Talenten des Bollwerks.
+	for talente: int in [0, 4]:
+		var ohne := _werte_mit_glutbastion()
+		ohne.probe_talente = {"bollwerk": talente}
+		var probe := await _neue_probe(false, ohne)
+		var held := probe.held
+		await _klick("glutbastion")
+		await warte(0.05)
+		pruefe(not ohne.glutbastion_frei and held.faehigkeiten.is_empty() and probe._faehigkeit_texte.is_empty()
+				and held.zustand == Held.Zustand.FREI and held.rolle() != "glutbastion" and held.glut == ohne.glut_max
+				and not held.hat_glutbastion() and not held._glutbastion_huelle.visible and probe._glut_fehlt_rest == 0.0,
+				"Mit %d Talenten des Bollwerks bewirkt die Taste nichts, und die Anzeige zeigt keine Fähigkeit" % talente)
+		var leben: float = held.leben
+		var ort: Vector3 = held.position
+		var zaehlt: bool = held.nimm_schaden(20.0, held.position + Vector3.RIGHT, 10.0)
+		var weg: float = await _weg_nach(held, ort, 0.3)
+		pruefe(zaehlt and is_equal_approx(leben - held.leben, 20.0) and weg > 0.3,
+				"Mit %d Talenten des Bollwerks macht ein Treffer vollen Schaden mit Rückstoß (Weg %.2f m)" % [talente, weg])
+
+	# Ohne genug Glut. Die Kosten liegen über denen des Stoßes.
+	var werte := _werte_mit_glutbastion()
+	werte.glutbastion_glut = 60.0
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	held.aendere_glut(werte.glutbastion_glut - 2.0 - held.glut)
+	var glut_vorher: float = held.glut
+	await _klick("glutbastion")
+	await warte(0.05)
+	pruefe(held.zustand == Held.Zustand.FREI and held.glut == glut_vorher and not held.hat_glutbastion()
+			and not held._glutbastion_huelle.visible and is_zero_approx(held.faehigkeiten[0].wartet),
+			"Ohne genug Glut passiert nichts, Glut und Zustand des Helden bleiben, und es beginnt keine Abklingzeit")
+	pruefe(probe._glut_fehlt_rest > 0.0 and probe._glut_text.text == "Zu wenig Glut"
+			and _zeile_der_faehigkeit(probe).text == "2: Glutbastion · kostet 60 Glut · zu wenig Glut",
+			"Die Anzeige meldet die fehlende Glut (%s)" % _zeile_der_faehigkeit(probe).text)
+	var leben: float = held.leben
+	var ort: Vector3 = held.position
+	held.nimm_schaden(20.0, held.position + Vector3.RIGHT, 10.0)
+	var weg: float = await _weg_nach(held, ort, 0.3)
+	pruefe(is_equal_approx(leben - held.leben, 20.0) and weg > 0.3, "Ohne genug Glut macht ein Treffer vollen Schaden mit Rückstoß")
+	held.aendere_glut(2.0)
+	await _bis_frei(held)
+	await _klick("glutbastion")
+	pruefe(held.hat_glutbastion() and is_zero_approx(held.glut), "Mit genau genug Glut löst die Glutbastion aus")
+
+
+## Regression: Neben der Glutbastion verhalten sich Rundumschlag und
+## Ausweichen wie zuvor. Der Tod beendet die Glutbastion.
+func _teste_glutbastion_neben_rundumschlag() -> void:
+	var werte := _werte_mit_glutbastion()
+	werte.probe_talente = {"klinge": 5, "bollwerk": 5}
+	werte.glutbastion_dauer = 10.0
+	werte.rundumschlag_glut = 30.0
+	werte.max_gleichzeitige_angriffe = 0
+	werte.brecher_tempo = 0.0
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var nah := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3(2.0, 0.0, 0.0), true)
+	await warte(0.05)
+	pruefe(held.faehigkeiten.size() == 2 and probe._faehigkeit_texte.size() == 2
+			and probe._faehigkeit_texte[0].text == "1: Rundumschlag · kostet 30 Glut · bereit"
+			and probe._faehigkeit_texte[1].text == "2: Glutbastion · kostet 30 Glut · bereit",
+			"Mit beiden Talenten zeigt die Anzeige beide Fähigkeiten mit ihrer Taste (%s | %s)" % [
+			probe._faehigkeit_texte[0].text, probe._faehigkeit_texte[1].text])
+	await _klick("glutbastion")
+	pruefe(held.rolle() == "glutbastion" and held.hat_glutbastion() and nah.leben == nah.max_leben
+			and is_zero_approx(held.faehigkeiten[0].wartet) and held.faehigkeiten[1].wartet > 0.0,
+			"Die Taste der Glutbastion löst nur sie aus, der Rundumschlag bleibt bereit")
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
+	await _klick("rundumschlag")
+	var getroffen := await warte_bis(func() -> bool: return nah.leben < nah.max_leben, werte.rundumschlag_ausholen + 0.2)
+	pruefe(getroffen and is_equal_approx(nah.max_leben - nah.leben, werte.rundumschlag_schaden)
+			and is_equal_approx(held.glut, werte.glut_max - werte.glutbastion_glut - werte.rundumschlag_glut),
+			"Mit der Glutbastion trifft der Rundumschlag wie zuvor und kostet seine Glut")
+	await _bis_frei(held)
+	var leben: float = held.leben
+	await _klick("ausweichen")
+	var zaehlt: bool = held.nimm_schaden(20.0, held.position + Vector3.RIGHT, 10.0)
+	pruefe(not zaehlt and held.leben == leben and held.hat_glutbastion(), "Beim Ausweichen bleibt der Held wie zuvor unverwundbar")
+	await _bis_frei(held)
+	var wirkte: bool = held.hat_glutbastion()
+	held.nimm_schaden(10000.0, held.position + Vector3.RIGHT, 0.0)
+	await warte(0.05)
+	pruefe(wirkte and held.zustand == Held.Zustand.TOT and not held.hat_glutbastion() and not held._glutbastion_huelle.visible,
+			"Der Tod beendet die Glutbastion")
+
+
 ## Die Kampfwerte, die HeldWerte aus dem Stand des Helden bildet.
 func _heldenwerte(werte: KampfWerte) -> Array:
 	return [werte.held_leben, werte.schlag_schaden.duplicate(), werte.schwer_schaden_min, werte.schwer_schaden_max,
@@ -573,6 +786,16 @@ func _teste_talente() -> void:
 			and werte.imp_hieb_schaden == grund.imp_hieb_schaden and werte.brecher_hieb_schaden == grund.brecher_hieb_schaden,
 			"Bollwerk: mehr Leben, mehr Heilung nach Raum und Welle, längere Unverwundbarkeit, Faktor auf Hiebe (Leben %.0f, Faktor %.2f)" % [
 			werte.held_leben, werte.held_hieb_schaden_faktor])
+	var mit_haut := KampfWerte.new()
+	var bollwerk_voll: Dictionary[String, int] = {"bollwerk": 5}
+	pruefe(not grund.glutbastion_frei and not werte.glutbastion_frei and HeldWerte.wende_an(mit_haut, ohne, bollwerk_voll).is_empty()
+			and mit_haut.glutbastion_frei and is_equal_approx(mit_haut.held_hieb_schaden_faktor, 1.0 - grund.bollwerk_hieb_schaden_weniger)
+			and grund.glutbastion_dauer > 0.0 and grund.glutbastion_schaden_faktor > 0.0 and grund.glutbastion_schaden_faktor < 1.0
+			and grund.glutbastion_abklingzeit >= grund.glutbastion_dauer and grund.glutbastion_glut <= grund.glut_max
+			and _beschreibung(grund, "bollwerk", 4).contains(" %s s lang " % KampfWerte._zahl(grund.glutbastion_dauer))
+			and _beschreibung(grund, "bollwerk", 4).contains(" %s weniger Schaden " % KampfWerte._prozent(1.0 - grund.glutbastion_schaden_faktor))
+			and _beschreibung(grund, "bollwerk", 4).contains(" %s Glut" % KampfWerte._zahl(grund.glutbastion_glut)),
+			"Bollwerk 5 schaltet die Glutbastion frei, vier Talente noch nicht (%s)" % _beschreibung(grund, "bollwerk", 4))
 	pruefe(grund.hoellenmacht_glut > 0.0 and is_equal_approx(werte.glut_max, grund.glut_max + grund.macht_glut_je_punkt + grund.hoellenmacht_glut)
 			and grund.hoellenmacht_glut_je_treffer > 0.0
 			and is_equal_approx(werte.glut_je_treffer, grund.glut_je_treffer + grund.hoellenmacht_glut_je_treffer)
@@ -1213,6 +1436,7 @@ func _assets_der_figur_da(werte: KampfWerte) -> bool:
 func _teste_rollen(mit_figur: bool) -> void:
 	var werte := KampfWerte.new()
 	werte.rundumschlag_frei = true
+	werte.glutbastion_frei = true
 	if not mit_figur:
 		werte.held_figur = ""
 	var probe := await _neue_probe(false, werte)
@@ -1222,8 +1446,8 @@ func _teste_rollen(mit_figur: bool) -> void:
 		pruefe(held.figur == null and held.animation == null, "Mit leerem Pfad besteht der Held aus Grundformen")
 		var ohne_clip: Array[String] = held.rollen().filter(
 				func(eine: String) -> bool: return werte.held_clips.get(eine, "") == "")
-		pruefe(held.rollen().size() == 12 and ohne_clip.is_empty(),
-				"Jede der zwölf Rollen hat einen Clip in den Werten (ohne Clip: %s)" % str(ohne_clip))
+		pruefe(held.rollen().size() == 13 and ohne_clip.is_empty(),
+				"Jede der dreizehn Rollen hat einen Clip in den Werten (ohne Clip: %s)" % str(ohne_clip))
 	elif _assets_der_figur_da(werte):
 		# Figur oder eine Bibliothek liegt da: Ein falscher Pfad, ein Lade- oder
 		# Skelettfehler lässt den Test scheitern.
@@ -1312,6 +1536,12 @@ func _teste_rollen(mit_figur: bool) -> void:
 	await _pruefe_rolle(held, "schlag_1", wie + ", Schlag verdrängt die Trefferreaktion")
 	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
 	await _pruefe_rolle(held, "stehen", wie + ", nach dem verdrängenden Schlag")
+
+	# Zuletzt die Glutbastion: Alle Prüfungen davor laufen ohne sie.
+	await _bis_frei(held)
+	held.aendere_glut(werte.glut_max)
+	await _klick("glutbastion")
+	await _pruefe_rolle(held, "glutbastion", wie + ", Glutbastion")
 
 
 ## Ein falscher Pfad zur Figur: Der Held besteht aus Grundformen, und die Probe
