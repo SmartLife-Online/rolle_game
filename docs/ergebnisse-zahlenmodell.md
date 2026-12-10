@@ -327,3 +327,67 @@ Mittleres Profil, Account-Stufe 0, 1.000 Welten je Strategie und Variante. Jede 
 | Ohne Rivalen des Fürsten | 37,7 / 38,1 / 38,0 | 29 / 30 / 31 % | 4,1 / 4,1 / 4,0 | 22 / 19 / 20 % |
 | Ohne Versorgung | 37,6 / 38,5 / 37,8 | 20 / 23 / 21 % | 4,1 / 4,0 / 4,1 | 29 / 31 / 29 % |
 | Ohne Befreite | 39,2 / 39,8 / 39,5 | 21 / 22 / 22 % | 4,2 / 4,2 / 4,2 | 24 / 24 / 30 % |
+
+## 10. Dezember 2026 – Gegenstände und Ausrüstung (T38)
+
+Grund: Die Ausrüstung aus Konzept 6 und Plan 4a kommt ins Modell, bevor sie ins Spiel kommt.
+
+### Die Regel im Modell
+
+- Ein erfolgreicher, gewürfelter Einsatz in der Hölle bringt dem Bot je nach Tiefe mit 30, 45 oder 60 % einen Gegenstand (`gegenstand_chance`), bei jeder Einsatzart. Er stammt aus Reihe 2 seiner Tiefe (`gegenstand_reihe`) und hat damit Güte 2, 4 oder 6.
+- Ein Gegenstand gehört auf einen von vier Plätzen und trägt je nach Seltenheit einen, zwei oder drei Boni (60, 30 und 10 %). Jeder Bonus bringt 1 bis 6 Punkte, je nach Güte (`GEGENSTAND_SPANNEN`). Der Wert ist die Summe der Punkte.
+- Der Bot legt am Thron je Platz den Gegenstand mit dem höchsten Wert an.
+- Jeder angelegte Bonuspunkt zählt als halbe Heldenstufe an wirksamer Kraft (`ausruestung_kraft_je_punkt`), so viel wie ein Attributpunkt. Die wirksame Kraft steht in Erfolg, Tod, Fürstenkampf, Endkampf und Verteidigungsstärke, nicht in den Kosten des Aufstiegs.
+- Bewusst vereinfacht: Der Bot verliert beim Tod keinen Fund, denn er findet nur bei Erfolg. Er rechnet die Aussicht auf einen Gegenstand nicht in die Wahl des Einsatzes ein.
+
+### Zielwerte mit und ohne Regel
+
+Je Seed 1.000 Welten je Kombination. Mittleres Profil, gemischt, Account-Stufe 0, soweit nicht anders angegeben. Je Zelle: ohne Regel → mit Regel. „Ohne Regel“ ist der Stand vom selben Tag nach T32.
+
+| Kriterium | Ziel | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---|---|---|---|
+| Spieltage der ersten Welt | 35–40 | 40,0 ✗ → 42,4 ✗ | 40,7 ✗ → 42,6 ✗ | 40,7 ✗ → 41,9 ✗ |
+| Vorsprung vor reiner Verteidigung | ≥ 20 % | 23 % → 31 % | 25 % → 31 % | 26 % → 29 % |
+| Vorsprung vor reiner Hölle (zugleich Abstand beste zu schlechtester Strategie) | ≥ 20 % bzw. ≥ 30 % | 33 % → 37 % | 33 % → 36 % | 34 % → 36 % |
+| Tode je Welt | 4–6 | 4,3 → 4,2 | 4,3 → 4,2 | 4,3 → 4,1 |
+| Aufholquote | 25–42 % | 29 % (61/213) → 27 % (70/257) | 27 % (54/201) → 25 % (65/259) | 29 % (65/228) → 25 % (64/253) |
+| Höchste Siegquote auf Account-Stufe 0, gemischt | ≤ 1 % | 1,0 % → 2,4 % ✗ | 0,7 % → 2,5 % ✗ | 0,5 % → 2,7 % ✗ |
+| Siegquote stark, gemischt, Account-Stufe 8 | 7–13 % | 12,0 % → 17,9 % ✗ | 13,6 % ✗ → 20,6 % ✗ | 12,8 % → 20,4 % ✗ |
+| Mittlere Heldenstufe | etwa 8–10 (Plan 4a) | 9,6 → 10,8 | 10,0 → 11,0 | 9,8 → 10,6 |
+
+Mit der Regel sind bei allen drei Seeds verfehlt: die Dauer der ersten Welt, die Siegquote auf Account-Stufe 0 (starkes Profil) und die Siegquote des starken Profils auf Account-Stufe 8. Die Aufholquote liegt bei zwei Seeds an der unteren Grenze. Die mittlere Heldenstufe steigt über die zehn aus Plan 4a, weil längere Welten mehr Energie bringen. Die Werte bleiben unverändert.
+
+### Funde und angelegte Ausrüstung
+
+Strategie gemischt, Mittel je Welt am Weltende. Je Zelle die Seeds 1 / 7001 / 20001.
+
+| Profil und Account-Stufe | Gefundene Gegenstände | Angelegte Bonuspunkte | Als Heldenstufen | Heldenstufe |
+|---|---|---|---|---|
+| schwach, 0 | 1,8 / 1,8 / 1,8 | 6,4 / 6,7 / 6,6 | 3,2 / 3,3 / 3,3 | 6,4 / 6,5 / 6,5 |
+| mittel, 0 | 3,1 / 3,1 / 3,0 | 10,9 / 11,0 / 10,7 | 5,5 / 5,5 / 5,3 | 10,8 / 11,0 / 10,6 |
+| stark, 0 | 5,2 / 5,2 / 5,2 | 16,8 / 17,2 / 16,6 | 8,4 / 8,6 / 8,3 | 17,1 / 17,6 / 17,3 |
+| stark, 8 | 9,0 / 9,3 / 9,1 | 25,6 / 25,8 / 25,7 | 12,8 / 12,9 / 12,9 | 43,9 / 44,2 / 44,3 |
+
+Auf Account-Stufe 0 bringt die Ausrüstung am Weltende etwa halb so viel Kraft wie die Stufen. Beim mittleren Profil trägt der Held in 90 % der Welten mindestens einen Gegenstand. Wer nur verteidigt, findet keinen.
+
+### Vergleich der Regeln
+
+Mittleres Profil, Account-Stufe 0, 1.000 Welten je Strategie und Variante. Je Zelle die Seeds 1 / 7001 / 20001. Der Vorsprung bezieht sich auf die bessere der beiden reinen Strategien.
+
+| Variante | Tage gemischt | Vorsprung gemischt | Tode | Aufholquote |
+|---|---|---|---|---|
+| Alle Regeln | 42,4 / 42,6 / 41,9 | 31 / 31 / 29 % | 4,2 / 4,2 / 4,1 | 27 / 25 / 25 % |
+| Ohne kürzere Front | 38,4 / 38,5 / 38,1 | 28 / 28 / 28 % | 3,9 / 3,8 / 3,8 | 22 / 25 / 21 % |
+| Ohne Flüchtlinge | 39,2 / 39,3 / 39,1 | 31 / 32 / 31 % | 4,0 / 3,9 / 3,9 | 21 / 20 / 21 % |
+| Ohne Rivalen des Fürsten | 39,6 / 39,8 / 39,5 | 35 / 36 / 36 % | 3,9 / 4,0 / 3,9 | 15 / 11 / 6 % |
+| Ohne Versorgung | 39,4 / 40,4 / 39,5 | 26 / 29 / 27 % | 4,0 / 4,0 / 4,0 | 23 / 29 / 22 % |
+| Ohne Befreite | 41,1 / 41,0 / 40,7 | 27 / 26 / 26 % | 4,1 / 4,1 / 4,0 | 22 / 26 / 19 % |
+| Ohne Ausrüstung | 40,0 / 40,7 / 40,7 | 23 / 25 / 26 % | 4,3 / 4,3 / 4,3 | 29 / 27 / 29 % |
+
+Die Ausrüstung verlängert die gemischte Welt um 1,2 bis 2,4 Tage und hebt den Vorsprung vor den reinen Strategien um 3 bis 8 Punkte, weil nur Einsätze in der Hölle Gegenstände bringen. „Nur Hölle“ gewinnt 0,5 bis 0,8 Tage.
+
+### Abgeschaltete Regel
+
+Mit `--ohne ausruestung` gleicht die CSV in allen 37 bisherigen Spalten Zeile für Zeile dem Stand vor T38: beim kurzen Lauf mit Seed 1 (600 Welten) und beim vollen Lauf mit Seed 1 (27.000 Welten). Neu sind die Spalten `gegenstaende` und `ausruestung`.
+
+Der kurze Lauf mit Seed 1 ergibt mit der Regel 42,2 Spieltage und 10,4 Heldenstufen für die erste Welt, ohne sie 40,5 und 10,1.

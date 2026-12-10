@@ -162,6 +162,44 @@ var endkampf_geschwaecht: float = 0.6
 var endkampf_abnahme: float = 0.15
 var endkampf_wiederherstellung: float = 40.0
 
+# --- Ausrüstung (Spielkonzept, Abschnitt 6) -------------------------------
+# Aufbau, Erzeugung und Prüfung eines Gegenstands stehen in sim/gegenstand.gd.
+
+## Die Höllentiefen 1 bis 3, in denen Gegenstände liegen.
+const GEGENSTAND_TIEFEN: int = 3
+## Plätze der Ausrüstung mit den Attributen, auf die ein Gegenstand dort Boni trägt.
+const GEGENSTAND_PLAETZE: Dictionary[String, Array] = {
+	"waffe": ["staerke", "macht"],
+	"ruestung": ["zaehigkeit", "staerke"],
+	"helm": ["zaehigkeit", "macht"],
+	"amulett": ["staerke", "zaehigkeit", "macht"],
+}
+## Seltenheiten mit der Zahl ihrer Boni. Zwei Boni dürfen dasselbe Attribut treffen.
+const GEGENSTAND_SELTENHEITEN: Dictionary[String, int] = {"gewoehnlich": 1, "selten": 2, "aussergewoehnlich": 3}
+## Kleinste und größte Punktzahl eines Bonus je Güte, Güte 1 zuerst.
+const GEGENSTAND_SPANNEN: Array[Vector2i] = [
+	Vector2i(1, 2), Vector2i(1, 3), Vector2i(2, 3), Vector2i(2, 4),
+	Vector2i(3, 4), Vector2i(3, 5), Vector2i(4, 5), Vector2i(4, 6),
+]
+
+## Aus: Kein Gegenstand entsteht, und angelegte Ausrüstung wirkt nicht auf die Kraft.
+var ausruestung_aktiv: bool = true
+## Güte: Tiefe 1 beginnt in Reihe 0 bei Güte 1. Jede weitere Tiefe liegt so viele
+## Güten höher, und nach je so vielen Reihen folgt die nächste, bis zur höchsten der Tabelle.
+var gegenstand_guete_je_tiefe: int = 2
+var gegenstand_reihen_je_guete: int = 2
+## Chance eines Gegenstands auf diese Seltenheit, der Rest ist gewöhnlich.
+var gegenstand_chance_selten: float = 0.3
+var gegenstand_chance_aussergewoehnlich: float = 0.1
+## Zahlenmodell: Chance des Bots auf einen Gegenstand je erfolgreichem Einsatz in
+## der Hölle und die Reihe, aus der er dort stammt, je Tiefe.
+var gegenstand_chance: Array[float] = [0.0, 0.3, 0.45, 0.6]
+var gegenstand_reihe: Array[int] = [0, 2, 2, 2]
+## Zahlenmodell: So viel Kraft, also Heldenstufen, bringt ein Bonuspunkt angelegter
+## Ausrüstung. Ein Bonuspunkt zählt wie ein Attributpunkt, eine Stufe bringt
+## HELD_ATTRIBUTPUNKTE_JE_STUFE davon.
+var ausruestung_kraft_je_punkt: float = 1.0 / HELD_ATTRIBUTPUNKTE_JE_STUFE
+
 # --- Account-Stufe ------------------------------------------------------
 # Platzhalter für die Freischaltungen: Startenergie, Kraft, günstigere Übergänge.
 
@@ -220,15 +258,30 @@ var profile: Dictionary[String, Profil] = {
 }
 
 
-## Setzt einen Wert aus dem Text "name=wert", Listen als "name=0/8/32/70".
-## Liefert eine Fehlermeldung oder "". Nur Zahlen, Zahlenlisten und
-## Wahrheitswerte, damit ein Tippfehler nicht still etwas anderes ändert.
-func setze(zuweisung: String) -> String:
+## Setzt kommagetrennte Zuweisungen "name=wert", Listen als "name=0/8/32/70".
+## Erst wenn alle Werte zusammen gültig sind, übernimmt die Simulation sie.
+func setze(zuweisungen: String) -> String:
+	var aenderungen: Dictionary[String, Variant] = {}
+	for zuweisung: String in zuweisungen.split(","):
+		var fehler: String = _lies_zuweisung(zuweisung, aenderungen)
+		if not fehler.is_empty():
+			return fehler
+	var fehler: String = _pruefe_ausruestungswerte(aenderungen)
+	if not fehler.is_empty():
+		return fehler
+	for name_wert: String in aenderungen:
+		set(name_wert, aenderungen[name_wert])
+	return ""
+
+
+func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]) -> String:
 	var teile: PackedStringArray = zuweisung.split("=")
 	if teile.size() != 2:
 		return "Erwartet name=wert, nicht %s" % zuweisung
 	var name_wert: String = teile[0].strip_edges()
 	var text: String = teile[1].strip_edges()
+	if (get_script() as Script).get_script_constant_map().has(name_wert):
+		return "%s ist eine Konstante und lässt sich nur in sim_werte.gd ändern" % name_wert
 	if not name_wert in self:
 		return "Unbekannter Wert: %s" % name_wert
 	match typeof(get(name_wert)):
@@ -236,37 +289,82 @@ func setze(zuweisung: String) -> String:
 			if not text.is_valid_float():
 				return "%s braucht eine Zahl, nicht %s" % [name_wert, text]
 			var zahl: float = text.to_float()
-			if name_wert == "kraft_kosten" and (not is_finite(zahl) or zahl < KRAFT_MIN_KOSTEN):
-				return "kraft_kosten muss endlich sein und mindestens %s betragen." % KRAFT_MIN_KOSTEN
-			if name_wert == "kraft_kostenanstieg" and (not is_finite(zahl) or zahl < 0.0):
-				return "kraft_kostenanstieg braucht einen endlichen Zuwachs ab 0."
-			set(name_wert, zahl)
+			if not is_finite(zahl):
+				return "%s braucht eine endliche Zahl, nicht %s" % [name_wert, text]
+			if name_wert == "kraft_kosten" and zahl < KRAFT_MIN_KOSTEN:
+				return "kraft_kosten muss mindestens %s betragen." % KRAFT_MIN_KOSTEN
+			if name_wert == "kraft_kostenanstieg" and zahl < 0.0:
+				return "kraft_kostenanstieg braucht einen Zuwachs ab 0."
+			aenderungen[name_wert] = zahl
 		TYPE_INT:
 			if not text.is_valid_int():
 				return "%s braucht eine ganze Zahl, nicht %s" % [name_wert, text]
-			set(name_wert, text.to_int())
+			if not _passt_in_int(text):
+				return "%s braucht eine ganze Zahl im 64-Bit-Bereich, nicht %s" % [name_wert, text]
+			aenderungen[name_wert] = text.to_int()
 		TYPE_BOOL:
 			if not text in ["true", "false"]:
 				return "%s braucht true oder false, nicht %s" % [name_wert, text]
-			set(name_wert, text == "true")
+			aenderungen[name_wert] = text == "true"
 		TYPE_ARRAY:
 			var liste: Array = get(name_wert)
 			var teile_liste: PackedStringArray = text.split("/")
 			if teile_liste.size() != liste.size():
 				return "%s braucht %d Werte, getrennt durch /, nicht %s" % [name_wert, liste.size(), text]
 			var ganzzahlig: bool = liste.get_typed_builtin() == TYPE_INT
+			var neu: Array = liste.duplicate()
 			for i in teile_liste.size():
 				var eintrag: String = teile_liste[i]
 				if not (eintrag.is_valid_int() if ganzzahlig else eintrag.is_valid_float()):
 					return "%s braucht %s, nicht %s" % [name_wert, "ganze Zahlen" if ganzzahlig else "Zahlen", text]
-			for i in teile_liste.size():
-				liste[i] = teile_liste[i].to_int() if ganzzahlig else teile_liste[i].to_float()
+				if ganzzahlig and not _passt_in_int(eintrag):
+					return "%s braucht ganze Zahlen im 64-Bit-Bereich, nicht %s" % [name_wert, eintrag]
+				if not ganzzahlig and not is_finite(eintrag.to_float()):
+					return "%s braucht endliche Zahlen, nicht %s" % [name_wert, eintrag]
+				neu[i] = eintrag.to_int() if ganzzahlig else eintrag.to_float()
+			aenderungen[name_wert] = neu
 		_:
 			return "%s lässt sich nicht beim Aufruf setzen, nur in sim_werte.gd" % name_wert
 	return ""
 
 
-## Schaltet eine bremsende Regel, die Versorgung oder die Befreiten ab. Liefert false bei unbekanntem Namen.
+## Ob eine gültige ganze Zahl als Text dem Betrag nach höchstens der größte int
+## ist. Sonst meldet to_int() einen Fehler der Engine und kappt den Wert.
+static func _passt_in_int(text: String) -> bool:
+	var grenze: String = "9223372036854775807"
+	var ziffern: String = text.trim_prefix("-").trim_prefix("+").lstrip("0")
+	return ziffern.length() < grenze.length() or (ziffern.length() == grenze.length() and ziffern <= grenze)
+
+
+func _pruefe_ausruestungswerte(aenderungen: Dictionary[String, Variant]) -> String:
+	if aenderungen.get("gegenstand_reihen_je_guete", gegenstand_reihen_je_guete) < 1:
+		return "gegenstand_reihen_je_guete muss mindestens 1 betragen."
+	if aenderungen.get("gegenstand_guete_je_tiefe", gegenstand_guete_je_tiefe) < 0:
+		return "gegenstand_guete_je_tiefe muss mindestens 0 betragen."
+	for reihe: int in aenderungen.get("gegenstand_reihe", gegenstand_reihe):
+		if reihe < 0:
+			return "gegenstand_reihe braucht Reihen ab 0."
+	for chance: float in aenderungen.get("gegenstand_chance", gegenstand_chance):
+		if chance < 0.0 or chance > 1.0:
+			return "gegenstand_chance braucht je Tiefe eine Chance von 0 bis 1."
+	var selten: float = aenderungen.get("gegenstand_chance_selten", gegenstand_chance_selten)
+	var aussergewoehnlich: float = aenderungen.get("gegenstand_chance_aussergewoehnlich", gegenstand_chance_aussergewoehnlich)
+	if selten < 0.0 or aussergewoehnlich < 0.0:
+		return "gegenstand_chance_selten und gegenstand_chance_aussergewoehnlich müssen mindestens 0 betragen."
+	if selten + aussergewoehnlich > 1.0:
+		return "gegenstand_chance_selten und gegenstand_chance_aussergewoehnlich dürfen zusammen höchstens 1 ergeben."
+	var kraft_je_punkt: float = aenderungen.get("ausruestung_kraft_je_punkt", ausruestung_kraft_je_punkt)
+	if kraft_je_punkt < 0.0:
+		return "ausruestung_kraft_je_punkt muss mindestens 0 betragen."
+	var max_boni: int = GEGENSTAND_SELTENHEITEN["aussergewoehnlich"] * GEGENSTAND_PLAETZE.size()
+	var max_punkte: int = max_boni * GEGENSTAND_SPANNEN[-1].y
+	if not is_finite(max_punkte * kraft_je_punkt):
+		return "ausruestung_kraft_je_punkt ergibt bei %d Bonuspunkten keine endliche Kraft." % max_punkte
+	return ""
+
+
+## Schaltet eine bremsende Regel, die Versorgung, die Befreiten oder die Ausrüstung ab.
+## Liefert false bei unbekanntem Namen.
 func schalte_ab(name_regel: String) -> bool:
 	match name_regel:
 		"kurze_front":
@@ -279,6 +377,8 @@ func schalte_ab(name_regel: String) -> bool:
 			versorgung_aktiv = false
 		"befreite":
 			befreite_aktiv = false
+		"ausruestung":
+			ausruestung_aktiv = false
 		_:
 			return false
 	return true

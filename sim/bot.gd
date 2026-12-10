@@ -93,7 +93,7 @@ func bewerte(welt: Welt, option: Option) -> float:
 
 
 ## Der Strategie-Teil: Energie für die Front verbauen, den Helden aufsteigen lassen,
-## bei drohendem Fall einer letzten Linie die Kirche um Hilfe bitten.
+## bessere Gegenstände anlegen, bei drohendem Fall einer letzten Linie die Kirche um Hilfe bitten.
 func verwalte(welt: Welt) -> void:
 	_lage_erfassen(welt)
 	var werte: SimWerte = welt.werte
@@ -109,6 +109,12 @@ func verwalte(welt: Welt) -> void:
 			break
 		if not _gilt(welt.steige_auf(reserve)):
 			break
+	# Von hinten, denn ein Gegenstand für einen freien Platz verlässt den Rucksack.
+	# Ein getauschter bleibt an seiner Stelle und hat den kleineren Wert.
+	for index in range(welt.held.rucksack.size() - 1, -1, -1):
+		var gegenstand: Dictionary = welt.held.rucksack[index]
+		if Gegenstand.wert(gegenstand) > Gegenstand.wert(welt.held.plaetze[gegenstand["platz"]]):
+			_gilt(welt.lege_an(index))
 	for abschnitt in welt.front.abschnitte:
 		if abschnitt.gefallen or not welt.front.letzte_linie(abschnitt):
 			continue

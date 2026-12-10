@@ -19,6 +19,9 @@ func _lauf() -> void:
 	_teste_aktionen_von_aussen()
 	_teste_heldenstufen()
 	_teste_talente()
+	_teste_gegenstaende()
+	_teste_ausruestung()
+	_teste_gegenstaende_im_bot_lauf()
 	_teste_fehler_von_aussen()
 	_teste_prognose_spanne()
 	_teste_ursachen()
@@ -536,6 +539,261 @@ func _teste_talente() -> void:
 			"Nach dem Weltende bleiben freie Talentpunkte unvergeben")
 
 
+## Ein gültiger Gegenstand der Güte 2 mit je einem Bonus je Betrag auf dasselbe Attribut.
+func _gegenstand(platz: String, attribut: String, betraege: Array[int]) -> Dictionary:
+	var boni: Array = []
+	for betrag: int in betraege:
+		boni.append({"attribut": attribut, "betrag": betrag})
+	return {"platz": platz, "seltenheit": SimWerte.GEGENSTAND_SELTENHEITEN.find_key(betraege.size()), "guete": 2, "boni": boni}
+
+
+## Erzeugung mit Seed, Güte aus Tiefe und Reihe und die Prüfung ungültiger Gegenstände.
+func _teste_gegenstaende() -> void:
+	var werte := SimWerte.new()
+	var listen: Array[Array] = []
+	var gueltig: bool = true
+	for seed_wert: int in [7, 7, 8]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_wert
+		var liste: Array[Dictionary] = []
+		for i in 60:
+			var tiefe: int = 1 + i % SimWerte.GEGENSTAND_TIEFEN
+			var gegenstand: Dictionary = Gegenstand.erzeuge(werte, rng, tiefe, i % 7)
+			gueltig = gueltig and Gegenstand.pruefe(gegenstand).is_empty() and gegenstand["guete"] == Gegenstand.guete(werte, tiefe, i % 7) \
+					and (gegenstand["boni"] as Array).size() == SimWerte.GEGENSTAND_SELTENHEITEN[gegenstand["seltenheit"]] \
+					and Gegenstand.wert(gegenstand) >= (gegenstand["boni"] as Array).size()
+			liste.append(gegenstand)
+		listen.append(liste)
+	pruefe(listen[0] == listen[1] and listen[0] != listen[2], "Derselbe Seed erzeugt dieselben Gegenstände, ein anderer andere")
+	pruefe(gueltig, "Jeder erzeugte Gegenstand besteht die Prüfung, mit der Güte seiner Tiefe und Reihe und den Boni seiner Seltenheit")
+	var hoechste: int = SimWerte.GEGENSTAND_SPANNEN.size()
+	pruefe(Gegenstand.guete(werte, 1, 0) == 1 and Gegenstand.guete(werte, 1, werte.gegenstand_reihen_je_guete) == 2
+			and Gegenstand.guete(werte, 2, 0) == 1 + werte.gegenstand_guete_je_tiefe
+			and Gegenstand.guete(werte, 3, 0) > Gegenstand.guete(werte, 2, 0)
+			and Gegenstand.guete(werte, 3, 1_000_000_000_000) == hoechste and Gegenstand.guete(werte, 1, 1_000_000_000_000) == hoechste,
+			"Tiefer und weiter hinten liegt die höhere Güte, bis zur höchsten der Tabelle")
+	var spannen: bool = true
+	for i in hoechste:
+		var spanne: Vector2i = SimWerte.GEGENSTAND_SPANNEN[i]
+		spannen = spannen and spanne.x >= 1 and spanne.y >= spanne.x and (i == 0 or (spanne.x >= SimWerte.GEGENSTAND_SPANNEN[i - 1].x
+				and spanne.y >= SimWerte.GEGENSTAND_SPANNEN[i - 1].y))
+	var attribute_bekannt: bool = SimWerte.GEGENSTAND_PLAETZE.keys() == ["waffe", "ruestung", "helm", "amulett"]
+	for platz: String in SimWerte.GEGENSTAND_PLAETZE:
+		for attribut: String in SimWerte.GEGENSTAND_PLAETZE[platz]:
+			attribute_bekannt = attribute_bekannt and SimHeld.new(werte, werte.profile["mittel"]).attribute.has(attribut)
+	pruefe(spannen and attribute_bekannt, "Die Tabellen in sim_werte.gd: vier Plätze mit Attributen des Helden, Spannen ab 1, die mit der Güte nicht fallen")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	werte.gegenstand_chance_aussergewoehnlich = 1.0
+	var drei: Dictionary = Gegenstand.erzeuge(werte, rng, 1, 0)
+	werte.gegenstand_chance_aussergewoehnlich = 0.0
+	werte.gegenstand_chance_selten = 1.0
+	var zwei: Dictionary = Gegenstand.erzeuge(werte, rng, 1, 0)
+	werte.gegenstand_chance_selten = 0.0
+	var einer: Dictionary = Gegenstand.erzeuge(werte, rng, 1, 0)
+	pruefe(drei["seltenheit"] == "aussergewoehnlich" and (drei["boni"] as Array).size() == 3
+			and zwei["seltenheit"] == "selten" and (zwei["boni"] as Array).size() == 2
+			and einer["seltenheit"] == "gewoehnlich" and (einer["boni"] as Array).size() == 1,
+			"Die gewürfelte Seltenheit bestimmt die Zahl der Boni: einer, zwei oder drei")
+	pruefe(Gegenstand.wert(_gegenstand("waffe", "staerke", [3, 2])) == 5 and Gegenstand.wert({}) == 0,
+			"Der Wert eines Gegenstands ist die Summe seiner Bonuspunkte, ein freier Platz hat 0")
+	# Fehlerfall: Die Meldung „Kein Gegenstand für Tiefe 0“ in der Ausgabe gehört zu dieser Prüfung (AGENTS.md).
+	var zufall: int = rng.state
+	var ungueltige_werte := SimWerte.new()
+	ungueltige_werte.gegenstand_reihen_je_guete = 0
+	pruefe(Gegenstand.erzeuge(werte, rng, 0, 0).is_empty() and rng.state == zufall
+			and Gegenstand.guete(werte, SimWerte.GEGENSTAND_TIEFEN + 1, 0) == 0 and Gegenstand.guete(werte, 1, -1) == 0
+			and Gegenstand.guete(ungueltige_werte, 1, 0) == 0,
+			"Für eine Tiefe, Reihe oder Werte außerhalb der Regel entsteht kein Gegenstand, und der Zufall bleibt stehen")
+
+	var muster: Dictionary = _gegenstand("ruestung", "zaehigkeit", [2, 3])
+	var faelle: Dictionary[String, Dictionary] = {}
+	for fall: String in ["unbekannter Platz", "unbekannte Seltenheit", "Güte 0", "Güte über der Tabelle", "Güte als Text",
+			"ein Bonus zu wenig", "ein Bonus zu viel", "Attribut, das der Platz nicht trägt", "Betrag 0", "negativer Betrag",
+			"Betrag über der Spanne", "Betrag als Kommazahl", "Betrag NAN", "Bonus ohne Betrag", "Bonus als Text",
+			"fehlendes Feld", "zusätzliches Feld", "Boni als Text"]:
+		faelle[fall] = muster.duplicate(true)
+	faelle["unbekannter Platz"]["platz"] = "schild"
+	faelle["unbekannte Seltenheit"]["seltenheit"] = "legendaer"
+	faelle["Güte 0"]["guete"] = 0
+	faelle["Güte über der Tabelle"]["guete"] = hoechste + 1
+	faelle["Güte als Text"]["guete"] = "2"
+	(faelle["ein Bonus zu wenig"]["boni"] as Array).pop_back()
+	(faelle["ein Bonus zu viel"]["boni"] as Array).append({"attribut": "zaehigkeit", "betrag": 1})
+	faelle["Attribut, das der Platz nicht trägt"]["boni"][0]["attribut"] = "macht"
+	faelle["Betrag 0"]["boni"][0]["betrag"] = 0
+	faelle["negativer Betrag"]["boni"][1]["betrag"] = -2
+	faelle["Betrag über der Spanne"]["boni"][0]["betrag"] = SimWerte.GEGENSTAND_SPANNEN[1].y + 1
+	faelle["Betrag als Kommazahl"]["boni"][0]["betrag"] = 2.0
+	faelle["Betrag NAN"]["boni"][0]["betrag"] = NAN
+	(faelle["Bonus ohne Betrag"]["boni"][0] as Dictionary).erase("betrag")
+	faelle["Bonus als Text"]["boni"][0] = "zaehigkeit"
+	faelle["fehlendes Feld"].erase("guete")
+	faelle["zusätzliches Feld"]["name"] = "Rüstung"
+	faelle["Boni als Text"]["boni"] = "zaehigkeit"
+	pruefe(Gegenstand.pruefe(muster).is_empty() and Gegenstand.pruefe({}) != "", "Die Prüfung nimmt einen gültigen Gegenstand an und lehnt einen leeren ab")
+	for fall: String in faelle:
+		pruefe(not Gegenstand.pruefe(faelle[fall]).is_empty(), "Ungültiger Gegenstand wird mit Meldung abgelehnt: %s (%s)"
+				% [fall, Gegenstand.pruefe(faelle[fall])])
+
+
+## Rucksack und Plätze: Anlegen tauscht, wirkt als wirksame Kraft und steht im Spielstand.
+## Was nicht gilt, liefert eine Meldung und ändert nichts.
+func _teste_ausruestung() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
+	var held: SimHeld = welt.held
+	var frei: Dictionary[String, Dictionary] = {"waffe": {}, "ruestung": {}, "helm": {}, "amulett": {}}
+	pruefe(held.rucksack.is_empty() and held.plaetze == frei and held.ausruestungswert() == 0 and held.wirksame_kraft() == 0.0,
+			"Der Held beginnt mit leerem Rucksack und vier freien Plätzen")
+	# Fehlerfall: leerer Rucksack.
+	pruefe(_abgelehnt(welt, welt.lege_an.bind(0)) and welt.lege_an(0) == "Im Rucksack liegt kein Gegenstand an Stelle 0, er enthält 0."
+			and held.plaetze == frei, "Anlegen aus einem leeren Rucksack liefert eine Meldung, und die Plätze bleiben")
+	held.kraft = 4
+	var schwache: Dictionary = _gegenstand("waffe", "staerke", [1])
+	var starke: Dictionary = _gegenstand("waffe", "macht", [3, 2])
+	var helm: Dictionary = _gegenstand("helm", "zaehigkeit", [2])
+	for gegenstand: Dictionary in [schwache, starke, helm]:
+		held.rucksack.append(gegenstand.duplicate(true))
+	var ohne: Array[float] = [held.todeschance(2), held.erfolgschance(2), held.fuerst_chance(), held.endkampf_chance(0),
+			held.verteidigungsstaerke()]
+	var kosten: float = held.aufstiegskosten()
+	var punkte: Array[int] = [held.freie_attributpunkte(), held.freie_talentpunkte()]
+	pruefe(welt.lege_an(0).is_empty() and held.plaetze["waffe"] == schwache and held.rucksack == [starke, helm],
+			"Ein Gegenstand für einen freien Platz verlässt den Rucksack")
+	# Happy Path: Auf dem Platz liegt eine Waffe, die bessere kommt aus dem Rucksack.
+	pruefe(welt.lege_an(0).is_empty() and held.plaetze["waffe"] == starke and held.rucksack == [schwache, helm]
+			and held.plaetze["helm"].is_empty(), "Anlegen tauscht: Die bisherige Waffe liegt an derselben Stelle im Rucksack")
+	pruefe(_abgelehnt(welt, welt.lege_an.bind(-1)) and _abgelehnt(welt, welt.lege_an.bind(2))
+			and welt.lege_an(2) == "Im Rucksack liegt kein Gegenstand an Stelle 2, er enthält 2.",
+			"Anlegen mit einem Index außerhalb des Rucksacks liefert eine Meldung und ändert nichts")
+	var pfad: String = _spielstand_pfad("ausruestung")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.held.rucksack == [schwache, helm] and geladen.held.plaetze["waffe"] == starke
+			and geladen.held.plaetze == held.plaetze and geladen.held.rucksack.is_same_typed(held.rucksack)
+			and geladen.held.plaetze.is_same_typed(held.plaetze) and _abdruck(geladen) == _abdruck(welt)
+			and geladen.lege_an(1).is_empty() and geladen.held.plaetze["helm"] == helm and geladen.held.rucksack == [schwache],
+			"Rucksack und Plätze stehen nach Sichern und Laden unverändert da, und Anlegen geht weiter")
+	_entferne(pfad)
+	# Wirksame Kraft: Stufe plus Wert der angelegten Ausrüstung mal ausruestung_kraft_je_punkt.
+	var kraft: float = 4.0 + 5 * werte.ausruestung_kraft_je_punkt
+	pruefe(held.ausruestungswert() == 5 and held.wirksame_kraft() == kraft and kraft > 4.0
+			and is_equal_approx(held.todeschance(2), werte.profile["mittel"].tod[2] * pow(1.0 - werte.kraft_tod, kraft))
+			and is_equal_approx(held.erfolgschance(2), werte.profile["mittel"].erfolg[2] + werte.kraft_erfolg * kraft)
+			and is_equal_approx(held.fuerst_chance(), werte.profile["mittel"].fuerst + werte.kraft_erfolg * kraft)
+			and is_equal_approx(held.endkampf_chance(0), werte.profile["mittel"].endkampf + werte.kraft_erfolg * kraft)
+			and is_equal_approx(held.verteidigungsstaerke(), werte.held_verteidigung * (1.0 + werte.kraft_verteidigung * kraft))
+			and held.todeschance(2) < ohne[0] and held.erfolgschance(2) > ohne[1] and held.verteidigungsstaerke() > ohne[4],
+			"Angelegte Ausrüstung wirkt als wirksame Kraft auf Tod, Erfolg, Fürstenkampf, Endkampf und Verteidigung")
+	pruefe(held.kraft == 4 and held.aufstiegskosten() == kosten
+			and punkte == [held.freie_attributpunkte(), held.freie_talentpunkte()]
+			and held.attribute == {"staerke": 0, "zaehigkeit": 0, "macht": 0},
+			"Angelegte Ausrüstung ändert weder Stufe noch freie Punkte, verteilte Attribute oder die Kosten des Aufstiegs")
+	# Regression: Mit abgeschalteter Regel ist die wirksame Kraft die Stufe, auch mit angelegter Ausrüstung.
+	werte.schalte_ab("ausruestung")
+	pruefe(not werte.ausruestung_aktiv and held.ausruestungswert() == 5 and held.wirksame_kraft() == 4.0
+			and ohne == [held.todeschance(2), held.erfolgschance(2), held.fuerst_chance(), held.endkampf_chance(0),
+			held.verteidigungsstaerke()], "Mit abgeschalteter Regel ist die wirksame Kraft gleich `kraft`")
+	werte.ausruestung_aktiv = true
+	var angelegt: Dictionary = held.plaetze.duplicate(true)
+	var getragen: Array = held.rucksack.duplicate(true)
+	pruefe(welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("tod")).is_empty() and held.tode == 1
+			and held.plaetze == angelegt and held.rucksack == getragen, "Ein Tod lässt angelegte Ausrüstung und Rucksack unberührt")
+	held.rucksack.append({"platz": "waffe", "seltenheit": "selten", "guete": 2, "boni": [{"attribut": "staerke", "betrag": 2}]})
+	pruefe(_abgelehnt(welt, welt.lege_an.bind(2)) and welt.lege_an(2).contains("hat 2 Boni"),
+			"Ein ungültiger Gegenstand im Rucksack lässt sich nicht anlegen, mit Meldung")
+	welt.ende = "zeitlimit"
+	pruefe(_abgelehnt(welt, welt.lege_an.bind(0)) and welt.lege_an(0) == "Die Welt ist beendet.", "Nach dem Weltende gilt kein Anlegen mehr")
+
+
+## Zahlenmodell: Der Bot findet Gegenstände nur bei einem gewürfelten Erfolg in der
+## Hölle und legt den mit höherem Wert an. Abgeschaltet entsteht keiner.
+func _teste_gegenstaende_im_bot_lauf() -> void:
+	var gefunden: int = 0
+	var gleich: bool = true
+	var stimmig: bool = true
+	var angelegt: int = 0
+	for seed_wert in range(1, 21):
+		var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", "gemischt", 0)
+		var zweite := Welt.new(SimWerte.new(), seed_wert, "mittel", "gemischt", 0)
+		welt.spiele()
+		zweite.spiele()
+		gleich = gleich and welt.held.rucksack == zweite.held.rucksack and welt.held.plaetze == zweite.held.plaetze
+		gefunden += welt.statistik["gegenstaende"]
+		var vorhanden: int = welt.held.rucksack.size()
+		for gegenstand: Dictionary in welt.held.rucksack:
+			stimmig = stimmig and Gegenstand.pruefe(gegenstand).is_empty()
+		for platz: String in welt.held.plaetze:
+			var auf_platz: Dictionary = welt.held.plaetze[platz]
+			if auf_platz.is_empty():
+				continue
+			vorhanden += 1
+			angelegt += 1
+			stimmig = stimmig and Gegenstand.pruefe(auf_platz).is_empty() and auf_platz["platz"] == platz
+		stimmig = stimmig and vorhanden == welt.statistik["gegenstaende"] \
+				and (welt.held.ausruestungswert() > 0) == (welt.held.wirksame_kraft() > welt.held.kraft)
+	pruefe(gefunden > 20 and angelegt > 10 and stimmig,
+			"Der Bot findet Gegenstände und legt sie an: %d gefunden, %d am Ende angelegt, alle gültig und auf ihrem Platz" % [gefunden, angelegt])
+	pruefe(gleich, "Derselbe Seed bringt dem Bot dieselben Gegenstände auf denselben Plätzen")
+
+	# Der Bot legt je Platz den Gegenstand mit dem höchsten Wert an, gleich in welcher Reihenfolge sie liegen.
+	var bot := Welt.new(SimWerte.new(), 1, "mittel", "verteidigen", 0)
+	var schwache: Dictionary = _gegenstand("waffe", "staerke", [1])
+	var mittlere: Dictionary = _gegenstand("waffe", "staerke", [3])
+	var starke: Dictionary = _gegenstand("waffe", "macht", [3, 2])
+	var helm: Dictionary = _gegenstand("helm", "zaehigkeit", [2])
+	for gegenstand: Dictionary in [mittlere, helm, starke, schwache]:
+		bot.held.rucksack.append(gegenstand.duplicate(true))
+	bot.spieler.verwalte(bot)
+	pruefe(bot.held.plaetze["waffe"] == starke and bot.held.plaetze["helm"] == helm and bot.held.ausruestungswert() == 7
+			and bot.held.rucksack.size() == 2 and mittlere in bot.held.rucksack and schwache in bot.held.rucksack,
+			"Der Bot legt je Platz den Gegenstand mit dem höchsten Wert an, die übrigen bleiben im Rucksack")
+	var plaetze: Dictionary = bot.held.plaetze.duplicate(true)
+	bot.held.rucksack.append(_gegenstand("waffe", "staerke", [3, 2]))
+	bot.spieler.verwalte(bot)
+	pruefe(bot.held.plaetze == plaetze and bot.held.rucksack.size() == 3, "Bei gleichem Wert behält der Bot den angelegten Gegenstand")
+
+	# Nur ein gewürfelter Erfolg bringt einen Gegenstand, aus der festen Reihe seiner Tiefe.
+	var mit: int = 0
+	var passend: bool = true
+	var nie: bool = true
+	for seed_wert in range(1, 31):
+		for fall: String in ["erfolg", "misserfolg", "gespielt", "abgeschaltet"]:
+			var werte := SimWerte.new()
+			_test_profil(werte, 0.0, 0.0 if fall == "misserfolg" else 1.0)
+			werte.gegenstand_chance = [1.0, 1.0, 1.0, 1.0]
+			if fall == "abgeschaltet":
+				werte.schalte_ab("ausruestung")
+			var welt := Welt.new(werte, seed_wert, "test", "hoelle", 0)
+			var option := Option.new("energie", -1, 2)
+			var vorher: int = welt.rng.state
+			welt.fuehre_aus(option, Welt.Ausgang.new("erfolg", 5.0) if fall == "gespielt" else null)
+			if fall == "erfolg":
+				if welt.held.rucksack.size() == 1 and welt.statistik["gegenstaende"] == 1:
+					mit += 1
+					passend = passend and welt.held.rucksack[0]["guete"] == Gegenstand.guete(werte, 2, werte.gegenstand_reihe[2]) \
+							and Gegenstand.pruefe(welt.held.rucksack[0]).is_empty()
+			else:
+				nie = nie and welt.held.rucksack.is_empty() and welt.statistik["gegenstaende"] == 0 and welt.rng.state != vorher
+	pruefe(mit >= 25 and passend, "Ein gewürfelter Erfolg in der Hölle bringt dem Bot bei Chance 1 einen Gegenstand (%d von 30)" % mit)
+	pruefe(nie, "Ein Misserfolg, ein gespielter Ausgang und die abgeschaltete Regel bringen keinen Gegenstand")
+
+	# Regression: Mit abgeschalteter Regel entsteht in ganzen Welten kein Gegenstand, die wirksame Kraft ist `kraft`.
+	var leer: bool = true
+	var einsaetze: int = 0
+	for seed_wert in range(1, 11):
+		var werte := SimWerte.new()
+		werte.schalte_ab("ausruestung")
+		var welt := Welt.new(werte, seed_wert, "mittel", "gemischt", 0)
+		welt.spiele()
+		einsaetze += welt.statistik["energie"]
+		leer = leer and welt.held.rucksack.is_empty() and welt.held.ausruestungswert() == 0 and welt.statistik["gegenstaende"] == 0 \
+				and welt.held.wirksame_kraft() == welt.held.kraft
+	pruefe(leer and einsaetze > 20, "Mit abgeschalteter Regel entsteht im Bot-Lauf kein Gegenstand, und die wirksame Kraft ist gleich `kraft`")
+	pruefe("ausruestung" in Lauf.ABSCHALTBAR and not SimWerte.new().schalte_ab("gegenstaende"),
+			"Die Regel ist in sim/lauf.gd unter dem Namen „ausruestung“ abschaltbar")
+
+
 ## Was gerade nicht gilt, liefert eine Meldung und lässt die Welt, wie sie ist.
 func _teste_fehler_von_aussen() -> void:
 	var werte := SimWerte.new()
@@ -607,7 +865,8 @@ func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.ursache, welt.ursachen.duplicate(), welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.verlorene, welt.gefangene,
 			welt.befreite, welt.statistik.duplicate(), welt.verlauf_linien.duplicate(), welt.held.energie, welt.held.kraft,
-			welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration, welt.held.tode, welt.held.taten,
+			welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.rucksack.duplicate(true),
+			welt.held.plaetze.duplicate(true), welt.held.regeneration, welt.held.tode, welt.held.taten,
 			welt.kirche.reserve, welt.fuerst.budget, welt.front.durchbrueche]
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
@@ -723,16 +982,46 @@ func _teste_setze() -> void:
 			"Der Mindestpreis von 0,01 Energie ist zulässig")
 	pruefe(werte.setze("kraft_kosten=0.0099").contains("0.01") and werte.kraft_kosten == 0.01,
 			"Ein zu kleiner Preis meldet die Untergrenze und lässt die Kosten unverändert")
+	pruefe(not werte.setze("beute=2/10/30/-1e400").is_empty() and werte.beute == vorher,
+			"Ein nicht endlicher Listeneintrag lässt die ganze Liste unverändert")
+	var reihen: int = werte.gegenstand_reihen_je_guete
+	var reihe: Array[int] = werte.gegenstand_reihe.duplicate()
+	pruefe(werte.setze("gegenstand_reihen_je_guete=99999999999999999999").contains("64-Bit-Bereich")
+			and werte.setze("gegenstand_reihe=0/2/2/99999999999999999999").contains("64-Bit-Bereich")
+			and werte.setze("sturm_dauer=-99999999999999999999").contains("64-Bit-Bereich")
+			and werte.gegenstand_reihen_je_guete == reihen and werte.gegenstand_reihe == reihe and werte.sturm_dauer == 4,
+			"Eine ganze Zahl außerhalb des 64-Bit-Bereichs wird abgelehnt, auch in einer Liste, und der Wert bleibt")
+	var grenzen := SimWerte.new()
+	pruefe(grenzen.setze("gegenstand_reihen_je_guete=+0009223372036854775807,sturm_dauer=-9223372036854775807").is_empty()
+			and grenzen.gegenstand_reihen_je_guete == 9223372036854775807 and grenzen.sturm_dauer == -9223372036854775807,
+			"Der größte int ist zulässig, auch mit Vorzeichen und führenden Nullen")
+	for name_wert: String in ["GEGENSTAND_TIEFEN", "KRAFT_MIN_KOSTEN", "GEGENSTAND_SPANNEN"]:
+		pruefe(werte.setze(name_wert + "=1").contains("ist eine Konstante"), "Konstante erkannt: " + name_wert)
+	for falsch: String in ["gegenstand_reihen_je_guete=0", "gegenstand_guete_je_tiefe=-1", "gegenstand_reihe=0/1/2/-1",
+			"gegenstand_chance=0/0.5/1/-0.1", "gegenstand_chance=1.1/0/0/0", "gegenstand_chance_selten=-0.1",
+			"gegenstand_chance_selten=1.1", "gegenstand_chance_aussergewoehnlich=-0.1",
+			"gegenstand_chance_aussergewoehnlich=1.1", "ausruestung_kraft_je_punkt=-3", "ausruestung_kraft_je_punkt=1e308"]:
+		pruefe(not werte.setze(falsch).is_empty(), "Ungültiger Ausrüstungswert wird abgelehnt: " + falsch)
+	pruefe(not werte.setze("grunddruck=1,gegenstand_chance_selten=0.95").is_empty()
+			and werte.grunddruck == 90.0 and werte.gegenstand_chance_selten == 0.3,
+			"Eine zu hohe Chancensumme lässt alle Werte unverändert")
+	pruefe(werte.setze("gegenstand_chance_selten=1,gegenstand_chance_aussergewoehnlich=0").is_empty()
+			and werte.gegenstand_chance_selten == 1.0 and werte.gegenstand_chance_aussergewoehnlich == 0.0,
+			"Die endgültige Chancensumme 1 ist erlaubt, auch wenn die erste Zuweisung allein sie überschreitet")
+	pruefe(werte.setze("gegenstand_reihen_je_guete=1,gegenstand_guete_je_tiefe=0,gegenstand_reihe=0/0/0/0,"
+			+ "gegenstand_chance=0/1/0/1,ausruestung_kraft_je_punkt=0").is_empty(),
+			"Die Grenzen für Reihen, Güte, Fundchance und Kraft je Punkt sind zulässig")
 
 
 func _teste_aufruf() -> void:
 	var csv: String = OS.get_user_data_dir().path_join("test_sim.csv")
 	var ausgabe: Array = []
 	var code: int = OS.execute(OS.get_executable_path(), _aufruf(["--welten", "3", "--profile", "mittel",
-			"--stufen", "0", "--csv", csv]), ausgabe, true)
+			"--stufen", "0", "--setze", "gegenstand_chance_selten=0.95",
+			"--setze", "gegenstand_chance_aussergewoehnlich=0.05", "--csv", csv]), ausgabe, true)
 	var text: String = "".join(ausgabe)
-	pruefe(code == 0 and "Zielwerte" in text and "Heldenstufe" in text,
-			"sim/lauf.gd druckt die mittlere Heldenstufe und prüft die Zielwerte")
+	pruefe(code == 0 and "Zielwerte" in text and "Heldenstufe" in text and "Bonuspunkte" in text,
+			"sim/lauf.gd druckt die mittlere Heldenstufe und die angelegte Ausrüstung und prüft die Zielwerte")
 	# Bei drei Welten liegen viel zu wenige zur Halbzeit zurück: Die Aufholquote
 	# erscheint mit "-", aufgeholten und zurückliegenden Welten und der Mindestzahl,
 	# ohne Prozentzahl und ohne ✓ oder ✗. Gesucht wird nur nach ASCII-Text, weil
@@ -748,13 +1037,20 @@ func _teste_aufruf() -> void:
 			"Zu wenige zurückliegende Welten: Aufholquote mit - statt bewertet")
 	var datei := FileAccess.open(csv, FileAccess.READ)
 	var zeilen: PackedStringArray = datei.get_as_text().strip_edges().split("\n") if datei else PackedStringArray()
-	pruefe(zeilen.size() == 1 + 3 * 3 and zeilen[0].begins_with("seed,profil,strategie"),
-			"Die CSV hat eine Kopfzeile und je Welt eine Zeile")
+	pruefe(zeilen.size() == 1 + 3 * 3 and zeilen[0].begins_with("seed,profil,strategie")
+			and zeilen[0].strip_edges().ends_with(",befreite,gegenstaende,ausruestung"),
+			"Die CSV hat eine Kopfzeile und je Welt eine Zeile, die Spalten der Ausrüstung stehen am Ende")
 	for falsch: Array in [["--welten", "0"], ["--profile", "mittelmaessig"], ["--setze", "grundruck=90"],
 			["--setze", "kraft_kosten=0"], ["--setze", "kraft_kostenanstieg=-1"],
-			["--setze", "kraft_kosten=0.000000000001,kraft_kostenanstieg=0,start_energie_held=0,max_tage=1",
-				"--welten", "1", "--stufen", "0", "--csv", csv], ["--unbekannt"]]:
-		code = OS.execute(OS.get_executable_path(), _aufruf(falsch), [], true)
+			["--setze", "gegenstand_reihen_je_guete=0"], ["--setze", "gegenstand_chance_selten=0.95"],
+			["--setze", "gegenstand_chance_selten=0.6", "--setze", "gegenstand_chance_aussergewoehnlich=0.5"],
+			["--setze", "ausruestung_kraft_je_punkt=1e400"], ["--setze", "GEGENSTAND_TIEFEN=5"],
+			["--setze", "GEGENSTAND_SPANNEN=1/2/3/4/5/6/7/8"], ["--setze", "gegenstand_reihen_je_guete=99999999999999999999"],
+			["--setze", "kraft_kosten=0.000000000001,kraft_kostenanstieg=0,start_energie_held=0,max_tage=1"], ["--unbekannt"]]:
+		# Bei einer Regression nur eine Welt spielen und die CSV des Tests verwenden.
+		var argumente: Array = ["--welten", "1", "--profile", "mittel", "--strategien", "gemischt", "--stufen", "0", "--csv", csv]
+		argumente.append_array(falsch)
+		code = OS.execute(OS.get_executable_path(), _aufruf(argumente), [], true)
 		pruefe(code == 2, "Ungültiger Aufruf endet mit Code 2: %s" % " ".join(falsch))
 
 
@@ -1017,7 +1313,21 @@ func _teste_spielstand_fehler() -> void:
 	unterste_linie["front"]["abschnitte"][0]["linie"] = -1
 	var hoechste_linie: Dictionary = daten.duplicate(true)
 	hoechste_linie["front"]["abschnitte"][1]["linie"] = welt.werte.linien_je_abschnitt
+	var ungueltig_im_rucksack: Dictionary = daten.duplicate(true)
+	(ungueltig_im_rucksack["held"]["rucksack"] as Array).append(
+			{"platz": "waffe", "seltenheit": "selten", "guete": 2, "boni": [{"attribut": "staerke", "betrag": 2}]})
+	var ungueltig_angelegt: Dictionary = daten.duplicate(true)
+	ungueltig_angelegt["held"]["plaetze"]["helm"] = {"platz": "helm", "seltenheit": "gewoehnlich", "guete": 2,
+			"boni": [{"attribut": "zaehigkeit", "betrag": 0}]}
+	var fremder_platz: Dictionary = daten.duplicate(true)
+	fremder_platz["held"]["plaetze"]["helm"] = _gegenstand("waffe", "staerke", [2])
+	var fehlender_platz: Dictionary = daten.duplicate(true)
+	(fehlender_platz["held"]["plaetze"] as Dictionary).erase("amulett")
 	var faelle: Dictionary[String, PackedByteArray] = {
+		"ungültiger Gegenstand im Rucksack": _mit_spielstand_daten(echt, ungueltig_im_rucksack),
+		"ungültiger Gegenstand auf einem Platz": _mit_spielstand_daten(echt, ungueltig_angelegt),
+		"Gegenstand auf fremdem Platz": _mit_spielstand_daten(echt, fremder_platz),
+		"fehlender Platz": _mit_spielstand_daten(echt, fehlender_platz),
 		"kein Spielstand": "Das ist kein Spielstand.".to_utf8_buffer(),
 		"leer": PackedByteArray(),
 		"unvollständig": echt.slice(0, echt.size() - 5),
@@ -1037,6 +1347,10 @@ func _teste_spielstand_fehler() -> void:
 		"Linie oberhalb des Bereichs": _mit_spielstand_daten(echt, hoechste_linie),
 	}
 	var meldungen: Dictionary[String, String] = {
+		"ungültiger Gegenstand im Rucksack": "Der Gegenstand an Stelle 0 des Rucksacks ist ungültig. Ein Gegenstand der Seltenheit selten hat 2 Boni",
+		"ungültiger Gegenstand auf einem Platz": "Der Gegenstand auf dem Platz helm ist ungültig. Ein Bonus der Güte 2 hat 1 bis 3 ganze Punkte, nicht 0.",
+		"Gegenstand auf fremdem Platz": "Auf dem Platz helm liegt ein Gegenstand für den Platz waffe.",
+		"fehlender Platz": "held.plaetze hat abweichende Schlüssel",
 		"kein Spielstand": "kein Spielstand von Hellbound", "leer": "kein Spielstand von Hellbound",
 		"unvollständig": "unvollständig", "unbekannte Version": "unbekannte Version %d" % (Spielstand.VERSION + 1),
 		"falscher Typ": "welt.tag fehlt oder hat den falschen Typ",

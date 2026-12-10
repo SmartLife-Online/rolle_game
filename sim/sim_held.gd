@@ -1,6 +1,6 @@
 class_name SimHeld
 extends RefCounted
-## Der Held in der Weltsimulation: Kraft, eigene Energie, Taten, Tod und Regeneration.
+## Der Held in der Weltsimulation: Kraft, Ausrüstung, eigene Energie, Taten, Tod und Regeneration.
 ## Einsätze werden nicht gespielt, sondern mit den Quoten seines Spielerprofils ausgewürfelt.
 
 ## Auch das gesamte Punktebudget muss in einen int passen.
@@ -13,6 +13,11 @@ var attribute: Dictionary[String, int] = {"staerke": 0, "zaehigkeit": 0, "macht"
 ## Zahl der gewählten Talente je Zweig aus SimWerte.held_talente_je_zweig. Welche
 ## das sind, folgt aus der Reihenfolge im Zweig.
 var talente: Dictionary[String, int] = {}
+## Gefundene Gegenstände, ohne Grenze. Ihren Aufbau beschreibt sim/gegenstand.gd.
+var rucksack: Array[Dictionary] = []
+## Angelegte Ausrüstung je Platz aus SimWerte.GEGENSTAND_PLAETZE. Ein leeres
+## Dictionary steht für einen freien Platz.
+var plaetze: Dictionary[String, Dictionary] = {}
 ## Eigene Energie bezahlt Aufstiege und Übergänge in tiefere Ebenen.
 var energie: float = 0.0
 ## Verbleibende Tage der Regeneration nach einem Tod.
@@ -35,24 +40,43 @@ func _init(werte: SimWerte, profil: SimWerte.Profil) -> void:
 	_profil = profil
 	for zweig: String in werte.held_talente_je_zweig:
 		talente[zweig] = 0
+	for platz: String in SimWerte.GEGENSTAND_PLAETZE:
+		plaetze[platz] = {}
+
+
+## Summe der Werte aller angelegten Gegenstände in Bonuspunkten.
+func ausruestungswert() -> int:
+	var punkte: int = 0
+	for platz: String in plaetze:
+		punkte += Gegenstand.wert(plaetze[platz])
+	return punkte
+
+
+## Kraft für die Würfel des Zahlenmodells, den Endkampf und die Verteidigung:
+## die Heldenstufe und, solange die Regel gilt, die angelegte Ausrüstung. Stufe,
+## freie Punkte und Aufstiegskosten hängen nur an `kraft`.
+func wirksame_kraft() -> float:
+	if not _werte.ausruestung_aktiv:
+		return kraft
+	return kraft + ausruestungswert() * _werte.ausruestung_kraft_je_punkt
 
 
 ## Index 0 ist der Verteidigungseinsatz, 1 bis 3 die Höllentiefe.
 func todeschance(index: int) -> float:
-	return clampf(_profil.tod[index] * pow(1.0 - _werte.kraft_tod, kraft), 0.01, 0.95)
+	return clampf(_profil.tod[index] * pow(1.0 - _werte.kraft_tod, wirksame_kraft()), 0.01, 0.95)
 
 
 ## Erfolgschance, wenn der Held den Einsatz überlebt.
 func erfolgschance(index: int) -> float:
-	return clampf(_profil.erfolg[index] + _werte.kraft_erfolg * kraft, 0.0, 0.98)
+	return clampf(_profil.erfolg[index] + _werte.kraft_erfolg * wirksame_kraft(), 0.0, 0.98)
 
 
 func fuerst_chance() -> float:
-	return clampf(_profil.fuerst + _werte.kraft_erfolg * kraft, 0.0, 0.95)
+	return clampf(_profil.fuerst + _werte.kraft_erfolg * wirksame_kraft(), 0.0, 0.95)
 
 
 func endkampf_chance(endkaempfe_bisher: int) -> float:
-	var chance: float = _profil.endkampf + _werte.kraft_erfolg * kraft - _werte.endkampf_abnahme * endkaempfe_bisher
+	var chance: float = _profil.endkampf + _werte.kraft_erfolg * wirksame_kraft() - _werte.endkampf_abnahme * endkaempfe_bisher
 	if regeneration > 0:
 		chance *= _werte.endkampf_geschwaecht
 	return clampf(chance, 0.02, 0.95)
@@ -83,4 +107,4 @@ func freie_talentpunkte() -> int:
 
 
 func verteidigungsstaerke() -> float:
-	return _werte.held_verteidigung * (1.0 + _werte.kraft_verteidigung * kraft)
+	return _werte.held_verteidigung * (1.0 + _werte.kraft_verteidigung * wirksame_kraft())

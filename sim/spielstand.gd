@@ -15,7 +15,7 @@ extends RefCounted
 ## die Welt vor dem Einsatz. Beim Laden wird der Einsatz als Tod ohne getragene
 ## Beute gemeldet. Die Welt verarbeitet ihn nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 3
+const VERSION: int = 4
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
 const PFAD: String = "user://welt.spielstand"
@@ -28,8 +28,8 @@ const FELDER_FRONT: Array[String] = ["durchbrueche"]
 const FELDER_ABSCHNITT: Array[String] = ["nummer", "linie", "zustand", "truppen_eigen", "truppen_kirche", "befestigung",
 		"aufmarsch", "sturm_tage", "sturm_druck", "portale", "bevoelkerung", "gefallen", "held_heute",
 		"durchbruch_tage", "abzug_in", "ursachen"]
-const FELDER_HELD: Array[String] = ["kraft", "attribute", "talente", "energie", "regeneration", "im_einsatz", "verteidigt",
-		"tode", "taten", "artefakte", "tiefe_drei_erreicht"]
+const FELDER_HELD: Array[String] = ["kraft", "attribute", "talente", "rucksack", "plaetze", "energie", "regeneration",
+		"im_einsatz", "verteidigt", "tode", "taten", "artefakte", "tiefe_drei_erreicht"]
 const FELDER_FUERST: Array[String] = ["persoenlichkeit", "budget", "letztes_ziel"]
 const FELDER_KIRCHE: Array[String] = ["persoenlichkeit", "reserve"]
 ## Felder, die nicht Feld für Feld gesichert werden, mit Grund. Ein Test prüft,
@@ -280,6 +280,17 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 				zweig, welt.held.talente[zweig], werte.held_talente_je_zweig[zweig]])
 	if leser.fehler.is_empty():
 		leser.pruefe(welt.held.freie_talentpunkte() >= 0, "Mehr Talente gewählt als durch Stufen erworben.")
+	for index in welt.held.rucksack.size():
+		var mangel: String = Gegenstand.pruefe(welt.held.rucksack[index])
+		leser.pruefe(mangel.is_empty(), "Der Gegenstand an Stelle %d des Rucksacks ist ungültig. %s" % [index, mangel])
+	for platz: String in welt.held.plaetze:
+		var angelegt: Dictionary = welt.held.plaetze[platz]
+		if angelegt.is_empty():
+			continue
+		var mangel: String = Gegenstand.pruefe(angelegt)
+		leser.pruefe(mangel.is_empty(), "Der Gegenstand auf dem Platz %s ist ungültig. %s" % [platz, mangel])
+		leser.pruefe(not mangel.is_empty() or angelegt["platz"] == platz,
+				"Auf dem Platz %s liegt ein Gegenstand für den Platz %s." % [platz, angelegt.get("platz")])
 	var lagebilder: bool = not welt._lagebilder.is_empty()
 	for bild in welt._lagebilder:
 		lagebilder = lagebilder and bild.size() == werte.abschnitte * 2

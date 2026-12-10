@@ -12,12 +12,12 @@ extends SceneTree
 ##   --profile a,b      schwach, mittel, stark (Standard: alle)
 ##   --strategien a,b   verteidigen, hoelle, gemischt (Standard: alle)
 ##   --stufen 0,4,8     Account-Stufen (Standard: 0,4,8)
-##   --ohne a,b         schaltet ab: kurze_front, fluechtlinge, rivalen, versorgung, befreite
+##   --ohne a,b         schaltet ab: kurze_front, fluechtlinge, rivalen, versorgung, befreite, ausruestung
 ##   --setze a=1,b=2    ändert Zahlen aus sim_werte.gd für diesen Lauf, Listen als beute=0/8/32/70
 ##   Die Strategie "untaetig" (nur per --strategien) zeigt die Front ohne Helden.
 ##   --csv pfad         Ausgabe je Welt (Standard: sim/ergebnisse/lauf.csv)
-##   --vergleich        schaltet jede bremsende Regel, die Versorgung und die Befreiten
-##                      einzeln ab und zeigt die Wirkung beim mittleren Profil auf Stufe 0
+##   --vergleich        schaltet jede bremsende Regel, die Versorgung, die Befreiten und die
+##                      Ausrüstung einzeln ab und zeigt die Wirkung beim mittleren Profil auf Stufe 0
 
 const SPALTEN: Array[String] = [
 	"seed", "profil", "strategie", "stufe", "tage", "ende", "ursache", "tode", "einsaetze",
@@ -25,9 +25,9 @@ const SPALTEN: Array[String] = [
 	"linien_gefallen", "linien_halbzeit", "portale_geoeffnet", "portale_geschlossen",
 	"endkaempfe", "bitten", "abzuege", "gerettete", "verlorene", "sieg", "taten", "kraft",
 	"tage_regeneration", "tage_warten", "tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche", "durchbrueche_geschlossen",
-	"persoenlichkeit_fuerst", "persoenlichkeit_kirche", "befreite",
+	"persoenlichkeit_fuerst", "persoenlichkeit_kirche", "befreite", "gegenstaende", "ausruestung",
 ]
-const ABSCHALTBAR: Array[String] = ["kurze_front", "fluechtlinge", "rivalen", "versorgung", "befreite"]
+const ABSCHALTBAR: Array[String] = ["kurze_front", "fluechtlinge", "rivalen", "versorgung", "befreite", "ausruestung"]
 ## Die Aufholquote wird erst bewertet, wenn beim mittleren Profil (gemischt,
 ## Stufe 0) mindestens so viele Welten zur Halbzeit zurückliegen. Der volle Lauf
 ## hat rund 500, der Kurzlauf aus AGENTS.md rund 40. Darunter schwankt die Quote
@@ -45,6 +45,9 @@ class Auswertung:
 	var median_tage: float = 0.0
 	var mittel_tode: float = 0.0
 	var mittel_heldenstufe: float = 0.0
+	## Gefundene Gegenstände und Bonuspunkte der angelegten Ausrüstung am Ende der Welt.
+	var mittel_gegenstaende: float = 0.0
+	var mittel_ausruestung: float = 0.0
 	var mittel_einsaetze: float = 0.0
 	var einsaetze_min: int = 0
 	var einsaetze_max: int = 0
@@ -133,6 +136,8 @@ func _zeile(welt: Welt) -> Dictionary:
 		"persoenlichkeit_kirche": welt.kirche.persoenlichkeit,
 		"linien_halbzeit": "",
 		"befreite": roundi(welt.befreite),
+		"gegenstaende": welt.statistik["gegenstaende"],
+		"ausruestung": welt.held.ausruestungswert(),
 	}
 	var einsaetze: int = 0
 	for art in Welt.EINSATZARTEN:
@@ -151,7 +156,8 @@ func _auswerten(auswertung: Auswertung) -> void:
 	var anzahl: int = auswertung.zeilen.size()
 	var tage: Array[int] = []
 	var summe := {"tode": 0.0, "einsaetze": 0.0, "linien_gefallen": 0.0, "portale_geschlossen": 0.0, "gerettete": 0.0, "sieg": 0.0,
-			"kraft": 0.0, "tage_regeneration": 0.0, "tage_warten": 0.0, "tiefe_1": 0.0, "tiefe_2": 0.0, "tiefe_3": 0.0}
+			"kraft": 0.0, "tage_regeneration": 0.0, "tage_warten": 0.0, "tiefe_1": 0.0, "tiefe_2": 0.0, "tiefe_3": 0.0,
+			"gegenstaende": 0.0, "ausruestung": 0.0}
 	var arten: Dictionary[String, float] = {}
 	auswertung.einsaetze_min = 1 << 30
 	for zeile in auswertung.zeilen:
@@ -169,6 +175,8 @@ func _auswerten(auswertung: Auswertung) -> void:
 	auswertung.median_tage = _median(tage)
 	auswertung.mittel_tode = summe["tode"] / anzahl
 	auswertung.mittel_heldenstufe = summe["kraft"] / anzahl
+	auswertung.mittel_gegenstaende = summe["gegenstaende"] / anzahl
+	auswertung.mittel_ausruestung = summe["ausruestung"] / anzahl
 	auswertung.mittel_einsaetze = summe["einsaetze"] / anzahl
 	auswertung.mittel_linien = summe["linien_gefallen"] / anzahl
 	auswertung.mittel_portale_zu = summe["portale_geschlossen"] / anzahl
@@ -266,6 +274,9 @@ func _pruefe_ziele(auswertungen: Dictionary[String, Auswertung], werte: SimWerte
 				roundi(g.tiefen[0] * 100), roundi(g.tiefen[1] * 100), roundi(g.tiefen[2] * 100)])
 		print("     Info: Spieltage durch Einsätze %.1f, Regeneration %.1f, Warten %.1f. Plan: etwa 20, 10 und 5 bis 10."
 				% [g.mittel_tage - g.tage_regeneration - g.tage_warten, g.tage_regeneration, g.tage_warten])
+		print("     Info: %.1f Gegenstände je Welt gefunden, angelegt am Ende %.1f Bonuspunkte, das sind %.1f Heldenstufen an Kraft."
+				% [g.mittel_gegenstaende, g.mittel_ausruestung,
+				g.mittel_ausruestung * werte.ausruestung_kraft_je_punkt if werte.ausruestung_aktiv else 0.0])
 	var stufe_null: Array[String] = []
 	var hoechste_siegquote: float = 0.0
 	for profil: String in ["schwach", "mittel", "stark"]:
@@ -287,7 +298,7 @@ func _ziel(erfuellt: bool, text: String) -> void:
 	print("  %s  %s" % ["✓" if erfuellt else "✗", text])
 
 
-## Schaltet jede bremsende Regel, die Versorgung und die Befreiten einzeln ab, beim mittleren Profil auf Stufe 0.
+## Schaltet jede bremsende Regel, die Versorgung, die Befreiten und die Ausrüstung einzeln ab, beim mittleren Profil auf Stufe 0.
 func _vergleiche(einstellungen: Dictionary) -> void:
 	print("Vergleich beim mittleren Profil auf Stufe 0, %d Welten je Strategie" % einstellungen["welten"])
 	print("Variante              verteidigen  Hölle  gemischt  Vorsprung gemischt  Tode  Aufholquote  Gerettete")
@@ -312,8 +323,9 @@ func _vergleiche(einstellungen: Dictionary) -> void:
 ## Werte für einen Lauf: Startwerte, dann --setze, dann --ohne. Die Argumente sind schon geprüft.
 func _neue_werte(einstellungen: Dictionary) -> SimWerte:
 	var werte := SimWerte.new()
-	for zuweisung: String in einstellungen["setze"]:
-		werte.setze(zuweisung)
+	var zuweisungen: Array = einstellungen["setze"]
+	if not zuweisungen.is_empty():
+		werte.setze(",".join(zuweisungen))
 	for name_regel: String in einstellungen["ohne"]:
 		werte.schalte_ab(name_regel)
 	return werte
@@ -346,6 +358,7 @@ func _schreibe_csv(pfad: String, auswertungen: Dictionary[String, Auswertung]) -
 
 ## Liest die Schalter nach "--". Liefert null und meldet den Fehler, wenn etwas nicht passt.
 func _lies_argumente(argumente: PackedStringArray) -> Variant:
+	var zuweisungen: Array[String] = []
 	var einstellungen: Dictionary = {
 		"welten": 1000,
 		"seed": 1,
@@ -353,7 +366,7 @@ func _lies_argumente(argumente: PackedStringArray) -> Variant:
 		"strategien": Bot.STRATEGIEN.duplicate(),
 		"stufen": [0, 4, 8],
 		"ohne": [],
-		"setze": [],
+		"setze": zuweisungen,
 		"csv": "sim/ergebnisse/lauf.csv",
 		"vergleich": false,
 	}
@@ -410,18 +423,16 @@ func _lies_argumente(argumente: PackedStringArray) -> Variant:
 						return null
 				einstellungen["ohne"] = liste
 			"--setze":
-				var liste: Array = Array(wert.split(","))
-				var probe := SimWerte.new()
-				for zuweisung: String in liste:
-					var fehler: String = probe.setze(zuweisung)
-					if not fehler.is_empty():
-						printerr(fehler)
-						return null
-				einstellungen["setze"] = liste
+				zuweisungen.append_array(wert.split(","))
 			"--csv":
 				einstellungen["csv"] = wert
 			_:
 				printerr("Unbekannter Schalter: %s" % schalter)
 				return null
 		i += 2
+	if not zuweisungen.is_empty():
+		var fehler: String = werte.setze(",".join(zuweisungen))
+		if not fehler.is_empty():
+			printerr(fehler)
+			return null
 	return einstellungen

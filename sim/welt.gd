@@ -8,7 +8,7 @@ extends RefCounted
 ##   optionen_held()               was der Held heute tun kann, leer während der Regeneration
 ##   fuehre_aus(option, ausgang)   führt einen Einsatz mit seinem gespielten Ausgang aus
 ##   beende_tag()                  „Tag beenden“: warten oder einen Tag regenerieren
-##   teile_beute_auf(), befestige(), weise_zu(), steige_auf(), verteile_attribut(), waehle_talent()   kosten keine Zeit
+##   teile_beute_auf(), befestige(), weise_zu(), steige_auf(), verteile_attribut(), waehle_talent(), lege_an()   kosten keine Zeit
 ## Jede dieser Handlungen liefert einen leeren Text, wenn sie gilt. Sonst liefert
 ## sie die Fehlermeldung und ändert die Welt nicht.
 
@@ -98,7 +98,7 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	energie_front = stufe * werte.stufe_energie
 	for schluessel: String in EINSATZARTEN + ["linien_gefallen", "portale_geoeffnet", "portale_geschlossen",
 			"endkaempfe", "bitten", "abzuege", "aufstiege", "tage_regeneration", "tage_warten",
-			"tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche_geschlossen"]:
+			"tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche_geschlossen", "gegenstaende"]:
 		statistik[schluessel] = 0
 	_lagebild_merken()
 
@@ -312,6 +312,27 @@ func pruefe_talent(zweig: String) -> String:
 	return ""
 
 
+## Legt den Gegenstand an dieser Stelle des Rucksacks auf seinen Platz. Liegt dort
+## schon einer, tauschen beide: Der bisherige kommt an dieselbe Stelle des Rucksacks.
+func lege_an(index: int) -> String:
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if index < 0 or index >= held.rucksack.size():
+		return "Im Rucksack liegt kein Gegenstand an Stelle %d, er enthält %d." % [index, held.rucksack.size()]
+	var gegenstand: Dictionary = held.rucksack[index]
+	var fehler: String = Gegenstand.pruefe(gegenstand)
+	if not fehler.is_empty():
+		return "Der Gegenstand an Stelle %d des Rucksacks lässt sich nicht anlegen. %s" % [index, fehler]
+	var platz: String = gegenstand["platz"]
+	var bisher: Dictionary = held.plaetze[platz]
+	held.plaetze[platz] = gegenstand
+	if bisher.is_empty():
+		held.rucksack.remove_at(index)
+	else:
+		held.rucksack[index] = bisher
+	return ""
+
+
 func _erlaubt(art: String) -> bool:
 	return spieler.erlaubt(art) if spieler != null else art in OHNE_BOT_EINSAETZE
 
@@ -434,6 +455,9 @@ func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
 	if ausgang == "misserfolg":
 		return
 	_befreie_gefangene(tiefe)
+	# Die Funde eines gespielten Einsatzes meldet das Spiel. Der Bot-Lauf würfelt sie aus.
+	if gespielt == null:
+		_finde_gegenstand(tiefe)
 	if tiefe == 3 and not held.tiefe_drei_erreicht:
 		held.tiefe_drei_erreicht = true
 		held.taten += 1
@@ -502,6 +526,20 @@ func _befreie_gefangene(tiefe: int) -> void:
 	gefangene -= staerke
 	befreite += staerke
 	ziel.truppen_eigen += staerke
+
+
+## Zahlenmodell: Ein erfolgreicher Einsatz in der Hölle bringt mit der Chance
+## seiner Tiefe einen Gegenstand in den Rucksack. Ohne die Regel entsteht keiner,
+## und der Zufall der Welt gibt dafür keine Zahl her.
+func _finde_gegenstand(tiefe: int) -> void:
+	if not werte.ausruestung_aktiv or rng.randf() >= werte.gegenstand_chance[tiefe]:
+		return
+	var gegenstand: Dictionary = Gegenstand.erzeuge(werte, rng, tiefe, werte.gegenstand_reihe[tiefe])
+	# Ungültige Werte hat erzeuge() gemeldet, in den Rucksack kommt nur ein gültiger Gegenstand.
+	if gegenstand.is_empty():
+		return
+	held.rucksack.append(gegenstand)
+	statistik["gegenstaende"] += 1
 
 
 func _linie_faellt(abschnitt: Front.Abschnitt) -> void:
