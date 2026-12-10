@@ -32,9 +32,6 @@ const ZWEIG_NAMEN: Dictionary[String, String] = {
 	"bollwerk": "Bollwerk",
 	"hoellenmacht": "Höllenmacht",
 }
-## Die Kampfwerte im Bild, in der Reihenfolge von _kampfwerte().
-const KAMPFWERTE: Array[String] = ["Leben", "Schlagfolge", "Schwerer Schlag", "Glut", "Dämonischer Stoß"]
-
 var welt: Welt
 
 var _stufe: Label
@@ -70,10 +67,10 @@ func aktualisiere() -> void:
 	_rueckhalt.text = "Jeder Aufstieg senkt den Rückhalt der Kirche um %s, höchstens bis 0. Er steht bei %s." % [
 			str(welt.werte.kraft_rueckhalt).replace(".", ","), _zahl(welt.rueckhalt)]
 	_frei.text = "Freie Attributpunkte: %d" % held.freie_attributpunkte()
-	var jetzt: PackedStringArray = _kampfwerte(held.attribute)
+	var jetzt: Dictionary[String, String] = _kampfwerte(held.attribute)
 	var zeilen: PackedStringArray = []
-	for nr: int in jetzt.size():
-		zeilen.append("%s: %s" % [KAMPFWERTE[nr], jetzt[nr]])
+	for kampfwert: String in jetzt:
+		zeilen.append("%s: %s" % [kampfwert, jetzt[kampfwert]])
 	# Die Vorschau fragt HeldWerte erneut und überschreibt _kampf_fehler.
 	var fehler_jetzt: String = _kampf_fehler
 	_kampfwerte_text.text = fehler_jetzt if jetzt.is_empty() else "\n".join(zeilen)
@@ -90,42 +87,47 @@ func aktualisiere() -> void:
 
 
 ## Die Kampfwerte eines Helden mit diesen Attributen und den Talenten der Welt,
-## ein Text je Eintrag von KAMPFWERTE. HeldWerte bildet sie aus frischen Werten,
-## wie sie ein Einsatz im Spiel bekommt. Lehnt HeldWerte den Stand ab, bleibt die
-## Liste leer, der Grund steht in `_kampf_fehler` und einmal in der Ausgabe.
-func _kampfwerte(attribute: Dictionary[String, int]) -> PackedStringArray:
+## Name im Bild → Text, in der Reihenfolge im Bild. Eine Fähigkeit aus Talenten
+## steht nur darin, wenn sie freigeschaltet ist. HeldWerte bildet die Werte aus
+## frischen Werten, wie sie ein Einsatz im Spiel bekommt. Lehnt HeldWerte den
+## Stand ab, bleibt die Liste leer, der Grund steht in `_kampf_fehler` und einmal
+## in der Ausgabe.
+func _kampfwerte(attribute: Dictionary[String, int]) -> Dictionary[String, String]:
 	var werte := KampfWerte.new()
 	_kampf_fehler = HeldWerte.wende_an(werte, attribute, welt.held.talente)
 	if not _kampf_fehler.is_empty():
 		if _kampf_fehler != _gemeldet:
 			_gemeldet = _kampf_fehler
 			push_error("Der Heldenbogen zeigt keine Kampfwerte: %s" % _kampf_fehler)
-		return []
+		return {}
 	var schlaege: PackedStringArray = []
 	for schaden: float in werte.schlag_schaden:
 		schlaege.append(_wert(schaden))
-	return [
-		_wert(werte.held_leben),
-		"%s Schaden" % " · ".join(schlaege),
-		"%s bis %s Schaden" % [_wert(werte.schwer_schaden_min), _wert(werte.schwer_schaden_max)],
-		_wert(werte.glut_max),
-		"%s Schaden" % _wert(werte.stoss_schaden),
-	]
+	var liste: Dictionary[String, String] = {
+		"Leben": _wert(werte.held_leben),
+		"Schlagfolge": "%s Schaden" % " · ".join(schlaege),
+		"Schwerer Schlag": "%s bis %s Schaden" % [_wert(werte.schwer_schaden_min), _wert(werte.schwer_schaden_max)],
+		"Glut": _wert(werte.glut_max),
+		"Dämonischer Stoß": "%s Schaden" % _wert(werte.stoss_schaden),
+	}
+	if werte.rundumschlag_frei:
+		liste["Rundumschlag"] = "%s Schaden" % _wert(werte.rundumschlag_schaden)
+	return liste
 
 
 ## Was ein weiterer Punkt auf dem Attribut bewirkt: die Kampfwerte, die sich
 ## gegenüber `jetzt` ändern, mit ihrem neuen Wert. `jetzt` sind die Kampfwerte
 ## eines gültigen Stands.
-func _naechster_punkt(attribute: Dictionary[String, int], schluessel: String, jetzt: PackedStringArray) -> String:
+func _naechster_punkt(attribute: Dictionary[String, int], schluessel: String, jetzt: Dictionary[String, String]) -> String:
 	var mehr: Dictionary[String, int] = attribute.duplicate()
 	mehr[schluessel] += 1
-	var dann: PackedStringArray = _kampfwerte(mehr)
+	var dann: Dictionary[String, String] = _kampfwerte(mehr)
 	if dann.is_empty():
 		return _kampf_fehler
 	var aenderungen: PackedStringArray = []
-	for nr: int in dann.size():
-		if dann[nr] != jetzt[nr]:
-			aenderungen.append("%s %s" % [KAMPFWERTE[nr], dann[nr]])
+	for kampfwert: String in dann:
+		if dann[kampfwert] != jetzt[kampfwert]:
+			aenderungen.append("%s %s" % [kampfwert, dann[kampfwert]])
 	return "Nächster Punkt: %s" % ("keine Wirkung im Kampf" if aenderungen.is_empty() else ", ".join(aenderungen))
 
 

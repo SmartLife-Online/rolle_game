@@ -14,6 +14,9 @@ func _lauf() -> void:
 	await _teste_stoss()
 	await _teste_glut()
 	await _teste_stoss_ohne_glut()
+	await _teste_rundumschlag()
+	await _teste_rundumschlag_ohne_wirkung()
+	await _teste_rundumschlag_mit_staerke()
 	_teste_heldenwerte()
 	_teste_talente()
 	await _teste_probestand()
@@ -253,10 +256,180 @@ func _teste_stoss_ohne_glut() -> void:
 	pruefe(probe._glut_text.text.contains("Stoß (Q)"), "Nach dem Stoß kehrt der überholte Hinweis nicht zurück")
 
 
+## Werte für den Rundumschlag: Der Probestand wählt alle fünf Talente der
+## Klinge. Die Glut wechselt nur durch die Fähigkeit, und kein Gegner greift an.
+## Kosten und Abklingzeit stehen fest, damit die Tests nicht an den Startwerten
+## in kampf_werte.gd hängen.
+func _werte_mit_rundumschlag() -> KampfWerte:
+	var werte := _werte_ohne_glut_ueber_zeit()
+	werte.probe_talente = {"klinge": 5}
+	werte.rundumschlag_glut = 30.0
+	werte.rundumschlag_abklingzeit = 1.5
+	werte.max_gleichzeitige_angriffe = 0
+	return werte
+
+
+## Die Zeile der Anzeige zur ersten freigeschalteten Fähigkeit.
+func _zeile_der_faehigkeit(probe: KampfProbe) -> Label:
+	return probe._faehigkeit_texte[0]
+
+
+## Happy Path: Mit dem fünften Talent der Klinge trifft der Rundumschlag nach
+## seinem Ausholen jeden Gegner im Umkreis und keinen außerhalb. Er kostet Glut
+## und sperrt sich für die Abklingzeit. Die Anzeige nennt Taste, Kosten und
+## Bereitschaft.
+func _teste_rundumschlag() -> void:
+	var werte := _werte_mit_rundumschlag()
+	# Eigene Radien mit deutlichem Abstand, und die Brecher stehen still. So hängt
+	# die Prüfung des Umkreises nicht an den Startwerten.
+	werte.rundumschlag_radius = 3.0
+	werte.stoss_radius = 5.0
+	werte.brecher_tempo = 0.0
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var nah: float = werte.rundumschlag_radius - 0.5
+	var links := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3(-nah, 0.0, 0.0), true)
+	var hinten := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3(0.0, 0.0, nah), true)
+	# Zwischen beiden Umkreisen: Mit dem Radius des Stoßes läge dieser Brecher im Umkreis.
+	var aussen: float = werte.rundumschlag_radius + werte.brecher_radius
+	var aussen_stoss: float = werte.stoss_radius + werte.brecher_radius
+	var fern := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3((aussen + aussen_stoss) * 0.5, 0.0, 0.0), true)
+	pruefe(werte.rundumschlag_frei and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Rundumschlag"
+			and held.ist_bereit(held.faehigkeiten[0]), "Das fünfte Talent der Klinge schaltet den Rundumschlag frei")
+	pruefe(probe._faehigkeit_texte.size() == 1 and _zeile_der_faehigkeit(probe).text == "1: Rundumschlag · kostet 30 Glut · bereit"
+			and _zeile_der_faehigkeit(probe).modulate == Color.WHITE,
+			"Die Anzeige zeigt die Fähigkeit mit Taste, Kosten und Bereitschaft (%s)" % _zeile_der_faehigkeit(probe).text)
+
+	await _klick("rundumschlag")
+	pruefe(held.zustand == Held.Zustand.FAEHIGKEIT and held.rolle() == "rundumschlag"
+			and is_equal_approx(held.glut, werte.glut_max - werte.rundumschlag_glut),
+			"Die Taste löst den Rundumschlag aus, er kostet sofort %d Glut (Glut %.1f)" % [roundi(werte.rundumschlag_glut), held.glut])
+	pruefe(werte.rundumschlag_ausholen > 0.05 and links.leben == links.max_leben, "Vor dem Ende des Ausholens trifft er noch nicht")
+	var getroffen := await warte_bis(func() -> bool: return links.leben < links.max_leben, werte.rundumschlag_ausholen + 0.2)
+	pruefe(getroffen and is_equal_approx(links.max_leben - links.leben, werte.rundumschlag_schaden)
+			and is_equal_approx(hinten.max_leben - hinten.leben, werte.rundumschlag_schaden) and werte.rundumschlag_schaden > 0.0,
+			"Der Rundumschlag trifft zwei Gegner im Umkreis nach seinen Werten, auch hinter dem Helden (Schaden %.1f)" % [
+			links.max_leben - links.leben])
+	var fern_abstand: float = fern.position.distance_to(held.position)
+	pruefe(fern_abstand > aussen and fern_abstand < aussen_stoss and fern.leben == fern.max_leben,
+			"Ein Gegner außerhalb des Umkreises, aber in dem des Stoßes, bleibt unversehrt (Abstand %.2f m, Umkreis bis %.2f m, der des Stoßes bis %.2f m)" % [
+			fern_abstand, aussen, aussen_stoss])
+	pruefe(is_equal_approx(held.glut, werte.glut_max - werte.rundumschlag_glut) and _balken_zeigt_glut(probe),
+			"Die Glut sinkt um die Kosten, Treffer füllen sie nicht")
+	await warte(0.05)
+	pruefe(_zeile_der_faehigkeit(probe).text.contains("bereit in ") and _zeile_der_faehigkeit(probe).modulate.a < 1.0,
+			"In der Abklingzeit nennt die Anzeige die Restzeit und ist blass (%s)" % _zeile_der_faehigkeit(probe).text)
+
+	# Abklingzeit: Die Taste bewirkt nichts.
+	var frei := await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI,
+			werte.rundumschlag_ausholen + werte.rundumschlag_nachlauf + 0.5)
+	var leben_vorher: float = links.leben
+	var glut_vorher: float = held.glut
+	await _klick("rundumschlag")
+	await warte(werte.rundumschlag_ausholen + 0.1)
+	pruefe(frei and held.faehigkeiten[0].wartet > 0.0 and held.zustand == Held.Zustand.FREI and links.leben == leben_vorher
+			and held.glut == glut_vorher and probe._glut_fehlt_rest == 0.0,
+			"In der Abklingzeit passiert nichts, Glut und Zustand des Helden bleiben")
+	await warte_bis(func() -> bool: return held.faehigkeiten[0].wartet <= 0.0, werte.rundumschlag_abklingzeit + 1.0)
+	await warte(0.05)
+	pruefe(_zeile_der_faehigkeit(probe).text.ends_with("· bereit") and _zeile_der_faehigkeit(probe).modulate == Color.WHITE,
+			"Nach der Abklingzeit zeigt die Anzeige die Fähigkeit wieder als bereit")
+	await _klick("rundumschlag")
+	pruefe(held.zustand == Held.Zustand.FAEHIGKEIT and is_equal_approx(held.glut, werte.glut_max - 2.0 * werte.rundumschlag_glut),
+			"Nach der Abklingzeit fällt der zweite Rundumschlag und kostet wieder Glut")
+
+	# Der Stoß bleibt daneben, wie er war.
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.5)
+	glut_vorher = held.glut
+	await _klick("stoss")
+	pruefe(held.zustand == Held.Zustand.STOSS and is_equal_approx(held.glut, glut_vorher - werte.stoss_glut),
+			"Mit dem Rundumschlag fällt der Stoß wie zuvor")
+
+
+## Fehlerfälle: Ohne das Talent und ohne genug Glut passiert nichts, Glut und
+## Zustand des Helden bleiben. Fehlt die Glut, meldet die Anzeige das, bis sie
+## für die Kosten der Fähigkeit reicht, auch in der Abklingzeit.
+func _teste_rundumschlag_ohne_wirkung() -> void:
+	# Ohne das Talent, auch mit vier Talenten der Klinge.
+	for talente: int in [0, 4]:
+		var ohne := _werte_mit_rundumschlag()
+		ohne.probe_talente = {"klinge": talente}
+		var probe := await _neue_probe(false, ohne)
+		var held := probe.held
+		var nah := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3(-2.0, 0.0, 0.0), true)
+		await _klick("rundumschlag")
+		await warte(ohne.rundumschlag_ausholen + 0.1)
+		pruefe(not ohne.rundumschlag_frei and held.faehigkeiten.is_empty() and probe._faehigkeit_texte.is_empty()
+				and held.zustand == Held.Zustand.FREI and held.rolle() != "rundumschlag" and held.glut == ohne.glut_max
+				and nah.leben == nah.max_leben and probe._glut_fehlt_rest == 0.0,
+				"Mit %d Talenten der Klinge bewirkt die Taste nichts, und die Anzeige zeigt keine Fähigkeit" % talente)
+
+	# Ohne genug Glut. Die Kosten liegen über denen des Stoßes.
+	var werte := _werte_mit_rundumschlag()
+	werte.rundumschlag_glut = 60.0
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var nah := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3(-2.0, 0.0, 0.0), true)
+	held.aendere_glut(werte.rundumschlag_glut - 2.0 - held.glut)
+	var glut_vorher: float = held.glut
+	await _klick("rundumschlag")
+	await warte(werte.rundumschlag_ausholen + 0.1)
+	pruefe(held.zustand == Held.Zustand.FREI and held.glut == glut_vorher and nah.leben == nah.max_leben
+			and is_zero_approx(held.faehigkeiten[0].wartet),
+			"Ohne genug Glut passiert nichts, Glut und Zustand des Helden bleiben, und es beginnt keine Abklingzeit")
+	pruefe(probe._glut_fehlt_rest > 0.0 and probe._glut_text.text == "Zu wenig Glut"
+			and _zeile_der_faehigkeit(probe).text.ends_with("· zu wenig Glut") and _zeile_der_faehigkeit(probe).modulate.a < 1.0,
+			"Die Anzeige meldet die fehlende Glut (%s)" % _zeile_der_faehigkeit(probe).text)
+	held.aendere_glut(1.0)
+	pruefe(held.glut >= werte.stoss_glut and probe._glut_fehlt_rest > 0.0,
+			"Der Hinweis bleibt, solange die Glut nur für den Stoß reicht")
+	held.aendere_glut(1.0)
+	await warte(0.05)
+	pruefe(probe._glut_fehlt_rest == 0.0 and probe._glut_text.text.contains("Stoß (Q)")
+			and _zeile_der_faehigkeit(probe).text.ends_with("· bereit"), "Reicht die Glut für die Fähigkeit, endet der Hinweis")
+	await _klick("rundumschlag")
+	var getroffen := await warte_bis(func() -> bool: return nah.leben < nah.max_leben, werte.rundumschlag_ausholen + 0.2)
+	pruefe(getroffen and is_zero_approx(held.glut), "Mit genau genug Glut fällt der Rundumschlag")
+
+	# Fehlt die Glut in der Abklingzeit, nennt die Zeile beides statt „bereit in“.
+	await warte(0.05)
+	var zeile: String = _zeile_der_faehigkeit(probe).text
+	pruefe(held.faehigkeiten[0].wartet > 0.0 and held.glut < werte.rundumschlag_glut
+			and zeile.begins_with("1: Rundumschlag · kostet 60 Glut · zu wenig Glut · Abklingzeit ") and zeile.ends_with(" s")
+			and not zeile.contains("bereit") and _zeile_der_faehigkeit(probe).modulate.a < 1.0,
+			"Fehlt die Glut in der Abklingzeit, nennt die Anzeige beides (%s)" % zeile)
+	held.aendere_glut(werte.rundumschlag_glut)
+	await warte(0.05)
+	zeile = _zeile_der_faehigkeit(probe).text
+	pruefe(held.faehigkeiten[0].wartet > 0.0 and zeile.contains("· bereit in ") and not zeile.contains("zu wenig Glut"),
+			"Reicht die Glut in der Abklingzeit, steht dort nur die Restzeit (%s)" % zeile)
+	held.aendere_glut(-1.0)
+	await warte_bis(func() -> bool: return held.faehigkeiten[0].wartet <= 0.0, werte.rundumschlag_abklingzeit + 1.0)
+	await warte(0.05)
+	pruefe(_zeile_der_faehigkeit(probe).text.ends_with("· kostet 60 Glut · zu wenig Glut"),
+			"Nach der Abklingzeit bleibt bei fehlender Glut „zu wenig Glut“ (%s)" % _zeile_der_faehigkeit(probe).text)
+
+
+## Mit Punkten in Stärke macht der Rundumschlag mehr Schaden.
+func _teste_rundumschlag_mit_staerke() -> void:
+	var grund := KampfWerte.new()
+	var werte := _werte_mit_rundumschlag()
+	werte.probe_attribute = {"staerke": 2}
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var nah := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3(2.0, 0.0, 0.0), true)
+	await _klick("rundumschlag")
+	await warte_bis(func() -> bool: return nah.leben < nah.max_leben, werte.rundumschlag_ausholen + 0.2)
+	var schaden: float = nah.max_leben - nah.leben
+	pruefe(is_equal_approx(schaden, grund.rundumschlag_schaden * (1.0 + 2.0 * grund.staerke_schaden_je_punkt))
+			and schaden > grund.rundumschlag_schaden,
+			"Mit zwei Punkten in Stärke trifft der Rundumschlag stärker (Schaden %.1f statt %.1f)" % [schaden, grund.rundumschlag_schaden])
+
+
 ## Die Kampfwerte, die HeldWerte aus dem Stand des Helden bildet.
 func _heldenwerte(werte: KampfWerte) -> Array:
 	return [werte.held_leben, werte.schlag_schaden.duplicate(), werte.schwer_schaden_min, werte.schwer_schaden_max,
-			werte.glut_max, werte.stoss_schaden]
+			werte.glut_max, werte.stoss_schaden, werte.rundumschlag_schaden]
 
 
 ## HeldWerte: Jedes Attribut hebt seine Kampfwerte um die Zahlen aus den Werten.
@@ -273,8 +446,9 @@ func _teste_heldenwerte() -> void:
 	for nr in grund.schlag_schaden.size():
 		staerke = staerke and is_equal_approx(werte.schlag_schaden[nr], grund.schlag_schaden[nr] * schlaege)
 	pruefe(meldung.is_empty() and staerke and is_equal_approx(werte.schwer_schaden_min, grund.schwer_schaden_min * schlaege)
-			and is_equal_approx(werte.schwer_schaden_max, grund.schwer_schaden_max * schlaege),
-			"Stärke hebt jeden Treffer der Schlagfolge und den schweren Schlag (1 Punkt: %s)" % [werte.schlag_schaden])
+			and is_equal_approx(werte.schwer_schaden_max, grund.schwer_schaden_max * schlaege)
+			and is_equal_approx(werte.rundumschlag_schaden, grund.rundumschlag_schaden * schlaege),
+			"Stärke hebt jeden Treffer der Schlagfolge, den schweren Schlag und den Rundumschlag (1 Punkt: %s)" % [werte.schlag_schaden])
 	pruefe(grund.zaehigkeit_leben_je_punkt > 0.0
 			and is_equal_approx(werte.held_leben, grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt),
 			"Zähigkeit hebt das Leben (2 Punkte: %.0f)" % werte.held_leben)
@@ -381,6 +555,13 @@ func _teste_talente() -> void:
 			and is_equal_approx(werte.schwer_ladezeit, grund.schwer_ladezeit * (1.0 - grund.klinge_ladezeit_kuerzer)),
 			"Klinge 3 und 4: Der dritte Treffer ist stärker, der schwere Schlag lädt schneller (%s, %.2f s)" % [
 			werte.schlag_schaden, werte.schwer_ladezeit])
+	var mit_fuenf := KampfWerte.new()
+	var fuenf: Dictionary[String, int] = {"klinge": 5}
+	pruefe(not grund.rundumschlag_frei and not werte.rundumschlag_frei and HeldWerte.wende_an(mit_fuenf, ohne, fuenf).is_empty()
+			and mit_fuenf.rundumschlag_frei and mit_fuenf.schwer_ladezeit == werte.schwer_ladezeit
+			and _beschreibung(grund, "klinge", 4).contains(" %s m " % KampfWerte._zahl(grund.rundumschlag_radius))
+			and _beschreibung(grund, "klinge", 4).contains(" %s Glut" % KampfWerte._zahl(grund.rundumschlag_glut)),
+			"Klinge 5 schaltet den Rundumschlag frei, vier Talente noch nicht (%s)" % _beschreibung(grund, "klinge", 4))
 	pruefe(grund.bollwerk_leben > 0.0 and is_equal_approx(werte.held_leben, grund.held_leben + grund.bollwerk_leben)
 			and grund.bollwerk_heilung > 0.0 and is_equal_approx(werte.heilung_nach_welle, grund.heilung_nach_welle + grund.bollwerk_heilung)
 			and is_equal_approx(werte.hoelle_heilung_nach_raum, grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung)
@@ -1031,6 +1212,7 @@ func _assets_der_figur_da(werte: KampfWerte) -> bool:
 ## prüft der Test dann zusätzlich den Clip jeder Rolle, ohne Assets nur die Rolle.
 func _teste_rollen(mit_figur: bool) -> void:
 	var werte := KampfWerte.new()
+	werte.rundumschlag_frei = true
 	if not mit_figur:
 		werte.held_figur = ""
 	var probe := await _neue_probe(false, werte)
@@ -1040,8 +1222,8 @@ func _teste_rollen(mit_figur: bool) -> void:
 		pruefe(held.figur == null and held.animation == null, "Mit leerem Pfad besteht der Held aus Grundformen")
 		var ohne_clip: Array[String] = held.rollen().filter(
 				func(eine: String) -> bool: return werte.held_clips.get(eine, "") == "")
-		pruefe(held.rollen().size() == 11 and ohne_clip.is_empty(),
-				"Jede der elf Rollen hat einen Clip in den Werten (ohne Clip: %s)" % str(ohne_clip))
+		pruefe(held.rollen().size() == 12 and ohne_clip.is_empty(),
+				"Jede der zwölf Rollen hat einen Clip in den Werten (ohne Clip: %s)" % str(ohne_clip))
 	elif _assets_der_figur_da(werte):
 		# Figur oder eine Bibliothek liegt da: Ein falscher Pfad, ein Lade- oder
 		# Skelettfehler lässt den Test scheitern.
@@ -1084,6 +1266,14 @@ func _teste_rollen(mit_figur: bool) -> void:
 	await _bis_frei(held)
 	await _klick("stoss")
 	await _pruefe_rolle(held, "stoss", wie + ", Stoß")
+	await _bis_frei(held)
+	await _klick("rundumschlag")
+	await _pruefe_rolle(held, "rundumschlag", wie + ", Rundumschlag")
+	if not mit_figur:
+		var dreht: bool = held._waffe.rotation_degrees.y < Held.WAFFE_RUHE
+		await _bis_frei(held)
+		pruefe(dreht and is_equal_approx(held._waffe.rotation_degrees.y, Held.WAFFE_RUHE),
+				"Ohne Figur dreht sich die Klinge der Grundformen im Kreis und steht danach wieder in der Ruhelage")
 	await _bis_frei(held)
 	Input.action_press("rechts")
 	await _klick("ausweichen")

@@ -16,6 +16,9 @@ enum Seite { HINTEN, VORN, LINKS, RECHTS }
 
 ## So lange zeigt die Anzeige, dass die Glut für einen Zauber fehlte, in Sekunden.
 const GLUT_FEHLT_DAUER: float = 0.8
+## Die Taste je Fähigkeit aus Talenten, Aktion aus Held.Faehigkeit → Taste. Die
+## Anzeige nennt sie bei jeder freigeschalteten Fähigkeit.
+const TASTEN_FAEHIGKEITEN: Dictionary[String, Key] = {"rundumschlag": KEY_1}
 
 const WAND_DICKE: float = 1.0
 const WAND_HOEHE: float = 1.6
@@ -58,6 +61,11 @@ var _glut_balken: ProgressBar
 var _glut_text: Label
 ## Restzeit des Hinweises auf fehlende Glut, in echter Zeit.
 var _glut_fehlt_rest: float = 0.0
+## Die Kosten, für die die Glut zuletzt fehlte.
+var _glut_fehlt_kosten: float = 0.0
+## Je freigeschalteter Fähigkeit des Helden eine Zeile, in der Reihenfolge von
+## Held.faehigkeiten.
+var _faehigkeit_texte: Array[Label] = []
 var _info: Label
 var _meldung: Label
 var _meldung_rest: float = 0.0
@@ -87,7 +95,7 @@ func _ready() -> void:
 	_baue_anzeige()
 	held.leben_geaendert.connect(func(leben: float, maximum: float) -> void: _leben_balken.value = leben / maximum * 100.0)
 	held.glut_geaendert.connect(_glut_geaendert)
-	held.glut_fehlt.connect(func() -> void: _glut_fehlt_rest = GLUT_FEHLT_DAUER)
+	held.glut_fehlt.connect(_glut_fehlte)
 	_pause_rest = werte.erste_welle_nach
 	if not _probestand_fehler.is_empty():
 		zeige_meldung("Die Kampf-Probe beginnt nicht", INF)
@@ -441,6 +449,7 @@ func _kamera_folgen(echt: float) -> void:
 
 func _anzeige_aktualisieren(echt: float) -> void:
 	_glut_anzeigen(echt)
+	_faehigkeiten_anzeigen()
 	_info.text = _info_text()
 	_meldung_rest -= echt
 	_meldung.visible = _meldung_rest > 0.0
@@ -449,17 +458,24 @@ func _anzeige_aktualisieren(echt: float) -> void:
 		_feuer[i].light_energy = 2.2 + 0.35 * sin(_echtzeit * 9.0 + i * 1.7) + 0.2 * sin(_echtzeit * 23.0 + i * 3.1)
 
 
-## Reicht die Glut wieder für den Stoß, ist der Hinweis auf fehlende Glut
-## überholt. Er endet hier und nicht erst in der Anzeige, sonst kehrte er nach
-## einem gelungenen Stoß für seine Restzeit zurück.
+## Die Glut reichte nicht für einen Zauber oder eine Fähigkeit mit diesen Kosten.
+func _glut_fehlte(kosten: float) -> void:
+	_glut_fehlt_rest = GLUT_FEHLT_DAUER
+	_glut_fehlt_kosten = kosten
+
+
+## Reicht die Glut wieder für die Kosten, für die sie fehlte, ist der Hinweis
+## auf fehlende Glut überholt. Er endet hier und nicht erst in der Anzeige,
+## sonst kehrte er nach einem gelungenen Stoß für seine Restzeit zurück.
 func _glut_geaendert(glut: float, maximum: float) -> void:
 	_glut_balken.value = glut / maximum * 100.0
-	if glut >= werte.stoss_glut:
+	if glut >= _glut_fehlt_kosten:
 		_glut_fehlt_rest = 0.0
 
 
 ## Der Text neben dem Balken der Glut: blass, solange die Glut nicht für den
-## Stoß reicht, und kurz rot nach einem Stoß, der deshalb nicht auslöste.
+## Stoß reicht, und kurz rot nach einem Zauber oder einer Fähigkeit, die deshalb
+## nicht auslöste.
 func _glut_anzeigen(echt: float) -> void:
 	_glut_fehlt_rest = maxf(0.0, _glut_fehlt_rest - echt)
 	var fehlte: bool = _glut_fehlt_rest > 0.0
@@ -469,6 +485,24 @@ func _glut_anzeigen(echt: float) -> void:
 	else:
 		_glut_text.modulate = Color.WHITE if held.glut >= werte.stoss_glut else Color(1.0, 1.0, 1.0, 0.45)
 	_glut_balken.modulate = Color(1.0, 0.45, 0.4) if fehlte else Color.WHITE
+
+
+## Je freigeschalteter Fähigkeit des Helden: Taste, Name, Kosten und
+## Bereitschaft. „Bereit in“ steht nur da, wenn die Glut für die Kosten reicht.
+## Fehlt sie in der Abklingzeit, nennt die Zeile beides. Die Zeile ist blass,
+## solange die Abklingzeit läuft oder die Glut fehlt.
+func _faehigkeiten_anzeigen() -> void:
+	for nr: int in _faehigkeit_texte.size():
+		var eine: Held.Faehigkeit = held.faehigkeiten[nr]
+		var rest: String = ("%.1f" % (ceilf(eine.wartet * 10.0) / 10.0)).replace(".", ",")
+		var stand: String = "bereit"
+		if held.glut < eine.glut:
+			stand = "zu wenig Glut · Abklingzeit %s s" % rest if eine.wartet > 0.0 else "zu wenig Glut"
+		elif eine.wartet > 0.0:
+			stand = "bereit in %s s" % rest
+		_faehigkeit_texte[nr].text = "%s: %s · kostet %d Glut · %s" % [
+				OS.get_keycode_string(TASTEN_FAEHIGKEITEN[eine.aktion]), eine.name, roundi(eine.glut), stand]
+		_faehigkeit_texte[nr].modulate = Color.WHITE if held.ist_bereit(eine) else Color(1.0, 1.0, 1.0, 0.45)
 
 
 ## Die Zeile unter den Balken.
@@ -502,6 +536,8 @@ func _eingaben_anlegen() -> void:
 	}
 	for aktion: String in tasten:
 		_taste_anlegen(aktion, tasten[aktion])
+	for aktion: String in TASTEN_FAEHIGKEITEN:
+		_taste_anlegen(aktion, [TASTEN_FAEHIGKEITEN[aktion]])
 	var maustasten: Dictionary[String, MouseButton] = {
 		"angriff_leicht": MOUSE_BUTTON_LEFT,
 		"angriff_schwer": MOUSE_BUTTON_RIGHT,
@@ -739,6 +775,11 @@ func _baue_anzeige() -> void:
 	_info = _text(18, Color(0.95, 0.85, 0.8))
 	_info.position = Vector2(24.0, 68.0)
 	ebene.add_child(_info)
+	for nr: int in held.faehigkeiten.size():
+		var zeile: Label = _text(14, Color(1.0, 0.8, 0.6))
+		zeile.position = Vector2(24.0, 98.0 + 20.0 * nr)
+		ebene.add_child(zeile)
+		_faehigkeit_texte.append(zeile)
 
 	_meldung = _text(40, Color(1.0, 0.85, 0.7))
 	_meldung.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -1,7 +1,11 @@
 class_name Held
 extends CharacterBody3D
 ## Der Held der Kampf-Probe: Bewegung, Schlagfolge, schwerer Schlag,
-## dämonischer Stoß und Ausweichen.
+## dämonischer Stoß, Ausweichen und die Fähigkeiten aus Talenten.
+##
+## Fähigkeiten gehen alle denselben Weg: Ein Kampfwert schaltet sie frei
+## (_sammle_faehigkeiten()), ihre Taste steht in KampfProbe.TASTEN_FAEHIGKEITEN.
+## Jede kostet Glut, hat eine Abklingzeit und wirkt nach ihrem Ausholen.
 ##
 ## Aussehen: die Figur aus KampfWerte.held_figur mit Clips aus den
 ## Animationsbibliotheken, sonst Grundformen. Der Zustandsautomat unten bleibt
@@ -10,11 +14,12 @@ extends CharacterBody3D
 
 signal leben_geaendert(leben: float, maximum: float)
 signal glut_geaendert(glut: float, maximum: float)
-## Der Spieler wollte stoßen, aber die Glut reicht nicht.
-signal glut_fehlt
+## Der Spieler wollte einen Zauber oder eine Fähigkeit auslösen, aber die Glut
+## reicht nicht für die Kosten.
+signal glut_fehlt(kosten: float)
 signal gestorben
 
-enum Zustand { FREI, SCHLAG, LADEN, SCHWER, STOSS, AUSWEICHEN, TOT }
+enum Zustand { FREI, SCHLAG, LADEN, SCHWER, STOSS, FAEHIGKEIT, AUSWEICHEN, TOT }
 
 const EBENE_WELT: int = 1
 const EBENE_HELD: int = 2
@@ -40,6 +45,8 @@ var glut: float
 var zustand: Zustand = Zustand.FREI
 ## Blickrichtung auf dem Boden, normiert. Folgt der Maus.
 var blick: Vector3 = Vector3.FORWARD
+## Die freigeschalteten Fähigkeiten aus Talenten, in der Reihenfolge der Anzeige.
+var faehigkeiten: Array[Faehigkeit] = []
 ## Hülle der Figur aus KampfWerte.held_figur. null bedeutet Grundformen.
 var figur: Node3D
 ## Spielt die Clips der Figur. null ohne Figur.
@@ -53,6 +60,8 @@ var _getroffen: bool = false
 var _naechster_vorgemerkt: bool = false
 var _kette_offen: float = 0.0
 var _ladung: float = 0.0
+## Die Fähigkeit, die im Zustand FAEHIGKEIT läuft.
+var _faehigkeit: Faehigkeit
 var _stoss_wartet: float = 0.0
 var _ausweichen_wartet: float = 0.0
 var _unverwundbar: float = 0.0
@@ -81,7 +90,17 @@ func _init(kampf_werte: KampfWerte, kampf_probe: KampfProbe) -> void:
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	collision_layer = EBENE_HELD
 	collision_mask = EBENE_WELT | EBENE_GEGNER
+	_sammle_faehigkeiten()
 	_baue_figur()
+
+
+## Jede Fähigkeit, die ein Kampfwert freischaltet, mit ihren Werten.
+func _sammle_faehigkeiten() -> void:
+	if werte.rundumschlag_frei:
+		var rundumschlag := Faehigkeit.new("rundumschlag", "Rundumschlag", werte.rundumschlag_glut,
+				werte.rundumschlag_abklingzeit, werte.rundumschlag_ausholen, werte.rundumschlag_nachlauf, _rundumschlag_treffen)
+		rundumschlag.schwung = _rundumschlag_schwingen
+		faehigkeiten.append(rundumschlag)
 
 
 func _baue_figur() -> void:
@@ -192,12 +211,13 @@ func _lade_figur() -> Node3D:
 	return geladen
 
 
-## Alle Rollen der Animation. Jede braucht einen Clip in KampfWerte.held_clips.
+## Alle Rollen der Animation. Jede braucht einen Clip in KampfWerte.held_clips,
+## auch die Rolle einer Fähigkeit, die der Held noch nicht freigeschaltet hat.
 func rollen() -> Array[String]:
 	var alle: Array[String] = ["stehen", "laufen"]
 	for nr: int in werte.schlag_schaden.size():
 		alle.append("schlag_%d" % (nr + 1))
-	alle.append_array(["laden", "schwer", "stoss", "ausweichen", "treffer", "tod"])
+	alle.append_array(["laden", "schwer", "stoss", "rundumschlag", "ausweichen", "treffer", "tod"])
 	return alle
 
 
@@ -216,6 +236,8 @@ func rolle() -> String:
 			return "schwer"
 		Zustand.STOSS:
 			return "stoss"
+		Zustand.FAEHIGKEIT:
+			return _faehigkeit.aktion
 		Zustand.AUSWEICHEN:
 			return "ausweichen"
 	if _treffer_rest > 0.0:
@@ -314,6 +336,8 @@ func _physics_process(delta: float) -> void:
 	_zeit += delta
 	_unverwundbar = maxf(0.0, _unverwundbar - delta)
 	_stoss_wartet = maxf(0.0, _stoss_wartet - delta)
+	for eine: Faehigkeit in faehigkeiten:
+		eine.wartet = maxf(0.0, eine.wartet - delta)
 	_ausweichen_wartet = maxf(0.0, _ausweichen_wartet - delta)
 	_kette_offen = maxf(0.0, _kette_offen - delta)
 	_blitz = maxf(0.0, _blitz - delta)
@@ -350,6 +374,9 @@ func _physics_process(delta: float) -> void:
 			tempo = werte.held_tempo_im_angriff
 			if _zeit >= werte.stoss_nachlauf:
 				zustand = Zustand.FREI
+		Zustand.FAEHIGKEIT:
+			tempo = werte.held_tempo_im_angriff
+			_faehigkeit_fortsetzen()
 
 	if zustand == Zustand.AUSWEICHEN:
 		velocity = _ausweich_richtung * werte.ausweichen_tempo
@@ -380,6 +407,8 @@ func _pruefe_neue_aktion(richtung: Vector3) -> void:
 		_ausweichen_beginnen(richtung)
 	elif Input.is_action_just_pressed("stoss") and _darf_stossen():
 		_stoss_ausfuehren()
+	elif _beginne_faehigkeit():
+		pass
 	elif Input.is_action_just_pressed("angriff_leicht"):
 		_schlag_beginnen(_schlag_nr if _kette_offen > 0.0 else 0)
 	elif Input.is_action_just_pressed("angriff_schwer"):
@@ -489,7 +518,7 @@ func _schwer_fortsetzen() -> void:
 ## Held das der Anzeige, auch in der Abklingzeit.
 func _darf_stossen() -> bool:
 	if glut < werte.stoss_glut:
-		glut_fehlt.emit()
+		glut_fehlt.emit(werte.stoss_glut)
 		return false
 	return _stoss_wartet <= 0.0
 
@@ -504,6 +533,64 @@ func _stoss_ausfuehren() -> void:
 	probe.trefferstopp(werte.trefferstopp_stoss)
 	probe.wackeln(werte.wackeln_stoss)
 	probe.geraeusche.spiele("schwer", 0.6, 2.0)
+
+
+## Reicht die Glut, und ist die Abklingzeit der Fähigkeit vorbei?
+func ist_bereit(eine: Faehigkeit) -> bool:
+	return glut >= eine.glut and eine.wartet <= 0.0
+
+
+## Beginnt die freigeschaltete Fähigkeit, deren Taste gerade gedrückt wurde, wenn
+## sie bereit ist. Sie kostet sofort Glut und wirkt nach ihrem Ausholen. Fehlt
+## die Glut, meldet der Held das der Anzeige, auch in der Abklingzeit, wie beim
+## Stoß. Liefert, ob eine begann.
+func _beginne_faehigkeit() -> bool:
+	for eine: Faehigkeit in faehigkeiten:
+		if not Input.is_action_just_pressed(eine.aktion):
+			continue
+		if glut < eine.glut:
+			glut_fehlt.emit(eine.glut)
+		elif eine.wartet <= 0.0:
+			_faehigkeit = eine
+			zustand = Zustand.FAEHIGKEIT
+			_zeit = 0.0
+			_getroffen = false
+			_kette_offen = 0.0
+			eine.wartet = eine.abklingzeit
+			aendere_glut(-eine.glut)
+			return true
+	return false
+
+
+func _faehigkeit_fortsetzen() -> void:
+	if _faehigkeit.schwung.is_valid():
+		_faehigkeit.schwung.call()
+	if not _getroffen and _zeit >= _faehigkeit.ausholen:
+		_getroffen = true
+		_faehigkeit.wirkung.call()
+	if _zeit >= _faehigkeit.ausholen + _faehigkeit.nachlauf:
+		zustand = Zustand.FREI
+		_schlag_nr = 0
+
+
+## Treffermoment des Rundumschlags: Der Hieb trifft alle Gegner im Umkreis der
+## Klinge. Er füllt keine Glut.
+func _rundumschlag_treffen() -> void:
+	probe.zeige_bogen(position, blick, werte.rundumschlag_radius, 360.0, Color(1.0, 0.7, 0.35, 0.7))
+	probe.geraeusche.spiele("schlag", 0.6, 2.0)
+	var treffer: int = probe.treffe_im_umkreis(position, werte.rundumschlag_radius, werte.rundumschlag_schaden,
+			werte.rundumschlag_rueckstoss, werte.rundumschlag_wucht)
+	if treffer > 0:
+		probe.trefferstopp(werte.trefferstopp_rundumschlag)
+		probe.wackeln(werte.wackeln_rundumschlag)
+		probe.geraeusche.spiele("schwer", 0.9)
+
+
+## Die Klinge der Grundformen dreht sich einmal im Kreis und steht kurz nach dem
+## Treffermoment wieder in der Ruhelage.
+func _rundumschlag_schwingen() -> void:
+	var anteil: float = clampf(_zeit / (werte.rundumschlag_ausholen + 0.1), 0.0, 1.0)
+	_schwinge(WAFFE_RUHE - 360.0 * anteil if anteil < 1.0 else WAFFE_RUHE)
 
 
 func _ausweichen_beginnen(richtung: Vector3) -> void:
@@ -550,3 +637,41 @@ func _aktualisiere_aussehen() -> void:
 		_material.albedo_color = effekt if effekt.a > 0.0 else FARBE_KAPSEL
 	else:
 		_exemplar.faerbe(effekt)
+
+
+## Eine Fähigkeit, die ein Talent freischaltet. Jede hat eine eigene Taste,
+## kostet Glut und braucht nach dem Auslösen ihre Abklingzeit. Ihre Werte stehen
+## in kampf_werte.gd.
+class Faehigkeit:
+	extends RefCounted
+
+	## Aktion der Eingabe aus KampfProbe.TASTEN_FAEHIGKEITEN, zugleich die Rolle
+	## der Animation.
+	var aktion: String
+	## Der Name in der Anzeige.
+	var name: String
+	## Kosten in Glut.
+	var glut: float
+	## Sperre nach dem Auslösen.
+	var abklingzeit: float
+	## Zeit von der Taste bis zum Moment, in dem die Fähigkeit wirkt.
+	var ausholen: float
+	## Zeit danach, bis der Held wieder frei ist.
+	var nachlauf: float
+	## Was die Fähigkeit bewirkt, aufgerufen einmal nach dem Ausholen.
+	var wirkung: Callable
+	## Bewegt die Klinge der Grundformen, aufgerufen in jedem Bild der Fähigkeit.
+	## Ohne Eintrag bleibt die Klinge stehen.
+	var schwung: Callable
+	## Restzeit der Abklingzeit.
+	var wartet: float = 0.0
+
+	func _init(faehigkeit_aktion: String, faehigkeit_name: String, kosten: float, sperre: float, zeit_ausholen: float,
+			zeit_nachlauf: float, faehigkeit_wirkung: Callable) -> void:
+		aktion = faehigkeit_aktion
+		name = faehigkeit_name
+		glut = kosten
+		abklingzeit = sperre
+		ausholen = zeit_ausholen
+		nachlauf = zeit_nachlauf
+		wirkung = faehigkeit_wirkung

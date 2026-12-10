@@ -1033,3 +1033,12 @@ Auf dem PC des Inhabers mit Assets, Godot 4.7.2: Skriptprüfung 27 Skripte, 0 Fe
 ### Urteil des Inhabers zum Klauenhieb
 
 Der Hieb sieht gut aus. Der Clip bleibt eingebaut.
+
+## 10. Dezember 2026, Clip des Rundumschlags (KI, Ticket T37)
+
+Die Rolle `rundumschlag` des Helden spielt `ual2/Sword_Dash` (1,57 s, auf der Stelle) mit Tempo 1,78. Gemessen wie unter „Treffermoment in den Clips“ an der Spitze der Klinge, in Schritten von 0,01 s:
+
+- Bis 0,20 s holt der Körper mit einer Drehung aus. Von 0,27 bis 0,37 s fegt die Klinge flach, in 0,6 bis 1,0 m Höhe, in einem Bogen von rund 300° um den Körper, bis 2,2 m weit. Vorn ist die Spitze bei 0,32 s. Danach hält der Clip die Endpose bis etwa 1,0 s.
+- Mit Tempo 1,78 liegt dieser Moment bei 0,18 s, dem Treffermoment aus `rundumschlag_ausholen`. Am Ende des Nachlaufs steht der Clip bei 0,94 s, noch in der Endpose.
+- Einen Clip mit voller Drehung haben die Bibliotheken nicht. `Sword_Heavy_Combo` (4,33 s) enthält einen ähnlichen Schwung erst ab 1,76 s und ist deshalb verworfen.
+- Sichtprobe der KI, kein Urteil über den Look: je vier Bildschirmfotos mit Figur und mit Grundformen zeigen die Zeile der Fähigkeit in der Anzeige, den Kreis am Boden im Treffermoment und die Klinge im Schwung.

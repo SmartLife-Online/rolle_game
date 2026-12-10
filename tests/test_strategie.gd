@@ -16,6 +16,7 @@ func _lauf() -> void:
 	await _teste_heldenbogen()
 	await _teste_kampfwerte_im_heldenbogen()
 	await _teste_talente_im_heldenbogen()
+	await _teste_rundumschlag_im_heldenbogen()
 	await _teste_einsatz_und_regeneration()
 	await _teste_ende()
 	await _teste_eigene_welt()
@@ -419,21 +420,21 @@ func _teste_talente_im_heldenbogen() -> void:
 
 	welt.held.kraft = 2
 	schirm.aktualisiere()
-	pruefe(_text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 2" and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt"
+	pruefe(_text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 2" and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "bollwerk") == "Wählbar, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "hoellenmacht") == "Wählbar, Gesperrt, Gesperrt, Gesperrt",
 			"Mit freien Talentpunkten ist das erste Talent jedes Zweigs wählbar")
 	_druecke(schirm, "Waehlen_bollwerk")
 	pruefe(welt.held.talente["bollwerk"] == 1 and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 1"
 			and _staende(schirm, "bollwerk") == "Gewählt, Wählbar, Gesperrt, Gesperrt"
-			and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt" and _text(schirm, "Meldung").is_empty(),
+			and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt" and _text(schirm, "Meldung").is_empty(),
 			"Ein gewähltes Talent erscheint sofort, das nächste des Zweigs wird wählbar")
 	_druecke(schirm, "Waehlen_bollwerk")
 	var erwartet := KampfWerte.new()
 	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
 	pruefe(welt.held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0"
 			and _staende(schirm, "bollwerk") == "Gewählt, Gewählt, Gesperrt, Gesperrt"
-			and _staende(schirm, "klinge") == "Gesperrt, Gesperrt, Gesperrt, Gesperrt",
+			and _staende(schirm, "klinge") == "Gesperrt, Gesperrt, Gesperrt, Gesperrt, Gesperrt",
 			"Nach zwei Talenten sind die Punkte verbraucht, alle übrigen Talente sind gesperrt")
 	pruefe(gilt.is_empty() and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
 			and _text(schirm, "Kampfwerte").begins_with("Leben: %s\n" % _wert(grund.held_leben + grund.bollwerk_leben)),
@@ -457,6 +458,43 @@ func _teste_talente_im_heldenbogen() -> void:
 			"Gilt der Stand der Talente im Kampf nicht, steht die Meldung statt der Kampfwerte im Bild")
 
 
+## Erst das fünfte Talent der Klinge bringt den Rundumschlag in die Kampfwerte.
+## Dann nennt „Nächster Punkt“ bei Stärke auch seinen Schaden.
+func _teste_rundumschlag_im_heldenbogen() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 5
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_druecke(schirm, "Ansicht")
+	for nr: int in 4:
+		_druecke(schirm, "Waehlen_klinge")
+	var erwartet := KampfWerte.new()
+	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
+	pruefe(gilt.is_empty() and welt.held.talente["klinge"] == 4 and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
+			and not _text(schirm, "Kampfwerte").contains("Rundumschlag") and not _text(schirm, "Naechster_staerke").contains("Rundumschlag"),
+			"Mit vier Talenten der Klinge nennt der Heldenbogen den Rundumschlag nicht unter den Kampfwerten")
+
+	_druecke(schirm, "Waehlen_klinge")
+	erwartet = KampfWerte.new()
+	gilt = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
+	var mehr: float = grund.rundumschlag_schaden * (1.0 + grund.staerke_schaden_je_punkt)
+	pruefe(gilt.is_empty() and welt.held.talente["klinge"] == 5 and erwartet.rundumschlag_frei
+			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
+			and _text(schirm, "Kampfwerte").ends_with("\nRundumschlag: %s Schaden" % _wert(grund.rundumschlag_schaden)),
+			"Mit dem fünften Talent der Klinge zeigt der Heldenbogen den Schaden des Rundumschlags (%s)" % _text(
+			schirm, "Kampfwerte").get_slice("\n", 5))
+	pruefe(_text(schirm, "Naechster_staerke").begins_with("Nächster Punkt: Schlagfolge ")
+			and _text(schirm, "Naechster_staerke").ends_with(", Rundumschlag %s Schaden" % _wert(mehr)) and mehr > grund.rundumschlag_schaden
+			and not _text(schirm, "Naechster_zaehigkeit").contains("Rundumschlag")
+			and not _text(schirm, "Naechster_macht").contains("Rundumschlag"),
+			"Nur bei Stärke nennt „Nächster Punkt“ den neuen Schaden des Rundumschlags (%s)" % _text(schirm, "Naechster_staerke"))
+
+	_druecke(schirm, "Verteilen_staerke")
+	pruefe(welt.held.attribute["staerke"] == 1
+			and _text(schirm, "Kampfwerte").ends_with("\nRundumschlag: %s Schaden" % _wert(mehr)),
+			"Ein Punkt in Stärke hebt den gezeigten Schaden des Rundumschlags")
+
+
 ## Der Stand je Talent eines Zweigs im Heldenbogen, in der Reihenfolge im Bild.
 func _staende(schirm: StrategieTeil, zweig: String) -> String:
 	var staende: PackedStringArray = []
@@ -465,14 +503,18 @@ func _staende(schirm: StrategieTeil, zweig: String) -> String:
 	return ", ".join(staende)
 
 
-## Die Kampfwerte, wie der Heldenbogen sie schreibt.
+## Die Kampfwerte, wie der Heldenbogen sie schreibt. Der Rundumschlag steht nur
+## darin, wenn er freigeschaltet ist.
 func _kampfwerte(werte: KampfWerte) -> String:
 	var schlaege: PackedStringArray = []
 	for schaden: float in werte.schlag_schaden:
 		schlaege.append(_wert(schaden))
-	return "Leben: %s\nSchlagfolge: %s Schaden\nSchwerer Schlag: %s bis %s Schaden\nGlut: %s\nDämonischer Stoß: %s Schaden" % [
+	var text: String = "Leben: %s\nSchlagfolge: %s Schaden\nSchwerer Schlag: %s bis %s Schaden\nGlut: %s\nDämonischer Stoß: %s Schaden" % [
 			_wert(werte.held_leben), " · ".join(schlaege), _wert(werte.schwer_schaden_min), _wert(werte.schwer_schaden_max),
 			_wert(werte.glut_max), _wert(werte.stoss_schaden)]
+	if werte.rundumschlag_frei:
+		text += "\nRundumschlag: %s Schaden" % _wert(werte.rundumschlag_schaden)
+	return text
 
 
 ## Ein Kampfwert im Bild: eine ganze Zahl ohne Nachkommastelle, sonst mit einer.

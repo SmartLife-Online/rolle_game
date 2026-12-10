@@ -30,6 +30,7 @@ func _lauf() -> void:
 	await _teste_probestand()
 	await _teste_talente_im_einsatz()
 	await _teste_talente_ohne_geltung()
+	await _teste_rundumschlag_im_einsatz()
 	OS.remove_logger(_meldungen)
 
 
@@ -779,6 +780,52 @@ func _talentwerte(werte: KampfWerte) -> Array:
 			werte.schwer_reichweite_max, werte.schwer_ladezeit, werte.hoelle_heilung_nach_raum, werte.heilung_nach_welle,
 			werte.verteidigung_heilung_je_welle, werte.ausweichen_unverwundbar, werte.held_hieb_schaden_faktor,
 			werte.glut_je_treffer, werte.stoss_radius]
+
+
+## Der Rundumschlag im Einsatz: Ein Held der Welt mit dem fünften Talent der
+## Klinge löst ihn aus. Fehlt die Figur, spielen Held und Fähigkeit aus
+## Grundformen, und der Pfad steht in der Ausgabe. Fehlt nur der Clip, bleibt die
+## Figur, die Meldung nennt Clip und Rolle, und die Fähigkeit wirkt trotzdem.
+func _teste_rundumschlag_im_einsatz() -> void:
+	var grund := KampfWerte.new()
+	var ohne_pfad: String = "res://assets/figuren/gibt_es_nicht.fbx"
+	var ohne_clip: String = "ual2/Gibt_Es_Nicht"
+	var figur_da: bool = FileAccess.file_exists(grund.held_figur)
+	for fehlt: String in ["Figur", "Clip"]:
+		var welt: Welt = _neue_welt()
+		welt.held.kraft = 5
+		var gewaehlt: bool = true
+		for nr: int in 5:
+			gewaehlt = gewaehlt and welt.waehle_talent("klinge").is_empty()
+		var werte: KampfWerte = _werte()
+		werte.glut_je_sekunde = 0.0
+		if fehlt == "Figur":
+			werte.held_figur = ohne_pfad
+		else:
+			werte.held_clips["rundumschlag"] = ohne_clip
+		_meldungen.leere()
+		var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+		var held: Held = einsatz.held
+		pruefe(gewaehlt and einsatz.fehler.is_empty() and werte.rundumschlag_frei and held.faehigkeiten.size() == 1
+				and einsatz._faehigkeit_texte.size() == 1,
+				"Ohne %s: Im Einsatz hat der Held der Welt den Rundumschlag aus dem fünften Talent der Klinge" % fehlt)
+		var nah: Gegner = einsatz.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3(2.0, 0.0, 0.0), true)
+		await _klick("rundumschlag")
+		var getroffen: bool = await warte_bis(func() -> bool: return nah.leben < nah.max_leben, werte.rundumschlag_ausholen + 0.2)
+		pruefe(getroffen and is_equal_approx(nah.max_leben - nah.leben, grund.rundumschlag_schaden)
+				and is_equal_approx(held.glut, grund.glut_max - grund.rundumschlag_glut),
+				"Ohne %s: Der Rundumschlag trifft und kostet Glut (Schaden %.1f)" % [fehlt, nah.max_leben - nah.leben])
+		if fehlt == "Figur":
+			pruefe(held.figur == null and _meldungen.mit("Figur des Helden nicht ladbar: " + ohne_pfad) == 1,
+					"Ohne Figur: Der Held besteht aus Grundformen, die Meldung nennt den Pfad")
+		elif figur_da:
+			pruefe(held.figur != null
+					and _meldungen.mit("Clip '%s' für die Rolle 'rundumschlag' des Helden fehlt" % ohne_clip) == 1,
+					"Ohne Clip: Die Figur bleibt, die Meldung nennt Clip und Rolle")
+		else:
+			print("  --      Die Figur des Helden fehlt (%s), die Meldung zum Clip ist nur mit Assets prüfbar" % grund.held_figur)
+			pruefe(held.figur == null and _meldungen.mit("Figur des Helden nicht ladbar: " + grund.held_figur) == 1,
+					"Ohne Clip und ohne Assets: Der Held besteht aus Grundformen, die Meldung nennt den Pfad")
 
 
 ## Sammelt Fehlermeldungen des Spiels (push_error), um Meldungen mit Pfad zu prüfen.

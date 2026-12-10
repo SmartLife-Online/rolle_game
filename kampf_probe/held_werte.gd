@@ -3,8 +3,9 @@ extends RefCounted
 ## Bildet die Kampfwerte des Helden aus seinem Stand, den Attributen und den
 ## Talenten: Stärke hebt den Schaden der Schläge, Zähigkeit das Leben, Macht die
 ## Glut und den Schaden der Zauber. Was der Rang eines Zweigs ändert, steht
-## unten in wende_an(). Wie viel ein Punkt und ein Talent bringen, steht in
-## kampf_werte.gd im Abschnitt „Heldenausbau“.
+## unten in wende_an(). Der letzte Rang eines Zweigs schaltet eine Fähigkeit
+## über ihren Kampfwert frei, etwa rundumschlag_frei. Wie viel ein Punkt und ein
+## Talent bringen, steht in kampf_werte.gd im Abschnitt „Heldenausbau“.
 ##
 ## Der Stand kommt als Daten. Die Funktion kennt weder die Welt noch den Helden
 ## der Weltsimulation. Die Kampf-Probe ruft sie vor Held.new() auf
@@ -43,6 +44,7 @@ static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], tale
 		werte.schlag_schaden[nr] *= schlaege
 	werte.schwer_schaden_min *= schlaege
 	werte.schwer_schaden_max *= schlaege
+	werte.rundumschlag_schaden *= schlaege
 
 	werte.held_leben += werte.zaehigkeit_leben_je_punkt * zaehigkeit
 
@@ -63,6 +65,8 @@ static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], tale
 		werte.schlag_schaden[-1] *= 1.0 + werte.klinge_abschluss_schaden
 	if klinge >= 4:
 		werte.schwer_ladezeit *= 1.0 - werte.klinge_ladezeit_kuerzer
+	if klinge >= 5:
+		werte.rundumschlag_frei = true
 
 	if bollwerk >= 1:
 		werte.held_leben += werte.bollwerk_leben

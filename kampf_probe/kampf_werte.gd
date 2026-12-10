@@ -70,6 +70,24 @@ var stoss_glut: float = 40.0
 var stoss_abklingzeit: float = 1.0
 var stoss_nachlauf: float = 0.3
 
+# Rundumschlag: die Fähigkeit aus dem fünften Talent der Klinge. Ein Hieb im
+# Kreis trifft alle Gegner im Umkreis der Klinge.
+## Schaltet die Fähigkeit frei. held_werte.gd setzt den Wert mit dem Talent.
+var rundumschlag_frei: bool = false
+var rundumschlag_radius: float = 3.2
+## Wächst mit der Stärke wie der Schaden der Schläge.
+var rundumschlag_schaden: float = 25.0
+var rundumschlag_rueckstoss: float = 9.0
+var rundumschlag_wucht: int = 2
+## Kosten in Glut.
+var rundumschlag_glut: float = 30.0
+## Sperre nach dem Auslösen.
+var rundumschlag_abklingzeit: float = 4.0
+## Zeit von der Taste bis zum Treffermoment.
+var rundumschlag_ausholen: float = 0.18
+## Zeit nach dem Treffermoment, bis der Held wieder frei ist.
+var rundumschlag_nachlauf: float = 0.35
+
 # Ausweichen
 var ausweichen_tempo: float = 17.0
 var ausweichen_dauer: float = 0.2
@@ -80,8 +98,8 @@ var ausweichen_abklingzeit: float = 0.45
 # Was ein Punkt je Attribut und jedes Talent im Kampf bringt. held_werte.gd
 # rechnet damit die Werte der Datei um, bevor der Held entsteht.
 
-## Stärke: Anteil je Punkt, um den jeder Eintrag von schlag_schaden und
-## schwer_schaden_min/max wächst (0,1 = 10 %).
+## Stärke: Anteil je Punkt, um den jeder Eintrag von schlag_schaden,
+## schwer_schaden_min/max und rundumschlag_schaden wächst (0,1 = 10 %).
 var staerke_schaden_je_punkt: float = 0.1
 ## Zähigkeit: Lebenspunkte je Punkt auf held_leben.
 var zaehigkeit_leben_je_punkt: float = 10.0
@@ -102,6 +120,7 @@ var klinge_reichweite: float = 0.4
 var klinge_abschluss_schaden: float = 0.5
 ## Klinge 4: Anteil, um den schwer_ladezeit kürzer wird.
 var klinge_ladezeit_kuerzer: float = 0.3
+# Klinge 5 schaltet den Rundumschlag frei (rundumschlag_frei, Werte oben beim Helden).
 
 ## Bollwerk 1: Lebenspunkte auf held_leben.
 var bollwerk_leben: float = 25.0
@@ -132,6 +151,8 @@ var talente: Dictionary[String, Array] = {
 		Talent.new("Lange Klinge", "Schlagfolge und schwerer Schlag reichen %s m weiter." % _zahl(klinge_reichweite)),
 		Talent.new("Harter Abschluss", "Der dritte Treffer der Schlagfolge macht %s mehr Schaden." % _prozent(klinge_abschluss_schaden)),
 		Talent.new("Rasche Wucht", "Die Ladezeit des schweren Schlags ist %s kürzer." % _prozent(klinge_ladezeit_kuerzer)),
+		Talent.new("Rundumschlag", "Schaltet den Rundumschlag frei: Ein Hieb im Kreis trifft alle Gegner im Umkreis von %s m mit %s Schaden, mehr mit Stärke. Er kostet %s Glut." % [
+				_zahl(rundumschlag_radius), _zahl(rundumschlag_schaden), _zahl(rundumschlag_glut)]),
 	],
 	"bollwerk": [
 		Talent.new("Zäher Leib", "%s mehr Leben." % _zahl(bollwerk_leben)),
@@ -141,7 +162,7 @@ var talente: Dictionary[String, Array] = {
 	],
 	"hoellenmacht": [
 		Talent.new("Tiefe Glut", "%s mehr Glut." % _zahl(hoellenmacht_glut)),
-		Talent.new("Glutfang", "Jeder Treffer eines Schlags bringt %s Glut mehr." % _zahl(hoellenmacht_glut_je_treffer)),
+		Talent.new("Glutfang", "Jeder Treffer der Schlagfolge und des schweren Schlags bringt %s Glut mehr." % _zahl(hoellenmacht_glut_je_treffer)),
 		Talent.new("Weiter Stoß", "Der Dämonische Stoß reicht %s m weiter." % _zahl(hoellenmacht_stoss_radius)),
 		Talent.new("Sengender Stoß", "Der Dämonische Stoß macht %s mehr Schaden." % _prozent(hoellenmacht_stoss_schaden)),
 	],
@@ -166,6 +187,7 @@ var trefferstopp_abschluss: float = 0.08
 var trefferstopp_schwer_min: float = 0.06
 var trefferstopp_schwer_max: float = 0.13
 var trefferstopp_stoss: float = 0.07
+var trefferstopp_rundumschlag: float = 0.09
 var trefferstopp_held: float = 0.09
 ## Spieltempo während des Trefferstopps (0,03 = 3 %).
 var trefferstopp_zeitfaktor: float = 0.03
@@ -175,6 +197,7 @@ var wackeln_leicht: float = 0.12
 var wackeln_abschluss: float = 0.25
 var wackeln_schwer: float = 0.45
 var wackeln_stoss: float = 0.35
+var wackeln_rundumschlag: float = 0.3
 var wackeln_held: float = 0.5
 var wackeln_bodenschlag: float = 0.3
 var wackeln_max_versatz: float = 0.45
@@ -397,6 +420,7 @@ var held_clips: Dictionary[String, String] = {
 	"laden": "ual2/Sword_Block",
 	"schwer": "ual1/Sword_Attack",
 	"stoss": "ual1/Spell_Simple_Shoot",
+	"rundumschlag": "ual2/Sword_Dash",
 	"ausweichen": "ual1/Roll",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual1/Death01",
@@ -404,14 +428,15 @@ var held_clips: Dictionary[String, String] = {
 ## Abspieltempo je Clip, nur wo der Clip nicht zu den Zeiten oben passt. Ohne
 ## Eintrag gilt 1. Bei den Schlägen trifft die Klinge im Clip so zum
 ## Treffermoment aus schlag_ausholen und schwer_ausholen (Messung in
-## docs/technischer-test.md). Die Rolle dauert so lange wie ausweichen_dauer,
-## und der Block hält bis zur vollen Ladung (schwer_ladezeit).
-## Die Spielregeln ändern sich dadurch nicht.
+## docs/technischer-test.md), beim Rundumschlag zu rundumschlag_ausholen. Die
+## Rolle dauert so lange wie ausweichen_dauer, und der Block hält bis zur
+## vollen Ladung (schwer_ladezeit). Die Spielregeln ändern sich dadurch nicht.
 var held_clip_tempo: Dictionary[String, float] = {
 	"ual2/Sword_Regular_A": 3.6,
 	"ual2/Sword_Regular_B": 3.7,
 	"ual2/Sword_Regular_C": 5.8,
 	"ual1/Sword_Attack": 7.3,
+	"ual2/Sword_Dash": 1.78,
 	"ual1/Roll": 7.3,
 	"ual2/Sword_Block": 0.7,
 }
