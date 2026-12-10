@@ -95,7 +95,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 |---|---|---|---|---|
 | [T44](T44.md) | Getrennte Währungen für Basis und Held | 4d | P1 | in_progress |
 | [T45](T45.md) | Verteidigungseinsatz bringt Energie | 4d | P1 | in_progress |
-| [T47](T47.md) | Erz als Fund in der Hölle | 4d | P1 | todo |
+| [T47](T47.md) | Erz als Fund in der Hölle | 4d | P1 | in_progress |
 
 ## Reihenfolge
 

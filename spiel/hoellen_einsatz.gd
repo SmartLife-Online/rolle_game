@@ -3,8 +3,8 @@ extends Einsatz
 ## Der Einsatz „Energie gewinnen“: die Räume einer Höllentiefe als Karte ohne
 ## Ende. Jeder Raum hat mehrere Ausgänge. Sie öffnen sich, sobald der Raum
 ## geräumt ist, und der Held läuft frei hindurch: Je nach Weg trifft er andere
-## Gegner und findet andere Beute. Ein Raum bringt entweder Erz für die Basis
-## oder Energie für den Helden, manche Räume dazu einen Gegenstand. Was in
+## Gegner und findet andere Beute. Jeder Raum bringt Energie für den Helden.
+## In manchen liegt ein Fund: Erz für die Basis oder ein Gegenstand. Was in
 ## einem Raum wartet, sieht der Held erst darin: Schilder und Karte nennen nur
 ## geräumte Räume. Nach hinten werden die Räume immer
 ## stärker, bis der Held fällt. In jedem geräumten Raum kann er vorher
@@ -25,7 +25,7 @@ enum Phase { KAMPF, FREI, RITUAL, ENDE }
 
 ## So viele Reihen zeigt die Karte im Bild.
 const KARTEN_REIHEN: int = 3
-## Namen der Plätze und Seltenheiten aus SimWerte für die Meldung eines Funds.
+## Namen der Plätze und Seltenheiten aus SimWerte für die Meldung eines Gegenstands.
 const PLATZ_TEXTE: Dictionary[String, String] = {
 	"waffe": "Waffe", "ruestung": "Rüstung", "helm": "Helm", "amulett": "Amulett",
 }
@@ -39,7 +39,9 @@ var phase: Phase = Phase.KAMPF
 var platz: Vector2i
 ## Zahl der geräumten Räume.
 var geraeumt: int = 0
-## Beute, die der Held trägt: Energie für ihn selbst und Erz für die Basis.
+## Beute, die der Held trägt: Energie für ihn selbst aus jedem geräumten Raum
+## und Erz für die Basis aus seinen Erzfunden. Erz zählt als Menge, nicht als
+## Gegenstand.
 var energie: float = 0.0
 var erz: float = 0.0
 ## Gegenstände, die der Held trägt, aus den geräumten Räumen.
@@ -103,9 +105,9 @@ func _pruefe_auftrag() -> String:
 	var chance: float = werte.hoelle_gegenstand_chance_je_reihe
 	if not (chance >= 0.0 and chance <= 1.0):
 		return "KampfWerte.hoelle_gegenstand_chance_je_reihe muss zwischen 0 und 1 liegen, nicht %s." % chance
-	var anteil_erz: float = werte.hoelle_anteil_erz_raeume
-	if not (anteil_erz >= 0.0 and anteil_erz <= 1.0):
-		return "KampfWerte.hoelle_anteil_erz_raeume muss zwischen 0 und 1 liegen, nicht %s." % anteil_erz
+	var erz_chance: float = werte.hoelle_erz_chance
+	if not (erz_chance >= 0.0 and erz_chance <= 1.0):
+		return "KampfWerte.hoelle_erz_chance muss zwischen 0 und 1 liegen, nicht %s." % erz_chance
 	var angebot: String = _pruefe_angebot()
 	if not angebot.is_empty():
 		return angebot
@@ -195,18 +197,18 @@ func _raum_geraeumt() -> void:
 	var raum: Raumkarte.Raum = _raum()
 	raum.geraeumt = true
 	geraeumt += 1
-	if raum.bringt_erz:
-		erz += raum.beute
-	else:
-		energie += raum.beute
+	energie += raum.energie
+	erz += raum.erz
 	held.heilen(werte.hoelle_heilung_nach_raum)
-	if raum.gegenstand.is_empty():
-		zeige_meldung("Raum geräumt · %s" % _beute_text(raum), 1.5)
-	else:
+	if not raum.gegenstand.is_empty():
 		funde.append(raum.gegenstand.duplicate(true))
+	var fund: String = _fund_text(raum)
+	if fund.is_empty():
+		zeige_meldung("Raum geräumt · Energie +%s" % _zahl(raum.energie), 1.5)
+	else:
 		# Kurz und einzeilig, damit weder der Hinweis darunter noch die Karte oben
-		# rechts sie verdeckt. Die Beute nennt der Hinweis.
-		zeige_meldung("Fund: %s" % gegenstand_text(raum.gegenstand), 2.5)
+		# rechts sie verdeckt. Die getragene Beute nennt der Hinweis.
+		zeige_meldung("Fund: %s" % fund, 2.5)
 	_gib_raum_frei()
 	_aktualisiere_karte()
 
@@ -306,9 +308,14 @@ func _raum_text(raum: Raumkarte.Raum) -> String:
 	return "Kampf" if raum.platz == platz else "?"
 
 
-## Die Beute eines geräumten Raums mit ihrer Währung, etwa „Erz +0,8“.
-func _beute_text(raum: Raumkarte.Raum) -> String:
-	return "%s +%s" % ["Erz" if raum.bringt_erz else "Energie", _zahl(raum.beute)]
+## Die Funde eines Raums für die Meldung, etwa „Erz +1,5 · Helm, selten“. Leer ohne Fund.
+func _fund_text(raum: Raumkarte.Raum) -> String:
+	var teile: PackedStringArray = []
+	if raum.erz > 0.0:
+		teile.append("Erz +%s" % _zahl(raum.erz))
+	if not raum.gegenstand.is_empty():
+		teile.append(gegenstand_text(raum.gegenstand))
+	return " · ".join(teile)
 
 
 func _info_text() -> String:

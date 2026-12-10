@@ -63,7 +63,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Der Strategie-Teil bleibt bewusst einfach: Karte, Menüs, Zahlen und Kampfberichte. Einheiten brauchen dann nur Bilder, keine 3D-Modelle. Trotzdem braucht er echte Entscheidungen:
   - Einheiten als Konter gegen bestimmte Gegner, falls der Spieler die Art der Einheiten wählt (in Schritt 3 klären, Abschnitt 10);
   - Zuweisungen mit Risiko;
-  - die Wahl zwischen Erz für die Front und Energie für den Helden (Abschnitt 10), dazu ihre Verwendung, sofort oder später;
+  - die Verwendung von Erz für die Front und Energie für den Helden, sofort oder später (Abschnitt 10);
   - Bitten an die Kirche, die Rückhalt kosten (Abschnitt 10).
 - Drei bis fünf benannte Hellbound-Kameraden kämpfen als besondere Einheiten an der Front und können endgültig sterben: Der Held kehrt zurück, sie nicht. Sie gehörten nicht zur Nachhut, die im Prolog fällt.
 
@@ -154,7 +154,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 
 **Vorschläge**
 - Einzelheiten zum Heldenausbau, mit Startwerten im [Umsetzungsplan](umsetzungsplan.md), Teil 4a:
-  - Der Held steigt am Thron auf und bezahlt jede Stufe mit eigener Energie (Abschnitt 10). So bleibt Erz für die Front oder Energie für den Helden die zentrale Wahl. Stufen ersetzen die bisherigen Verbesserungen.
+  - Der Held steigt am Thron auf und bezahlt jede Stufe mit eigener Energie (Abschnitt 10). Stufen ersetzen die bisherigen Verbesserungen.
   - Drei Werte: Stärke für den Schaden der Schläge, Zähigkeit für das Leben und Macht für die Zauber.
   - Zauber kosten Glut, einen Vorrat, der sich im Kampf wieder füllt. Der dämonische Stoß ist der erste Zauber.
   - Drei Zweige von Talenten: Klinge für den Nahkampf, Bollwerk für das Aushalten und Höllenmacht für die Zauber. Die meisten Talente ändern Werte, das letzte eines Zweigs schaltet eine neue Fähigkeit frei. Eine Welt reicht nicht für alle Talente, damit die Wahl zählt.
@@ -319,13 +319,14 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - **Versorgung:** Rekruten und Material aus dem Gebiet, das die Menschheit hält. Sie ist keine Währung, die der Spieler ausgibt, sondern automatischer Nachschub: Aus ihr entstehen nach und nach Einheiten, und der Spieler entscheidet, welchem Abschnitt er sie zuweist. Fallen Linien, schrumpft sie. Dadurch lohnt sich Verteidigen auch dann, wenn ein Einsatz in der Hölle mehr Energie bringt. Entschieden am 7. Dezember 2026: Das Zahlenmodell rechnet schon so, und ohne Versorgung fiele der Vorsprung der gemischten Strategie unter den Zielwert ([Ergebnisse](ergebnisse-zahlenmodell.md)). Offen ist, ob der Spieler die Art der Einheiten wählt und womit Konter-Einheiten bezahlt werden. Das wird in Schritt 3 geklärt (Vorschläge unten).
 - **Befreite:** gefallene Soldaten, die der Held in der Hölle aus den Ketten befreit. Sie kämpfen als eigene Truppen an der Front und ergänzen den Nachschub aus der Versorgung. Die seltenen Offiziere der Nachhut sind Elite-Einheiten (Abschnitt 4). Entschieden am 7. Dezember 2026. Im Zahlenmodell gelten mit ihnen alle Zielwerte weiter ([Ergebnisse](ergebnisse-zahlenmodell.md), 8. Dezember 2026).
 - **Getrennte Währungen:** Basis und Held haben je eine eigene Währung. Die Beute wird nicht mehr in der Basis aufgeteilt (entschieden am 10. Dezember 2026, Ticket T44). Namen und Einzelheiten stehen unter den Vorschlägen.
+- **Erz als Fund:** Die Währung der Basis liegt nicht in jedem Raum der Hölle. Der Held findet sie wie einen Gegenstand, sie zählt aber als Währung und nicht als Gegenstand. Das ersetzt den Vorschlag, dass ein Raum entweder Erz oder Energie bringt (entschieden am 10. Dezember 2026, Ticket T47).
 
 **Vorschläge**
 - **Art der Einheiten:** In Schritt 3 entsteht aus der Versorgung eine einzige Art Einheit, wie im Zahlenmodell. Konter-Einheiten kommen frühestens in Schritt 4 und zunächst ins Zahlenmodell, sobald es dort Gegnerarten gibt. Die Bezahlung erst bei ihrer Einführung festzulegen, ist Teil des Vorschlags zu T23.
 - **Konter-Einheiten**, frühestens in Schritt 4: Der Spieler wählt, welche Art Einheit aus der Versorgung entsteht, und Konter-Einheiten kosten zusätzlich Erz.
 - **Energie:** die Währung des Helden, dämonische Energie, auch eigene Energie genannt. Er gewinnt sie in der Hölle und, weniger, bei Verteidigungseinsätzen (Abschnitt 4). Sie bezahlt seine Stufen (Abschnitt 6), Übergänge in tiefere Höllenebenen und eine kürzere Regeneration. Jeder Tod kostet ihn einen Teil davon.
-- **Erz** (Arbeitsname): die Währung der Basis, Höllenerz, das der Held aus der Hölle mitbringt. Es bezahlt Verteidigungsanlagen und Ausrüstung der Truppen, im Spiel bisher die Befestigung der Abschnitte.
-- **Erz oder Energie:** Ein Raum der Hölle bringt entweder Erz oder Energie, das Schild am Ausgang zeigt es vorher. Die Wahl zwischen Front und Held fällt so auf dem Weg durch die Räume. Startwert: Die Hälfte der Räume bringt Erz.
+- **Erz** (Arbeitsname): die Währung der Basis, Höllenerz, das der Held in manchen Räumen der Hölle findet. Es bezahlt Verteidigungsanlagen und Ausrüstung der Truppen, im Spiel bisher die Befestigung der Abschnitte.
+- **Energie und Erz in der Hölle:** Jeder geräumte Raum bringt Energie. Startwerte: In einem Viertel der Räume liegt zusätzlich ein Erzfund, viermal so groß wie die Energie des Raums. Im Mittel bringt ein Raum damit so viel Erz wie Energie, und das Zahlenmodell bleibt unverändert. Folge: Der Spieler wählt im Einsatz nicht mehr zwischen Front und Held, er entscheidet nur, wie weit er geht.
 - **Stufe:** Maß für die Stärke des Helden in einer Welt. Jede Stufe kostet eigene Energie und bringt Punkte für Werte und Talente (Abschnitt 6).
 - **Glut:** der Vorrat des Helden für Zauber im Kampf. Er füllt sich im Kampf wieder und ist keine Währung.
 - **Ausrüstung:** Gegenstände aus der Hölle auf den Plätzen Waffe, Rüstung, Helm und Amulett. Bis zur Rückkehr zählen Funde als Beute (Abschnitt 6).

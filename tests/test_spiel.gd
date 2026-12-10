@@ -77,10 +77,10 @@ func _kampf_werte() -> KampfWerte:
 	return werte
 
 
-## Wie _kampf_werte(), aber jeder Raum der Hölle bringt Erz.
-func _kampf_werte_nur_erz() -> KampfWerte:
+## Wie _kampf_werte(), aber in jedem Raum der Hölle liegt ein Erzfund.
+func _kampf_werte_mit_erz() -> KampfWerte:
 	var werte: KampfWerte = _kampf_werte()
-	werte.hoelle_anteil_erz_raeume = 1.0
+	werte.hoelle_erz_chance = 1.0
 	return werte
 
 
@@ -218,7 +218,7 @@ func _teste_start() -> void:
 ## Happy Path: Nach Beenden und Neustart zeigt die Basis die laufende Welt am selben Tag mit denselben Zahlen.
 func _teste_neustart_in_der_basis() -> void:
 	var welt: Welt = _neue_welt()
-	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte_nur_erz)
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte_mit_erz)
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	await _spiele(spiel, "erfolg")

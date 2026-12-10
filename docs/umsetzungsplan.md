@@ -233,7 +233,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 - Der Held steigt in einer Welt mehrmals auf, und jede Stufe ist im Kampf zu spüren.
 - Zwei Helden mit verschiedenen Talenten spielen sich verschieden.
 - Ein angelegter Gegenstand ändert die Werte des Helden sichtbar~~, und die Aussicht auf Gegenstände beeinflusst den Weg durch die Räume~~. Geändert am 10. Dezember 2026: Die Räume verbergen ihren Inhalt (T46).
-- Erz für die Front oder Energie für den Helden bleibt eine echte Wahl (getrennte Währungen seit T44).
+- ~~Erz für die Front oder Energie für den Helden bleibt eine echte Wahl (getrennte Währungen seit T44).~~ Gestrichen am 10. Dezember 2026: Erz ist ein Fund in manchen Räumen (T47), die Räume verbergen ihren Inhalt (T46). Eine Wahl zwischen beiden gibt es im Einsatz nicht mehr.
 - Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
 
 ### Teile 4b bis 4d
@@ -242,7 +242,7 @@ Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 
 - **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente.
 - **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48).
-- **4d Einheiten und Ressourcensystem:** Art der Einheiten und Konter-Einheiten, Verwendung des Erzes der Basis (Abschnitt 10). Begonnen: getrennte Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45).
+- **4d Einheiten und Ressourcensystem:** Art der Einheiten und Konter-Einheiten, Verwendung des Erzes der Basis (Abschnitt 10). Begonnen: getrennte Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45), Erz als Fund in der Hölle (T47).
 
 ### Abnahme der Schleife
 

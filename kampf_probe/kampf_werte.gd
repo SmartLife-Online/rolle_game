@@ -391,14 +391,15 @@ var hoelle_staerke_erste_reihe: int = 2
 var hoelle_staerke_je_reihe: int = 2
 var hoelle_staerke_streuung: int = 1
 var hoelle_brecher_staerke: int = 3
-## Beute eines Raums je Stärke seiner Gegner. Die ersten drei Reihen bringen
-## damit zusammen etwa 10, die höchste Beute der Tiefe 1 im Zahlenmodell
-## (beute und beute_streuung in sim_werte.gd).
-var hoelle_beute_je_staerke: float = 0.25
-## Die Beute eines Raums ist eine von zwei Währungen: Erz für die Basis oder
-## Energie für den Helden. Mit dieser Chance ist es Erz. Das Schild am Ausgang
-## zeigt die Art vorher, so wählt der Weg durch die Räume zwischen Basis und Held.
-var hoelle_anteil_erz_raeume: float = 0.5
+## Energie für den Helden, die jeder geräumte Raum bringt, je Stärke seiner Gegner.
+var hoelle_energie_je_staerke: float = 0.125
+## Erz für die Basis ist ein Fund: Mit dieser Chance liegt es in einem Raum,
+## dann hoelle_erz_je_staerke je Stärke seiner Gegner. Im Mittel bringt ein
+## Raum damit so viel Erz wie Energie. Energie und Erz der ersten drei Reihen
+## ergeben im Mittel zusammen etwa 10, die höchste Beute der Tiefe 1 im
+## Zahlenmodell (beute und beute_streuung in sim_werte.gd).
+var hoelle_erz_chance: float = 0.25
+var hoelle_erz_je_staerke: float = 0.5
 var hoelle_heilung_nach_raum: float = 15.0
 ## Chance eines Raums auf einen Gegenstand: in Reihe 0 diese, in jeder Reihe
 ## dahinter diese mehr, höchstens 1. Die Räume der ersten drei Reihen bringen
