@@ -44,6 +44,7 @@ func _lauf() -> void:
 	await _teste_ende_in_der_basis()
 	await _teste_bericht_mit_einer_ursache()
 	await _teste_fehlstart()
+	await _teste_attribute_im_einsatz()
 	_entferne_spielstand()
 	var ordner: String = "user://".path_join(_messordner)
 	for datei: String in DirAccess.get_files_at(ordner):
@@ -833,6 +834,46 @@ func _teste_fehlstart() -> void:
 			"Beginnt ein Einsatz nicht, bleibt die Basis im Bild und nennt den Grund")
 	pruefe(welt.tag == 0 and welt.statistik["energie"] == 0 and _einsaetze(spiel).size() == 1,
 			"Die Welt bleibt dabei unverändert, der Einsatz steht weiter zur Wahl")
+
+
+## Der Heldenbogen zeigt die Kampfwerte, mit denen der Einsatz danach spielt. Ein
+## Attribut ohne Wirkung im Kampf lässt den Einsatz nicht beginnen.
+func _teste_attribute_im_einsatz() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 3
+	welt.held.attribute = {"staerke": 1, "zaehigkeit": 2, "macht": 3}
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	var gezeigt: String = _text(spiel, "Kampfwerte")
+	_druecke(spiel, ENERGIE)
+	await warte(0.05)
+	var einsatz: Einsatz = spiel.einsatz
+	var werte: KampfWerte = einsatz.werte if einsatz != null else grund
+	var schlaege: PackedStringArray = []
+	for schaden: float in werte.schlag_schaden:
+		schlaege.append(_kampfwert(schaden))
+	pruefe(einsatz != null and einsatz.fehler.is_empty() and gezeigt == "\n".join(PackedStringArray([
+			"Leben: %s" % _kampfwert(einsatz.held.leben), "Schlagfolge: %s Schaden" % " · ".join(schlaege),
+			"Schwerer Schlag: %s bis %s Schaden" % [_kampfwert(werte.schwer_schaden_min), _kampfwert(werte.schwer_schaden_max)],
+			"Glut: %s" % _kampfwert(einsatz.held.glut), "Dämonischer Stoß: %s Schaden" % _kampfwert(werte.stoss_schaden)])),
+			"Der Heldenbogen zeigt die Kampfwerte, mit denen der Einsatz spielt")
+	pruefe(einsatz != null and einsatz.held.leben > grund.held_leben and einsatz.held.glut > grund.glut_max
+			and werte.schlag_schaden[0] > grund.schlag_schaden[0] and werte.stoss_schaden > grund.stoss_schaden,
+			"Im Spiel ist der Held mit Punkten stärker als ohne (Leben %.0f, Glut %.0f)" % [einsatz.held.leben, einsatz.held.glut])
+
+	welt = _neue_welt()
+	welt.held.attribute["glueck"] = 1
+	spiel = await _neues_spiel(welt, _kampf_werte)
+	_druecke(spiel, ENERGIE)
+	await warte(0.05)
+	pruefe(spiel.einsatz == null and spiel.schirm.visible and _text(spiel, "Meldung").begins_with("Der Einsatz beginnt nicht: ")
+			and _text(spiel, "Meldung").contains("glueck") and welt.tag == 0 and welt.statistik["energie"] == 0,
+			"Mit einem Attribut ohne Wirkung beginnt der Einsatz nicht, die Basis nennt das Attribut")
+
+
+## Ein Kampfwert, wie der Heldenbogen ihn schreibt.
+func _kampfwert(wert: float) -> String:
+	return str(roundi(wert)) if is_equal_approx(wert, roundf(wert)) else ("%.1f" % wert).replace(".", ",")
 
 
 ## Was eine Handlung an der Welt ändern kann, samt dem Stand des Zufalls.

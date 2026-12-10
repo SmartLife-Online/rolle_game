@@ -12,6 +12,8 @@ extends KampfProbe
 ## verbindet `beendet`. Der Einsatz meldet seinen Ausgang selbst der Welt
 ## (Welt.fuehre_aus()) und sendet danach `beendet`. Ohne gesetzte Welt beginnt
 ## eine neue, und R startet einen neuen Einsatz.
+##
+## Der Held kämpft mit den Attributen aus der Welt (_bilde_heldenwerte()).
 
 ## Die Welt hat den gemeldeten Ausgang verarbeitet. Bei einem Abbruch entscheidet
 ## der Zustand der Welt über die Folgen. Eine Ablehnung steht in `fehler`.
@@ -61,6 +63,15 @@ func _lege_welt_an() -> void:
 	_eigene_welt = welt == null
 	if _eigene_welt:
 		welt = Welt.new(SimWerte.new(), randi(), StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
+
+
+## Mit übergebener Welt gilt der Stand ihres Helden, mit eigener Welt der
+## Probestand aus den Werten. Lehnt HeldWerte den Stand ab, beginnt der Einsatz
+## nicht. Ein früherer Fehler bleibt stehen.
+func _bilde_heldenwerte() -> void:
+	var grund: String = HeldWerte.wende_an(werte, werte.probe_attribute if _eigene_welt else welt.held.attribute)
+	if fehler.is_empty():
+		fehler = grund
 
 
 ## Leer, wenn das Spiel die Welt führt und sie den Einsatz heute anbietet.

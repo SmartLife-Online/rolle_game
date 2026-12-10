@@ -14,6 +14,8 @@ func _lauf() -> void:
 	await _teste_stoss()
 	await _teste_glut()
 	await _teste_stoss_ohne_glut()
+	_teste_heldenwerte()
+	await _teste_probestand()
 	await _teste_imp_sprung()
 	await _teste_ausweichen_vor_dem_sprung()
 	await _teste_bodenschlag()
@@ -247,6 +249,102 @@ func _teste_stoss_ohne_glut() -> void:
 	pruefe(links.leben < links.max_leben and is_zero_approx(held.glut), "Mit genau genug Glut fällt der Stoß")
 	await warte(0.05)
 	pruefe(probe._glut_text.text.contains("Stoß (Q)"), "Nach dem Stoß kehrt der überholte Hinweis nicht zurück")
+
+
+## Die Kampfwerte, die HeldWerte aus dem Stand des Helden bildet.
+func _heldenwerte(werte: KampfWerte) -> Array:
+	return [werte.held_leben, werte.schlag_schaden.duplicate(), werte.schwer_schaden_min, werte.schwer_schaden_max,
+			werte.glut_max, werte.stoss_schaden]
+
+
+## HeldWerte: Jedes Attribut hebt seine Kampfwerte um die Zahlen aus den Werten.
+## Jedes hat andere Punkte, damit eine vertauschte Zuordnung auffällt. Ein Stand,
+## der nicht gilt, liefert eine Meldung und lässt die Werte, wie sie sind.
+func _teste_heldenwerte() -> void:
+	var grund := KampfWerte.new()
+	var werte := KampfWerte.new()
+	var stand: Dictionary[String, int] = {"staerke": 1, "zaehigkeit": 2, "macht": 3}
+	var meldung: String = HeldWerte.wende_an(werte, stand)
+	var schlaege: float = 1.0 + grund.staerke_schaden_je_punkt
+	var staerke: bool = werte.schlag_schaden.size() == grund.schlag_schaden.size() and schlaege > 1.0
+	for nr in grund.schlag_schaden.size():
+		staerke = staerke and is_equal_approx(werte.schlag_schaden[nr], grund.schlag_schaden[nr] * schlaege)
+	pruefe(meldung.is_empty() and staerke and is_equal_approx(werte.schwer_schaden_min, grund.schwer_schaden_min * schlaege)
+			and is_equal_approx(werte.schwer_schaden_max, grund.schwer_schaden_max * schlaege),
+			"Stärke hebt jeden Treffer der Schlagfolge und den schweren Schlag (1 Punkt: %s)" % [werte.schlag_schaden])
+	pruefe(grund.zaehigkeit_leben_je_punkt > 0.0
+			and is_equal_approx(werte.held_leben, grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt),
+			"Zähigkeit hebt das Leben (2 Punkte: %.0f)" % werte.held_leben)
+	pruefe(grund.macht_glut_je_punkt > 0.0 and grund.macht_zauber_schaden_je_punkt > 0.0
+			and is_equal_approx(werte.glut_max, grund.glut_max + 3.0 * grund.macht_glut_je_punkt)
+			and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt)),
+			"Macht hebt die Glut und den Schaden des Stoßes (3 Punkte: Glut %.0f, Stoß %.1f)" % [werte.glut_max, werte.stoss_schaden])
+
+	werte = KampfWerte.new()
+	var ohne_punkte: Dictionary[String, int] = {"staerke": 0, "zaehigkeit": 0, "macht": 0}
+	var leer: Dictionary[String, int] = {}
+	pruefe(HeldWerte.wende_an(werte, ohne_punkte).is_empty() and HeldWerte.wende_an(werte, leer).is_empty()
+			and _heldenwerte(werte) == _heldenwerte(grund), "Ohne Punkte und mit leerem Stand bleiben alle Kampfwerte gleich")
+	var unbekannt: Dictionary[String, int] = {"zaehigkeit": 2, "glueck": 1}
+	meldung = HeldWerte.wende_an(werte, unbekannt)
+	pruefe(meldung.contains("glueck") and _heldenwerte(werte) == _heldenwerte(grund),
+			"Ein Attribut ohne Wirkung liefert eine Meldung mit seinem Namen, die Werte bleiben")
+	var negativ: Dictionary[String, int] = {"zaehigkeit": 2, "macht": -1}
+	meldung = HeldWerte.wende_an(werte, negativ)
+	pruefe(meldung.contains("macht") and _heldenwerte(werte) == _heldenwerte(grund),
+			"Negative Punkte liefern eine Meldung mit dem Attribut, die Werte bleiben")
+
+
+## Der Probestand: Leer spielt die Probe mit den Werten, die sie bekommt. Mit
+## Punkten ist der Held von Beginn an stärker. Gilt er nicht, beginnt sie nicht.
+func _teste_probestand() -> void:
+	var grund := KampfWerte.new()
+	var werte := KampfWerte.new()
+	werte.held_leben = 60.0
+	werte.glut_max = 80.0
+	var vorher: Array = _heldenwerte(werte)
+	var probe := await _neue_probe(false, werte)
+	pruefe(grund.probe_attribute.is_empty() and _heldenwerte(probe.werte) == vorher and probe.held.leben == 60.0
+			and probe.held.glut == 80.0, "Mit leerem Probestand bleiben Kampfwerte, die ein Test vorgibt, erhalten")
+	probe = await _neue_probe(false)
+	pruefe(_heldenwerte(probe.werte) == _heldenwerte(grund) and probe.held.leben == grund.held_leben
+			and probe.held.glut == grund.glut_max, "Mit leerem Probestand spielt die Probe mit den Grundwerten")
+
+	werte = KampfWerte.new()
+	werte.glut_je_sekunde = 0.0
+	werte.probe_attribute = {"staerke": 1, "zaehigkeit": 2, "macht": 3}
+	probe = await _neue_probe(false, werte)
+	var held := probe.held
+	var leben: float = grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt
+	var glut: float = grund.glut_max + 3.0 * grund.macht_glut_je_punkt
+	pruefe(is_equal_approx(held.leben, leben) and held.leben > grund.held_leben and is_equal_approx(held.glut, glut)
+			and held.glut > grund.glut_max, "Mit Probestand beginnt der Held mit mehr Leben und mehr Glut (%.0f und %.0f)" % [
+			held.leben, held.glut])
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.0, true)
+	await _klick("stoss")
+	var stoss: float = brecher.max_leben - brecher.leben
+	pruefe(is_equal_approx(stoss, grund.stoss_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt)) and stoss > grund.stoss_schaden
+			and is_equal_approx(held.glut, glut - werte.stoss_glut) and _balken_zeigt_glut(probe),
+			"Der Stoß trifft stärker, der Balken zeigt die Glut am höheren Höchstwert (Schaden %.1f)" % stoss)
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
+	brecher = probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.0, true)
+	await _klick("angriff_leicht")
+	await warte_bis(func() -> bool: return brecher.leben < brecher.max_leben, 0.4)
+	var schlag: float = brecher.max_leben - brecher.leben
+	pruefe(is_equal_approx(schlag, grund.schlag_schaden[0] * (1.0 + grund.staerke_schaden_je_punkt)) and schlag > grund.schlag_schaden[0],
+			"Der erste Schlag der Folge trifft stärker (Schaden %.1f)" % schlag)
+	held.heilen(1000.0)
+	pruefe(is_equal_approx(held.leben, leben), "Heilung füllt bis zum höheren Leben")
+
+	werte = KampfWerte.new()
+	werte.erste_welle_nach = 0.1
+	werte.probe_attribute = {"glueck": 1}
+	probe = await _neue_probe(true, werte)
+	await warte(0.5)
+	pruefe(probe.welle == 0 and probe.gegner.is_empty() and probe._meldung.visible
+			and probe._meldung.text == "Die Kampf-Probe beginnt nicht" and probe._info.text.contains("glueck")
+			and _heldenwerte(werte) == _heldenwerte(grund),
+			"Mit einem Attribut ohne Wirkung im Probestand beginnt die Probe nicht, der Grund steht im Bild")
 
 
 func _teste_imp_sprung() -> void:

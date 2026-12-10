@@ -62,12 +62,17 @@ var _info: Label
 var _meldung: Label
 var _meldung_rest: float = 0.0
 var _schaden_blende: ColorRect
+## Leer, solange der Probestand gilt. Sonst der Grund, aus dem die Probe nicht
+## beginnt.
+var _probestand_fehler: String = ""
 
 
 func _ready() -> void:
 	# Tests setzen eigene Werte vor add_child().
 	if werte == null:
 		werte = KampfWerte.new()
+	# Vor Held.new(): Held._init() liest held_leben und glut_max.
+	_bilde_heldenwerte()
 	_starte_zufall()
 	_eingaben_anlegen()
 	_baue_umgebung()
@@ -84,6 +89,8 @@ func _ready() -> void:
 	held.glut_geaendert.connect(_glut_geaendert)
 	held.glut_fehlt.connect(func() -> void: _glut_fehlt_rest = GLUT_FEHLT_DAUER)
 	_pause_rest = werte.erste_welle_nach
+	if not _probestand_fehler.is_empty():
+		zeige_meldung("Die Kampf-Probe beginnt nicht", INF)
 
 
 func _exit_tree() -> void:
@@ -114,7 +121,17 @@ func _process(delta: float) -> void:
 
 ## Läuft der Spielablauf samt Spielzeit weiter?
 func _spiel_laeuft() -> bool:
-	return held.zustand != Held.Zustand.TOT
+	return _probestand_fehler.is_empty() and held.zustand != Held.Zustand.TOT
+
+
+## Die einzige Stelle, an der der Stand des Helden in die Kampfwerte kommt
+## (held_werte.gd). Die Probe nimmt den Probestand aus den Werten. Lehnt
+## HeldWerte ihn ab, beginnt sie nicht, und der Grund steht im Bild und in der
+## Ausgabe. Ein Einsatz ersetzt das: In einer Welt gilt deren Stand.
+func _bilde_heldenwerte() -> void:
+	_probestand_fehler = HeldWerte.wende_an(werte, werte.probe_attribute)
+	if not _probestand_fehler.is_empty():
+		push_error("Die Kampf-Probe beginnt nicht: %s" % _probestand_fehler)
 
 
 ## Der Seed des Zufalls. Die Probe würfelt ihn, ein Einsatz gibt ihn vor.
@@ -456,6 +473,8 @@ func _glut_anzeigen(echt: float) -> void:
 
 ## Die Zeile unter den Balken.
 func _info_text() -> String:
+	if not _probestand_fehler.is_empty():
+		return _probestand_fehler
 	return "Welle %d   Besiegt %d   Beste Welle %d   Zeit %s" % [welle, besiegt_gesamt, beste_welle, _zeit_text()]
 
 

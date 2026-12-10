@@ -68,6 +68,8 @@ Starten mit `godot --path . res://kampf_probe/kampf_probe.tscn`, im Editor die S
 
 Glut ist der Vorrat für Zauber, der Balken unter dem Leben zeigt sie. Der Held beginnt mit 100. Jeder Gegner, den ein Schlag trifft, bringt 3 Glut. Solange Gegner im Raum sind, kommen 2 je Sekunde dazu. Reicht die Glut nicht, löst der Stoß nicht aus, und die Anzeige meldet „Zu wenig Glut“. Die Glut gilt ebenso in den Einsätzen.
 
+Attribute machen den Helden stärker (`kampf_probe/held_werte.gd`): Jeder Punkt Stärke hebt den Schaden von Schlagfolge und schwerem Schlag um 10 %, jeder Punkt Zähigkeit das Leben um 10, jeder Punkt Macht die Glut um 10 und den Schaden des Stoßes um 10 %. In der Kampf-Probe und in einem Einsatz, der als eigene Szene startet, gilt der Probestand `probe_attribute` in `kampf_werte.gd`, etwa `{"staerke": 2, "macht": 1}`. Als Vorgabe ist er leer. Ein Einsatz aus der Basis spielt mit den Attributen des Helden der Welt. Nennt der Stand ein Attribut ohne Wirkung, beginnt der Kampf nicht und nennt den Grund.
+
 Gegner:
 - **Imp** (rot): schnell und schwach. Eine rote Linie am Boden kündigt seinen Sprung an.
 - **Brecher** (orange): langsam und zäh. Ein oranger Kreis kündigt seinen Bodenschlag an.
@@ -98,7 +100,7 @@ Starten mit `godot --path . res://spiel/strategie.tscn`. Der Bildschirm führt e
 
 - Je Frontabschnitt stehen beide Linien, eigene Truppen, Truppen der Kirche, Befestigung und die sichtbaren Dämonenkräfte im Bild. Die Prognose nennt die aktive Linie und schätzt ihre Haltedauer aus sichtbaren Kräften. Die kürzere Zahl rechnet einen sofortigen Sturm des sichtbaren Heers samt seinem Durchbruch ein. Künftige Schübe, neue Portale und neue Durchbrüche ohne Sturm bleiben außen vor.
 - Aktionen: Beute auf Front und Held aufteilen, einen Abschnitt befestigen, eine fertige Einheit aus der Reserve zuweisen, einen Einsatz wählen und den Tag beenden. Die beiden Regler stellen ein, welcher Anteil der Beute an die Front geht und wie viel der Energie für die Front ein Klick auf „Befestigen“ verbaut.
-- Heldenbogen: Der Knopf oben rechts wechselt zwischen Basis und Heldenbogen (`spiel/heldenbogen.gd`). Er zeigt Heldenstufe, eigene Energie, Kosten der nächsten Stufe, freie Attributpunkte und die Attribute Stärke, Zähigkeit und Macht. Dort steigt der Held mit eigener Energie auf und verteilt die Punkte. Im Kampf wirken die Attribute noch nicht.
+- Heldenbogen: Der Knopf oben rechts wechselt zwischen Basis und Heldenbogen (`spiel/heldenbogen.gd`). Er zeigt Heldenstufe, eigene Energie, Kosten der nächsten Stufe, freie Attributpunkte und die Attribute Stärke, Zähigkeit und Macht. Dort steigt der Held mit eigener Energie auf und verteilt die Punkte. Je Attribut steht, was der nächste Punkt bewirkt, daneben stehen die Kampfwerte, mit denen der Held in den Einsatz geht: Leben, Schaden und Glut.
 - Was nicht gilt, etwa Zuweisen ohne Einheit in der Reserve, lehnt die Welt ab. Ihre Meldung steht unten im Bild.
 - Einsätze spielt der Bildschirm nicht selbst. Er meldet die Wahl über das Signal `einsatz_gewaehlt`, im Spiel startet die Hauptszene dann den Einsatz. Als eigene Szene gestartet zeigt er dafür eine Meldung. Ohne Einsatz entsteht keine Beute.
 - Das Aussehen steht allein in `spiel/thema.tres`.

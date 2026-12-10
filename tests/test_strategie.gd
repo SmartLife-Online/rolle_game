@@ -14,6 +14,7 @@ func _lauf() -> void:
 	await _teste_volle_anteile()
 	await _teste_fehler()
 	await _teste_heldenbogen()
+	await _teste_kampfwerte_im_heldenbogen()
 	await _teste_einsatz_und_regeneration()
 	await _teste_ende()
 	await _teste_eigene_welt()
@@ -341,6 +342,66 @@ func _teste_heldenbogen() -> void:
 	_druecke(schirm, "Ansicht")
 	pruefe(basis.visible and not bogen.visible and ansicht.text == "Heldenbogen" and _text(schirm, "Kopf") == "Basis · Tag 1 · Seed 3"
 			and _text(schirm, "Meldung").is_empty(), "Derselbe Knopf führt zurück in die Basis")
+
+
+## Der Heldenbogen zeigt je Attribut, was der nächste Punkt bewirkt, und die
+## Kampfwerte, die HeldWerte aus den Attributen der Welt bildet.
+func _teste_kampfwerte_im_heldenbogen() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 1
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_druecke(schirm, "Ansicht")
+	var ohne_punkte: String = _text(schirm, "Kampfwerte")
+	pruefe(ohne_punkte == _kampfwerte(grund) and ohne_punkte.begins_with("Leben: ") and ohne_punkte.contains("\nGlut: ")
+			and ohne_punkte.contains(" Schaden"), "Ohne Punkte zeigt der Heldenbogen die Grundwerte für Leben, Schaden und Glut")
+	var staerke: String = _text(schirm, "Naechster_staerke")
+	pruefe(_text(schirm, "Naechster_zaehigkeit") == "Nächster Punkt: Leben %s" % _wert(grund.held_leben + grund.zaehigkeit_leben_je_punkt)
+			and _text(schirm, "Naechster_macht") == "Nächster Punkt: Glut %s, Dämonischer Stoß %s Schaden" % [
+			_wert(grund.glut_max + grund.macht_glut_je_punkt), _wert(grund.stoss_schaden * (1.0 + grund.macht_zauber_schaden_je_punkt))]
+			and staerke.begins_with("Nächster Punkt: Schlagfolge ") and staerke.contains(", Schwerer Schlag %s bis " % _wert(
+			grund.schwer_schaden_min * (1.0 + grund.staerke_schaden_je_punkt))) and not staerke.contains("Leben")
+			and not staerke.contains("Glut"), "Je Attribut steht, was der nächste Punkt bewirkt (%s)" % staerke)
+
+	_druecke(schirm, "Verteilen_staerke")
+	_druecke(schirm, "Verteilen_macht")
+	var erwartet := KampfWerte.new()
+	var abgelehnt: String = HeldWerte.wende_an(erwartet, welt.held.attribute)
+	pruefe(abgelehnt.is_empty() and welt.held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 1}
+			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet) and _text(schirm, "Kampfwerte") != ohne_punkte
+			and _text(schirm, "Naechster_staerke") != staerke,
+			"Nach verteilten Punkten zeigt der Heldenbogen die Kampfwerte, die HeldWerte daraus bildet")
+
+	welt.held.attribute["glueck"] = 1
+	schirm.aktualisiere()
+	pruefe(_text(schirm, "Kampfwerte").contains("glueck") and _text(schirm, "Kampfwerte") == HeldWerte.wende_an(KampfWerte.new(), welt.held.attribute)
+			and _text(schirm, "Naechster_macht").contains("glueck"),
+			"Kennt HeldWerte ein Attribut nicht, steht die Meldung statt der Kampfwerte im Bild")
+
+	# Mit einem Punkt mehr wäre der Stand gültig. Die Vorschau zeigt trotzdem den Grund.
+	welt.held.attribute.erase("glueck")
+	welt.held.attribute["macht"] = -1
+	schirm.aktualisiere()
+	var grund_negativ: String = _text(schirm, "Kampfwerte")
+	pruefe(grund_negativ.contains("macht") and grund_negativ == HeldWerte.wende_an(KampfWerte.new(), welt.held.attribute)
+			and _text(schirm, "Naechster_staerke") == grund_negativ and _text(schirm, "Naechster_zaehigkeit") == grund_negativ
+			and _text(schirm, "Naechster_macht") == grund_negativ,
+			"Bei negativen Punkten nennt auch die Vorschau jedes Attributs den Grund")
+
+
+## Die Kampfwerte, wie der Heldenbogen sie schreibt.
+func _kampfwerte(werte: KampfWerte) -> String:
+	var schlaege: PackedStringArray = []
+	for schaden: float in werte.schlag_schaden:
+		schlaege.append(_wert(schaden))
+	return "Leben: %s\nSchlagfolge: %s Schaden\nSchwerer Schlag: %s bis %s Schaden\nGlut: %s\nDämonischer Stoß: %s Schaden" % [
+			_wert(werte.held_leben), " · ".join(schlaege), _wert(werte.schwer_schaden_min), _wert(werte.schwer_schaden_max),
+			_wert(werte.glut_max), _wert(werte.stoss_schaden)]
+
+
+## Ein Kampfwert im Bild: eine ganze Zahl ohne Nachkommastelle, sonst mit einer.
+func _wert(wert: float) -> String:
+	return str(roundi(wert)) if is_equal_approx(wert, roundf(wert)) else _zahl(wert)
 
 
 func _zahl(wert: float) -> String:

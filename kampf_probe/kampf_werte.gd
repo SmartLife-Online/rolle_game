@@ -73,6 +73,28 @@ var ausweichen_dauer: float = 0.2
 var ausweichen_unverwundbar: float = 0.28
 var ausweichen_abklingzeit: float = 0.45
 
+# --- Heldenausbau -------------------------------------------------------
+# Was ein Punkt je Attribut im Kampf bringt. held_werte.gd rechnet damit die
+# Werte oben um, bevor der Held entsteht.
+
+## Stärke: Anteil je Punkt, um den jeder Eintrag von schlag_schaden und
+## schwer_schaden_min/max wächst (0,1 = 10 %).
+var staerke_schaden_je_punkt: float = 0.1
+## Zähigkeit: Lebenspunkte je Punkt auf held_leben.
+var zaehigkeit_leben_je_punkt: float = 10.0
+## Macht: Glut je Punkt auf glut_max.
+var macht_glut_je_punkt: float = 10.0
+## Macht: Anteil je Punkt, um den der Schaden der Zauber wächst, hier
+## stoss_schaden (0,1 = 10 %).
+var macht_zauber_schaden_je_punkt: float = 0.1
+
+## Probestand: die Attribute des Helden in der Kampf-Probe und in einem Einsatz
+## ohne übergebene Welt, Schlüssel aus HeldWerte.ATTRIBUTE → Punkte, etwa
+## {"staerke": 4, "zaehigkeit": 2}. Leer bedeutet ein Held ohne Punkte. So
+## lässt sich ein Held ausprobieren, ohne eine Welt zu spielen. Ein Einsatz in
+## einer Welt nutzt den Probestand nie.
+var probe_attribute: Dictionary[String, int] = {}
+
 # --- Treffergefühl ------------------------------------------------------
 
 ## Trefferstopp: Das ganze Spiel läuft kurz fast still.

@@ -24,6 +24,10 @@ func _lauf() -> void:
 	await _teste_fehlende_teile()
 	await _teste_ungueltiger_auftrag()
 	await _teste_eigene_welt()
+	_teste_attribute_der_welt()
+	await _teste_attribute_im_einsatz()
+	await _teste_attribut_ohne_wirkung()
+	await _teste_probestand()
 	OS.remove_logger(_meldungen)
 
 
@@ -565,6 +569,126 @@ func _teste_eigene_welt() -> void:
 	var neuer := current_scene as HoellenEinsatz
 	pruefe(neuer != null and neuer != einsatz and neuer.welt != welt and neuer.phase == HoellenEinsatz.Phase.KAMPF,
 			"R startet einen neuen Einsatz in einer neuen Welt")
+
+
+## Die Kampfwerte, die HeldWerte aus dem Stand des Helden bildet.
+func _heldenwerte(werte: KampfWerte) -> Array:
+	return [werte.held_leben, werte.schlag_schaden.duplicate(), werte.schwer_schaden_min, werte.schwer_schaden_max,
+			werte.glut_max, werte.stoss_schaden]
+
+
+## Jedes Attribut, das die Welt kennt, hat eine Wirkung im Kampf.
+func _teste_attribute_der_welt() -> void:
+	var held: SimHeld = _neue_welt().held
+	var grund: Array = _heldenwerte(KampfWerte.new())
+	var ohne_wirkung: PackedStringArray = []
+	for name_attribut: String in held.attribute:
+		var werte := KampfWerte.new()
+		var stand: Dictionary[String, int] = {name_attribut: 1}
+		if not HeldWerte.wende_an(werte, stand).is_empty() or _heldenwerte(werte) == grund:
+			ohne_wirkung.append(name_attribut)
+	pruefe(not held.attribute.is_empty() and ohne_wirkung.is_empty(),
+			"Jedes Attribut der Welt ändert einen Kampfwert (ohne Wirkung: %s)" % [ohne_wirkung])
+	var fehlt: PackedStringArray = []
+	for name_attribut: String in HeldWerte.ATTRIBUTE:
+		if not held.attribute.has(name_attribut):
+			fehlt.append(name_attribut)
+	pruefe(fehlt.is_empty(), "Jedes Attribut mit Wirkung im Kampf gibt es in der Welt (fehlt: %s)" % [fehlt])
+
+
+## Happy Path: Ein Held mit 1, 2 und 3 Punkten in Stärke, Zähigkeit und Macht
+## beginnt mit mehr Leben und Glut und trifft stärker. Der Probestand zählt in
+## einer Welt nicht.
+func _teste_attribute_im_einsatz() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 3
+	welt.held.attribute = {"staerke": 1, "zaehigkeit": 2, "macht": 3}
+	var werte: KampfWerte = _werte()
+	werte.erste_welle_nach = 5.0
+	werte.glut_je_sekunde = 0.0
+	werte.probe_attribute = {"staerke": 9, "zaehigkeit": 9, "macht": 9}
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var held: Held = einsatz.held
+	var leben: float = grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt
+	var glut: float = grund.glut_max + 3.0 * grund.macht_glut_je_punkt
+	var schlaege: float = 1.0 + grund.staerke_schaden_je_punkt
+	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF and is_equal_approx(held.leben, leben)
+			and leben > grund.held_leben and is_equal_approx(held.glut, glut) and glut > grund.glut_max,
+			"Im Einsatz beginnt der Held mit dem Leben und der Glut seiner Attribute (%.0f und %.0f), der Probestand zählt nicht" % [
+			held.leben, held.glut])
+	pruefe(is_equal_approx(werte.schwer_schaden_min, grund.schwer_schaden_min * schlaege)
+			and is_equal_approx(werte.schwer_schaden_max, grund.schwer_schaden_max * schlaege)
+			and is_equal_approx(werte.schlag_schaden[2], grund.schlag_schaden[2] * schlaege) and schlaege > 1.0,
+			"Schwerer Schlag und Abschluss der Schlagfolge haben den Schaden der Stärke (%.1f bis %.1f, %.1f)" % [
+			werte.schwer_schaden_min, werte.schwer_schaden_max, werte.schlag_schaden[2]])
+	var brecher: Gegner = einsatz.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.0, true)
+	await _klick("stoss")
+	var stoss: float = brecher.max_leben - brecher.leben
+	pruefe(is_equal_approx(stoss, grund.stoss_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt)) and stoss > grund.stoss_schaden
+			and is_equal_approx(held.glut, glut - werte.stoss_glut), "Der Stoß trifft mit dem Schaden der Macht (%.1f)" % stoss)
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
+	brecher = einsatz.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.0, true)
+	await _klick("angriff_leicht")
+	await warte_bis(func() -> bool: return brecher.leben < brecher.max_leben, 0.4)
+	var schlag: float = brecher.max_leben - brecher.leben
+	pruefe(is_equal_approx(schlag, grund.schlag_schaden[0] * schlaege) and schlag > grund.schlag_schaden[0],
+			"Der erste Schlag der Folge trifft mit dem Schaden der Stärke (%.1f)" % schlag)
+
+	# Regression: ohne verteilte Punkte wie vor den Attributen, Werte des Tests bleiben.
+	welt = _neue_welt()
+	werte = _werte()
+	werte.held_leben = 70.0
+	werte.probe_attribute = {"staerke": 9, "zaehigkeit": 9, "macht": 9}
+	var erwartet: Array = _heldenwerte(werte)
+	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	pruefe(einsatz.fehler.is_empty() and _heldenwerte(einsatz.werte) == erwartet and erwartet.slice(1) == _heldenwerte(grund).slice(1)
+			and einsatz.held.leben == 70.0 and einsatz.held.glut == grund.glut_max,
+			"Ohne verteilte Punkte bleiben alle Kampfwerte, auch die des Tests, der Probestand zählt nicht")
+
+
+## Fehlerfall: Kennt HeldWerte ein Attribut der Welt nicht, beginnt der Einsatz
+## nicht und nennt es.
+func _teste_attribut_ohne_wirkung() -> void:
+	var welt: Welt = _neue_welt()
+	var option: Option = _energie(welt)
+	welt.held.attribute["glueck"] = 1
+	_meldungen.leere()
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, option, _werte())
+	var gemeldet: Array[Welt.Ausgang] = []
+	einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
+	await warte(1.0)
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("glueck") and einsatz.gegner.is_empty()
+			and einsatz._meldung.text == "Der Einsatz beginnt nicht" and _hinweis(einsatz) == einsatz.fehler
+			and _meldungen.mit(einsatz.fehler) == 1,
+			"Mit einem Attribut ohne Wirkung beginnt der Einsatz nicht, die Meldung im Bild nennt das Attribut")
+	pruefe(gemeldet.is_empty() and einsatz.ausgang == null and welt.tag == 0 and welt.statistik["energie"] == 0
+			and _heldenwerte(einsatz.werte) == _heldenwerte(KampfWerte.new()), "Welt und Kampfwerte bleiben dabei unverändert")
+	welt.held.regeneration = 2
+	einsatz = await _neuer_einsatz(welt, option, _werte())
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("heute nicht an") and not einsatz.fehler.contains("glueck"),
+			"Ein früherer Fehler des Auftrags bleibt stehen")
+
+
+## Ohne übergebene Welt gilt der Probestand aus den Werten.
+func _teste_probestand() -> void:
+	var grund := KampfWerte.new()
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(null, null, _werte())
+	pruefe(grund.probe_attribute.is_empty() and einsatz.fehler.is_empty() and _heldenwerte(einsatz.werte) == _heldenwerte(grund)
+			and einsatz.held.leben == grund.held_leben and einsatz.held.glut == grund.glut_max,
+			"Ein Einsatz ohne übergebene Welt spielt mit leerem Probestand mit den Grundwerten")
+	var werte: KampfWerte = _werte()
+	werte.probe_attribute = {"zaehigkeit": 2}
+	einsatz = await _neuer_einsatz(null, null, werte)
+	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF
+			and is_equal_approx(einsatz.held.leben, grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt)
+			and einsatz.held.leben > grund.held_leben and einsatz.welt.held.attribute["zaehigkeit"] == 0,
+			"Ohne übergebene Welt gilt der Probestand (Leben %.0f)" % einsatz.held.leben)
+	werte = _werte()
+	werte.probe_attribute = {"glueck": 1}
+	einsatz = await _neuer_einsatz(null, null, werte)
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("glueck") and _hinweis(einsatz) == einsatz.fehler,
+			"Ein Probestand mit einem Attribut ohne Wirkung lässt den Einsatz nicht beginnen")
 
 
 ## Sammelt Fehlermeldungen des Spiels (push_error), um Meldungen mit Pfad zu prüfen.

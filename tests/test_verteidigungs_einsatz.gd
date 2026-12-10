@@ -18,6 +18,7 @@ func _lauf() -> void:
 	await _teste_endkampf_am_einsatztag()
 	await _teste_durchbruch_laeuft_aus()
 	await _teste_eigene_welt()
+	await _teste_attribute()
 
 
 ## Werte mit kurzen Wartezeiten und kurzer Dauer. Alles andere gilt wie im Spiel.
@@ -346,3 +347,40 @@ func _teste_eigene_welt() -> void:
 	var neuer := current_scene as VerteidigungsEinsatz
 	pruefe(neuer != null and neuer != einsatz and neuer.welt != welt and neuer.ausgang == null and neuer._kreis.visible,
 			"R startet einen neuen Einsatz in einer neuen Welt")
+
+
+## Der Held kämpft mit den Attributen der Welt, ohne übergebene Welt mit dem
+## Probestand. Ein Attribut ohne Wirkung lässt den Einsatz nicht beginnen.
+func _teste_attribute() -> void:
+	var grund := KampfWerte.new()
+	var leben: float = grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt
+	var welt: Welt = _welt_mit_durchbruch(1)
+	welt.held.kraft = 3
+	welt.held.attribute = {"staerke": 1, "zaehigkeit": 2, "macht": 3}
+	var werte: KampfWerte = _werte()
+	werte.probe_attribute = {"staerke": 9, "zaehigkeit": 9, "macht": 9}
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+	pruefe(einsatz.fehler.is_empty() and einsatz._kreis.visible and is_equal_approx(einsatz.held.leben, leben) and leben > grund.held_leben
+			and is_equal_approx(einsatz.held.glut, grund.glut_max + 3.0 * grund.macht_glut_je_punkt)
+			and is_equal_approx(werte.schlag_schaden[0], grund.schlag_schaden[0] * (1.0 + grund.staerke_schaden_je_punkt))
+			and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt)),
+			"Der Held verteidigt mit den Attributen der Welt, der Probestand zählt nicht (Leben %.0f, Glut %.0f)" % [
+			einsatz.held.leben, einsatz.held.glut])
+
+	welt = _welt_mit_durchbruch(1)
+	var option: Option = _verteidigen(welt, 1)
+	welt.held.attribute["glueck"] = 1
+	einsatz = await _neuer_einsatz(welt, option, _werte())
+	await _halte_durch(einsatz, func() -> bool: return false, 1.0)
+	pruefe(einsatz.fehler.contains("glueck") and _hinweis(einsatz) == einsatz.fehler and _gesehen.is_empty()
+			and not einsatz._kreis.visible and einsatz._meldung.text == "Der Einsatz beginnt nicht"
+			and einsatz.ausgang == null and welt.tag == 0 and welt.statistik["verteidigen"] == 0,
+			"Mit einem Attribut ohne Wirkung beginnt der Einsatz nicht, die Meldung im Bild nennt das Attribut")
+
+	werte = _werte()
+	werte.probe_attribute = {"zaehigkeit": 2}
+	einsatz = await _neuer_einsatz(null, null, werte)
+	pruefe(einsatz.fehler.is_empty() and is_equal_approx(einsatz.held.leben, leben), "Ohne übergebene Welt gilt der Probestand")
+	einsatz = await _neuer_einsatz(null, null, _werte())
+	pruefe(einsatz.fehler.is_empty() and einsatz.held.leben == grund.held_leben and einsatz.held.glut == grund.glut_max,
+			"Mit leerem Probestand spielt der Einsatz ohne übergebene Welt mit den Grundwerten")
