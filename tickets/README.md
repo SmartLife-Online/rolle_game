@@ -7,7 +7,7 @@ Teile, etwa 4a. Phase 0 sammelt Arbeitsweise und Werkzeuge.
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
 für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
-aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers.
+aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T49 für den Hexer entstand am 10. Dezember 2026 auf Wunsch des Inhabers, ebenso T50 bis T52 für seine Figur, seine Animationen und den Effekt seines Zaubers.
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -82,6 +82,15 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T42](T42.md) | Fähigkeit Glutbastion | 4a | P2 | done |
 | [T43](T43.md) | Fähigkeit Feuerlanze | 4a | P2 | done |
 
+## Übersicht Phase 4b: Kampfsystem
+
+| ID | Titel | Phase | Prio | Status |
+|---|---|---|---|---|
+| [T49](T49.md) | Hexer: Fernkampfgegner, der Zauber wirkt | 4b | P1 | in_progress |
+| [T50](T50.md) | Figur des Hexers aus Tripo | 4b | P2 | todo |
+| [T51](T51.md) | Animationen des Hexers | 4b | P2 | todo |
+| [T52](T52.md) | Zauber des Hexers: Effekt und Geräusch | 4b | P2 | todo |
+
 ## Übersicht Phase 4c: Höllenräume
 
 | ID | Titel | Phase | Prio | Status |
@@ -118,7 +127,8 @@ T29 ──┬──► T32 ──┬──► T38 ──► T39 ─────�
 
 T39 ──► T44 ──┬──► T45
               └──► T46 ──┬──► T47
-                         └──► T48
+                         └──► T48 ──► T49 ──┬──► T50 ──► T51
+                                            └──► T52
 
 T03
 T13
@@ -134,3 +144,4 @@ Messungen danach den fertigen Kampf nutzen. T31 folgt auf T26 und liegt vor der 
 In Teil 4a können T32 und T34 sofort beginnen. Der Strang T38 bis T40 für die Ausrüstung läuft neben dem Strang T35 bis T37 für die Talente. T42 und T43 bauen je eine Fähigkeit auf T37 auf und können nebeneinander laufen.
 In Teil 4d folgt T45 auf T44, weil die Energie aus der Verteidigung an den Helden geht und nicht mehr aufgeteilt wird.
 T46 folgt auf T44, weil die Schilder seither die Währung nennen. T47 und T48 folgen auf T46, weil Erzfund und Verstärkung nicht mehr angekündigt werden.
+T49 folgt auf T48, weil Hexer auch in den Räumen der Hölle stehen und mit der Verstärkung kommen. T51 folgt auf T50, weil Clips an der Figur gemessen werden. T52 hängt nur an T49 und kann neben T50 laufen.
