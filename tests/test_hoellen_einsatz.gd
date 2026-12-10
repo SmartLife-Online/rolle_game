@@ -1,7 +1,7 @@
 extends "res://tests/test_basis.gd"
 ## Test des Einsatzes „Energie gewinnen“: Raumkarte ohne Ende aus dem Seed,
 ## Räume mit Energie, deren Inhalt Schilder und Karte verbergen, Ausgänge und Tore, freier Weg durch die Räume, Erz und Gegenstände als Funde,
-## Rückkehr-Ritual, Tod und die Meldung an die Welt. Der Test besiegt die Gegner selbst, das Spielen ersetzt er nicht.
+## Gegner, die im Raum stehen, Verstärkung nach Zeit in der Hölle, Rückkehr-Ritual, Tod und die Meldung an die Welt. Der Test besiegt die Gegner selbst, das Spielen ersetzt er nicht.
 ##
 ## Aufruf: godot --headless --path . --fixed-fps 60 --script res://tests/test_hoellen_einsatz.gd
 
@@ -20,6 +20,9 @@ func _lauf() -> void:
 	_teste_gegenstaende_der_karte()
 	await _teste_zwei_raeume_und_rueckkehr()
 	await _teste_fund_im_zweiten_raum()
+	await _teste_gegner_stehen_im_raum()
+	await _teste_verstaerkung()
+	await _teste_ohne_aufmerksamkeit()
 	await _teste_tod_im_zweiten_raum()
 	await _teste_tod_mit_drei_funden()
 	await _teste_tod_im_ritual()
@@ -67,8 +70,9 @@ func _energie(welt: Welt) -> Option:
 	return null
 
 
-## Ohne Welt legt der Einsatz selbst eine an.
-func _neuer_einsatz(welt: Welt, option: Option, werte: KampfWerte) -> HoellenEinsatz:
+## Ohne Welt legt der Einsatz selbst eine an. `vorher` bekommt den Einsatz,
+## bevor er beginnt, etwa um ein Signal zu verbinden.
+func _neuer_einsatz(welt: Welt, option: Option, werte: KampfWerte, vorher: Callable = Callable()) -> HoellenEinsatz:
 	if current_scene != null:
 		current_scene.queue_free()
 		await process_frame
@@ -76,6 +80,8 @@ func _neuer_einsatz(welt: Welt, option: Option, werte: KampfWerte) -> HoellenEin
 	einsatz.welt = welt
 	einsatz.option = option
 	einsatz.werte = werte
+	if vorher.is_valid():
+		vorher.call(einsatz)
 	root.add_child(einsatz)
 	current_scene = einsatz
 	await warte(0.05)
@@ -100,6 +106,18 @@ func _raeume(einsatz: HoellenEinsatz, phase: HoellenEinsatz.Phase, sekunden: flo
 
 func _raum(einsatz: HoellenEinsatz) -> Raumkarte.Raum:
 	return einsatz.karte.raum(einsatz.platz)
+
+
+## Stärke aller Gegner im Raum und in der Warteschlange: ein Imp zählt 1, ein
+## Brecher hoelle_brecher_staerke.
+func _staerke_im_raum(einsatz: HoellenEinsatz) -> int:
+	var arten: Array[Gegner.Art] = einsatz._warteschlange.duplicate()
+	for einer: Gegner in einsatz.gegner:
+		arten.append(einer.art)
+	var staerke: int = 0
+	for art: Gegner.Art in arten:
+		staerke += einsatz.werte.hoelle_brecher_staerke if art == Gegner.Art.BRECHER else 1
+	return staerke
 
 
 func _hinweis(einsatz: HoellenEinsatz) -> String:
@@ -461,6 +479,8 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	pruefe(gewechselt and einsatz.platz == zweiter.platz and einsatz.phase == HoellenEinsatz.Phase.KAMPF and _raum_gebaut(einsatz)
 			and _tore_offen(einsatz, false) and einsatz.held.position.distance_to(Vector3(eingang.x, 0.0, eingang.y)) < 1.5,
 			"Durch den hinteren Ausgang kommt der Held in den Raum dahinter, mit dessen Maßen, Ausgängen und Säulen")
+	# Die Gegner stehen schon im Raum. Bevor der Test sie besiegt, vergeht Zeit mit ihnen.
+	await warte(0.3)
 	geraeumt = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	var getragen: float = erster.energie + zweiter.energie + zweiter.erz
 	pruefe(geraeumt and is_equal_approx(einsatz.beute(), getragen) and zweiter.energie > erster.energie and einsatz.geraeumt == 2,
@@ -615,6 +635,127 @@ func _teste_fund_im_zweiten_raum() -> void:
 			and welt.held.rucksack.size() == 1 and welt.held.rucksack[0] == zweiter.gegenstand and welt.statistik["gegenstaende"] == 1
 			and _hinweis(einsatz).contains("Von 1 Fund kommt 1 am Thron an.") and is_equal_approx(welt.erz, zweiter.erz),
 			"Nach dem Ritual liegt der Gegenstand im Rucksack und das Erz in der Basis, die Anzeige nennt den Fund")
+
+
+## Die Gegner eines Raums stehen schon darin, wenn der Held ihn betritt, mit
+## Abstand zu ihm. Sie kündigen sich nicht am Boden an.
+func _teste_gegner_stehen_im_raum() -> void:
+	var werte: KampfWerte = _werte()
+	# Wer sich erst ankündigte, stünde bei der Prüfung noch nicht im Raum.
+	werte.erste_welle_nach = 5.0
+	werte.erscheinen_ankuendigung = 5.0
+	var welt: Welt = _neue_welt()
+	# Abstand jedes Gegners zum Helden und sein Platz im Raum in dem Augenblick, in dem er entsteht.
+	var abstaende: Array[float] = []
+	var im_raum: Array[bool] = []
+	var merke: Callable = func(einsatz: HoellenEinsatz) -> void:
+		einsatz.child_entered_tree.connect(func(kind: Node) -> void:
+			if kind is Gegner:
+				var ort: Vector3 = (kind as Gegner).position
+				abstaende.append(ort.distance_to(einsatz.held.position))
+				im_raum.append(absf(ort.x) < einsatz.werte.arena_breite * 0.5 - 1.0 and absf(ort.z) < einsatz.werte.arena_tiefe * 0.5 - 1.0))
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte, merke)
+	var stehen: bool = true
+	var gegner_gesamt: int = 0
+	var brecher_gesamt: int = 0
+	# So viele Reihen, dass beide Arten vorkommen.
+	var reihen: int = 5
+	for reihe in reihen:
+		var raum: Raumkarte.Raum = _raum(einsatz)
+		var imps: int = 0
+		var brecher: int = 0
+		for einer: Gegner in einsatz.gegner:
+			stehen = stehen and einer.ist_aktiv()
+			if einer.art == Gegner.Art.BRECHER:
+				brecher += 1
+			else:
+				imps += 1
+		gegner_gesamt += raum.imps + raum.brecher
+		brecher_gesamt += raum.brecher
+		stehen = stehen and einsatz.phase == HoellenEinsatz.Phase.KAMPF and imps == raum.imps and brecher == raum.brecher \
+				and einsatz._warteschlange.is_empty() and abstaende.size() == gegner_gesamt \
+				and einsatz._meldung.text == einsatz._gegner_text(raum.imps, raum.brecher)
+		stehen = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 2.0) and stehen
+		if reihe < reihen - 1:
+			await _gehe_durch(einsatz, HINTEN)
+	pruefe(stehen and einsatz.geraeumt == reihen and einsatz.besiegt_gesamt == gegner_gesamt
+			and brecher_gesamt > 0 and gegner_gesamt > brecher_gesamt,
+			"Beim Betreten stehen alle Imps und Brecher eines Raums schon darin, ohne Ankündigung (%d Gegner in %d Räumen, davon %d Brecher)" % [
+			gegner_gesamt, reihen, brecher_gesamt])
+	pruefe(abstaende.min() >= werte.erscheinen_mindestabstand_zum_held and not im_raum.has(false),
+			"Kein Gegner steht näher am Helden als der Mindestabstand (kleinster Abstand %.1f m bei %.1f m)" % [
+			abstaende.min(), werte.erscheinen_mindestabstand_zum_held])
+	pruefe(einsatz.verstaerkungen == 0 and einsatz.aufmerksamkeit() == 0 and einsatz._info.text.contains("Aufmerksamkeit 0"),
+			"Wer die Räume schnell räumt, sieht keine Verstärkung, die Kopfzeile nennt die Aufmerksamkeit")
+
+
+## Happy Path der Verstärkung: Die Aufmerksamkeit wächst mit der Zeit im
+## Einsatz. Dauert ein Kampf, erscheint Verstärkung mit ihrer Stärke, später
+## mehr. Im geräumten Raum und im Ritual kommt keine.
+func _teste_verstaerkung() -> void:
+	var werte: KampfWerte = _werte()
+	werte.hoelle_aufmerksamkeit_alle = 1.0
+	# Kein Vielfaches der Zeitspanne, damit die Aufmerksamkeit im Augenblick der Verstärkung feststeht.
+	werte.hoelle_verstaerkung_abstand = 2.3
+	werte.ritual_grunddauer = 3.0
+	# Der Held übersteht den Kampf, ohne dass der Test die Gegner besiegt.
+	werte.held_leben = 100000.0
+	var welt: Welt = _neue_welt()
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var raum: Raumkarte.Raum = _raum(einsatz)
+	pruefe(einsatz.verstaerkungen == 0 and einsatz.aufmerksamkeit() == 0 and _staerke_im_raum(einsatz) == raum.staerke,
+			"Zu Beginn ist die Hölle nicht aufmerksam, im Raum stehen nur seine eigenen Gegner (Stärke %d)" % raum.staerke)
+	var erste: bool = await warte_bis(func() -> bool: return einsatz.verstaerkungen == 1, 4.0)
+	var angekuendigt: int = 0
+	for einer: Gegner in einsatz.gegner:
+		angekuendigt += 0 if einer.ist_aktiv() else 1
+	pruefe(erste and einsatz.aufmerksamkeit() == 2 and _staerke_im_raum(einsatz) == raum.staerke + 2
+			and einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz._meldung.text == "Verstärkung: 2 Imps",
+			"Dauert der Kampf länger als der Abstand, kommt Verstärkung mit der Stärke der Aufmerksamkeit, eine Meldung nennt sie")
+	pruefe(angekuendigt == 1 and einsatz._warteschlange.size() == 1,
+			"Die Verstärkung erscheint nacheinander und kündigt sich am Boden an")
+	var zweite: bool = await warte_bis(func() -> bool: return einsatz.verstaerkungen == 2, 4.0)
+	pruefe(zweite and einsatz.aufmerksamkeit() == 4 and _staerke_im_raum(einsatz) == raum.staerke + 2 + 4
+			and einsatz._meldung.text.begins_with("Verstärkung: "),
+			"Später im Einsatz ist die Verstärkung stärker (Stärke 4 nach 2)")
+	await process_frame
+	await process_frame
+	pruefe(einsatz._info.text.contains("Aufmerksamkeit 4"), "Die Kopfzeile zeigt die Aufmerksamkeit")
+	var geraeumt: bool = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 2.2)
+	pruefe(geraeumt and einsatz.verstaerkungen == 2 and einsatz.besiegt_gesamt > raum.imps + raum.brecher
+			and is_equal_approx(einsatz.energie, raum.energie) and is_equal_approx(einsatz.erz, raum.erz),
+			"Geräumt ist der Raum erst ohne die Verstärkung, seine Beute hängt nicht von ihr ab (%d Gegner besiegt, %d aus dem Raum)" % [
+			einsatz.besiegt_gesamt, raum.imps + raum.brecher])
+	var vorher: int = einsatz.aufmerksamkeit()
+	await warte(werte.hoelle_verstaerkung_abstand + 0.7)
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.FREI and einsatz.verstaerkungen == 2 and einsatz.gegner.is_empty()
+			and einsatz._warteschlange.is_empty() and einsatz.aufmerksamkeit() > vorher,
+			"Im geräumten Raum kommt keine Verstärkung, die Aufmerksamkeit wächst weiter (%d nach %d)" % [einsatz.aufmerksamkeit(), vorher])
+	einsatz.held.position = Vector3.ZERO
+	await _klick("rueckkehr")
+	var dauer: float = einsatz.halte_dauer
+	var zurueck: bool = await _raeume(einsatz, HoellenEinsatz.Phase.RITUAL, dauer + 3.0)
+	pruefe(zurueck and dauer > werte.hoelle_verstaerkung_abstand and einsatz.verstaerkungen == 2 and einsatz.halte_welle >= 1
+			and einsatz.ausgang != null and einsatz.ausgang.art == "erfolg",
+			"Im Rückkehr-Ritual kommen nur seine Wellen, keine Verstärkung (%.1f s gehalten)" % dauer)
+
+
+## Regression: Bei Aufmerksamkeit 0 kommt keine Verstärkung, auch wenn der Kampf dauert.
+func _teste_ohne_aufmerksamkeit() -> void:
+	var werte: KampfWerte = _werte()
+	werte.hoelle_aufmerksamkeit_alle = 1000.0
+	werte.hoelle_verstaerkung_abstand = 0.5
+	werte.held_leben = 100000.0
+	var welt: Welt = _neue_welt()
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var raum: Raumkarte.Raum = _raum(einsatz)
+	await warte(2.0)
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.aufmerksamkeit() == 0 and einsatz.verstaerkungen == 0
+			and _staerke_im_raum(einsatz) == raum.staerke and einsatz._warteschlange.is_empty(),
+			"Bei Aufmerksamkeit 0 kommt keine Verstärkung, auch nach mehreren Abständen im Kampf")
+	var standard := KampfWerte.new()
+	pruefe(standard.hoelle_verstaerkung_abstand < standard.hoelle_aufmerksamkeit_alle,
+			"Mit den Werten des Spiels vergeht die erste Zeitspanne der Aufmerksamkeit ohne Verstärkung")
 
 
 ## Fehlerfall: Tod im zweiten Raum, ein Teil der Beute geht verloren, die Welt zählt einen Tod.
@@ -888,6 +1029,17 @@ func _teste_ungueltiger_auftrag() -> void:
 				and _hinweis(einsatz) == einsatz.fehler
 	pruefe(ungueltige_erz_chance and welt.tag == 0 and welt.statistik["energie"] == 0,
 			"Mit einer Chance auf Erz außerhalb von 0 bis 1 beginnt der Einsatz nicht und nennt den Wert")
+
+	var ungueltige_zeiten: bool = true
+	for name: String in ["hoelle_aufmerksamkeit_alle", "hoelle_verstaerkung_abstand"]:
+		for sekunden: float in [0.0, -1.0, NAN]:
+			werte = _werte()
+			werte.set(name, sekunden)
+			einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+			ungueltige_zeiten = ungueltige_zeiten and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.gegner.is_empty() \
+					and einsatz.fehler.contains(name) and einsatz.fehler.contains(str(sekunden)) and _hinweis(einsatz) == einsatz.fehler
+	pruefe(ungueltige_zeiten and welt.tag == 0 and welt.statistik["energie"] == 0,
+			"Mit einer Zeitspanne der Aufmerksamkeit oder einem Abstand der Verstärkung von 0 oder weniger beginnt der Einsatz nicht und nennt den Wert")
 	welt.werte.gegenstand_reihen_je_guete = 0
 	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
 	pruefe(ungueltige_chance and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("kein Gegenstand")

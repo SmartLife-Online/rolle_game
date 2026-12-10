@@ -391,6 +391,14 @@ var hoelle_staerke_erste_reihe: int = 2
 var hoelle_staerke_je_reihe: int = 2
 var hoelle_staerke_streuung: int = 1
 var hoelle_brecher_staerke: int = 3
+## Die Gegner eines Raums stehen schon darin, wenn der Held ihn betritt. Dazu
+## kommt Verstärkung: Die Hölle wird auf den Helden aufmerksam, je
+## hoelle_aufmerksamkeit_alle Sekunden im Einsatz um 1. Solange in einem Raum
+## gekämpft wird, erscheinen alle hoelle_verstaerkung_abstand Sekunden Gegner
+## mit der Stärke der Aufmerksamkeit dazu. Sie bringen keine Beute. Wer einen
+## Raum schneller räumt, sieht keine.
+var hoelle_aufmerksamkeit_alle: float = 60.0
+var hoelle_verstaerkung_abstand: float = 15.0
 ## Energie für den Helden, die jeder geräumte Raum bringt, je Stärke seiner Gegner.
 var hoelle_energie_je_staerke: float = 0.125
 ## Erz für die Basis ist ein Fund: Mit dieser Chance liegt es in einem Raum,

@@ -85,10 +85,12 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Bei der Rückkehr nimmt der Held die ganze Beute mit. Eine frühe Rückkehr bringt keinen zusätzlichen Einsatz: Jeder Einsatz kostet seine Spieltage, gleich wie viele Räume er hatte (entschieden am 9. Dezember 2026, Ticket T24).
 - Die Rückkehr aus der Hölle ist ein Ritual: Der Held hält einen Punkt gegen Wellen, umso länger, je mehr Beute er trägt. Der Tod ist der Notrückruf, einen eigenen Rückruf gibt es nicht (bestätigt am 9. Dezember 2026, Ticket T24).
 - Was in einem Raum der Hölle wartet, sieht der Held nicht vorher: weder Gegner noch Beute noch Funde. Er erfährt es erst im Raum. Das ersetzt den Vorschlag, Risiko und Nutzen vor jedem Raum zu zeigen (entschieden am 10. Dezember 2026, Ticket T46).
+- Die Gegner eines Raums der Hölle sind zweigeteilt: Die einen stehen im Raum, wenn der Held ihn betritt. Dazu kommt Verstärkung im Kampf, umso mehr, je länger der Held schon in der Hölle ist: Die Hölle wird auf ihn aufmerksam (entschieden am 10. Dezember 2026, Ticket T48).
 
 **Vorschläge**
 - Einsätze in der Hölle bestehen in Version 1 aus Räumen aus Bausteinen. Nach jedem Raum entscheidet man: weitergehen oder zurückkehren.
 - Schilder und Karte zeigen von den Räumen nur die Lage und welche geräumt sind. Denkbar für später: Der Held deckt den Inhalt eines Raums auf, etwa mit gesammelten Informationen über die Hölle.
+- Verstärkung in der Hölle, Startwerte: Die Aufmerksamkeit steigt je Minute im Einsatz um 1, auch in geräumten Räumen. Solange in einem Raum gekämpft wird, erscheint alle 15 Sekunden Verstärkung mit der Stärke der Aufmerksamkeit, aufgeteilt auf Imps und Brecher. Sie kündigt sich am Boden an und bringt keine Beute. Wer einen Raum schneller räumt, sieht keine. Im Rückkehr-Ritual kommen nur dessen Wellen. Ob der Druck stimmt, zeigt das Spielen.
 - Alle Einsatzarten nutzen dasselbe Kampfsystem, aber jede bekommt einen eigenen Regelkniff:
   - Portal schließen: Von außen lässt sich ein Portal nicht schließen. Der Held geht hindurch, der Anker steht im letzten Raum der Kette, und ein Zeitlimit läuft über die ganze Kette.
   - Infrastruktur zerstören: eine Alarmstufe, die Wellen auslöst.

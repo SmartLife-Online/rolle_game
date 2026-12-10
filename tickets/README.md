@@ -87,7 +87,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | ID | Titel | Phase | Prio | Status |
 |---|---|---|---|---|
 | [T46](T46.md) | Räume der Hölle verbergen ihren Inhalt | 4c | P1 | in_progress |
-| [T48](T48.md) | Verstärkung nach Zeit in der Hölle | 4c | P1 | todo |
+| [T48](T48.md) | Verstärkung nach Zeit in der Hölle | 4c | P1 | in_progress |
 
 ## Übersicht Phase 4d: Einheiten und Ressourcensystem
 
