@@ -137,6 +137,8 @@ func _kampfwerte(attribute: Dictionary[String, int]) -> Dictionary[String, Strin
 	}
 	if werte.rundumschlag_frei:
 		liste["Rundumschlag"] = "%s Schaden" % _wert(werte.rundumschlag_schaden)
+	if werte.feuerlanze_frei:
+		liste["Feuerlanze"] = "%s Schaden" % _wert(werte.feuerlanze_schaden)
 	return liste
 
 

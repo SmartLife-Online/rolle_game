@@ -36,6 +36,7 @@ func _lauf() -> void:
 	await _teste_talente_ohne_geltung()
 	await _teste_rundumschlag_im_einsatz()
 	await _teste_glutbastion_im_einsatz()
+	await _teste_feuerlanze_im_einsatz()
 	await _teste_ausruestung_im_einsatz()
 	OS.remove_logger(_meldungen)
 
@@ -1065,6 +1066,101 @@ func _teste_glutbastion_im_einsatz() -> void:
 	pruefe(held.hat_glutbastion() and zaehlt and is_equal_approx(leben - held.leben, 20.0 * grund.glutbastion_schaden_faktor)
 			and grund.glutbastion_schaden_faktor < 1.0 and is_equal_approx(held.glut, grund.glut_max - grund.glutbastion_glut),
 			"Die Glutbastion kostet Glut und senkt den Schaden (Schaden %.1f)" % (leben - held.leben))
+
+
+## Die Geschosse der Feuerlanze, die gerade im Raum fliegen.
+func _geschosse(einsatz: HoellenEinsatz) -> Array[Feuerlanze]:
+	var liste: Array[Feuerlanze] = []
+	for kind: Node in einsatz.get_children():
+		if kind is Feuerlanze and not kind.is_queued_for_deletion():
+			liste.append(kind as Feuerlanze)
+	return liste
+
+
+## Prüft dasselbe Ziel hinter dem Tor erst im Kampf und dann im geräumten Raum.
+func _teste_feuerlanze_am_tor(einsatz: HoellenEinsatz) -> void:
+	var held: Held = einsatz.held
+	var werte: KampfWerte = einsatz.werte
+	_stelle(einsatz, HINTEN, 3.0)
+	var tor: Vector2 = _raum(einsatz).vor_wand(HINTEN, 0.0)
+	var einschlag := Vector3(tor.x, Feuerlanze.HOEHE, tor.y)
+	var zielort: Vector3 = einschlag + Vector3.FORWARD * (KampfProbe.WAND_DICKE + 0.5)
+	var ziel := einsatz.gegner_erzeugen(Gegner.Art.BRECHER, zielort, true)
+	ziel.set_physics_process(false)
+	var tor_zu: bool = einsatz.phase == HoellenEinsatz.Phase.KAMPF and _tore_offen(einsatz, false)
+	var geschoss: Feuerlanze = einsatz.starte_feuerlanze(held.position, Vector3.FORWARD)
+	var flugende: Array[Vector3] = []
+	geschoss.tree_exiting.connect(func() -> void: flugende.append(geschoss.position))
+	var beendet: bool = await warte_bis(func() -> bool: return not flugende.is_empty(), 1.0)
+	pruefe(tor_zu and einsatz.phase == HoellenEinsatz.Phase.KAMPF and beendet
+			and flugende[0].is_equal_approx(einschlag) and ziel.leben == ziel.max_leben,
+			"Die Feuerlanze endet am geschlossenen Tor und verschont den Gegner dahinter")
+	einsatz.gegner.erase(ziel)
+	ziel.queue_free()
+	var geraeumt: bool = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+	_stelle(einsatz, HINTEN, 3.0)
+	ziel = einsatz.gegner_erzeugen(Gegner.Art.BRECHER, zielort, true)
+	ziel.set_physics_process(false)
+	einsatz.starte_feuerlanze(held.position, Vector3.FORWARD)
+	beendet = await warte_bis(func() -> bool: return _geschosse(einsatz).is_empty(), 1.0)
+	pruefe(geraeumt and beendet and einsatz.phase == HoellenEinsatz.Phase.FREI and _tore_offen(einsatz, true)
+			and is_equal_approx(ziel.max_leben - ziel.leben, werte.feuerlanze_schaden),
+			"Durch das offene Tor trifft die Feuerlanze den Gegner an derselben Stelle")
+	einsatz.gegner.erase(ziel)
+	ziel.queue_free()
+
+
+## Die Feuerlanze im Einsatz: Ein Held der Welt wählt alle fünf Talente der
+## Höllenmacht und löst sie aus. Regression: Ein Geschoss, das beim Raumwechsel
+## noch fliegt, verschwindet mit dem Raum. Fehlerfall: Mit einem Tempo von 0
+## bekommt der Held die Fähigkeit nicht, und die Meldung nennt den Wert.
+func _teste_feuerlanze_im_einsatz() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 5
+	var gewaehlt: bool = true
+	for nr: int in 5:
+		gewaehlt = gewaehlt and welt.waehle_talent("hoellenmacht").is_empty()
+	var werte: KampfWerte = _werte()
+	werte.glut_je_sekunde = 0.0
+	_meldungen.leere()
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var held: Held = einsatz.held
+	pruefe(gewaehlt and welt.held.talente["hoellenmacht"] == 5 and einsatz.fehler.is_empty() and werte.feuerlanze_frei
+			and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Feuerlanze" and einsatz._faehigkeit_texte.size() == 1
+			and _meldungen.mit("Feuerlanze") == 0,
+			"Im Einsatz hat der Held der Welt die Feuerlanze aus dem fünften Talent der Höllenmacht")
+	await _teste_feuerlanze_am_tor(einsatz)
+	# Langsam und weit: Das nächste Geschoss fliegt beim Raumwechsel noch.
+	werte.feuerlanze_tempo = 1.0
+	werte.feuerlanze_reichweite = 40.0
+	var start: Vector2i = einsatz.platz
+	var glut: float = held.glut
+	await _klick("feuerlanze")
+	var fliegt: bool = await warte_bis(func() -> bool: return _geschosse(einsatz).size() == 1, werte.feuerlanze_ausholen + 0.3)
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.FREI and fliegt and is_equal_approx(held.glut, glut - grund.feuerlanze_glut),
+			"Die Feuerlanze kostet im Einsatz Glut, ihr Geschoss fliegt (Glut %.1f)" % held.glut)
+	var geschoss: Feuerlanze = _geschosse(einsatz)[0] if fliegt else null
+	await _gehe_durch(einsatz, HINTEN)
+	pruefe(fliegt and einsatz.platz != start and _geschosse(einsatz).is_empty() and not is_instance_valid(geschoss),
+			"Nach dem Raumwechsel fliegt kein Geschoss weiter")
+
+	welt = _neue_welt()
+	welt.held.kraft = 5
+	for nr: int in 5:
+		welt.waehle_talent("hoellenmacht")
+	werte = _werte()
+	werte.feuerlanze_tempo = 0.0
+	_meldungen.leere()
+	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	held = einsatz.held
+	glut = held.glut
+	await _klick("feuerlanze")
+	await warte(werte.feuerlanze_ausholen + 0.2)
+	pruefe(werte.feuerlanze_frei and held.faehigkeiten.is_empty() and einsatz._faehigkeit_texte.is_empty()
+			and held.zustand == Held.Zustand.FREI and held.glut >= glut and _geschosse(einsatz).is_empty()
+			and _meldungen.mit("Die Feuerlanze fehlt dem Helden: KampfWerte.feuerlanze_tempo (0.0)") == 1,
+			"Mit einem Tempo von 0 bekommt der Held die Feuerlanze nicht, die Taste bewirkt nichts, die Meldung nennt den Wert")
 
 
 ## Ausrüstung im Einsatz. Regression: Mit Attributen und ohne angelegte Gegenstände

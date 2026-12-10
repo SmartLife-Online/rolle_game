@@ -114,6 +114,15 @@ func _sammle_faehigkeiten() -> void:
 	if werte.glutbastion_frei:
 		faehigkeiten.append(Faehigkeit.new("glutbastion", "Glutbastion", werte.glutbastion_glut,
 				werte.glutbastion_abklingzeit, werte.glutbastion_ausholen, werte.glutbastion_nachlauf, _glutbastion_beginnen))
+	if werte.feuerlanze_frei:
+		# Null Tempo ließe das Geschoss stehen. Null oder negative Reichweite
+		# ließe es sofort enden, bei negativer Reichweite nach einem Schritt rückwärts.
+		if werte.feuerlanze_tempo <= 0.0 or werte.feuerlanze_reichweite <= 0.0:
+			push_error("Die Feuerlanze fehlt dem Helden: KampfWerte.feuerlanze_tempo (%s) und feuerlanze_reichweite (%s) müssen über 0 liegen." % [
+					werte.feuerlanze_tempo, werte.feuerlanze_reichweite])
+		else:
+			faehigkeiten.append(Faehigkeit.new("feuerlanze", "Feuerlanze", werte.feuerlanze_glut,
+					werte.feuerlanze_abklingzeit, werte.feuerlanze_ausholen, werte.feuerlanze_nachlauf, _feuerlanze_abschiessen))
 
 
 func _baue_figur() -> void:
@@ -241,7 +250,7 @@ func rollen() -> Array[String]:
 	var alle: Array[String] = ["stehen", "laufen"]
 	for nr: int in werte.schlag_schaden.size():
 		alle.append("schlag_%d" % (nr + 1))
-	alle.append_array(["laden", "schwer", "stoss", "rundumschlag", "glutbastion", "ausweichen", "treffer", "tod"])
+	alle.append_array(["laden", "schwer", "stoss", "rundumschlag", "glutbastion", "feuerlanze", "ausweichen", "treffer", "tod"])
 	return alle
 
 
@@ -638,6 +647,13 @@ func _glutbastion_beginnen() -> void:
 	_glutbastion_rest = werte.glutbastion_dauer
 	probe.zeige_ring(position, GLUTBASTION_RING, Color(FARBE_GLUTBASTION, 0.8))
 	probe.geraeusche.spiele("ausweichen", 0.55, 3.0)
+
+
+## Wirkung der Feuerlanze: Das Geschoss fliegt vom Helden in Blickrichtung los.
+## Was es trifft und wo es endet, steht in feuerlanze.gd.
+func _feuerlanze_abschiessen() -> void:
+	probe.starte_feuerlanze(position, blick)
+	probe.geraeusche.spiele("ankuendigung", 1.9)
 
 
 func _ausweichen_beginnen(richtung: Vector3) -> void:

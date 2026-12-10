@@ -1050,3 +1050,11 @@ Die Rolle `glutbastion` des Helden spielt `ual2/Idle_Shield_Break` (1,07 s, auf 
 - Sichtprobe der KI, kein Urteil über den Look: Bildschirmfotos bei 0,1, 0,2, 0,3 und 0,6 s. Von 0,1 bis 0,3 s, also über den ganzen Nachlauf, steht die Figur breit, mit vorgewölbter Brust und angespannten Armen. Danach löst sich die Haltung.
 - Verglichen und verworfen: `ual2/Sword_Block` (schon die Rolle `laden`, mit dem Aufladen zu verwechseln), `ual2/Shield_OneShot` und `ual2/Idle_Shield` (ein Arm vor der Brust wie mit Schild, den der Held nicht trägt) und `ual1/Spell_Simple_Enter` (in dieser Zeit kaum Bewegung).
 - Hülle und Ring sind mit Figur und mit Grundformen in der Sicht der Kampf-Probe zu sehen.
+
+## 10. Dezember 2026, Clip der Feuerlanze (KI, Ticket T43)
+
+Die Rolle `feuerlanze` des Helden spielt `ual1/Spell_Simple_Enter` (0,53 s, auf der Stelle) mit Tempo 2. Gemessen an den Handknochen der Heldenfigur:
+
+- Die linke Hand geht bis 0,40 s von der Hüfte (0,95 m hoch) nach vorn, 0,58 m vor den Körper in 1,42 m Höhe. Die rechte Hand mit der Klinge bleibt hinten. Mit Tempo 2 liegt dieser Moment bei 0,20 s, dem Abschuss aus `feuerlanze_ausholen`.
+- Verglichen und verworfen: `ual1/Spell_Simple_Shoot` (schon die Rolle `stoss`, das Tempo gilt je Clip), `ual2/OverhandThrow` (wirft mit der Schwerthand), `ual1/Punch_Jab` und `ual1/Punch_Cross` (Faustschläge) und `ual1/Pistol_Shoot` (die Hände bewegen sich kaum).
+- Sichtprobe der KI, kein Urteil über den Look: je sieben Bildschirmfotos mit Figur und mit Grundformen zeigen die Zeile der Fähigkeit in der Anzeige, den Schaft, der aus dem Helden heraus wächst, sein Licht am Boden, das Aufblitzen des getroffenen Brechers und die Splitter an der Säule, an der das Geschoss endet.

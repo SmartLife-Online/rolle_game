@@ -130,3 +130,7 @@ Neue Werte: `rundumschlag_radius` (3,2 m), `rundumschlag_schaden` (25, wächst m
 ## 10. Dezember 2026, Glutbastion aus T42 (KI, ohne Spielen)
 
 Neue Werte: `glutbastion_dauer` (5 s), `glutbastion_schaden_faktor` (0,5, gilt für jeden Schaden am Helden, bei Hieben zusätzlich zu `held_hieb_schaden_faktor`), `glutbastion_glut` (30), `glutbastion_abklingzeit` (12 s ab dem Auslösen), `glutbastion_ausholen` (0 s) und `glutbastion_nachlauf` (0,3 s). Der Bodenschlag des Brechers kostet mit ihr 14 statt 28 Leben und wirft den Helden nicht zurück. Clip `ual2/Idle_Shield_Break`, Geräusch `ausweichen` tiefer gespielt, dazu ein Ring am Boden und eine helle Hülle um den Helden, die in der letzten Sekunde blinkt. Noch nicht gesehen.
+
+## 10. Dezember 2026, Feuerlanze aus T43 (KI, ohne Spielen)
+
+Neue Werte: `feuerlanze_schaden` (28, wächst mit der Macht), `feuerlanze_tempo` (30 m/s), `feuerlanze_reichweite` (18 m), `feuerlanze_radius` (0,3 m), `feuerlanze_rueckstoss` (4), `feuerlanze_wucht` (1), `feuerlanze_glut` (25), `feuerlanze_abklingzeit` (2,5 s), `feuerlanze_ausholen` (0,2 s), `feuerlanze_nachlauf` (0,25 s), `trefferstopp_feuerlanze` (0,05 s) und `wackeln_feuerlanze` (0,15). Ein Imp überlebt die Feuerlanze ohne Macht mit 2 Leben, ab einem Punkt Macht fällt er. Clip `ual1/Spell_Simple_Enter` mit Tempo 2, Geräusch `ankuendigung` höher gespielt beim Abschuss und `treffer` bei jedem Treffer, dazu ein leuchtender Schaft mit Licht als Geschoss und Splitter an seinem Ende. Noch nicht gesehen.

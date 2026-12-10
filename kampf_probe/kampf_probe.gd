@@ -18,7 +18,7 @@ enum Seite { HINTEN, VORN, LINKS, RECHTS }
 const GLUT_FEHLT_DAUER: float = 0.8
 ## Die Taste je Fähigkeit aus Talenten, Aktion aus Held.Faehigkeit → Taste. Die
 ## Anzeige nennt sie bei jeder freigeschalteten Fähigkeit.
-const TASTEN_FAEHIGKEITEN: Dictionary[String, Key] = {"rundumschlag": KEY_1, "glutbastion": KEY_2}
+const TASTEN_FAEHIGKEITEN: Dictionary[String, Key] = {"rundumschlag": KEY_1, "glutbastion": KEY_2, "feuerlanze": KEY_3}
 
 const WAND_DICKE: float = 1.0
 const WAND_HOEHE: float = 1.6
@@ -171,6 +171,21 @@ func baue_raum_neu() -> void:
 	_baue_raum()
 
 
+## Lässt das Geschoss der Feuerlanze von `ort` in `richtung` fliegen. Es gehört
+## zum Raum: baue_raum_neu() entfernt es mit ihm.
+func starte_feuerlanze(ort: Vector3, richtung: Vector3) -> Feuerlanze:
+	var geschoss := Feuerlanze.new(werte, self, ort, richtung)
+	_raum_teil(geschoss)
+	return geschoss
+
+
+## Entfernt einen Knoten des Raums vor dem Raum, etwa ein Geschoss am Ende
+## seines Flugs.
+func entferne_raum_teil(knoten: Node) -> void:
+	_raum_knoten.erase(knoten)
+	knoten.queue_free()
+
+
 ## Erzeugt einen Gegner. Ohne `sofort` kündigt er sich erst am Boden an.
 func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Gegner:
 	var neuer := Gegner.new(art, werte, self, 1.0 if rng.randf() < 0.5 else -1.0)
@@ -243,6 +258,31 @@ func treffe_im_umkreis(mitte: Vector3, radius: float, schaden: float, rueckstoss
 		if weg.length() > radius + einer.radius:
 			continue
 		var richtung: Vector3 = weg.normalized() if weg.length() > 0.01 else Vector3.FORWARD
+		einer.nimm_treffer(schaden, richtung, rueckstoss, wucht)
+		treffer += 1
+	return treffer
+
+
+## Trifft jeden Gegner, dessen Rand der Strecke von `von` nach `nach` am Boden
+## näher kommt als `radius`, und wirft ihn in Flugrichtung. Die Entfernung
+## `bis_hindernis` ab `von` begrenzt die Treffer anhand der Gegnermittelpunkte.
+## `schon` sammelt die Instanz-IDs getroffener Gegner, damit sie nur einmal
+## zählen. Liefert die Zahl der neuen Treffer.
+func treffe_auf_strecke(von: Vector3, nach: Vector3, richtung: Vector3, bis_hindernis: float, radius: float,
+		schaden: float, rueckstoss: float, wucht: int, schon: Array[int]) -> int:
+	var anfang := Vector2(von.x, von.z)
+	var ende := Vector2(nach.x, nach.z)
+	var flugrichtung := Vector2(richtung.x, richtung.z)
+	var treffer: int = 0
+	for einer: Gegner in gegner.duplicate():
+		if not einer.ist_aktiv() or einer.get_instance_id() in schon:
+			continue
+		var ort := Vector2(einer.position.x, einer.position.z)
+		if (ort - anfang).dot(flugrichtung) > bis_hindernis:
+			continue
+		if Geometry2D.get_closest_point_to_segment(ort, anfang, ende).distance_to(ort) > radius + einer.radius:
+			continue
+		schon.append(einer.get_instance_id())
 		einer.nimm_treffer(schaden, richtung, rueckstoss, wucht)
 		treffer += 1
 	return treffer

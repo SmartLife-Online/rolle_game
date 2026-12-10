@@ -49,7 +49,9 @@ static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], tale
 	werte.held_leben += werte.zaehigkeit_leben_je_punkt * zaehigkeit
 
 	werte.glut_max += werte.macht_glut_je_punkt * macht
-	werte.stoss_schaden *= 1.0 + werte.macht_zauber_schaden_je_punkt * macht
+	var zauber: float = 1.0 + werte.macht_zauber_schaden_je_punkt * macht
+	werte.stoss_schaden *= zauber
+	werte.feuerlanze_schaden *= zauber
 
 	# Talente: je Zweig ein Rang je gewähltem Talent, in der Reihenfolge von
 	# KampfWerte.talente.
@@ -89,4 +91,6 @@ static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], tale
 		werte.stoss_radius += werte.hoellenmacht_stoss_radius
 	if hoellenmacht >= 4:
 		werte.stoss_schaden *= 1.0 + werte.hoellenmacht_stoss_schaden
+	if hoellenmacht >= 5:
+		werte.feuerlanze_frei = true
 	return ""

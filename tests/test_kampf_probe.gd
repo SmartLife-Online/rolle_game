@@ -22,6 +22,13 @@ func _lauf() -> void:
 	await _teste_glutbastion_ende()
 	await _teste_glutbastion_ohne_wirkung()
 	await _teste_glutbastion_neben_rundumschlag()
+	await _teste_feuerlanze()
+	await _teste_feuerlanze_hindernis()
+	await _teste_feuerlanze_saeulenecke()
+	await _teste_feuerlanze_ohne_wirkung()
+	await _teste_feuerlanze_mit_macht()
+	await _teste_feuerlanze_raumwechsel()
+	await _teste_feuerlanze_neben_anderen()
 	_teste_heldenwerte()
 	_teste_talente()
 	await _teste_probestand()
@@ -639,10 +646,362 @@ func _teste_glutbastion_neben_rundumschlag() -> void:
 			"Der Tod beendet die Glutbastion")
 
 
+## Werte für die Feuerlanze: Der Probestand wählt alle fünf Talente der
+## Höllenmacht. Die Glut wechselt nur durch die Fähigkeit, die Brecher stehen
+## still und greifen nicht an, und der Raum hat keine Säulen. Kosten, Zeiten und
+## Flug stehen fest, damit die Tests nicht an den Startwerten in kampf_werte.gd
+## hängen.
+func _werte_mit_feuerlanze() -> KampfWerte:
+	var werte := _werte_ohne_glut_ueber_zeit()
+	werte.probe_talente = {"hoellenmacht": 5}
+	werte.feuerlanze_glut = 25.0
+	werte.feuerlanze_abklingzeit = 2.0
+	werte.feuerlanze_ausholen = 0.2
+	werte.feuerlanze_nachlauf = 0.2
+	werte.feuerlanze_tempo = 30.0
+	werte.feuerlanze_reichweite = 18.0
+	werte.feuerlanze_radius = 0.3
+	werte.max_gleichzeitige_angriffe = 0
+	werte.brecher_tempo = 0.0
+	werte.saeulen = []
+	return werte
+
+
+## Die Geschosse der Feuerlanze, die gerade im Raum fliegen.
+func _geschosse(probe: KampfProbe) -> Array[Feuerlanze]:
+	var liste: Array[Feuerlanze] = []
+	for kind: Node in probe.get_children():
+		if kind is Feuerlanze and not kind.is_queued_for_deletion():
+			liste.append(kind as Feuerlanze)
+	return liste
+
+
+## Löst die Feuerlanze aus und liefert ihr Geschoss, sobald es fliegt. Sonst null.
+func _schiesse(probe: KampfProbe) -> Feuerlanze:
+	await _klick("feuerlanze")
+	var fliegt := await warte_bis(func() -> bool: return _geschosse(probe).size() == 1, probe.werte.feuerlanze_ausholen + 0.3)
+	return _geschosse(probe)[0] if fliegt else null
+
+
+## Verfolgt ein Geschoss bis zu seinem Ende, höchstens `sekunden`. Liefert, wie
+## weit es im Bild vor seinem Ende geflogen war.
+func _flugweite(geschoss: Feuerlanze, sekunden: float) -> float:
+	var weite: float = 0.0
+	for i in ceili(sekunden * 60.0):
+		if not is_instance_valid(geschoss) or geschoss.is_queued_for_deletion():
+			break
+		weite = geschoss.geflogen
+		await physics_frame
+	return weite
+
+
+## Wie weit ist die Wand des Raums vom Helden in seiner Blickrichtung entfernt?
+func _bis_zur_wand(held: Held) -> float:
+	var weite: float = INF
+	if absf(held.blick.x) > 0.001:
+		weite = minf(weite, (signf(held.blick.x) * held.werte.arena_breite * 0.5 - held.position.x) / held.blick.x)
+	if absf(held.blick.z) > 0.001:
+		weite = minf(weite, (signf(held.blick.z) * held.werte.arena_tiefe * 0.5 - held.position.z) / held.blick.z)
+	return weite
+
+
+## Happy Path: Mit dem fünften Talent der Höllenmacht fliegt nach dem Ausholen
+## ein Geschoss in Blickrichtung und trifft zwei Gegner hintereinander je
+## einmal. Gegner neben der Linie und im Rücken des Helden bleiben unversehrt.
+## Die Feuerlanze kostet Glut und sperrt sich für die Abklingzeit.
+func _teste_feuerlanze() -> void:
+	var werte := _werte_mit_feuerlanze()
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var blick: Vector3 = held.blick
+	var vorn := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + blick * 3.0, true)
+	var dahinter := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + blick * 6.0, true)
+	# Knapp neben der Bahn: weiter weg, als Geschoss und Brecher zusammen breit sind.
+	var abseits: float = werte.feuerlanze_radius + werte.brecher_radius + 0.4
+	var daneben := probe.gegner_erzeugen(Gegner.Art.BRECHER,
+			held.position + blick * 4.5 + Vector3(-blick.z, 0.0, blick.x) * abseits, true)
+	var im_ruecken := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position - blick * 2.5, true)
+	pruefe(werte.feuerlanze_frei and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Feuerlanze"
+			and held.ist_bereit(held.faehigkeiten[0]), "Das fünfte Talent der Höllenmacht schaltet die Feuerlanze frei")
+	pruefe(probe._faehigkeit_texte.size() == 1 and _zeile_der_faehigkeit(probe).text == "3: Feuerlanze · kostet 25 Glut · bereit"
+			and _zeile_der_faehigkeit(probe).modulate == Color.WHITE,
+			"Die Anzeige zeigt die Feuerlanze mit Taste, Kosten und Bereitschaft (%s)" % _zeile_der_faehigkeit(probe).text)
+
+	await _klick("feuerlanze")
+	pruefe(held.zustand == Held.Zustand.FAEHIGKEIT and held.rolle() == "feuerlanze"
+			and is_equal_approx(held.glut, werte.glut_max - werte.feuerlanze_glut),
+			"Die Taste löst die Feuerlanze aus, sie kostet sofort %d Glut (Glut %.1f)" % [roundi(werte.feuerlanze_glut), held.glut])
+	pruefe(_geschosse(probe).is_empty() and vorn.leben == vorn.max_leben, "Vor dem Ende des Ausholens fliegt noch kein Geschoss")
+	var fliegt := await warte_bis(func() -> bool: return _geschosse(probe).size() == 1, werte.feuerlanze_ausholen + 0.2)
+	pruefe(fliegt and _geschosse(probe)[0].richtung.is_equal_approx(blick), "Nach dem Ausholen fliegt ein Geschoss in Blickrichtung")
+	var beide := await warte_bis(func() -> bool: return dahinter.leben < dahinter.max_leben, 0.6)
+	var weg := await warte_bis(func() -> bool: return _geschosse(probe).is_empty(), werte.feuerlanze_reichweite / werte.feuerlanze_tempo + 0.5)
+	pruefe(beide and weg and werte.feuerlanze_schaden > 0.0 and is_equal_approx(vorn.max_leben - vorn.leben, werte.feuerlanze_schaden)
+			and is_equal_approx(dahinter.max_leben - dahinter.leben, werte.feuerlanze_schaden),
+			"Das Geschoss trifft zwei Gegner hintereinander je einmal nach seinen Werten (Schaden %.1f und %.1f)" % [
+			vorn.max_leben - vorn.leben, dahinter.max_leben - dahinter.leben])
+	pruefe(daneben.leben == daneben.max_leben and im_ruecken.leben == im_ruecken.max_leben,
+			"Gegner neben der Linie und im Rücken des Helden bleiben unversehrt (%.2f m neben der Linie)" % abseits)
+	pruefe(is_equal_approx(held.glut, werte.glut_max - werte.feuerlanze_glut) and _balken_zeigt_glut(probe),
+			"Die Glut sinkt um die Kosten, Treffer füllen sie nicht")
+	pruefe(_zeile_der_faehigkeit(probe).text.contains("bereit in ") and _zeile_der_faehigkeit(probe).modulate.a < 1.0,
+			"In der Abklingzeit nennt die Anzeige die Restzeit und ist blass (%s)" % _zeile_der_faehigkeit(probe).text)
+
+	# Abklingzeit: Die Taste bewirkt nichts.
+	var frei := await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 0.5)
+	var leben_vorher: float = vorn.leben
+	var glut_vorher: float = held.glut
+	await _klick("feuerlanze")
+	await warte(werte.feuerlanze_ausholen + 0.2)
+	pruefe(frei and held.faehigkeiten[0].wartet > 0.0 and held.zustand == Held.Zustand.FREI and _geschosse(probe).is_empty()
+			and vorn.leben == leben_vorher and held.glut == glut_vorher and probe._glut_fehlt_rest == 0.0,
+			"In der Abklingzeit passiert nichts, Glut und Zustand des Helden bleiben")
+	await warte_bis(func() -> bool: return held.faehigkeiten[0].wartet <= 0.0, werte.feuerlanze_abklingzeit + 1.0)
+	await _klick("feuerlanze")
+	var wieder := await warte_bis(func() -> bool: return vorn.leben < leben_vorher, werte.feuerlanze_ausholen + 0.5)
+	pruefe(wieder and is_equal_approx(held.glut, werte.glut_max - 2.0 * werte.feuerlanze_glut),
+			"Nach der Abklingzeit fliegt die zweite Feuerlanze und kostet wieder Glut")
+
+
+## Fehlerfall: Eine Säule hält das Geschoss auf. Der Gegner davor wird
+## getroffen, der dahinter bleibt unversehrt. Ohne die Säule trifft es auch ihn.
+## Die Wand des Raums hält es ebenso auf: Ein Gegner hinter ihr bleibt
+## unversehrt. Steht er in einem größeren Raum vor der Wand, trifft es ihn.
+func _teste_feuerlanze_hindernis() -> void:
+	var werte := _werte_mit_feuerlanze()
+	werte.feuerlanze_abklingzeit = 0.5
+	werte.brecher_leben = 1000.0
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var blick: Vector3 = held.blick
+	var saeule: Vector3 = held.position + blick * 5.0
+	werte.saeulen = [Vector2(saeule.x, saeule.z)]
+	probe.baue_raum_neu()
+	await warte(0.05)
+	var davor := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + blick * 2.5, true)
+	var dahinter := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + blick * 8.0, true)
+	var geschoss: Feuerlanze = await _schiesse(probe)
+	# Nach seinem Ende ist das Geschoss freigegeben und gleicht null.
+	var flog: bool = geschoss != null
+	var weite: float = await _flugweite(geschoss, 2.0)
+	pruefe(flog and is_equal_approx(davor.max_leben - davor.leben, werte.feuerlanze_schaden),
+			"Vor der Säule trifft das Geschoss (Schaden %.1f)" % (davor.max_leben - davor.leben))
+	pruefe(dahinter.leben == dahinter.max_leben and _geschosse(probe).is_empty() and weite > 2.5 and weite < 5.0,
+			"Die Säule hält das Geschoss auf, der Gegner dahinter bleibt unversehrt (Flug bis %.2f m, Säule bei 5 m)" % weite)
+
+	werte.saeulen = []
+	probe.baue_raum_neu()
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI and held.ist_bereit(held.faehigkeiten[0]), 2.0)
+	geschoss = await _schiesse(probe)
+	flog = geschoss != null
+	await _flugweite(geschoss, 2.0)
+	pruefe(flog and is_equal_approx(dahinter.max_leben - dahinter.leben, werte.feuerlanze_schaden)
+			and is_equal_approx(davor.max_leben - davor.leben, 2.0 * werte.feuerlanze_schaden),
+			"Gegenprobe ohne die Säule: Dasselbe Geschoss trifft beide Gegner (Schaden %.1f und %.1f)" % [
+			davor.max_leben - davor.leben, dahinter.max_leben - dahinter.leben])
+
+	# Die Wand. Die Reichweite reicht weit über den Raum hinaus.
+	werte.feuerlanze_reichweite = 60.0
+	var bis_wand: float = _bis_zur_wand(held)
+	var draussen := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + blick * (bis_wand + 2.5), true)
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI and held.ist_bereit(held.faehigkeiten[0]), 2.0)
+	geschoss = await _schiesse(probe)
+	flog = geschoss != null
+	weite = await _flugweite(geschoss, 3.0)
+	pruefe(flog and draussen.leben == draussen.max_leben and _geschosse(probe).is_empty()
+			and weite <= bis_wand + 0.01 and weite > bis_wand - 0.6,
+			"Die Wand hält das Geschoss auf, ein Gegner hinter ihr bleibt unversehrt (Flug bis %.2f m, Wand bei %.2f m, Schaden %.1f)" % [
+			weite, bis_wand, draussen.max_leben - draussen.leben])
+	werte.arena_breite += 12.0
+	werte.arena_tiefe += 12.0
+	probe.baue_raum_neu()
+	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI and held.ist_bereit(held.faehigkeiten[0]), 2.0)
+	geschoss = await _schiesse(probe)
+	flog = geschoss != null
+	await _flugweite(geschoss, 3.0)
+	pruefe(flog and _bis_zur_wand(held) > bis_wand + 4.0
+			and is_equal_approx(draussen.max_leben - draussen.leben, werte.feuerlanze_schaden),
+			"Gegenprobe im größeren Raum: Vor der Wand trifft das Geschoss denselben Gegner (Schaden %.1f)" % (
+			draussen.max_leben - draussen.leben))
+
+
+## Die Flugbahn schneidet eine Säulenecke auf 0,1 m. Der Gegner hinter der
+## Ecke steht schon vor dem Einschlag im Trefferradius eines Flugschritts.
+func _teste_feuerlanze_saeulenecke() -> void:
+	var werte := _werte_mit_feuerlanze()
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var blick: Vector3 = Vector3(1.0, 0.0, -1.0).normalized()
+	var eintritt: Vector3 = held.position + blick * 3.35
+	var austritt: Vector3 = eintritt + blick * 0.1
+	var halb: float = werte.saeulen_groesse * 0.5
+	werte.saeulen = [Vector2(eintritt.x + halb, austritt.z + halb)]
+	probe.baue_raum_neu()
+	await warte(0.05)
+	var dahinter := probe.gegner_erzeugen(Gegner.Art.BRECHER, austritt + blick * 0.1, true)
+	# Seitlich der Bahn, mit Mittelpunkt knapp vor dem Einschlag.
+	var davor := probe.gegner_erzeugen(Gegner.Art.BRECHER, eintritt - blick * 0.1 + Vector3(-blick.z, 0.0, blick.x) * 0.95, true)
+	dahinter.set_physics_process(false)
+	davor.set_physics_process(false)
+	var geschoss: Feuerlanze = probe.starte_feuerlanze(held.position, blick)
+	var flugende: Array[Vector3] = []
+	geschoss.tree_exiting.connect(func() -> void: flugende.append(geschoss.position))
+	var beendet: bool = await warte_bis(func() -> bool: return not flugende.is_empty(), 1.0)
+	var einschlag := Vector3(eintritt.x, Feuerlanze.HOEHE, eintritt.z)
+	pruefe(beendet and flugende[0].is_equal_approx(einschlag), "Die Feuerlanze endet am Eintritt in die Säulenecke")
+	pruefe(beendet and dahinter.leben == dahinter.max_leben,
+			"Hinter der auf 0,1 m geschnittenen Säulenecke bleibt der Gegner unversehrt (Schaden %.1f)" % (dahinter.max_leben - dahinter.leben))
+	pruefe(beendet and is_equal_approx(davor.max_leben - davor.leben, werte.feuerlanze_schaden),
+			"Dasselbe Geschoss trifft den seitlichen Gegner vor dem Einschlag (Schaden %.1f)" % (davor.max_leben - davor.leben))
+
+
+## Fehlerfälle: Ohne das Talent und ohne genug Glut passiert nichts, Glut und
+## Zustand des Helden bleiben. Fehlt die Glut, meldet die Anzeige das.
+func _teste_feuerlanze_ohne_wirkung() -> void:
+	# Ohne das Talent, auch mit vier Talenten der Höllenmacht.
+	for talente: int in [0, 4]:
+		var ohne := _werte_mit_feuerlanze()
+		ohne.probe_talente = {"hoellenmacht": talente}
+		var probe := await _neue_probe(false, ohne)
+		var held := probe.held
+		var vorn := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 3.0, true)
+		await _klick("feuerlanze")
+		await warte(ohne.feuerlanze_ausholen + 0.3)
+		pruefe(not ohne.feuerlanze_frei and held.faehigkeiten.is_empty() and probe._faehigkeit_texte.is_empty()
+				and held.zustand == Held.Zustand.FREI and held.rolle() != "feuerlanze" and held.glut == ohne.glut_max
+				and vorn.leben == vorn.max_leben and _geschosse(probe).is_empty() and probe._glut_fehlt_rest == 0.0,
+				"Mit %d Talenten der Höllenmacht bewirkt die Taste nichts, und die Anzeige zeigt keine Fähigkeit" % talente)
+
+	# Ohne genug Glut.
+	var werte := _werte_mit_feuerlanze()
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var vorn := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 3.0, true)
+	held.aendere_glut(werte.feuerlanze_glut - 1.0 - held.glut)
+	var glut_vorher: float = held.glut
+	await _klick("feuerlanze")
+	await warte(werte.feuerlanze_ausholen + 0.3)
+	pruefe(held.zustand == Held.Zustand.FREI and held.glut == glut_vorher and vorn.leben == vorn.max_leben
+			and _geschosse(probe).is_empty() and is_zero_approx(held.faehigkeiten[0].wartet),
+			"Ohne genug Glut passiert nichts, Glut und Zustand des Helden bleiben, und es beginnt keine Abklingzeit")
+	pruefe(probe._glut_fehlt_rest > 0.0 and probe._glut_text.text == "Zu wenig Glut"
+			and _zeile_der_faehigkeit(probe).text.ends_with("· zu wenig Glut") and _zeile_der_faehigkeit(probe).modulate.a < 1.0,
+			"Die Anzeige meldet die fehlende Glut (%s)" % _zeile_der_faehigkeit(probe).text)
+	held.aendere_glut(1.0)
+	await warte(0.05)
+	await _klick("feuerlanze")
+	var getroffen := await warte_bis(func() -> bool: return vorn.leben < vorn.max_leben, werte.feuerlanze_ausholen + 0.5)
+	pruefe(getroffen and is_zero_approx(held.glut), "Mit genau genug Glut fliegt die Feuerlanze")
+
+
+## Mit Punkten in Macht macht die Feuerlanze mehr Schaden.
+func _teste_feuerlanze_mit_macht() -> void:
+	var grund := KampfWerte.new()
+	var werte := _werte_mit_feuerlanze()
+	werte.probe_attribute = {"macht": 2}
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var vorn := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 3.0, true)
+	await _klick("feuerlanze")
+	await warte_bis(func() -> bool: return vorn.leben < vorn.max_leben, werte.feuerlanze_ausholen + 0.5)
+	var schaden: float = vorn.max_leben - vorn.leben
+	pruefe(is_equal_approx(schaden, grund.feuerlanze_schaden * (1.0 + 2.0 * grund.macht_zauber_schaden_je_punkt))
+			and schaden > grund.feuerlanze_schaden,
+			"Mit zwei Punkten in Macht trifft die Feuerlanze stärker (Schaden %.1f statt %.1f)" % [schaden, grund.feuerlanze_schaden])
+
+
+## Regression: Ein Geschoss, das beim Raumwechsel noch fliegt, verschwindet mit
+## dem Raum und trifft danach keinen Gegner mehr.
+func _teste_feuerlanze_raumwechsel() -> void:
+	var werte := _werte_mit_feuerlanze()
+	werte.feuerlanze_tempo = 2.0
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var geschoss: Feuerlanze = await _schiesse(probe)
+	await warte(0.2)
+	pruefe(geschoss != null and is_instance_valid(geschoss) and geschoss.geflogen > 0.0
+			and geschoss.geflogen < werte.feuerlanze_reichweite and _geschosse(probe).size() == 1,
+			"Ein langsames Geschoss fliegt beim Raumwechsel noch")
+	probe.baue_raum_neu()
+	pruefe(_geschosse(probe).is_empty(), "Mit dem Raum verschwindet das Geschoss")
+	# In seiner Bahn, mit diesem Tempo nach einer Sekunde erreicht.
+	var vorn := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 3.0, true)
+	await warte(3.0)
+	pruefe(vorn.leben == vorn.max_leben and _geschosse(probe).is_empty() and not is_instance_valid(geschoss),
+			"Nach dem Raumwechsel fliegt kein Geschoss weiter, ein Gegner in seiner Bahn bleibt unversehrt")
+	await warte_bis(func() -> bool: return held.ist_bereit(held.faehigkeiten[0]), 2.0)
+	await _klick("feuerlanze")
+	var getroffen := await warte_bis(func() -> bool: return vorn.leben < vorn.max_leben, werte.feuerlanze_ausholen + 2.0)
+	pruefe(getroffen and is_equal_approx(vorn.max_leben - vorn.leben, werte.feuerlanze_schaden),
+			"Im neuen Raum trifft die nächste Feuerlanze wie zuvor")
+
+
+## Regression: Neben der Feuerlanze verhalten sich Rundumschlag, Glutbastion,
+## Stoß, Schlagfolge, schwerer Schlag und Ausweichen wie zuvor.
+func _teste_feuerlanze_neben_anderen() -> void:
+	var werte := _werte_mit_feuerlanze()
+	werte.probe_talente = {"klinge": 5, "bollwerk": 5, "hoellenmacht": 5}
+	werte.rundumschlag_glut = 30.0
+	werte.glutbastion_glut = 30.0
+	werte.brecher_leben = 1000.0
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var vorn: Vector3 = held.position + held.blick * 2.0
+	var nah := probe.gegner_erzeugen(Gegner.Art.BRECHER, vorn, true)
+	await warte(0.05)
+	pruefe(held.faehigkeiten.size() == 3 and probe._faehigkeit_texte.size() == 3
+			and probe._faehigkeit_texte[0].text == "1: Rundumschlag · kostet 30 Glut · bereit"
+			and probe._faehigkeit_texte[1].text == "2: Glutbastion · kostet 30 Glut · bereit"
+			and probe._faehigkeit_texte[2].text == "3: Feuerlanze · kostet 25 Glut · bereit",
+			"Mit allen drei Talenten zeigt die Anzeige drei Fähigkeiten mit ihrer Taste (%s)" % probe._faehigkeit_texte[2].text)
+	await _klick("feuerlanze")
+	var getroffen := await warte_bis(func() -> bool: return nah.leben < nah.max_leben, werte.feuerlanze_ausholen + 0.5)
+	pruefe(getroffen and is_equal_approx(nah.max_leben - nah.leben, werte.feuerlanze_schaden) and not held.hat_glutbastion()
+			and is_zero_approx(held.faehigkeiten[0].wartet) and is_zero_approx(held.faehigkeiten[1].wartet)
+			and held.faehigkeiten[2].wartet > 0.0 and is_equal_approx(held.glut, werte.glut_max - werte.feuerlanze_glut),
+			"Die Taste der Feuerlanze löst nur sie aus, Rundumschlag und Glutbastion bleiben bereit")
+
+	await _bis_frei(held)
+	nah.position = vorn
+	var leben: float = nah.leben
+	await _klick("rundumschlag")
+	getroffen = await warte_bis(func() -> bool: return nah.leben < leben, werte.rundumschlag_ausholen + 0.2)
+	pruefe(getroffen and is_equal_approx(leben - nah.leben, werte.rundumschlag_schaden)
+			and is_equal_approx(held.glut, werte.glut_max - werte.feuerlanze_glut - werte.rundumschlag_glut),
+			"Mit der Feuerlanze trifft der Rundumschlag wie zuvor und kostet seine Glut")
+	await _bis_frei(held)
+	nah.position = vorn
+	leben = nah.leben
+	var glut: float = held.glut
+	await _klick("stoss")
+	pruefe(held.zustand == Held.Zustand.STOSS and is_equal_approx(leben - nah.leben, werte.stoss_schaden)
+			and is_equal_approx(held.glut, glut - werte.stoss_glut), "Der Stoß trifft wie zuvor und kostet seine Glut")
+	await _bis_frei(held)
+	nah.position = vorn
+	leben = nah.leben
+	await _klick("angriff_leicht")
+	getroffen = await warte_bis(func() -> bool: return nah.leben < leben, 0.4)
+	pruefe(getroffen and is_equal_approx(leben - nah.leben, werte.schlag_schaden[0]), "Der erste Schlag der Folge trifft wie zuvor")
+	await _bis_frei(held)
+	nah.position = vorn
+	leben = nah.leben
+	Input.action_press("angriff_schwer")
+	await warte(0.1)
+	Input.action_release("angriff_schwer")
+	getroffen = await warte_bis(func() -> bool: return nah.leben < leben, 0.6)
+	pruefe(getroffen and leben - nah.leben >= werte.schwer_schaden_min - 0.001 and leben - nah.leben <= werte.schwer_schaden_max + 0.001,
+			"Der schwere Schlag trifft wie zuvor (Schaden %.1f)" % (leben - nah.leben))
+	await _bis_frei(held)
+	var leben_held: float = held.leben
+	await _klick("ausweichen")
+	var zaehlt: bool = held.nimm_schaden(20.0, held.position + Vector3.RIGHT, 10.0)
+	pruefe(not zaehlt and held.leben == leben_held, "Beim Ausweichen bleibt der Held wie zuvor unverwundbar")
+
+
 ## Die Kampfwerte, die HeldWerte aus dem Stand des Helden bildet.
 func _heldenwerte(werte: KampfWerte) -> Array:
 	return [werte.held_leben, werte.schlag_schaden.duplicate(), werte.schwer_schaden_min, werte.schwer_schaden_max,
-			werte.glut_max, werte.stoss_schaden, werte.rundumschlag_schaden]
+			werte.glut_max, werte.stoss_schaden, werte.rundumschlag_schaden, werte.feuerlanze_schaden]
 
 
 ## HeldWerte: Jedes Attribut hebt seine Kampfwerte um die Zahlen aus den Werten.
@@ -667,8 +1026,10 @@ func _teste_heldenwerte() -> void:
 			"Zähigkeit hebt das Leben (2 Punkte: %.0f)" % werte.held_leben)
 	pruefe(grund.macht_glut_je_punkt > 0.0 and grund.macht_zauber_schaden_je_punkt > 0.0
 			and is_equal_approx(werte.glut_max, grund.glut_max + 3.0 * grund.macht_glut_je_punkt)
-			and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt)),
-			"Macht hebt die Glut und den Schaden des Stoßes (3 Punkte: Glut %.0f, Stoß %.1f)" % [werte.glut_max, werte.stoss_schaden])
+			and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt))
+			and is_equal_approx(werte.feuerlanze_schaden, grund.feuerlanze_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt)),
+			"Macht hebt die Glut und den Schaden von Stoß und Feuerlanze (3 Punkte: Glut %.0f, Stoß %.1f, Feuerlanze %.1f)" % [
+			werte.glut_max, werte.stoss_schaden, werte.feuerlanze_schaden])
 
 	werte = KampfWerte.new()
 	var ohne_punkte: Dictionary[String, int] = {"staerke": 0, "zaehigkeit": 0, "macht": 0}
@@ -804,6 +1165,16 @@ func _teste_talente() -> void:
 			and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * macht * (1.0 + grund.hoellenmacht_stoss_schaden)),
 			"Höllenmacht: mehr Glut, mehr Glut je Treffer, größerer und stärkerer Stoß (Glut %.0f, Stoß %.1f im Umkreis %.1f m)" % [
 			werte.glut_max, werte.stoss_schaden, werte.stoss_radius])
+	var mit_lanze := KampfWerte.new()
+	var hoellenmacht_voll: Dictionary[String, int] = {"hoellenmacht": 5}
+	pruefe(not grund.feuerlanze_frei and not werte.feuerlanze_frei and HeldWerte.wende_an(mit_lanze, ohne, hoellenmacht_voll).is_empty()
+			and mit_lanze.feuerlanze_frei and is_equal_approx(mit_lanze.stoss_schaden, grund.stoss_schaden * (1.0 + grund.hoellenmacht_stoss_schaden))
+			and is_equal_approx(mit_lanze.feuerlanze_schaden, grund.feuerlanze_schaden) and grund.feuerlanze_schaden > 0.0
+			and grund.feuerlanze_tempo > 0.0 and grund.feuerlanze_reichweite > 0.0 and grund.feuerlanze_glut <= grund.glut_max
+			and _beschreibung(grund, "hoellenmacht", 4).contains(" %s m weit " % KampfWerte._zahl(grund.feuerlanze_reichweite))
+			and _beschreibung(grund, "hoellenmacht", 4).contains(" %s Schaden" % KampfWerte._zahl(grund.feuerlanze_schaden))
+			and _beschreibung(grund, "hoellenmacht", 4).contains(" %s Glut" % KampfWerte._zahl(grund.feuerlanze_glut)),
+			"Höllenmacht 5 schaltet die Feuerlanze frei, vier Talente noch nicht (%s)" % _beschreibung(grund, "hoellenmacht", 4))
 
 	werte = KampfWerte.new()
 	var keine: Dictionary[String, int] = {"klinge": 0, "bollwerk": 0, "hoellenmacht": 0}
@@ -1437,6 +1808,7 @@ func _teste_rollen(mit_figur: bool) -> void:
 	var werte := KampfWerte.new()
 	werte.rundumschlag_frei = true
 	werte.glutbastion_frei = true
+	werte.feuerlanze_frei = true
 	if not mit_figur:
 		werte.held_figur = ""
 	var probe := await _neue_probe(false, werte)
@@ -1446,8 +1818,8 @@ func _teste_rollen(mit_figur: bool) -> void:
 		pruefe(held.figur == null and held.animation == null, "Mit leerem Pfad besteht der Held aus Grundformen")
 		var ohne_clip: Array[String] = held.rollen().filter(
 				func(eine: String) -> bool: return werte.held_clips.get(eine, "") == "")
-		pruefe(held.rollen().size() == 13 and ohne_clip.is_empty(),
-				"Jede der dreizehn Rollen hat einen Clip in den Werten (ohne Clip: %s)" % str(ohne_clip))
+		pruefe(held.rollen().size() == 14 and ohne_clip.is_empty(),
+				"Jede der vierzehn Rollen hat einen Clip in den Werten (ohne Clip: %s)" % str(ohne_clip))
 	elif _assets_der_figur_da(werte):
 		# Figur oder eine Bibliothek liegt da: Ein falscher Pfad, ein Lade- oder
 		# Skelettfehler lässt den Test scheitern.
@@ -1498,6 +1870,10 @@ func _teste_rollen(mit_figur: bool) -> void:
 		await _bis_frei(held)
 		pruefe(dreht and is_equal_approx(held._waffe.rotation_degrees.y, Held.WAFFE_RUHE),
 				"Ohne Figur dreht sich die Klinge der Grundformen im Kreis und steht danach wieder in der Ruhelage")
+	await _bis_frei(held)
+	held.aendere_glut(werte.glut_max)
+	await _klick("feuerlanze")
+	await _pruefe_rolle(held, "feuerlanze", wie + ", Feuerlanze")
 	await _bis_frei(held)
 	Input.action_press("rechts")
 	await _klick("ausweichen")

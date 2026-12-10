@@ -106,6 +106,32 @@ var glutbastion_ausholen: float = 0.0
 ## Zeit danach, bis der Held wieder frei ist.
 var glutbastion_nachlauf: float = 0.3
 
+# Feuerlanze: die Fähigkeit aus dem fünften Talent der Höllenmacht. Ein Geschoss
+# fliegt in Blickrichtung und trifft jeden Gegner auf seiner Linie einmal. Wände,
+# Säulen und geschlossene Tore halten es auf (feuerlanze.gd).
+## Schaltet die Fähigkeit frei. held_werte.gd setzt den Wert mit dem Talent.
+var feuerlanze_frei: bool = false
+## Zauberschaden je getroffenem Gegner. Wächst mit der Macht wie der des Stoßes.
+var feuerlanze_schaden: float = 28.0
+## Tempo des Geschosses. Muss wie feuerlanze_reichweite über 0 liegen.
+var feuerlanze_tempo: float = 30.0
+## So weit fliegt das Geschoss höchstens.
+var feuerlanze_reichweite: float = 18.0
+## Halbe Breite der Linie: Getroffen ist ein Gegner, dessen Rand der Flugbahn so
+## nah kommt.
+var feuerlanze_radius: float = 0.3
+## Wirft den Getroffenen in Flugrichtung.
+var feuerlanze_rueckstoss: float = 4.0
+var feuerlanze_wucht: int = 1
+## Kosten in Glut.
+var feuerlanze_glut: float = 25.0
+## Sperre nach dem Auslösen.
+var feuerlanze_abklingzeit: float = 2.5
+## Zeit von der Taste bis zum Abschuss.
+var feuerlanze_ausholen: float = 0.2
+## Zeit nach dem Abschuss, bis der Held wieder frei ist.
+var feuerlanze_nachlauf: float = 0.25
+
 # Ausweichen
 var ausweichen_tempo: float = 17.0
 var ausweichen_dauer: float = 0.2
@@ -124,7 +150,7 @@ var zaehigkeit_leben_je_punkt: float = 10.0
 ## Macht: Glut je Punkt auf glut_max.
 var macht_glut_je_punkt: float = 10.0
 ## Macht: Anteil je Punkt, um den der Schaden der Zauber wächst, hier
-## stoss_schaden (0,1 = 10 %).
+## stoss_schaden und feuerlanze_schaden (0,1 = 10 %).
 var macht_zauber_schaden_je_punkt: float = 0.1
 
 # Talente: Was jedes im Kampf ändert. held_werte.gd rechnet damit je Rang.
@@ -159,6 +185,7 @@ var hoellenmacht_glut_je_treffer: float = 2.0
 var hoellenmacht_stoss_radius: float = 1.5
 ## Höllenmacht 4: Anteil, um den stoss_schaden wächst.
 var hoellenmacht_stoss_schaden: float = 0.5
+# Höllenmacht 5 schaltet die Feuerlanze frei (feuerlanze_frei, Werte oben beim Helden).
 
 ## Die Talente je Zweig in der Reihenfolge, in der der Held sie wählt, mit Name
 ## und Beschreibung für den Heldenbogen. Die Zahl je Zweig steht auch in
@@ -186,6 +213,8 @@ var talente: Dictionary[String, Array] = {
 		Talent.new("Glutfang", "Jeder Treffer der Schlagfolge und des schweren Schlags bringt %s Glut mehr." % _zahl(hoellenmacht_glut_je_treffer)),
 		Talent.new("Weiter Stoß", "Der Dämonische Stoß reicht %s m weiter." % _zahl(hoellenmacht_stoss_radius)),
 		Talent.new("Sengender Stoß", "Der Dämonische Stoß macht %s mehr Schaden." % _prozent(hoellenmacht_stoss_schaden)),
+		Talent.new("Feuerlanze", "Schaltet die Feuerlanze frei: Ein Geschoss fliegt bis zu %s m weit in Blickrichtung und trifft jeden Gegner auf seiner Linie mit %s Schaden, mehr mit Macht. Wände und Säulen halten es auf. Sie kostet %s Glut." % [
+				_zahl(feuerlanze_reichweite), _zahl(feuerlanze_schaden), _zahl(feuerlanze_glut)]),
 	],
 }
 
@@ -209,6 +238,7 @@ var trefferstopp_schwer_min: float = 0.06
 var trefferstopp_schwer_max: float = 0.13
 var trefferstopp_stoss: float = 0.07
 var trefferstopp_rundumschlag: float = 0.09
+var trefferstopp_feuerlanze: float = 0.05
 var trefferstopp_held: float = 0.09
 ## Spieltempo während des Trefferstopps (0,03 = 3 %).
 var trefferstopp_zeitfaktor: float = 0.03
@@ -219,6 +249,7 @@ var wackeln_abschluss: float = 0.25
 var wackeln_schwer: float = 0.45
 var wackeln_stoss: float = 0.35
 var wackeln_rundumschlag: float = 0.3
+var wackeln_feuerlanze: float = 0.15
 var wackeln_held: float = 0.5
 var wackeln_bodenschlag: float = 0.3
 var wackeln_max_versatz: float = 0.45
@@ -451,6 +482,7 @@ var held_clips: Dictionary[String, String] = {
 	"stoss": "ual1/Spell_Simple_Shoot",
 	"rundumschlag": "ual2/Sword_Dash",
 	"glutbastion": "ual2/Idle_Shield_Break",
+	"feuerlanze": "ual1/Spell_Simple_Enter",
 	"ausweichen": "ual1/Roll",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual1/Death01",
@@ -458,7 +490,8 @@ var held_clips: Dictionary[String, String] = {
 ## Abspieltempo je Clip, nur wo der Clip nicht zu den Zeiten oben passt. Ohne
 ## Eintrag gilt 1. Bei den Schlägen trifft die Klinge im Clip so zum
 ## Treffermoment aus schlag_ausholen und schwer_ausholen (Messung in
-## docs/technischer-test.md), beim Rundumschlag zu rundumschlag_ausholen. Die
+## docs/technischer-test.md), beim Rundumschlag zu rundumschlag_ausholen. Bei der
+## Feuerlanze ist die linke Hand zum Abschuss vorn (feuerlanze_ausholen). Die
 ## Rolle dauert so lange wie ausweichen_dauer, und der Block hält bis zur
 ## vollen Ladung (schwer_ladezeit). Die Spielregeln ändern sich dadurch nicht.
 var held_clip_tempo: Dictionary[String, float] = {
@@ -467,6 +500,7 @@ var held_clip_tempo: Dictionary[String, float] = {
 	"ual2/Sword_Regular_C": 5.8,
 	"ual1/Sword_Attack": 7.3,
 	"ual2/Sword_Dash": 1.78,
+	"ual1/Spell_Simple_Enter": 2.0,
 	"ual1/Roll": 7.3,
 	"ual2/Sword_Block": 0.7,
 }

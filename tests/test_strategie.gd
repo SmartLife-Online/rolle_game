@@ -17,6 +17,7 @@ func _lauf() -> void:
 	await _teste_kampfwerte_im_heldenbogen()
 	await _teste_talente_im_heldenbogen()
 	await _teste_rundumschlag_im_heldenbogen()
+	await _teste_feuerlanze_im_heldenbogen()
 	await _teste_ausruestung_im_heldenbogen()
 	await _teste_einsatz_und_regeneration()
 	await _teste_ende()
@@ -424,7 +425,7 @@ func _teste_talente_im_heldenbogen() -> void:
 	schirm.aktualisiere()
 	pruefe(_text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 2" and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "bollwerk") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt"
-			and _staende(schirm, "hoellenmacht") == "Wählbar, Gesperrt, Gesperrt, Gesperrt",
+			and _staende(schirm, "hoellenmacht") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt",
 			"Mit freien Talentpunkten ist das erste Talent jedes Zweigs wählbar")
 	_druecke(schirm, "Waehlen_bollwerk")
 	pruefe(welt.held.talente["bollwerk"] == 1 and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 1"
@@ -495,6 +496,44 @@ func _teste_rundumschlag_im_heldenbogen() -> void:
 	pruefe(welt.held.attribute["staerke"] == 1
 			and _text(schirm, "Kampfwerte").ends_with("\nRundumschlag: %s Schaden" % _wert(mehr)),
 			"Ein Punkt in Stärke hebt den gezeigten Schaden des Rundumschlags")
+
+
+## Erst das fünfte Talent der Höllenmacht bringt die Feuerlanze in die
+## Kampfwerte. Dann nennt „Nächster Punkt“ bei Macht auch ihren Schaden.
+func _teste_feuerlanze_im_heldenbogen() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 5
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_druecke(schirm, "Ansicht")
+	for nr: int in 4:
+		_druecke(schirm, "Waehlen_hoellenmacht")
+	var erwartet := KampfWerte.new()
+	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
+	pruefe(gilt.is_empty() and welt.held.talente["hoellenmacht"] == 4 and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
+			and _staende(schirm, "hoellenmacht") == "Gewählt, Gewählt, Gewählt, Gewählt, Wählbar"
+			and not _text(schirm, "Kampfwerte").contains("Feuerlanze") and not _text(schirm, "Naechster_macht").contains("Feuerlanze"),
+			"Mit vier Talenten der Höllenmacht nennt der Heldenbogen die Feuerlanze nicht unter den Kampfwerten")
+
+	_druecke(schirm, "Waehlen_hoellenmacht")
+	erwartet = KampfWerte.new()
+	gilt = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
+	var mehr: float = grund.feuerlanze_schaden * (1.0 + grund.macht_zauber_schaden_je_punkt)
+	pruefe(gilt.is_empty() and welt.held.talente["hoellenmacht"] == 5 and erwartet.feuerlanze_frei
+			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
+			and _text(schirm, "Kampfwerte").ends_with("\nFeuerlanze: %s Schaden" % _wert(grund.feuerlanze_schaden)),
+			"Mit dem fünften Talent der Höllenmacht zeigt der Heldenbogen den Schaden der Feuerlanze (%s)" % _text(
+			schirm, "Kampfwerte").get_slice("\n", 5))
+	pruefe(_text(schirm, "Naechster_macht").begins_with("Nächster Punkt: Glut ")
+			and _text(schirm, "Naechster_macht").ends_with(", Feuerlanze %s Schaden" % _wert(mehr)) and mehr > grund.feuerlanze_schaden
+			and not _text(schirm, "Naechster_zaehigkeit").contains("Feuerlanze")
+			and not _text(schirm, "Naechster_staerke").contains("Feuerlanze"),
+			"Nur bei Macht nennt „Nächster Punkt“ den neuen Schaden der Feuerlanze (%s)" % _text(schirm, "Naechster_macht"))
+
+	_druecke(schirm, "Verteilen_macht")
+	pruefe(welt.held.attribute["macht"] == 1
+			and _text(schirm, "Kampfwerte").ends_with("\nFeuerlanze: %s Schaden" % _wert(mehr)),
+			"Ein Punkt in Macht hebt den gezeigten Schaden der Feuerlanze")
 
 
 ## Der Heldenbogen zeigt die vier Plätze und den Rucksack: je Gegenstand Name,
@@ -642,8 +681,8 @@ func _staende(schirm: StrategieTeil, zweig: String) -> String:
 	return ", ".join(staende)
 
 
-## Die Kampfwerte, wie der Heldenbogen sie schreibt. Der Rundumschlag steht nur
-## darin, wenn er freigeschaltet ist.
+## Die Kampfwerte, wie der Heldenbogen sie schreibt. Rundumschlag und
+## Feuerlanze stehen nur darin, wenn sie freigeschaltet sind.
 func _kampfwerte(werte: KampfWerte) -> String:
 	var schlaege: PackedStringArray = []
 	for schaden: float in werte.schlag_schaden:
@@ -653,6 +692,8 @@ func _kampfwerte(werte: KampfWerte) -> String:
 			_wert(werte.glut_max), _wert(werte.stoss_schaden)]
 	if werte.rundumschlag_frei:
 		text += "\nRundumschlag: %s Schaden" % _wert(werte.rundumschlag_schaden)
+	if werte.feuerlanze_frei:
+		text += "\nFeuerlanze: %s Schaden" % _wert(werte.feuerlanze_schaden)
 	return text
 
 
