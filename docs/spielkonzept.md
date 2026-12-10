@@ -84,9 +84,11 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Eine Höllentiefe hat kein Ende: Die Räume gehen endlos weiter und werden immer schwerer, bis der Held zurückkehrt oder zwangsläufig fällt (entschieden am 9. Dezember 2026, Ticket T24).
 - Bei der Rückkehr nimmt der Held die ganze Beute mit. Eine frühe Rückkehr bringt keinen zusätzlichen Einsatz: Jeder Einsatz kostet seine Spieltage, gleich wie viele Räume er hatte (entschieden am 9. Dezember 2026, Ticket T24).
 - Die Rückkehr aus der Hölle ist ein Ritual: Der Held hält einen Punkt gegen Wellen, umso länger, je mehr Beute er trägt. Der Tod ist der Notrückruf, einen eigenen Rückruf gibt es nicht (bestätigt am 9. Dezember 2026, Ticket T24).
+- Was in einem Raum der Hölle wartet, sieht der Held nicht vorher: weder Gegner noch Beute noch Funde. Er erfährt es erst im Raum. Das ersetzt den Vorschlag, Risiko und Nutzen vor jedem Raum zu zeigen (entschieden am 10. Dezember 2026, Ticket T46).
 
 **Vorschläge**
-- Einsätze in der Hölle bestehen in Version 1 aus Räumen aus Bausteinen. Vor jedem Raum wählt man zwischen Belohnungen, Risiko und Nutzen sind sichtbar. Nach jedem Raum entscheidet man: weitergehen oder zurückkehren.
+- Einsätze in der Hölle bestehen in Version 1 aus Räumen aus Bausteinen. Nach jedem Raum entscheidet man: weitergehen oder zurückkehren.
+- Schilder und Karte zeigen von den Räumen nur die Lage und welche geräumt sind. Denkbar für später: Der Held deckt den Inhalt eines Raums auf, etwa mit gesammelten Informationen über die Hölle.
 - Alle Einsatzarten nutzen dasselbe Kampfsystem, aber jede bekommt einen eigenen Regelkniff:
   - Portal schließen: Von außen lässt sich ein Portal nicht schließen. Der Held geht hindurch, der Anker steht im letzten Raum der Kette, und ein Zeitlimit läuft über die ganze Kette.
   - Infrastruktur zerstören: eine Alarmstufe, die Wellen auslöst.

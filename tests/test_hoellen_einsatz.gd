@@ -1,6 +1,6 @@
 extends "res://tests/test_basis.gd"
 ## Test des Einsatzes „Energie gewinnen“: Raumkarte ohne Ende aus dem Seed,
-## Räume mit Energie oder Erz, Ausgänge und Tore, freier Weg durch die Räume, Gegenstände als Funde,
+## Räume mit Energie oder Erz, deren Inhalt Schilder und Karte verbergen, Ausgänge und Tore, freier Weg durch die Räume, Gegenstände als Funde,
 ## Rückkehr-Ritual, Tod und die Meldung an die Welt. Der Test besiegt die Gegner selbst, das Spielen ersetzt er nicht.
 ##
 ## Aufruf: godot --headless --path . --fixed-fps 60 --script res://tests/test_hoellen_einsatz.gd
@@ -193,11 +193,6 @@ func _masse(raum: Raumkarte.Raum) -> String:
 
 func _abdruck(raum: Raumkarte.Raum) -> String:
 	return "%s %s" % [_masse(raum), raum.bringt_erz]
-
-
-## Die Beute eines Raums mit ihrer Währung, wie Schild, Karte und Meldung sie nennen.
-func _beute_text(einsatz: HoellenEinsatz, raum: Raumkarte.Raum) -> String:
-	return "%s +%s" % ["Erz" if raum.bringt_erz else "Energie", einsatz._zahl(raum.beute)]
 
 
 ## Eine Welt ohne Bot, deren Karte heute im Startraum Energie und im Raum dahinter Erz bringt.
@@ -412,9 +407,13 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.platz == karte.start and _raum_gebaut(einsatz)
 			and einsatz.held.position.distance_to(Vector3(eingang.x, 0.0, eingang.y)) < 0.5,
 			"Der Einsatz beginnt im Startraum der Karte mit %d Ausgängen, der Held steht vor der vorderen Wand" % erster.nachbarn.size())
-	pruefe(_schild(einsatz, HINTEN) == "%s\nErz +%s" % [einsatz._gegner_text(zweiter), einsatz._zahl(zweiter.beute)]
-			and _feld(einsatz, zweiter.platz) == _schild(einsatz, HINTEN) and _feld(einsatz, zweiter.nachbarn[HINTEN]) == "?",
-			"Schild und Karte zeigen Gegner, Beute und Währung des Nachbarraums, fernere Räume sind unbekannt")
+	var verborgen: bool = _feld(einsatz, karte.start) == "Kampf"
+	for seite: int in erster.nachbarn:
+		verborgen = verborgen and _schild(einsatz, seite) == "?"
+	for feld: Label in einsatz._karten_felder:
+		verborgen = verborgen and feld.text in ["?", "Kampf"]
+	pruefe(verborgen and einsatz._karten_felder.size() == HoellenEinsatz.KARTEN_REIHEN * werte.hoelle_spalten,
+			"Schilder und Karte verraten weder Gegner noch Beute der Räume, der Raum des Helden steht als „Kampf“ auf der Karte")
 
 	# Solange Gegner im Raum sind, hält das Tor.
 	_stelle(einsatz, HINTEN, 1.5)
@@ -432,6 +431,8 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 			and einsatz._meldung.text == "Raum geräumt · Energie +%s" % einsatz._zahl(erster.beute)
 			and welt.tag == 0 and welt.erz == erz_vorher and welt.held.energie == energie_vorher,
 			"Der Held trägt die Energie des Raums, die Welt ist noch unverändert")
+	pruefe(_feld(einsatz, karte.start) == "geräumt" and _schild(einsatz, HINTEN) == "?" and _feld(einsatz, zweiter.platz) == "?",
+			"Die Karte nennt den Raum des Helden jetzt geräumt, der Raum dahinter bleibt verborgen")
 	pruefe(_tore_offen(einsatz, true) and _hinweis(einsatz).contains("Die Ausgänge sind offen")
 			and _hinweis(einsatz).contains("Getragene Beute: Energie %s · Erz 0,0" % einsatz._zahl(erster.beute))
 			and _hinweis(einsatz).contains("F – Rückkehr-Ritual: den Kreis %d Sekunden" % ceili(einsatz.ritual_dauer_jetzt())),
@@ -512,19 +513,18 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 			"Nach dem Ritual bleibt die angezeigte Einsatzzeit stehen")
 
 
-## Happy Path der Funde: Der zweite Raum bringt einen Gegenstand. Das Schild zeigt
-## ihn vorher, geräumt trägt ihn der Held, und nach dem Ritual liegt er im Rucksack.
+## Happy Path der Funde: Der zweite Raum bringt einen Gegenstand. Kein Schild
+## kündigt ihn an, geräumt trägt ihn der Held, und nach dem Ritual liegt er im Rucksack.
 func _teste_fund_im_zweiten_raum() -> void:
 	var werte: KampfWerte = _werte()
 	werte.hoelle_gegenstand_chance_je_reihe = 0.4
-	# Eine Welt, deren Karte im Startraum und rechts davon keinen, dahinter einen Gegenstand hat.
+	# Eine Welt, deren Karte im Startraum keinen, dahinter einen Gegenstand hat.
 	var welt: Welt = null
 	for seed_wert in 200:
 		var probe := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
 		var probe_karte := Raumkarte.new(werte, probe.werte, 1, hash([probe.seed_wert, probe.tag]))
 		var start: Raumkarte.Raum = probe_karte.raum(probe_karte.start)
-		if _energie(probe) != null and start.gegenstand.is_empty() and probe_karte.raum(start.nachbarn[RECHTS]).gegenstand.is_empty() \
-				and not probe_karte.raum(start.nachbarn[HINTEN]).gegenstand.is_empty():
+		if _energie(probe) != null and start.gegenstand.is_empty() and not probe_karte.raum(start.nachbarn[HINTEN]).gegenstand.is_empty():
 			welt = probe
 			break
 	pruefe(welt != null, "Eine Welt mit einem Gegenstand nur im Raum hinter dem Start findet sich")
@@ -534,13 +534,10 @@ func _teste_fund_im_zweiten_raum() -> void:
 	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
 	var erster: Raumkarte.Raum = _raum(einsatz)
 	var zweiter: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[HINTEN])
-	var rechts: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[RECHTS])
 	var text: String = HoellenEinsatz.gegenstand_text(zweiter.gegenstand)
 	pruefe(text == "%s, %s" % [HoellenEinsatz.PLATZ_TEXTE[zweiter.gegenstand["platz"]], HoellenEinsatz.SELTENHEIT_TEXTE[zweiter.gegenstand["seltenheit"]]]
-			and _schild(einsatz, HINTEN) == "%s\n%s\n%s" % [einsatz._gegner_text(zweiter), _beute_text(einsatz, zweiter), text]
-			and _feld(einsatz, zweiter.platz) == _schild(einsatz, HINTEN)
-			and _schild(einsatz, RECHTS) == "%s\n%s" % [einsatz._gegner_text(rechts), _beute_text(einsatz, rechts)],
-			"Das Schild eines Raums mit Gegenstand nennt Platz und Seltenheit (%s), das eines Raums ohne nennt keinen" % text)
+			and _schild(einsatz, HINTEN) == "?" and _feld(einsatz, zweiter.platz) == "?" and _schild(einsatz, RECHTS) == "?",
+			"Schild und Karte kündigen den Gegenstand im Raum dahinter nicht an (%s)" % text)
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	pruefe(einsatz.funde.is_empty() and not einsatz._meldung.text.contains("Fund") and not _hinweis(einsatz).contains("Funde"),
 			"Ein Raum ohne Gegenstand bringt keinen Fund")
@@ -742,7 +739,8 @@ func _teste_ohne_ende() -> void:
 		summe += eine
 	pruefe(is_equal_approx(einsatz.beute(), werte.hoelle_beute_je_staerke * summe) and einsatz._info.text.contains("Reihe 5")
 			and einsatz.karten_raum(0).platz == Vector2i(0, 5) and einsatz.karten_raum(2).platz == Vector2i(0, 3)
-			and _feld(einsatz, Vector2i(0, 5)) == _schild(einsatz, HINTEN) and _feld(einsatz, Vector2i(0, 3)) == "geräumt",
+			and _schild(einsatz, HINTEN) == "?" and _feld(einsatz, Vector2i(0, 5)) == "?"
+			and _feld(einsatz, Vector2i(0, 4)) == "geräumt" and _feld(einsatz, Vector2i(0, 3)) == "geräumt",
 			"Die Beute wächst mit der Stärke, die Karte im Bild zeigt die Reihen um den Helden")
 	await _klick("rueckkehr")
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.RITUAL

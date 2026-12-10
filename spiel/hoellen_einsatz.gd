@@ -4,8 +4,9 @@ extends Einsatz
 ## Ende. Jeder Raum hat mehrere Ausgänge. Sie öffnen sich, sobald der Raum
 ## geräumt ist, und der Held läuft frei hindurch: Je nach Weg trifft er andere
 ## Gegner und findet andere Beute. Ein Raum bringt entweder Erz für die Basis
-## oder Energie für den Helden, manche Räume dazu einen Gegenstand. Das Schild
-## am Ausgang zeigt beides vorher. Nach hinten werden die Räume immer
+## oder Energie für den Helden, manche Räume dazu einen Gegenstand. Was in
+## einem Raum wartet, sieht der Held erst darin: Schilder und Karte nennen nur
+## geräumte Räume. Nach hinten werden die Räume immer
 ## stärker, bis der Held fällt. In jedem geräumten Raum kann er vorher
 ## zurückkehren. Die Rückkehr ist ein Ritual: Der Held hält einen Kreis gegen
 ## Wellen, umso länger, je mehr Beute und Funde er trägt. Der Tod ist der
@@ -24,7 +25,7 @@ enum Phase { KAMPF, FREI, RITUAL, ENDE }
 
 ## So viele Reihen zeigt die Karte im Bild.
 const KARTEN_REIHEN: int = 3
-## Namen der Plätze und Seltenheiten aus SimWerte für Schild, Karte und Meldung.
+## Namen der Plätze und Seltenheiten aus SimWerte für die Meldung eines Funds.
 const PLATZ_TEXTE: Dictionary[String, String] = {
 	"waffe": "Waffe", "ruestung": "Rüstung", "helm": "Helm", "amulett": "Amulett",
 }
@@ -296,15 +297,16 @@ func _gegner_text(raum: Raumkarte.Raum) -> String:
 	return text if raum.brecher == 0 else "%s, %d Brecher" % [text, raum.brecher]
 
 
-## Was in einem Raum wartet, für das Schild über dem Ausgang und die Karte.
+## Was das Schild über einem Ausgang und die Karte von einem Raum zeigen: nur,
+## ob er geräumt ist oder der Held darin kämpft. Gegner, Beute und Gegenstand
+## eines Raums sieht der Held erst darin.
 func _raum_text(raum: Raumkarte.Raum) -> String:
 	if raum.geraeumt:
 		return "geräumt"
-	var text: String = "%s\n%s" % [_gegner_text(raum), _beute_text(raum)]
-	return text if raum.gegenstand.is_empty() else "%s\n%s" % [text, gegenstand_text(raum.gegenstand)]
+	return "Kampf" if raum.platz == platz else "?"
 
 
-## Die Beute eines Raums mit ihrer Währung, etwa „Erz +0,8“.
+## Die Beute eines geräumten Raums mit ihrer Währung, etwa „Erz +0,8“.
 func _beute_text(raum: Raumkarte.Raum) -> String:
 	return "%s +%s" % ["Erz" if raum.bringt_erz else "Energie", _zahl(raum.beute)]
 
@@ -328,8 +330,8 @@ func _baue_raum() -> void:
 
 
 ## Eine Wand mit Nachbarraum bekommt in der Mitte einen Ausgang: zwei
-## Wandstücke, dazwischen ein Tor und darüber ein Schild mit dem, was dahinter
-## wartet. Das Tor ist zu, bis der Raum freigegeben wird.
+## Wandstücke, dazwischen ein Tor und darüber ein Schild, das einen geräumten
+## Raum dahinter nennt. Das Tor ist zu, bis der Raum freigegeben wird.
 func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material) -> void:
 	if not fehler.is_empty() or not _raum().nachbarn.has(seite):
 		super(seite, ort, groesse, material)
@@ -362,8 +364,7 @@ func _baue_anzeige() -> void:
 
 
 ## Die Karte der Höllentiefe: ein Feld je Raum, KARTEN_REIHEN Reihen um den
-## Helden, die tiefste oben, so wie sie im Raum hinten liegt. Lange Texte brechen
-## um, so bleibt die Karte gleich breit und rückt nicht unter die Meldung.
+## Helden, die tiefste oben, so wie sie im Raum hinten liegt.
 func _baue_karte(ebene: CanvasLayer) -> void:
 	var gitter := GridContainer.new()
 	gitter.columns = werte.hoelle_spalten
@@ -375,10 +376,9 @@ func _baue_karte(ebene: CanvasLayer) -> void:
 	ebene.add_child(gitter)
 	for i in KARTEN_REIHEN * werte.hoelle_spalten:
 		var feld: Label = _text(13, Color(0.95, 0.9, 0.85))
-		feld.custom_minimum_size = Vector2(124.0, 46.0)
+		feld.custom_minimum_size = Vector2(76.0, 32.0)
 		feld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		feld.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		feld.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		gitter.add_child(feld)
 		_karten_felder.append(feld)
 
@@ -392,22 +392,23 @@ func karten_raum(feld: int) -> Raumkarte.Raum:
 	return karte.raum(Vector2i(feld % werte.hoelle_spalten, unterste + KARTEN_REIHEN - 1 - zeile))
 
 
-## Bekannt sind die Räume, die der Held betreten hat, und ihre Nachbarn. Der
-## Raum des Helden ist hell umrandet.
+## Die Karte zeigt die Lage der Räume, nicht ihren Inhalt: grau die geräumten,
+## rot die Räume, in die ein Ausgang aus einem betretenen Raum führt, hell
+## umrandet den Raum des Helden.
 func _aktualisiere_karte() -> void:
 	for i in _karten_felder.size():
 		var raum: Raumkarte.Raum = karten_raum(i)
-		var bekannt: bool = raum.geraeumt or raum.platz == platz
+		var erreichbar: bool = raum.platz == platz
 		for nachbar: Vector2i in raum.nachbarn.values():
-			bekannt = bekannt or karte.raum(nachbar).geraeumt or nachbar == platz
+			erreichbar = erreichbar or karte.raum(nachbar).geraeumt or nachbar == platz
 		var flaeche := StyleBoxFlat.new()
 		flaeche.bg_color = Color(0.05, 0.04, 0.04, 0.6)
 		if raum.geraeumt:
 			flaeche.bg_color = Color(0.16, 0.18, 0.2, 0.85)
-		elif bekannt:
+		elif erreichbar:
 			flaeche.bg_color = Color(0.36, 0.08, 0.05, 0.85)
 		if raum.platz == platz:
 			flaeche.set_border_width_all(3)
 			flaeche.border_color = Color(1.0, 0.85, 0.6)
-		_karten_felder[i].text = _raum_text(raum) if bekannt else "?"
+		_karten_felder[i].text = _raum_text(raum)
 		_karten_felder[i].add_theme_stylebox_override("normal", flaeche)

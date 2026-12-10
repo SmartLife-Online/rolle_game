@@ -119,7 +119,7 @@ Starten mit `godot --path . res://spiel/hoellen_einsatz.tscn`. Der Einsatz führ
 
 - Die Räume bilden eine Karte ohne Ende, jeder hat mehrere Ausgänge. Im Kampf sind sie durch Tore verschlossen. Ist der Raum geräumt, bringt er Beute, entweder Energie für den Helden oder Erz für die Basis, die Tore öffnen sich, und der Held läuft frei hindurch, auch zurück. Mit jeder weiteren Reihe steigen die Gesamtstärke der Gegner und die Beute pro Raum ohne Obergrenze. Wer nicht zurückkehrt, fällt irgendwann.
 - Manche Räume bringen einen Gegenstand, weiter hinten häufiger und bessere. Geräumt gibt der Raum ihn dem Helden als Fund.
-- Das Schild über jedem Ausgang und die Karte oben rechts zeigen Gegner und Beute der Nachbarräume mit ihrer Währung, bei einem Gegenstand auch Platz und Seltenheit. So entscheidet der Weg über Risiko, Energie oder Erz und Funde.
+- Was in einem Raum wartet, sieht der Held erst darin. Das Schild über jedem Ausgang nennt nur, ob der Raum dahinter geräumt ist. Die Karte oben rechts zeigt die Lage der Räume: „Kampf“ für den Raum des Helden, „geräumt“ und „?“.
 - In jedem geräumten Raum beginnt **F** das Rückkehr-Ritual.
 - Rückkehr-Ritual: Der Held hält den violetten Kreis in der Raummitte gegen Wellen. Die Zeit läuft nur, solange er im Kreis steht, und sie wächst mit der getragenen Beute und jedem Fund. Nach der Rückkehr hat der Held die Energie und die Basis das Erz, die Funde liegen im Rucksack und lassen sich im Heldenbogen anlegen.
 - Der Tod ist der Notrückruf. Was von der getragenen Beute ankommt, rechnet die Welt. Von den Funden geht der Anteil `tod_beute_verlust` aus `sim/sim_werte.gd` verloren, aufgerundet. Welche, würfelt die Welt. Ruft ein Endkampf den Helden zurück oder endet die Welt, bleiben Beute und Funde in der Hölle.
