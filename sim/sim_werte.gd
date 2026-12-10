@@ -126,6 +126,11 @@ var beute_streuung: float = 0.25
 var beute_anteil: Dictionary[String, float] = {"energie": 1.0, "nachschub": 0.5, "portal": 0.3, "fuerst": 0.0}
 ## Anteil der Beute, mit dem der Held nach einem Misserfolg zurückkehrt.
 var misserfolg_beute: float = 0.4
+## Energie, die ein ganz gehaltener Verteidigungseinsatz dem Helden bringt,
+## bewusst weniger als die Energie aus einem Einsatz in der Hölle. Erz und
+## Gegenstände bringt nur die Hölle. Im Spiel wächst sie mit der gehaltenen
+## Zeit. Im Bot-Lauf mindern Misserfolg und Tod sie wie die Beute der Hölle.
+var verteidigung_energie: float = 2.0
 var befestigung_je_erz: float = 4.0
 var uebergang_kosten: Array[float] = [0.0, 0.0, 3.0, 8.0]
 
@@ -301,6 +306,8 @@ func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]
 				return "kraft_kosten muss mindestens %s betragen." % KRAFT_MIN_KOSTEN
 			if name_wert == "kraft_kostenanstieg" and zahl < 0.0:
 				return "kraft_kostenanstieg braucht einen Zuwachs ab 0."
+			if name_wert == "verteidigung_energie" and zahl < 0.0:
+				return "verteidigung_energie braucht eine Menge ab 0."
 			aenderungen[name_wert] = zahl
 		TYPE_INT:
 			if not text.is_valid_int():

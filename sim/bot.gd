@@ -59,7 +59,9 @@ func bewerte(welt: Welt, option: Option) -> float:
 		var entlastung: float = welt.front.verlust(druck, staerke) - welt.front.verlust(druck, staerke + held.verteidigungsstaerke())
 		# Ein geschlossener Durchbruch erspart dessen restlichen Zusatzverlust.
 		var geschlossen: float = werte.verteidigung_reparatur + werte.durchbruch_verlust * maxi(0, abschnitt.durchbruch_tage - 1)
-		var gewinn: float = (entlastung + _erfolg(held, 0) * geschlossen) * _wichtigkeit[option.ziel]
+		# Dazu die erwartete Energie des Helden aus dem Einsatz.
+		var gewinn: float = (entlastung + _erfolg(held, 0) * geschlossen) * _wichtigkeit[option.ziel] \
+				+ werte.verteidigung_energie * _beuteanteil(held, 0) * _energiewert()
 		return _je_tag(welt, gewinn, 1, 0)
 	# Einsätze in der Hölle: Wirkung und Befreite bei Erfolg, dazu die erwartete Beute, abzüglich Übergang.
 	var tiefe: int = option.tiefe
@@ -177,7 +179,8 @@ func _erfolg(held: SimHeld, index: int) -> float:
 	return (1.0 - held.todeschance(index)) * held.erfolgschance(index)
 
 
-## Erwarteter Anteil der Beute, der in der Basis ankommt, wie ihn Welt._hoellen_einsatz verteilt.
+## Erwarteter Anteil der Beute, der in der Basis ankommt, wie ihn Welt._hoellen_einsatz
+## und Welt._verteidigungsenergie verteilen.
 func _beuteanteil(held: SimHeld, index: int) -> float:
 	var tod: float = held.todeschance(index)
 	var erfolg: float = held.erfolgschance(index)

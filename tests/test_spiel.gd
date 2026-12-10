@@ -636,6 +636,8 @@ func _teste_welt_bis_zum_ende() -> void:
 	var ausgaenge: bool = true
 	var erwartet: Array[PackedStringArray] = []
 	var erfolge: int = 0
+	var belohnt: int = 0
+	var lohn: bool = true
 	for runde in 500:
 		if not welt.ende.is_empty():
 			break
@@ -658,12 +660,15 @@ func _teste_welt_bis_zum_ende() -> void:
 		wechsel = wechsel and not spiel.schirm.visible
 		var art: String = AUSGAENGE[gespielt % AUSGAENGE.size()]
 		gespielt += 1
+		var energie_vorher: float = welt.held.energie
 		await _spiele(spiel, art)
 		var csv_ausgang: String = art if welt.ende.is_empty() else "weltende"
 		if einsatz is VerteidigungsEinsatz:
 			verteidigt += 1
 			if csv_ausgang == "erfolg":
 				erfolge += 1
+				belohnt += 1
+				lohn = lohn and is_equal_approx(welt.held.energie, energie_vorher + welt.werte.verteidigung_energie)
 		erwartet.append(PackedStringArray([einsatz.option.art, str(einsatz.option.tiefe), csv_ausgang]))
 		ausgaenge = ausgaenge and einsatz.ausgang != null and einsatz.ausgang.art == art and einsatz.fehler.is_empty()
 		await _klick("weiter")
@@ -677,6 +682,7 @@ func _teste_welt_bis_zum_ende() -> void:
 	pruefe(welt.statistik["energie"] + welt.statistik["verteidigen"] == gespielt and welt.statistik["verteidigen"] == verteidigt
 			and verteidigt > 0 and verteidigt < gespielt,
 			"Die Welt zählt jeden gespielten Einsatz: %d in der Hölle, %d zur Verteidigung" % [gespielt - verteidigt, verteidigt])
+	pruefe(lohn and belohnt > 0, "Jede gehaltene Verteidigung bringt dem Helden die Energie aus den Werten der Welt (%d Einsätze)" % belohnt)
 	pruefe(welt.held.tode > 0 and regeneriert > 0 and welt.statistik["tage_regeneration"] == regeneriert,
 			"Nach jedem Tod laufen die Tage der Regeneration im Strategie-Teil ab (%d Tode, %d Tage)" % [welt.held.tode, regeneriert])
 	_pruefe_csv(welt, erwartet, verteidigt, erfolge)

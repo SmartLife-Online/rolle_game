@@ -28,7 +28,8 @@ class Ausgang:
 	## "erfolg", "misserfolg" oder "tod".
 	var art: String
 	## Beute, die der Held bei der Rückkehr oder beim Tod trägt: Energie für ihn
-	## selbst und Erz für die Basis. Ein Verteidigungseinsatz bringt keine.
+	## selbst und Erz für die Basis. Ein Verteidigungseinsatz bringt nur Energie,
+	## höchstens SimWerte.verteidigung_energie.
 	var energie: float
 	var erz: float
 	## Gegenstände, die der Held trägt (sim/gegenstand.gd). Ein Verteidigungseinsatz bringt keine.
@@ -351,8 +352,10 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 		return "Unbekannter Ausgang: %s" % gespielt.art
 	if not (_ist_menge(gespielt.energie) and _ist_menge(gespielt.erz)):
 		return "Die Beute eines Ausgangs sind Mengen ab 0, nicht %s Energie und %s Erz." % [gespielt.energie, gespielt.erz]
-	if option.art == "verteidigen" and gespielt.energie + gespielt.erz > 0.0:
-		return "Ein Verteidigungseinsatz bringt keine Beute."
+	if option.art == "verteidigen" and gespielt.erz > 0.0:
+		return "Ein Verteidigungseinsatz bringt kein Erz."
+	if option.art == "verteidigen" and gespielt.energie > werte.verteidigung_energie:
+		return "Ein Verteidigungseinsatz bringt höchstens %s Energie, nicht %s." % [werte.verteidigung_energie, gespielt.energie]
 	if option.art == "verteidigen" and not gespielt.funde.is_empty():
 		return "Ein Verteidigungseinsatz bringt keine Funde."
 	for i in gespielt.funde.size():
@@ -397,13 +400,29 @@ func _verteidigen(abschnitt: Front.Abschnitt, gespielt: Ausgang) -> void:
 	held.verteidigt = -1
 	if not ende.is_empty():
 		return
+	# Was der Held gewonnen hat, meldet das Spiel. Der Bot-Lauf rechnet es aus.
+	var energie: float = gespielt.energie if gespielt != null else _verteidigungsenergie(ausgang)
 	if ausgang == "tod":
-		_held_stirbt(0, gespielt, 0.0, 0.0)
-	elif ausgang == "erfolg" and not abschnitt.gefallen:
+		_held_stirbt(0, gespielt, energie, 0.0)
+		return
+	_liefere_ab(energie, 0.0, gespielt)
+	if ausgang == "erfolg" and not abschnitt.gefallen:
 		abschnitt.zustand = minf(100.0, abschnitt.zustand + werte.verteidigung_reparatur)
 		if abschnitt.durchbruch_tage > 0:
 			statistik["durchbrueche_geschlossen"] += 1
 		abschnitt.durchbruch_tage = 0
+
+
+## Energie des Helden aus einem Verteidigungseinsatz im Bot-Lauf: voll bei
+## Erfolg, gemindert nach einem Misserfolg, beim Tod ein zufälliger Teil, wie
+## bei der Beute der Hölle. Ohne Energie aus der Verteidigung gibt der Zufall
+## der Welt dafür keine Zahl her.
+func _verteidigungsenergie(ausgang: String) -> float:
+	if werte.verteidigung_energie <= 0.0:
+		return 0.0
+	if ausgang == "tod":
+		return werte.verteidigung_energie * rng.randf()
+	return werte.verteidigung_energie * (1.0 if ausgang == "erfolg" else werte.misserfolg_beute)
 
 
 func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:

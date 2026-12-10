@@ -132,6 +132,7 @@ Starten mit `godot --path . res://spiel/verteidigungs_einsatz.tscn`. Der Held h�
 
 - Der Held hält den violetten Kreis in der Raummitte gegen Wellen aus Imps und Brechern. Die Zeit läuft nur, solange er im Kreis steht. Die Wellen kommen in festem Abstand, jede Welle nach der ersten heilt ihn etwas.
 - Am Tag des Einsatzes kann der Durchbruch von selbst auslaufen oder mit der Linie fallen. Hält der Held den Kreis lange genug, schließt die Welt einen noch offenen Durchbruch, sofern sie weiterläuft. Stirbt der Held, bleibt ein offener Durchbruch bestehen. Geht die Welt weiter, beginnt seine Regeneration.
+- Der Einsatz bringt dem Helden Energie, weniger als die Hölle: Sie wächst mit der gehaltenen Zeit bis `verteidigung_energie` aus `sim/sim_werte.gd`. Bild und Ergebnis zeigen sie, die Basis nennt den Höchstwert am Knopf des Einsatzes. Stirbt der Held, geht von ihr der Anteil `tod_beute_verlust` verloren. Erz und Gegenstände bringt der Einsatz nicht. Endet die Welt am Tag des Einsatzes, verfällt sie.
 - Die Welt bietet den Einsatz nur für einen Abschnitt mit offenem Durchbruch an. Ohne ihn beginnt der Einsatz nicht und nennt den Grund.
 - Alle Werte stehen in `kampf_probe/kampf_werte.gd`, Abschnitt „Verteidigung am Durchbruch“. Das Halten des Kreises teilt der Einsatz mit dem Rückkehr-Ritual (`spiel/einsatz.gd`).
 - Eingebettet wird er wie der Einsatz in der Hölle: `welt` und `option` setzen, `beendet` verbinden. Als eigene Szene gestartet legt er eine neue Welt mit einem offenen Durchbruch im ersten Abschnitt an und startet mit R einen neuen Einsatz.

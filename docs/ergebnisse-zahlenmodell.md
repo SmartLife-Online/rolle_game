@@ -411,3 +411,71 @@ Basis und Held haben getrennte Währungen: Erz bezahlt die Befestigung, Energie 
 Kurzer Lauf mit Seed 1, mittlerem Profil und Account-Stufe 0, voller Lauf und `--vergleich` mit je 1.000 Welten für die Seeds 1, 7001 und 20001 stimmen mit dem Stand vor T44 überein: Die CSV-Dateien sind bytegleich, die Tabellen des Vergleichs gleich.
 
 Bei allen drei Seeds bleiben dieselben Zielwerte verfehlt wie nach T43. Die erste Welt dauert beim mittleren Profil mit gemischter Strategie auf Stufe 0 im Mittel 41,9 bis 42,6 Spieltage (Ziel 35 bis 40). Mit starkem Profil und gemischter Strategie beträgt die Siegquote 2,4 bis 2,7 % auf Account-Stufe 0 (Ziel höchstens 1 %) und 17,9 bis 20,6 % auf Stufe 8 (Ziel 7 bis 13 %).
+
+## 10. Dezember 2026 – Energie aus Verteidigungseinsätzen (T45)
+
+Grund: Auch ein Verteidigungseinsatz soll dem Helden Energie bringen, weniger als ein Einsatz in der Hölle (Konzept 4).
+
+### Die Regel im Modell
+
+- Ein ganz gehaltener Verteidigungseinsatz bringt dem Helden `verteidigung_energie` = 2 Energie, kein Erz und keinen Gegenstand. Zum Vergleich: Ein Einsatz in Tiefe 1 bringt im Mittel 8 Beute, davon sammelt der Bot 3,2 als Energie.
+- Im Bot-Lauf gibt es sie voll bei Erfolg, nach einem Misserfolg gemindert um `misserfolg_beute`. Beim Tod trägt der Held einen zufälligen Teil und verliert davon `tod_beute_verlust`, wie bei der Beute der Hölle.
+- Der Bot rechnet die erwartete Energie in seine Wahl des Einsatzes ein.
+- Beim Wert 0 würfelt die Welt dafür keine Zahl.
+
+### Zielwerte vor und nach der Regel
+
+Je Seed 1.000 Welten je Kombination. Mittleres Profil, gemischt, Account-Stufe 0, soweit nicht anders angegeben. Je Zelle: Stand nach T44 → mit 2 Energie je Verteidigung.
+
+| Kriterium | Ziel | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---|---|---|---|
+| Spieltage der ersten Welt | 35–40 | 42,4 ✗ → 43,2 ✗ | 42,6 ✗ → 42,9 ✗ | 41,9 ✗ → 42,7 ✗ |
+| Vorsprung vor reiner Verteidigung | ≥ 20 % | 31 % → 32 % | 31 % → 31 % | 29 % → 30 % |
+| Vorsprung vor reiner Hölle (zugleich Abstand beste zu schlechtester Strategie) | ≥ 20 % bzw. ≥ 30 % | 37 % → 40 % | 36 % → 37 % | 36 % → 39 % |
+| Tode je Welt | 4–6 | 4,2 → 4,2 | 4,2 → 4,2 | 4,1 → 4,1 |
+| Aufholquote | 25–42 % | 27 % → 26 % | 25 % → 26 % | 25 % → 29 % |
+| Höchste Siegquote auf Account-Stufe 0, gemischt | ≤ 1 % | 2,4 % ✗ → 3,0 % ✗ | 2,5 % ✗ → 2,9 % ✗ | 2,7 % ✗ → 2,9 % ✗ |
+| Siegquote stark, gemischt, Account-Stufe 8 | 7–13 % | 17,9 % ✗ → 22,0 % ✗ | 20,6 % ✗ → 21,2 % ✗ | 20,4 % ✗ → 23,1 % ✗ |
+| Mittlere Heldenstufe | etwa 8–10 (Plan 4a) | 10,8 → 13,5 | 11,0 → 13,5 | 10,6 → 13,5 |
+
+Kein Zielwert kippt. Verfehlt bleiben bei allen drei Seeds dieselben drei wie nach T44, alle etwas weiter vom Ziel: die Dauer der ersten Welt (42,7 bis 43,2 Spieltage), die Siegquote auf Account-Stufe 0 beim starken Profil (2,9 bis 3,0 %) und die Siegquote des starken Profils auf Account-Stufe 8 (21,2 bis 23,1 %).
+
+Am stärksten wirkt die Regel auf die Heldenstufe: Die gemischte Welt hat etwa neun Verteidigungseinsätze (43 % von 21,9 Einsätzen), der Held erreicht damit 13,5 statt 10,6 bis 11,0 Stufen und liegt weiter über den acht bis zehn aus Plan 4a. Wer nur verteidigt, erreicht 6,9 statt 3,0 Stufen und überlebt 0,2 bis 0,5 Tage länger. „Nur Hölle“ bleibt gleich.
+
+### Andere Höhen
+
+Seed 1, 1.000 Welten je Kombination, mit `--setze "verteidigung_energie=…"`. Mittleres Profil, gemischt, Account-Stufe 0, soweit nicht anders angegeben.
+
+| Energie je Verteidigung | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| Spieltage der ersten Welt | 42,4 | 42,7 | 43,2 | 43,5 | 43,6 |
+| Mittlere Heldenstufe | 10,8 | 12,1 | 13,5 | 14,7 | 15,9 |
+| Vorsprung vor Verteidigung / Hölle | 31 / 37 % | 31 / 38 % | 32 / 40 % | 32 / 40 % | 32 / 41 % |
+| Tode je Welt | 4,2 | 4,2 | 4,2 | 4,1 | 4,1 |
+| Aufholquote | 27 % | 27 % | 26 % | 25 % | 30 % |
+| Siegquote stark, Account-Stufe 0 | 2,4 % | 2,5 % | 3,0 % | 3,5 % | 3,3 % |
+| Siegquote stark, Account-Stufe 8 | 17,9 % | 19,0 % | 22,0 % | 21,2 % | 21,2 % |
+
+Jede Energie je Verteidigung bringt etwa 1,3 Heldenstufen und 0,3 Spieltage. Bei keiner Höhe kippt ein weiterer Zielwert. Der Wert 1 stört das Modell am wenigsten, der Startwert 2 ist als Lohn deutlicher: Im Spiel bezahlt er fast die erste Stufe (2,3 Energie).
+
+### Vergleich der Regeln
+
+Mittleres Profil, Account-Stufe 0, 1.000 Welten je Strategie und Variante. Je Zelle die Seeds 1 / 7001 / 20001. Der Vorsprung bezieht sich auf die bessere der beiden reinen Strategien.
+
+| Variante | Tage gemischt | Vorsprung gemischt | Tode | Aufholquote |
+|---|---|---|---|---|
+| Alle Regeln | 43,2 / 42,9 / 42,7 | 32 / 31 / 30 % | 4,2 / 4,2 / 4,1 | 26 / 26 / 29 % |
+| Ohne kürzere Front | 38,9 / 38,9 / 38,4 | 29 / 29 / 28 % | 3,8 / 3,8 / 3,8 | 27 / 26 / 26 % |
+| Ohne Flüchtlinge | 39,6 / 39,6 / 39,4 | 31 / 32 / 32 % | 3,9 / 3,9 / 3,8 | 23 / 22 / 23 % |
+| Ohne Rivalen des Fürsten | 40,2 / 40,0 / 40,3 | 36 / 36 / 37 % | 3,9 / 3,9 / 3,9 | 11 / 11 / 11 % |
+| Ohne Versorgung | 39,8 / 40,4 / 40,2 | 26 / 28 / 28 % | 3,9 / 3,9 / 3,9 | 23 / 28 / 19 % |
+| Ohne Befreite | 41,4 / 41,4 / 41,5 | 26 / 27 / 26 % | 4,1 / 4,1 / 4,0 | 20 / 22 / 26 % |
+| Ohne Ausrüstung | 41,0 / 41,2 / 41,3 | 25 / 26 / 26 % | 4,3 / 4,3 / 4,3 | 26 / 23 / 27 % |
+
+Die bremsenden Regeln wirken wie nach T44: Jede Variante dauert 0 bis 1 Tag länger, der Vorsprung der gemischten Strategie ändert sich um höchstens 2 Punkte.
+
+### Ohne die Regel
+
+Mit `--setze "verteidigung_energie=0"` ist die CSV bytegleich zum Stand nach T44: beim kurzen Lauf mit Seed 1 und beim vollen Lauf mit den Seeds 1, 7001 und 20001.
+
+Der kurze Lauf mit Seed 1 ergibt mit der Regel 43,4 Spieltage und 13,2 Heldenstufen für die erste Welt, ohne sie 42,2 und 10,4.

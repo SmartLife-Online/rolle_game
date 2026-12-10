@@ -3,7 +3,8 @@ extends Einsatz
 ## Der Verteidigungseinsatz am Durchbruch: Der Held hält an der Front einen
 ## Kreis gegen Wellen aus Imps und Brechern. Die Zeit läuft nur, solange er im
 ## Kreis steht. Hält er ihn lange genug, meldet der Einsatz Erfolg an die Welt.
-## Fällt er, meldet der Einsatz den Tod des Helden.
+## Fällt er, meldet der Einsatz den Tod des Helden. Mit der gehaltenen Zeit
+## gewinnt der Held Energie, weniger als in der Hölle (energie()).
 ##
 ## Die Anbindung an die Welt und das Halten des Kreises kommen aus einsatz.gd,
 ## Kampf, Figuren und Raum aus der Kampf-Probe. Alle Werte stehen im Abschnitt
@@ -27,6 +28,14 @@ func _ready() -> void:
 		return
 	_beginne_halten(werte.verteidigung_dauer)
 	zeige_meldung("Durchbruch in Abschnitt %d" % (option.ziel + 1), 1.5)
+
+
+## Energie, die der Held bis jetzt gewonnen hat. Sie wächst mit der gehaltenen
+## Zeit bis SimWerte.verteidigung_energie für den ganz gehaltenen Kreis.
+func energie() -> float:
+	if halte_dauer <= 0.0:
+		return 0.0
+	return welt.werte.verteidigung_energie * clampf(gehalten / halte_dauer, 0.0, 1.0)
 
 
 func _starte_zufall() -> void:
@@ -53,7 +62,8 @@ func _spiel_laeuft() -> bool:
 func _spielablauf(delta: float) -> void:
 	var gehalten_bis_zum_ende: bool = _halte(delta, werte.verteidigung_wellen_abstand, werte.verteidigung_imps_je_welle,
 			werte.verteidigung_brecher_jede_welle, werte.verteidigung_heilung_je_welle)
-	_zeige_hinweis("Durchbruch in Abschnitt %d: %s" % [option.ziel + 1, _halte_text()])
+	_zeige_hinweis("Durchbruch in Abschnitt %d: %s · Energie %s von %s" % [
+			option.ziel + 1, _halte_text(), _zahl(energie()), _zahl(welt.werte.verteidigung_energie)])
 	if gehalten_bis_zum_ende:
 		_schliesse_ab("erfolg")
 
@@ -62,7 +72,8 @@ func _held_gestorben() -> void:
 	_schliesse_ab("tod")
 
 
-## Meldet den Ausgang der Welt. Ob sich der Durchbruch schließt und wie lange
+## Meldet den Ausgang der Welt mit der gewonnenen Energie. Ob sich der
+## Durchbruch schließt, wie viel Energie nach einem Tod ankommt und wie lange
 ## der Held regeneriert, rechnet die Welt.
 func _schliesse_ab(art: String) -> void:
 	if ausgang != null:
@@ -74,7 +85,7 @@ func _schliesse_ab(art: String) -> void:
 	var durchbruch_tage_vorher: int = abschnitt.durchbruch_tage
 	var endkaempfe_vorher: int = welt.statistik["endkaempfe"]
 	var geschlossene_durchbrueche_vorher: int = welt.statistik["durchbrueche_geschlossen"]
-	ausgang = Welt.Ausgang.new(art)
+	ausgang = Welt.Ausgang.new(art, energie())
 	fehler = welt.fuehre_aus(option, ausgang)
 	var meldung: String = "Punkt gehalten" if art == "erfolg" else "Gefallen am Durchbruch"
 	var zeilen: PackedStringArray = []
@@ -105,6 +116,13 @@ func _schliesse_ab(art: String) -> void:
 			zeilen.append("Die letzte Linie von Abschnitt %d ist heute gefallen, der Durchbruch mit ihr." % nummer)
 		else:
 			zeilen.append("Der Durchbruch in Abschnitt %d endet heute von selbst." % nummer)
+		# Energie, die im Bild als 0,0 stünde, bekommt keine Zeile.
+		var nennenswert: bool = _zahl(ausgang.energie) != _zahl(0.0)
+		if nennenswert and ausgang.energie_angekommen < ausgang.energie:
+			zeilen.append("Der Held gewinnt %s von %s Energie, der Rest geht mit dem Tod verloren." % [
+					_zahl(ausgang.energie_angekommen), _zahl(ausgang.energie)])
+		elif nennenswert:
+			zeilen.append("Der Held gewinnt %s Energie." % _zahl(ausgang.energie))
 	if welt.ende.is_empty() and welt.held.regeneration > 0:
 		zeilen.append("Der Held regeneriert %s." % _tage(welt.held.regeneration))
 	if _eigene_welt:
@@ -119,4 +137,4 @@ func _tage(anzahl: int) -> String:
 
 
 func _info_text() -> String:
-	return "Welle %d   Besiegt %d   Zeit %s" % [halte_welle, besiegt_gesamt, _zeit_text()]
+	return "Welle %d   Besiegt %d   Energie %s   Zeit %s" % [halte_welle, besiegt_gesamt, _zahl(energie()), _zeit_text()]

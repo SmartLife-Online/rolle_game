@@ -17,6 +17,7 @@ func _lauf() -> void:
 	_teste_von_aussen_bis_zum_ende()
 	_teste_von_aussen_wie_bot()
 	_teste_aktionen_von_aussen()
+	_teste_energie_aus_verteidigung()
 	_teste_heldenstufen()
 	_teste_talente()
 	_teste_gegenstaende()
@@ -36,6 +37,59 @@ func _lauf() -> void:
 	_teste_spielstand_nebendatei()
 	_teste_spielstand_fehler()
 	_teste_aufruf()
+
+
+## Der Bot gewinnt beim Verteidigen Energie für den Helden: voll bei Erfolg, gemindert nach
+## Misserfolg und Tod, weniger als in der Hölle. Er rechnet sie in seine Wahl ein.
+func _teste_energie_aus_verteidigung() -> void:
+	var werte := SimWerte.new()
+	var lohn: float = werte.verteidigung_energie
+	pruefe(lohn > 0.0 and lohn < werte.beute[1] * (1.0 - werte.bot_anteil_front),
+			"Ein Verteidigungseinsatz bringt weniger Energie als ein Einsatz in Tiefe 1 dem Helden im Mittel (%.1f zu %.1f)" % [
+			lohn, werte.beute[1] * (1.0 - werte.bot_anteil_front)])
+	var passt: bool = true
+	var ausgaenge: Dictionary[String, int] = {"erfolg": 0, "misserfolg": 0, "tod": 0}
+	for seed_wert in range(1, 61):
+		var bot := Welt.new(werte, seed_wert, "mittel", "gemischt", 0)
+		bot.front.oeffne_durchbruch(bot.front.abschnitte[1])
+		var vorher: float = bot.held.energie
+		bot.fuehre_aus(Option.new("verteidigen", 1))
+		if not bot.ende.is_empty():
+			continue
+		var gewinn: float = bot.held.energie - vorher
+		if bot.held.tode > 0:
+			ausgaenge["tod"] += 1
+			gewinn = bot.held.energie - vorher * (1.0 - werte.tod_energie_verlust)
+			passt = passt and gewinn >= -0.001 and gewinn <= lohn * (1.0 - werte.tod_beute_verlust) + 0.001
+		elif is_equal_approx(gewinn, lohn):
+			ausgaenge["erfolg"] += 1
+			passt = passt and bot.front.abschnitte[1].durchbruch_tage == 0
+		else:
+			ausgaenge["misserfolg"] += 1
+			passt = passt and is_equal_approx(gewinn, lohn * werte.misserfolg_beute) and bot.front.abschnitte[1].durchbruch_tage > 0
+		passt = passt and bot.erz == 0.0 and bot.held.rucksack.is_empty()
+	pruefe(passt and ausgaenge["erfolg"] > 0 and ausgaenge["misserfolg"] > 0 and ausgaenge["tod"] > 0,
+			"Im Bot-Lauf bringt die Verteidigung die volle Energie bei Erfolg, weniger nach Misserfolg und Tod, nie Erz oder Funde (%s)" % [ausgaenge])
+	# Ohne Energie aus der Verteidigung bleibt der Held dabei, wie er war.
+	var ohne_werte := SimWerte.new()
+	ohne_werte.verteidigung_energie = 0.0
+	var unveraendert: bool = true
+	for seed_wert in range(1, 21):
+		var ohne := Welt.new(ohne_werte, seed_wert, "mittel", "gemischt", 0)
+		ohne.front.oeffne_durchbruch(ohne.front.abschnitte[1])
+		var vorher: float = ohne.held.energie
+		ohne.fuehre_aus(Option.new("verteidigen", 1))
+		unveraendert = unveraendert and (ohne.held.tode > 0 or ohne.held.energie == vorher)
+	pruefe(unveraendert, "Mit verteidigung_energie = 0 gewinnt der Held beim Verteidigen keine Energie")
+	# Die Energie hebt den Wert, den der Bot dem Verteidigen gibt.
+	var mit := Welt.new(werte, 3, "mittel", "gemischt", 0)
+	var ohne := Welt.new(ohne_werte, 3, "mittel", "gemischt", 0)
+	var wertungen: Array[float] = []
+	for welt: Welt in [mit, ohne]:
+		welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+		welt.spieler._lage_erfassen(welt)
+		wertungen.append(welt.spieler.bewerte(welt, Option.new("verteidigen", 1)))
+	pruefe(wertungen[0] > wertungen[1], "Der Bot bewertet das Verteidigen mit Energie höher als ohne (%.2f zu %.2f)" % wertungen)
 
 
 ## Ein Profil mit fast festen Ausgängen. SimHeld lässt Tod und Erfolg nie ganz
@@ -274,7 +328,7 @@ func _teste_von_aussen_bis_zum_ende() -> void:
 
 
 ## Führt eine Welt ohne Bot bis zum Ende oder bis zum Tag `bis_tag`. Der Held verteidigt jeden
-## Durchbruch, gewinnt sonst Energie und wartet jeden fünften Tag. Jeder dritte Einsatz der Welt
+## Durchbruch und gewinnt dabei Energie, geht sonst in die Hölle und wartet jeden fünften Tag. Jeder dritte Einsatz der Welt
 ## endet mit dem Tod. Wahr, wenn jede Handlung galt, genau einen Tag kostete und Tod und
 ## Regeneration den Regeln folgten.
 func _fuehre_von_aussen(welt: Welt, bis_tag: int = -1) -> bool:
@@ -300,8 +354,8 @@ func _fuehre_von_aussen(welt: Welt, bis_tag: int = -1) -> bool:
 			# Die Zahl kommt aus der Welt, damit eine geladene Welt dieselben Ausgänge bekommt.
 			var einsaetze: int = welt.statistik["energie"] + welt.statistik["verteidigen"] + 1
 			var art: String = "tod" if einsaetze % 3 == 0 else "erfolg"
-			var beute: float = 5.0 if wahl.art == "energie" else 0.0
-			var ausgang := Welt.Ausgang.new(art, beute, beute)
+			var ausgang := Welt.Ausgang.new(art, 5.0, 5.0) if wahl.art == "energie" \
+					else Welt.Ausgang.new(art, welt.werte.verteidigung_energie)
 			regeln = regeln and welt.fuehre_aus(wahl, ausgang).is_empty()
 			# Ein Endkampf am Thron bricht den Einsatz in der Hölle ab und weckt den Helden.
 			if welt.ende.is_empty() and welt.statistik["endkaempfe"] == endkaempfe:
@@ -412,18 +466,28 @@ func _teste_aktionen_von_aussen() -> void:
 			and welt.front.abschnitte[2].truppen_eigen == truppen[2] + werte.einheit_staerke
 			and welt.front.abschnitte[0].truppen_eigen == truppen[0] and abschnitt.truppen_eigen == truppen[1],
 			"Zuweisen verstärkt nur den gewählten Abschnitt um eine Einheit")
-	# Verteidigen: Nur ein Erfolg schließt den Durchbruch.
+	# Verteidigen: Nur ein Erfolg schließt den Durchbruch. Die gemeldete Energie geht an den
+	# Helden, nach einem Tod nur der Teil, der bleibt. Erz bringt die Verteidigung nicht.
 	for art: String in Welt.AUSGAENGE:
 		var probe := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
 		var durchbruch: Front.Abschnitt = probe.front.abschnitte[1]
 		probe.front.oeffne_durchbruch(durchbruch)
-		var gemeldet: String = probe.fuehre_aus(Option.new("verteidigen", 1), Welt.Ausgang.new(art))
+		var vorher: float = probe.held.energie
+		var verteidigt := Welt.Ausgang.new(art, 1.5)
+		var gemeldet: String = probe.fuehre_aus(Option.new("verteidigen", 1), verteidigt)
 		var zu: bool = durchbruch.durchbruch_tage == 0 and probe.statistik["durchbrueche_geschlossen"] == 1
 		var offen: bool = durchbruch.durchbruch_tage == werte.durchbruch_dauer - 1 and probe.statistik["durchbrueche_geschlossen"] == 0
 		pruefe(gemeldet.is_empty() and probe.tag == 1 and (zu if art == "erfolg" else offen)
 				and probe.held.tode == (1 if art == "tod" else 0)
 				and probe.held.regeneration == (werte.tod_regeneration[0] if art == "tod" else 0),
 				"Gespielter Verteidigungseinsatz mit Ausgang „%s“" % art)
+		var erwartet: float = vorher + 1.5
+		if art == "tod":
+			erwartet = vorher * (1.0 - werte.tod_energie_verlust) + 1.5 * (1.0 - werte.tod_beute_verlust)
+		pruefe(is_equal_approx(probe.held.energie, erwartet) and probe.erz == 0.0
+				and verteidigt.energie_angekommen == (1.5 * (1.0 - werte.tod_beute_verlust) if art == "tod" else 1.5)
+				and verteidigt.erz_angekommen == 0.0,
+				"Verteidigungseinsatz mit Ausgang „%s“: Die gemeldete Energie geht an den Helden, kein Erz an die Basis" % art)
 	# Tod in der Hölle: Energie und getragene Beute gehen anteilig verloren, dann Regeneration.
 	# Das Erz, das die Basis schon hat, bleibt.
 	var tote := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
@@ -918,10 +982,17 @@ func _teste_fehler_von_aussen() -> void:
 			Welt.Ausgang.new("erfolg", 1.0, NAN), Welt.Ausgang.new("tod", 0.0, INF)]:
 		ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(energie, ausgang))
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
-	for beute: Welt.Ausgang in [Welt.Ausgang.new("erfolg", 5.0), Welt.Ausgang.new("erfolg", 0.0, 5.0)]:
-		ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("verteidigen", 1), beute))
 	ungueltig = ungueltig and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("warten"), erfolg))
 	pruefe(ungueltig, "Ein fehlender oder ungültiger Ausgang wird abgelehnt, auch mit ungültigem Erz")
+	var verteidigen := Option.new("verteidigen", 1)
+	var zu_viel := Welt.Ausgang.new("erfolg", werte.verteidigung_energie + 0.1)
+	var mit_erz := Welt.Ausgang.new("erfolg", 1.0, 0.5)
+	var fund: Array[Dictionary] = [{"platz": "helm", "seltenheit": "gewoehnlich", "guete": 1, "boni": [{"attribut": "macht", "betrag": 1}]}]
+	var mit_fund := Welt.Ausgang.new("erfolg", 1.0, 0.0, fund)
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(verteidigen, zu_viel)) and welt.fuehre_aus(verteidigen, zu_viel).contains("höchstens")
+			and _abgelehnt(welt, welt.fuehre_aus.bind(verteidigen, mit_erz)) and welt.fuehre_aus(verteidigen, mit_erz).contains("kein Erz")
+			and _abgelehnt(welt, welt.fuehre_aus.bind(verteidigen, mit_fund)) and welt.fuehre_aus(verteidigen, mit_fund).contains("keine Funde"),
+			"Ein Verteidigungseinsatz mit mehr Energie als in den Werten, mit Erz oder mit Funden wird mit Meldung abgelehnt")
 	var leer := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
 	leer.held.energie = 50.0
 	pruefe(_abgelehnt(leer, leer.befestige.bind(0, 0.0000005)) and _abgelehnt(leer, leer.befestige.bind(0, 1.0)),
@@ -1071,6 +1142,10 @@ func _teste_setze() -> void:
 	var vorher: Array[float] = werte.beute.duplicate()
 	pruefe(not werte.setze("beute=0/10/30").is_empty() and werte.beute == vorher, "Eine Liste mit falscher Länge wird abgelehnt")
 	pruefe(not werte.setze("beute=0/x/30/60").is_empty() and werte.beute == vorher, "Eine Liste mit Text wird abgelehnt")
+	var lohn: float = werte.verteidigung_energie
+	pruefe(werte.setze("verteidigung_energie=-1").contains("Menge ab 0") and werte.verteidigung_energie == lohn
+			and werte.setze("verteidigung_energie=0").is_empty() and werte.verteidigung_energie == 0.0,
+			"--setze lehnt eine negative Energie der Verteidigung ab und nimmt 0 an")
 	pruefe(not werte.setze("grundruck=90").is_empty(), "Ein unbekannter Name wird abgelehnt")
 	pruefe(not werte.setze("sturm_dauer=2.5").is_empty() and werte.sturm_dauer == 4, "Eine Kommazahl für eine ganze Zahl wird abgelehnt")
 	pruefe(not werte.setze("profile=1").is_empty(), "Werte ohne Zahl lassen sich nicht setzen")

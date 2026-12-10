@@ -231,7 +231,7 @@ func _lage_text(abschnitt: Front.Abschnitt) -> String:
 func _einsatz_text(option: Option) -> String:
 	match option.art:
 		"verteidigen":
-			return "Abschnitt %d verteidigen (Durchbruch)" % (option.ziel + 1)
+			return "Abschnitt %d verteidigen (Durchbruch, bis %s Energie)" % [option.ziel + 1, _zahl(welt.werte.verteidigung_energie)]
 		"energie":
 			return "Energie und Erz gewinnen (Hölle, Tiefe %d)" % option.tiefe
 	return str(option)
@@ -301,7 +301,7 @@ func _baue() -> void:
 	var held: VBoxContainer = _feld(unten, "Held")
 	_held_status = _text(held, "HeldStatus")
 	_energie_held = _text(held, "EnergieHeld")
-	_text(held, "EnergieHinweis", &"Hinweis").text = "Energie gewinnt der Held in Räumen der Hölle. Sie bezahlt seine Stufen im Heldenbogen."
+	_text(held, "EnergieHinweis", &"Hinweis").text = "Energie gewinnt der Held in Räumen der Hölle und, weniger, beim Verteidigen. Sie bezahlt seine Stufen im Heldenbogen."
 	_einsaetze = VBoxContainer.new()
 	_einsaetze.name = "Einsaetze"
 	held.add_child(_einsaetze)

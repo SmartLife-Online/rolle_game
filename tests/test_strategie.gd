@@ -110,7 +110,7 @@ func _teste_anzeige() -> void:
 			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: 10,0 · Heldenstufe: 0"
 			and _text(schirm, "Reserve").contains(": 0 ")
 			and _text(schirm, "Rueckhalt").contains(" 50,0 "), "Tag, Seed, Erz der Basis, Energie des Helden, Reserve und Rückhalt stehen im Bild")
-	pruefe(_text(schirm, "ErzHinweis").contains("Befestigung") and _text(schirm, "EnergieHinweis").contains("Stufen")
+	pruefe(_text(schirm, "ErzHinweis").contains("Befestigung") and _text(schirm, "EnergieHinweis").contains("Stufen") and _text(schirm, "EnergieHinweis").contains("beim Verteidigen")
 			and schirm.find_child("Aufteilen", true, false) == null and schirm.find_child("AnteilFront", true, false) == null
 			and schirm.find_child("Beute", true, false) == null,
 			"Je Währung steht, wofür sie gilt, einen Schritt zum Aufteilen der Beute gibt es nicht")
@@ -736,7 +736,7 @@ func _teste_einsatz_und_regeneration() -> void:
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
 	schirm.aktualisiere()
-	pruefe(_einsaetze(schirm) == PackedStringArray(["Abschnitt 2 verteidigen (Durchbruch)", "Energie und Erz gewinnen (Hölle, Tiefe 1)"])
+	pruefe(_einsaetze(schirm) == PackedStringArray(["Abschnitt 2 verteidigen (Durchbruch, bis 2,0 Energie)", "Energie und Erz gewinnen (Hölle, Tiefe 1)"])
 			and _text(schirm, "Lage1").contains("Durchbruch offen noch 5 Tage"),
 			"Ein offener Durchbruch steht im Bild und bietet den Verteidigungseinsatz an")
 	var energie_held: float = welt.held.energie * (1.0 - welt.werte.tod_energie_verlust)
