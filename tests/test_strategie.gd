@@ -13,6 +13,7 @@ func _lauf() -> void:
 	await _teste_aktionen()
 	await _teste_volle_anteile()
 	await _teste_fehler()
+	await _teste_heldenbogen()
 	await _teste_einsatz_und_regeneration()
 	await _teste_ende()
 	await _teste_eigene_welt()
@@ -78,7 +79,7 @@ func _abgelehnt(schirm: StrategieTeil, aktion: Callable) -> bool:
 func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.statistik.duplicate(), welt.held.energie,
-			welt.held.kraft, welt.held.regeneration, welt.held.tode]
+			welt.held.kraft, welt.held.attribute.duplicate(), welt.held.regeneration, welt.held.tode]
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
 				abschnitt.befestigung, abschnitt.durchbruch_tage])
@@ -155,7 +156,7 @@ func _teste_prognose_horizont() -> void:
 			"Erreicht nur die Prognose ohne Sturm den Horizont, zeigt der Bildschirm den frühesten Fall")
 
 
-## Happy Path: Einsatz wählen, Beute aufteilen, befestigen, verbessern, Einheit zuweisen, Tag beenden.
+## Happy Path: Einsatz wählen, Beute aufteilen, befestigen, aufsteigen, Einheit zuweisen, Tag beenden.
 func _teste_aktionen() -> void:
 	var welt: Welt = _neue_welt()
 	var werte: SimWerte = welt.werte
@@ -196,13 +197,14 @@ func _teste_aktionen() -> void:
 	var kosten: float = welt.held.aufstiegskosten()
 	var rueckhalt: String = _text(schirm, "Rueckhalt")
 	energie_held = welt.held.energie
-	_druecke(schirm, "Verbessern")
+	_druecke(schirm, "Ansicht")
+	_druecke(schirm, "Aufsteigen")
+	_druecke(schirm, "Ansicht")
 	pruefe(welt.held.kraft == 1 and is_equal_approx(welt.held.energie, energie_held - kosten),
-			"„Held verbessern“ kostet eigene Energie in der Welt")
-	var verbessern: Button = schirm.find_child("Verbessern", true, false)
-	var preis: String = ("%.1f" % welt.held.aufstiegskosten()).replace(".", ",")
-	pruefe(_text(schirm, "EnergieHeld").ends_with("Heldenstufe: 1") and verbessern.text == "Held verbessern (%s Energie)" % preis
-			and _text(schirm, "Rueckhalt") != rueckhalt, "Danach zeigt der Bildschirm die Stufe, den nächsten Preis und den Rückhalt")
+			"„Aufsteigen“ im Heldenbogen kostet eigene Energie in der Welt")
+	pruefe(_text(schirm, "EnergieHeld") == "Eigene Energie des Helden: %s · Heldenstufe: 1" % Heldenbogen.energie_text(welt.held.energie)
+			and _text(schirm, "Rueckhalt") != rueckhalt and schirm.find_child("Verbessern", true, false) == null,
+			"Zurück in der Basis stehen die Stufe, die Restenergie und der Rückhalt im Bild, „Held verbessern“ gibt es nicht mehr")
 
 	# Fertige Einheiten warten in der Reserve. Bis dahin fällt in dieser Welt keine Linie.
 	for i in 30:
@@ -265,10 +267,104 @@ func _teste_fehler() -> void:
 			"Beute aufteilen ohne Beute oder mit mehr als vorhanden zeigt eine Meldung")
 	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Befestigen1")) and _abgelehnt(schirm, schirm.befestige.bind(1, 99.0)),
 			"Befestigen ohne Energie oder mit mehr als vorhanden zeigt eine Meldung")
-	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Verbessern")), "Verbessern ohne genug eigene Energie zeigt eine Meldung")
 	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, ENERGIE)), "Ein Einsatz ohne angebundenes Spiel zeigt eine Meldung")
 	_druecke(schirm, "TagBeenden")
 	pruefe(_text(schirm, "Meldung").is_empty() and schirm.welt.tag == 1, "Eine Handlung, die gilt, räumt die Meldung ab")
+
+
+## Der Heldenbogen: aufsteigen und Punkte verteilen über die Welt. Was nicht gilt, lehnt sie ab.
+func _teste_heldenbogen() -> void:
+	var welt: Welt = _neue_welt()
+	var kosten: float = welt.held.aufstiegskosten()
+	# Energie für genau eine Stufe.
+	welt.held.energie = kosten + 1.0
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var basis := schirm.find_child("Basis", true, false) as Control
+	var bogen := schirm.find_child("Heldenbogen", true, false) as Heldenbogen
+	var ansicht := schirm.find_child("Ansicht", true, false) as Button
+	pruefe(basis.visible and not bogen.visible and ansicht.text == "Heldenbogen" and bogen is ScrollContainer,
+			"Der Strategie-Teil beginnt in der Basis, der Heldenbogen ist ein eigener Bereich zum Scrollen")
+	schirm.melde("Alte Meldung")
+	var vorher: Array = _abdruck(welt)
+	_druecke(schirm, "Ansicht")
+	pruefe(bogen.visible and not basis.visible and ansicht.text == "Zur Basis" and _text(schirm, "Kopf") == "Heldenbogen · Tag 1 · Seed 3"
+			and _text(schirm, "Meldung").is_empty() and _abdruck(welt) == vorher,
+			"Der Knopf oben wechselt zum Heldenbogen, die Welt bleibt dabei unverändert")
+	pruefe(_text(schirm, "HeldStufe") == "Heldenstufe: 0" and _text(schirm, "HeldEnergie") == "Eigene Energie: %s" % _zahl(kosten + 1.0)
+			and _text(schirm, "HeldKosten") == "Nächste Stufe: %s Energie" % _zahl(kosten)
+			and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 0" and _attribute(schirm) == "Stärke: 0, Zähigkeit: 0, Macht: 0",
+			"Der Heldenbogen zeigt Stufe, eigene Energie, Kosten der nächsten Stufe, freie Punkte und drei Attribute")
+	pruefe(_text(schirm, "HeldRueckhalt").contains("um 0,375, höchstens bis 0."), "Der Hinweis nennt den genauen Rückhaltverlust und seine Untergrenze")
+	var namen: bool = true
+	for schluessel: String in welt.held.attribute:
+		namen = namen and Heldenbogen.ATTRIBUT_NAMEN.has(schluessel)
+	pruefe(namen and Heldenbogen.ATTRIBUT_NAMEN.size() == welt.held.attribute.size(), "Jedes Attribut des Helden hat einen Namen im Bild")
+
+	_druecke(schirm, "Aufsteigen")
+	pruefe(welt.held.kraft == 1 and is_equal_approx(welt.held.energie, 1.0) and _text(schirm, "HeldStufe") == "Heldenstufe: 1"
+			and _text(schirm, "HeldEnergie") == "Eigene Energie: 1,0"
+			and _text(schirm, "HeldKosten") == "Nächste Stufe: %s Energie" % _zahl(welt.held.aufstiegskosten())
+			and welt.held.aufstiegskosten() > kosten and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 2"
+			and _text(schirm, "HeldRueckhalt").ends_with(" %s." % _zahl(welt.rueckhalt)) and _text(schirm, "Meldung").is_empty(),
+			"Nach dem Aufstieg zeigt der Heldenbogen die neue Stufe, die Restenergie, die Kosten der nächsten Stufe und die freien Punkte")
+	_druecke(schirm, "Verteilen_staerke")
+	pruefe(welt.held.attribute["staerke"] == 1 and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 1"
+			and _attribute(schirm) == "Stärke: 1, Zähigkeit: 0, Macht: 0", "Ein verteilter Punkt erscheint sofort")
+	_druecke(schirm, "Verteilen_macht")
+	pruefe(welt.held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 1} and welt.held.freie_attributpunkte() == 0
+			and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 0" and _attribute(schirm) == "Stärke: 1, Zähigkeit: 0, Macht: 1"
+			and _text(schirm, "Meldung").is_empty(), "Nach zwei Punkten zeigt die Ansicht die Attribute der Welt, ohne Meldung")
+
+	welt.held.energie = welt.held.aufstiegskosten() - 0.025
+	schirm.aktualisiere()
+	var verfuegbar: String = _zahl(welt.held.aufstiegskosten() - 0.1)
+	pruefe(_text(schirm, "HeldEnergie") == "Eigene Energie: %s" % verfuegbar
+			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: %s · Heldenstufe: 1" % verfuegbar
+			and _text(schirm, "HeldKosten") == "Nächste Stufe: %s Energie" % _zahl(welt.held.aufstiegskosten()),
+			"Knapp unter den Aufstiegskosten zeigen Basis und Heldenbogen das niedrigere Zehntel")
+	var spielwerte := SimWerte.new()
+	pruefe(_auf_zehnteln(spielwerte.kraft_kosten) and _auf_zehnteln(spielwerte.kraft_kostenanstieg),
+			"Die Aufstiegskosten liegen auf Zehnteln. Sonst passen Heldenbogen.energie_text() und die Kostenzeile "
+			+ "im Heldenbogen nicht mehr zur Regel der Welt und müssen angepasst werden")
+	var texte: PackedStringArray = _texte(bogen)
+	var aufsteigen := bogen.find_child("Aufsteigen", true, false) as Button
+	pruefe(aufsteigen.is_visible_in_tree() and not aufsteigen.disabled, "Aufsteigen bleibt bei fehlender Energie bedienbar")
+	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Aufsteigen")) and _text(schirm, "Meldung").begins_with("Ein Aufstieg kostet ")
+			and _texte(bogen) == texte, "Aufsteigen ohne genug eigene Energie ändert nichts, der Grund steht im Bild")
+	var verteilen := bogen.find_child("Verteilen_zaehigkeit", true, false) as Button
+	pruefe(verteilen.is_visible_in_tree() and not verteilen.disabled, "Punkt auf Zähigkeit bleibt ohne freien Punkt bedienbar")
+	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Verteilen_zaehigkeit"))
+			and _text(schirm, "Meldung") == "Der Held hat keinen freien Attributpunkt." and _texte(bogen) == texte,
+			"Verteilen ohne freien Punkt ändert nichts, der Grund steht im Bild")
+	pruefe(_abgelehnt(schirm, schirm.verteile_attribut.bind("glueck")) and _text(schirm, "Meldung").contains("glueck")
+			and _texte(bogen) == texte, "Ein unbekanntes Attribut lehnt die Welt mit Meldung ab")
+	_druecke(schirm, "Ansicht")
+	pruefe(basis.visible and not bogen.visible and ansicht.text == "Heldenbogen" and _text(schirm, "Kopf") == "Basis · Tag 1 · Seed 3"
+			and _text(schirm, "Meldung").is_empty(), "Derselbe Knopf führt zurück in die Basis")
+
+
+func _zahl(wert: float) -> String:
+	return ("%.1f" % wert).replace(".", ",")
+
+
+func _auf_zehnteln(wert: float) -> bool:
+	return absf(wert * 10.0 - roundf(wert * 10.0)) <= SimWerte.KRAFT_ENERGIE_TOLERANZ * 10.0
+
+
+## Die Zeilen der Attribute im Heldenbogen, in der Reihenfolge im Bild.
+func _attribute(schirm: StrategieTeil) -> String:
+	var zeilen: PackedStringArray = []
+	for schluessel: String in schirm.welt.held.attribute:
+		zeilen.append(_text(schirm, "Attribut_%s" % schluessel))
+	return ", ".join(zeilen)
+
+
+## Alle Texte eines Bereichs in der Reihenfolge im Baum.
+func _texte(bereich: Node) -> PackedStringArray:
+	var texte: PackedStringArray = []
+	for knoten: Node in bereich.find_children("*", "Label", true, false):
+		texte.append((knoten as Label).text)
+	return texte
 
 
 ## Ein Durchbruch bietet die Verteidigung an, ein Tod sperrt die Einsätze bis zum Ende der Regeneration.
@@ -306,7 +402,7 @@ func _teste_ende() -> void:
 	pruefe(_text(schirm, "HeldStatus") == "Die Welt ist beendet: der Thron ist gefallen." and _einsaetze(schirm).is_empty()
 			and _text(schirm, "Kopf").contains("Ende nach"), "Das Ende der Welt steht im Bild")
 	var gesperrt: bool = true
-	for knoten: String in ["TagBeenden", "Aufteilen", "Befestigen0", "Zuweisen0", "Verbessern"]:
+	for knoten: String in ["TagBeenden", "Aufteilen", "Befestigen0", "Zuweisen0", "Aufsteigen", "Verteilen_macht"]:
 		gesperrt = gesperrt and _abgelehnt(schirm, _druecke.bind(schirm, knoten)) and _text(schirm, "Meldung") == "Die Welt ist beendet."
 	pruefe(gesperrt, "Nach dem Ende der Welt zeigt jede Handlung eine Meldung")
 

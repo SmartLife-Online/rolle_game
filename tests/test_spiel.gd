@@ -23,6 +23,7 @@ func _lauf() -> void:
 		await _teste_kopfmodus_pfad()
 	await _teste_start()
 	await _teste_neustart_in_der_basis()
+	await _teste_heldenbogen_im_spielstand()
 	await _teste_neustart_nach_tod_auf_dem_ergebnis()
 	await _teste_neustart_im_einsatz()
 	await _teste_zeitsicherung_im_einsatz()
@@ -228,6 +229,46 @@ func _teste_neustart_in_der_basis() -> void:
 	welt.beende_tag()
 	pruefe(geladen.tag == welt.tag and _abdruck(geladen) == _abdruck(welt),
 			"Die geladene Welt läuft bei gleicher Handlung weiter wie die ohne Unterbrechung")
+
+
+## Aufstieg und verteilte Punkte stehen direkt nach der Handlung im Spielstand, ohne
+## Fensterschluss, und erscheinen nach einem Neustart wieder im Heldenbogen.
+func _teste_heldenbogen_im_spielstand() -> void:
+	var welt: Welt = _neue_welt()
+	welt.held.energie = welt.held.aufstiegskosten() + 1.0
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	var bogen := spiel.schirm.find_child("Heldenbogen", true, false) as Heldenbogen
+	_druecke(spiel, "Ansicht")
+	_druecke(spiel, "Aufsteigen")
+	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	pruefe(bogen.visible and welt.held.kraft == 1 and held.kraft == 1 and held.energie == welt.held.energie
+			and held.freie_attributpunkte() == 2, "Der Aufstieg steht sofort im Spielstand, der Heldenbogen ist dabei offen")
+	_druecke(spiel, "Verteilen_staerke")
+	held = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	pruefe(held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 0}, "Der erste verteilte Punkt steht sofort im Spielstand")
+	_druecke(spiel, "Verteilen_zaehigkeit")
+	held = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	pruefe(bogen.visible and held.attribute == {"staerke": 1, "zaehigkeit": 1, "macht": 0} and held.freie_attributpunkte() == 0,
+			"Der zweite verteilte Punkt steht sofort im Spielstand")
+
+	var vorher: Array = _abdruck(welt)
+	_druecke(spiel, "Aufsteigen")
+	pruefe(_text(spiel, "Meldung").begins_with("Ein Aufstieg kostet ") and _abdruck(welt) == vorher
+			and _abdruck(Spielstand.lade(_pfad, SimWerte.new()).welt) == vorher,
+			"Ein abgelehnter Aufstieg steht mit Grund im Bild, Welt und Spielstand bleiben beim alten Stand")
+	_druecke(spiel, "Verteilen_macht")
+	pruefe(_text(spiel, "Meldung") == "Der Held hat keinen freien Attributpunkt." and _abdruck(welt) == vorher
+			and _abdruck(Spielstand.lade(_pfad, SimWerte.new()).welt) == vorher,
+			"Ein abgelehnter Punkt steht mit Grund im Bild, Welt und Spielstand bleiben beim alten Stand")
+
+	var texte: PackedStringArray = _texte(spiel)
+	spiel = await _neues_spiel(null, _kampf_werte)
+	_druecke(spiel, "Ansicht")
+	pruefe(spiel.welt != welt and _abdruck(spiel.welt) == vorher and _texte(spiel) == texte
+			and _text(spiel, "HeldStufe") == "Heldenstufe: 1" and _text(spiel, "HeldEnergie") == "Eigene Energie: 1,0"
+			and _text(spiel, "Attribut_staerke") == "Stärke: 1" and _text(spiel, "Attribut_zaehigkeit") == "Zähigkeit: 1"
+			and _text(spiel, "Attribut_macht") == "Macht: 0" and _text(spiel, "FreiePunkte") == "Freie Attributpunkte: 0",
+			"Nach dem Neustart zeigt der Heldenbogen dieselbe Stufe, Energie und dieselben Attribute")
 
 
 ## Regression: Das Spiel endet nach einem Tod auf dem Ergebnisbildschirm, ohne Rückkehr in die
@@ -798,7 +839,8 @@ func _teste_fehlstart() -> void:
 func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.statistik.duplicate(),
-			welt.held.energie, welt.held.kraft, welt.held.regeneration, welt.held.tode, welt.fuerst.budget, welt.kirche.reserve]
+			welt.held.energie, welt.held.kraft, welt.held.attribute.duplicate(), welt.held.regeneration, welt.held.tode,
+			welt.fuerst.budget, welt.kirche.reserve]
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.befestigung,
 				abschnitt.aufmarsch, abschnitt.durchbruch_tage])

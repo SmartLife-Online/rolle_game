@@ -95,7 +95,8 @@ godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile m
 Starten mit `godot --path . res://spiel/strategie.tscn`. Der Bildschirm führt eine Welt der Weltsimulation ohne Bot, mit zufälligem Seed, der oben im Bild steht.
 
 - Je Frontabschnitt stehen beide Linien, eigene Truppen, Truppen der Kirche, Befestigung und die sichtbaren Dämonenkräfte im Bild. Die Prognose nennt die aktive Linie und schätzt ihre Haltedauer aus sichtbaren Kräften. Die kürzere Zahl rechnet einen sofortigen Sturm des sichtbaren Heers samt seinem Durchbruch ein. Künftige Schübe, neue Portale und neue Durchbrüche ohne Sturm bleiben außen vor.
-- Aktionen: Beute auf Front und Held aufteilen, einen Abschnitt befestigen, eine fertige Einheit aus der Reserve zuweisen, den Helden verbessern, einen Einsatz wählen und den Tag beenden. Die beiden Regler stellen ein, welcher Anteil der Beute an die Front geht und wie viel der Energie für die Front ein Klick auf „Befestigen“ verbaut.
+- Aktionen: Beute auf Front und Held aufteilen, einen Abschnitt befestigen, eine fertige Einheit aus der Reserve zuweisen, einen Einsatz wählen und den Tag beenden. Die beiden Regler stellen ein, welcher Anteil der Beute an die Front geht und wie viel der Energie für die Front ein Klick auf „Befestigen“ verbaut.
+- Heldenbogen: Der Knopf oben rechts wechselt zwischen Basis und Heldenbogen (`spiel/heldenbogen.gd`). Er zeigt Heldenstufe, eigene Energie, Kosten der nächsten Stufe, freie Attributpunkte und die Attribute Stärke, Zähigkeit und Macht. Dort steigt der Held mit eigener Energie auf und verteilt die Punkte. Im Kampf wirken die Attribute noch nicht.
 - Was nicht gilt, etwa Zuweisen ohne Einheit in der Reserve, lehnt die Welt ab. Ihre Meldung steht unten im Bild.
 - Einsätze spielt der Bildschirm nicht selbst. Er meldet die Wahl über das Signal `einsatz_gewaehlt`, im Spiel startet die Hauptszene dann den Einsatz. Als eigene Szene gestartet zeigt er dafür eine Meldung. Ohne Einsatz entsteht keine Beute.
 - Das Aussehen steht allein in `spiel/thema.tres`.
@@ -184,7 +185,7 @@ Der erste Befehl prüft jedes Skript einzeln auf Fehler, auch Skripte, die keine
 | `docs/` | Konzept, Plan, Story, Notizen zur Kampf-Probe und zu Bildern, Ergebnisse des Zahlenmodells |
 | `kampf_probe/` | Kampf-Probe: Held, Gegner, Wellen, Geräusche, Werte |
 | `sim/` | Weltsimulation und Lauf des Zahlenmodells |
-| `spiel/` | Das Spiel ab Schritt 3: Hauptszene, die durch eine Welt führt, Strategie-Teil der Basis und sein Theme, Einsatz in der Hölle und seine Raumkarte, Verteidigungseinsatz, gemeinsame Grundlage der Einsätze |
+| `spiel/` | Das Spiel ab Schritt 3: Hauptszene, die durch eine Welt führt, Strategie-Teil der Basis mit Heldenbogen und sein Theme, Einsatz in der Hölle und seine Raumkarte, Verteidigungseinsatz, gemeinsame Grundlage der Einsätze |
 | `tests/` | Tests und Skriptprüfung im Kopfmodus |
 | `tickets/` | Arbeitspakete im Format von Smart Tickets, mit Vorlage und Übersicht |
 | `werkzeuge/` | Hilfsskripte außerhalb des Spiels, etwa für Bilder aus Higgsfield und den Import von Figuren |

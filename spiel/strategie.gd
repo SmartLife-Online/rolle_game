@@ -1,7 +1,9 @@
 class_name StrategieTeil
 extends PanelContainer
 ## Der Strategie-Teil der Basis: die Frontabschnitte mit ihren Linien und der
-## Prognose, dazu Energie, Versorgung und die Wahl des Tages.
+## Prognose, dazu Energie, Versorgung und die Wahl des Tages. Ein Knopf oben
+## wechselt zum Heldenbogen (heldenbogen.gd) und zurück. Dort steigt der Held auf
+## und verteilt Punkte.
 ##
 ## Alle Zahlen und Handlungen kommen aus der Welt (sim/welt.gd), der Bildschirm
 ## kennt keine Regel. Was nicht gilt, lehnt die Welt ab, und ihre Meldung steht
@@ -31,6 +33,9 @@ const ENDE_TEXTE: Dictionary[String, String] = {
 var welt: Welt
 
 var _kopf: Label
+var _ansicht: Button
+var _basis: VBoxContainer
+var _heldenbogen: Heldenbogen
 var _linien: Array[Label] = []
 var _kraefte: Array[Label] = []
 var _lage: Array[Label] = []
@@ -42,7 +47,6 @@ var _energie_front: Label
 var _anteil_befestigung: HSlider
 var _anteil_befestigung_text: Label
 var _energie_held: Label
-var _verbessern: Button
 var _versorgung: Label
 var _reserve: Label
 var _rueckhalt: Label
@@ -65,8 +69,7 @@ func _ready() -> void:
 ## Zeigt den Stand der Welt. Nach jeder Handlung von außen aufrufen, etwa nach einem gespielten Einsatz.
 func aktualisiere() -> void:
 	var laeuft: bool = welt.ende.is_empty()
-	_kopf.text = ("Basis · Tag %d · Seed %d" % [welt.tag + 1, welt.seed_wert]) if laeuft \
-			else "Basis · Ende nach %s · Seed %d" % [_in_tagen(welt.tag), welt.seed_wert]
+	_zeige_kopf()
 	for abschnitt in welt.front.abschnitte:
 		var nummer: int = abschnitt.nummer
 		_linien[nummer].text = _linien_text(abschnitt)
@@ -76,8 +79,7 @@ func aktualisiere() -> void:
 		_prognosen[nummer].text = "Prognose: %s" % prognose(abschnitt)
 	_beute.text = "Beute, noch nicht aufgeteilt: %s" % _zahl(welt.beute_unaufgeteilt)
 	_energie_front.text = "Energie für die Front: %s" % _zahl(welt.energie_front)
-	_energie_held.text = "Eigene Energie des Helden: %s · Heldenstufe: %d" % [_zahl(welt.held.energie), welt.held.kraft]
-	_verbessern.text = "Held verbessern (%s Energie)" % _zahl(welt.held.aufstiegskosten())
+	_energie_held.text = "Eigene Energie des Helden: %s · Heldenstufe: %d" % [Heldenbogen.energie_text(welt.held.energie), welt.held.kraft]
 	_versorgung.text = "Versorgung: %s von %s für den Produktionsstart (Einheit fertig nach %s)" % [
 			_zahl(welt.versorgung), _zahl(welt.werte.einheit_kosten), _in_tagen(welt.werte.produktion_tage)]
 	_reserve.text = "Fertige Einheiten in der Reserve: %d (je Stärke %d)" % [welt.reserve_einheiten, roundi(welt.werte.einheit_staerke)]
@@ -97,6 +99,7 @@ func aktualisiere() -> void:
 		if option.art != "warten":
 			_knopf(_einsaetze, "%s%d" % [option.art, option.ziel], _einsatz_text(option), waehle_einsatz.bind(option))
 	_zeige_anteile()
+	_heldenbogen.aktualisiere()
 	aktualisiert.emit()
 
 
@@ -131,8 +134,21 @@ func weise_zu(nummer: int) -> void:
 	_handle(welt.weise_zu(nummer))
 
 
-func verbessere() -> void:
+func steige_auf() -> void:
 	_handle(welt.steige_auf())
+
+
+func verteile_attribut(name_attribut: String) -> void:
+	_handle(welt.verteile_attribut(name_attribut))
+
+
+## Zeigt den Heldenbogen statt der Basis oder umgekehrt. Die Welt bleibt unverändert.
+func zeige_heldenbogen(offen: bool) -> void:
+	_basis.visible = not offen
+	_heldenbogen.visible = offen
+	_ansicht.text = "Zur Basis" if offen else "Heldenbogen"
+	melde("")
+	_zeige_kopf()
 
 
 func beende_tag() -> void:
@@ -168,6 +184,12 @@ func melde_speicherfehler(fehler: String) -> void:
 
 func _zeige_meldungen() -> void:
 	_meldung.text = "\n".join(PackedStringArray([_handlungsmeldung, _speicherfehler])).strip_edges()
+
+
+func _zeige_kopf() -> void:
+	var ansicht: String = "Heldenbogen" if _heldenbogen.visible else "Basis"
+	_kopf.text = ("%s · Tag %d · Seed %d" % [ansicht, welt.tag + 1, welt.seed_wert]) if welt.ende.is_empty() \
+			else "%s · Ende nach %s · Seed %d" % [ansicht, _in_tagen(welt.tag), welt.seed_wert]
 
 
 func _teile_beute_nach_regler() -> void:
@@ -244,9 +266,19 @@ func _in_tagen(anzahl: int) -> String:
 func _baue() -> void:
 	var alles := VBoxContainer.new()
 	add_child(alles)
-	_kopf = _text(alles, "Kopf", &"Ueberschrift")
+	var kopfzeile := HBoxContainer.new()
+	alles.add_child(kopfzeile)
+	_kopf = _text(kopfzeile, "Kopf", &"Ueberschrift")
+	_kopf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ansicht = _knopf(kopfzeile, "Ansicht", "", func() -> void: zeige_heldenbogen(not _heldenbogen.visible))
+	_ansicht.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	_basis = VBoxContainer.new()
+	_basis.name = "Basis"
+	_basis.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	alles.add_child(_basis)
 	var front := HBoxContainer.new()
-	alles.add_child(front)
+	_basis.add_child(front)
 	for abschnitt in welt.front.abschnitte:
 		var nummer: int = abschnitt.nummer
 		var feld: VBoxContainer = _feld(front, "Abschnitt %d" % (nummer + 1))
@@ -259,12 +291,12 @@ func _baue() -> void:
 		_knopf(knoepfe, "Befestigen%d" % nummer, "Befestigen",
 				func() -> void: befestige(nummer, _energie_je_befestigung()))
 		_knopf(knoepfe, "Zuweisen%d" % nummer, "Einheit zuweisen", weise_zu.bind(nummer))
-	_text(alles, "Legende", &"Hinweis").text = "Die Prognose der aktiven Linie beruht auf sichtbaren Kräften. " \
+	_text(_basis, "Legende", &"Hinweis").text = "Die Prognose der aktiven Linie beruht auf sichtbaren Kräften. " \
 			+ "Die kürzere Zahl rechnet einen sofortigen Sturm des sichtbaren Heers samt seinem Durchbruch ein. " \
 			+ "Künftige Schübe, neue Portale und neue Durchbrüche ohne Sturm bleiben außen vor."
 	var unten := HBoxContainer.new()
 	unten.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	alles.add_child(unten)
+	_basis.add_child(unten)
 
 	var energie: VBoxContainer = _feld(unten, "Energie")
 	_beute = _text(energie, "Beute")
@@ -275,7 +307,6 @@ func _baue() -> void:
 	_anteil_befestigung = _regler(energie, "AnteilBefestigung", 100.0)
 	_anteil_befestigung_text = _text(energie, "AnteilBefestigungText", &"Hinweis")
 	_energie_held = _text(energie, "EnergieHeld")
-	_verbessern = _knopf(energie, "Verbessern", "", verbessere)
 
 	var versorgung: VBoxContainer = _feld(unten, "Versorgung")
 	_versorgung = _text(versorgung, "Versorgung")
@@ -289,7 +320,16 @@ func _baue() -> void:
 	held.add_child(_einsaetze)
 	_knopf(held, "TagBeenden", "Tag beenden", beende_tag)
 
+	_heldenbogen = Heldenbogen.new()
+	_heldenbogen.name = "Heldenbogen"
+	_heldenbogen.welt = welt
+	_heldenbogen.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_heldenbogen.aufstieg_gewaehlt.connect(steige_auf)
+	_heldenbogen.attribut_gewaehlt.connect(verteile_attribut)
+	alles.add_child(_heldenbogen)
+
 	_meldung = _text(alles, "Meldung", &"Meldung")
+	zeige_heldenbogen(false)
 
 
 ## Ein umrandetes Feld mit Titel. Liefert den Behälter für seinen Inhalt.
