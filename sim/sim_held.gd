@@ -10,6 +10,9 @@ const MAX_KRAFT: int = 0x7fffffffffffffff / SimWerte.HELD_ATTRIBUTPUNKTE_JE_STUF
 ## Heldenstufe einschließlich der Startstufen des Accounts.
 var kraft: int = 0
 var attribute: Dictionary[String, int] = {"staerke": 0, "zaehigkeit": 0, "macht": 0}
+## Zahl der gewählten Talente je Zweig aus SimWerte.held_talente_je_zweig. Welche
+## das sind, folgt aus der Reihenfolge im Zweig.
+var talente: Dictionary[String, int] = {}
 ## Eigene Energie bezahlt Aufstiege und Übergänge in tiefere Ebenen.
 var energie: float = 0.0
 ## Verbleibende Tage der Regeneration nach einem Tod.
@@ -30,6 +33,8 @@ var _profil: SimWerte.Profil
 func _init(werte: SimWerte, profil: SimWerte.Profil) -> void:
 	_werte = werte
 	_profil = profil
+	for zweig: String in werte.held_talente_je_zweig:
+		talente[zweig] = 0
 
 
 ## Index 0 ist der Verteidigungseinsatz, 1 bis 3 die Höllentiefe.
@@ -71,7 +76,10 @@ func freie_attributpunkte() -> int:
 
 
 func freie_talentpunkte() -> int:
-	return kraft * SimWerte.HELD_TALENTPUNKTE_JE_STUFE
+	var frei: int = kraft * SimWerte.HELD_TALENTPUNKTE_JE_STUFE
+	for zweig: String in talente:
+		frei -= talente[zweig]
+	return frei
 
 
 func verteidigungsstaerke() -> float:

@@ -2,8 +2,8 @@ class_name StrategieTeil
 extends PanelContainer
 ## Der Strategie-Teil der Basis: die Frontabschnitte mit ihren Linien und der
 ## Prognose, dazu Energie, Versorgung und die Wahl des Tages. Ein Knopf oben
-## wechselt zum Heldenbogen (heldenbogen.gd) und zurück. Dort steigt der Held auf
-## und verteilt Punkte.
+## wechselt zum Heldenbogen (heldenbogen.gd) und zurück. Dort steigt der Held auf,
+## verteilt Punkte und wählt Talente.
 ##
 ## Alle Zahlen und Handlungen kommen aus der Welt (sim/welt.gd), der Bildschirm
 ## kennt keine Regel. Was nicht gilt, lehnt die Welt ab, und ihre Meldung steht
@@ -140,6 +140,10 @@ func steige_auf() -> void:
 
 func verteile_attribut(name_attribut: String) -> void:
 	_handle(welt.verteile_attribut(name_attribut))
+
+
+func waehle_talent(zweig: String) -> void:
+	_handle(welt.waehle_talent(zweig))
 
 
 ## Zeigt den Heldenbogen statt der Basis oder umgekehrt. Die Welt bleibt unverändert.
@@ -326,6 +330,7 @@ func _baue() -> void:
 	_heldenbogen.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_heldenbogen.aufstieg_gewaehlt.connect(steige_auf)
 	_heldenbogen.attribut_gewaehlt.connect(verteile_attribut)
+	_heldenbogen.talent_gewaehlt.connect(waehle_talent)
 	alles.add_child(_heldenbogen)
 
 	_meldung = _text(alles, "Meldung", &"Meldung")

@@ -129,7 +129,7 @@ func _spiel_laeuft() -> bool:
 ## HeldWerte ihn ab, beginnt sie nicht, und der Grund steht im Bild und in der
 ## Ausgabe. Ein Einsatz ersetzt das: In einer Welt gilt deren Stand.
 func _bilde_heldenwerte() -> void:
-	_probestand_fehler = HeldWerte.wende_an(werte, werte.probe_attribute)
+	_probestand_fehler = HeldWerte.wende_an(werte, werte.probe_attribute, werte.probe_talente)
 	if not _probestand_fehler.is_empty():
 		push_error("Die Kampf-Probe beginnt nicht: %s" % _probestand_fehler)
 

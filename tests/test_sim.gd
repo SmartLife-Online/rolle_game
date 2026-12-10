@@ -18,6 +18,7 @@ func _lauf() -> void:
 	_teste_von_aussen_wie_bot()
 	_teste_aktionen_von_aussen()
 	_teste_heldenstufen()
+	_teste_talente()
 	_teste_fehler_von_aussen()
 	_teste_prognose_spanne()
 	_teste_ursachen()
@@ -491,6 +492,50 @@ func _teste_heldenstufen() -> void:
 		pruefe(_abgelehnt(welt, welt.steige_auf), "Aufstieg mit ungültigen Kosten %s wird abgelehnt" % ungueltig)
 
 
+## Talente: Der Held nimmt je Zweig das nächste Talent für einen Talentpunkt.
+## Was nicht gilt, liefert eine Meldung und lässt die Welt, wie sie ist.
+func _teste_talente() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
+	var zweige: Array = werte.held_talente_je_zweig.keys()
+	pruefe(welt.held.talente == {"klinge": 0, "bollwerk": 0, "hoellenmacht": 0} and welt.held.talente.keys() == zweige,
+			"Der Held beginnt ohne Talente in den drei Zweigen aus sim_werte.gd")
+	pruefe(_abgelehnt(welt, welt.waehle_talent.bind("klinge")) and welt.waehle_talent("klinge") == "Der Held hat keinen freien Talentpunkt.",
+			"Ein Talent ohne freien Talentpunkt wird mit Meldung abgelehnt")
+	welt.held.kraft = 2
+	pruefe(welt.held.freie_talentpunkte() == 2 and welt.pruefe_talent("klinge").is_empty() and welt.waehle_talent("klinge").is_empty()
+			and welt.held.freie_talentpunkte() == 1 and welt.waehle_talent("klinge").is_empty()
+			and welt.held.talente == {"klinge": 2, "bollwerk": 0, "hoellenmacht": 0} and welt.held.freie_talentpunkte() == 0,
+			"Zwei Talentpunkte kaufen die ersten zwei Talente eines Zweigs, jedes kostet einen Punkt")
+	pruefe(_abgelehnt(welt, welt.waehle_talent.bind("bollwerk")) and not welt.pruefe_talent("bollwerk").is_empty(),
+			"Sind die Talentpunkte verbraucht, wird auch ein anderer Zweig abgelehnt")
+	var pfad: String = _spielstand_pfad("talente")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.held.talente == welt.held.talente and geladen.held.talente.is_same_typed(welt.held.talente)
+			and _abdruck(geladen) == _abdruck(welt) and geladen.held.freie_talentpunkte() == 0,
+			"Gewählte Talente und freie Talentpunkte stimmen nach dem Laden")
+	_entferne(pfad)
+
+	welt.held.kraft = 12
+	pruefe(_abgelehnt(welt, welt.waehle_talent.bind("glueck")) and welt.waehle_talent("glueck") == "Unbekannter Zweig: glueck.",
+			"Ein unbekannter Zweig wird auch mit freien Punkten abgelehnt")
+	var voll: int = werte.held_talente_je_zweig["klinge"]
+	while welt.held.talente["klinge"] < voll and welt.waehle_talent("klinge").is_empty():
+		pass
+	pruefe(welt.held.talente["klinge"] == voll and welt.held.freie_talentpunkte() == 12 - voll
+			and _abgelehnt(welt, welt.waehle_talent.bind("klinge"))
+			and welt.waehle_talent("klinge") == "Im Zweig klinge sind alle %d Talente gewählt." % voll,
+			"In einem vollen Zweig wird die Wahl trotz freier Punkte abgelehnt")
+	pruefe(welt.waehle_talent("hoellenmacht").is_empty() and welt.held.talente == {"klinge": voll, "bollwerk": 0, "hoellenmacht": 1},
+			"Ein zweiter Zweig beginnt bei seinem ersten Talent")
+	var gewaehlt: Dictionary = welt.held.talente.duplicate()
+	pruefe(welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("tod")).is_empty() and welt.held.tode == 1
+			and welt.held.talente == gewaehlt, "Ein Tod lässt die Talente unberührt")
+	welt.ende = "zeitlimit"
+	pruefe(_abgelehnt(welt, welt.waehle_talent.bind("bollwerk")) and welt.waehle_talent("bollwerk") == "Die Welt ist beendet.",
+			"Nach dem Weltende bleiben freie Talentpunkte unvergeben")
+
+
 ## Was gerade nicht gilt, liefert eine Meldung und lässt die Welt, wie sie ist.
 func _teste_fehler_von_aussen() -> void:
 	var werte := SimWerte.new()
@@ -562,8 +607,8 @@ func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.ursache, welt.ursachen.duplicate(), welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.verlorene, welt.gefangene,
 			welt.befreite, welt.statistik.duplicate(), welt.verlauf_linien.duplicate(), welt.held.energie, welt.held.kraft,
-			welt.held.attribute.duplicate(), welt.held.regeneration, welt.held.tode, welt.held.taten, welt.kirche.reserve, welt.fuerst.budget,
-			welt.front.durchbrueche]
+			welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration, welt.held.tode, welt.held.taten,
+			welt.kirche.reserve, welt.fuerst.budget, welt.front.durchbrueche]
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
 				abschnitt.befestigung, abschnitt.aufmarsch, abschnitt.sturm_tage, abschnitt.portale, abschnitt.bevoelkerung,
@@ -946,6 +991,20 @@ func _teste_spielstand_fehler() -> void:
 	ueberzogen["held"]["attribute"]["zaehigkeit"] = 2
 	var ueberlauf: Dictionary = daten.duplicate(true)
 	ueberlauf["held"]["kraft"] = SimHeld.MAX_KRAFT + 1
+	var voll: int = welt.werte.held_talente_je_zweig["klinge"]
+	var talent_zu_viel: Dictionary = daten.duplicate(true)
+	talent_zu_viel["held"]["kraft"] = voll + 1
+	talent_zu_viel["held"]["talente"]["klinge"] = voll + 1
+	var talent_negativ: Dictionary = daten.duplicate(true)
+	talent_negativ["held"]["talente"]["bollwerk"] = -1
+	var talente_ueberzogen: Dictionary = daten.duplicate(true)
+	talente_ueberzogen["held"]["kraft"] = 1
+	talente_ueberzogen["held"]["talente"]["klinge"] = 1
+	talente_ueberzogen["held"]["talente"]["bollwerk"] = 1
+	var fremder_zweig: Dictionary = daten.duplicate(true)
+	var talente: Dictionary = fremder_zweig["held"]["talente"]
+	talente.erase("klinge")
+	talente["glueck"] = 0
 	mit_falschem_typ["welt"]["tag"] = "Tag eins"
 	var ohne_statistik: Dictionary = daten.duplicate(true)
 	var statistik: Dictionary = ohne_statistik["welt"]["statistik"]
@@ -967,6 +1026,10 @@ func _teste_spielstand_fehler() -> void:
 		"negatives Attribut": _mit_spielstand_daten(echt, negativ),
 		"überzogenes Punktebudget": _mit_spielstand_daten(echt, ueberzogen),
 		"Punktebudget zu groß": _mit_spielstand_daten(echt, ueberlauf),
+		"Talent außerhalb des Zweigs": _mit_spielstand_daten(echt, talent_zu_viel),
+		"negative Zahl an Talenten": _mit_spielstand_daten(echt, talent_negativ),
+		"überzogene Talentpunkte": _mit_spielstand_daten(echt, talente_ueberzogen),
+		"fremder Zweig": _mit_spielstand_daten(echt, fremder_zweig),
 		"falscher Typ": _mit_spielstand_daten(echt, mit_falschem_typ),
 		"falscher Statistikschlüssel": _mit_spielstand_daten(echt, ohne_statistik),
 		"fehlende Ursache": _mit_spielstand_daten(echt, ohne_ursache),
@@ -981,6 +1044,10 @@ func _teste_spielstand_fehler() -> void:
 		"negatives Attribut": "Das Attribut macht ist negativ",
 		"überzogenes Punktebudget": "Mehr Attributpunkte verteilt",
 		"Punktebudget zu groß": "Ungültige Heldenstufe",
+		"Talent außerhalb des Zweigs": "Der Zweig klinge hat %d gewählte Talente, möglich sind 0 bis %d." % [voll + 1, voll],
+		"negative Zahl an Talenten": "Der Zweig bollwerk hat -1 gewählte Talente, möglich sind 0 bis ",
+		"überzogene Talentpunkte": "Mehr Talente gewählt als durch Stufen erworben.",
+		"fremder Zweig": "held.talente hat abweichende Schlüssel",
 		"falscher Statistikschlüssel": "welt.statistik hat abweichende Schlüssel",
 		"fehlende Ursache": "abschnitt 0.ursachen hat abweichende Schlüssel",
 		"Linie unterhalb des Bereichs": "Abschnitt 0 hat die ungültige Linie -1.",

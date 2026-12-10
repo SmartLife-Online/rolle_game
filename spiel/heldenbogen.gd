@@ -3,7 +3,8 @@ extends ScrollContainer
 ## Der Heldenbogen der Basis: Stufe, eigene Energie, Kosten der nächsten Stufe,
 ## freie Punkte und die Attribute des Helden. Je Attribut steht, was der nächste
 ## Punkt bewirkt, daneben die Kampfwerte, mit denen der Held in den Einsatz geht.
-## Beides bildet HeldWerte, wie im Einsatz.
+## Beides bildet HeldWerte, wie im Einsatz. Darunter stehen die Zweige der
+## Talente: je Talent, ob es gewählt, wählbar oder gesperrt ist, und was es bewirkt.
 ##
 ## Die Ansicht kennt keine Regel. Sie liest die Welt und meldet die Wahl des
 ## Spielers als Signal. Der Strategie-Teil legt sie an, führt die Handlung in der
@@ -16,12 +17,20 @@ extends ScrollContainer
 signal aufstieg_gewaehlt
 ## Der Spieler will einen freien Punkt auf das Attribut setzen, ein Schlüssel aus SimHeld.attribute.
 signal attribut_gewaehlt(name_attribut: String)
+## Der Spieler will das nächste Talent des Zweigs wählen, ein Schlüssel aus SimHeld.talente.
+signal talent_gewaehlt(zweig: String)
 
 ## Der Name im Bild je Attribut aus SimHeld.attribute.
 const ATTRIBUT_NAMEN: Dictionary[String, String] = {
 	"staerke": "Stärke",
 	"zaehigkeit": "Zähigkeit",
 	"macht": "Macht",
+}
+## Der Name im Bild je Zweig aus SimHeld.talente.
+const ZWEIG_NAMEN: Dictionary[String, String] = {
+	"klinge": "Klinge",
+	"bollwerk": "Bollwerk",
+	"hoellenmacht": "Höllenmacht",
 }
 ## Die Kampfwerte im Bild, in der Reihenfolge von _kampfwerte().
 const KAMPFWERTE: Array[String] = ["Leben", "Schlagfolge", "Schwerer Schlag", "Glut", "Dämonischer Stoß"]
@@ -37,6 +46,10 @@ var _attribute: Dictionary[String, Label] = {}
 var _naechster: Dictionary[String, Label] = {}
 var _namen: Dictionary[String, String] = {}
 var _kampfwerte_text: Label
+var _frei_talente: Label
+## Je Zweig die Zeilen seiner Talente in ihrer Reihenfolge (Label) und ihre Namen.
+var _talente: Dictionary[String, Array] = {}
+var _talent_namen: Dictionary[String, PackedStringArray] = {}
 ## Der Grund, aus dem HeldWerte den zuletzt gefragten Stand ablehnt, sonst leer.
 var _kampf_fehler: String = ""
 ## Die letzte Meldung von HeldWerte in der Ausgabe, damit sie dort einmal steht.
@@ -67,15 +80,22 @@ func aktualisiere() -> void:
 	for schluessel: String in _attribute:
 		_attribute[schluessel].text = "%s: %d" % [_namen[schluessel], held.attribute[schluessel]]
 		_naechster[schluessel].text = fehler_jetzt if jetzt.is_empty() else _naechster_punkt(held.attribute, schluessel, jetzt)
+	_frei_talente.text = "Freie Talentpunkte: %d" % held.freie_talentpunkte()
+	for zweig: String in _talente:
+		var gewaehlt: int = held.talente[zweig]
+		var waehlbar: bool = welt.pruefe_talent(zweig).is_empty()
+		for nr: int in _talente[zweig].size():
+			var stand: String = "Gewählt" if nr < gewaehlt else ("Wählbar" if nr == gewaehlt and waehlbar else "Gesperrt")
+			(_talente[zweig][nr] as Label).text = "%s: %s" % [stand, _talent_namen[zweig][nr]]
 
 
-## Die Kampfwerte eines Helden mit diesen Attributen, ein Text je Eintrag von
-## KAMPFWERTE. HeldWerte bildet sie aus frischen Werten, wie sie ein Einsatz im
-## Spiel bekommt. Lehnt HeldWerte den Stand ab, bleibt die Liste leer, der Grund
-## steht in `_kampf_fehler` und einmal in der Ausgabe.
+## Die Kampfwerte eines Helden mit diesen Attributen und den Talenten der Welt,
+## ein Text je Eintrag von KAMPFWERTE. HeldWerte bildet sie aus frischen Werten,
+## wie sie ein Einsatz im Spiel bekommt. Lehnt HeldWerte den Stand ab, bleibt die
+## Liste leer, der Grund steht in `_kampf_fehler` und einmal in der Ausgabe.
 func _kampfwerte(attribute: Dictionary[String, int]) -> PackedStringArray:
 	var werte := KampfWerte.new()
-	_kampf_fehler = HeldWerte.wende_an(werte, attribute)
+	_kampf_fehler = HeldWerte.wende_an(werte, attribute, welt.held.talente)
 	if not _kampf_fehler.is_empty():
 		if _kampf_fehler != _gemeldet:
 			_gemeldet = _kampf_fehler
@@ -157,8 +177,39 @@ func _baue() -> void:
 
 	var kampf: VBoxContainer = _feld(oben, "Kampfwerte")
 	_kampfwerte_text = _text(kampf, "Kampfwerte")
-	_text(kampf, "KampfwerteHinweis", &"Hinweis").text = "Mit diesen Werten geht der Held in den Einsatz. " \
+	_text(kampf, "KampfwerteHinweis", &"Hinweis").text = "Mit diesen Werten geht der Held in den Einsatz, Talente eingerechnet. " \
 			+ "Stärke hebt den Schaden der Schläge, Zähigkeit das Leben, Macht die Glut und den Schaden der Zauber."
+
+	var talente: VBoxContainer = _feld(alles, "Talente")
+	_frei_talente = _text(talente, "FreieTalentpunkte")
+	_text(talente, "TalenteHinweis", &"Hinweis").text = "Jedes Talent kostet einen Talentpunkt. " \
+			+ "Ein Zweig wird von oben nach unten gewählt."
+	var zweige := HBoxContainer.new()
+	talente.add_child(zweige)
+	var im_kampf: Dictionary[String, Array] = KampfWerte.new().talente
+	for zweig: String in welt.held.talente:
+		if not ZWEIG_NAMEN.has(zweig):
+			push_error("Für den Zweig %s fehlt ein Name in Heldenbogen.ZWEIG_NAMEN." % zweig)
+		var spalte: VBoxContainer = _feld(zweige, ZWEIG_NAMEN.get(zweig, zweig))
+		# Der Knopf steht oben, damit er ohne Scrollen erreichbar bleibt.
+		_knopf(spalte, "Waehlen_%s" % zweig, "Nächstes Talent wählen", func() -> void: talent_gewaehlt.emit(zweig))
+		var eintraege: Array = im_kampf.get(zweig, [])
+		var zeilen: Array[Label] = []
+		var namen: PackedStringArray = []
+		for nr: int in welt.werte.held_talente_je_zweig[zweig]:
+			var talent_name: String = "Talent %d" % (nr + 1)
+			var beschreibung: String = "Name und Beschreibung fehlen in KampfWerte.talente."
+			if nr < eintraege.size():
+				var talent := eintraege[nr] as KampfWerte.Talent
+				talent_name = talent.name
+				beschreibung = talent.beschreibung
+			else:
+				push_error("Für Talent %d im Zweig %s fehlt der Eintrag in KampfWerte.talente." % [nr + 1, zweig])
+			namen.append(talent_name)
+			zeilen.append(_text(spalte, "Talent_%s_%d" % [zweig, nr + 1]))
+			_text(spalte, "Beschreibung_%s_%d" % [zweig, nr + 1], &"Hinweis").text = beschreibung
+		_talente[zweig] = zeilen
+		_talent_namen[zweig] = namen
 
 
 ## Ein umrandetes Feld mit Titel. Liefert den Behälter für seinen Inhalt.

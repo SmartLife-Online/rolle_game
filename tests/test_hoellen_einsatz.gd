@@ -28,6 +28,8 @@ func _lauf() -> void:
 	await _teste_attribute_im_einsatz()
 	await _teste_attribut_ohne_wirkung()
 	await _teste_probestand()
+	await _teste_talente_im_einsatz()
+	await _teste_talente_ohne_geltung()
 	OS.remove_logger(_meldungen)
 
 
@@ -585,7 +587,8 @@ func _teste_attribute_der_welt() -> void:
 	for name_attribut: String in held.attribute:
 		var werte := KampfWerte.new()
 		var stand: Dictionary[String, int] = {name_attribut: 1}
-		if not HeldWerte.wende_an(werte, stand).is_empty() or _heldenwerte(werte) == grund:
+		var ohne_talente: Dictionary[String, int] = {}
+		if not HeldWerte.wende_an(werte, stand, ohne_talente).is_empty() or _heldenwerte(werte) == grund:
 			ohne_wirkung.append(name_attribut)
 	pruefe(not held.attribute.is_empty() and ohne_wirkung.is_empty(),
 			"Jedes Attribut der Welt ändert einen Kampfwert (ohne Wirkung: %s)" % [ohne_wirkung])
@@ -689,6 +692,93 @@ func _teste_probestand() -> void:
 	einsatz = await _neuer_einsatz(null, null, werte)
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("glueck") and _hinweis(einsatz) == einsatz.fehler,
 			"Ein Probestand mit einem Attribut ohne Wirkung lässt den Einsatz nicht beginnen")
+
+
+## Happy Path: Ein Held mit zwei Talentpunkten wählt zweimal im selben Zweig. Die
+## ersten zwei Talente wirken im Einsatz, gleich nach der Wahl und nach Sichern
+## und Laden. Der Probestand zählt in einer Welt nicht.
+func _teste_talente_im_einsatz() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 2
+	pruefe(welt.waehle_talent("bollwerk").is_empty() and welt.waehle_talent("bollwerk").is_empty()
+			and welt.held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and welt.held.freie_talentpunkte() == 0,
+			"Zwei Talentpunkte kaufen die ersten zwei Talente des Bollwerks")
+	var pfad: String = "user://test_hoellen_einsatz_%d_talente.spielstand" % OS.get_process_id()
+	var gesichert: String = Spielstand.speichere(welt, pfad)
+	var geladen: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+	DirAccess.remove_absolute(pfad)
+	pruefe(gesichert.is_empty() and geladen.fehler.is_empty() and geladen.welt != null and geladen.welt.held.talente == welt.held.talente,
+			"Die gewählten Talente stehen nach Sichern und Laden in der Welt (%s%s)" % [gesichert, geladen.fehler])
+	var welten: Dictionary[String, Welt] = {"nach der Wahl": welt, "nach Sichern und Laden": geladen.welt}
+	for wann: String in welten:
+		if welten[wann] == null:
+			continue
+		var werte: KampfWerte = _werte()
+		werte.probe_talente = {"klinge": 4, "hoellenmacht": 4}
+		var einsatz: HoellenEinsatz = await _neuer_einsatz(welten[wann], _energie(welten[wann]), werte)
+		var held: Held = einsatz.held
+		var leben: float = grund.held_leben + grund.bollwerk_leben
+		var heilung: float = grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung
+		pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF and is_equal_approx(held.leben, leben)
+				and leben > grund.held_leben and is_equal_approx(werte.hoelle_heilung_nach_raum, heilung),
+				"Im Einsatz %s gelten die ersten zwei Talente des Bollwerks (Leben %.0f, Heilung %.0f)" % [
+				wann, held.leben, werte.hoelle_heilung_nach_raum])
+		pruefe(werte.ausweichen_unverwundbar == grund.ausweichen_unverwundbar and werte.held_hieb_schaden_faktor == 1.0
+				and werte.schlag_nachlauf == grund.schlag_nachlauf and werte.schwer_ladezeit == grund.schwer_ladezeit
+				and werte.glut_max == grund.glut_max and werte.stoss_schaden == grund.stoss_schaden,
+				"Die Talente danach und der Probestand wirken %s nicht" % wann)
+		held.nimm_schaden(60.0, held.position + Vector3.RIGHT, 0.0)
+		var verletzt: float = held.leben
+		var geraeumt: bool = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+		pruefe(geraeumt and is_equal_approx(verletzt, leben - 60.0) and is_equal_approx(held.leben, verletzt + heilung)
+				and heilung > grund.hoelle_heilung_nach_raum,
+				"Der geräumte Raum heilt %s um die höhere Heilung (%.0f auf %.0f)" % [wann, verletzt, held.leben])
+
+
+## Regression und Fehlerfall: Ohne Talente bleiben alle Werte des Helden. Ohne
+## übergebene Welt gilt der Probestand der Talente. Mit einem Stand der Talente,
+## der nicht gilt, beginnt der Einsatz nicht.
+func _teste_talente_ohne_geltung() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	var werte: KampfWerte = _werte()
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	pruefe(einsatz.fehler.is_empty() and _talentwerte(werte) == _talentwerte(grund) and _heldenwerte(werte) == _heldenwerte(grund)
+			and einsatz.held.leben == grund.held_leben, "Ohne Talente gelten im Einsatz die Grundwerte")
+
+	werte = _werte()
+	werte.probe_talente = {"hoellenmacht": 1}
+	einsatz = await _neuer_einsatz(null, null, werte)
+	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF
+			and is_equal_approx(einsatz.held.glut, grund.glut_max + grund.hoellenmacht_glut) and einsatz.held.glut > grund.glut_max
+			and einsatz.welt.held.talente["hoellenmacht"] == 0,
+			"Ohne übergebene Welt gilt der Probestand der Talente (Glut %.0f)" % einsatz.held.glut)
+
+	welt = _neue_welt()
+	var option: Option = _energie(welt)
+	welt.held.talente["klinge"] = grund.talente["klinge"].size() + 1
+	_meldungen.leere()
+	werte = _werte()
+	einsatz = await _neuer_einsatz(welt, option, werte)
+	var gemeldet: Array[Welt.Ausgang] = []
+	einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
+	await warte(1.0)
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("Zweig klinge") and einsatz.gegner.is_empty()
+			and einsatz._meldung.text == "Der Einsatz beginnt nicht" and _hinweis(einsatz) == einsatz.fehler
+			and _meldungen.mit(einsatz.fehler) == 1,
+			"Mit mehr Talenten, als der Zweig im Kampf hat, beginnt der Einsatz nicht, die Meldung im Bild nennt den Zweig")
+	pruefe(gemeldet.is_empty() and einsatz.ausgang == null and welt.tag == 0 and welt.statistik["energie"] == 0
+			and _talentwerte(werte) == _talentwerte(grund) and _heldenwerte(werte) == _heldenwerte(grund),
+			"Welt und Kampfwerte bleiben dabei unverändert")
+
+
+## Die Kampfwerte, die nur Talente ändern.
+func _talentwerte(werte: KampfWerte) -> Array:
+	return [werte.schlag_nachlauf.duplicate(), werte.schlag_reichweite.duplicate(), werte.schwer_reichweite_min,
+			werte.schwer_reichweite_max, werte.schwer_ladezeit, werte.hoelle_heilung_nach_raum, werte.heilung_nach_welle,
+			werte.verteidigung_heilung_je_welle, werte.ausweichen_unverwundbar, werte.held_hieb_schaden_faktor,
+			werte.glut_je_treffer, werte.stoss_radius]
 
 
 ## Sammelt Fehlermeldungen des Spiels (push_error), um Meldungen mit Pfad zu prüfen.

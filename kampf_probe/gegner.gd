@@ -378,7 +378,7 @@ func _hieb_fortsetzen(held: Held) -> void:
 	if not _hieb_geprueft and _zeit >= _hieb_ausholen:
 		_hieb_geprueft = true
 		if KampfProbe.im_bogen(position, _angriffs_richtung, _hieb_reichweite, _hieb_winkel, held.position, werte.held_radius):
-			held.nimm_schaden(_hieb_schaden, position, _hieb_rueckstoss, false)
+			held.nimm_schaden(_hieb_schaden * werte.held_hieb_schaden_faktor, position, _hieb_rueckstoss, false)
 	if figur == null:
 		# Der Körper weicht im Ausholen zurück und stößt im Treffermoment vor.
 		if _hieb_geprueft:

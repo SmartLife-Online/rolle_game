@@ -134,6 +134,10 @@ const KRAFT_MIN_KOSTEN: float = 0.01
 ## Absolute Toleranz in Energieeinheiten beim Bezahlen eines Aufstiegs.
 const KRAFT_ENERGIE_TOLERANZ: float = 1e-9
 
+## Zweige der Talente mit der Zahl ihrer Talente. Der Held wählt sie in der
+## Reihenfolge des Zweigs, jedes für einen Talentpunkt. Namen, Beschreibung
+## und Wirkung im Kampf stehen in kampf_probe/kampf_werte.gd und held_werte.gd.
+var held_talente_je_zweig: Dictionary[String, int] = {"klinge": 4, "bollwerk": 4, "hoellenmacht": 4}
 ## Eigene Energie für die erste Stufe und Mehrkosten je weiterer Stufe.
 var kraft_kosten: float = 2.3
 var kraft_kostenanstieg: float = 0.4

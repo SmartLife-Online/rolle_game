@@ -18,6 +18,9 @@ var held_radius: float = 0.4
 ## Gegner den Helden nicht im selben Augenblick zerlegen. Ein Hieb löst sie
 ## nicht aus, sonst schluckte er einen folgenden großen Angriff.
 var held_unverwundbar_nach_treffer: float = 0.5
+## Faktor auf den Schaden, den ein Hieb dem Helden zufügt (1 = voller Schaden).
+## Die Werte der Gegner bleiben dabei unverändert. Ein Talent senkt ihn.
+var held_hieb_schaden_faktor: float = 1.0
 
 # Schlagfolge aus drei Treffern, je Feld ein Wert pro Treffer.
 var schlag_schaden: Array[float] = [10.0, 10.0, 18.0]
@@ -74,8 +77,8 @@ var ausweichen_unverwundbar: float = 0.28
 var ausweichen_abklingzeit: float = 0.45
 
 # --- Heldenausbau -------------------------------------------------------
-# Was ein Punkt je Attribut im Kampf bringt. held_werte.gd rechnet damit die
-# Werte oben um, bevor der Held entsteht.
+# Was ein Punkt je Attribut und jedes Talent im Kampf bringt. held_werte.gd
+# rechnet damit die Werte der Datei um, bevor der Held entsteht.
 
 ## Stärke: Anteil je Punkt, um den jeder Eintrag von schlag_schaden und
 ## schwer_schaden_min/max wächst (0,1 = 10 %).
@@ -88,12 +91,72 @@ var macht_glut_je_punkt: float = 10.0
 ## stoss_schaden (0,1 = 10 %).
 var macht_zauber_schaden_je_punkt: float = 0.1
 
+# Talente: Was jedes im Kampf ändert. held_werte.gd rechnet damit je Rang.
+# Ein Anteil von 0,25 steht für 25 %.
+
+## Klinge 1: Anteil, um den jeder Eintrag von schlag_nachlauf kürzer wird.
+var klinge_nachlauf_kuerzer: float = 0.25
+## Klinge 2: Meter auf jeden Eintrag von schlag_reichweite und auf schwer_reichweite_min/max.
+var klinge_reichweite: float = 0.4
+## Klinge 3: Anteil, um den der letzte Eintrag von schlag_schaden wächst.
+var klinge_abschluss_schaden: float = 0.5
+## Klinge 4: Anteil, um den schwer_ladezeit kürzer wird.
+var klinge_ladezeit_kuerzer: float = 0.3
+
+## Bollwerk 1: Lebenspunkte auf held_leben.
+var bollwerk_leben: float = 25.0
+## Bollwerk 2: Lebenspunkte auf heilung_nach_welle, hoelle_heilung_nach_raum
+## und verteidigung_heilung_je_welle.
+var bollwerk_heilung: float = 10.0
+## Bollwerk 3: Sekunden auf ausweichen_unverwundbar.
+var bollwerk_ausweichen_unverwundbar: float = 0.1
+## Bollwerk 4: Anteil, um den held_hieb_schaden_faktor sinkt.
+var bollwerk_hieb_schaden_weniger: float = 0.3
+
+## Höllenmacht 1: Glut auf glut_max.
+var hoellenmacht_glut: float = 30.0
+## Höllenmacht 2: Glut auf glut_je_treffer.
+var hoellenmacht_glut_je_treffer: float = 2.0
+## Höllenmacht 3: Meter auf stoss_radius.
+var hoellenmacht_stoss_radius: float = 1.5
+## Höllenmacht 4: Anteil, um den stoss_schaden wächst.
+var hoellenmacht_stoss_schaden: float = 0.5
+
+## Die Talente je Zweig in der Reihenfolge, in der der Held sie wählt, mit Name
+## und Beschreibung für den Heldenbogen. Die Zahl je Zweig steht auch in
+## sim/sim_werte.gd (held_talente_je_zweig). Der Eintrag an Stelle n gehört zu
+## Rang n + 1 in held_werte.gd.
+var talente: Dictionary[String, Array] = {
+	"klinge": [
+		Talent.new("Schnelle Hand", "Der Nachlauf der Schlagfolge ist %s kürzer." % _prozent(klinge_nachlauf_kuerzer)),
+		Talent.new("Lange Klinge", "Schlagfolge und schwerer Schlag reichen %s m weiter." % _zahl(klinge_reichweite)),
+		Talent.new("Harter Abschluss", "Der dritte Treffer der Schlagfolge macht %s mehr Schaden." % _prozent(klinge_abschluss_schaden)),
+		Talent.new("Rasche Wucht", "Die Ladezeit des schweren Schlags ist %s kürzer." % _prozent(klinge_ladezeit_kuerzer)),
+	],
+	"bollwerk": [
+		Talent.new("Zäher Leib", "%s mehr Leben." % _zahl(bollwerk_leben)),
+		Talent.new("Kurze Rast", "Nach einem geräumten Raum der Hölle und nach jeder Welle der Verteidigung und der Kampf-Probe heilt der Held %s Leben mehr." % _zahl(bollwerk_heilung)),
+		Talent.new("Sicherer Schritt", "Beim Ausweichen bleibt der Held %s s länger unverwundbar." % _zahl(bollwerk_ausweichen_unverwundbar)),
+		Talent.new("Feste Deckung", "Hiebe der Gegner machen %s weniger Schaden." % _prozent(bollwerk_hieb_schaden_weniger)),
+	],
+	"hoellenmacht": [
+		Talent.new("Tiefe Glut", "%s mehr Glut." % _zahl(hoellenmacht_glut)),
+		Talent.new("Glutfang", "Jeder Treffer eines Schlags bringt %s Glut mehr." % _zahl(hoellenmacht_glut_je_treffer)),
+		Talent.new("Weiter Stoß", "Der Dämonische Stoß reicht %s m weiter." % _zahl(hoellenmacht_stoss_radius)),
+		Talent.new("Sengender Stoß", "Der Dämonische Stoß macht %s mehr Schaden." % _prozent(hoellenmacht_stoss_schaden)),
+	],
+}
+
 ## Probestand: die Attribute des Helden in der Kampf-Probe und in einem Einsatz
 ## ohne übergebene Welt, Schlüssel aus HeldWerte.ATTRIBUTE → Punkte, etwa
 ## {"staerke": 4, "zaehigkeit": 2}. Leer bedeutet ein Held ohne Punkte. So
 ## lässt sich ein Held ausprobieren, ohne eine Welt zu spielen. Ein Einsatz in
 ## einer Welt nutzt den Probestand nie.
 var probe_attribute: Dictionary[String, int] = {}
+## Probestand: die Zahl der gewählten Talente je Zweig aus `talente`, etwa
+## {"klinge": 2, "hoellenmacht": 4}. Leer bedeutet ein Held ohne Talente. Gilt
+## wie probe_attribute nur ohne übergebene Welt.
+var probe_talente: Dictionary[String, int] = {}
 
 # --- Treffergefühl ------------------------------------------------------
 
@@ -432,3 +495,23 @@ var brecher_rollen_ueberblenden: Dictionary[String, float] = {
 ## Helden immer.
 var imp_rollen_weiterspielen: Array[String] = ["angriff"]
 var brecher_rollen_weiterspielen: Array[String] = []
+
+
+## Ein Talent, wie es der Heldenbogen zeigt (Abschnitt „Heldenausbau“).
+class Talent:
+	var name: String
+	var beschreibung: String
+
+	func _init(talent_name: String, talent_beschreibung: String) -> void:
+		name = talent_name
+		beschreibung = talent_beschreibung
+
+
+## Ein Anteil als Text für eine Beschreibung: 0,25 wird zu „25 %“.
+static func _prozent(anteil: float) -> String:
+	return "%d %%" % roundi(anteil * 100.0)
+
+
+## Eine Zahl als Text für eine Beschreibung: mit Komma, ohne Nullen am Ende.
+static func _zahl(wert: float) -> String:
+	return ("%.2f" % wert).rstrip("0").rstrip(".").replace(".", ",")

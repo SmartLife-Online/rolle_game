@@ -15,7 +15,9 @@ func _lauf() -> void:
 	await _teste_glut()
 	await _teste_stoss_ohne_glut()
 	_teste_heldenwerte()
+	_teste_talente()
 	await _teste_probestand()
+	await _teste_probestand_talente()
 	await _teste_imp_sprung()
 	await _teste_ausweichen_vor_dem_sprung()
 	await _teste_bodenschlag()
@@ -264,7 +266,8 @@ func _teste_heldenwerte() -> void:
 	var grund := KampfWerte.new()
 	var werte := KampfWerte.new()
 	var stand: Dictionary[String, int] = {"staerke": 1, "zaehigkeit": 2, "macht": 3}
-	var meldung: String = HeldWerte.wende_an(werte, stand)
+	var ohne_talente: Dictionary[String, int] = {}
+	var meldung: String = HeldWerte.wende_an(werte, stand, ohne_talente)
 	var schlaege: float = 1.0 + grund.staerke_schaden_je_punkt
 	var staerke: bool = werte.schlag_schaden.size() == grund.schlag_schaden.size() and schlaege > 1.0
 	for nr in grund.schlag_schaden.size():
@@ -283,16 +286,137 @@ func _teste_heldenwerte() -> void:
 	werte = KampfWerte.new()
 	var ohne_punkte: Dictionary[String, int] = {"staerke": 0, "zaehigkeit": 0, "macht": 0}
 	var leer: Dictionary[String, int] = {}
-	pruefe(HeldWerte.wende_an(werte, ohne_punkte).is_empty() and HeldWerte.wende_an(werte, leer).is_empty()
-			and _heldenwerte(werte) == _heldenwerte(grund), "Ohne Punkte und mit leerem Stand bleiben alle Kampfwerte gleich")
+	pruefe(HeldWerte.wende_an(werte, ohne_punkte, ohne_talente).is_empty() and HeldWerte.wende_an(werte, leer, ohne_talente).is_empty()
+			and _alle_werte(werte) == _alle_werte(grund), "Ohne Punkte und mit leerem Stand bleiben alle Kampfwerte gleich")
 	var unbekannt: Dictionary[String, int] = {"zaehigkeit": 2, "glueck": 1}
-	meldung = HeldWerte.wende_an(werte, unbekannt)
-	pruefe(meldung.contains("glueck") and _heldenwerte(werte) == _heldenwerte(grund),
+	meldung = HeldWerte.wende_an(werte, unbekannt, ohne_talente)
+	pruefe(meldung.contains("glueck") and _alle_werte(werte) == _alle_werte(grund),
 			"Ein Attribut ohne Wirkung liefert eine Meldung mit seinem Namen, die Werte bleiben")
 	var negativ: Dictionary[String, int] = {"zaehigkeit": 2, "macht": -1}
-	meldung = HeldWerte.wende_an(werte, negativ)
-	pruefe(meldung.contains("macht") and _heldenwerte(werte) == _heldenwerte(grund),
+	meldung = HeldWerte.wende_an(werte, negativ, ohne_talente)
+	pruefe(meldung.contains("macht") and _alle_werte(werte) == _alle_werte(grund),
 			"Negative Punkte liefern eine Meldung mit dem Attribut, die Werte bleiben")
+
+
+## Alle Kampfwerte als Text, Name → Wert. Ohne die Liste der Talente, sie enthält Objekte.
+func _alle_werte(werte: KampfWerte) -> Dictionary[String, String]:
+	var bild: Dictionary[String, String] = {}
+	for eintrag: Dictionary in werte.get_property_list():
+		var feld: String = eintrag["name"]
+		var nutzung: int = eintrag["usage"]
+		if (nutzung & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and feld != "talente":
+			bild[feld] = var_to_str(werte.get(feld))
+	return bild
+
+
+func _beschreibung(werte: KampfWerte, zweig: String, nr: int) -> String:
+	return (werte.talente[zweig][nr] as KampfWerte.Talent).beschreibung
+
+
+## HeldWerte: Jeder Rang eines Zweigs ändert seine Kampfwerte um die Zahlen aus
+## den Werten, die Ränge davor eingeschlossen. Ein Stand, der nicht gilt, liefert
+## eine Meldung und lässt die Werte, wie sie sind.
+func _teste_talente() -> void:
+	var grund := KampfWerte.new()
+	var ohne: Dictionary[String, int] = {}
+
+	# Regression: Beide Dateien nennen je Zweig gleich viele Talente, und jeder Rang ändert einen Kampfwert.
+	var zweige: Dictionary[String, int] = SimWerte.new().held_talente_je_zweig
+	var gleich: bool = zweige.size() == grund.talente.size() and zweige.size() == 3
+	var benannt: bool = true
+	var ohne_wirkung: PackedStringArray = []
+	for zweig: String in zweige:
+		gleich = gleich and grund.talente.has(zweig) and grund.talente[zweig].size() == zweige[zweig]
+		if not gleich:
+			break
+		for talent: KampfWerte.Talent in grund.talente[zweig]:
+			benannt = benannt and not talent.name.is_empty() and not talent.beschreibung.is_empty()
+		var davor: Dictionary[String, String] = _alle_werte(grund)
+		for rang: int in range(1, zweige[zweig] + 1):
+			var mit_rang := KampfWerte.new()
+			var stand: Dictionary[String, int] = {zweig: rang}
+			var abgelehnt: String = HeldWerte.wende_an(mit_rang, ohne, stand)
+			var bild: Dictionary[String, String] = _alle_werte(mit_rang)
+			if not abgelehnt.is_empty() or bild == davor:
+				ohne_wirkung.append("%s %d" % [zweig, rang])
+			davor = bild
+	pruefe(gleich, "sim_werte.gd und kampf_werte.gd nennen dieselben drei Zweige mit gleich vielen Talenten")
+	pruefe(gleich and benannt and ohne_wirkung.is_empty(),
+			"Jedes Talent hat Name und Beschreibung, jeder Rang ändert einen Kampfwert (ohne Wirkung: %s)" % [ohne_wirkung])
+	pruefe(_beschreibung(grund, "klinge", 0).contains(" %s " % KampfWerte._prozent(grund.klinge_nachlauf_kuerzer))
+			and _beschreibung(grund, "klinge", 1).contains(" %s m " % KampfWerte._zahl(grund.klinge_reichweite))
+			and _beschreibung(grund, "bollwerk", 0) == "%s mehr Leben." % KampfWerte._zahl(grund.bollwerk_leben),
+			"Die Beschreibungen nennen die Zahlen aus den Werten (%s)" % _beschreibung(grund, "klinge", 1))
+	pruefe(KampfWerte._prozent(0.25) == "25 %" and KampfWerte._prozent(0.3) == "30 %" and KampfWerte._zahl(0.4) == "0,4"
+			and KampfWerte._zahl(25.0) == "25" and KampfWerte._zahl(1.25) == "1,25" and KampfWerte._zahl(10.0) == "10",
+			"Beschreibungen schreiben Anteile in Prozent und Zahlen mit Komma, ohne Nullen am Ende")
+
+	# Happy Path: Zwei Talente der Klinge wirken, das dritte und vierte noch nicht.
+	var werte := KampfWerte.new()
+	var zwei: Dictionary[String, int] = {"klinge": 2}
+	var meldung: String = HeldWerte.wende_an(werte, ohne, zwei)
+	var nachlauf: bool = grund.klinge_nachlauf_kuerzer > 0.0 and grund.klinge_nachlauf_kuerzer < 1.0
+	var reichweite: bool = grund.klinge_reichweite > 0.0
+	for nr in grund.schlag_nachlauf.size():
+		nachlauf = nachlauf and is_equal_approx(werte.schlag_nachlauf[nr], grund.schlag_nachlauf[nr] * (1.0 - grund.klinge_nachlauf_kuerzer))
+		reichweite = reichweite and is_equal_approx(werte.schlag_reichweite[nr], grund.schlag_reichweite[nr] + grund.klinge_reichweite)
+	reichweite = reichweite and is_equal_approx(werte.schwer_reichweite_min, grund.schwer_reichweite_min + grund.klinge_reichweite) \
+			and is_equal_approx(werte.schwer_reichweite_max, grund.schwer_reichweite_max + grund.klinge_reichweite)
+	pruefe(meldung.is_empty() and nachlauf and reichweite and werte.schlag_schaden == grund.schlag_schaden
+			and werte.schwer_ladezeit == grund.schwer_ladezeit,
+			"Zwei Talente der Klinge kürzen den Nachlauf und verlängern die Reichweite, mehr nicht (Nachlauf %s, Reichweite %s)" % [
+			werte.schlag_nachlauf, werte.schlag_reichweite])
+
+	# Alle Ränge, dazu Attribute: Beides wirkt zusammen.
+	werte = KampfWerte.new()
+	var attribute: Dictionary[String, int] = {"staerke": 1, "macht": 1}
+	var alle: Dictionary[String, int] = {"klinge": 4, "bollwerk": 4, "hoellenmacht": 4}
+	meldung = HeldWerte.wende_an(werte, attribute, alle)
+	var staerke: float = 1.0 + grund.staerke_schaden_je_punkt
+	var macht: float = 1.0 + grund.macht_zauber_schaden_je_punkt
+	pruefe(meldung.is_empty() and is_equal_approx(werte.schlag_schaden[0], grund.schlag_schaden[0] * staerke)
+			and is_equal_approx(werte.schlag_schaden[1], grund.schlag_schaden[1] * staerke)
+			and is_equal_approx(werte.schlag_schaden[2], grund.schlag_schaden[2] * staerke * (1.0 + grund.klinge_abschluss_schaden))
+			and grund.klinge_abschluss_schaden > 0.0 and grund.klinge_ladezeit_kuerzer > 0.0 and grund.klinge_ladezeit_kuerzer < 1.0
+			and is_equal_approx(werte.schwer_ladezeit, grund.schwer_ladezeit * (1.0 - grund.klinge_ladezeit_kuerzer)),
+			"Klinge 3 und 4: Der dritte Treffer ist stärker, der schwere Schlag lädt schneller (%s, %.2f s)" % [
+			werte.schlag_schaden, werte.schwer_ladezeit])
+	pruefe(grund.bollwerk_leben > 0.0 and is_equal_approx(werte.held_leben, grund.held_leben + grund.bollwerk_leben)
+			and grund.bollwerk_heilung > 0.0 and is_equal_approx(werte.heilung_nach_welle, grund.heilung_nach_welle + grund.bollwerk_heilung)
+			and is_equal_approx(werte.hoelle_heilung_nach_raum, grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung)
+			and is_equal_approx(werte.verteidigung_heilung_je_welle, grund.verteidigung_heilung_je_welle + grund.bollwerk_heilung)
+			and grund.bollwerk_ausweichen_unverwundbar > 0.0
+			and is_equal_approx(werte.ausweichen_unverwundbar, grund.ausweichen_unverwundbar + grund.bollwerk_ausweichen_unverwundbar)
+			and grund.bollwerk_hieb_schaden_weniger > 0.0 and grund.bollwerk_hieb_schaden_weniger < 1.0 and grund.held_hieb_schaden_faktor == 1.0
+			and is_equal_approx(werte.held_hieb_schaden_faktor, 1.0 - grund.bollwerk_hieb_schaden_weniger)
+			and werte.imp_hieb_schaden == grund.imp_hieb_schaden and werte.brecher_hieb_schaden == grund.brecher_hieb_schaden,
+			"Bollwerk: mehr Leben, mehr Heilung nach Raum und Welle, längere Unverwundbarkeit, Faktor auf Hiebe (Leben %.0f, Faktor %.2f)" % [
+			werte.held_leben, werte.held_hieb_schaden_faktor])
+	pruefe(grund.hoellenmacht_glut > 0.0 and is_equal_approx(werte.glut_max, grund.glut_max + grund.macht_glut_je_punkt + grund.hoellenmacht_glut)
+			and grund.hoellenmacht_glut_je_treffer > 0.0
+			and is_equal_approx(werte.glut_je_treffer, grund.glut_je_treffer + grund.hoellenmacht_glut_je_treffer)
+			and grund.hoellenmacht_stoss_radius > 0.0 and is_equal_approx(werte.stoss_radius, grund.stoss_radius + grund.hoellenmacht_stoss_radius)
+			and grund.hoellenmacht_stoss_schaden > 0.0
+			and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * macht * (1.0 + grund.hoellenmacht_stoss_schaden)),
+			"Höllenmacht: mehr Glut, mehr Glut je Treffer, größerer und stärkerer Stoß (Glut %.0f, Stoß %.1f im Umkreis %.1f m)" % [
+			werte.glut_max, werte.stoss_schaden, werte.stoss_radius])
+
+	werte = KampfWerte.new()
+	var keine: Dictionary[String, int] = {"klinge": 0, "bollwerk": 0, "hoellenmacht": 0}
+	pruefe(HeldWerte.wende_an(werte, ohne, keine).is_empty() and HeldWerte.wende_an(werte, ohne, ohne).is_empty()
+			and _alle_werte(werte) == _alle_werte(grund), "Ohne Talente bleiben alle Kampfwerte gleich")
+	var punkte: Dictionary[String, int] = {"staerke": 3}
+	var faelle: Dictionary[String, Dictionary] = {
+		"glueck": {"bollwerk": 1, "glueck": 1},
+		"möglich sind 0 bis %d" % grund.talente["klinge"].size(): {"klinge": grund.talente["klinge"].size() + 1},
+		"hoellenmacht hat -1": {"klinge": 1, "hoellenmacht": -1},
+	}
+	for erwartet: String in faelle:
+		var ungueltig: Dictionary[String, int] = {}
+		ungueltig.assign(faelle[erwartet])
+		meldung = HeldWerte.wende_an(werte, punkte, ungueltig)
+		pruefe(meldung.contains(erwartet) and _alle_werte(werte) == _alle_werte(grund),
+				"Ein Stand der Talente, der nicht gilt, liefert eine Meldung, die Werte bleiben (%s)" % meldung)
 
 
 ## Der Probestand: Leer spielt die Probe mit den Werten, die sie bekommt. Mit
@@ -345,6 +469,48 @@ func _teste_probestand() -> void:
 			and probe._meldung.text == "Die Kampf-Probe beginnt nicht" and probe._info.text.contains("glueck")
 			and _heldenwerte(werte) == _heldenwerte(grund),
 			"Mit einem Attribut ohne Wirkung im Probestand beginnt die Probe nicht, der Grund steht im Bild")
+
+
+## Der Probestand der Talente: Der Held beginnt mit ihren Werten, ein Hieb trifft
+## ihn schwächer, ein großer Angriff nicht. Gilt der Stand nicht, beginnt die Probe nicht.
+func _teste_probestand_talente() -> void:
+	var grund := KampfWerte.new()
+	var probe := await _neue_probe(false)
+	pruefe(grund.probe_talente.is_empty() and _alle_werte(probe.werte) == _alle_werte(grund),
+			"Mit leerem Probestand spielt die Probe ohne Talente mit allen Grundwerten")
+
+	var werte := KampfWerte.new()
+	werte.probe_talente = {"bollwerk": 4, "hoellenmacht": 1}
+	probe = await _neue_probe(false, werte)
+	var held := probe.held
+	var leben: float = grund.held_leben + grund.bollwerk_leben
+	pruefe(is_equal_approx(held.leben, leben) and is_equal_approx(held.glut, grund.glut_max + grund.hoellenmacht_glut),
+			"Mit Talenten im Probestand beginnt der Held mit mehr Leben und mehr Glut (%.0f und %.0f)" % [held.leben, held.glut])
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.0, true)
+	var hieb: bool = await _bis_hieb(imp)
+	var nach: float = await _zeit_bis_treffer(held, 1.0)
+	var schaden: float = leben - held.leben
+	pruefe(hieb and nach >= 0.0 and werte.imp_hieb_schaden == grund.imp_hieb_schaden
+			and is_equal_approx(schaden, grund.imp_hieb_schaden * (1.0 - grund.bollwerk_hieb_schaden_weniger)) and schaden < grund.imp_hieb_schaden,
+			"Mit dem vierten Talent des Bollwerks macht ein Hieb weniger Schaden, der Wert des Gegners bleibt (Schaden %.1f)" % schaden)
+
+	werte = KampfWerte.new()
+	werte.probe_talente = {"bollwerk": 4}
+	probe = await _neue_probe(false, werte)
+	held = probe.held
+	imp = probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.5, true)
+	var getroffen := await warte_bis(func() -> bool: return held.leben < leben, 2.0)
+	pruefe(getroffen and is_equal_approx(leben - held.leben, grund.imp_schaden), "Der Sprung des Imps macht weiter vollen Schaden")
+
+	werte = KampfWerte.new()
+	werte.erste_welle_nach = 0.1
+	werte.probe_talente = {"klinge": grund.talente["klinge"].size() + 1}
+	probe = await _neue_probe(true, werte)
+	await warte(0.5)
+	pruefe(probe.welle == 0 and probe.gegner.is_empty() and probe._meldung.visible
+			and probe._meldung.text == "Die Kampf-Probe beginnt nicht" and probe._info.text.contains("klinge")
+			and is_equal_approx(werte.held_leben, grund.held_leben) and werte.schlag_nachlauf == grund.schlag_nachlauf,
+			"Mit mehr Talenten im Probestand, als der Zweig hat, beginnt die Probe nicht, der Grund steht im Bild")
 
 
 func _teste_imp_sprung() -> void:

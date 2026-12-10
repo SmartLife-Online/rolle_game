@@ -45,6 +45,7 @@ func _lauf() -> void:
 	await _teste_bericht_mit_einer_ursache()
 	await _teste_fehlstart()
 	await _teste_attribute_im_einsatz()
+	await _teste_talente_im_spiel()
 	_entferne_spielstand()
 	var ordner: String = "user://".path_join(_messordner)
 	for datei: String in DirAccess.get_files_at(ordner):
@@ -871,6 +872,49 @@ func _teste_attribute_im_einsatz() -> void:
 			"Mit einem Attribut ohne Wirkung beginnt der Einsatz nicht, die Basis nennt das Attribut")
 
 
+## Happy Path der Talente: Ein gewähltes Talent kostet einen Talentpunkt und steht
+## direkt nach der Wahl im Spielstand. Nach einem Neustart zeigt der Heldenbogen
+## es wieder, und es gilt im Einsatz. Eine abgelehnte Wahl ändert nichts.
+func _teste_talente_im_spiel() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	welt.held.kraft = 2
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	_druecke(spiel, "Ansicht")
+	_druecke(spiel, "Waehlen_bollwerk")
+	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	pruefe(welt.held.talente["bollwerk"] == 1 and held.talente == {"klinge": 0, "bollwerk": 1, "hoellenmacht": 0}
+			and held.freie_talentpunkte() == 1, "Das erste gewählte Talent kostet einen Talentpunkt und steht sofort im Spielstand")
+	_druecke(spiel, "Waehlen_bollwerk")
+	held = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	pruefe(held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and held.freie_talentpunkte() == 0
+			and _text(spiel, "Meldung").is_empty(), "Das zweite gewählte Talent steht sofort im Spielstand")
+
+	var vorher: Array = _abdruck(welt)
+	_druecke(spiel, "Waehlen_klinge")
+	pruefe(_text(spiel, "Meldung") == "Der Held hat keinen freien Talentpunkt." and _abdruck(welt) == vorher
+			and _abdruck(Spielstand.lade(_pfad, SimWerte.new()).welt) == vorher,
+			"Eine abgelehnte Wahl steht mit Grund im Bild, Welt und Spielstand bleiben beim alten Stand")
+
+	var texte: PackedStringArray = _texte(spiel)
+	spiel = await _neues_spiel(null, _kampf_werte)
+	_druecke(spiel, "Ansicht")
+	pruefe(spiel.welt != welt and _abdruck(spiel.welt) == vorher and _texte(spiel) == texte
+			and _text(spiel, "Talent_bollwerk_1").begins_with("Gewählt: ") and _text(spiel, "Talent_bollwerk_2").begins_with("Gewählt: ")
+			and _text(spiel, "Talent_bollwerk_3").begins_with("Gesperrt: ") and _text(spiel, "FreieTalentpunkte") == "Freie Talentpunkte: 0"
+			and _text(spiel, "Kampfwerte").begins_with("Leben: %s\n" % _kampfwert(grund.held_leben + grund.bollwerk_leben)),
+			"Nach dem Neustart zeigt der Heldenbogen dieselben Talente und Kampfwerte")
+	_druecke(spiel, ENERGIE)
+	await warte(0.05)
+	var einsatz: Einsatz = spiel.einsatz
+	var werte: KampfWerte = einsatz.werte if einsatz != null else grund
+	pruefe(einsatz != null and einsatz.fehler.is_empty() and is_equal_approx(einsatz.held.leben, grund.held_leben + grund.bollwerk_leben)
+			and is_equal_approx(werte.hoelle_heilung_nach_raum, grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung)
+			and werte.ausweichen_unverwundbar == grund.ausweichen_unverwundbar and werte.held_hieb_schaden_faktor == 1.0,
+			"Nach dem Neustart gelten im Einsatz die ersten zwei Talente des Bollwerks, die weiteren nicht (Leben %.0f)" % (
+			einsatz.held.leben if einsatz != null else 0.0))
+
+
 ## Ein Kampfwert, wie der Heldenbogen ihn schreibt.
 func _kampfwert(wert: float) -> String:
 	return str(roundi(wert)) if is_equal_approx(wert, roundf(wert)) else ("%.1f" % wert).replace(".", ",")
@@ -880,7 +924,8 @@ func _kampfwert(wert: float) -> String:
 func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.statistik.duplicate(),
-			welt.held.energie, welt.held.kraft, welt.held.attribute.duplicate(), welt.held.regeneration, welt.held.tode,
+			welt.held.energie, welt.held.kraft, welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration,
+			welt.held.tode,
 			welt.fuerst.budget, welt.kirche.reserve]
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.befestigung,

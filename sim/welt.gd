@@ -8,7 +8,7 @@ extends RefCounted
 ##   optionen_held()               was der Held heute tun kann, leer während der Regeneration
 ##   fuehre_aus(option, ausgang)   führt einen Einsatz mit seinem gespielten Ausgang aus
 ##   beende_tag()                  „Tag beenden“: warten oder einen Tag regenerieren
-##   teile_beute_auf(), befestige(), weise_zu(), steige_auf(), verteile_attribut()   kosten keine Zeit
+##   teile_beute_auf(), befestige(), weise_zu(), steige_auf(), verteile_attribut(), waehle_talent()   kosten keine Zeit
 ## Jede dieser Handlungen liefert einen leeren Text, wenn sie gilt. Sonst liefert
 ## sie die Fehlermeldung und ändert die Welt nicht.
 
@@ -291,6 +291,27 @@ func verteile_attribut(name_attribut: String) -> String:
 	return ""
 
 
+## Nimmt für einen freien Talentpunkt das nächste Talent des Zweigs.
+func waehle_talent(zweig: String) -> String:
+	var fehler: String = pruefe_talent(zweig)
+	if fehler.is_empty():
+		held.talente[zweig] += 1
+	return fehler
+
+
+## Leer, wenn der Held jetzt das nächste Talent des Zweigs wählen kann. Sonst der Grund.
+func pruefe_talent(zweig: String) -> String:
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if not held.talente.has(zweig):
+		return "Unbekannter Zweig: %s." % zweig
+	if held.talente[zweig] >= werte.held_talente_je_zweig[zweig]:
+		return "Im Zweig %s sind alle %d Talente gewählt." % [zweig, werte.held_talente_je_zweig[zweig]]
+	if held.freie_talentpunkte() <= 0:
+		return "Der Held hat keinen freien Talentpunkt."
+	return ""
+
+
 func _erlaubt(art: String) -> bool:
 	return spieler.erlaubt(art) if spieler != null else art in OHNE_BOT_EINSAETZE
 
@@ -448,7 +469,7 @@ func _wuerfle_fuerstenkampf() -> String:
 
 
 ## Tod: Regeneration je nach Tiefe, ein Teil der eigenen Energie und der
-## getragenen Beute geht verloren. Heldenstufe und Attribute bleiben erhalten.
+## getragenen Beute geht verloren. Heldenstufe, Attribute und Talente bleiben erhalten.
 func _held_stirbt(index: int, getragene_beute: float) -> void:
 	held.tode += 1
 	held.regeneration = werte.tod_regeneration[index]

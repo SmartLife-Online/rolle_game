@@ -15,6 +15,7 @@ func _lauf() -> void:
 	await _teste_fehler()
 	await _teste_heldenbogen()
 	await _teste_kampfwerte_im_heldenbogen()
+	await _teste_talente_im_heldenbogen()
 	await _teste_einsatz_und_regeneration()
 	await _teste_ende()
 	await _teste_eigene_welt()
@@ -80,7 +81,7 @@ func _abgelehnt(schirm: StrategieTeil, aktion: Callable) -> bool:
 func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.statistik.duplicate(), welt.held.energie,
-			welt.held.kraft, welt.held.attribute.duplicate(), welt.held.regeneration, welt.held.tode]
+			welt.held.kraft, welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration, welt.held.tode]
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
 				abschnitt.befestigung, abschnitt.durchbruch_tage])
@@ -366,7 +367,7 @@ func _teste_kampfwerte_im_heldenbogen() -> void:
 	_druecke(schirm, "Verteilen_staerke")
 	_druecke(schirm, "Verteilen_macht")
 	var erwartet := KampfWerte.new()
-	var abgelehnt: String = HeldWerte.wende_an(erwartet, welt.held.attribute)
+	var abgelehnt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
 	pruefe(abgelehnt.is_empty() and welt.held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 1}
 			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet) and _text(schirm, "Kampfwerte") != ohne_punkte
 			and _text(schirm, "Naechster_staerke") != staerke,
@@ -374,7 +375,7 @@ func _teste_kampfwerte_im_heldenbogen() -> void:
 
 	welt.held.attribute["glueck"] = 1
 	schirm.aktualisiere()
-	pruefe(_text(schirm, "Kampfwerte").contains("glueck") and _text(schirm, "Kampfwerte") == HeldWerte.wende_an(KampfWerte.new(), welt.held.attribute)
+	pruefe(_text(schirm, "Kampfwerte").contains("glueck") and _text(schirm, "Kampfwerte") == HeldWerte.wende_an(KampfWerte.new(), welt.held.attribute, welt.held.talente)
 			and _text(schirm, "Naechster_macht").contains("glueck"),
 			"Kennt HeldWerte ein Attribut nicht, steht die Meldung statt der Kampfwerte im Bild")
 
@@ -383,10 +384,85 @@ func _teste_kampfwerte_im_heldenbogen() -> void:
 	welt.held.attribute["macht"] = -1
 	schirm.aktualisiere()
 	var grund_negativ: String = _text(schirm, "Kampfwerte")
-	pruefe(grund_negativ.contains("macht") and grund_negativ == HeldWerte.wende_an(KampfWerte.new(), welt.held.attribute)
+	pruefe(grund_negativ.contains("macht") and grund_negativ == HeldWerte.wende_an(KampfWerte.new(), welt.held.attribute, welt.held.talente)
 			and _text(schirm, "Naechster_staerke") == grund_negativ and _text(schirm, "Naechster_zaehigkeit") == grund_negativ
 			and _text(schirm, "Naechster_macht") == grund_negativ,
 			"Bei negativen Punkten nennt auch die Vorschau jedes Attributs den Grund")
+
+
+## Der Heldenbogen zeigt die drei Zweige mit gewählten, wählbaren und gesperrten
+## Talenten und ihrer Beschreibung. Gewählt wird über die Welt. Was nicht gilt,
+## lehnt sie ab.
+func _teste_talente_im_heldenbogen() -> void:
+	var grund := KampfWerte.new()
+	var welt: Welt = _neue_welt()
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var bogen := schirm.find_child("Heldenbogen", true, false) as Heldenbogen
+	_druecke(schirm, "Ansicht")
+	var namen: bool = Heldenbogen.ZWEIG_NAMEN.size() == welt.held.talente.size()
+	var beschrieben: bool = true
+	for zweig: String in welt.held.talente:
+		namen = namen and Heldenbogen.ZWEIG_NAMEN.has(zweig)
+		for nr: int in welt.werte.held_talente_je_zweig[zweig]:
+			var talent := grund.talente[zweig][nr] as KampfWerte.Talent
+			beschrieben = beschrieben and _text(schirm, "Talent_%s_%d" % [zweig, nr + 1]) == "Gesperrt: %s" % talent.name \
+					and _text(schirm, "Beschreibung_%s_%d" % [zweig, nr + 1]) == talent.beschreibung
+	pruefe(namen and welt.held.talente.size() == 3, "Jeder der drei Zweige hat einen Namen im Bild")
+	pruefe(beschrieben and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0",
+			"Ohne Talentpunkt zeigt der Heldenbogen jedes Talent gesperrt, mit Name und Beschreibung")
+	var texte: PackedStringArray = _texte(bogen)
+	var waehlen := bogen.find_child("Waehlen_bollwerk", true, false) as Button
+	pruefe(waehlen.is_visible_in_tree() and not waehlen.disabled, "„Nächstes Talent wählen“ bleibt ohne freien Punkt bedienbar")
+	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Waehlen_bollwerk"))
+			and _text(schirm, "Meldung") == "Der Held hat keinen freien Talentpunkt." and _texte(bogen) == texte,
+			"Wählen ohne freien Talentpunkt ändert nichts, der Grund steht im Bild")
+
+	welt.held.kraft = 2
+	schirm.aktualisiere()
+	pruefe(_text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 2" and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt"
+			and _staende(schirm, "bollwerk") == "Wählbar, Gesperrt, Gesperrt, Gesperrt"
+			and _staende(schirm, "hoellenmacht") == "Wählbar, Gesperrt, Gesperrt, Gesperrt",
+			"Mit freien Talentpunkten ist das erste Talent jedes Zweigs wählbar")
+	_druecke(schirm, "Waehlen_bollwerk")
+	pruefe(welt.held.talente["bollwerk"] == 1 and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 1"
+			and _staende(schirm, "bollwerk") == "Gewählt, Wählbar, Gesperrt, Gesperrt"
+			and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt" and _text(schirm, "Meldung").is_empty(),
+			"Ein gewähltes Talent erscheint sofort, das nächste des Zweigs wird wählbar")
+	_druecke(schirm, "Waehlen_bollwerk")
+	var erwartet := KampfWerte.new()
+	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
+	pruefe(welt.held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0"
+			and _staende(schirm, "bollwerk") == "Gewählt, Gewählt, Gesperrt, Gesperrt"
+			and _staende(schirm, "klinge") == "Gesperrt, Gesperrt, Gesperrt, Gesperrt",
+			"Nach zwei Talenten sind die Punkte verbraucht, alle übrigen Talente sind gesperrt")
+	pruefe(gilt.is_empty() and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
+			and _text(schirm, "Kampfwerte").begins_with("Leben: %s\n" % _wert(grund.held_leben + grund.bollwerk_leben)),
+			"Die Kampfwerte im Heldenbogen rechnen die Talente ein (%s)" % _text(schirm, "Kampfwerte").get_slice("\n", 0))
+
+	welt.held.kraft = 12
+	var voll: int = welt.werte.held_talente_je_zweig["bollwerk"]
+	for nr: int in voll - 2:
+		_druecke(schirm, "Waehlen_bollwerk")
+	pruefe(welt.held.talente["bollwerk"] == voll and _staende(schirm, "bollwerk") == "Gewählt, Gewählt, Gewählt, Gewählt"
+			and _abgelehnt(schirm, _druecke.bind(schirm, "Waehlen_bollwerk"))
+			and _text(schirm, "Meldung") == "Im Zweig bollwerk sind alle %d Talente gewählt." % voll,
+			"In einem vollen Zweig ändert Wählen nichts, der Grund steht im Bild")
+	pruefe(_abgelehnt(schirm, schirm.waehle_talent.bind("glueck")) and _text(schirm, "Meldung").contains("glueck"),
+			"Einen unbekannten Zweig lehnt die Welt mit Meldung ab")
+
+	welt.held.talente["klinge"] = grund.talente["klinge"].size() + 1
+	schirm.aktualisiere()
+	pruefe(_text(schirm, "Kampfwerte").contains("Zweig klinge")
+			and _text(schirm, "Kampfwerte") == HeldWerte.wende_an(KampfWerte.new(), welt.held.attribute, welt.held.talente),
+			"Gilt der Stand der Talente im Kampf nicht, steht die Meldung statt der Kampfwerte im Bild")
+
+
+## Der Stand je Talent eines Zweigs im Heldenbogen, in der Reihenfolge im Bild.
+func _staende(schirm: StrategieTeil, zweig: String) -> String:
+	var staende: PackedStringArray = []
+	for nr: int in schirm.welt.werte.held_talente_je_zweig[zweig]:
+		staende.append(_text(schirm, "Talent_%s_%d" % [zweig, nr + 1]).get_slice(":", 0))
+	return ", ".join(staende)
 
 
 ## Die Kampfwerte, wie der Heldenbogen sie schreibt.
@@ -463,7 +539,7 @@ func _teste_ende() -> void:
 	pruefe(_text(schirm, "HeldStatus") == "Die Welt ist beendet: der Thron ist gefallen." and _einsaetze(schirm).is_empty()
 			and _text(schirm, "Kopf").contains("Ende nach"), "Das Ende der Welt steht im Bild")
 	var gesperrt: bool = true
-	for knoten: String in ["TagBeenden", "Aufteilen", "Befestigen0", "Zuweisen0", "Aufsteigen", "Verteilen_macht"]:
+	for knoten: String in ["TagBeenden", "Aufteilen", "Befestigen0", "Zuweisen0", "Aufsteigen", "Verteilen_macht", "Waehlen_klinge"]:
 		gesperrt = gesperrt and _abgelehnt(schirm, _druecke.bind(schirm, knoten)) and _text(schirm, "Meldung") == "Die Welt ist beendet."
 	pruefe(gesperrt, "Nach dem Ende der Welt zeigt jede Handlung eine Meldung")
 
