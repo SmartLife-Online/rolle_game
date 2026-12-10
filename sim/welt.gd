@@ -8,7 +8,7 @@ extends RefCounted
 ##   optionen_held()               was der Held heute tun kann, leer während der Regeneration
 ##   fuehre_aus(option, ausgang)   führt einen Einsatz mit seinem gespielten Ausgang aus
 ##   beende_tag()                  „Tag beenden“: warten oder einen Tag regenerieren
-##   teile_beute_auf(), befestige(), weise_zu(), verbessere_held()   der Strategie-Teil, kostet keine Zeit
+##   teile_beute_auf(), befestige(), weise_zu(), steige_auf(), verteile_attribut()   kosten keine Zeit
 ## Jede dieser Handlungen liefert einen leeren Text, wenn sie gilt. Sonst liefert
 ## sie die Fehlermeldung und ändert die Welt nicht.
 
@@ -94,10 +94,10 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 		spieler = Bot.new(rng, werte, strategie)
 	rueckhalt = werte.rueckhalt_start
 	held.energie = werte.start_energie_held + stufe * werte.stufe_energie
-	held.kraft = floori(stufe * werte.stufe_kraft)
+	held.kraft = floori(stufe * werte.kraft_je_account_stufe)
 	energie_front = stufe * werte.stufe_energie
 	for schluessel: String in EINSATZARTEN + ["linien_gefallen", "portale_geoeffnet", "portale_geschlossen",
-			"endkaempfe", "bitten", "abzuege", "verbesserungen", "tage_regeneration", "tage_warten",
+			"endkaempfe", "bitten", "abzuege", "aufstiege", "tage_regeneration", "tage_warten",
 			"tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche_geschlossen"]:
 		statistik[schluessel] = 0
 	_lagebild_merken()
@@ -259,15 +259,35 @@ func weise_zu(nummer: int) -> String:
 	return ""
 
 
-func verbessere_held() -> String:
+func steige_auf(reserve: float = 0.0) -> String:
 	if not ende.is_empty():
 		return "Die Welt ist beendet."
-	if held.energie < held.verbesserung_kosten():
-		return "Eine Verbesserung kostet %s eigene Energie, der Held hat nur %s." % [held.verbesserung_kosten(), held.energie]
-	held.energie -= held.verbesserung_kosten()
+	if not _ist_menge(reserve):
+		return "Die Energiereserve muss endlich und mindestens 0 sein (angegeben: %s)." % reserve
+	var kosten: float = held.aufstiegskosten()
+	if not is_finite(kosten) or kosten <= 0.0:
+		return "Aufstiegskosten müssen endlich und größer als 0 sein (berechnet: %s)." % kosten
+	if not held.hat_aufstiegsenergie(kosten, reserve):
+		return "Ein Aufstieg kostet %s eigene Energie, verfügbar sind %s." % [kosten, maxf(0.0, held.energie - reserve)]
+	if not is_finite(held.energie) or held.energie - kosten == held.energie:
+		return "Die Aufstiegskosten %s lassen sich von %s Energie nicht abbuchen." % [kosten, held.energie]
+	if held.kraft >= SimHeld.MAX_KRAFT:
+		return "Die Attributpunkte einer weiteren Heldenstufe sind zu groß."
+	held.energie = maxf(reserve, held.energie - kosten)
 	held.kraft += 1
-	rueckhalt = maxf(0.0, rueckhalt - werte.rueckhalt_je_verbesserung)
-	statistik["verbesserungen"] += 1
+	rueckhalt = maxf(0.0, rueckhalt - werte.kraft_rueckhalt)
+	statistik["aufstiege"] += 1
+	return ""
+
+
+func verteile_attribut(name_attribut: String) -> String:
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if not held.attribute.has(name_attribut):
+		return "Unbekanntes Attribut: %s." % name_attribut
+	if held.freie_attributpunkte() <= 0:
+		return "Der Held hat keinen freien Attributpunkt."
+	held.attribute[name_attribut] += 1
 	return ""
 
 
@@ -428,7 +448,7 @@ func _wuerfle_fuerstenkampf() -> String:
 
 
 ## Tod: Regeneration je nach Tiefe, ein Teil der eigenen Energie und der
-## getragenen Beute geht verloren. Eingebaute Verbesserungen bleiben.
+## getragenen Beute geht verloren. Heldenstufe und Attribute bleiben erhalten.
 func _held_stirbt(index: int, getragene_beute: float) -> void:
 	held.tode += 1
 	held.regeneration = werte.tod_regeneration[index]

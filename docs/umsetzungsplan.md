@@ -225,6 +225,8 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 - **Heldenbogen:** eine Ansicht in der Basis für Stufe, Punkte, Talente und Ausrüstung.
 - Stufen, Talente und Ausrüstung gelten für eine Welt (Spielkonzept, Abschnitt 7).
 
+**Stand T32.** Das mittlere Profil erreicht mit gemischter Strategie auf Account-Stufe 0 im Mittel 9,58 bis 9,98 Heldenstufen. Eine Welt kann bereits auf Account-Stufe 0 die 15 Punkte für alle geplanten Talente liefern ([Ergebnisse vom 10. Dezember 2026](ergebnisse-zahlenmodell.md#10-dezember-2026--heldenstufen-und-punkte-t32)).
+
 **Nicht enthalten:** Ausrüstung, die an der Figur zu sehen ist, Bilder für Gegenstände, Gegenstände am Boden zum Aufheben, Händler und Herstellen, Umverteilen vergebener Punkte und die Körperveränderungen.
 
 **Abnahme.** Der Inhaber spielt mindestens eine Welt:

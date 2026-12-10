@@ -69,7 +69,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 
 | ID | Titel | Phase | Prio | Status |
 |---|---|---|---|---|
-| [T32](T32.md) | Stufen und Punkte des Helden in der Weltsimulation | 4a | P1 | todo |
+| [T32](T32.md) | Stufen und Punkte des Helden in der Weltsimulation | 4a | P1 | done |
 | [T33](T33.md) | Heldenbogen in der Basis: aufsteigen und Punkte verteilen | 4a | P1 | todo |
 | [T34](T34.md) | Glut als Vorrat für Zauber | 4a | P1 | todo |
 | [T35](T35.md) | Attribute wirken im Kampf | 4a | P1 | todo |

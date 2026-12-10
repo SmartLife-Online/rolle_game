@@ -193,15 +193,16 @@ func _teste_aktionen() -> void:
 			and _prognose_stimmt(schirm, 0) and _text(schirm, "Prognose0") != prognose,
 			"Danach zeigt der Bildschirm Befestigung, Restenergie und eine längere Prognose")
 
-	var kosten: float = welt.held.verbesserung_kosten()
+	var kosten: float = welt.held.aufstiegskosten()
 	var rueckhalt: String = _text(schirm, "Rueckhalt")
 	energie_held = welt.held.energie
 	_druecke(schirm, "Verbessern")
 	pruefe(welt.held.kraft == 1 and is_equal_approx(welt.held.energie, energie_held - kosten),
 			"„Held verbessern“ kostet eigene Energie in der Welt")
 	var verbessern: Button = schirm.find_child("Verbessern", true, false)
-	pruefe(_text(schirm, "EnergieHeld").ends_with("Verbesserungen: 1") and verbessern.text == "Held verbessern (18,0 Energie)"
-			and _text(schirm, "Rueckhalt") != rueckhalt, "Danach zeigt der Bildschirm die Verbesserung, ihren neuen Preis und den Rückhalt")
+	var preis: String = ("%.1f" % welt.held.aufstiegskosten()).replace(".", ",")
+	pruefe(_text(schirm, "EnergieHeld").ends_with("Heldenstufe: 1") and verbessern.text == "Held verbessern (%s Energie)" % preis
+			and _text(schirm, "Rueckhalt") != rueckhalt, "Danach zeigt der Bildschirm die Stufe, den nächsten Preis und den Rückhalt")
 
 	# Fertige Einheiten warten in der Reserve. Bis dahin fällt in dieser Welt keine Linie.
 	for i in 30:
@@ -255,7 +256,9 @@ func _teste_volle_anteile() -> void:
 
 ## Was nicht gilt, zeigt eine Meldung und ändert die Welt nicht.
 func _teste_fehler() -> void:
-	var schirm: StrategieTeil = await _neuer_schirm(_neue_welt())
+	var welt: Welt = _neue_welt()
+	welt.held.energie = 0.0
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Zuweisen0")) and _text(schirm, "Meldung").contains("Reserve"),
 			"Zuweisen ohne Einheit in der Reserve bleibt ohne Wirkung und zeigt eine Meldung")
 	pruefe(_abgelehnt(schirm, _druecke.bind(schirm, "Aufteilen")) and _abgelehnt(schirm, schirm.teile_auf.bind(5.0, 0.0)),

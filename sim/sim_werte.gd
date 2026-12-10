@@ -89,7 +89,7 @@ var kirche_abzug_vorlauf: int = 2
 
 var rueckhalt_start: float = 50.0
 var rueckhalt_linie_faellt: float = 6.0
-var rueckhalt_je_verbesserung: float = 1.5
+var kraft_rueckhalt: float = 0.375
 ## Unter dieser Schwelle greift die Kirche zu indirekten Mitteln.
 var rueckhalt_schwelle: float = 30.0
 var gerettete_je_rueckhalt: float = 400.0
@@ -123,18 +123,26 @@ var beute_anteil: Dictionary[String, float] = {"energie": 1.0, "nachschub": 0.5,
 ## Anteil der Beute, mit dem der Held nach einem Misserfolg zurückkehrt.
 var misserfolg_beute: float = 0.4
 var befestigung_je_energie: float = 4.0
-var verbesserung_kosten: float = 12.0
-var verbesserung_steigerung: float = 0.5
 var uebergang_kosten: Array[float] = [0.0, 0.0, 3.0, 8.0]
 
 # --- Held ---------------------------------------------------------------
 
+const HELD_ATTRIBUTPUNKTE_JE_STUFE: int = 2
+const HELD_TALENTPUNKTE_JE_STUFE: int = 1
+## Begrenzt bei konstantem Preis die Zahl der Käufe je Energieeinheit im Bot-Lauf.
+const KRAFT_MIN_KOSTEN: float = 0.01
+## Absolute Toleranz in Energieeinheiten beim Bezahlen eines Aufstiegs.
+const KRAFT_ENERGIE_TOLERANZ: float = 1e-9
+
+## Eigene Energie für die erste Stufe und Mehrkosten je weiterer Stufe.
+var kraft_kosten: float = 2.3
+var kraft_kostenanstieg: float = 0.4
 var held_verteidigung: float = 40.0
-var kraft_verteidigung: float = 0.08
+var kraft_verteidigung: float = 0.02
 var verteidigung_reparatur: float = 25.0
-## Je Verbesserung: Erfolg absolut höher, Tod relativ seltener.
-var kraft_erfolg: float = 0.03
-var kraft_tod: float = 0.08
+## Je Heldenstufe: Erfolg absolut höher, Tod relativ seltener.
+var kraft_erfolg: float = 0.0075
+var kraft_tod: float = 1.0 - pow(0.92, 0.25)
 var tod_energie_verlust: float = 0.2
 ## Wer stirbt, trägt einen zufälligen Teil der Beute (im Mittel die Hälfte) und verliert davon diesen Anteil.
 var tod_beute_verlust: float = 0.5
@@ -155,7 +163,7 @@ var endkampf_wiederherstellung: float = 40.0
 
 var max_stufe: int = 8
 var stufe_energie: float = 12.0
-var stufe_kraft: float = 0.5
+var kraft_je_account_stufe: float = 2.0
 var stufe_uebergang_rabatt: float = 0.08
 
 var start_energie_held: float = 10.0
@@ -223,7 +231,12 @@ func setze(zuweisung: String) -> String:
 		TYPE_FLOAT:
 			if not text.is_valid_float():
 				return "%s braucht eine Zahl, nicht %s" % [name_wert, text]
-			set(name_wert, text.to_float())
+			var zahl: float = text.to_float()
+			if name_wert == "kraft_kosten" and (not is_finite(zahl) or zahl < KRAFT_MIN_KOSTEN):
+				return "kraft_kosten muss endlich sein und mindestens %s betragen." % KRAFT_MIN_KOSTEN
+			if name_wert == "kraft_kostenanstieg" and (not is_finite(zahl) or zahl < 0.0):
+				return "kraft_kostenanstieg braucht einen endlichen Zuwachs ab 0."
+			set(name_wert, zahl)
 		TYPE_INT:
 			if not text.is_valid_int():
 				return "%s braucht eine ganze Zahl, nicht %s" % [name_wert, text]

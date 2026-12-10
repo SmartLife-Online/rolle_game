@@ -3,9 +3,14 @@ extends RefCounted
 ## Der Held in der Weltsimulation: Kraft, eigene Energie, Taten, Tod und Regeneration.
 ## Einsätze werden nicht gespielt, sondern mit den Quoten seines Spielerprofils ausgewürfelt.
 
-## Zahl der gekauften Verbesserungen.
+## Auch das gesamte Punktebudget muss in einen int passen.
+@warning_ignore("integer_division")
+const MAX_KRAFT: int = 0x7fffffffffffffff / SimWerte.HELD_ATTRIBUTPUNKTE_JE_STUFE
+
+## Heldenstufe einschließlich der Startstufen des Accounts.
 var kraft: int = 0
-## Eigene Energie: bezahlt Verbesserungen und Übergänge in tiefere Ebenen.
+var attribute: Dictionary[String, int] = {"staerke": 0, "zaehigkeit": 0, "macht": 0}
+## Eigene Energie bezahlt Aufstiege und Übergänge in tiefere Ebenen.
 var energie: float = 0.0
 ## Verbleibende Tage der Regeneration nach einem Tod.
 var regeneration: int = 0
@@ -48,8 +53,25 @@ func endkampf_chance(endkaempfe_bisher: int) -> float:
 	return clampf(chance, 0.02, 0.95)
 
 
-func verbesserung_kosten() -> float:
-	return _werte.verbesserung_kosten * (1.0 + _werte.verbesserung_steigerung * kraft)
+func aufstiegskosten() -> float:
+	return _werte.kraft_kosten + _werte.kraft_kostenanstieg * kraft
+
+
+func hat_aufstiegsenergie(kosten: float, reserve: float = 0.0) -> bool:
+	return energie > reserve and energie - kosten >= reserve - SimWerte.KRAFT_ENERGIE_TOLERANZ
+
+
+func freie_attributpunkte() -> int:
+	var frei: int = kraft * SimWerte.HELD_ATTRIBUTPUNKTE_JE_STUFE
+	for name_attribut: String in attribute:
+		frei -= attribute[name_attribut]
+		if frei < 0:
+			break
+	return frei
+
+
+func freie_talentpunkte() -> int:
+	return kraft * SimWerte.HELD_TALENTPUNKTE_JE_STUFE
 
 
 func verteidigungsstaerke() -> float:

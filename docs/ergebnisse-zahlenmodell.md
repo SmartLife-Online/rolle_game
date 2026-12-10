@@ -262,3 +262,68 @@ Gemessen für den Heldenausbau (Umsetzungsplan, Teil 4a), ohne Änderung an Rege
 | stark | 3,24 | 19,4 |
 
 Die erste Verbesserung kostet 12 Energie, jede weitere 6 mehr (`verbesserung_kosten`, `verbesserung_steigerung`). Für ein Stufensystem mit acht bis zehn Stufen je Welt sind die Schritte zu grob. Ticket T32 teilt sie feiner.
+
+## 10. Dezember 2026 – Heldenstufen und Punkte (T32)
+
+Teil 4a teilt die bisherigen Verbesserungen in kleinere Käufe. Der erste Aufstieg kostet 2,3 eigene Energie, jeder weitere 0,4 mehr. Vier Stufen bringen die Wirkung einer bisherigen Verbesserung und kosten zusammen 1,5 Rückhalt. Jede Account-Stufe gibt zwei Startstufen. Pro Heldenstufe stehen zwei Attributpunkte und ein Talentpunkt zur Verfügung.
+
+### Kaufkraft am Thron
+
+Auf Account-Stufe 0 kaufen die 10 Startenergie an Tag 1 drei Stufen für 8,1 Energie (bisher null). Der gemischte Bot hält 8 Energie für den Übergang in Tiefe 3 zurück und kauft deshalb an Tag 1 keine Stufe.
+
+Mittleres Profil, Account-Stufe 0. Die Erfolgschance gilt bei überlebtem Einsatz. Erfolg und Tod stehen jeweils in Prozent in der Reihenfolge Verteidigung, Höllentiefe 1, 2 und 3.
+
+| Energiebudget | Modell | Stufen bzw. Verbesserungen | Ausgegeben | Erfolg | Tod | Verteidigungsstärke |
+|---:|---|---:|---:|---|---|---:|
+| 12 | alt | 1 | 12 | 88 / 91 / 81 / 65 | 7,36 / 18,40 / 32,20 / 46,00 | 43,2 |
+| 12 | neu | 4 | 11,6 | 88 / 91 / 81 / 65 | 7,36 / 18,40 / 32,20 / 46,00 | 43,2 |
+| 30 | alt | 2 | 30 | 91 / 94 / 84 / 68 | 6,77 / 16,93 / 29,62 / 42,32 | 46,4 |
+| 30 | neu | 8 | 29,6 | 91 / 94 / 84 / 68 | 6,77 / 16,93 / 29,62 / 42,32 | 46,4 |
+
+### Volle Läufe
+
+Je Seed 1.000 Welten je Kombination aus drei Profilen, drei Strategien und den Account-Stufen 0, 4 und 8. Die Angaben zur ersten Welt gelten für das mittlere Profil mit gemischter Strategie auf Account-Stufe 0.
+
+| Kriterium | Ziel | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---|---:|---:|---:|
+| Mittlere Heldenstufe | 8–10 | 9,578 | 9,977 | 9,811 |
+| Spieltage der ersten Welt | 35–40 | 40,015 ✗ | 40,716 ✗ | 40,691 ✗ |
+| Vorsprung vor reiner Verteidigung | ≥ 20 % | 23 % | 25 % | 26 % |
+| Vorsprung vor reiner Hölle (zugleich Abstand beste zu schlechtester Strategie) | ≥ 20 % bzw. ≥ 30 % | 33 % | 33 % | 34 % |
+| Tode je Welt | 4–6 | 4,35 | 4,32 | 4,33 |
+| Aufholquote | 25–42 % | 29 % (61/213) | 27 % (54/201) | 29 % (65/228) |
+| Höchste Siegquote auf Account-Stufe 0, gemischt | ≤ 1 % | 1,0 % | 0,7 % | 0,5 % |
+| Siegquote stark, gemischt, Account-Stufe 8 | 7–13 % | 12,0 % | 13,6 % ✗ | 12,8 % |
+
+Die erste Welt überschreitet bei allen drei Seeds die Obergrenze von 40 Tagen. Bei Seed 7001 überschreitet auch die Siegquote auf Account-Stufe 8 ihr Ziel.
+
+Mit allen Regeln steigt die Dauer der ersten Welt bei Seed 1 von 39,3 Tagen (8. Dezember) auf 40,0 Tage. Für dieselben 300 Welten wie am 9. Dezember entsprechen die 9,51 neuen Heldenstufen im Mittel 2,38 bisherigen Verbesserungen, zuvor waren es 1,75. Der Held behält am Weltende im Mittel 8,96 Energie, zuvor 15,59. Der gemischte Bot reserviert davon beim Kaufen 8 Energie für den Übergang. Die feineren Preise lassen ihn also mehr Energie in Stärke umsetzen, bei annähernd gleicher Wirkung je ausgegebener Energie.
+
+Der Vergleichslauf mit den bisherigen Aufstiegswerten bestätigt den Effekt auch für die überschrittene Siegquote. Bei Seed 7001 (stark, gemischt, Account-Stufe 8, je 1.000 Welten) steigt der Gegenwert am Weltende von 10,31 auf 10,64 Verbesserungen und die Zahl der Siege von 118 auf 136.
+
+Der Kurzlauf mit 200 Welten je Strategie (Seed 1) ergibt 10,11 Heldenstufen und 40,54 Spieltage für die erste Welt.
+
+### Reichweite der 15 Talentpunkte
+
+Höchste Heldenstufe am Weltende über alle drei Strategien, einschließlich Startstufen. Jede Stufe entspricht einem Talentpunkt.
+
+| Profil und Account-Stufe | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---:|---:|---:|
+| Stark, Account 0 | 37 | 42 | 37 |
+| Alle Profile, Account 4 | 50 | 52 | 51 |
+| Alle Profile, Account 8 | 60 | 62 | 63 |
+
+Eine Welt kann bereits auf Account-Stufe 0 für alle 15 Talente reichen, bei jedem der drei Profile. Mit gemischter Strategie erreicht das starke Profil die Schwelle dort in 55,8 / 58,1 / 56,3 % der Welten. Auf Account-Stufe 4 erreichen sie alle gemischten Welten, auf Account-Stufe 8 liefern allein die 16 Startstufen genug Punkte. Das Ziel aus Plan 4a ist damit verfehlt.
+
+### Vergleich der bremsenden Regeln
+
+Mittleres Profil, Account-Stufe 0, 1.000 Welten je Strategie und Variante. Jede Zelle enthält die Werte der Seeds 1 / 7001 / 20001. Der Vorsprung bezieht sich auf die bessere der beiden reinen Strategien.
+
+| Variante | Tage gemischt | Vorsprung gemischt | Tode | Aufholquote |
+|---|---|---|---|---|
+| Alle Regeln | 40,0 / 40,7 / 40,7 | 23 / 25 / 26 % | 4,3 / 4,3 / 4,3 | 29 / 27 / 29 % |
+| Ohne kürzere Front | 36,6 / 37,5 / 37,2 | 22 / 25 / 25 % | 3,9 / 4,0 / 4,0 | 29 / 26 / 24 % |
+| Ohne Flüchtlinge | 37,2 / 38,0 / 37,9 | 24 / 27 / 27 % | 4,0 / 4,0 / 4,0 | 27 / 24 / 28 % |
+| Ohne Rivalen des Fürsten | 37,7 / 38,1 / 38,0 | 29 / 30 / 31 % | 4,1 / 4,1 / 4,0 | 22 / 19 / 20 % |
+| Ohne Versorgung | 37,6 / 38,5 / 37,8 | 20 / 23 / 21 % | 4,1 / 4,0 / 4,1 | 29 / 31 / 29 % |
+| Ohne Befreite | 39,2 / 39,8 / 39,5 | 21 / 22 / 22 % | 4,2 / 4,2 / 4,2 | 24 / 24 / 30 % |

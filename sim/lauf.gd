@@ -44,6 +44,7 @@ class Auswertung:
 	var mittel_tage: float = 0.0
 	var median_tage: float = 0.0
 	var mittel_tode: float = 0.0
+	var mittel_heldenstufe: float = 0.0
 	var mittel_einsaetze: float = 0.0
 	var einsaetze_min: int = 0
 	var einsaetze_max: int = 0
@@ -150,7 +151,7 @@ func _auswerten(auswertung: Auswertung) -> void:
 	var anzahl: int = auswertung.zeilen.size()
 	var tage: Array[int] = []
 	var summe := {"tode": 0.0, "einsaetze": 0.0, "linien_gefallen": 0.0, "portale_geschlossen": 0.0, "gerettete": 0.0, "sieg": 0.0,
-			"tage_regeneration": 0.0, "tage_warten": 0.0, "tiefe_1": 0.0, "tiefe_2": 0.0, "tiefe_3": 0.0}
+			"kraft": 0.0, "tage_regeneration": 0.0, "tage_warten": 0.0, "tiefe_1": 0.0, "tiefe_2": 0.0, "tiefe_3": 0.0}
 	var arten: Dictionary[String, float] = {}
 	auswertung.einsaetze_min = 1 << 30
 	for zeile in auswertung.zeilen:
@@ -167,6 +168,7 @@ func _auswerten(auswertung: Auswertung) -> void:
 	auswertung.mittel_tage = tage_summe / anzahl
 	auswertung.median_tage = _median(tage)
 	auswertung.mittel_tode = summe["tode"] / anzahl
+	auswertung.mittel_heldenstufe = summe["kraft"] / anzahl
 	auswertung.mittel_einsaetze = summe["einsaetze"] / anzahl
 	auswertung.mittel_linien = summe["linien_gefallen"] / anzahl
 	auswertung.mittel_portale_zu = summe["portale_geschlossen"] / anzahl
@@ -214,15 +216,15 @@ func _median(werte_liste: Array[int]) -> float:
 
 func _drucke_tabelle(auswertungen: Dictionary[String, Auswertung]) -> void:
 	print("")
-	print("Profil   Strategie    Stufe  Tage  Median  Tode  Einsätze (min-max)  V/E/N/P/F in %        Linien  Portale zu  Gerettete  Sieg   Aufholquote")
+	print("Profil   Strategie    Account  Ø Heldenstufe  Tage  Median  Tode  Einsätze (min-max)  V/E/N/P/F in %        Linien  Portale zu  Gerettete  Sieg   Aufholquote")
 	for schluessel: String in auswertungen:
 		var a: Auswertung = auswertungen[schluessel]
 		var anteile: String = "%2d/%2d/%2d/%2d/%2d" % [
 			roundi(a.anteile["verteidigen"] * 100), roundi(a.anteile["energie"] * 100), roundi(a.anteile["nachschub"] * 100),
 			roundi(a.anteile["portal"] * 100), roundi(a.anteile["fuerst"] * 100)]
 		var aufholen: String = "%3d %% (%d/%d)" % [roundi(a.aufholquote() * 100), a.aufgeholt, a.zurueck] if a.zurueck > 0 else "-"
-		print("%-8s %-12s %5d  %4.1f  %6.1f  %4.1f  %4.1f (%2d-%2d)       %-20s  %6.1f  %10.1f  %9d  %4.1f %%  %s" % [
-			a.profil, a.strategie, a.stufe, a.mittel_tage, a.median_tage, a.mittel_tode, a.mittel_einsaetze,
+		print("%-8s %-12s %7d  %12.1f  %4.1f  %6.1f  %4.1f  %4.1f (%2d-%2d)       %-20s  %6.1f  %10.1f  %9d  %4.1f %%  %s" % [
+			a.profil, a.strategie, a.stufe, a.mittel_heldenstufe, a.mittel_tage, a.median_tage, a.mittel_tode, a.mittel_einsaetze,
 			a.einsaetze_min, a.einsaetze_max, anteile, a.mittel_linien, a.mittel_portale_zu,
 			roundi(a.mittel_gerettete), a.siegquote * 100.0, aufholen])
 	print("V/E/N/P/F: Anteile der Einsätze Verteidigung, Energie, Nachschub stören, Portal schließen, Fürst angreifen.")

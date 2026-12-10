@@ -92,7 +92,7 @@ func bewerte(welt: Welt, option: Option) -> float:
 	return _je_tag(welt, gewinn, dauer, tiefe)
 
 
-## Der Strategie-Teil: Energie für die Front verbauen, Verbesserungen kaufen,
+## Der Strategie-Teil: Energie für die Front verbauen, den Helden aufsteigen lassen,
 ## bei drohendem Fall einer letzten Linie die Kirche um Hilfe bitten.
 func verwalte(welt: Welt) -> void:
 	_lage_erfassen(welt)
@@ -103,8 +103,11 @@ func verwalte(welt: Welt) -> void:
 			_gilt(welt.befestige(ziel.nummer, welt.energie_front))
 	# Wer in die Hölle geht, behält Energie für den teuersten Übergang zurück.
 	var reserve: float = 0.0 if strategie == "verteidigen" else welt.uebergangskosten(3)
-	while welt.held.energie >= welt.held.verbesserung_kosten() + reserve:
-		if not _gilt(welt.verbessere_held()):
+	while true:
+		var kosten: float = welt.held.aufstiegskosten()
+		if is_finite(kosten) and kosten > 0.0 and not welt.held.hat_aufstiegsenergie(kosten, reserve):
+			break
+		if not _gilt(welt.steige_auf(reserve)):
 			break
 	for abschnitt in welt.front.abschnitte:
 		if abschnitt.gefallen or not welt.front.letzte_linie(abschnitt):

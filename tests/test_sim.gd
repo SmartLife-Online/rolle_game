@@ -17,6 +17,7 @@ func _lauf() -> void:
 	_teste_von_aussen_bis_zum_ende()
 	_teste_von_aussen_wie_bot()
 	_teste_aktionen_von_aussen()
+	_teste_heldenstufen()
 	_teste_fehler_von_aussen()
 	_teste_prognose_spanne()
 	_teste_ursachen()
@@ -44,8 +45,7 @@ func _teste_gleicher_seed_gleiche_welt() -> void:
 	var zweite := Welt.new(werte, 42, "mittel", "gemischt", 0)
 	erste.spiele()
 	zweite.spiele()
-	pruefe(erste.tag == zweite.tag and erste.ende == zweite.ende and erste.statistik == zweite.statistik
-			and erste.held.tode == zweite.held.tode, "Gleicher Seed spielt die gleiche Welt")
+	pruefe(_abdruck(erste) == _abdruck(zweite), "Gleicher Seed spielt die gleiche Welt")
 	var andere := Welt.new(werte, 43, "mittel", "gemischt", 0)
 	andere.spiele()
 	pruefe(andere.statistik != erste.statistik, "Anderer Seed spielt eine andere Welt")
@@ -234,7 +234,7 @@ func _teste_von_aussen_bis_zum_ende() -> void:
 	var tode: int = 0
 	var tage_regeneration: int = 0
 	var geschlossen: int = 0
-	var verbesserungen: int = 0
+	var aufstiege: int = 0
 	var gefangene: float = 0.0
 	for seed_wert in range(1, 6):
 		var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
@@ -251,15 +251,15 @@ func _teste_von_aussen_bis_zum_ende() -> void:
 		tode += welt.held.tode
 		tage_regeneration += statistik["tage_regeneration"]
 		geschlossen += statistik["durchbrueche_geschlossen"]
-		verbesserungen += statistik["verbesserungen"]
+		aufstiege += statistik["aufstiege"]
 		gefangene += welt.gefangene
 	pruefe(enden, "Von außen geführte Welten enden mit Thron oder Zeitlimit")
 	pruefe(regeln, "Von außen: Jede Handlung gilt und kostet einen Tag, ein Tod hängt die Regeneration an")
 	pruefe(tage_stimmen, "Von außen: Einsätze, Warten und Regeneration ergeben die Spieltage")
 	pruefe(nur_schritt_3, "Von außen gibt es nur „Energie gewinnen“ in Tiefe 1, Verteidigen und Warten")
-	pruefe(tode > 0 and tage_regeneration > 0 and geschlossen > 0 and verbesserungen > 0,
-			"Von außen: %d Tode, %d Tage Regeneration, %d geschlossene Durchbrüche, %d Verbesserungen"
-			% [tode, tage_regeneration, geschlossen, verbesserungen])
+	pruefe(tode > 0 and tage_regeneration > 0 and geschlossen > 0 and aufstiege > 0,
+			"Von außen: %d Tode, %d Tage Regeneration, %d geschlossene Durchbrüche, %d Aufstiege"
+			% [tode, tage_regeneration, geschlossen, aufstiege])
 	pruefe(niemand_befreit and gefangene > 0.0, "Ohne Bot gibt es trotz Gefangener keine Befreiten und keine Bitten")
 	var erste := Welt.new(SimWerte.new(), 11, "mittel", Welt.OHNE_BOT, 0)
 	var zweite := Welt.new(SimWerte.new(), 11, "mittel", Welt.OHNE_BOT, 0)
@@ -307,7 +307,7 @@ func _fuehre_von_aussen(welt: Welt, bis_tag: int = -1) -> bool:
 
 
 ## Der Strategie-Teil eines Tages: Einheiten zuweisen, Beute je zur Hälfte aufteilen, befestigen
-## und den Helden verbessern. Alles geht an den Abschnitt mit dem schlechtesten Zustand.
+## und den Helden aufsteigen lassen. Alles geht an den Abschnitt mit dem schlechtesten Zustand.
 func _verwalte_von_aussen(welt: Welt) -> bool:
 	var ok: bool = true
 	var ziel: Front.Abschnitt = welt.front.abschnitte[0]
@@ -321,14 +321,14 @@ func _verwalte_von_aussen(welt: Welt) -> bool:
 		ok = ok and welt.teile_beute_auf(haelfte, haelfte).is_empty() and welt.beute_unaufgeteilt == 0.0
 	if welt.energie_front > 0.0:
 		ok = ok and welt.befestige(ziel.nummer, welt.energie_front).is_empty() and welt.energie_front == 0.0
-	if welt.held.energie >= welt.held.verbesserung_kosten():
-		ok = ok and welt.verbessere_held().is_empty()
+	if welt.held.energie >= welt.held.aufstiegskosten():
+		ok = ok and welt.steige_auf().is_empty()
 	return ok
 
 
 ## Eine von außen geführte Welt, die nur befestigt und wartet, verläuft wie der Bot-Lauf
 ## „untaetig“ mit demselben Seed. Abgestellt ist, was der Bot zu anderer Zeit oder allein
-## tut: Zuweisen der Einheiten am Tagesende, Verbessern und Bitten an die Kirche.
+## tut: Zuweisen der Einheiten am Tagesende, Aufsteigen und Bitten an die Kirche.
 func _teste_von_aussen_wie_bot() -> void:
 	var gleich: bool = true
 	var befestigt: bool = true
@@ -352,7 +352,7 @@ func _teste_von_aussen_wie_bot() -> void:
 	pruefe(befestigt and gleich, "Von außen: Tage, Durchbrüche und Befestigen verlaufen wie im Bot-Lauf mit demselben Seed")
 
 
-## Beute aufteilen, Befestigen, Zuweisen, Verbessern und gespielte Ausgänge wirken auf die Welt.
+## Beute aufteilen, Befestigen, Zuweisen, Aufsteigen und gespielte Ausgänge wirken auf die Welt.
 func _teste_aktionen_von_aussen() -> void:
 	var werte := SimWerte.new()
 	var energie := Option.new("energie", -1, 1)
@@ -376,11 +376,11 @@ func _teste_aktionen_von_aussen() -> void:
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
 	pruefe(welt.befestige(1, 4.0).is_empty() and is_equal_approx(abschnitt.befestigung, 4.0 * werte.befestigung_je_energie)
 			and is_equal_approx(welt.energie_front, front - 4.0), "Befestigen verbaut Energie für die Front im Abschnitt")
-	welt.held.energie = welt.held.verbesserung_kosten() + 1.0
+	welt.held.energie = welt.held.aufstiegskosten() + 1.0
 	var rueckhalt: float = welt.rueckhalt
-	pruefe(welt.verbessere_held().is_empty() and welt.held.kraft == 1 and is_equal_approx(welt.held.energie, 1.0)
-			and is_equal_approx(welt.rueckhalt, rueckhalt - werte.rueckhalt_je_verbesserung)
-			and welt.statistik["verbesserungen"] == 1, "Verbessern kostet eigene Energie und Rückhalt")
+	pruefe(welt.steige_auf().is_empty() and welt.held.kraft == 1 and is_equal_approx(welt.held.energie, 1.0)
+			and is_equal_approx(welt.rueckhalt, rueckhalt - werte.kraft_rueckhalt)
+			and welt.statistik["aufstiege"] == 1, "Aufsteigen kostet eigene Energie und Rückhalt")
 	# Fertige Einheiten warten in der Reserve. Bis dahin fällt in dieser Welt keine Linie.
 	var truppen: Array[float] = _truppen_je_abschnitt(welt)
 	var wartet: bool = true
@@ -418,6 +418,77 @@ func _teste_aktionen_von_aussen() -> void:
 			and tote.optionen_held().is_empty(), "Ein gemeldeter Tod kostet Energie und Beute, der Held regeneriert")
 	pruefe(tote.beende_tag().is_empty() and tote.held.regeneration == 0 and tote.statistik["tage_regeneration"] == 1
 			and tote.tag == 2 and not tote.optionen_held().is_empty(), "„Tag beenden“ lässt einen Tag der Regeneration ablaufen")
+
+
+func _teste_heldenstufen() -> void:
+	var werte := SimWerte.new()
+	var passend := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
+	passend.held.energie = 24.5
+	for i in 7:
+		pruefe(passend.steige_auf().is_empty(), "24,5 Energie reichen für Aufstieg %d von sieben" % (i + 1))
+	pruefe(passend.held.kraft == 7 and passend.held.energie >= 0.0 and is_zero_approx(passend.held.energie)
+			and _abgelehnt(passend, passend.steige_auf), "Nach sieben Aufstiegen ist die Energie aufgebraucht")
+	var verteidiger := Welt.new(werte, 1, "mittel", "verteidigen", 0)
+	verteidiger.held.energie = 24.5
+	verteidiger.spieler.verwalte(verteidiger)
+	pruefe(verteidiger.held.kraft == 7 and verteidiger.held.energie == passend.held.energie,
+			"Der Bot ohne Übergangsreserve kann dieselben sieben Stufen bezahlen")
+	var gemischt := Welt.new(werte, 1, "mittel", "gemischt", 0)
+	var reserve: float = gemischt.uebergangskosten(3)
+	gemischt.held.energie = reserve + werte.kraft_kosten - 0.000001
+	gemischt.spieler.verwalte(gemischt)
+	pruefe(gemischt.held.kraft == 0, "Der gemischte Bot kauft nur, wenn der nächste Übergang bezahlbar bleibt")
+	gemischt.held.kraft = 6
+	gemischt.held.energie = 12.7
+	pruefe(gemischt.held.hat_aufstiegsenergie(4.7, 8.0), "12,7 Energie decken 4,7 Kosten und 8 Reserve")
+	gemischt.spieler.verwalte(gemischt)
+	pruefe(gemischt.held.kraft == 7 and gemischt.held.energie == reserve,
+			"Nach dem Aufstieg kann der Bot den Übergang für 8 Energie noch bezahlen")
+	for ungueltige_reserve: float in [-1.0, NAN, INF]:
+		pruefe(_abgelehnt(gemischt, gemischt.steige_auf.bind(ungueltige_reserve)),
+				"Ein Aufstieg mit ungültiger Energiereserve %s wird abgelehnt" % ungueltige_reserve)
+
+	var teuer := Welt.new(SimWerte.new(), 1, "mittel", Welt.OHNE_BOT, 0)
+	teuer.werte.kraft_kosten = 1_000_000.0
+	teuer.held.energie = 999_995.0
+	pruefe(_abgelehnt(teuer, teuer.steige_auf), "Auch bei einer Million Kosten fehlen fünf Energie für den Aufstieg")
+
+	var welt := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
+	var erste: float = werte.kraft_kosten
+	var zweite: float = erste + werte.kraft_kostenanstieg
+	welt.held.energie = erste + zweite + 1.0
+	pruefe(welt.steige_auf().is_empty() and welt.held.aufstiegskosten() == zweite
+			and welt.steige_auf().is_empty() and welt.held.kraft == 2 and is_equal_approx(welt.held.energie, 1.0)
+			and is_equal_approx(welt.rueckhalt, werte.rueckhalt_start - 2 * werte.kraft_rueckhalt)
+			and welt.held.freie_attributpunkte() == 4 and welt.held.freie_talentpunkte() == 2,
+			"Zwei Aufstiege bezahlen steigende Kosten und Rückhalt und bringen vier Attribut- und zwei Talentpunkte")
+	pruefe(_abgelehnt(welt, welt.verteile_attribut.bind("energie")), "Ein unbekanntes Attribut wird auch mit freien Punkten abgelehnt")
+	for name_attribut: String in ["staerke", "zaehigkeit", "macht", "staerke"]:
+		pruefe(welt.verteile_attribut(name_attribut).is_empty(), "Ein Punkt geht an %s" % name_attribut)
+	pruefe(welt.held.attribute == {"staerke": 2, "zaehigkeit": 1, "macht": 1}
+			and welt.held.freie_attributpunkte() == 0 and _abgelehnt(welt, welt.verteile_attribut.bind("macht")),
+			"Vier Punkte sind verteilt, ein fünfter wird abgelehnt")
+	var pfad: String = _spielstand_pfad("attribute")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and _abdruck(geladen) == _abdruck(welt)
+			and geladen.held.freie_attributpunkte() == 0 and geladen.held.freie_talentpunkte() == 2,
+			"Stufe, Energie, Rückhalt, Attribute und freie Punkte stimmen nach dem Laden")
+	_entferne(pfad)
+
+	var bot := Welt.new(werte, 1, "stark", "gemischt", 4)
+	var startstufen: int = bot.held.kraft
+	pruefe(startstufen > 0 and bot.held.freie_attributpunkte() == 2 * startstufen
+			and bot.held.freie_talentpunkte() == startstufen, "Auch Account-Startstufen bringen freie Punkte")
+	bot.spieler.verwalte(bot)
+	pruefe(bot.held.kraft > startstufen and bot.held.freie_attributpunkte() == 2 * bot.held.kraft
+			and bot.held.freie_talentpunkte() == bot.held.kraft, "Der Bot steigt auf und lässt alle Punkte frei")
+	bot.ende = "zeitlimit"
+	pruefe(_abgelehnt(bot, bot.verteile_attribut.bind("staerke")), "Nach dem Weltende bleiben freie Punkte unvergeben")
+
+	for ungueltig: float in [0.0, -1.0, INF, -INF, NAN]:
+		werte.kraft_kosten = ungueltig
+		werte.kraft_kostenanstieg = 0.0
+		pruefe(_abgelehnt(welt, welt.steige_auf), "Aufstieg mit ungültigen Kosten %s wird abgelehnt" % ungueltig)
 
 
 ## Was gerade nicht gilt, liefert eine Meldung und lässt die Welt, wie sie ist.
@@ -465,8 +536,8 @@ func _teste_fehler_von_aussen() -> void:
 			"Ein gefallener Abschnitt nimmt weder Befestigung noch Einheiten")
 	pruefe(_abgelehnt(welt, welt.befestige.bind(3, 1.0)) and _abgelehnt(welt, welt.weise_zu.bind(-1)),
 			"Ein Abschnitt, den es nicht gibt, wird abgelehnt")
-	welt.held.energie = welt.held.verbesserung_kosten() - 0.5
-	pruefe(_abgelehnt(welt, welt.verbessere_held), "Verbessern ohne genug eigene Energie wird abgelehnt")
+	welt.held.energie = welt.held.aufstiegskosten() - 0.5
+	pruefe(_abgelehnt(welt, welt.steige_auf), "Aufsteigen ohne genug eigene Energie wird abgelehnt")
 	welt.held.regeneration = 2
 	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, erfolg)) and _abgelehnt(welt, welt.fuehre_aus.bind(Option.new("warten"), null)),
 			"Während der Regeneration gilt kein Einsatz und kein Warten")
@@ -475,7 +546,7 @@ func _teste_fehler_von_aussen() -> void:
 	welt.ende = "zeitlimit"
 	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, erfolg)) and _abgelehnt(welt, welt.beende_tag)
 			and _abgelehnt(welt, welt.teile_beute_auf.bind(1.0, 1.0)) and _abgelehnt(welt, welt.befestige.bind(0, 1.0))
-			and _abgelehnt(welt, welt.weise_zu.bind(0)) and _abgelehnt(welt, welt.verbessere_held),
+			and _abgelehnt(welt, welt.weise_zu.bind(0)) and _abgelehnt(welt, welt.steige_auf),
 			"Nach dem Ende der Welt gilt keine Handlung mehr")
 
 
@@ -491,7 +562,7 @@ func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.ursache, welt.ursachen.duplicate(), welt.rng.state, welt.energie_front, welt.beute_unaufgeteilt,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.verlorene, welt.gefangene,
 			welt.befreite, welt.statistik.duplicate(), welt.verlauf_linien.duplicate(), welt.held.energie, welt.held.kraft,
-			welt.held.regeneration, welt.held.tode, welt.held.taten, welt.kirche.reserve, welt.fuerst.budget,
+			welt.held.attribute.duplicate(), welt.held.regeneration, welt.held.tode, welt.held.taten, welt.kirche.reserve, welt.fuerst.budget,
 			welt.front.durchbrueche]
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
@@ -603,6 +674,10 @@ func _teste_setze() -> void:
 	pruefe(not werte.setze("grundruck=90").is_empty(), "Ein unbekannter Name wird abgelehnt")
 	pruefe(not werte.setze("sturm_dauer=2.5").is_empty() and werte.sturm_dauer == 4, "Eine Kommazahl für eine ganze Zahl wird abgelehnt")
 	pruefe(not werte.setze("profile=1").is_empty(), "Werte ohne Zahl lassen sich nicht setzen")
+	pruefe(werte.setze("kraft_kosten=0.01").is_empty() and werte.kraft_kosten == 0.01,
+			"Der Mindestpreis von 0,01 Energie ist zulässig")
+	pruefe(werte.setze("kraft_kosten=0.0099").contains("0.01") and werte.kraft_kosten == 0.01,
+			"Ein zu kleiner Preis meldet die Untergrenze und lässt die Kosten unverändert")
 
 
 func _teste_aufruf() -> void:
@@ -611,7 +686,8 @@ func _teste_aufruf() -> void:
 	var code: int = OS.execute(OS.get_executable_path(), _aufruf(["--welten", "3", "--profile", "mittel",
 			"--stufen", "0", "--csv", csv]), ausgabe, true)
 	var text: String = "".join(ausgabe)
-	pruefe(code == 0 and "Zielwerte" in text, "sim/lauf.gd läuft durch und prüft die Zielwerte")
+	pruefe(code == 0 and "Zielwerte" in text and "Heldenstufe" in text,
+			"sim/lauf.gd druckt die mittlere Heldenstufe und prüft die Zielwerte")
 	# Bei drei Welten liegen viel zu wenige zur Halbzeit zurück: Die Aufholquote
 	# erscheint mit "-", aufgeholten und zurückliegenden Welten und der Mindestzahl,
 	# ohne Prozentzahl und ohne ✓ oder ✗. Gesucht wird nur nach ASCII-Text, weil
@@ -629,7 +705,10 @@ func _teste_aufruf() -> void:
 	var zeilen: PackedStringArray = datei.get_as_text().strip_edges().split("\n") if datei else PackedStringArray()
 	pruefe(zeilen.size() == 1 + 3 * 3 and zeilen[0].begins_with("seed,profil,strategie"),
 			"Die CSV hat eine Kopfzeile und je Welt eine Zeile")
-	for falsch: Array in [["--welten", "0"], ["--profile", "mittelmaessig"], ["--setze", "grundruck=90"], ["--unbekannt"]]:
+	for falsch: Array in [["--welten", "0"], ["--profile", "mittelmaessig"], ["--setze", "grundruck=90"],
+			["--setze", "kraft_kosten=0"], ["--setze", "kraft_kostenanstieg=-1"],
+			["--setze", "kraft_kosten=0.000000000001,kraft_kostenanstieg=0,start_energie_held=0,max_tage=1",
+				"--welten", "1", "--stufen", "0", "--csv", csv], ["--unbekannt"]]:
 		code = OS.execute(OS.get_executable_path(), _aufruf(falsch), [], true)
 		pruefe(code == 2, "Ungültiger Aufruf endet mit Code 2: %s" % " ".join(falsch))
 
@@ -855,8 +934,18 @@ func _teste_spielstand_fehler() -> void:
 	var kopf: int = Spielstand.KENNUNG.length()
 	var neuere: PackedByteArray = echt.duplicate()
 	neuere.encode_u32(kopf, Spielstand.VERSION + 1)
+	var bisherige: PackedByteArray = echt.duplicate()
+	bisherige.encode_u32(kopf, Spielstand.VERSION - 1)
 	var daten: Dictionary = bytes_to_var(echt.slice(kopf + 8))
 	var mit_falschem_typ: Dictionary = daten.duplicate(true)
+	var negativ: Dictionary = daten.duplicate(true)
+	negativ["held"]["attribute"]["macht"] = -1
+	var ueberzogen: Dictionary = daten.duplicate(true)
+	ueberzogen["held"]["kraft"] = 1
+	ueberzogen["held"]["attribute"]["staerke"] = 1
+	ueberzogen["held"]["attribute"]["zaehigkeit"] = 2
+	var ueberlauf: Dictionary = daten.duplicate(true)
+	ueberlauf["held"]["kraft"] = SimHeld.MAX_KRAFT + 1
 	mit_falschem_typ["welt"]["tag"] = "Tag eins"
 	var ohne_statistik: Dictionary = daten.duplicate(true)
 	var statistik: Dictionary = ohne_statistik["welt"]["statistik"]
@@ -874,6 +963,10 @@ func _teste_spielstand_fehler() -> void:
 		"leer": PackedByteArray(),
 		"unvollständig": echt.slice(0, echt.size() - 5),
 		"unbekannte Version": neuere,
+		"bisherige Version": bisherige,
+		"negatives Attribut": _mit_spielstand_daten(echt, negativ),
+		"überzogenes Punktebudget": _mit_spielstand_daten(echt, ueberzogen),
+		"Punktebudget zu groß": _mit_spielstand_daten(echt, ueberlauf),
 		"falscher Typ": _mit_spielstand_daten(echt, mit_falschem_typ),
 		"falscher Statistikschlüssel": _mit_spielstand_daten(echt, ohne_statistik),
 		"fehlende Ursache": _mit_spielstand_daten(echt, ohne_ursache),
@@ -884,6 +977,10 @@ func _teste_spielstand_fehler() -> void:
 		"kein Spielstand": "kein Spielstand von Hellbound", "leer": "kein Spielstand von Hellbound",
 		"unvollständig": "unvollständig", "unbekannte Version": "unbekannte Version %d" % (Spielstand.VERSION + 1),
 		"falscher Typ": "welt.tag fehlt oder hat den falschen Typ",
+		"bisherige Version": "unbekannte Version %d" % (Spielstand.VERSION - 1),
+		"negatives Attribut": "Das Attribut macht ist negativ",
+		"überzogenes Punktebudget": "Mehr Attributpunkte verteilt",
+		"Punktebudget zu groß": "Ungültige Heldenstufe",
 		"falscher Statistikschlüssel": "welt.statistik hat abweichende Schlüssel",
 		"fehlende Ursache": "abschnitt 0.ursachen hat abweichende Schlüssel",
 		"Linie unterhalb des Bereichs": "Abschnitt 0 hat die ungültige Linie -1.",
@@ -895,7 +992,7 @@ func _teste_spielstand_fehler() -> void:
 		datei.close()
 		var geladen: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
 		pruefe(geladen.welt == null and geladen.abgebrochen == null and geladen.fehler.contains(anzeige)
-				and geladen.fehler.contains("beschädigt" if fall != "unbekannte Version" else "Version")
+				and geladen.fehler.contains("Version" if fall.ends_with("Version") else "beschädigt")
 				and geladen.fehler.contains(meldungen[fall]) and FileAccess.get_file_as_bytes(pfad) == faelle[fall],
 				"Spielstand %s: Meldung mit Pfad, die Datei bleibt erhalten (%s)" % [fall, geladen.fehler])
 	_entferne(pfad)

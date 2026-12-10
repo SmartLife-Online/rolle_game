@@ -76,8 +76,8 @@ func aktualisiere() -> void:
 		_prognosen[nummer].text = "Prognose: %s" % prognose(abschnitt)
 	_beute.text = "Beute, noch nicht aufgeteilt: %s" % _zahl(welt.beute_unaufgeteilt)
 	_energie_front.text = "Energie für die Front: %s" % _zahl(welt.energie_front)
-	_energie_held.text = "Eigene Energie des Helden: %s · Verbesserungen: %d" % [_zahl(welt.held.energie), welt.held.kraft]
-	_verbessern.text = "Held verbessern (%s Energie)" % _zahl(welt.held.verbesserung_kosten())
+	_energie_held.text = "Eigene Energie des Helden: %s · Heldenstufe: %d" % [_zahl(welt.held.energie), welt.held.kraft]
+	_verbessern.text = "Held verbessern (%s Energie)" % _zahl(welt.held.aufstiegskosten())
 	_versorgung.text = "Versorgung: %s von %s für den Produktionsstart (Einheit fertig nach %s)" % [
 			_zahl(welt.versorgung), _zahl(welt.werte.einheit_kosten), _in_tagen(welt.werte.produktion_tage)]
 	_reserve.text = "Fertige Einheiten in der Reserve: %d (je Stärke %d)" % [welt.reserve_einheiten, roundi(welt.werte.einheit_staerke)]
@@ -132,7 +132,7 @@ func weise_zu(nummer: int) -> void:
 
 
 func verbessere() -> void:
-	_handle(welt.verbessere_held())
+	_handle(welt.steige_auf())
 
 
 func beende_tag() -> void:

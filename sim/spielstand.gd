@@ -15,7 +15,7 @@ extends RefCounted
 ## die Welt vor dem Einsatz. Beim Laden wird der Einsatz als Tod ohne getragene
 ## Beute gemeldet. Die Welt verarbeitet ihn nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 1
+const VERSION: int = 2
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
 const PFAD: String = "user://welt.spielstand"
@@ -28,7 +28,7 @@ const FELDER_FRONT: Array[String] = ["durchbrueche"]
 const FELDER_ABSCHNITT: Array[String] = ["nummer", "linie", "zustand", "truppen_eigen", "truppen_kirche", "befestigung",
 		"aufmarsch", "sturm_tage", "sturm_druck", "portale", "bevoelkerung", "gefallen", "held_heute",
 		"durchbruch_tage", "abzug_in", "ursachen"]
-const FELDER_HELD: Array[String] = ["kraft", "energie", "regeneration", "im_einsatz", "verteidigt", "tode", "taten",
+const FELDER_HELD: Array[String] = ["kraft", "attribute", "energie", "regeneration", "im_einsatz", "verteidigt", "tode", "taten",
 		"artefakte", "tiefe_drei_erreicht"]
 const FELDER_FUERST: Array[String] = ["persoenlichkeit", "budget", "letztes_ziel"]
 const FELDER_KIRCHE: Array[String] = ["persoenlichkeit", "reserve"]
@@ -269,6 +269,11 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 		leser.pruefe(abschnitt.linie >= 0 and abschnitt.linie < werte.linien_je_abschnitt,
 				"Abschnitt %d hat die ungültige Linie %d." % [i, abschnitt.linie])
 	leser.pruefe(not welt.held.im_einsatz, "Der Held steht mitten in einem Einsatz.")
+	leser.pruefe(welt.held.kraft >= 0 and welt.held.kraft <= SimHeld.MAX_KRAFT, "Ungültige Heldenstufe.")
+	for name_attribut: String in welt.held.attribute:
+		leser.pruefe(welt.held.attribute[name_attribut] >= 0, "Das Attribut %s ist negativ." % name_attribut)
+	if leser.fehler.is_empty():
+		leser.pruefe(welt.held.freie_attributpunkte() >= 0, "Mehr Attributpunkte verteilt als durch Stufen erworben.")
 	var lagebilder: bool = not welt._lagebilder.is_empty()
 	for bild in welt._lagebilder:
 		lagebilder = lagebilder and bild.size() == werte.abschnitte * 2
