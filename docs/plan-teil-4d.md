@@ -22,8 +22,10 @@
 - Gewonnene Siedlungen ersetzen die Gebäude der Basis: Dörfer und Städte liefern Soldaten und Bogenschützen, Gestüte Reiter, Klöster Priester, Magierschulen Magier und Greifenhorste Greifenreiter. Nur Katapulte baut eine Werkstatt der Basis mit Erz.
 - Die Versorgung bleibt eine einzige Größe. Sie kommt nur aus gewonnenen Siedlungen hinter gehaltenen Linien, je nach Gesinnung mehr oder weniger. Jede Einheit kostet Versorgung, besondere Arten zusätzlich Erz.
 - Der Held darf auch Siedlungen in Abschnitten der Kirche gewinnen. Das kostet Rückhalt, weil er ihr die Menschen abwirbt.
-- Geister sind nur besondere Einheiten: Offiziere, die einen Ort führen, und sehr selten benannte Helden der Nachhut mit eigener Fähigkeit. Der Held befreit sie aus Ketten in der Hölle. Fällt ein Geist, ziehen ihn die Dämonen zurück in Ketten, und der Held kann ihn erneut befreien.
-- Gewöhnliche Gefangene kehren lebend zurück und zählen als gewonnene Menschen. Je mehr Linien gefallen sind, desto mehr liegen in der Hölle (Spielkonzept, Abschnitt 4).
+- Geister sind nur besondere Einheiten: Offiziere, die einen Ort führen, und sehr selten benannte Legenden mit eigener Fähigkeit. Beide sind Hellbound, die in der Hölle gefallen sind, die Nachhut aus dem Prolog bleibt tot. Der Held befreit sie aus Ketten in der Hölle. Fällt ein Geist, ziehen ihn die Dämonen zurück in Ketten, und der Held kann ihn erneut befreien.
+- Die Dämonen nehmen Menschen gefangen und halten sie in der Hölle, um sie auszusaugen. Die Gefangenen altern und sterben dabei nicht und liefern den Dämonen ständig Energie, mit der sie Portale öffnen und offen halten. Das Budget des Fürsten für neue Portale wächst deshalb mit der Zahl der Gefangenen.
+- Verschleppt werden Menschen, die beim Fall einer Linie nicht evakuiert sind, Menschen hinter einem offenen Durchbruch und ein Teil der Truppen, die beim Fall einer Linie verloren gehen.
+- Gewöhnliche Gefangene kehren lebend zurück und zählen als gewonnene Menschen. Wer an der Front viel verliert, findet unten mehr Gefangene (Spielkonzept, Abschnitt 4).
 - Die Truppen der Kirche bleiben vorerst eine Zahl ohne Art.
 - Der Held steht nicht auf der Karte, seine Einsätze kosten ihre Tage wie bisher.
 - Der Verteidigungseinsatz übernimmt nur die Mischung der Dämonen. Neue Dämonen kommen zuerst an die Front und werden im Einsatz bis zu ihrer Figur durch eine bekannte Art ersetzt.
@@ -41,11 +43,12 @@
 - Es gibt eine Art Einheit mit Stärke 12. Sie entsteht aus je 40 Versorgung, kommt sofort im Abschnitt an und bleibt dort. Die Versorgung beträgt zu Beginn 12 je Tag, aus allen drei Abschnitten, und sinkt mit jeder verlorenen Linie. Je Welt entstehen so nur etwa 9 neue Einheiten (zweite Prüfung), gegen 100 Starttruppen des Spielers und 200 der Kirche.
 - Die Befestigung ist eine Zahl, mit Erz bezahlt (4 je Erz), die täglich um 2 % verfällt. Der Bot verbaut alles Erz im Abschnitt, der es am dringendsten braucht. Nach der zweiten Prüfung bringt eine Welt etwa 145 Erz, ab Tag 10 stammt etwa ein Drittel der Verteidigung aus Erz.
 - Die Zielwerte aus Schritt 1b sind schon vor Teil 4d zum Teil verfehlt: Die erste Welt dauert 42,7 bis 43,2 statt 35 bis 40 Spieltage, und die Siegquoten des starken Profils liegen über dem Ziel ([Ergebnisse](ergebnisse-zahlenmodell.md), T45).
+- Beim Fall jeder Linie kommen pauschal 20 Stärke Gefangene in die Hölle. Menschen, die bis dahin nicht evakuiert sind, gelten nur als verloren. Das Budget des Fürsten für neue Portale wächst fest um 1 je Tag.
 - Erledigt: getrennte Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45), Erz als Fund in der Hölle (T47).
 
 ## Inhalt
 
-Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** enthält die drei Rollen des Dreiecks, die Mauer, die Haltung, die Siedlungen des eigenen Abschnitts und die Offiziere. Der **Ausbau** bringt die übrigen Arten, Turm und Geschützstellung, die Gesinnung und die Helden der Nachhut. Was nur zum Ausbau gehört, ist markiert.
+Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** enthält die drei Rollen des Dreiecks, die Mauer, die Haltung, die Siedlungen des eigenen Abschnitts und die Offiziere. Der **Ausbau** bringt die übrigen Arten, Turm und Geschützstellung, die Gesinnung und die Legenden. Was nur zum Ausbau gehört, ist markiert.
 
 - **Karte:** Orte und Wege, fest. Die Zahlen sind die Länge eines Wegs in Wegtagen. Neben jeder Linie stehen die Siedlungen hinter ihr, je einen Wegtag entfernt. Fällt eine Linie, wird ihr Ort zum Aufmarschraum vor der nächsten. Jeder Ort hat eine Lage auf der Karte, daraus ergibt sich die Luftlinie für Flieger (Ausbau).
 
@@ -131,16 +134,22 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
 
   Ein Durchbruch im Abschnitt senkt sie. Mit der Gesinnung wächst die Versorgung einer Siedlung, die Startwerte bleiben bei 12 je Tag. Kippt eine Siedlung der Kirche zum Helden, sinkt der Rückhalt einmal.
 - **Produktion:** Der Spieler wählt je Produktion eine Art, eine gewonnene Siedlung, die sie liefert, und einen Sammelpunkt. Nach drei Tagen steht der Trupp in der Siedlung und zieht von selbst zum Sammelpunkt. Die Produktion wiederholt die letzte Wahl, bis der Spieler sie ändert. Katapulte entstehen in der Werkstatt der Basis, die einmal Erz kostet (Ausbau).
-- **Gefangene aus der Hölle:** Gewöhnliche Gefangene liegen in manchen Räumen, wie das Erz (T47). Je mehr Linien gefallen sind, desto mehr liegen dort. Sie zählen als Beute, beim Tod geht ein Teil verloren. Bei der Rückkehr kommen sie als gewonnene Menschen in den Vorrat der Versorgung. Sie bringen so viel Versorgung, dass eine Welt im Mittel so viel Stärke bringt wie heute die Befreiten, etwa 40 bis 50. Das ersetzt `befreite` als Stärke, die direkt an der Front ankommt.
-- **Geister:** Sie liegen sehr selten in Ketten und kommen bei der Rückkehr des Helden am Thron an. Von dort ziehen sie mit Tempo 2 über die Karte.
-  - Ein **Offizier** ist ein gefallener Anführer der Menschen, im Mittel etwa einer je Welt. Er führt einen Ort: Alle eigenen Trupps dort zählen stärker, Startwert 20 %. Er kämpft selbst kaum und braucht keinen Platz. An einem Ort steht höchstens einer.
-  - Ein **Held der Nachhut** (Ausbau) ist benannt und kämpft selbst wie ein starker Trupp mit eigener Fähigkeit. Er ersetzt den seltenen Offizier der Nachhut aus dem Spielkonzept, Abschnitt 4.
+- **Gefangene:** Sie zählen in Menschen, ein Stärkepunkt Truppen entspricht 10 Menschen. Sie bleiben in der Hölle, bis der Held sie befreit. Zu Beginn liegen dort schon Gefangene aus dem bisherigen Krieg. Das ersetzt `gefangene_je_linie`. Verschleppt werden:
+  - beim Fall einer Linie alle Menschen hinter ihr, die noch nicht evakuiert sind,
+  - an jedem Tag eines offenen Durchbruchs 5 % der Menschen hinter der Linie, die noch nicht evakuiert sind,
+  - beim Fall einer Linie die Hälfte der Truppen, die dabei verloren gehen.
+- **Budget des Fürsten:** Es wächst je Tag zur Hälfte fest und zur Hälfte mit den Gefangenen, um 0,5 + 0,5 × Gefangene / Gefangene zu Beginn. Anfangs wächst es also wie heute um 1 je Tag. Sind alle befreit, öffnet der Fürst weiter Portale, aber halb so schnell (Spielkonzept, Abschnitt 5).
+- **Befreien:** Gefangene liegen in manchen Räumen, wie das Erz (T47), umso mehr, je mehr die Dämonen halten. Sie zählen als Beute. Stirbt der Held, fällt ein Teil zurück in Ketten. Bei der Rückkehr kommen sie als gewonnene Menschen in den Vorrat der Versorgung. Sie bringen so viel Versorgung, dass eine Welt im Mittel so viel Stärke bringt wie heute die Befreiten, etwa 40 bis 50. Das ersetzt `befreite` als Stärke, die direkt an der Front ankommt.
+- **Geister:** Sie sind Hellbound, die in der Hölle gefallen sind. Sie liegen sehr selten in Ketten und kommen bei der Rückkehr des Helden am Thron an. Von dort ziehen sie mit Tempo 2 über die Karte.
+  - Ein **Offizier** war ein Anführer der Hellbound, der Held findet im Mittel etwa einen je Welt. Er führt einen Ort: Alle eigenen Trupps dort zählen stärker, Startwert 20 %. Er kämpft selbst kaum und braucht keinen Platz. An einem Ort steht höchstens einer.
+  - Eine **Legende** (Ausbau, Arbeitsname) ist ein benannter Hellbound und kämpft selbst wie ein starker Trupp mit eigener Fähigkeit.
   - Fällt die Linie, an der ein Geist steht, liegt er wieder in Ketten. Bei einem der nächsten Funde in der Hölle ist er es bevorzugt.
 - **Sicht:** Grob sieht der Spieler vor jeder Linie, auch vor denen der Kirche, die Leitrolle des Abschnitts und die Größe des Heers im Aufmarschraum, auf zehn gerundet, etwa „etwa 60, vor allem Brecher“. Genau sieht er eigene Orte und das Heer am Durchbruch, an dem der Held kämpft. Verborgen bleiben ohne Aufklärung die Portale. Die Prognose und der Bot rechnen mit dem, was der Spieler sieht. Im Ausbau hält ein Greifenreiter mit dem Auftrag Aufklärung einen Ort genau sichtbar, solange er dort steht. An einem Portal zeigt er schon den nächsten Schub mit Leitrolle und Größe. Das bringt Vorwarnzeit, die langsame Arten zum Verlegen brauchen.
 - **Kirche:** Ihre Truppen bleiben eine Zahl ohne Art und zählen einfach, wie eine ausgewogene Truppe.
 - **Strategie-Teil:** Die Karte ersetzt die Felder der Abschnitte. Einheiten und Heere sind Bildmarken. Ein gewählter Ort zeigt Mauer, Besatzung, Haltung, das Heer davor und die Prognose.
   - **Befehle:** ziehen, auch mit allen Trupps eines Orts, Haltung wählen, Mauer bauen und ausbauen, Reparatur abschalten, Plätze tauschen, Art, Siedlung und Sammelpunkt der Produktion wählen.
-  - **Kampfbericht:** Er nennt nur, was sich am Tag geändert hat: einen Fall, einen Durchbruch, eine zerstörte Mauer, Trupps im Nachteil gegen die Mischung.
+  - **Gefangene:** Die Karte zeigt, wie viele Menschen die Dämonen gefangen halten.
+  - **Kampfbericht:** Er nennt nur, was sich am Tag geändert hat: einen Fall, einen Durchbruch, verschleppte Menschen, eine zerstörte Mauer, Trupps im Nachteil gegen die Mischung.
   - Im Ausbau kommt eine Ansicht der Siedlungen mit Gesinnung und der Geister dazu.
 - **Zeitbudget:** Ein gewöhnlicher Tag im Strategie-Teil braucht etwa eine Minute. Ein Tag mit einem neuen Sturm oder Durchbruch braucht höchstens etwa drei. Ein Durchbruch, der schon offen ist, verlangt keinen neuen Handgriff. Deshalb laufen Plätze, Reparatur und Produktion mit ihrem Sammelpunkt von selbst weiter, bis der Spieler eingreift.
 - **Verteidigungseinsatz:** Er übernimmt die Mischung des Heers am Durchbruch. Eigene Einheiten und Befestigungen zeigt er nicht.
@@ -149,7 +158,7 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
 
 Jedes Paket kommt erst in die Weltsimulation, dann ins Spiel. Die Werte, auch der Aufbau der Karte, stehen in `sim/sim_werte.gd`.
 - Maßstab ist der Stand vor Teil 4d mit den Seeds 1, 7001 und 20001 (Ergebnisse, T45), nicht die Zielwerte, die er schon verfehlt.
-- **Schalter:** Jede neue Regel bekommt einen Schalter für `--vergleich` (`SimWerte.schalte_ab()`): `reisezeit`, `konter`, `sicht`, `befestigungen`, `haltung`, `siedlungen` und `geister`. Mit allen neuen Schaltern aus rechnet die Front wie bisher.
+- **Schalter:** Jede neue Regel bekommt einen Schalter für `--vergleich` (`SimWerte.schalte_ab()`): `reisezeit`, `konter`, `sicht`, `befestigungen`, `haltung`, `siedlungen`, `gefangene` und `geister`. Mit allen neuen Schaltern aus rechnet die Front wie bisher.
 - **Bot:** Er spielt die Front in drei Varianten:
   - **Wie heute** ist der Maßstab. Er baut ausgewogen, schickt neue Trupps dorthin, wo die Prognose am knappsten ist, baut dort die Mauer aus und lässt alle Trupps im Feld. Mit ihm verschiebt ein Paket die Dauer der ersten Welt um höchstens einen Spieltag, sonst nennen die Ergebnisse den Grund.
   - **Faul** legt am ersten Tag alles fest: ausgewogene Produktion mit dem Sammelpunkt im eigenen Abschnitt, alle Trupps im Feld, Ausbau der Mauer an der aktiven eigenen Linie. Danach fasst er die Front nicht mehr an.
@@ -174,7 +183,7 @@ Zahlenmodell:
 4. Mauer mit Stufe, Zustand, Plätzen, Reparatur und Kosten in Erz. Geprüft werden die Dauer und der Vorsprung der gemischten Strategie zusammen.
 5. Haltung mit der Reserve am Durchbruch, dazu die neuen Zielwerte und der Messpunkt.
 6. Siedlungen des eigenen Abschnitts als Herkunft der Arten und Quelle der Versorgung, dazu die Flüchtlinge. Geprüft werden vor allem der Vorsprung der gemischten Strategie und die Aufholquote aus Schritt 1b. Verlorene Linien der Kirche kosten den Spieler dann keine Versorgung mehr.
-7. Gefangene und Offiziere. Geprüft wird die Aufholquote.
+7. Gefangene aus den drei Quellen, das Budget des Fürsten aus den Gefangenen, dazu die Offiziere. Geprüft werden die Dauer der ersten Welt und die Aufholquote.
 
 Spiel:
 
@@ -194,7 +203,7 @@ Zahlenmodell:
 16. Katapulte mit Werkstatt und Geschützstellung, dazu der Belagerungsdämon und die Faktoren aller Rollen.
 17. Magier und Priester aus Magierschule und Kloster, dazu der Beschwörer.
 18. Greifenreiter aus dem Greifenhorst mit Turm, Flugdämon, Flugregeln und Aufklärung.
-19. Helden der Nachhut.
+19. Legenden.
 
 Spiel:
 
@@ -215,7 +224,7 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 - Trupps dorthin zu verlegen, wo ihre Rolle kontert, ist eine Entscheidung: Schnelle kommen rechtzeitig, langsame müssen vorher dort stehen, und am alten Ort fehlen sie.
 - Die Mauer und wer auf ihr steht ändern den Ausgang. Ob die Mauer vorn oder an Linie 2 entsteht, ist eine Abwägung.
 - Eine Reserve vor einem Einsatz in der Hölle fängt einen Durchbruch spürbar ab, ersetzt den Helden aber nicht.
-- Erz und Offiziere aus der Hölle sind an der Front zu spüren.
+- Erz, Gefangene und Offiziere aus der Hölle sind an der Front zu spüren. Wer viele Gefangene befreit, sieht weniger neue Portale.
 - Das Zeitbudget hält, gemessen mit der Aufzeichnung aus T28.
 - Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
 
@@ -224,7 +233,7 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 - Jede Art des Ausbaus wird für ihre Aufgabe gebaut, keine bleibt ungenutzt.
 - Turm und Geschützstellung ändern den Ausgang.
 - Aufklärung lohnt sich mindestens einmal je Welt.
-- Wo ein Held der Nachhut steht, ändert den Ausgang.
+- Wo eine Legende steht, ändert den Ausgang.
 
 ## Risiken
 
@@ -232,6 +241,7 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 - **Reserve zu stark:** Der Zusatzverlust des Durchbruchs ist ein starker Hebel. Nach der zweiten Prüfung verlängern 6 statt 8 Punkte eine Welt um 9 %, 4 statt 8 um 24 %. Die Reserve verlängert damit Welten, die schon zu lang sind. Paket 5 eicht ihre Stärke und Obergrenze.
 - **Erz verliert Wert:** Bindet die Mauer weniger Erz als die heutige Befestigung, verliert die Hölle Wert für die Front, und die Wahl „selbst verteidigen oder Hölle“ kippt. Dagegen stehen die Kosten aus Paket 4 und die Prüfung des Vorsprungs.
 - **Spielzeit:** Die Schätzung im Spielkonzept, Abschnitt 7, von 3,2 bis 4,4 Stunden für die erste Welt geht von 35 bis 40 Spieltagen aus, das Modell liegt bei 43. Mit Teil 4d schätzt die zweite Prüfung 3,9 bis 5,0 Stunden, nach einer Eichung auf 37 Tage 3,4 bis 4,3. Dagegen stehen das Zeitbudget und die selbsttätigen Abläufe.
+- **Gefangene stärken den Fürsten:** Wer Linien verliert, gibt dem Fürsten mehr Gefangene und damit mehr Portale. Das verschärft die Spirale, die die bremsenden Regeln mildern sollen. Dagegen wirkt, dass Befreite doppelt zählen, als Menschen für die Versorgung und als Bremse für Portale. Paket 7 prüft die Aufholquote.
 - **Wenige Trupps:** Je Welt entstehen nur etwa 9 neue Trupps. Im Ausbau teilen sich sieben Arten diese Zahl, eine besondere Art kommt dann je Welt nur ein- bis dreimal vor. Ob das reicht, zeigt die Zwischenprüfung.
 - **Viele Stellschrauben:** Spielt der Bot sie schlecht, sagen die Zielwerte wenig. Deshalb kommt jede Regel einzeln und mit Schalter.
 - **Flugdämon:** Er passt nicht auf das gemeinsame menschenähnliche Skelett und braucht eigene Animationen (Spielkonzept, Abschnitt 9).
@@ -245,7 +255,7 @@ Entscheidung des Inhabers:
 Weitere Fragen:
 
 3. Wie wächst ein Heer mit Beschwörer nicht ohne Ende, und wie trifft man ihn? Vorschlag: Er beschwört bis zur Hälfte seines Heers dazu, die Sicht zeigt das Wachstum, und solange eigene Reiter im Feld vor ihm stehen, beschwört er nicht. Ob er genug Gewicht hat, misst Paket 17. Vor Paket 17.
-4. Welche Fähigkeiten haben die Helden der Nachhut, und wie viele gibt es? Vorschlag: zuerst einer, mit einer Fähigkeit an der Regel des Durchbruchs, etwa: Er hält einen Durchbruch an seinem Ort zwei Tage auf. Weitere nach einem Spieltest. Vor Paket 19.
+4. Welche Fähigkeiten haben die Legenden, und wie viele gibt es? Vorschlag: zuerst einer, mit einer Fähigkeit an der Regel des Durchbruchs, etwa: Er hält einen Durchbruch an seinem Ort zwei Tage auf. Weitere nach einem Spieltest. Vor Paket 19.
 
 ## Prüfungen
 
