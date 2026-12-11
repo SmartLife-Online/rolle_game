@@ -10,6 +10,8 @@ Die Menschheit befindet sich in einem nahezu aussichtslosen Krieg gegen die Höl
 
 Eine mächtige Kirche bzw. religiöse Institution ist zu einer der wichtigsten gesellschaftlichen und politischen Kräfte geworden. Gleichzeitig entsteht eine radikalere Antwort auf den Krieg: die **Hellbound**.
 
+*Ergänzt am 11. Dezember 2026:* Die Dämonen nehmen Menschen gefangen und halten sie in der Hölle, um sie auszusaugen. Die Gefangenen altern und sterben dabei nicht und liefern den Dämonen ständig Energie, mit der sie ihre Portale in die Menschenwelt öffnen und offen halten ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 5).
+
 ## 2. Die Hellbound
 
 Die Hellbound sind eine Eliteeinheit bzw. ein Orden von Menschen, die durch Portale direkt in die Hölle eindringen.
@@ -196,7 +198,7 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 - **Glaube gegen Überleben.**
 - **Institutionen in der Apokalypse:** Machtpolitik verschwindet auch am Weltende nicht.
 - **Die Last des Überlebenden:** Er kehrt zurück, seine Kameraden nicht.
-  *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen.
+  *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10).
 - **Hoffnung durch Verdammnis:** Die Macht der Hölle wird zur Hoffnung gegen die Hölle.
 - **Vom Werkzeug zum eigenen Akteur:** Langfristig könnte er Kontrolle über Macht und Schicksal gewinnen.
 
@@ -207,7 +209,7 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 3. **Hoffnung existiert, ist aber teuer.** Grimdark, aber nicht bedeutungslos.
 4. **The Revenant muss sich seinen Mythos verdienen.**
 5. **Tod muss trotz Wiederbelebung Bedeutung behalten.** Andere bleiben tot.
-   *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen.
+   *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10).
 6. **Die Dämonen sind mächtig, aber nicht allwissend.** Arroganz und Rivalitäten schaffen Chancen.
 7. **Keine Seite sollte zu simpel sein.** Die Kirche ist nicht nur böse; die Hellbound haben nicht automatisch recht; dämonische Hilfe ist nie kostenlos.
 

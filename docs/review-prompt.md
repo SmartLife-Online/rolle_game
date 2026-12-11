@@ -82,6 +82,8 @@ Sind Dateien angehängt, nutze die Anhänge. Kannst du eine Datei weder öffnen 
 
 Rahmen: Eine einzelne Person entwickelt das Spiel mithilfe von KI-Werkzeugen in Godot 4.7 mit GDScript. Es ist ein Einzelspieler-Spiel aus zwei Teilen: Im Action-Teil steuert man den Helden in 3D, im Strategie-Teil verwaltet man Front und Basis, Einheiten sind dort nur Bilder. Spielzeit vergeht in Spieltagen durch Handlungen, nicht in echter Zeit. Die Weltsimulation in sim/ ist zugleich ein Zahlenmodell: Bots spielen darin viele Welten, und ein Lauf prüft die Zielwerte. Was die Front ändert, kommt zuerst dorthin, dann ins Spiel.
 
+Am Ende des Plans steht unter „Prüfungen“, was frühere Prüfungen geändert haben und was verworfen wurde. Bewerte vor allem, ob die Änderungen tragen. Einen verworfenen Befund bringe nur mit neuen Gründen wieder vor.
+
 Der Plan trennt im Abschnitt „Grundlage“ die Entscheidungen des Entwicklers von Vorschlägen. Stelle Entscheidungen nur mit gewichtigen Gründen infrage und kennzeichne solche Befunde ausdrücklich. Die Vorschläge, also Zahlen, Namen, Tabellen, Reihenfolge und die Antworten auf offene Fragen, darfst du frei bewerten.
 
 Prüfe:
