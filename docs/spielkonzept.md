@@ -148,7 +148,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
   Welche davon wirken, zeigt das Zahlenmodell.
 - Die Prognose (Abschnitt 7) ist das Lagebild der Menschen. Sie rechnet nur mit sichtbaren Kräften und zeigt eine Spanne, etwa „4 bis 8 Tage, ohne neue Portale“. Sie zeigt auch die Absichten der Kirche, etwa „zieht in zwei Tagen aus Abschnitt 3 ab“. Gerüchte stehen als eigene Einträge daneben und werden später aufgelöst, etwa als „war wahr“ oder „war veraltet“.
 - Der Fürst kennt die Aufstellung der Menschen nur verzögert. Das erlaubt Finten und passt zur Story: Die Dämonen sind mächtig, aber nicht allwissend.
-- „Nahezu unschaffbar“ entsteht über Zeitdruck statt über Lebenspunkte. Der Sieg verlangt eine Mindestzahl an Taten, etwa geschlossene Portale, geborgene Artefakte und erreichte Tiefe. Ohne gutes Zeitmanagement reicht die Zeit dafür knapp nicht.
+- „Nahezu unschaffbar“ entsteht über Zeitdruck statt über Lebenspunkte. Der Sieg verlangt eine Mindestzahl an Taten, etwa geschlossene Portale, geborgene Artefakte und erreichte Tiefe. Ohne gutes Zeitmanagement reicht die Zeit dafür knapp nicht. Bestätigt am 11. Dezember 2026: Ein vollständiger Sieg soll extrem schwer bleiben, auch mit Teil 4d.
 - Der Abschlussbericht jeder Welt nennt die drei größten Ursachen der Niederlage. Davon lebt ein Spiel, das man fast immer verliert.
 - Das Zahlenmodell prüft die Zielwerte mit drei Spielerprofilen (schwach, mittel und stark): Überlebensdauer und Siegchance je Account-Stufe, Tode je Welt und eine Aufholquote. Die Werte stehen im [Umsetzungsplan](umsetzungsplan.md).
 

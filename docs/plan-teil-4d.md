@@ -33,6 +33,7 @@
 - Versorgung liefern nur Dörfer und Städte, besondere Orte nur ihre Art.
 - Das Gestüt liegt im Abschnitt des Spielers, Kloster, Magierschule und Greifenhorst liegen in Abschnitten der Kirche.
 - Teil 4d misst am Stand vor Teil 4d. Die verfehlten Zielwerte aus Schritt 1b werden nach der Zwischenprüfung neu geeicht.
+- Ein vollständiger Sieg soll extrem schwer bleiben (Spielkonzept, Abschnitt 5).
 
 **Vorschläge:** alles Übrige, also alle Zahlen, die Rechenregeln, die Lage der Siedlungen innerhalb eines Abschnitts, die Herkunft der Offiziere, die Konter außerhalb des Dreiecks, die neuen Zielwerte, die Teilung in Kern und Ausbau, die Reihenfolge und die Vorschläge zu den offenen Fragen.
 
@@ -42,7 +43,7 @@
 - Ein Sturm öffnet sofort einen Durchbruch (`sim/fuerst.gd`). Der kostet 5 Tage lang je 8 Punkte, also 40 der etwa 43 Punkte, die ein Sturm im Mittel kostet (zweite Prüfung). Vorzeitig schließt ihn nur der Held. Mit dem Verhältnis von Druck und Verteidigung wächst zudem die Chance auf einen Durchbruch ohne Sturm.
 - Es gibt eine Art Einheit mit Stärke 12. Sie entsteht aus je 40 Versorgung, kommt sofort im Abschnitt an und bleibt dort. Die Versorgung beträgt zu Beginn 12 je Tag, aus allen drei Abschnitten, und sinkt mit jeder verlorenen Linie. Je Welt entstehen so nur etwa 9 neue Einheiten (zweite Prüfung), gegen 100 Starttruppen des Spielers und 200 der Kirche.
 - Die Befestigung ist eine Zahl, mit Erz bezahlt (4 je Erz), die täglich um 2 % verfällt. Der Bot verbaut alles Erz im Abschnitt, der es am dringendsten braucht. Nach der zweiten Prüfung bringt eine Welt etwa 145 Erz, ab Tag 10 stammt etwa ein Drittel der Verteidigung aus Erz.
-- Die Zielwerte aus Schritt 1b sind schon vor Teil 4d zum Teil verfehlt: Die erste Welt dauert 42,7 bis 43,2 statt 35 bis 40 Spieltage, und die Siegquoten des starken Profils liegen über dem Ziel ([Ergebnisse](ergebnisse-zahlenmodell.md), T45).
+- Die Zielwerte aus Schritt 1b sind schon vor Teil 4d zum Teil verfehlt: Die erste Welt dauert 42,7 bis 43,2 statt 35 bis 40 Spieltage, und das starke Profil siegt zu oft, auf Stufe 0 in 2,9 bis 3,0 % statt höchstens 1 % der Welten, auf Stufe 8 in 21 bis 23 % statt 7 bis 13 % ([Ergebnisse](ergebnisse-zahlenmodell.md), T45).
 - Beim Fall jeder Linie kommen pauschal 20 Stärke Gefangene in die Hölle. Menschen, die bis dahin nicht evakuiert sind, gelten nur als verloren. Das Budget des Fürsten für neue Portale wächst fest um 1 je Tag.
 - Erledigt: getrennte Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45), Erz als Fund in der Hölle (T47).
 
@@ -160,7 +161,7 @@ Jedes Paket kommt erst in die Weltsimulation, dann ins Spiel. Die Werte, auch de
 - Maßstab ist der Stand vor Teil 4d mit den Seeds 1, 7001 und 20001 (Ergebnisse, T45), nicht die Zielwerte, die er schon verfehlt.
 - **Schalter:** Jede neue Regel bekommt einen Schalter für `--vergleich` (`SimWerte.schalte_ab()`): `reisezeit`, `konter`, `sicht`, `befestigungen`, `haltung`, `siedlungen`, `gefangene` und `geister`. Mit allen neuen Schaltern aus rechnet die Front wie bisher.
 - **Bot:** Er spielt die Front in drei Varianten:
-  - **Wie heute** ist der Maßstab. Er baut ausgewogen, schickt neue Trupps dorthin, wo die Prognose am knappsten ist, baut dort die Mauer aus und lässt alle Trupps im Feld. Mit ihm verschiebt ein Paket die Dauer der ersten Welt um höchstens einen Spieltag, sonst nennen die Ergebnisse den Grund.
+  - **Wie heute** ist der Maßstab. Er baut ausgewogen, schickt neue Trupps dorthin, wo die Prognose am knappsten ist, baut dort die Mauer aus und lässt alle Trupps im Feld. Mit ihm verschiebt ein Paket die Dauer der ersten Welt um höchstens einen Spieltag, sonst nennen die Ergebnisse den Grund. Jedes Paket nennt dazu die Siegquote des starken Profils auf Stufe 0 und 8. Sie soll nicht steigen.
   - **Faul** legt am ersten Tag alles fest: ausgewogene Produktion mit dem Sammelpunkt im eigenen Abschnitt, alle Trupps im Feld, Ausbau der Mauer an der aktiven eigenen Linie. Danach fasst er die Front nicht mehr an.
   - **Kontert** sieht nur, was der Spieler sieht. Er baut die Art, die die Leitrolle am bedrohten Ort kontert, verlegt Trupps, wenn sie vor dem Sturm ankommen, und stellt vor einem Sturm und vor einem Einsatz in der Hölle eine Reserve. Mauern baut er auch an Linie 2.
 - Der Bot lernt mit jedem Paket dazu: verlegen, Arten wählen, Mauer bauen, Haltung, Offiziere setzen, im Ausbau Siedlungen gewinnen und aufklären.
@@ -241,7 +242,8 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 - **Reserve zu stark:** Der Zusatzverlust des Durchbruchs ist ein starker Hebel. Nach der zweiten Prüfung verlängern 6 statt 8 Punkte eine Welt um 9 %, 4 statt 8 um 24 %. Die Reserve verlängert damit Welten, die schon zu lang sind. Paket 5 eicht ihre Stärke und Obergrenze.
 - **Erz verliert Wert:** Bindet die Mauer weniger Erz als die heutige Befestigung, verliert die Hölle Wert für die Front, und die Wahl „selbst verteidigen oder Hölle“ kippt. Dagegen stehen die Kosten aus Paket 4 und die Prüfung des Vorsprungs.
 - **Spielzeit:** Die Schätzung im Spielkonzept, Abschnitt 7, von 3,2 bis 4,4 Stunden für die erste Welt geht von 35 bis 40 Spieltagen aus, das Modell liegt bei 43. Mit Teil 4d schätzt die zweite Prüfung 3,9 bis 5,0 Stunden, nach einer Eichung auf 37 Tage 3,4 bis 4,3. Dagegen stehen das Zeitbudget und die selbsttätigen Abläufe.
-- **Gefangene stärken den Fürsten:** Wer Linien verliert, gibt dem Fürsten mehr Gefangene und damit mehr Portale. Das verschärft die Spirale, die die bremsenden Regeln mildern sollen. Dagegen wirkt, dass Befreite doppelt zählen, als Menschen für die Versorgung und als Bremse für Portale. Paket 7 prüft die Aufholquote.
+- **Siege werden leichter:** Die Hebel von Teil 4d verlängern Welten, und längere Welten bringen dem Helden mehr Energie und mehr Gelegenheiten zum Sieg. Wer Linien hält und viele Gefangene befreit, schwächt zudem den Fürsten. Schon heute siegt das starke Profil zu oft. Deshalb nennt jedes Paket die Siegquote, und die Eichung nach der Zwischenprüfung hält die Zielwerte für den Sieg streng. Dafür eignen sich zuerst der feste Teil des Budgets und die Taten, die ein Sieg verlangt.
+- **Spirale nach verlorenen Linien:** Wer Linien verliert, gibt dem Fürsten mehr Gefangene und damit mehr Portale. Das ist hinnehmbar, weil ein Sieg ohnehin extrem schwer sein soll. Die Aufholquote bleibt aber Zielwert, damit eine Welt nicht schon früh entschieden ist. Paket 7 prüft sie.
 - **Wenige Trupps:** Je Welt entstehen nur etwa 9 neue Trupps. Im Ausbau teilen sich sieben Arten diese Zahl, eine besondere Art kommt dann je Welt nur ein- bis dreimal vor. Ob das reicht, zeigt die Zwischenprüfung.
 - **Viele Stellschrauben:** Spielt der Bot sie schlecht, sagen die Zielwerte wenig. Deshalb kommt jede Regel einzeln und mit Schalter.
 - **Flugdämon:** Er passt nicht auf das gemeinsame menschenähnliche Skelett und braucht eigene Animationen (Spielkonzept, Abschnitt 9).
