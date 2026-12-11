@@ -1058,3 +1058,67 @@ Die Rolle `feuerlanze` des Helden spielt `ual1/Spell_Simple_Enter` (0,53 s, auf 
 - Die linke Hand geht bis 0,40 s von der Hüfte (0,95 m hoch) nach vorn, 0,58 m vor den Körper in 1,42 m Höhe. Die rechte Hand mit der Klinge bleibt hinten. Mit Tempo 2 liegt dieser Moment bei 0,20 s, dem Abschuss aus `feuerlanze_ausholen`.
 - Verglichen und verworfen: `ual1/Spell_Simple_Shoot` (schon die Rolle `stoss`, das Tempo gilt je Clip), `ual2/OverhandThrow` (wirft mit der Schwerthand), `ual1/Punch_Jab` und `ual1/Punch_Cross` (Faustschläge) und `ual1/Pistol_Shoot` (die Hände bewegen sich kaum).
 - Sichtprobe der KI, kein Urteil über den Look: je sieben Bildschirmfotos mit Figur und mit Grundformen zeigen die Zeile der Fähigkeit in der Anzeige, den Schaft, der aus dem Helden heraus wächst, sein Licht am Boden, das Aufblitzen des getroffenen Brechers und die Splitter an der Säule, an der das Geschoss endet.
+
+## 10. Dezember 2026, Figur des Hexers aus Tripo (KI, Ticket T50)
+
+Stand: Der Hexer liegt als `assets/figuren/hexer_tripo/hexer_tripo_p2.fbx` mit Skelett vor, steht in der Liste von `werkzeuge/figuren_einrichten.gd` und besteht den Prüfmodus ohne Handarbeit an den Gewichten. `hexer_figur` nennt die Datei, `hexer_figur_groesse` steht auf 1,9. Urteil des Inhabers aus der Spielkamera: Die Figur passt so, in Silhouette, Unterschied zu Imp und Brecher und Lesbarkeit der Linie des Zaubers.
+
+### Erzeugung
+
+Erzeugt von der KI über den Tripo-Studio-MCP im Konto des Inhabers, im laufenden Tarif Pro, aus den drei Ausschnitten von `hexer_blatt1_s168406.png`. Herkunft, Auftrag und Bedingungen stehen in `assets/QUELLEN.md`.
+
+- Einstellungen wie in T16: Smart Mesh P2.0, Dreiecke, höchstens 10.000 Flächen, Textur 2K mit PBR, Skelett Zweibeiner mit Mixamo-Namen, Export FBX mit eingebetteten Texturen und Ausrichtung `-y`. Die Seitenansicht ging als linke Ansicht ein.
+- Modell 51 Sekunden, Skelett 19 Sekunden, Export 18 Sekunden, laut Preisseite etwa 135 Credits. Der MCP zeigt keinen Kontostand.
+
+### Befund
+
+Geprüft mit Godot 4.7.2: Einrichten, `--import` und Prüfmodus, dazu Standbilder der Ruhepose von vier Seiten, je Rolle Bilder des Clips aus `hexer_clips` und drei Bilder aus der Spielkamera der Kampf-Probe.
+
+| | Hexer |
+|---|---|
+| Netz | 10.084 Dreiecke |
+| Skelett | `Armature/Skeleton3D`, 65 Knochen, Mixamo-Namen |
+| Falsch zugeordnete Knochen | keiner, Tabelle `knochen_tripo()` wie bei Held, Kriecher und Brecher: 52 Profilknochen, alle 17 Pflichtknochen |
+| „Fix Silhouette“ | nötig, die Datei steht in A-Pose, Oberarme 65° unter der Waagerechten, danach waagerecht |
+| Hände | Finger einzeln mit Knochen, bewegen sich in den Clips getrennt, in der Ruhepose leicht gekrümmt |
+| Sichtbare Verformungen | Das Gewand hängt an den Oberschenkeln: In `laufen` reißt es bei weiten Schritten zwischen den Beinen auf, in `tod` zieht es sich zwischen den Beinen und an der Brust zu Streifen. In `zaubern` steht unter dem erhobenen Arm eine Stoffspitze ab, in `hieb` spannt die Kapuze über den Rücken. `stehen` und `treffer` ohne Verformung |
+| Handarbeit an den Gewichten | keine gemacht |
+| Gebrauchte Zeit | knapp 10 Minuten von der Vorgabe des Aussehens bis zum bestandenen Prüfmodus, davon etwa 3 Minuten vom Hochladen der Ansichten an und 88 Sekunden Rechenzeit in Tripo |
+
+- Prüfmodus, 8 Dateien, 0 mit Fehlern: `ok      Figur res://assets/figuren/hexer_tripo/hexer_tripo_p2.fbx: Skelett GeneralSkeleton mit 65 Knochen, davon 52 Profilknochen, alle 17 Pflichtknochen zugeordnet`. Der vollständige `--import` läuft ohne Fehlermeldung.
+- **Größe 1,9:** Kollisionshöhe des Hexers (1,7 m) plus 0,2 m wie bei Imp (1,0 und 1,2) und Brecher (2,0 und 2,2). Der Kopfknochen liegt damit auf etwa 1,75 m, beim Helden auf 1,64 m.
+- **Clips:** Alle sechs Clips aus `hexer_clips` kommen in den Bibliotheken vor, keiner wurde ersetzt. Abgestimmt werden sie in T51.
+- **Spielkamera, Sichtprobe der KI, kein Urteil über den Look:** Die Hexer stehen als schmale, dunkle Figuren mit Kapuze im Raum, die grüne Linie des Zaubers läuft sichtbar vom Hexer zum Helden.
+- **Ohne Assets:** Beim Start der Kampf-Probe, des Hölleneinsatzes oder des Verteidigungseinsatzes erscheint einmal die Meldung „Figur des Hexers nicht ladbar: res://assets/figuren/hexer_tripo/hexer_tripo_p2.fbx. Jeder Hexer bleibt aus Grundformen.“
+- **Tests:** mit Assets Kampf-Probe 477 Prüfungen, ohne Assets 423, je 0 Fehler. Import-Skript 63, Zahlenmodell 245, Strategie 96, Hölle 152, Verteidigung 58, Hauptszene 127, mit und ohne Assets je 0 Fehler.
+
+## 10. Dezember 2026, Animationen des Hexers (KI, Ticket T51)
+
+Stand: Jede Rolle des Hexers spielt einen Clip aus UAL1 oder UAL2, im Takt der Werte. Neu ist die Rolle `entladen` nach einem gewirkten Zauber, ohne neuen Zustand. Ein Clip aus Mixamo war nicht nötig. Wirkzeit, Dauer des Hiebs, Schaden und Reichweiten sind unverändert. Urteil des Inhabers aus der Kampf-Probe: Die Bewegungen passen so.
+
+### Clips und Messwerte
+
+Gemessen mit Wegwerf-Skripten außerhalb des Repos am Skelett des Hexers, Maßstab 1,9: Lage von Händen, Kopf, Becken und Zehen je Clip, danach im laufenden Spiel bei 60 Bildern je Sekunde.
+
+| Rolle | Clip | Länge | Tempo | Messwert |
+|---|---|---|---|---|
+| `stehen` | `ual1/Idle` | 2,50 s, Schleife | 1 | – |
+| `laufen` | `ual1/Jog_Fwd` | 0,93 s, Schleife | 0,63 | Der Fuß am Boden läuft im Clip mit 6,0 m/s (Knöchel) bis 6,6 m/s (Zehen) nach hinten, im Mittel 6,3 m/s. Mit Tempo 0,63 sind das 4,0 m/s, also `hexer_tempo`. Im Spiel bleibt die Zehe am Boden 0,2 s lang auf 3 cm am Ort. |
+| `zaubern` | `ual1/Spell_Simple_Idle` | 2,10 s, Schleife | 1 | Die linke Hand ist in 1,52 m Höhe 0,63 m vor den Körper gestreckt und bewegt sich über die ganze Schleife weniger als 1 cm. Als Schleife endet der Clip nicht vor `hexer_wirkzeit` (2,0 s). |
+| `entladen` | `ual1/Spell_Simple_Shoot` | 0,50 s | 1 | Die gestreckte Hand zuckt bis 0,15 s um 6 cm zurück und ist bei 0,50 s wieder vorn. |
+| `hieb` | `ual2/Zombie_Scratch` | 1,80 s | 1,5 | Die rechte Hand ist im Clip bei 0,60 s am weitesten vorn, im Spiel 0,40 s nach Beginn des Hiebs, also am Ende von `hexer_hieb_ausholen`. |
+| `treffer` | `ual1/Hit_Chest` | 0,33 s | 0,67 | Der Clip beginnt mit dem Kopf 0,22 m hinter der Ruhelage und endet im Spiel nach 0,50 s, also mit `hexer_taumeln`. |
+| `tod` | `ual2/Hit_Knockback` | 0,83 s | 2,8 | Fällt in 0,30 s (`ENTFERNEN_NACH`), wie bei Imp und Brecher. |
+
+- **Entladen:** `Gegner.rolle()` liefert `entladen` für 0,5 s (`Gegner.ENTLADEN_DAUER`) nach einem gewirkten Zauber, solange der Hexer steht. Läuft er los, wird er getroffen oder schlägt er zu, endet die Rolle und beginnt nicht erneut. Der Rückstoß der Hand ist mit 6 cm klein. Einen deutlicheren Clip für das Entladen haben die Bibliotheken nicht.
+- **Abbruch:** In die Rolle `treffer` blendet der Hexer wie alle Gegner 0,05 s über. Die linke Hand fällt in dieser Zeit von 1,51 m auf 1,00 m, der Kopf wird zurückgeworfen.
+- **Überblenden:** `hexer_rollen_ueberblenden` nennt `zaubern` und `stehen` mit je 0,3 s. Der Arm hebt sich so zum Zauber und senkt sich nach dem Entladen, statt zu springen.
+- **Laufen:** Der Lauf spielt mit 63 % seines Tempos, ein Doppelschritt dauert 1,48 s. `ual1/Walk` entspricht am Hexer 1,1 m/s, bräuchte Tempo 3,6 und ist verworfen. Einen Clip dazwischen haben die Bibliotheken nicht.
+- **Sichtprobe der KI, kein Urteil über den Look:** zwölf Standbilder der Posen an der Figur. Im Zaubern streckt sie eine Hand mit gespreizten Fingern nach vorn, im Treffer hängen beide Arme, im Hieb holt die rechte Hand hinter dem Körper aus und schlägt vor ihm durch. Bewegungsabläufe in voller Geschwindigkeit hat die KI nicht gesehen.
+- **Fehlerfall:** Mit `ual1/Gibt_Es_Nicht` für die Rolle `zaubern` erscheint bei zwei Hexern einmal „Clip 'ual1/Gibt_Es_Nicht' für die Rolle 'zaubern' des Hexers fehlt in den Animationsbibliotheken. Jeder Hexer bleibt aus Grundformen.“, beide bestehen aus Grundformen und zaubern weiter.
+
+### Prüfungen
+
+- **Kampf-Test:** prüft den Clip jeder der sieben Rollen des Hexers, dass der Clip des Zauberns bis zum Ende der Wirkzeit läuft, den Wechsel in `entladen` und zurück in `stehen`, das Ende des Entladens beim Loslaufen und den falschen Clipnamen. Ohne die Sperre beim Loslaufen schlägt er fehl.
+- **Mit Assets:** Skriptprüfung 38 Skripte, `--import`, Hauptszene und Kampf-Probe je 300 Bilder, Prüfmodus 8 Dateien, kurze Simulation, je ohne Fehler. Tests mit 0 Fehlern: Kampf-Probe 507 Prüfungen, Import-Skript 63, Zahlenmodell 245, Strategie 96, Hölle 152, Verteidigung 58, Hauptszene 127.
+- **Ohne Assets,** in einer Kopie der versionierten Dateien: dieselben Tests mit 0 Fehlern, Kampf-Probe 446 Prüfungen. Der Hexer besteht dort aus Grundformen.

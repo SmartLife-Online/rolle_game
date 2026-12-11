@@ -44,9 +44,12 @@ func _lauf() -> void:
 func _teste_energie_aus_verteidigung() -> void:
 	var werte := SimWerte.new()
 	var lohn: float = werte.verteidigung_energie
-	pruefe(lohn > 0.0 and lohn < werte.beute[1] * (1.0 - werte.bot_anteil_front),
-			"Ein Verteidigungseinsatz bringt weniger Energie als ein Einsatz in Tiefe 1 dem Helden im Mittel (%.1f zu %.1f)" % [
-			lohn, werte.beute[1] * (1.0 - werte.bot_anteil_front)])
+	var bei_erfolg: float = werte.beute[1] * werte.beute_anteil["energie"] * (1.0 - werte.bot_anteil_front)
+	for profil: String in werte.profile:
+		var welt := Welt.new(werte, 1, profil, "gemischt", 0)
+		var mittel: float = bei_erfolg * welt.spieler._beuteanteil(welt.held, 1)
+		pruefe(lohn > 0.0 and lohn < mittel,
+				"Verteidigung unter mittlerer Heldenenergie in Tiefe 1 (%s): %.2f gegenüber %.2f" % [profil, lohn, mittel])
 	var passt: bool = true
 	var ausgaenge: Dictionary[String, int] = {"erfolg": 0, "misserfolg": 0, "tod": 0}
 	for seed_wert in range(1, 61):
@@ -1146,6 +1149,13 @@ func _teste_setze() -> void:
 	pruefe(werte.setze("verteidigung_energie=-1").contains("Menge ab 0") and werte.verteidigung_energie == lohn
 			and werte.setze("verteidigung_energie=0").is_empty() and werte.verteidigung_energie == 0.0,
 			"--setze lehnt eine negative Energie der Verteidigung ab und nimmt 0 an")
+	var anteil: float = werte.bot_anteil_front
+	for ungueltig: String in ["-0.1", "1.5"]:
+		pruefe(werte.setze("bot_anteil_front=" + ungueltig).contains("0 bis 1") and werte.bot_anteil_front == anteil,
+				"--setze lehnt den Bot-Anteil %s ab und erhält den bisherigen Anteil" % ungueltig)
+	for grenze: int in [0, 1]:
+		pruefe(werte.setze("bot_anteil_front=%d" % grenze).is_empty() and werte.bot_anteil_front == grenze,
+				"--setze akzeptiert den Bot-Anteil %d" % grenze)
 	pruefe(not werte.setze("grundruck=90").is_empty(), "Ein unbekannter Name wird abgelehnt")
 	pruefe(not werte.setze("sturm_dauer=2.5").is_empty() and werte.sturm_dauer == 4, "Eine Kommazahl für eine ganze Zahl wird abgelehnt")
 	pruefe(not werte.setze("profile=1").is_empty(), "Werte ohne Zahl lassen sich nicht setzen")

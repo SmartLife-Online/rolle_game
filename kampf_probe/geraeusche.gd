@@ -1,6 +1,6 @@
 class_name Geraeusche
 extends Node
-## Die fünf Platzhaltergeräusche der Kampf-Probe.
+## Die acht Platzhaltergeräusche der Kampf-Probe.
 ##
 ## Ohne eigene Dateien werden die Geräusche beim Start im Code erzeugt.
 ## So gibt es keine Lizenzfrage, bis echte Geräusche (etwa CC0 von Kenney)
@@ -29,6 +29,10 @@ func _ready() -> void:
 		"schwer": _als_wav(_erzeuge_schwer()),
 		"ausweichen": _als_wav(_erzeuge_ausweichen()),
 		"ankuendigung": _als_wav(_erzeuge_ankuendigung()),
+		# Der Hexer spielt das Wirken schneller als aufgenommen (Gegner.WIRKEN_TON_BIS).
+		"zauber_wirken": _als_wav(_erzeuge_zauber_wirken(maxf(0.1, _werte.hexer_wirkzeit) * Gegner.WIRKEN_TON_BIS)),
+		"zauber_entladen": _als_wav(_erzeuge_zauber_entladen()),
+		"zauber_abbruch": _als_wav(_erzeuge_zauber_abbruch()),
 	}
 	for name_klang: String in erzeugt:
 		_klaenge[name_klang] = erzeugt[name_klang]
@@ -62,6 +66,17 @@ func spiele(name_klang: String, tonhoehe: float = 1.0, lauter_db: float = 0.0) -
 	spieler.pitch_scale = tonhoehe * _rng.randf_range(0.94, 1.06)
 	spieler.volume_db = _werte.lautstaerke_db + lauter_db
 	spieler.play()
+
+
+## Eigener Spieler für einen Klang, den der Aufrufer starten und anhalten
+## kann, etwa das Wirken eines Zaubers. Der Aufrufer hängt ihn ein.
+func neuer_spieler(name_klang: String) -> AudioStreamPlayer:
+	var spieler := AudioStreamPlayer.new()
+	spieler.stream = _klaenge.get(name_klang)
+	if spieler.stream == null:
+		push_error("Unbekanntes Geräusch: %s" % name_klang)
+	spieler.volume_db = _werte.lautstaerke_db
+	return spieler
 
 
 func _als_wav(proben: PackedFloat32Array) -> AudioStreamWAV:
@@ -176,4 +191,60 @@ func _erzeuge_ankuendigung() -> PackedFloat32Array:
 		var saege: float = 2.0 * (phase - floorf(phase + 0.5))
 		var huelle: float = minf(1.0, t * 10.0) * minf(1.0, (1.0 - t) * 6.0)
 		proben[i] = tanh(saege * 1.8) * huelle * 0.5
+	return proben
+
+
+## Wirken eines Zaubers: Summen, das über die ganze Dauer steigt, lauter
+## wird und schneller bebt.
+func _erzeuge_zauber_wirken(dauer: float) -> PackedFloat32Array:
+	var anzahl: int = int(dauer * ABTASTRATE)
+	var proben := PackedFloat32Array()
+	proben.resize(anzahl)
+	var phase: float = 0.0
+	var beben: float = 0.0
+	for i in anzahl:
+		var t: float = float(i) / anzahl
+		phase += TAU * lerpf(140.0, 420.0, t * t) / ABTASTRATE
+		beben += TAU * lerpf(6.0, 22.0, t) / ABTASTRATE
+		var ton: float = sin(phase) + 0.4 * sin(phase * 2.01)
+		var huelle: float = minf(1.0, t * 20.0) * minf(1.0, (1.0 - t) * 100.0) * lerpf(0.25, 1.0, t)
+		proben[i] = ton * huelle * (0.75 + 0.25 * sin(beben)) * 0.35
+	return proben
+
+
+## Entladen eines Zaubers: Knall, dann ein heller Ton, der schnell fällt.
+func _erzeuge_zauber_entladen() -> PackedFloat32Array:
+	var dauer: float = 0.3
+	var anzahl: int = int(dauer * ABTASTRATE)
+	var rauschen := _rauschen(anzahl, 53)
+	var proben := PackedFloat32Array()
+	proben.resize(anzahl)
+	var phase: float = 0.0
+	for i in anzahl:
+		var sek: float = float(i) / ABTASTRATE
+		var frequenz: float = lerpf(1500.0, 160.0, minf(1.0, sek / 0.18))
+		phase += frequenz / ABTASTRATE
+		var saege: float = 2.0 * (phase - floorf(phase + 0.5))
+		var ton: float = saege * exp(-sek / 0.09)
+		var knall: float = rauschen[i] * exp(-sek / 0.02)
+		proben[i] = tanh((ton * 0.8 + knall * 0.7) * 1.5) * 0.8
+	return proben
+
+
+## Abbruch eines Zaubers: Der Ton sackt flatternd ab und zerfällt in Rauschen.
+func _erzeuge_zauber_abbruch() -> PackedFloat32Array:
+	var dauer: float = 0.4
+	var anzahl: int = int(dauer * ABTASTRATE)
+	var rauschen := _rauschen(anzahl, 59)
+	var proben := PackedFloat32Array()
+	proben.resize(anzahl)
+	var phase: float = 0.0
+	var gefiltert: float = 0.0
+	for i in anzahl:
+		var sek: float = float(i) / ABTASTRATE
+		var t: float = sek / dauer
+		phase += TAU * lerpf(420.0, 70.0, t) / ABTASTRATE
+		gefiltert += lerpf(0.5, 0.05, t) * (rauschen[i] - gefiltert)
+		var ton: float = sin(phase) * (1.0 - t) * (0.6 + 0.4 * sin(TAU * 30.0 * sek))
+		proben[i] = (ton * 0.5 + gefiltert * 0.9 * sin(PI * t)) * minf(1.0, t * 40.0)
 	return proben

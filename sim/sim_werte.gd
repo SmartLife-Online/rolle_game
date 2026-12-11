@@ -227,7 +227,9 @@ var max_tage: int = 200
 # geteilt durch die erwarteten Tage samt Regeneration nach einem Tod.
 
 ## Anteil der Beute aus der Hölle, den der Bot als Erz für die Front sammelt.
-## Der Rest ist Energie für den Helden. Im Spiel wählt das der Weg durch die Räume.
+## Der Rest ist Energie für den Helden. Im Spiel bringt jeder Raum Energie,
+## manche zusätzlich Erz. Das mittlere Verhältnis ergibt sich aus hoelle_energie_je_staerke,
+## hoelle_erz_chance und hoelle_erz_je_staerke in kampf_probe/kampf_werte.gd.
 var bot_anteil_front: float = 0.6
 ## Wert eines Punkts Befestigung in Linienpunkten über seine Lebensdauer.
 ## Eine Einheit Beute ist so viel wert, mal befestigung_je_erz.
@@ -308,6 +310,8 @@ func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]
 				return "kraft_kostenanstieg braucht einen Zuwachs ab 0."
 			if name_wert == "verteidigung_energie" and zahl < 0.0:
 				return "verteidigung_energie braucht eine Menge ab 0."
+			if name_wert == "bot_anteil_front" and (zahl < 0.0 or zahl > 1.0):
+				return "bot_anteil_front braucht einen Anteil von 0 bis 1, nicht %s." % text
 			aenderungen[name_wert] = zahl
 		TYPE_INT:
 			if not text.is_valid_int():

@@ -1,7 +1,7 @@
 class_name KampfProbe
 extends Node3D
 ## Die Kampf-Probe: ein Raum, ein Held, Gegner in Wellen ("Halten gegen Wellen").
-## Ab Welle 2 kommen Brecher dazu, ab Welle 3 Hexer.
+## Ab Welle 2 kommen Brecher dazu, mit den Startwerten ab Welle 3 Hexer.
 ##
 ## Raum, Licht, Kamera und Anzeige entstehen im Code. So steht der ganze Aufbau
 ## lesbar an einer Stelle, und alle Spielwerte stehen in kampf_werte.gd.
@@ -21,6 +21,11 @@ const GLUT_FEHLT_DAUER: float = 0.8
 ## Anzeige nennt sie bei jeder freigeschalteten Fähigkeit.
 const TASTEN_FAEHIGKEITEN: Dictionary[String, Key] = {"rundumschlag": KEY_1, "glutbastion": KEY_2, "feuerlanze": KEY_3}
 
+## Gruppen der Effekte eines Zaubers. Tests erkennen sie daran.
+const GRUPPE_STRAHL: StringName = &"effekt_strahl"
+const GRUPPE_EINSCHLAG: StringName = &"effekt_einschlag"
+const GRUPPE_ABPRALL: StringName = &"effekt_abprall"
+const GRUPPE_VERPUFFEN: StringName = &"effekt_verpuffen"
 const WAND_DICKE: float = 1.0
 const WAND_HOEHE: float = 1.6
 
@@ -52,7 +57,7 @@ var _stopp_rest: float = 0.0
 var _pause_rest: float = 0.0
 var _welle_laeuft: bool = false
 var _warteschlange: Array[Gegner.Art] = []
-## Figur je Gegnerart, beim ersten Gegner der Art geladen. null heißt Grundformen.
+## Figur je Gegnerart. null heißt Grundformen.
 var _gegner_figuren: Dictionary[int, Figur] = {}
 var _erscheinen_rest: float = 0.0
 var _spielzeit: float = 0.0
@@ -83,6 +88,7 @@ func _ready() -> void:
 	# Tests setzen eigene Werte vor add_child().
 	if werte == null:
 		werte = KampfWerte.new()
+	figur_der_art(Gegner.Art.HEXER)
 	# Vor Held.new(): Held._init() liest held_leben und glut_max.
 	_bilde_heldenwerte()
 	var zauber_fehler: String = Gegner.pruefe_zauber(werte)
@@ -206,8 +212,8 @@ func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Geg
 	return neuer
 
 
-## Die Figur einer Gegnerart, null für Grundformen. Geladen und geprüft beim
-## ersten Gegner der Art, so erscheint jeder Fehler einmal.
+## Lädt und prüft jede Figur einmal: den Hexer beim Szenenstart, die anderen
+## beim ersten Gegner ihrer Art. null steht für Grundformen.
 func figur_der_art(art: Gegner.Art) -> Figur:
 	if not _gegner_figuren.has(art):
 		_gegner_figuren[art] = Gegner.lade_figur(art, werte)
@@ -362,29 +368,79 @@ func zeige_ring(mitte: Vector3, radius: float, farbe: Color) -> void:
 	ring.position = Vector3(mitte.x, 0.08, mitte.z)
 
 
-## Kurz aufleuchtender Strahl von `von` nach `nach`, etwa der Zauber des Hexers.
+## Kurz aufleuchtender Strahl von `von` nach `nach`, etwa der Zauber des
+## Hexers: ein heller Kern in einer breiteren, leuchtenden Hülle.
 func zeige_strahl(von: Vector3, nach: Vector3, farbe: Color) -> void:
-	var laenge: float = von.distance_to(nach)
-	if laenge <= 0.01:
+	if von.distance_to(nach) <= 0.01:
 		return
-	var netz := BoxMesh.new()
-	netz.size = Vector3(0.12, 0.12, laenge)
-	var strahl := Verblassen.new(netz, flaechenmaterial(farbe), 0.2)
-	add_child(strahl)
-	strahl.look_at_from_position((von + nach) * 0.5, nach, Vector3.UP)
+	var kern := _strahl_teil(von, nach, 0.035, flaechenmaterial(farbe.lightened(0.75)), 0.22)
+	kern.add_to_group(GRUPPE_STRAHL)
+	_strahl_teil(von, nach, 0.11, leuchtflaeche(Color(farbe, 0.5)), 0.3)
+
+
+## Einschlag eines Zaubers an seinem Ziel: ein Lichtball, der aufgeht, und
+## Funken nach allen Seiten.
+func zeige_einschlag(ort: Vector3, farbe: Color) -> void:
+	var ball := Verblassen.new(_kugelnetz(0.55), leuchtflaeche(Color(farbe, 0.7)), 0.25)
+	ball.wachsen_von = 0.3
+	ball.add_to_group(GRUPPE_EINSCHLAG)
+	add_child(ball)
+	ball.position = ort
+	var funken := _teilchen(farbe, 3.0, 0.09, 14, 0.4)
+	funken.spread = 180.0
+	funken.initial_velocity_min = 3.0
+	funken.initial_velocity_max = 6.0
+	funken.gravity = Vector3(0.0, -10.0, 0.0)
+	_wirf(funken, ort)
+
+
+## Ein Zauber endet an einem Hindernis: ein blasser Ring auf dessen Fläche und
+## Funken, die von ihr zurück und nach oben springen. `normale` zeigt vom
+## Hindernis weg. Der Ring scheint durch das Hindernis, damit man ihn auch
+## sieht, wenn es ihn von der Kamera aus verdeckt.
+func zeige_abprall(ort: Vector3, normale: Vector3, farbe: Color) -> void:
+	var blass: Color = farbe.lerp(Color.WHITE, 0.7)
+	var netz := TorusMesh.new()
+	netz.inner_radius = 0.8
+	netz.outer_radius = 1.0
+	var material := flaechenmaterial(blass)
+	material.no_depth_test = true
+	var ring := Verblassen.new(netz, material, 0.35)
+	ring.wachsen_von = 0.15
+	ring.wachsen_bis = 0.6
+	ring.quaternion = Quaternion(Vector3.UP, normale)
+	ring.add_to_group(GRUPPE_ABPRALL)
+	add_child(ring)
+	ring.position = ort + normale * 0.03
+	var funken := _teilchen(blass, 2.0, 0.07, 12, 0.45)
+	funken.direction = (normale + Vector3.UP).normalized()
+	funken.spread = 40.0
+	funken.initial_velocity_min = 4.0
+	funken.initial_velocity_max = 8.0
+	funken.gravity = Vector3(0.0, -14.0, 0.0)
+	_wirf(funken, ort)
+
+
+## Gesammelte Kraft verpufft, etwa ein abgebrochener Zauber: Der Ball geht
+## als grauer Dunst auf, und matte Funken sinken langsam zu Boden.
+func zeige_verpuffen(ort: Vector3, farbe: Color) -> void:
+	var dunst: Color = farbe.lerp(Color(0.55, 0.55, 0.55), 0.6)
+	var ball := Verblassen.new(_kugelnetz(0.25), flaechenmaterial(Color(dunst, 0.4)), 0.35)
+	ball.wachsen_bis = 2.6
+	ball.add_to_group(GRUPPE_VERPUFFEN)
+	add_child(ball)
+	ball.position = ort
+	var funken := _teilchen(farbe.darkened(0.25), 1.5, 0.07, 12, 0.6)
+	funken.spread = 180.0
+	funken.initial_velocity_min = 0.8
+	funken.initial_velocity_max = 2.2
+	funken.gravity = Vector3(0.0, -5.0, 0.0)
+	_wirf(funken, ort)
 
 
 ## Splitter beim Tod eines Gegners.
 func splitter(ort: Vector3, farbe: Color) -> void:
-	var teile := CPUParticles3D.new()
-	var netz := BoxMesh.new()
-	netz.size = Vector3(0.14, 0.14, 0.14)
-	netz.material = leuchtmaterial(farbe.lightened(0.2), 1.5)
-	teile.mesh = netz
-	teile.one_shot = true
-	teile.explosiveness = 1.0
-	teile.amount = 16
-	teile.lifetime = 0.6
+	var teile := _teilchen(farbe.lightened(0.2), 1.5, 0.14, 16, 0.6)
 	teile.direction = Vector3.UP
 	teile.spread = 75.0
 	teile.initial_velocity_min = 3.0
@@ -392,10 +448,51 @@ func splitter(ort: Vector3, farbe: Color) -> void:
 	teile.gravity = Vector3(0.0, -16.0, 0.0)
 	teile.scale_amount_min = 0.6
 	teile.scale_amount_max = 1.3
+	_wirf(teile, ort)
+
+
+## Leuchtende Würfel, die auf einen Schlag losfliegen. Der Aufrufer stellt
+## Richtung, Tempo und Schwerkraft ein und wirft sie mit _wirf().
+func _teilchen(farbe: Color, leuchten: float, kante: float, anzahl: int, dauer: float) -> CPUParticles3D:
+	var teile := CPUParticles3D.new()
+	var netz := BoxMesh.new()
+	netz.size = Vector3.ONE * kante
+	netz.material = leuchtmaterial(farbe, leuchten)
+	teile.mesh = netz
+	teile.one_shot = true
+	teile.explosiveness = 1.0
+	teile.amount = anzahl
+	teile.lifetime = dauer
+	return teile
+
+
+func _wirf(teile: CPUParticles3D, ort: Vector3) -> void:
 	teile.position = ort
 	add_child(teile)
 	teile.emitting = true
 	teile.finished.connect(teile.queue_free)
+
+
+## Ein Zylinder von `von` nach `nach`, der verblasst.
+func _strahl_teil(von: Vector3, nach: Vector3, radius: float, material: StandardMaterial3D, dauer: float) -> Verblassen:
+	var netz := CylinderMesh.new()
+	netz.top_radius = radius
+	netz.bottom_radius = radius
+	netz.height = von.distance_to(nach)
+	netz.radial_segments = 8
+	netz.rings = 1
+	var teil := Verblassen.new(netz, material, dauer)
+	teil.quaternion = Quaternion(Vector3.UP, von.direction_to(nach))
+	add_child(teil)
+	teil.position = (von + nach) * 0.5
+	return teil
+
+
+func _kugelnetz(radius: float) -> SphereMesh:
+	var netz := SphereMesh.new()
+	netz.radius = radius
+	netz.height = radius * 2.0
+	return netz
 
 
 static func leuchtmaterial(farbe: Color, staerke: float) -> StandardMaterial3D:
@@ -404,6 +501,14 @@ static func leuchtmaterial(farbe: Color, staerke: float) -> StandardMaterial3D:
 	material.emission_enabled = staerke > 0.0
 	material.emission = farbe
 	material.emission_energy_multiplier = staerke
+	return material
+
+
+## Wie flaechenmaterial(), aber Licht, das sich zum Bild addiert: für Strahl
+## und Lichtball eines Zaubers.
+static func leuchtflaeche(farbe: Color) -> StandardMaterial3D:
+	var material := flaechenmaterial(farbe)
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	return material
 
 
@@ -436,7 +541,8 @@ func _welle_starten() -> void:
 	welle += 1
 	beste_welle = maxi(beste_welle, welle)
 	_welle_laeuft = true
-	_stelle_gegner_bereit(werte.imp_basis + welle, floori(welle / 2.0), floori(welle / 3.0))
+	var hexer: int = floori(float(welle) / werte.hexer_jede_welle) if werte.hexer_jede_welle > 0 else 0
+	_stelle_gegner_bereit(werte.imp_basis + welle, floori(welle / 2.0), hexer)
 	zeige_meldung("Welle %d" % welle, 1.2)
 
 

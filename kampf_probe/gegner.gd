@@ -8,6 +8,11 @@ extends CharacterBody3D
 ## Der Hexer hält Abstand und wirkt aus der Ferne einen Zauber: Eine Linie am
 ## Boden wächst vom Hexer zum Helden, an ihrem Ende trifft der Zauber. Jeder
 ## Treffer am Hexer bricht ihn ab. Erreicht ihn der Held, schlägt er Hiebe.
+## Er beginnt den Zauber nur mit freier Sicht zum Helden. Beim Wirken wächst
+## eine Kugel an seiner Hand. Ein Strahl zeigt am Ende, wo der Zauber
+## einschlägt: am Helden oder an einem Hindernis. Ein abgebrochener verpufft.
+##
+## Steht eine Säule im Weg, laufen alle drei um sie herum (wegpunkt()).
 ##
 ## Aussehen: die Figur der Art aus KampfWerte mit einem Clip je Rolle, sonst
 ## Grundformen. Welcher Clip spielt, folgt aus dem Zustand (rolle()).
@@ -29,6 +34,33 @@ const ZAUBER_HOEHE: float = 1.0
 const ZAUBER_FARBE := Color(0.4, 1.0, 0.4)
 ## Breite der Linie am Boden, die den Zauber ankündigt.
 const ZAUBER_BREITE: float = 0.3
+## Wirken des Zaubers: So groß ist die Kugel an der Hand am Ende der Wirkzeit,
+## so weit vor dem Handgelenk sitzt sie, und aus diesem Umkreis stürzen Funken
+## in dieser Zeit in sie hinein.
+const KUGEL_RADIUS: float = 0.2
+const KUGEL_VOR_DER_HAND: float = 0.2
+const SOG_RADIUS: float = 0.55
+const SOG_DAUER: float = 0.35
+## Tonhöhe des Klangs zu Beginn und am Ende der Wirkzeit: Man hört, wie weit
+## der Zauber ist.
+const WIRKEN_TON_VON: float = 0.8
+const WIRKEN_TON_BIS: float = 1.5
+## So lange zeigt ein stehender Hexer nach einem gewirkten Zauber die Rolle
+## entladen. Nur Anzeige, wie ENTFERNEN_NACH.
+const ENTLADEN_DAUER: float = 0.5
+## Mindesttempo in m/s für die Laufanimation, damit Wandkontakt nicht als Schritt zählt.
+const LAUFANIMATION_MIN_TEMPO: float = 0.2
+## So weit vor dem Fluchtabstand hört ein Hexer auf, sich dem Helden zu nähern,
+## während er einen Platz mit freier Sicht sucht.
+const SICHT_PUFFER: float = 0.5
+## So weit voraus liegt das Ziel eines Gegners, der keinem festen Ort zuläuft:
+## beim kreisenden Imp und, hinter dem Fluchtabstand, beim weichenden Hexer.
+const VORAUS: float = 1.0
+## Um so viel schrumpft ein Quader für _schneidet(): Ein Weg, der ihn nur
+## berührt, gilt als frei.
+const QUADER_RAND: float = 0.001
+## Eine bereits erreichte Ecke scheidet als nächster Wegpunkt aus.
+const ECKE_ERREICHT: float = 0.05
 
 var art: Art
 var werte: KampfWerte
@@ -69,11 +101,15 @@ var _angriffs_richtung: Vector3 = Vector3.FORWARD
 var _gesprungen: float = 0.0
 var _held_getroffen: bool = false
 var _hieb_geprueft: bool = false
+## Rest von ENTLADEN_DAUER nach einem gewirkten Zauber des Hexers.
+var _entladen: float = 0.0
 var _rueckstoss: Vector3 = Vector3.ZERO
 var _blitz: float = 0.0
 var _seite: float = 1.0
-## Bewegung aus dem letzten Physikbild, ohne Rückstoß.
-var _bewegung: Vector3 = Vector3.ZERO
+## Umlaufrichtung bei der Platzsuche des Hexers, 0 zu Beginn der Suche.
+var _suchseite: float = 0.0
+var _sperre_gemeldet: bool = false
+var _laeuft: bool = false
 ## Trägt die Grundformen oder die Figur. Sein Maßstab staucht beide.
 var _figur: Node3D
 var _material: StandardMaterial3D
@@ -81,8 +117,14 @@ var _grundfarbe: Color
 var _anzeige: MeshInstance3D
 var _anzeige_fuellung: MeshInstance3D
 var _arme: Array[MeshInstance3D] = []
-## Grundformen des Hexers: die Kugel vor ihm, die mit dem Zauber wächst.
+## Wirken des Zaubers, nur beim Hexer: Kugel und Funken in einer Hülle, die in
+## der Welt der Zauberhand folgt, und der Klang dazu.
+var _zauber_effekt: Node3D
 var _zauberkugel: MeshInstance3D
+var _zauber_sog: CPUParticles3D
+var _wirken_klang: AudioStreamPlayer
+## Knochen der Zauberhand im Skelett der Figur, -1 ohne Figur oder Knochen.
+var _zauberhand: int = -1
 var _erscheinen_marke: MeshInstance3D
 var _balken: Node3D
 var _balken_fuellung: MeshInstance3D
@@ -165,6 +207,12 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 
 func _ready() -> void:
 	_baue_lebensbalken()
+	if art == Art.HEXER:
+		_wirken_klang = probe.geraeusche.neuer_spieler("zauber_wirken")
+		# Ein Klang, der kürzer ist als die Wirkzeit, beginnt von vorn.
+		# stop() löst das nicht aus.
+		_wirken_klang.finished.connect(_wirken_klang.play)
+		add_child(_wirken_klang)
 
 
 func ist_aktiv() -> bool:
@@ -189,10 +237,17 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 				kampf_werte.gegner_ueberblenden, kampf_werte.imp_rollen_ueberblenden, kampf_werte.imp_rollen_weiterspielen,
 				true, "des Imps", "Jeder Imp bleibt aus Grundformen.", "imp")
 	if gegner_art == Art.HEXER:
-		return Figur.laden(kampf_werte.hexer_figur, kampf_werte.hexer_figur_groesse, rollen,
+		var hexer: Figur = Figur.laden(kampf_werte.hexer_figur, kampf_werte.hexer_figur_groesse, rollen,
 				kampf_werte.hexer_clips, kampf_werte.hexer_clip_tempo, kampf_werte.held_bibliotheken,
 				kampf_werte.gegner_ueberblenden, kampf_werte.hexer_rollen_ueberblenden, kampf_werte.hexer_rollen_weiterspielen,
 				true, "des Hexers", "Jeder Hexer bleibt aus Grundformen.", "hexer")
+		if hexer != null:
+			var exemplar: Figur.Exemplar = hexer.erzeuge()
+			if exemplar.skelett.find_bone(kampf_werte.hexer_zauber_hand) < 0:
+				push_error("Knochen '%s' aus KampfWerte.hexer_zauber_hand fehlt der Figur des Hexers: %s. Der Zauber sammelt sich vor dem Hexer statt an der Hand." % [
+						kampf_werte.hexer_zauber_hand, kampf_werte.hexer_figur])
+			exemplar.knoten.free()
+		return hexer
 	return Figur.laden(kampf_werte.brecher_figur, kampf_werte.brecher_figur_groesse, rollen,
 			kampf_werte.brecher_clips, kampf_werte.brecher_clip_tempo, kampf_werte.held_bibliotheken,
 			kampf_werte.gegner_ueberblenden, kampf_werte.brecher_rollen_ueberblenden, kampf_werte.brecher_rollen_weiterspielen,
@@ -215,16 +270,130 @@ static func pruefe_zauber(kampf_werte: KampfWerte) -> String:
 ## Alle Rollen der Animation einer Art. Jede braucht einen Clip in den Werten.
 ## Der Brecher hat keinen Zustand ANGRIFF, sein Schlag fällt am Ende der
 ## Ankündigung. Der Hexer zaubert, statt anzukündigen, und erholt sich nicht.
+## Nach einem gewirkten Zauber zeigt er kurz die Rolle entladen.
 static func rollen_der_art(gegner_art: Art) -> Array[String]:
 	if gegner_art == Art.IMP:
 		return ["stehen", "laufen", "ankuendigen", "angriff", "hieb", "erholen", "treffer", "tod"]
 	if gegner_art == Art.HEXER:
-		return ["stehen", "laufen", "zaubern", "hieb", "treffer", "tod"]
+		return ["stehen", "laufen", "zaubern", "entladen", "hieb", "treffer", "tod"]
 	return ["stehen", "laufen", "ankuendigen", "hieb", "erholen", "treffer", "tod"]
 
 
+## Der nächste Punkt auf dem Weg von `von` nach `ziel`, Orte am Boden als
+## (x, z): `ziel` selbst, wenn keine Säule im geraden Weg steht, sonst die Ecke
+## der Säule, über die der Umweg am kürzesten ist. Der Körper hält dabei zur
+## Säule seinen Radius und saeulen_abstand. Ecken hinter einer Wand oder in
+## einer anderen Säule zählen nicht. Führt an einer Säule keine Ecke vorbei,
+## liefert die Suche Vector2.INF und meldet die Säule an den Aufrufer.
+static func wegpunkt(von: Vector2, ziel: Vector2, koerper_radius: float, kampf_werte: KampfWerte,
+		bei_sperre: Callable = Callable()) -> Vector2:
+	var sperre: Vector2 = _sperre(koerper_radius, kampf_werte)
+	var punkt: Vector2 = ziel
+	# Jede Runde weicht einer weiteren Säule aus, die vor dem Wegpunkt steht.
+	for runde in kampf_werte.saeulen.size():
+		var im_weg: int = -1
+		for nr in kampf_werte.saeulen.size():
+			var saeule: Vector2 = kampf_werte.saeulen[nr]
+			if _schneidet(_vor_quader(von, saeule, sperre), _vor_quader(punkt, saeule, sperre), saeule, sperre) \
+					and (im_weg < 0 or von.distance_squared_to(saeule) < von.distance_squared_to(kampf_werte.saeulen[im_weg])):
+				im_weg = nr
+		if im_weg < 0:
+			break
+		var ecke: Vector2 = _ecke_um_saeule(von, punkt, im_weg, koerper_radius, kampf_werte)
+		if ecke == Vector2.INF:
+			if bei_sperre.is_valid():
+				bei_sperre.call(kampf_werte.saeulen[im_weg])
+			return Vector2.INF
+		punkt = ecke
+	return punkt
+
+
+## Halbe Kantenlänge des Quaders um eine Säule, den die Mitte eines Körpers
+## meidet: die Säule, sein Radius und der halbe saeulen_abstand. Die Ecken für
+## den Umweg liegen um den ganzen saeulen_abstand außen und damit frei davor.
+static func _sperre(koerper_radius: float, kampf_werte: KampfWerte) -> Vector2:
+	return Vector2.ONE * (kampf_werte.saeulen_groesse * 0.5 + koerper_radius + kampf_werte.saeulen_abstand * 0.5)
+
+
+static func _arena_grenze(koerper_radius: float, kampf_werte: KampfWerte) -> Vector2:
+	return Vector2(kampf_werte.arena_breite, kampf_werte.arena_tiefe) * 0.5 - Vector2.ONE * koerper_radius
+
+
+## Die Ecke um die Säule `nr`, über die der Weg von `von` nach `ziel` am
+## kürzesten ist. Vector2.INF, wenn keine begehbare Ecke zum Ziel führt.
+static func _ecke_um_saeule(von: Vector2, ziel: Vector2, nr: int, koerper_radius: float, kampf_werte: KampfWerte) -> Vector2:
+	var saeule: Vector2 = kampf_werte.saeulen[nr]
+	var sperre: Vector2 = _sperre(koerper_radius, kampf_werte)
+	var aussen: float = sperre.x + kampf_werte.saeulen_abstand * 0.5
+	var start: Vector2 = _vor_quader(von, saeule, sperre)
+	var ende: Vector2 = _vor_quader(ziel, saeule, sperre)
+	var grenze: Vector2 = _arena_grenze(koerper_radius, kampf_werte)
+	# Die Ecken im Umlauf: Nachbarn in der Liste sind Nachbarn an der Säule.
+	var ecken: Array[Vector2] = []
+	var begehbar: Array[bool] = []
+	# Der kürzeste Weg von jeder Ecke zum Ziel, INF ohne Weg.
+	var rest: Array[float] = []
+	for vorzeichen: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
+		var ecke: Vector2 = saeule + vorzeichen * aussen
+		var frei: bool = absf(ecke.x) <= grenze.x and absf(ecke.y) <= grenze.y
+		for andere: Vector2 in kampf_werte.saeulen:
+			frei = frei and (andere == saeule or _vor_quader(ecke, andere, sperre) == ecke)
+		ecken.append(ecke)
+		begehbar.append(frei)
+		rest.append(ecke.distance_to(ende) if frei and not _schneidet(ecke, ende, saeule, sperre) else INF)
+	# Von Ecke zu Ecke an der Säule entlang. Nach drei Runden kennt jede Ecke
+	# ihren kürzesten Weg, auch den über drei andere.
+	for runde in 3:
+		for ecke_nr in 4:
+			for nachbar: int in [(ecke_nr + 1) % 4, (ecke_nr + 3) % 4]:
+				if begehbar[ecke_nr] and begehbar[nachbar]:
+					rest[ecke_nr] = minf(rest[ecke_nr], ecken[ecke_nr].distance_to(ecken[nachbar]) + rest[nachbar])
+	var beste := Vector2.INF
+	var kuerzester: float = INF
+	for ecke_nr in 4:
+		if not begehbar[ecke_nr] or von.distance_to(ecken[ecke_nr]) <= ECKE_ERREICHT or _schneidet(start, ecken[ecke_nr], saeule, sperre):
+			continue
+		var weg: float = start.distance_to(ecken[ecke_nr]) + rest[ecke_nr]
+		if weg < kuerzester:
+			kuerzester = weg
+			beste = ecken[ecke_nr]
+	return beste
+
+
+## Schneidet die Strecke von `a` nach `b` das Innere des Quaders um `mitte`
+## mit den halben Kantenlängen `halb`? Berühren zählt nicht.
+static func _schneidet(a: Vector2, b: Vector2, mitte: Vector2, halb: Vector2) -> bool:
+	var ein: float = 0.0
+	var aus: float = 1.0
+	for achse in 2:
+		var unten: float = mitte[achse] - halb[achse] + QUADER_RAND
+		var oben: float = mitte[achse] + halb[achse] - QUADER_RAND
+		var strecke: float = b[achse] - a[achse]
+		if is_zero_approx(strecke):
+			if a[achse] <= unten or a[achse] >= oben:
+				return false
+			continue
+		var erster: float = (unten - a[achse]) / strecke
+		var zweiter: float = (oben - a[achse]) / strecke
+		ein = maxf(ein, minf(erster, zweiter))
+		aus = minf(aus, maxf(erster, zweiter))
+	return ein < aus
+
+
+## `punkt`, wenn er außerhalb des Quaders liegt, sonst der nächste Punkt auf
+## dessen Rand. So findet auch ein Körper, der an der Säule lehnt, einen Weg.
+static func _vor_quader(punkt: Vector2, mitte: Vector2, halb: Vector2) -> Vector2:
+	var versatz: Vector2 = punkt - mitte
+	var tiefe: Vector2 = halb - versatz.abs()
+	if tiefe.x <= 0.0 or tiefe.y <= 0.0:
+		return punkt
+	if tiefe.x < tiefe.y:
+		return Vector2(mitte.x + halb.x * (1.0 if versatz.x >= 0.0 else -1.0), punkt.y)
+	return Vector2(punkt.x, mitte.y + halb.y * (1.0 if versatz.y >= 0.0 else -1.0))
+
+
 ## Die Rolle der Animation, allein aus dem Zustand und, beim Jagen, ob sich
-## der Gegner bewegt. Gilt auch ohne Figur.
+## der Gegner bewegt und ob ein Hexer eben gezaubert hat. Gilt auch ohne Figur.
 func rolle() -> String:
 	match zustand:
 		Zustand.ANKUENDIGEN:
@@ -241,7 +410,9 @@ func rolle() -> String:
 			return "treffer"
 		Zustand.TOT:
 			return "tod"
-	return "laufen" if _bewegung.length() > 0.1 else "stehen"
+	if _laeuft:
+		return "laufen"
+	return "entladen" if _entladen > 0.0 else "stehen"
 
 
 ## Überspringt die Ankündigung des Erscheinens, etwa für Tests.
@@ -252,6 +423,9 @@ func sofort_erscheinen() -> void:
 func nimm_treffer(schaden: float, richtung: Vector3, rueckstoss: float, wucht: int) -> void:
 	if not ist_aktiv():
 		return
+	if zustand == Zustand.ZAUBERN:
+		probe.zeige_verpuffen(_zauber_effekt.global_position, ZAUBER_FARBE)
+		probe.geraeusche.spiele("zauber_abbruch")
 	leben -= schaden
 	_blitz = werte.blitz_dauer
 	_rueckstoss = richtung * rueckstoss / _masse
@@ -275,6 +449,7 @@ func _physics_process(delta: float) -> void:
 	_blitz = maxf(0.0, _blitz - delta)
 	_abklingzeit = maxf(0.0, _abklingzeit - delta)
 	gross_wartet = maxf(0.0, gross_wartet - delta)
+	_entladen = maxf(0.0, _entladen - delta)
 	_aktualisiere_aussehen(delta)
 	if zustand == Zustand.ERSCHEINEN:
 		_erscheinen_marke.scale = Vector3.ONE * (0.6 + 0.4 * sin(_zeit * 18.0))
@@ -318,10 +493,15 @@ func _physics_process(delta: float) -> void:
 			if _zeit >= _taumeln:
 				zustand = Zustand.JAGEN
 
-	_bewegung = bewegung
 	velocity = bewegung + _rueckstoss
 	_rueckstoss = _rueckstoss.lerp(Vector3.ZERO, minf(1.0, 8.0 * delta))
 	move_and_slide()
+	var tempo: Vector3 = get_real_velocity()
+	_laeuft = Vector2(tempo.x, tempo.z).length() > LAUFANIMATION_MIN_TEMPO
+	# Das Entladen endet, sobald der Hexer läuft, getroffen wird oder zuschlägt.
+	# So beginnt der Clip nie ein zweites Mal ohne Zauber.
+	if zustand != Zustand.JAGEN or _laeuft:
+		_entladen = 0.0
 	position.y = 0.0
 	_spiele_rolle()
 
@@ -334,7 +514,10 @@ func _spiele_rolle() -> void:
 func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 	if held.zustand == Held.Zustand.TOT:
 		return Vector3.ZERO
-	_drehe_zu(richtung)
+	# Steht eine Säule im Weg, führt die Laufrichtung um sie herum.
+	var lauf: Vector3 = _richtung_nach(held.position)
+	var umweg: bool = not lauf.is_equal_approx(richtung)
+	_drehe_zu(lauf if umweg else richtung)
 	# Der große Angriff hat eine eigene Abklingzeit. Der Imp stürmt zudem nur
 	# aus der Ferne an.
 	var ansturm_zone: bool = art == Art.IMP and abstand >= werte.imp_ansturm_ab
@@ -351,37 +534,109 @@ func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 	var wunschabstand: float = _hieb_reichweite + werte.held_radius - HIEB_NAEHER
 	if ansturm_zone:
 		wunschabstand = _angriffsabstand * 0.8
-	if abstand > wunschabstand:
-		bewegung = richtung * _tempo
+	if abstand > wunschabstand or (ansturm_zone and umweg):
+		bewegung = lauf * _tempo
 	elif ansturm_zone:
 		# Kreisen, bis ein Angriff frei ist. Das verteilt die Imps um den Helden.
-		# In Hiebnähe bleibt der Imp stehen.
-		bewegung = Vector3(-richtung.z, 0.0, richtung.x) * _seite * _tempo * 0.5
+		# In Hiebnähe bleibt der Imp stehen. Vor einer Säule kreist er andersherum.
+		var quer := Vector3(-richtung.z, 0.0, richtung.x)
+		if not _weg_frei(position + quer * _seite * VORAUS):
+			_seite = -_seite
+		bewegung = quer * _seite * _tempo * 0.5
 	bewegung += _abstand_zu_anderen() * _tempo
 	return bewegung.limit_length(_tempo)
 
 
 ## Der Hexer jagt nicht: Näher als hexer_fluchtabstand weicht er vor dem Helden
 ## zurück, weiter als hexer_zauber_reichweite rückt er nach, dazwischen zaubert
-## er. Erreicht ihn der Held trotzdem, schlägt er einen Hieb.
+## er, wenn er den Helden sieht. Sieht er ihn nicht, sucht er einen Platz mit
+## freier Sicht. Erreicht ihn der Held trotzdem, schlägt er einen Hieb.
 func _halte_abstand(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 	if held.zustand == Held.Zustand.TOT:
 		return Vector3.ZERO
 	if abstand <= _hieb_reichweite + werte.held_radius and _abklingzeit <= 0.0 and probe.angriff_frei():
 		_hieb_beginnen(richtung)
 		return Vector3.ZERO
-	var bewegung := Vector3.ZERO
+	var lauf := Vector3.ZERO
 	if abstand < werte.hexer_fluchtabstand:
-		bewegung = -richtung * _tempo
+		_suchseite = 0.0
+		lauf = _richtung_nach(_fluchtziel(-richtung, werte.hexer_fluchtabstand - abstand + VORAUS))
 	elif abstand > werte.hexer_zauber_reichweite:
-		bewegung = richtung * _tempo
-	elif gross_wartet <= 0.0 and probe.hexer_zaubert:
-		_zauber_beginnen(richtung, abstand, held)
-		return Vector3.ZERO
-	# Auf der Flucht blickt er dorthin, wohin er läuft, sonst zum Helden.
-	_drehe_zu(-richtung if abstand < werte.hexer_fluchtabstand else richtung)
-	bewegung += _abstand_zu_anderen() * _tempo
+		_suchseite = 0.0
+		lauf = _richtung_nach(held.position)
+	elif not _hindernis_zum(held).is_empty():
+		# Platzsuche: um das Hindernis herum, bis er den Helden sieht, aber nicht
+		# näher heran als bis kurz vor den Fluchtabstand.
+		lauf = _richtung_nach(held.position)
+		if abstand < werte.hexer_fluchtabstand + SICHT_PUFFER and lauf != Vector3.ZERO:
+			var quer := Vector3(-richtung.z, 0.0, richtung.x)
+			if _suchseite == 0.0:
+				_suchseite = -1.0 if quer.dot(lauf) < 0.0 else 1.0
+			var voraus: Vector3 = position + quer * _suchseite * VORAUS
+			var grenze: Vector2 = _arena_grenze(radius, werte)
+			if absf(voraus.x) > grenze.x or absf(voraus.z) > grenze.y:
+				_suchseite = -_suchseite
+			lauf = _richtung_nach(position + quer * _suchseite * VORAUS)
+	else:
+		_suchseite = 0.0
+		if gross_wartet <= 0.0 and probe.hexer_zaubert:
+			_zauber_beginnen(richtung, abstand, held)
+			return Vector3.ZERO
+	# Er blickt dorthin, wohin er läuft, im Stehen zum Helden.
+	_drehe_zu(richtung if lauf == Vector3.ZERO else lauf)
+	var bewegung: Vector3 = lauf * _tempo + _abstand_zu_anderen() * _tempo
 	return bewegung.limit_length(_tempo)
+
+
+## Liegt das Fluchtziel in einer Säule, führt der Umweg zu ihrer fernen Seite.
+func _fluchtziel(flucht: Vector3, weite: float) -> Vector3:
+	var ziel: Vector3 = position + flucht * weite
+	var sperre: Vector2 = _sperre(radius, werte)
+	for saeule: Vector2 in werte.saeulen:
+		var versatz := Vector2(ziel.x, ziel.z) - saeule
+		if absf(versatz.x) < sperre.x and absf(versatz.y) < sperre.y:
+			var bis_x: float = (signf(flucht.x) * sperre.x - versatz.x) / flucht.x if flucht.x != 0.0 else INF
+			var bis_z: float = (signf(flucht.z) * sperre.y - versatz.y) / flucht.z if flucht.z != 0.0 else INF
+			ziel += flucht * (minf(bis_x, bis_z) + QUADER_RAND)
+	return ziel
+
+
+## Laufrichtung zum Ziel, um Säulen herum (wegpunkt()). Null am Ziel oder bei gesperrtem Weg.
+func _richtung_nach(ziel: Vector3) -> Vector3:
+	var punkt: Vector2 = wegpunkt(Vector2(position.x, position.z), Vector2(ziel.x, ziel.z), radius, werte, _melde_sperre)
+	if punkt == Vector2.INF:
+		return Vector3.ZERO
+	var weg := Vector3(punkt.x - position.x, 0.0, punkt.y - position.z)
+	return weg.normalized() if weg.length() > 0.01 else Vector3.ZERO
+
+
+func _melde_sperre(saeule: Vector2) -> void:
+	if not _sperre_gemeldet:
+		_sperre_gemeldet = true
+		push_error("Kein begehbarer Umweg an Säule %s (saeulen_abstand %s, Radius %s)." % [saeule, werte.saeulen_abstand, radius])
+
+
+## Führt der gerade Weg zum Ziel an allen Säulen vorbei?
+func _weg_frei(ziel: Vector3) -> bool:
+	var ort := Vector2(ziel.x, ziel.z)
+	return wegpunkt(Vector2(position.x, position.z), ort, radius, werte) == ort
+
+
+## Wo sich der Zauber sammelt und der Strahl beginnt: vor der Zauberhand der
+## Figur, sonst vor dem Hexer.
+func _zauber_ort() -> Vector3:
+	if _zauberhand < 0:
+		return global_transform * Vector3(0.0, ZAUBER_HOEHE, -0.6)
+	var hand: Transform3D = figur.skelett.global_transform * figur.skelett.get_bone_global_pose(_zauberhand)
+	return hand.origin + hand.basis.y.normalized() * KUGEL_VOR_DER_HAND
+
+
+## Was der Welt zwischen Hexer und Held steht, in der Höhe des Zaubers: Wand,
+## Säule oder geschlossenes Tor. Leer bei freier Sicht.
+func _hindernis_zum(held: Held) -> Dictionary:
+	var hoehe := Vector3(0.0, ZAUBER_HOEHE, 0.0)
+	var abfrage := PhysicsRayQueryParameters3D.create(position + hoehe, held.position + hoehe, Held.EBENE_WELT)
+	return get_world_3d().direct_space_state.intersect_ray(abfrage)
 
 
 func _zauber_beginnen(richtung: Vector3, abstand: float, held: Held) -> void:
@@ -389,16 +644,17 @@ func _zauber_beginnen(richtung: Vector3, abstand: float, held: Held) -> void:
 	_zeit = 0.0
 	_anzeige.visible = true
 	_anzeige_fuellung.visible = true
-	if _zauberkugel != null:
-		_zauberkugel.visible = true
+	_zauber_effekt.visible = true
+	_zauber_sog.restart()
+	_wirken_klang.play()
 	_zaubern_fortsetzen(richtung, abstand, held)
-	probe.geraeusche.spiele("ankuendigung", 1.9)
 
 
 ## Der Zauber braucht seine Wirkzeit: Der Hexer steht und blickt zum Helden,
-## die Linie am Boden wächst von ihm zum Helden. An ihrem Ende trifft der
-## Zauber, wenn kein Hindernis der Welt dazwischen steht. Sonst endet er dort,
-## und die Linie reicht schon vorher nur so weit.
+## die Linie am Boden wächst von ihm zum Helden, an seiner Hand wächst eine
+## Kugel. Am Ende der Wirkzeit trifft der Zauber, wenn kein Hindernis der Welt
+## dazwischen steht. Sonst endet er dort, und die Linie reicht schon vorher
+## nur so weit.
 func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 	if held.zustand == Held.Zustand.TOT:
 		_anzeige_aus()
@@ -406,8 +662,7 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 		return
 	look_at(position + richtung, Vector3.UP)
 	var hoehe := Vector3(0.0, ZAUBER_HOEHE, 0.0)
-	var abfrage := PhysicsRayQueryParameters3D.create(position + hoehe, held.position + hoehe, Held.EBENE_WELT)
-	var hindernis: Dictionary = get_world_3d().direct_space_state.intersect_ray(abfrage)
+	var hindernis: Dictionary = _hindernis_zum(held)
 	var weite: float = abstand
 	if not hindernis.is_empty():
 		var ort: Vector3 = hindernis["position"]
@@ -417,17 +672,24 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 	_anzeige.position.z = -weite * 0.5
 	_anzeige_fuellung.scale.z = maxf(0.01, weite * fortschritt)
 	_anzeige_fuellung.position.z = -weite * fortschritt * 0.5
-	if _zauberkugel != null:
-		_zauberkugel.scale = Vector3.ONE * lerpf(0.3, 1.0, fortschritt)
+	_zauber_effekt.global_position = _zauber_ort()
+	_zauberkugel.scale = Vector3.ONE * lerpf(0.3, 1.0, fortschritt)
+	_wirken_klang.pitch_scale = lerpf(WIRKEN_TON_VON, WIRKEN_TON_BIS, fortschritt)
 	if fortschritt < 1.0:
 		return
 	_anzeige_aus()
 	zustand = Zustand.JAGEN
 	gross_wartet = _gross_abklingzeit
-	probe.zeige_strahl(position + hoehe, position + hoehe + richtung * weite, ZAUBER_FARBE)
-	probe.geraeusche.spiele("schlag", 0.7)
+	_entladen = ENTLADEN_DAUER
+	var ziel: Vector3 = position + hoehe + richtung * weite
+	probe.zeige_strahl(_zauber_effekt.global_position, ziel, ZAUBER_FARBE)
+	probe.geraeusche.spiele("zauber_entladen")
 	if hindernis.is_empty():
+		probe.zeige_einschlag(ziel, ZAUBER_FARBE)
 		held.nimm_schaden(werte.hexer_zauber_schaden, position, werte.hexer_zauber_rueckstoss)
+	else:
+		var normale: Vector3 = hindernis["normal"]
+		probe.zeige_abprall(ziel, normale, ZAUBER_FARBE)
 
 
 func _abstand_zu_anderen() -> Vector3:
@@ -559,13 +821,16 @@ func _setze_kollision(an: bool) -> void:
 	collision_mask = (Held.EBENE_WELT | Held.EBENE_HELD | Held.EBENE_GEGNER) if an else Held.EBENE_WELT
 
 
-## Nimmt zurück, was einen Angriff zeigt: Marke am Boden, Kauern und die
-## Bewegung des Hiebs.
+## Nimmt zurück, was einen Angriff zeigt: Marke am Boden, Kauern, die Bewegung
+## des Hiebs und das Wirken des Zaubers.
 func _anzeige_aus() -> void:
 	_anzeige.visible = false
 	_anzeige_fuellung.visible = false
-	if _zauberkugel != null:
-		_zauberkugel.visible = false
+	if _zauber_effekt != null:
+		_zauber_effekt.visible = false
+		_zauber_sog.emitting = false
+	if _wirken_klang != null:
+		_wirken_klang.stop()
 	_figur.scale.y = 1.0
 	_figur.position.z = 0.0
 
@@ -620,6 +885,10 @@ func _baue_figur() -> void:
 		_figur.add_child(figur.knoten)
 	else:
 		_baue_grundformen()
+	if art == Art.HEXER:
+		# Ein fehlender Knochen ist schon gemeldet (lade_figur()).
+		_zauberhand = figur.skelett.find_bone(werte.hexer_zauber_hand) if figur != null else -1
+		_baue_zauber_effekt()
 
 	# Imp rot, Brecher orange, Hexer grün: Alle heben sich vom grauen Boden ab,
 	# der Hexer auch vom violetten Kreis der Einsätze.
@@ -665,8 +934,34 @@ func _baue_figur() -> void:
 	add_child(_erscheinen_marke)
 
 
+## Kugel und Funken des Wirkens. _zaubern_fortsetzen() setzt die Hülle an die
+## Hand und lässt die Kugel wachsen.
+func _baue_zauber_effekt() -> void:
+	_zauber_effekt = Node3D.new()
+	_zauber_effekt.top_level = true
+	add_child(_zauber_effekt)
+	_zauberkugel = _kugel(KUGEL_RADIUS, Vector3.ZERO, KampfProbe.leuchtmaterial(ZAUBER_FARBE, 5.0))
+	_zauberkugel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_zauber_effekt.add_child(_zauberkugel)
+	_zauber_sog = CPUParticles3D.new()
+	var netz := BoxMesh.new()
+	netz.size = Vector3.ONE * 0.05
+	netz.material = KampfProbe.leuchtmaterial(ZAUBER_FARBE, 4.0)
+	_zauber_sog.mesh = netz
+	_zauber_sog.amount = 10
+	_zauber_sog.lifetime = SOG_DAUER
+	_zauber_sog.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	_zauber_sog.emission_sphere_radius = SOG_RADIUS
+	_zauber_sog.gravity = Vector3.ZERO
+	# Aus dem Stand zur Mitte in genau der Lebensdauer: s = a/2 · t².
+	_zauber_sog.radial_accel_min = -2.0 * SOG_RADIUS / (SOG_DAUER * SOG_DAUER)
+	_zauber_sog.radial_accel_max = _zauber_sog.radial_accel_min
+	_zauber_sog.emitting = false
+	_zauber_effekt.add_child(_zauber_sog)
+
+
 ## Quader mit leuchtenden Augen, beim Brecher mit zwei Armen, die der Code
-## hebt, beim Hexer mit einer Kugel, die mit dem Zauber wächst.
+## hebt.
 func _baue_grundformen() -> void:
 	_material = StandardMaterial3D.new()
 	_material.emission_enabled = true
@@ -683,9 +978,6 @@ func _baue_grundformen() -> void:
 		_figur.add_child(_quader(Vector3(0.4, 0.35, 0.4), Vector3(0.0, 1.5, -0.05), _material))
 		for x: float in [-0.1, 0.1]:
 			_figur.add_child(_kugel(0.05, Vector3(x, 1.55, -0.26), KampfProbe.leuchtmaterial(ZAUBER_FARBE, 4.0)))
-		_zauberkugel = _kugel(0.25, Vector3(0.0, ZAUBER_HOEHE, -0.6), KampfProbe.leuchtmaterial(ZAUBER_FARBE, 5.0))
-		_zauberkugel.visible = false
-		_figur.add_child(_zauberkugel)
 	else:
 		_figur.add_child(_quader(Vector3(1.3, 1.8, 1.0), Vector3(0.0, 0.9, 0.0), _material))
 		_figur.add_child(_quader(Vector3(0.6, 0.45, 0.6), Vector3(0.0, 2.0, -0.1), _material))

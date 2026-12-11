@@ -134,3 +134,31 @@ Neue Werte: `glutbastion_dauer` (5 s), `glutbastion_schaden_faktor` (0,5, gilt f
 ## 10. Dezember 2026, Feuerlanze aus T43 (KI, ohne Spielen)
 
 Neue Werte: `feuerlanze_schaden` (28, wächst mit der Macht), `feuerlanze_tempo` (30 m/s), `feuerlanze_reichweite` (18 m), `feuerlanze_radius` (0,3 m), `feuerlanze_rueckstoss` (4), `feuerlanze_wucht` (1), `feuerlanze_glut` (25), `feuerlanze_abklingzeit` (2,5 s), `feuerlanze_ausholen` (0,2 s), `feuerlanze_nachlauf` (0,25 s), `trefferstopp_feuerlanze` (0,05 s) und `wackeln_feuerlanze` (0,15). Ein Imp überlebt die Feuerlanze ohne Macht mit 2 Leben, ab einem Punkt Macht fällt er. Clip `ual1/Spell_Simple_Enter` mit Tempo 2, Geräusch `ankuendigung` höher gespielt beim Abschuss und `treffer` bei jedem Treffer, dazu ein leuchtender Schaft mit Licht als Geschoss und Splitter an seinem Ende. Noch nicht gesehen.
+
+## 10. Dezember 2026, Hexer mit Figur und Animationen aus T50 und T51 (Inhaber)
+
+Gut: Die Bewegungen des Hexers passen so.
+Nicht gut: Gegner bleiben manchmal an den Säulen hängen. Der Hexer bereitet seinen Zauber auch vor, wenn er den Helden nicht sieht. Er soll die Sicht prüfen und sonst einen Platz mit Sicht in Reichweite suchen. Beides steht in T53.
+Geänderte Werte: `hexer_clip_tempo` mit `ual1/Jog_Fwd` 0,63 und `ual1/Hit_Chest` 0,67, `hexer_rollen_ueberblenden` mit `zaubern` und `stehen` je 0,3 s, neue Rolle `entladen` in `hexer_clips`.
+
+## 10. Dezember 2026, Säulen und Sicht des Hexers aus T53 (Inhaber)
+
+Gut: Die Gegner laufen um die Säulen herum, und der Hexer zaubert nur noch mit Sicht. Beides passt so.
+Geänderte Werte: neu `saeulen_abstand` (0,3 m), so weit holen Gegner um eine Säule aus.
+
+## 11. Dezember 2026, Klänge des Zaubers aus T52 (Inhaber)
+
+Nicht gut: Die Klänge für Wirken, Entladen und Abbruch aus den Kenney-Paketen „Sci-Fi Sounds“ und „Digital Audio“ passen nicht. Sie klingen nach Laser und Science-Fiction, nicht nach Zauber.
+Geänderte Werte: `geraeusch_dateien` für `zauber_wirken`, `zauber_entladen` und `zauber_abbruch` jetzt mit Zauberklängen von OpenGameArt (`dark_magic_01.ogg`, `spell_02.ogg`, `dark_magic_02.ogg`). Das Urteil dazu steht aus.
+
+## 11. Dezember 2026, Zauber des Hexers aus T52 (Inhaber)
+
+Gut: Die Effekte des Zaubers passen so: Wirken an der Hand, Strahl mit Einschlag, Abprall an der Deckung und Verpuffen beim Abbruch.
+Nicht gut: Die Klänge aus „3 dark magic spells“ und „80 CC0 RPG SFX“ sind besser als die von Kenney, passen als Klang aber noch nicht.
+Geänderte Werte: `geraeusch_dateien` für `zauber_wirken`, `zauber_entladen` und `zauber_abbruch` jetzt aus „Magic Spell SFX“ von JaggedStone (`magical_1.ogg`, `magical_3.ogg`, `magical_4.ogg`). Das Urteil dazu steht aus.
+
+## 11. Dezember 2026, Klänge aus „Magic Spell SFX“ (Inhaber)
+
+Nicht gut: Die drei Klänge von JaggedStone passen gar nicht.
+Geänderte Werte: `geraeusch_dateien` für `zauber_wirken`, `zauber_entladen` und `zauber_abbruch` wieder auf den bisher besten Stand (`dark_magic_01.ogg`, `spell_02.ogg`, `dark_magic_02.ogg`).
+Entscheidung: Die Klänge bleiben so. Alle Geräusche werden in einer späteren Phase geprüft und verbessert.

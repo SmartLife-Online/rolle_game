@@ -232,7 +232,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 **Abnahme.** Der Inhaber spielt mindestens eine Welt:
 - Der Held steigt in einer Welt mehrmals auf, und jede Stufe ist im Kampf zu spüren.
 - Zwei Helden mit verschiedenen Talenten spielen sich verschieden.
-- Ein angelegter Gegenstand ändert die Werte des Helden sichtbar~~, und die Aussicht auf Gegenstände beeinflusst den Weg durch die Räume~~. Geändert am 10. Dezember 2026: Die Räume verbergen ihren Inhalt (T46).
+- Ein angelegter Gegenstand ändert die Werte des Helden sichtbar ~~und die Aussicht auf Gegenstände beeinflusst den Weg durch die Räume~~. Geändert am 10. Dezember 2026: Die Räume verbergen ihren Inhalt (T46).
 - ~~Erz für die Front oder Energie für den Helden bleibt eine echte Wahl (getrennte Währungen seit T44).~~ Gestrichen am 10. Dezember 2026: Erz ist ein Fund in manchen Räumen (T47), die Räume verbergen ihren Inhalt (T46). Eine Wahl zwischen beiden gibt es im Einsatz nicht mehr.
 - Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
 

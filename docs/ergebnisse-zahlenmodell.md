@@ -408,7 +408,7 @@ Bei allen drei Seeds bleiben dieselben Zielwerte verfehlt wie nach T42. Die erst
 
 Basis und Held haben getrennte Währungen: Erz bezahlt die Befestigung, Energie die Stufen und Übergänge des Helden. Das Aufteilen der Beute entfällt. Der Bot sammelt den Anteil `bot_anteil_front` seiner gewürfelten Beute als Erz, den Rest als Energie. Die Werte bleiben unverändert.
 
-Kurzer Lauf mit Seed 1, mittlerem Profil und Account-Stufe 0, voller Lauf und `--vergleich` mit je 1.000 Welten für die Seeds 1, 7001 und 20001 stimmen mit dem Stand vor T44 überein: Die CSV-Dateien sind bytegleich, die Tabellen des Vergleichs gleich.
+Für die Seeds 1, 7001 und 20001 sind die CSV-Dateien des kurzen Laufs (200 Welten je Strategie, mittleres Profil, Account-Stufe 0) und des vollen Laufs (1.000 Welten je Kombination) bytegleich mit dem Stand vor T44. Auch die Tabellen von `--vergleich` mit je 1.000 Welten stimmen überein.
 
 Bei allen drei Seeds bleiben dieselben Zielwerte verfehlt wie nach T43. Die erste Welt dauert beim mittleren Profil mit gemischter Strategie auf Stufe 0 im Mittel 41,9 bis 42,6 Spieltage (Ziel 35 bis 40). Mit starkem Profil und gemischter Strategie beträgt die Siegquote 2,4 bis 2,7 % auf Account-Stufe 0 (Ziel höchstens 1 %) und 17,9 bis 20,6 % auf Stufe 8 (Ziel 7 bis 13 %).
 
@@ -418,8 +418,8 @@ Grund: Auch ein Verteidigungseinsatz soll dem Helden Energie bringen, weniger al
 
 ### Die Regel im Modell
 
-- Ein ganz gehaltener Verteidigungseinsatz bringt dem Helden `verteidigung_energie` = 2 Energie, kein Erz und keinen Gegenstand. Zum Vergleich: Ein Einsatz in Tiefe 1 bringt im Mittel 8 Beute, davon sammelt der Bot 3,2 als Energie.
-- Im Bot-Lauf gibt es sie voll bei Erfolg, nach einem Misserfolg gemindert um `misserfolg_beute`. Beim Tod trägt der Held einen zufälligen Teil und verliert davon `tod_beute_verlust`, wie bei der Beute der Hölle.
+- Ein ganz gehaltener Verteidigungseinsatz bringt dem Helden `verteidigung_energie` = 2 Energie, kein Erz und keinen Gegenstand. Zum Vergleich: Ein Energieeinsatz in Tiefe 1 bringt bei Erfolg im Mittel 8 Beute, davon sammelt der Bot 3,2 als Energie.
+- Im Bot-Lauf gibt es sie voll bei Erfolg, nach einem Misserfolg bleiben 40 % des Lohns (`misserfolg_beute` = 0,4). Beim Tod trägt der Held einen zufälligen Teil und verliert davon `tod_beute_verlust`, wie bei der Beute der Hölle.
 - Der Bot rechnet die erwartete Energie in seine Wahl des Einsatzes ein.
 - Beim Wert 0 würfelt die Welt dafür keine Zahl.
 
@@ -456,7 +456,32 @@ Seed 1, 1.000 Welten je Kombination, mit `--setze "verteidigung_energie=…"`. M
 | Siegquote stark, Account-Stufe 0 | 2,4 % | 2,5 % | 3,0 % | 3,5 % | 3,3 % |
 | Siegquote stark, Account-Stufe 8 | 17,9 % | 19,0 % | 22,0 % | 21,2 % | 21,2 % |
 
-Jede Energie je Verteidigung bringt etwa 1,3 Heldenstufen und 0,3 Spieltage. Bei keiner Höhe kippt ein weiterer Zielwert. Der Wert 1 stört das Modell am wenigsten, der Startwert 2 ist als Lohn deutlicher: Im Spiel bezahlt er fast die erste Stufe (2,3 Energie).
+Bei Seed 1 bringt jede Energie je Verteidigung etwa 1,3 Heldenstufen und 0,3 Spieltage. Bei diesem Seed kippt bei keiner Höhe ein weiterer Zielwert. Der Wert 1 stört das Modell am wenigsten, der Startwert 2 ist als Lohn deutlicher: Im Spiel bezahlt er fast die erste Stufe (2,3 Energie).
+
+Ergänzung vom 11. Dezember 2026. Vollläufe mit je 1.000 Welten je Kombination prüfen, wie die Wahl der Energiehöhe bei weiteren Seeds wirkt. Die Siegquoten gelten für das starke Profil mit gemischter Strategie. Die Aufholquote steht mit Zähler und Nenner in der Tabelle, weil die Rundung auf ganze Prozent einen verfehlten Zielwert verdecken kann.
+
+| Energie | Seed | Spieltage | Heldenstufe | Vorsprung vor Verteidigung / Hölle (%) | Tode | Aufholquote | Sieg auf Stufe 0 / 8 (%) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 7001 | 42,7 | 12,2 | 31 / 36 | 4,2 | 26,09 % (66/253) | 2,3 / 20,1 |
+| 1 | 20001 | 42,2 | 12,0 | 29 / 37 | 4,2 | 24,10 % (60/249) | 3,3 / 20,7 |
+| 3 | 7001 | 43,3 | 14,7 | 31 / 38 | 4,1 | 25,32 % (79/312) | 2,6 / 21,9 |
+| 3 | 20001 | 43,2 | 14,8 | 31 / 40 | 4,1 | 24,73 % (70/283) | 3,5 / 22,6 |
+| 4 | 7001 | 43,5 | 15,9 | 32 / 39 | 4,1 | 23,76 % (72/303) | 3,6 / 24,0 |
+| 4 | 20001 | 43,4 | 15,9 | 31 / 41 | 4,1 | 24,82 % (69/278) | 2,9 / 21,2 |
+
+Alle sechs Vollläufe überschreiten 40 Spieltage und beide Obergrenzen für die Siegquote (1 % auf Stufe 0 und 13 % auf Stufe 8). Bei Seed 20001 bleibt die Aufholquote für alle drei Höhen unter 25 %, bei Seed 7001 für Höhe 4. Die übrigen Zielwerte aus Schritt 1b sind erfüllt. Die mittlere Heldenstufe liegt durchgehend über den etwa acht bis zehn aus Plan 4a. Auch der Ertrag einer Verteidigung mit 3 oder 4 Energie läge über dem mittleren Ertrag eines Energieeinsatzes in Tiefe 1 beim schwachen Profil (2,25).
+
+Regelvergleich mit je 1.000 Welten pro Strategie und Variante. Angegeben sind die mittleren Spieltage der gemischten Strategie, jeweils für Seed 1 / 7001 / 20001 (mittleres Profil, Account-Stufe 0).
+
+| Variante | 1 Energie | 3 Energie | 4 Energie |
+|---|---:|---:|---:|
+| Alle Regeln | 42,7 / 42,7 / 42,2 | 43,5 / 43,3 / 43,2 | 43,6 / 43,5 / 43,4 |
+| Ohne kürzere Front | 38,5 / 38,8 / 38,3 | 39,2 / 39,4 / 39,2 | 39,2 / 39,6 / 39,3 |
+| Ohne Flüchtlinge | 39,3 / 39,5 / 39,1 | 39,9 / 40,1 / 39,9 | 40,3 / 40,3 / 40,0 |
+| Ohne Rivalen des Fürsten | 39,6 / 39,9 / 39,9 | 40,6 / 40,2 / 40,7 | 40,8 / 40,4 / 40,6 |
+| Ohne Versorgung | 39,6 / 40,3 / 39,8 | 40,1 / 40,7 / 40,7 | 40,7 / 40,8 / 40,9 |
+| Ohne Befreite | 41,2 / 41,3 / 41,3 | 41,7 / 41,9 / 41,9 | 41,9 / 42,0 / 42,1 |
+| Ohne Ausrüstung | 40,5 / 40,7 / 40,5 | 41,4 / 41,4 / 41,5 | 41,5 / 41,7 / 41,6 |
 
 ### Vergleich der Regeln
 

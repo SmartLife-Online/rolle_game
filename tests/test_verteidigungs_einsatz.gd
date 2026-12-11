@@ -12,6 +12,7 @@ func _lauf() -> void:
 	await _teste_halten_schliesst_durchbruch()
 	await _teste_halten_mit_lebendem_gegner()
 	await _teste_tod_laesst_durchbruch_offen()
+	await _teste_tod_mit_kleiner_energie()
 	await _teste_tod_ohne_nennenswerte_energie()
 	await _teste_ohne_durchbruch_nicht_waehlbar()
 	await _teste_ungueltiger_auftrag()
@@ -223,6 +224,7 @@ func _teste_halten_mit_lebendem_gegner() -> void:
 ## Fehlerfall: Der Held stirbt, der Durchbruch bleibt offen, die Welt zählt einen Tod.
 func _teste_tod_laesst_durchbruch_offen() -> void:
 	var welt: Welt = _welt_mit_durchbruch(1)
+	welt.werte.tod_beute_verlust = 0.25
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
 	var energie_vorher: float = welt.held.energie
 	var lohn: float = welt.werte.verteidigung_energie
@@ -242,8 +244,8 @@ func _teste_tod_laesst_durchbruch_offen() -> void:
 			and welt.erz == 0.0,
 			"Nach halber Haltezeit meldet der Einsatz die halbe Energie, beim Tod kommt davon nur ein Teil an (%.2f von %.2f)" % [
 			einsatz.ausgang.energie_angekommen, getragen])
-	pruefe(_hinweis(einsatz).contains("\nDer Held gewinnt %s von %s Energie, der Rest geht mit dem Tod verloren.\n" % [
-			einsatz._zahl(getragen * bleibt), einsatz._zahl(getragen)]), "Das Ergebnis nennt, wie viel der Energie ankommt")
+	pruefe(_hinweis(einsatz).contains("\nDer Held gewinnt %s Energie. Beim Tod gehen 25 %% der getragenen Energie verloren.\n" %
+			einsatz._zahl(getragen * bleibt)), "Das Ergebnis nennt, wie viel der Energie ankommt")
 	pruefe(abschnitt.durchbruch_tage == welt.werte.durchbruch_dauer - 1 and welt.statistik["durchbrueche_geschlossen"] == 0,
 			"Der Durchbruch bleibt offen, noch %d Tage" % abschnitt.durchbruch_tage)
 	pruefe(welt.held.tode == 1 and welt.held.regeneration == welt.werte.tod_regeneration[0] and welt.tag == 1
@@ -256,8 +258,16 @@ func _teste_tod_laesst_durchbruch_offen() -> void:
 			"In einer Welt von außen startet R den Einsatz nicht neu")
 
 
-## Ohne offenen Durchbruch bieten weder Welt noch Strategie-Teil den Einsatz
-## an, und der Einsatz selbst beginnt nicht.
+func _teste_tod_mit_kleiner_energie() -> void:
+	var welt: Welt = _welt_mit_durchbruch(1)
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), _werte())
+	einsatz.gehalten = einsatz.halte_dauer / 16.0
+	await _spiele_bis(einsatz, "tod")
+	pruefe(is_equal_approx(einsatz.ausgang.energie, 0.125) and is_equal_approx(einsatz.ausgang.energie_angekommen, 0.0625)
+			and _hinweis(einsatz).contains("Der Held gewinnt 0,1 Energie. Beim Tod gehen 50 % der getragenen Energie verloren."),
+			"Auch wenn beide Mengen auf 0,1 runden, bleibt der Verlust sichtbar")
+
+
 ## Fällt der Held gleich zu Beginn, nennt das Ergebnis keine Energie von 0,0.
 func _teste_tod_ohne_nennenswerte_energie() -> void:
 	var welt: Welt = _welt_mit_durchbruch(1)
@@ -272,6 +282,8 @@ func _teste_tod_ohne_nennenswerte_energie() -> void:
 			"Das Ergebnis nennt dann keine Energie")
 
 
+## Ohne offenen Durchbruch bieten weder Welt noch Strategie-Teil den Einsatz
+## an, und der Einsatz selbst beginnt nicht.
 func _teste_ohne_durchbruch_nicht_waehlbar() -> void:
 	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
 	var schirm: StrategieTeil = (load("res://spiel/strategie.tscn") as PackedScene).instantiate()
@@ -386,8 +398,8 @@ func _pruefe_endkampf(nummer: int, art: String, durchbruch_tage: int, geschlosse
 	# Die Zeile zur Energie steht nach dem Durchbruch und vor der Regeneration.
 	var erwartet: String = abschnitt_text + _volle_energie(welt)
 	if art == "tod":
-		erwartet = abschnitt_text.replace("\nDer Held regeneriert", "\nDer Held gewinnt %s von %s Energie, der Rest geht mit dem Tod verloren.\nDer Held regeneriert" % [
-				einsatz._zahl(einsatz.ausgang.energie_angekommen), einsatz._zahl(einsatz.ausgang.energie)])
+		erwartet = abschnitt_text.replace("\nDer Held regeneriert", "\nDer Held gewinnt %s Energie. Beim Tod gehen 50 %% der getragenen Energie verloren.\nDer Held regeneriert" %
+				einsatz._zahl(einsatz.ausgang.energie_angekommen))
 	pruefe(einsatz._meldung.text == meldung
 			and _hinweis(einsatz) == "Die Front hat die Basis erreicht. Der Thron ist gehalten.\n" + erwartet,
 			"Das Bild zeigt Einsatzausgang, Endkampf und Durchbruch (%s)" % abschnitt_text.get_slice("\n", 0))

@@ -119,8 +119,8 @@ func _schliesse_ab(art: String) -> void:
 		# Energie, die im Bild als 0,0 stünde, bekommt keine Zeile.
 		var nennenswert: bool = _zahl(ausgang.energie) != _zahl(0.0)
 		if nennenswert and ausgang.energie_angekommen < ausgang.energie:
-			zeilen.append("Der Held gewinnt %s von %s Energie, der Rest geht mit dem Tod verloren." % [
-					_zahl(ausgang.energie_angekommen), _zahl(ausgang.energie)])
+			zeilen.append("Der Held gewinnt %s Energie. Beim Tod gehen %d %% der getragenen Energie verloren." % [
+					_zahl(ausgang.energie_angekommen), roundi(100.0 * welt.werte.tod_beute_verlust)])
 		elif nennenswert:
 			zeilen.append("Der Held gewinnt %s Energie." % _zahl(ausgang.energie))
 	if welt.ende.is_empty() and welt.held.regeneration > 0:

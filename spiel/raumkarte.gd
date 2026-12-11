@@ -117,7 +117,7 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	_setze_saeulen(neuer, rng)
 	neuer.staerke = _werte.hoelle_staerke_erste_reihe + platz.y * _werte.hoelle_staerke_je_reihe \
 			+ rng.randi_range(0, _werte.hoelle_staerke_streuung)
-	var trupp: Vector3i = teile_auf(_werte, rng, neuer.staerke)
+	var trupp: Vector3i = teile_auf(_werte, rng, neuer.staerke, platz.y > 0)
 	neuer.imps = trupp.x
 	neuer.brecher = trupp.y
 	neuer.hexer = trupp.z
@@ -135,13 +135,14 @@ func _wuerfle(platz: Vector2i) -> Raum:
 ## Teilt eine Stärke mit dem Zufall aus `rng` auf die Arten auf, für die Gegner
 ## eines Raums und für die Verstärkung. Liefert die Zahl der Imps als x, der
 ## Brecher als y und der Hexer als z. Zusammen ergeben sie genau die Stärke.
-static func teile_auf(werte: KampfWerte, rng: RandomNumberGenerator, staerke: int) -> Vector3i:
+static func teile_auf(werte: KampfWerte, rng: RandomNumberGenerator, staerke: int, hexer_erlaubt: bool = true) -> Vector3i:
 	# Höchstens so viele Brecher, dass je Brecher noch ein Imp bleibt.
 	var brecher: int = rng.randi_range(0, floori(float(staerke) / (werte.hoelle_brecher_staerke + 1)))
 	var rest: int = staerke - brecher * werte.hoelle_brecher_staerke
 	# Höchstens so viele Hexer, dass je Hexer noch zwei weitere Imps bleiben:
 	# Sie stehen zwischen ihm und dem Helden.
-	var hexer: int = rng.randi_range(0, floori(float(rest - brecher) / (werte.hoelle_hexer_staerke + 2)))
+	var max_hexer: int = floori(float(rest - brecher) / (werte.hoelle_hexer_staerke + 2)) if hexer_erlaubt else 0
+	var hexer: int = rng.randi_range(0, max_hexer)
 	return Vector3i(rest - hexer * werte.hoelle_hexer_staerke, brecher, hexer)
 
 

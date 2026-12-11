@@ -1,6 +1,6 @@
 class_name HoellenEinsatz
 extends Einsatz
-## Der Einsatz „Energie gewinnen“: die Räume einer Höllentiefe als Karte ohne
+## Der Einsatz „Energie und Erz gewinnen“: die Räume einer Höllentiefe als Karte ohne
 ## Ende. Jeder Raum hat mehrere Ausgänge. Sie öffnen sich, sobald der Raum
 ## geräumt ist, und der Held läuft frei hindurch: Je nach Weg trifft er andere
 ## Gegner und findet andere Beute. Jeder Raum bringt Energie für den Helden.
@@ -56,7 +56,7 @@ var tore: Dictionary[int, StaticBody3D] = {}
 
 var _karten_felder: Array[Label] = []
 ## Sekunden bis zur nächsten Verstärkung im laufenden Kampf.
-var _verstaerkung_rest: float = 0.0
+var _naechste_verstaerkung: float = 0.0
 
 
 func _ready() -> void:
@@ -111,15 +111,23 @@ func _starte_zufall() -> void:
 ## Räume entstehen erst, wenn Angebot und Werte der Gegenstände gelten.
 func _pruefe_auftrag() -> String:
 	if option != null and option.art != "energie":
-		return "Die Höllentiefe spielt nur den Einsatz „Energie gewinnen“, nicht %s." % option
+		return "Die Höllentiefe spielt nur den Einsatz „Energie und Erz gewinnen“, nicht %s." % option
 	if werte.hoelle_spalten < 1:
 		return "Die Raumkarte ist leer (KampfWerte.hoelle_spalten = %d)." % werte.hoelle_spalten
+	if werte.hoelle_hexer_staerke < 1:
+		return "KampfWerte.hoelle_hexer_staerke muss mindestens 1 sein, nicht %d." % werte.hoelle_hexer_staerke
 	var chance: float = werte.hoelle_gegenstand_chance_je_reihe
 	if not (chance >= 0.0 and chance <= 1.0):
 		return "KampfWerte.hoelle_gegenstand_chance_je_reihe muss zwischen 0 und 1 liegen, nicht %s." % chance
 	var erz_chance: float = werte.hoelle_erz_chance
 	if not (erz_chance >= 0.0 and erz_chance <= 1.0):
 		return "KampfWerte.hoelle_erz_chance muss zwischen 0 und 1 liegen, nicht %s." % erz_chance
+	var energie_menge: float = werte.hoelle_energie_je_staerke
+	if not is_finite(energie_menge) or energie_menge <= 0.0:
+		return "KampfWerte.hoelle_energie_je_staerke muss endlich und größer als 0 sein, nicht %s." % energie_menge
+	var erz_menge: float = werte.hoelle_erz_je_staerke
+	if erz_chance > 0.0 and (not is_finite(erz_menge) or erz_menge <= 0.0):
+		return "KampfWerte.hoelle_erz_je_staerke muss endlich und größer als 0 sein, nicht %s." % erz_menge
 	for name: String in ["hoelle_aufmerksamkeit_alle", "hoelle_verstaerkung_abstand"]:
 		var sekunden: float = werte.get(name)
 		if not sekunden > 0.0:
@@ -143,10 +151,11 @@ func _spiel_laeuft() -> bool:
 func _spielablauf(delta: float) -> void:
 	match phase:
 		Phase.KAMPF:
-			_verstaerke(delta)
-			_lasse_erscheinen(delta)
 			if _warteschlange.is_empty() and gegner.is_empty():
 				_raum_geraeumt()
+				return
+			_verstaerke()
+			_lasse_erscheinen(delta)
 		Phase.FREI:
 			if Input.is_action_just_pressed("rueckkehr"):
 				_beginne_ritual()
@@ -211,7 +220,7 @@ func _beginne_raum() -> void:
 			gegner_erzeugen(Gegner.Art.BRECHER, _erscheinungsort(), true)
 		for i in raum.hexer:
 			gegner_erzeugen(Gegner.Art.HEXER, _erscheinungsort(), true)
-		_verstaerkung_rest = werte.hoelle_verstaerkung_abstand
+		_naechste_verstaerkung = _spielzeit + werte.hoelle_verstaerkung_abstand
 		_hinweis.visible = false
 		zeige_meldung(_gegner_text(raum.imps, raum.brecher, raum.hexer), 1.5)
 	_aktualisiere_karte()
@@ -221,11 +230,10 @@ func _beginne_raum() -> void:
 ## hoelle_verstaerkung_abstand Verstärkung mit der Stärke ihrer Aufmerksamkeit,
 ## aufgeteilt auf Imps, Brecher und Hexer wie die Gegner eines Raums
 ## (Raumkarte.teile_auf()). Sie kündigt sich am Boden an und bringt keine Beute.
-func _verstaerke(delta: float) -> void:
-	_verstaerkung_rest -= delta
-	if _verstaerkung_rest > 0.0:
+func _verstaerke() -> void:
+	if _spielzeit < _naechste_verstaerkung:
 		return
-	_verstaerkung_rest += werte.hoelle_verstaerkung_abstand
+	_naechste_verstaerkung += werte.hoelle_verstaerkung_abstand
 	var staerke: int = aufmerksamkeit()
 	if staerke < 1:
 		return
@@ -250,7 +258,7 @@ func _raum_geraeumt() -> void:
 	else:
 		# Kurz und einzeilig, damit weder der Hinweis darunter noch die Karte oben
 		# rechts sie verdeckt. Die getragene Beute nennt der Hinweis.
-		zeige_meldung("Fund: %s" % fund, 2.5)
+		zeige_meldung("Fund: Energie +%s · %s" % [_zahl(raum.energie), fund], 2.5)
 	_gib_raum_frei()
 	_aktualisiere_karte()
 
@@ -365,8 +373,10 @@ func _fund_text(raum: Raumkarte.Raum) -> String:
 
 
 func _info_text() -> String:
-	return "Reihe %d   Geräumt %d   Energie %s   Erz %s   Aufmerksamkeit %d   Zeit %s" % [
-			platz.y + 1, geraeumt, _zahl(energie), _zahl(erz), aufmerksamkeit(), _zeit_text()]
+	var text: String = "Reihe %d   Geräumt %d   Energie %s   Erz %s" % [platz.y + 1, geraeumt, _zahl(energie), _zahl(erz)]
+	if fehler.is_empty():
+		text += "   Aufmerksamkeit %d" % aufmerksamkeit()
+	return text + "   Zeit " + _zeit_text()
 
 
 func _hilfe_text() -> String:
@@ -414,6 +424,8 @@ func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material
 func _baue_anzeige() -> void:
 	super()
 	if fehler.is_empty():
+		# Auch Energie, Erz und Gegenstand zusammen passen neben die Karte.
+		_meldung.add_theme_font_size_override("font_size", 32)
 		_baue_karte(_anzeige)
 
 

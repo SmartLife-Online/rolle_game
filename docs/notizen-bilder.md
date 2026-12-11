@@ -58,3 +58,19 @@ Erfahrungen:
 - **Weit abgespreizte Arme füllen das Drittel des Blatts.** Beim Helden zeichnete das Modell weiße Trennlinien zwischen die Ansichten und an beide Bildränder. Seine Hände reichen vorne und hinten bis an diese Linien, in der Rückansicht schneidet die Linie eine Hand um etwa 3 Pixel an. Den Ausschnitten fehlt dort der Rand. Ob das die 3D-Werkzeuge stört, zeigt T15. Ein Auftrag, der mehr Abstand zwischen den Ansichten verlangt, ist nicht ausprobiert.
 - **Zuschneiden:** Ein Wegwerf-Skript außerhalb des Repos, nur mit der Standardbibliothek von Python, findet die Ansichten über Spalten, die vom Hintergrund abweichen. Eine Trennlinie erkennt es daran, dass die Spalte über die ganze Höhe abweicht. Eine Figur tut das nie, auch wenn sie über 90 % der Höhe füllt. Jeder Ausschnitt behält die volle Höhe des Blatts, damit alle drei Ansichten denselben Maßstab haben.
 - **C2PA-Daten:** Die Bilder aus `qwen` tragen C2PA-Daten im PNG-Chunk `caBX`. Ein Bildprogramm verwirft sie beim Speichern, und die Bedingungen von Higgsfield verbieten, sie zu entfernen, zu verändern oder zu verdecken (`assets/QUELLEN.md`). Das Skript übernimmt den Chunk deshalb unverändert in jeden Ausschnitt. Die Signatur gehört zum ganzen Blatt und passt nicht zum Ausschnitt.
+
+## 10. Dezember 2026, Hexer (Inhaber und KI, Ticket T50)
+
+Vorgabe des Inhabers zum Aussehen:
+
+- **Hexer:** ein dürrer Verwandter von Imp und Brecher. Groß und ausgemergelt, schmale Schultern, lange dünne Arme und Beine, aschgraue Haut mit Glutrissen. Er trägt als einziger Dämon Kleidung: ein zerschlissenes dunkles Gewand mit Kapuze, das über den Knien endet, damit die Beine getrennt bleiben. Unter der Kapuze glühen die Augen grün, in der Farbe seines Zaubers. Aus der Spielkamera erkennt man ihn an Kapuze und Stoff.
+
+Blatt mit Seed 168406 in `assets/vorlagen/charakterblaetter/`, der Auftrag steht in `assets/QUELLEN.md`:
+
+- `hexer_blatt1`: die Vorlage oben mit der Beschreibung des Hexers. Das Gewand ist als „tattered dark sleeveless tunic with a deep hood“ beschrieben, „the ragged hem ends at mid-thigh well above the knees“, dazu „bare thin legs clearly separated below the hem“ und die geraden Finger aus `brecher_blatt3`. Im Negativ-Auftrag statt Kleidung nur die langen Formen: „long robe, floor-length robe, cloak, cape, long skirt, loincloth“, dazu „staff, wand“. Befund der KI: Das Rezept ist erfüllt, die Beine sind unter dem Saum klar getrennt, die Hände leer. Die Finger sind leicht gekrümmt, aber überall durch Lücken getrennt. Urteil des Inhabers: abgenommen.
+
+Erfahrungen:
+
+- **Kurze Kleidung geht.** Ein Gewand, das auf halber Höhe der Oberschenkel endet, lässt den Spalt zwischen den Beinen frei. Tripo setzt das Skelett ohne Nacharbeit, das Gewand hängt danach an den Oberschenkeln und reißt bei weiten Schritten zwischen den Beinen auf (`docs/technischer-test.md`, T50).
+- **Bekleidete Figur und Inhaltsfilter:** Der Auftrag ging beim ersten Versuch durch.
+- **Schmale Seitenansicht:** Das Modell zeichnete wieder weiße Trennlinien, zwischen die Ansichten und an beide Bildränder. Die Seitenansicht füllt in ihren mittleren Spalten über 90 % der Höhe. Das Zuschneiden erkennt eine Trennlinie deshalb nur an der vollen Höhe.

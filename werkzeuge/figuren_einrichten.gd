@@ -57,6 +57,9 @@ static func eintraege() -> Array[Eintrag]:
 				Art.FIGUR, "Armature/Skeleton3D", tripo, true),
 		Eintrag.new("res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx",
 				Art.FIGUR, "Armature/Skeleton3D", tripo, true),
+		# Hexer, wie die drei darüber (docs/technischer-test.md, T50).
+		Eintrag.new("res://assets/figuren/hexer_tripo/hexer_tripo_p2.fbx",
+				Art.FIGUR, "Armature/Skeleton3D", tripo, true),
 		# Clip aus Mixamo, ohne Netz, in T-Pose. Dieselben Knochennamen wie die
 		# Figuren aus Tripo (docs/technischer-test.md, T20).
 		Eintrag.new("res://assets/animationen/mixamo/bodenschlag_brecher_mixamo.fbx",

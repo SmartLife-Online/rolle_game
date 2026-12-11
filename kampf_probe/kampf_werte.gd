@@ -333,11 +333,12 @@ var hexer_tempo: float = 4.0
 var hexer_radius: float = 0.4
 ## Wirkzeit des Zaubers, angezeigt als Linie am Boden. Muss über 0 liegen.
 var hexer_wirkzeit: float = 2.0
-## Der Hexer zaubert, solange der Held zwischen hexer_fluchtabstand und
-## hexer_zauber_reichweite entfernt ist. Ist der Held näher, weicht er zurück,
-## ist er weiter weg, rückt er nach. Einen begonnenen Zauber wirkt er im Stehen
-## zu Ende, gleich wohin der Held läuft. Die Reichweite muss über dem
-## Fluchtabstand liegen.
+## Zwischen Fluchtabstand und Reichweite beginnt der Hexer den Zauber bei freier
+## Sicht zum Helden. Bei verdeckter Sicht sucht er einen Platz zum Zaubern und
+## nähert sich dabei nur bis kurz vor den Fluchtabstand. Ist der Held näher als
+## der Fluchtabstand, weicht er zurück, außerhalb der Reichweite rückt er nach.
+## Einen begonnenen Zauber wirkt er im Stehen zu Ende, gleich wohin der Held
+## läuft. Die Reichweite muss über dem Fluchtabstand liegen.
 var hexer_fluchtabstand: float = 6.0
 var hexer_zauber_reichweite: float = 12.0
 ## Der Zauber trifft am Ende der Wirkzeit, wenn keine Wand, keine Säule und
@@ -366,8 +367,10 @@ var hexer_hieb_abklingzeit: float = 1.0
 
 var erste_welle_nach: float = 1.5
 var wellen_pause: float = 3.0
-## Welle n bringt imp_basis + n Imps, n / 2 Brecher und n / 3 Hexer (abgerundet).
+## Welle n bringt imp_basis + n Imps und n / 2 Brecher (abgerundet).
 var imp_basis: int = 2
+## Alle so vielen Wellen steigt die Zahl der Hexer pro Welle um eins. 0 schaltet sie aus.
+var hexer_jede_welle: int = 3
 ## So lange kündigt sich ein Gegner am Boden an, bevor er erscheint.
 var erscheinen_ankuendigung: float = 0.8
 ## Abstand zwischen dem Erscheinen zweier Gegner derselben Welle.
@@ -384,6 +387,9 @@ var arena_breite: float = 26.0
 var arena_tiefe: float = 18.0
 var saeulen: Array[Vector2] = [Vector2(-6.0, -3.0), Vector2(6.0, -3.0), Vector2(-6.0, 4.0), Vector2(6.0, 4.0)]
 var saeulen_groesse: float = 1.4
+## So weit von einer Säule entfernt läuft ein Gegner um sie herum, zusätzlich
+## zu seinem Radius (Gegner.wegpunkt()).
+var saeulen_abstand: float = 0.3
 
 ## Teile eines Bausatzes als sichtbare Hülle von Boden, Wänden und Säulen, hier
 ## aus dem KayKit Dungeon Pack. Leer bedeutet die Grundform dieses Teils.
@@ -406,7 +412,7 @@ var raum_teil_masse: Dictionary[String, Vector3] = {
 }
 
 # --- Höllentiefe: Raumkarte und Rückkehr-Ritual ---------------------------
-# Für den Einsatz „Energie gewinnen“ (spiel/hoellen_einsatz.gd). Er setzt
+# Für den Einsatz „Energie und Erz gewinnen“ (spiel/hoellen_einsatz.gd). Er setzt
 # arena_breite, arena_tiefe und saeulen je Raum aus spiel/raumkarte.gd.
 
 ## So viele Räume liegen nebeneinander. Nach hinten folgen Reihen ohne Ende.
@@ -429,7 +435,7 @@ var hoelle_ausgang_breite: float = 3.0
 ## mehr, ohne Grenze: Irgendwann fällt jeder Held. Der Seed legt je Raum bis zu
 ## hoelle_staerke_streuung drauf und teilt die Stärke auf die Arten auf
 ## (Raumkarte.teile_auf()): Je Brecher bleibt mindestens ein Imp, je Hexer
-## bleiben mindestens zwei weitere. Die vorderste Reihe hat so keinen Hexer.
+## bleiben mindestens zwei weitere. Räume der vordersten Reihe haben keine Hexer.
 var hoelle_staerke_erste_reihe: int = 2
 var hoelle_staerke_je_reihe: int = 2
 var hoelle_staerke_streuung: int = 1
@@ -508,6 +514,11 @@ var geraeusch_dateien: Dictionary[String, String] = {
 	"schwer": "res://assets/geraeusche/impactPunch_heavy_000.ogg",
 	"ausweichen": "res://assets/geraeusche/dropLeather.ogg",
 	"ankuendigung": "res://assets/geraeusche/lowFrequency_explosion_001.ogg",
+	# Zauber des Hexers. Das Wirken steigt in der Tonhöhe, bis der Zauber endet
+	# oder abbricht. Endet seine Datei vorher, beginnt sie von vorn.
+	"zauber_wirken": "res://assets/geraeusche/dark_magic_01.ogg",
+	"zauber_entladen": "res://assets/geraeusche/spell_02.ogg",
+	"zauber_abbruch": "res://assets/geraeusche/dark_magic_02.ogg",
 }
 var lautstaerke_db: float = -4.0
 
@@ -584,9 +595,8 @@ var imp_figur: String = "res://assets/figuren/kriecher_tripo/kriecher_tripo_p2.f
 var imp_figur_groesse: float = 1.2
 var brecher_figur: String = "res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx"
 var brecher_figur_groesse: float = 2.2
-## Der Hexer hat noch keine Figur und besteht aus Grundformen.
-var hexer_figur: String = ""
-var hexer_figur_groesse: float = 1.7
+var hexer_figur: String = "res://assets/figuren/hexer_tripo/hexer_tripo_p2.fbx"
+var hexer_figur_groesse: float = 1.9
 ## Clip je Rolle als "bibliothek/clip". Die Rolle folgt aus Gegner.Zustand.
 ## Behelf aus T17: Sprungangriff aus Jump_Start, beschleunigt. Der
 ## Sprungangriff "Jump Attack" aus Mixamo spielt nicht am Platz und ist
@@ -633,30 +643,47 @@ var brecher_clip_tempo: Dictionary[String, float] = {
 	"ual2/Zombie_Scratch": 1.2,
 	"ual2/Hit_Knockback": 2.8,
 }
-## Clips und Tempo des Hexers sind ein Vorschlag aus den Clips der anderen
-## Figuren, an keiner Figur gemessen. Die Rolle zaubern läuft über die ganze
-## Wirkzeit, einen Zustand ERHOLEN hat der Hexer nicht.
+## Hexer, gemessen an seiner Figur (docs/technischer-test.md, T51). Die Rolle
+## zaubern hält die ausgestreckte Hand als Schleife über die ganze Wirkzeit.
+## Die Rolle entladen zeigt den Rückstoß der Hand nach einem gewirkten Zauber,
+## solange der Hexer steht (Gegner.ENTLADEN_DAUER). Einen Zustand ERHOLEN hat
+## er nicht.
 var hexer_clips: Dictionary[String, String] = {
 	"stehen": "ual1/Idle",
 	"laufen": "ual1/Jog_Fwd",
 	"zaubern": "ual1/Spell_Simple_Idle",
+	"entladen": "ual1/Spell_Simple_Shoot",
 	"hieb": "ual2/Zombie_Scratch",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual2/Hit_Knockback",
 }
+## Knochen der Hand, die der Clip der Rolle zaubern ausstreckt. Vor ihr
+## sammelt sich der Zauber, und von dort geht der Strahl aus.
+var hexer_zauber_hand: String = "LeftHand"
+## Laufen: Bei hexer_tempo steht der Fuß am Boden, statt zu gleiten. Hieb: Die
+## Klaue ist am Ende von hexer_hieb_ausholen vorn. Treffer: Die Reaktion füllt
+## hexer_taumeln. Tod wie bei Imp und Brecher. Die Spielregeln ändern sich
+## dadurch nicht.
 var hexer_clip_tempo: Dictionary[String, float] = {
+	"ual1/Jog_Fwd": 0.63,
 	"ual2/Zombie_Scratch": 1.5,
+	"ual1/Hit_Chest": 0.67,
 	"ual2/Hit_Knockback": 2.8,
 }
 ## Überblendzeit beim Wechsel des Clips.
 var gegner_ueberblenden: float = 0.05
 ## Überblendzeit beim Wechsel in eine Rolle, nur wo gegner_ueberblenden zu hart
-## wirkt. Beim Brecher gleitet der Schlag so in die Pause danach.
+## wirkt. Beim Brecher gleitet der Schlag so in die Pause danach. Der Hexer hebt
+## den Arm so zum Zauber und senkt ihn danach. In die Rolle treffer wechselt er
+## hart: Das zeigt den abgebrochenen Zauber.
 var imp_rollen_ueberblenden: Dictionary[String, float] = {}
 var brecher_rollen_ueberblenden: Dictionary[String, float] = {
 	"erholen": 0.4,
 }
-var hexer_rollen_ueberblenden: Dictionary[String, float] = {}
+var hexer_rollen_ueberblenden: Dictionary[String, float] = {
+	"zaubern": 0.3,
+	"stehen": 0.3,
+}
 ## Rollen, bei deren Beginn ein Clip weiterspielt, den schon die Rolle davor
 ## spielt. So liefe ein Clip über Ankündigung und Sprung des Imps (T21). Mit
 ## dem Behelf wirkt der Eintrag nicht, beide Rollen haben eigene Clips. Ohne
