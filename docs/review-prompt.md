@@ -7,6 +7,20 @@ So läuft eine Analyse ab:
 3. Kann das LLM keine Webseiten lesen, die Dateien zusätzlich anhängen, die der Prompt nennt.
 4. Die Antworten sammeln und gemeinsam auswerten. Übernommene Punkte fließen nach einer Entscheidung ins Spielkonzept oder in den Plan ein.
 
+## Ticket T74
+
+Der Prüfauftrag steht in [T74](../tickets/T74.md). Für einen Chat ohne Repo-Zugriff das Ticket, das [Messprotokoll](../reports/T74-Wegsuche.md), den [Bewegungstest aus T73](../tickets/T73.md) und die in `files` aufgeführten Projektdateien anhängen.
+
+```text
+Prüfe T74 als unabhängiges Code-Review für ein Einzelspielerspiel in Godot 4.7.2 mit typisiertem GDScript. Die Abnahmekriterien und Dateipfade stehen in tickets/T74.md, die Messdaten in reports/T74-Wegsuche.md und der Bewegungstest in tickets/T73.md.
+
+1. Verfolge den Weg vom Erzeugen eines Gegners bis zum nächsten Wegpunkt. Prüfe den Takt von drei Planungen je Spielsekunde bei bewegtem Helden, den Gruppenversatz bei niedriger Bildrate und die Reaktion des Hexers beim Wechsel in die Flucht. Prüfe auch die Gültigkeit geteilter Zielverbindungen bei wechselndem Radius oder Ziel und den Wechsel des Raums.
+2. Prüfe an einer von Nachbarn besetzten Säulenecke, ob ein Brecher Platz zum Ausweichen bekommt. Unterscheide Routenneuplanung, lokale Ausweichentscheidung und Kollisionsprüfung. Prüfe, welche Fehler die vorhandenen Tests tatsächlich erkennen.
+3. Beurteile den Vergleich zwischen T73 und T74 für Wegfunktionen und den ganzen Schritt mit 40 Gegnern. Prüfe die Ersparnis je Raum und die Vergleichbarkeit der Messstände.
+
+Antworte auf Deutsch. Nenne Befunde nach Schweregrad, jeweils mit Datei und Funktion, einem auslösenden Szenario und einem gezielten Test oder Änderungsvorschlag. Kennzeichne eigene Testläufe und übernommene Messergebnisse. Schließe mit deinem Urteil zur Reviewreife und den verbleibenden Unsicherheiten.
+```
+
 ## Prompt: Spielkonzept
 
 ```text

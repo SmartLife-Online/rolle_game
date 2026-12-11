@@ -9,9 +9,9 @@ Jede Datei in `assets/` steht hier mit Quelle und Lizenz, bevor sie im Spiel ver
 | `assets/geraeusche/impactPunch_heavy_000.ogg` | Kenney, Paket „Impact Sounds“ 1.0, https://kenney.nl/assets/impact-sounds | CC0 1.0 | Schwerer Treffer der Kampf-Probe. Geladen am 7. Dezember 2026. |
 | `assets/geraeusche/dropLeather.ogg` | Kenney, Paket „RPG Audio“, https://kenney.nl/assets/rpg-audio | CC0 1.0 | Ausweichen der Kampf-Probe. Geladen am 7. Dezember 2026. |
 | `assets/geraeusche/lowFrequency_explosion_001.ogg` | Kenney, Paket „Sci-Fi Sounds“ 1.0, https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 | Ankündigung der Kampf-Probe. Geladen am 7. Dezember 2026. |
-| `assets/geraeusche/dark_magic_01.ogg` | qubodup, „3 dark magic spells“, https://opengameart.org/content/3-dark-magic-spells | CC0 1.0 | Wirken des Zaubers in der Kampf-Probe. Gewandelt aus `fout-01.flac` mit ffmpeg (libvorbis, Qualität 6), weil Godot kein FLAC lädt. Geladen am 11. Dezember 2026. |
-| `assets/geraeusche/spell_02.ogg` | rubberduck, „80 CC0 RPG SFX“, https://opengameart.org/content/80-cc0-rpg-sfx | CC0 1.0 | Entladen des Zaubers in der Kampf-Probe, Kopie aus dem Paketordner. Geladen am 11. Dezember 2026. |
-| `assets/geraeusche/dark_magic_02.ogg` | qubodup, „3 dark magic spells“, https://opengameart.org/content/3-dark-magic-spells | CC0 1.0 | Abbruch des Zaubers in der Kampf-Probe. Gewandelt aus `fout-02.flac` wie oben. Geladen am 11. Dezember 2026. |
+| `assets/geraeusche/dark_magic_01.ogg` | qubodup, „3 dark magic spells“, https://opengameart.org/content/3-dark-magic-spells | CC0 1.0 | Früheres Wirken des Zaubers (T52). Gewandelt aus `fout-01.flac` mit ffmpeg (libvorbis, Qualität 6), weil Godot kein FLAC lädt. Geladen am 11. Dezember 2026. |
+| `assets/geraeusche/spell_02.ogg` | rubberduck, „80 CC0 RPG SFX“, https://opengameart.org/content/80-cc0-rpg-sfx | CC0 1.0 | Frühere Entladung (T52), Kopie aus dem Paketordner. Geladen am 11. Dezember 2026. |
+| `assets/geraeusche/dark_magic_02.ogg` | qubodup, „3 dark magic spells“, https://opengameart.org/content/3-dark-magic-spells | CC0 1.0 | Früherer Zauberabbruch (T52). Gewandelt aus `fout-02.flac` wie oben. Geladen am 11. Dezember 2026. |
 | `assets/geraeusche/zauber_auswahl/rubberduck_80-cc0-rpg-sfx/` | rubberduck, „80 CC0 RPG SFX“, https://opengameart.org/content/80-cc0-rpg-sfx | CC0 1.0 | Das ganze Paket, unverändert, zum Anhören und Auswählen der Klänge des Zaubers (T52). Godot importiert `zauber_auswahl/` nicht (`.gdignore`). Geladen am 11. Dezember 2026. |
 | `assets/geraeusche/zauber_auswahl/jaggedstone_magic-spell-sfx/` | JaggedStone, „Magic Spell SFX“, https://opengameart.org/content/magic-spell-sfx | CC0 1.0 | Alle sieben Dateien, unverändert, zum Anhören und Auswählen (T52). Geladen am 11. Dezember 2026. |
 | `assets/geraeusche/zauber_auswahl/qubodup_3-dark-magic-spells/` | qubodup, „3 dark magic spells“, https://opengameart.org/content/3-dark-magic-spells | CC0 1.0 | Die drei FLAC-Dateien `fout-01.flac` bis `fout-03.flac`, unverändert, zum Anhören und Auswählen (T52). Geladen am 11. Dezember 2026. |
@@ -19,9 +19,59 @@ Jede Datei in `assets/` steht hier mit Quelle und Lizenz, bevor sie im Spiel ver
 | `assets/geraeusche/zauber_auswahl/qubodup_3-dark-magic-spells/dark_magic_02.ogg` | qubodup, „3 dark magic spells“, https://opengameart.org/content/3-dark-magic-spells | CC0 1.0 | Gewandelt aus `fout-02.flac` mit ffmpeg (libvorbis, Qualität 6), zum Anhören und Auswählen (T52). |
 | `assets/geraeusche/zauber_auswahl/qubodup_3-dark-magic-spells/dark_magic_03.ogg` | qubodup, „3 dark magic spells“, https://opengameart.org/content/3-dark-magic-spells | CC0 1.0 | Gewandelt aus `fout-03.flac` mit ffmpeg (libvorbis, Qualität 6), zum Anhören und Auswählen (T52). |
 
-Stand der Asset-Dateien:
-- Die acht Geräusche der Kampf-Probe (Schlag, Treffer, schwerer Treffer, Ausweichen, Ankündigung sowie Wirken, Entladen und Abbruch des Zaubers) stammen aus der Tabelle oben, unverändert im gelieferten Format bis auf die beiden aus FLAC gewandelten Klänge des Zaubers. Fehlt eine Datei, etwa in einem frischen Klon, meldet die Probe den Pfad als Fehler und spielt den Platzhalter, den `kampf_probe/geraeusche.gd` beim Start im Code erzeugt.
-- Held, Imp und Brecher der Kampf-Probe sind seit T17 die Figuren aus Tripo (`held_tripo_p2.fbx`, `kriecher_tripo_p2.fbx`, `brecher_tripo_p2.fbx`) mit Animationen aus beiden Bibliotheken aus dem Abschnitt „Pakete“ unten, der Bodenschlag des Brechers seit T20 aus Mixamo (Abschnitt „Animationen aus Mixamo“). Der Hexer ist seit T50 die Figur aus Tripo (`hexer_tripo_p2.fbx`), mit Clips aus denselben Bibliotheken. Die CC0-Figur `Superhero_Male_FullBody.gltf` aus T08 bleibt als Plan B. Fehlt eine Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und diese Figur besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie. Beim Helden fehlen dann nur deren Clips, jeder mit eigener Meldung, ein Gegner ohne gültigen Clip besteht aus Grundformen.
+### Geräusche des Hexers (T72)
+
+Alle Dateien liegen in `assets/geraeusche/hexer/`. Eigene Synthese von Kehlstimmen, Männerchor, Glocken, Luft, Resonanzen und Hall, gemischt mit Ausschnitten aus rubberducks [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) aus der Tabelle oben. Die Quellnamen lassen die Endung `.ogg` weg. Lokal am 11. Dezember 2026 mit Python, NumPy und FFmpeg berechnet, ohne externen Generator. Das lokale Skript `assets/geraeusche/zauber_auswahl/hexer_werkstatt/hexer.py` schreibt die neun Mischungen in seinen Unterordner `ausgabe/`.
+
+| Datei | Verwendung | Aufnahmen von rubberduck | Lizenz der Aufnahmen |
+|---|---|---|---|
+| `wirken1.wav` | Beschwörung 1 | `spell_fire_07`, `chain_02`, `creature_monster_04`, `spell_fire_03`, `chain_03` | CC0 1.0 |
+| `wirken2.wav` | Beschwörung 2 | `spell_fire_07`, `chain_02`, `creature_monster_04`, `spell_fire_03`, `chain_03` | CC0 1.0 |
+| `wirken3.wav` | Beschwörung 3 | `spell_fire_07`, `chain_02`, `creature_monster_04`, `spell_fire_03`, `chain_03` | CC0 1.0 |
+| `entladen.wav` | Entladung | `spell_fire_06`, `stones_04`, `spell_fire_07`, `chain_03`, `creature_monster_03`, `spell_fire_03`, `creature_roar_03` | CC0 1.0 |
+| `abprall.wav` | Einschlag in Stein | `item_stone_01`, `stones_04`, `stones_02`, `stones_03`, `item_stone_03`, `item_stone_02` | CC0 1.0 |
+| `abbruch.wav` | Zauberabbruch | `creature_misc_03`, `chain_01`, `spell_fire_07`, `creature_slime_02`, `stones_04`, `spell_fire_01`, `item_gem_03` | CC0 1.0 |
+| `hieb.wav` | Hieb | `spell_fire_07`, `blade_03`, `creature_monster_04` | CC0 1.0 |
+| `schmerz.wav` | Schmerzlaut | `creature_hurt_02`, `creature_hurt_01` | CC0 1.0 |
+| `tod.wav` | Tod | `creature_hurt_01`, `creature_roar_03`, `creature_die_01`, `spell_fire_05`, `chain_03` | CC0 1.0 |
+
+Lokale Hörproben in `assets/geraeusche/zauber_auswahl/`, aufgenommen mit Godot 4.7.2 am 11. Dezember 2026.
+
+| Datei | Mischung | Lizenz der Aufnahmen |
+|---|---|---|
+| `hexer_hoerprobe.wav` | Alle neun Hexer-Klänge oben mit Kenneys `knifeSlice`, `impactPunch_medium_000` und `impactPunch_heavy_000` | CC0 1.0 |
+| `hexer_vergleich.wav` | Zweite und aktuelle Mischung von `wirken1` und `entladen`, beide mit `impactPunch_heavy_000`. Lautheit mit FFmpeg angeglichen. | CC0 1.0 |
+
+Die erste Mischung liegt in `assets/geraeusche/zauber_auswahl/hexer_werkstatt/erste_mischung/`. Sie nutzt dieselbe eigene Synthesetechnik und die folgenden Quellen. Das zugehörige Skript ist `hexer_v1.py` im übergeordneten Ordner.
+
+| Datei | Mischung | Lizenz der Aufnahmen |
+|---|---|---|
+| `wirken1.wav` | rubberduck, `spell_fire_07`, `chain_02`, `creature_monster_04`, `spell_fire_03`, `chain_01` | CC0 1.0 |
+| `wirken2.wav` | rubberduck, `spell_fire_07`, `chain_02`, `creature_monster_04`, `spell_fire_03`, `chain_01` | CC0 1.0 |
+| `wirken3.wav` | rubberduck, `spell_fire_07`, `chain_02`, `creature_monster_04`, `spell_fire_03`, `chain_01` | CC0 1.0 |
+| `entladen.wav` | rubberduck, `spell_fire_06`, `creature_slime_04`, `spell_fire_07`, `chain_03`, `creature_monster_03` | CC0 1.0 |
+| `hexer_hoerprobe.wav` | Erste Mischung, die fünf unveränderten Hexer-Klänge und Kenneys `knifeSlice`, `impactPunch_medium_000`, `impactPunch_heavy_000` | CC0 1.0 |
+| `hexer_vergleich.wav` | `dark_magic_01` und `spell_02` aus T52, danach `wirken1` und `entladen` der ersten Mischung, beide mit `impactPunch_heavy_000` | CC0 1.0 |
+
+Die zweite Mischung liegt in `assets/geraeusche/zauber_auswahl/hexer_werkstatt/zweite_mischung/`. Das Skript `hexer_v2.py` liegt im übergeordneten Ordner. Der Abprall ist unverändert.
+
+| Datei | Mischung | Lizenz der Aufnahmen |
+|---|---|---|
+| `wirken1.wav` | rubberduck, `spell_fire_07`, `chain_02`, `creature_monster_04`, `spell_fire_03`, `chain_03` | CC0 1.0 |
+| `wirken2.wav` | rubberduck, `spell_fire_07`, `chain_02`, `creature_monster_04`, `spell_fire_03`, `chain_03` | CC0 1.0 |
+| `wirken3.wav` | rubberduck, `spell_fire_07`, `chain_02`, `creature_monster_04`, `spell_fire_03`, `chain_03` | CC0 1.0 |
+| `entladen.wav` | rubberduck, `spell_fire_06`, `stones_04`, `spell_fire_07`, `chain_03`, `creature_monster_03`, `spell_fire_03` | CC0 1.0 |
+| `abbruch.wav` | rubberduck, `creature_misc_03`, `chain_01`, `spell_fire_07`, `creature_slime_02`, `stones_04`, `spell_fire_01`, `item_gem_03` | CC0 1.0 |
+| `hieb.wav` | rubberduck, `spell_fire_07`, `blade_03`, `creature_monster_04` | CC0 1.0 |
+| `schmerz.wav` | rubberduck, `creature_hurt_02`, `creature_hurt_01` | CC0 1.0 |
+| `tod.wav` | rubberduck, `creature_hurt_01`, `creature_roar_03`, `creature_die_01`, `spell_fire_05`, `chain_03` | CC0 1.0 |
+| `hexer_hoerprobe.wav` | Zweite Mischung mit Abprall und Kenneys `knifeSlice`, `impactPunch_medium_000` und `impactPunch_heavy_000` | CC0 1.0 |
+| `hexer_vergleich.wav` | Erste und zweite Mischung von `wirken1` und `entladen` mit Kenneys `impactPunch_heavy_000` | CC0 1.0 |
+
+### Stand der Asset-Dateien
+
+- Die Kampf-Probe nutzt die fünf Kenney-Geräusche und die neun Mischungen für den Hexer. Die drei alten Zauberklänge aus T52 bleiben zum Vergleich. Fehlt eine Datei, meldet die Probe den Pfad und spielt einen Platzhalter aus `kampf_probe/geraeusche.gd`.
+- Die Kampf-Probe und beide Einsätze verwenden `held_nachhut.scn` (Abschnitt „Held nach der ersten Rückkehr“). Imp und Brecher stammen aus Tripo (`kriecher_tripo_p2.fbx`, `brecher_tripo_p2.fbx`) mit Animationen aus beiden Bibliotheken aus dem Abschnitt „Pakete“ unten, der Bodenschlag des Brechers seit T20 aus Mixamo (Abschnitt „Animationen aus Mixamo“). Der Hexer ist seit T50 die Figur aus Tripo (`hexer_tripo_p2.fbx`), mit Clips aus denselben Bibliotheken. Die CC0-Figur `Superhero_Male_FullBody.gltf` aus T08 bleibt als Plan B. Fehlt eine Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und diese Figur besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie. Beim Helden fehlen dann nur deren Clips, jeder mit eigener Meldung, ein Gegner ohne gültigen Clip besteht aus Grundformen.
 - Boden, Wände und Säulen der Kampf-Probe zeigen seit T09 drei Teile des Bausatzes aus dem Abschnitt „Pakete“ unten: `floor_tile_large.gltf`, `wall.gltf` und `pillar.gltf`, unverändert. Fehlt ein Teil oder lässt es sich nicht laden, meldet die Probe den Pfad, und dieses Teil besteht aus der Grundform.
 
 ## Pakete
@@ -79,6 +129,19 @@ Erzeugt von der KI über den Tripo-Studio-MCP im Konto des Inhabers (Tickets T15
 | `assets/figuren/hexer_tripo/hexer_tripo_p2.fbx` | Ausschnitte von `hexer_blatt1_s168406.png` | Hexer mit Skelett, ohne Clip. Erzeugt am 10. Dezember 2026 in T50. |
 | `assets/animationen/tripo_bewegungen/bodenschlag_brecher_tripo.fbx` | Drei Abschnitte, 1 s, 1,1 s und 1 s: „A heavy brute standing in place raises both fists high above his head, winding up for a slam.“ / „He holds both fists raised high above his head, tense and still, standing in place.“ / „He slams both fists down onto the ground in front of his body, standing in place.“ | Bewegung aus Text (`tripo_text_to_motion`), mit `tripo_retarget_model` auf das Skelett des Brechers übertragen. Die Datei enthält Netz und Skelett des Brechers und einen Clip. |
 | `assets/animationen/tripo_bewegungen/sprungangriff_kriecher_tripo.fbx` | Zwei Abschnitte, je 1 s: „A lean predator crouches low in a tense ducked pose and holds it, standing in place, ready to pounce.“ / „He leaps forward out of the crouch and strikes with both clawed hands.“ | Wie die Zeile darüber, übertragen auf das Skelett des Kriechers. Die Datei enthält Netz und Skelett des Kriechers und einen Clip. |
+
+### Held nach der ersten Rückkehr
+
+Lokale Variante vom 11. Dezember 2026. Grundlage ist `held_tripo_p2.fbx` aus Tripo Pro mit der oben dokumentierten Lizenz. Montur und Material für den Abrieb sind eigene Modellarbeit mit KI-Unterstützung, Seed 168406. Keine weitere Generation bei Tripo oder Higgsfield. Die Standpose für GLB und Vorschauen stammt aus `Idle` von Quaternius (Universal Animation Library 1, CC0).
+
+| Datei | Herkunft | Lizenz |
+|---|---|---|
+| `assets/figuren/held_nachhut/held_nachhut.scn` | Godot 4.7.2, Körper und Skelett aus `held_tripo_p2.fbx`, Montur als zweites Netz am selben Skelett. Nutzt die vorhandenen Texturen und Animationsbibliotheken des Projekts. | Tripo Pro und Eigenarbeit |
+| `assets/figuren/held_nachhut/held_nachhut.glb` | Eigenständige Fassung mit Skelett, eingebetteten Texturen und Standpose, ohne Clips. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/held_nachhut/held_nachhut.png` | Blender 4.5, Render der GLB vor einem selbst modellierten Torbogen. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/held_nachhut/held_nachhut_ansichten.png` | Blender 4.5, Vorder-, Seiten- und Rückansicht der GLB. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/held_nachhut/held_nachhut_godot.png` | Godot 4.7.2, Szene in drei Posen aus `Idle`, `Jog_Fwd` und `Spell_Simple_Shoot` von Quaternius (Universal Animation Library 1). | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/held_nachhut/held_nachhut_einsatz.png` | Aufnahme aus Godot 4.7.2, Hölleneinsatz mit Welt-Seed 21808711, Held, Imps, KayKit Dungeon Pack und Animationen von Quaternius. | Tripo Pro, Eigenarbeit und CC0 |
 
 ## Animationen aus Mixamo
 

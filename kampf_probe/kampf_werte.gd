@@ -390,6 +390,11 @@ var saeulen_groesse: float = 1.4
 ## So weit von einer Säule entfernt läuft ein Gegner um sie herum, zusätzlich
 ## zu seinem Radius (Gegner.wegpunkt()).
 var saeulen_abstand: float = 0.3
+## Zusätzlicher Abstand zwischen Gegnerkörpern. An Säulen lassen Gegner
+## außerdem Platz für den Radius des Nachbarn.
+var gegner_abstand: float = 0.4
+## So oft je Spielsekunde plant ein laufender Gegner seinen Weg zum aktuellen Ziel.
+const WEGPRUEFUNGEN_JE_SEKUNDE: float = 3.0
 
 ## Teile eines Bausatzes als sichtbare Hülle von Boden, Wänden und Säulen, hier
 ## aus dem KayKit Dungeon Pack. Leer bedeutet die Grundform dieses Teils.
@@ -514,23 +519,28 @@ var geraeusch_dateien: Dictionary[String, String] = {
 	"schwer": "res://assets/geraeusche/impactPunch_heavy_000.ogg",
 	"ausweichen": "res://assets/geraeusche/dropLeather.ogg",
 	"ankuendigung": "res://assets/geraeusche/lowFrequency_explosion_001.ogg",
-	# Zauber des Hexers. Das Wirken steigt in der Tonhöhe, bis der Zauber endet
-	# oder abbricht. Endet seine Datei vorher, beginnt sie von vorn.
-	"zauber_wirken": "res://assets/geraeusche/dark_magic_01.ogg",
-	"zauber_entladen": "res://assets/geraeusche/spell_02.ogg",
-	"zauber_abbruch": "res://assets/geraeusche/dark_magic_02.ogg",
+	# Die drei Beschwörungen wechseln sich bei jedem Zauberbeginn ab.
+	"zauber_wirken": "res://assets/geraeusche/hexer/wirken1.wav",
+	"zauber_wirken_2": "res://assets/geraeusche/hexer/wirken2.wav",
+	"zauber_wirken_3": "res://assets/geraeusche/hexer/wirken3.wav",
+	"zauber_entladen": "res://assets/geraeusche/hexer/entladen.wav",
+	"zauber_abbruch": "res://assets/geraeusche/hexer/abbruch.wav",
+	"hexer_abprall": "res://assets/geraeusche/hexer/abprall.wav",
+	"hexer_hieb": "res://assets/geraeusche/hexer/hieb.wav",
+	"hexer_schmerz": "res://assets/geraeusche/hexer/schmerz.wav",
+	"hexer_tod": "res://assets/geraeusche/hexer/tod.wav",
 }
 var lautstaerke_db: float = -4.0
 
 # --- Figur des Helden ---------------------------------------------------
 
-## Figur des Helden statt der Grundformen, eingerichtet und importiert mit
-## werkzeuge/figuren_einrichten.gd. Leer bedeutet die Grundformen.
+## Die Nachhut-Szene enthält Körper und Montur am selben GeneralSkeleton.
+## Ein leerer Pfad bedeutet Grundformen.
 ## Herkunft und Lizenz jeder Datei gehören in assets/QUELLEN.md.
 ## Die CC0-Figur aus T08 (Plan B) steht unter
 ## "res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf"
 ## und braucht held_figur_groesse = 1.
-var held_figur: String = "res://assets/figuren/held_tripo/held_tripo_p2.fbx"
+var held_figur: String = "res://assets/figuren/held_nachhut/held_nachhut.scn"
 ## Maßstab der Figur gegenüber der Datei. Die Figuren aus Tripo sind in der
 ## Datei etwa 1 Einheit hoch, der Wert ist dann ihre Höhe in Metern.
 var held_figur_groesse: float = 1.8

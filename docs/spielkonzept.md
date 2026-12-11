@@ -89,6 +89,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Neben den Nahkämpfern gibt es Fernkampfgegner. Der erste ist der Hexer: Er hält wenig aus, hält Abstand zum Helden und wirkt aus der Ferne einen Zauber, der eine Wirkzeit braucht. Jeder Treffer bricht den Zauber ab, dann beginnt der Hexer von vorn. Einen anderen Fernangriff hat er nicht, aus der Nähe schlägt er nur schwach zu. Die anderen Gegner stehen zwischen ihm und dem Helden. Der Held muss ihn treffen oder töten, bevor der Zauber wirkt (entschieden am 10. Dezember 2026, Ticket T49).
 - Der Zauber des Hexers trifft nur auf Sicht: Wände und Säulen zwischen Hexer und Held halten ihn auf (entschieden am 10. Dezember 2026, Ticket T49).
 - Der Hexer beginnt den Zauber nur, wenn er den Helden sieht. Sieht er ihn nicht, sucht er einen Platz mit freier Sicht. Tritt der Held erst während der Wirkzeit in Deckung, endet der Zauber am Hindernis. Steht eine Säule im Weg, laufen alle Gegner um sie herum (entschieden am 10. Dezember 2026, Ticket T53).
+- Der Imp beginnt seinen geraden Ansturm nur bei freier Bahn bis zum Helden und umläuft Deckung auf dieser Strecke vor dem Angriff (Ticket T73).
 
 **Vorschläge**
 - Einsätze in der Hölle bestehen in Version 1 aus Räumen aus Bausteinen. Nach jedem Raum entscheidet man: weitergehen oder zurückkehren.
@@ -163,6 +164,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Eingebaute Verbesserungen gehen nie verloren.
 - Jeder Tod bringt ein belauschtes Gespräch über diesen Tod.
 - Aussehen des Helden: ein Mann um 40, breitschultrig und muskulös, mit kahl geschorenem Kopf, kurzem Vollbart und einer Brandnarbe über einer Gesichtshälfte (vorgegeben vom Inhaber am 8. Dezember 2026), auf dem Charakterblatt die linke. Das Charakterblatt zeigt ihn in enger dunkler Unterkleidung, ohne Rüstung und ohne Waffe. Waffen sind eigene Modelle (Abschnitt 9).
+- Der Inhaber hat das Modell mit der Montur der Nachhut für die Einsätze gewählt. Das rote Tuch und die drei Marken am Gürtel erinnern an die Gefallenen, der Glutkern auf der Brust zeigt die Bindung an den Thron. Die Montur bleibt beim Wechsel angelegter Gegenstände gleich.
 - Der Held wird auf drei Wegen stärker, und der Spieler formt ihn dabei nach eigener Wahl (entschieden am 9. Dezember 2026). Vorbild sind klassische Rollenspiele, übernommen werden Grundsätze, keine Inhalte (Abschnitt 4).
   - **Stufen und Werte:** Mit der Energie, die er sammelt, steigt der Held auf. Jede Stufe bringt Punkte, die der Spieler auf Werte verteilt: mehr aushalten, mehr zaubern, mehr Schaden.
   - **Talente:** Der Spieler wählt Talente und passt den Helden damit an seine Spielweise an.

@@ -51,15 +51,30 @@ func _lauf() -> void:
 	await _teste_hexer_zaubert()
 	await _teste_hexer_abbruch()
 	await _teste_hexer_haelt_abstand()
+	await _teste_hexer_flieht_sofort()
+	await _teste_hexer_an_fluchtgrenze()
 	await _teste_hexer_in_der_ecke()
 	await _teste_hexer_deckung()
 	await _teste_hexer_ausweichen()
 	await _teste_hexer_ohne_zauber()
 	_teste_wegpunkt()
+	_teste_enge_saeulenwege()
+	await _teste_gemeinsame_zielverbindungen()
+	await _teste_wegtakt()
+	await _teste_imp_folgt_laufendem_helden()
 	await _teste_versperrter_weg()
 	await _teste_umgehen()
 	await _teste_brecher_an_der_ersten_ecke()
 	await _teste_umgehen_an_der_wand()
+	await _teste_saeulenreihe()
+	await _teste_ueberlappende_sperren()
+	await _teste_brecher_in_schmaler_spur()
+	await _teste_ansturm_vor_saeule()
+	await _teste_ansturm_bei_held_an_saeule()
+	await _teste_ansturm_mit_hindernis_hinter_held()
+	await _teste_gedraenge_an_saeule()
+	await _teste_brecher_vor_besetztem_durchgang()
+	await _teste_brecher_in_engstelle()
 	await _teste_hexer_sucht_sicht()
 	await _teste_hexer_sucht_sicht_an_der_wand()
 	await _teste_hexer_weicht_um_saeule()
@@ -67,6 +82,9 @@ func _lauf() -> void:
 	await _teste_zauber_treffer()
 	await _teste_zauber_deckung()
 	await _teste_zauber_abbruch()
+	await _teste_hexer_klaenge(false)
+	await _teste_hexer_klaenge(true)
+	await _teste_hexer_pegel()
 	await _teste_zauber_klang_fehlt()
 	await _teste_zauberhand()
 	await _teste_wellen()
@@ -1868,6 +1886,7 @@ func _teste_hexer_in_der_ecke() -> void:
 		return hexer.zustand == Gegner.Zustand.HIEB, 2.0)
 	pruefe(schlaegt and hexer.greift_an() and not gezaubert[0], "Ein Hexer in der Ecke schlägt einen Hieb, statt zu zaubern")
 	var getroffen := await warte_bis(func() -> bool: return held.leben < werte.held_leben, werte.hexer_hieb_ausholen + 0.2)
+	pruefe(_klang_spielt(probe, "hexer_hieb"), "Zum Hieb des Hexers erklingt sein Schwung")
 	pruefe(getroffen and is_equal_approx(werte.held_leben - held.leben, werte.hexer_hieb_schaden)
 			and werte.hexer_hieb_schaden < werte.hexer_zauber_schaden,
 			"Der Hieb des Hexers trifft mit dem Schaden aus den Werten, schwächer als sein Zauber (Schaden %.1f)" % (werte.held_leben - held.leben))
@@ -1908,6 +1927,8 @@ func _teste_hexer_ausweichen() -> void:
 	await _klick("ausweichen")
 	Input.action_release("hoch")
 	var fertig := await warte_bis(func() -> bool: return hexer.zustand != Gegner.Zustand.ZAUBERN, 0.5)
+	pruefe(_klang_spielt(probe, "zauber_entladen") and not _klang_spielt(probe, "hexer_abprall")
+			and not _klang_spielt(probe, "schwer"), "Beim Ausweichen hört man die Entladung ohne Einschlag")
 	await warte(0.3)
 	pruefe(fertig and hexer.gross_wartet > 0.0 and held.leben == werte.held_leben, "Wer im Augenblick des Zaubers ausweicht, bleibt unverletzt")
 
@@ -1966,6 +1987,182 @@ func _teste_wegpunkt() -> void:
 	werte.saeulen = [Vector2.ZERO]
 	werte.arena_tiefe = werte.saeulen_groesse + 1.0
 	pruefe(Gegner.wegpunkt(Vector2(4.0, 0.0), ziel, radius, werte) == Vector2.INF, "Ist keine Seite frei, ist der Weg versperrt")
+
+
+func _teste_enge_saeulenwege() -> void:
+	var werte := KampfWerte.new()
+	var radius: float = werte.brecher_radius
+	var sperre: float = werte.saeulen_groesse * 0.5 + radius + werte.saeulen_abstand * 0.5
+	werte.saeulen = [Vector2(-1.35, 0), Vector2(1.35, 0)]
+	var netz := Saeulenweg.new(werte, radius)
+	var start := Vector2(0, -5)
+	var weg: PackedVector2Array = netz.route(start, Vector2.ZERO)
+	pruefe(not weg.is_empty() and weg[-1].is_equal_approx(Vector2(0, -sperre))
+			and netz.gerade_frei(start, weg[-1]),
+			"Bei überlappenden Säulensperren führt der Weg zum nächsten freien Randpunkt in Hiebweite")
+
+	werte.saeulen = [Vector2(0, -1.1), Vector2(0, 1.1)]
+	netz = Saeulenweg.new(werte, radius)
+	for seite: float in [-1.0, 1.0]:
+		for x: float in [-0.1, 0.0, 0.1]:
+			weg = netz.route(Vector2(4.0 * seite, 0), Vector2(x, 0))
+			pruefe(weg.size() == 1 and weg[0].is_equal_approx(Vector2(sperre * seite, 0)),
+					"Brecher von x=%.1f läuft direkt zum Rand auf seiner Seite bei Held x=%.1f" % [4.0 * seite, x])
+
+	werte.arena_breite = 7.0
+	werte.saeulen = [Vector2(-1.65, 0), Vector2(1.65, 0)]
+	netz = Saeulenweg.new(werte, radius)
+	start = Vector2(1, -4)
+	var ziel := Vector2(1, 4)
+	weg = netz.route(start, ziel)
+	var begehbar: bool = not weg.is_empty() and weg[-1] == ziel
+	var von: Vector2 = start
+	for punkt: Vector2 in weg:
+		begehbar = begehbar and netz.gerade_frei(von, punkt)
+		von = punkt
+	pruefe(netz.gerade_frei(Vector2(0, -4), Vector2(0, 4)) and begehbar,
+			"Die Wegsuche führt durch die schmale freie Spur zwischen zwei Säulen")
+
+
+class Wegzaehler extends Saeulenweg:
+	var planungen: int = 0
+	var zielpruefungen: int = 0
+
+	func _verbinde_ecken(id: int, ort: Vector2) -> void:
+		if id == ZIEL:
+			zielpruefungen += 1
+		super(id, ort)
+
+	func route(von: Vector2, ziel: Vector2, bei_sperre: Callable = Callable()) -> PackedVector2Array:
+		planungen += 1
+		return super(von, ziel, bei_sperre)
+
+
+func _teste_hexer_flieht_sofort() -> void:
+	var werte := KampfWerte.new()
+	werte.saeulen = []
+	var probe := await _neue_probe(false, werte)
+	var start := Vector3(-2.0, 0.0, 0.0)
+	probe.held.position = start + Vector3(werte.hexer_zauber_reichweite + 1.0, 0.0, 0.0)
+	var netz := Wegzaehler.new(werte, werte.hexer_radius)
+	probe._saeulenwege[werte.hexer_radius] = netz
+	var hexer := probe.gegner_erzeugen(Gegner.Art.HEXER, start, true)
+	await physics_frame
+	var geplanter_weg: bool = netz.planungen == 1 and hexer.position.x > start.x
+	var runde: int = hexer._wegrunde
+	probe.held.position = hexer.position + Vector3(3.0, 0.0, 0.0)
+	var abstand: float = hexer.position.distance_to(probe.held.position)
+	await physics_frame
+	pruefe(geplanter_weg and hexer._wegrunde == runde and netz.planungen == 2
+			and hexer.position.distance_to(probe.held.position) > abstand,
+			"Der Hexer wechselt im nächsten Physikschritt von Annäherung zu Flucht, noch in derselben Wegrunde")
+	await physics_frame
+	pruefe(hexer._wegrunde == runde and netz.planungen == 2,
+			"Im selben Laufmodus wartet der Hexer mit der Neuplanung bis zur nächsten Wegrunde")
+
+
+func _teste_hexer_an_fluchtgrenze() -> void:
+	var werte := KampfWerte.new()
+	werte.saeulen = []
+	var probe := await _neue_probe(false, werte)
+	probe.hexer_zaubert = false
+	probe.held.position = Vector3.LEFT * werte.hexer_fluchtabstand
+	var netz := Wegzaehler.new(werte, werte.hexer_radius)
+	probe._saeulenwege[werte.hexer_radius] = netz
+	var hexer := probe.gegner_erzeugen(Gegner.Art.HEXER, Vector3.ZERO, true)
+	var runde: int = -1
+	var vorher: int = 0
+	var spitze: int = 0
+	var wechsel: int = 0
+	for schritt: int in 120:
+		var modus: Gegner.HexerLaufmodus = hexer._hexer_laufmodus
+		var vor_schritt: int = netz.planungen
+		probe.held.position.x += 2.0 / 60.0
+		await physics_frame
+		if modus != hexer._hexer_laufmodus:
+			wechsel += 1
+		if probe.wegrunde(hexer.weggruppe) != runde:
+			runde = probe.wegrunde(hexer.weggruppe)
+			vorher = vor_schritt
+		spitze = maxi(spitze, netz.planungen - vorher)
+	pruefe(wechsel > 12 and hexer.position.x > 3.5 and spitze == 1,
+			"Bei 2 m/s plant der Hexer trotz %d Wechseln zwischen Ruhe und Flucht nur einmal je Wegrunde (%d Planungen)" % [wechsel, netz.planungen])
+
+
+func _teste_gemeinsame_zielverbindungen() -> void:
+	var werte := KampfWerte.new()
+	werte.saeulen = [Vector2.ZERO]
+	werte.hexer_radius = werte.imp_radius
+	var probe := await _neue_probe(false, werte)
+	var klein := Wegzaehler.new(werte, werte.imp_radius)
+	probe._saeulenwege[werte.imp_radius] = klein
+	var ziel := Vector2(4, 0)
+	var oben: Vector2 = klein.wegpunkt(Vector2(-4, -0.5), ziel)
+	# Ein individuelles Fluchtziel zwischen den Anfragen zum Helden.
+	klein.wegpunkt(Vector2(4, 0), Vector2(-4, 1))
+	var unten: Vector2 = probe.saeulenweg(werte.hexer_radius).wegpunkt(Vector2(-4, 0.5), ziel)
+	pruefe(klein.zielpruefungen == 2 and oben.y < 0 and unten.y > 0,
+			"Imp und Hexer teilen die Zielprüfung auch nach einem Fluchtziel und wählen jeweils ihre eigene freie Seite")
+	var breiter: Vector2 = probe.saeulenweg(werte.brecher_radius).wegpunkt(Vector2(-4, 0.5), ziel)
+	pruefe(breiter.y > unten.y and klein.zielpruefungen == 2, "Der Brecher verwendet die Ecken für seinen eigenen Radius")
+	var neu := Vector2(4, -1.5)
+	var weg: PackedVector2Array = klein.route(Vector2(-4, 0.5), neu)
+	pruefe(klein.zielpruefungen == 3 and not weg.is_empty() and weg[-1] == neu and weg[0].y < 0,
+			"Schon im selben Physikschritt hat ein verschobenes Ziel eigene Verbindungen und eine neue Route")
+
+
+func _teste_wegtakt() -> void:
+	var werte := KampfWerte.new()
+	werte.saeulen = []
+	var probe := await _neue_probe(false, werte)
+	probe.held.position = Vector3(9, 0, 0)
+	var netz := Wegzaehler.new(werte, werte.brecher_radius)
+	probe._saeulenwege[werte.brecher_radius] = netz
+	for i: int in 4:
+		probe.gegner_erzeugen(Gegner.Art.BRECHER, Vector3(-9, 0, -6 + 4 * i), true)
+	await warte(0.2)
+	# Auch ohne Aktualisierung im Renderprozess muss der Planungstakt weiterlaufen.
+	probe.set_process(false)
+	var vorher: int = netz.planungen
+	var spitze: int = 0
+	for i: int in 60:
+		probe.held.position.z = sin(i * 0.1) * 2.0
+		var vor_schritt: int = netz.planungen
+		await physics_frame
+		spitze = maxi(spitze, netz.planungen - vor_schritt)
+	pruefe(netz.planungen - vorher == 12 and spitze == 1,
+			"Vier Verfolger planen auch ohne Render-Updates je dreimal pro Spielsekunde in versetzten Physikschritten (%d Planungen)" % (netz.planungen - vorher))
+	probe.held.position.z = 5.0
+	await warte(0.35)
+	var ziel := Vector2(probe.held.position.x, probe.held.position.z)
+	var aktuell: bool = true
+	for einer: Gegner in probe.gegner:
+		aktuell = aktuell and not einer._route.is_empty() and einer._route[-1] == ziel
+	pruefe(aktuell, "Alle vier Gegner folgen spätestens in der nächsten Wegrunde dem versetzten Helden")
+
+
+func _teste_imp_folgt_laufendem_helden() -> void:
+	var normal: float = await _mittlerer_imp_abstand(false)
+	var je_bild: float = await _mittlerer_imp_abstand(true)
+	pruefe(normal <= je_bild + 0.001,
+			"Auf freier Strecke folgt der Imp so dicht wie bei einer Planung je Bild (%.3f m gegenüber %.3f m)" % [normal, je_bild])
+
+
+func _mittlerer_imp_abstand(plant_je_bild: bool) -> float:
+	var werte := KampfWerte.new()
+	werte.saeulen = []
+	werte.imp_ansturm_ab = werte.imp_angriffsabstand + 1.0
+	var probe := await _neue_probe(false, werte)
+	probe.held.position = Vector3(0, 0, -8)
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, Vector3(-3.0, 0.0, -8.0), true)
+	var abstand: float = 0.0
+	for i: int in 150:
+		probe.held.position.z += 6.5 / 60.0
+		if plant_je_bild:
+			imp._wegrunde = -1
+		await physics_frame
+		abstand += imp.position.distance_to(probe.held.position)
+	return abstand / 150.0
 
 
 func _teste_versperrter_weg() -> void:
@@ -2042,6 +2239,202 @@ func _teste_umgehen_an_der_wand() -> void:
 		return brecher.greift_an(), zeit)
 	pruefe(greift_an and kleinstes_z[0] < saeule.y - werte.saeulen_groesse * 0.5 and brecher.position.x < saeule.x - werte.saeulen_groesse * 0.5,
 			"Steht die Säule an der Wand, läuft der Brecher über die freie Seite und greift den Helden an (in höchstens %.1f s)" % zeit)
+
+
+func _teste_saeulenreihe() -> void:
+	var werte := KampfWerte.new()
+	# Die Lücken zwischen den Säulen sind für den Brecher zu schmal.
+	werte.saeulen = [Vector2.ZERO, Vector2(0.0, -2.7), Vector2(0.0, 2.7)]
+	var probe := await _neue_probe(false, werte)
+	probe.held.position = Vector3(4.0, 0.0, 0.0)
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, Vector3(-4.0, 0.0, 0.0), true)
+	var greift_an := await warte_bis(func() -> bool: return brecher.greift_an(), 7.0)
+	pruefe(greift_an and brecher.position.x > 0.0, "Der Brecher umläuft die ganze Säulenreihe und erreicht den Helden")
+	werte.saeulen = [Vector2(7.0, 4.0)]
+	probe.baue_raum_neu()
+	var ziel := Vector2(4.0, 0.0)
+	pruefe(probe.saeulenweg(brecher.radius).wegpunkt(Vector2(-4.0, 0.0), ziel) == ziel,
+			"Nach einem Raumwechsel ist der Weg an der Stelle der früheren Säulenreihe wieder frei")
+
+
+func _teste_brecher_in_schmaler_spur() -> void:
+	var werte := KampfWerte.new()
+	werte.arena_breite = 7.0
+	werte.saeulen = [Vector2(-1.65, 0), Vector2(1.65, 0)]
+	var probe := await _neue_probe(false, werte)
+	probe.held.position = Vector3(1, 0, 4)
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, Vector3(1, 0, -4), true)
+	brecher.gross_wartet = 6.0
+	var greift_an: bool = await warte_bis(func() -> bool: return brecher.greift_an(), 6.0)
+	var sperre: float = werte.saeulen_groesse * 0.5 + brecher.radius + werte.saeulen_abstand * 0.5
+	pruefe(greift_an and brecher.position.z > sperre,
+			"Der Brecher durchquert die schmale freie Spur und greift an (Ende %s)" % brecher.position)
+
+
+func _teste_ueberlappende_sperren() -> void:
+	var werte := KampfWerte.new()
+	werte.arena_breite = 7.0
+	werte.saeulen = [Vector2(-1.35, 0), Vector2(1.35, 0)]
+	var probe := await _neue_probe(false, werte)
+	probe.held.position = Vector3(0, 0, -0.2)
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, Vector3(0, 0, 5), true)
+	brecher.gross_wartet = 6.0
+	var angriff: bool = await warte_bis(func() -> bool: return brecher.greift_an(), 5.0)
+	pruefe(angriff and brecher.position.z > 0.0,
+			"Bei unerreichbarem Zielrand greift der Brecher von der erreichbaren Seite an")
+
+	werte = KampfWerte.new()
+	werte.saeulen = [Vector2(-1.5, 0), Vector2(1.5, 0)]
+	probe = await _neue_probe(false, werte)
+	probe.held.position = Vector3(1, 0, 4)
+	brecher = probe.gegner_erzeugen(Gegner.Art.BRECHER, Vector3.ZERO, true)
+	brecher.gross_wartet = 6.0
+	angriff = await warte_bis(func() -> bool: return brecher.greift_an(), 5.0)
+	pruefe(angriff and brecher.position.z > 1.6,
+			"Der Brecher verlässt beide Sperren zwischen den Säulen und erreicht den Helden")
+
+	# Die Säule sperrt den Raum in voller Breite. Ecken gibt es keine, der
+	# fernere Nordrand ist nur auf gerader Strecke erreichbar.
+	werte = KampfWerte.new()
+	werte.arena_breite = 4.2
+	werte.saeulen = [Vector2.ZERO]
+	var nordrand := Vector2(1.2, werte.saeulen_groesse * 0.5 + werte.brecher_radius + werte.saeulen_abstand * 0.5)
+	var weg: PackedVector2Array = Saeulenweg.new(werte, werte.brecher_radius).route(Vector2(1.2, 5), Vector2(1.2, -0.2))
+	probe = await _neue_probe(false, werte)
+	probe.held.position = Vector3(1.2, 0, -0.2)
+	brecher = probe.gegner_erzeugen(Gegner.Art.BRECHER, Vector3(1.2, 0, 5), true)
+	angriff = await warte_bis(func() -> bool: return brecher.greift_an(), 5.0)
+	pruefe(weg.size() == 1 and weg[0].is_equal_approx(nordrand) and angriff and brecher.position.z >= nordrand.y - 0.01,
+			"Ist nur der fernere Zielrand gerade erreichbar, rückt der Brecher bis dorthin vor und greift an (Weg %s)" % weg)
+
+	# Vom Start aus führt jede gerade Strecke zu einer Kante auf eine der
+	# beiden Säulen zu. Frei ist nur ein schräger Ausstieg von der Fläche weg.
+	werte = KampfWerte.new()
+	werte.saeulen = [Vector2.ZERO, Vector2(2.3, -2.75)]
+	probe = await _neue_probe(false, werte)
+	probe.held.position = Vector3(4, 0, 5)
+	brecher = probe.gegner_erzeugen(Gegner.Art.BRECHER, Vector3(0.95, 0, -1.55), true)
+	brecher.gross_wartet = 6.0
+	angriff = await warte_bis(func() -> bool: return brecher.greift_an(), 6.0)
+	pruefe(angriff, "Zwischen überlappenden Sperren findet der Brecher einen schrägen Ausstieg und erreicht den Helden (Ende %s)" % brecher.position)
+
+
+func _teste_ansturm_vor_saeule() -> void:
+	var werte := KampfWerte.new()
+	werte.saeulen = [Vector2.ZERO]
+	var probe := await _neue_probe(false, werte)
+	probe.held.position = Vector3(-1.7, 0.0, 0.0)
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, Vector3(2.0, 0.0, 0.0), true)
+	imp._abklingzeit = 0.0
+	var verfrueht: Array[bool] = [false]
+	var trifft := await warte_bis(func() -> bool:
+		if imp.zustand == Gegner.Zustand.ANKUENDIGEN and not imp._hindernis_zum(probe.held).is_empty():
+			verfrueht[0] = true
+		return probe.held.leben < werte.held_leben, 4.0)
+	pruefe(trifft and not verfrueht[0], "Der Imp umläuft die Deckung vor seinem Angriff und trifft den Helden")
+
+
+func _teste_ansturm_bei_held_an_saeule() -> void:
+	var werte := KampfWerte.new()
+	werte.saeulen = [Vector2.ZERO]
+	var probe := await _neue_probe(false, werte)
+	probe.held.position = Vector3.LEFT * (werte.saeulen_groesse * 0.5 + werte.held_radius)
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, probe.held.position + Vector3.LEFT * 3.8, true)
+	imp._abklingzeit = 0.0
+	await physics_frame
+	pruefe(imp.zustand == Gegner.Zustand.ANKUENDIGEN,
+			"Der Imp stürmt aus 3,8 m an, wenn der Held mit dem Rücken an der Säule steht")
+
+
+func _teste_ansturm_mit_hindernis_hinter_held() -> void:
+	for mit_saeule: bool in [true, false]:
+		var werte := KampfWerte.new()
+		werte.saeulen = []
+		if mit_saeule:
+			werte.saeulen.append(Vector2.ZERO)
+		var probe := await _neue_probe(false, werte)
+		var held_x: float = -werte.saeulen_groesse * 0.5 - 1.1 if mit_saeule else werte.arena_breite * 0.5 - 0.8
+		probe.held.position = Vector3(held_x, 0, 0)
+		var imp := probe.gegner_erzeugen(Gegner.Art.IMP, probe.held.position + Vector3.LEFT * 4.0, true)
+		imp._abklingzeit = 0.0
+		var freie_bahn: bool = imp._weg_frei(probe.held.position) \
+				and not imp._weg_frei(imp.position + Vector3.RIGHT * werte.imp_sprung_weite)
+		var ansturm: bool = await warte_bis(func() -> bool:
+			return imp.zustand == Gegner.Zustand.ANKUENDIGEN, 0.2)
+		pruefe(freie_bahn and ansturm, "Der Imp kündigt den Ansturm an, wenn %s erst hinter dem Helden liegt" %
+				("die Säule" if mit_saeule else "die Wand"))
+
+
+func _teste_gedraenge_an_saeule() -> void:
+	var werte := KampfWerte.new()
+	werte.saeulen = [Vector2.ZERO]
+	var probe := await _neue_probe(false, werte)
+	probe.rng.seed = 713
+	probe.held.position = Vector3(1.62, 0.0, -4.6)
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, Vector3(1.62, 0.0, 1.6), true)
+	var nachbar := probe.gegner_erzeugen(Gegner.Art.IMP, Vector3(2.85, 0.0, 0.2), true)
+	nachbar.set_physics_process(false)
+	var min_x: Array[float] = [brecher.position.x]
+	var greift_an := await warte_bis(func() -> bool:
+		min_x[0] = minf(min_x[0], brecher.position.x)
+		return brecher.greift_an(), 3.0)
+	var sperre: float = werte.saeulen_groesse * 0.5 + brecher.radius + werte.saeulen_abstand * 0.5
+	pruefe(greift_an and min_x[0] >= sperre - 0.01, "Beim Vorbeilaufen hält der Brecher auch neben einem anderen Gegner Abstand zur Säule (x = %.2f)" % min_x[0])
+
+	# Jetzt belegt der Imp den geplanten Weg direkt neben der Säule.
+	brecher.position = Vector3(1.62, 0.0, 3.8)
+	brecher.zustand = Gegner.Zustand.JAGEN
+	nachbar.position.x = brecher.position.x
+	await _pruefe_besetzten_durchgang(brecher, nachbar, sperre)
+
+
+func _teste_brecher_vor_besetztem_durchgang() -> void:
+	var werte := KampfWerte.new()
+	werte.saeulen = [Vector2.ZERO]
+	var probe := await _neue_probe(false, werte)
+	probe.held.position = Vector3(1.62, 0.0, -5.0)
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, Vector3(1.62, 0.0, 3.8), true)
+	var nachbar := probe.gegner_erzeugen(Gegner.Art.IMP, Vector3(1.90, 0.0, 1.10), true)
+	nachbar.set_physics_process(false)
+	var sperre: float = werte.saeulen_groesse * 0.5 + brecher.radius + werte.saeulen_abstand * 0.5
+	await _pruefe_besetzten_durchgang(brecher, nachbar, sperre)
+
+
+func _pruefe_besetzten_durchgang(brecher: Gegner, nachbar: Gegner, sperre: float) -> void:
+	var vorher: Vector3 = brecher.position
+	var abstand: float = INF
+	var kreuzung: float = -INF
+	for i: int in 361:
+		var ort: Vector3 = brecher.position
+		abstand = minf(abstand, maxf(absf(ort.x), absf(ort.z)))
+		if vorher.z > nachbar.position.z and ort.z <= nachbar.position.z:
+			var anteil: float = inverse_lerp(vorher.z, ort.z, nachbar.position.z)
+			kreuzung = lerpf(vorher.x, ort.x, anteil)
+		if brecher.greift_an() or i == 360:
+			break
+		vorher = ort
+		await physics_frame
+	pruefe(brecher.greift_an() and brecher.position.z < -1.0 and abstand >= sperre - 0.002
+			and (kreuzung <= -sperre + 0.002 or kreuzung > nachbar.position.x) and is_finite(kreuzung),
+			"Der Brecher passiert den Imp bei %s mit Säulenabstand %.3f m und greift binnen 6 s an (Kreuzung x = %.3f, Ende %s)" %
+			[nachbar.position, abstand, kreuzung, brecher.position])
+
+
+## Der zweite Körper versperrt auch den seitlichen Schritt. Erst schräg
+## zurück kann der Brecher die Gruppe außen umrunden.
+func _teste_brecher_in_engstelle() -> void:
+	var werte := KampfWerte.new()
+	werte.saeulen = [Vector2.ZERO]
+	var probe := await _neue_probe(false, werte)
+	probe.rng.seed = 713
+	probe.held.position = Vector3(1.62, 0.0, -5.0)
+	var start := Vector3(1.62, 0.0, 0.6)
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, start, true)
+	for versatz: Vector3 in [Vector3(0.0, 0.0, -1.23), Vector3(1.17, 0.0, -0.35)]:
+		var imp := probe.gegner_erzeugen(Gegner.Art.IMP, start + versatz, true)
+		imp.set_physics_process(false)
+	var greift_an := await warte_bis(func() -> bool: return brecher.greift_an(), 7.0)
+	pruefe(greift_an and brecher.position.z < 0.0, "Ein Brecher verlässt die von zwei Imps besetzte Engstelle an der Säule und erreicht den Helden")
 
 
 ## Ein Hexer in Reichweite hinter einer Säule zaubert nicht. Er sucht einen
@@ -2143,6 +2536,7 @@ func _teste_zauber_treffer() -> void:
 	await physics_frame
 	var klein: float = hexer._zauberkugel.scale.x
 	var tief: float = hexer._wirken_klang.pitch_scale
+	var laut: float = hexer._wirken_klang.volume_db
 	var hand: Vector3 = hexer._zauber_effekt.global_position - hexer.global_position
 	pruefe(hexer._zauber_effekt.visible and hexer._zauber_sog.emitting and hexer._wirken_klang.playing and hand.y > 0.5 and hand.length() < 2.0,
 			"Mit dem Zauber beginnen der Effekt am Hexer und der Klang des Wirkens")
@@ -2157,11 +2551,17 @@ func _teste_zauber_treffer() -> void:
 	hexer._wirken_klang.stop()
 	hexer._wirken_klang.finished.emit()
 	pruefe(hexer._wirken_klang.playing, "Endet der Klang des Wirkens vor der Wirkzeit, beginnt er von vorn")
+	await warte_bis(func() -> bool: return hexer._zeit >= werte.hexer_wirkzeit * 0.96, 0.25)
+	pruefe(hexer._wirken_klang.playing and hexer._wirken_klang.volume_db < laut - 15.0
+			and _effekte(probe, KampfProbe.GRUPPE_STRAHL).is_empty() and not _klang_spielt(probe, "zauber_entladen"),
+			"Kurz vor dem Strahl wird die Beschwörung leise, ohne dass der Zauber vorzeitig losgeht")
 	var getroffen := await warte_bis(func() -> bool: return held.leben < werte.held_leben, werte.hexer_wirkzeit * 0.1 + 0.2)
 	var strahlen := _effekte(probe, KampfProbe.GRUPPE_STRAHL)
 	var einschlaege := _effekte(probe, KampfProbe.GRUPPE_EINSCHLAG)
 	pruefe(getroffen and strahlen.size() == 1 and einschlaege.size() == 1 and _klang_spielt(probe, "zauber_entladen"),
 			"Am Ende der Wirkzeit erscheinen ein Strahl und ein Einschlag, und der Klang des Entladens spielt")
+	pruefe(_klang_spielt(probe, "schwer") and not _klang_spielt(probe, "hexer_abprall"),
+			"Trifft der Zauber, hört man den Treffer am Helden und keinen Stein")
 	if strahlen.size() == 1 and einschlaege.size() == 1:
 		var enden := _strahl_enden(strahlen[0])
 		var ziel: Vector3 = held.position + Vector3(0.0, Gegner.ZAUBER_HOEHE, 0.0)
@@ -2192,6 +2592,8 @@ func _teste_zauber_deckung() -> void:
 	pruefe(fertig and strahlen.size() == 1 and abpraller.size() == 1 and _effekte(probe, KampfProbe.GRUPPE_EINSCHLAG).is_empty()
 			and _klang_spielt(probe, "zauber_entladen"),
 			"Hält eine Säule den Zauber auf, erscheinen Strahl und Abprall, aber kein Einschlag am Helden")
+	pruefe(_klang_spielt(probe, "hexer_abprall") and not _klang_spielt(probe, "schwer"),
+			"An der Säule erklingt Stein, der Trefferklang des Helden bleibt aus")
 	if strahlen.size() == 1 and abpraller.size() == 1:
 		var flaeche := Vector3(saeule.x + werte.saeulen_groesse * 0.5, Gegner.ZAUBER_HOEHE, saeule.y)
 		var ende: Vector3 = _strahl_enden(strahlen[0])[1]
@@ -2231,6 +2633,79 @@ func _teste_zauber_abbruch() -> void:
 	pruefe(hexer.zustand == Gegner.Zustand.TOT and _effekte(probe, KampfProbe.GRUPPE_VERPUFFEN).size() == 1
 			and not hexer._zauber_effekt.visible and not hexer._wirken_klang.playing,
 			"Stirbt der Hexer im Zauber, verpufft er ebenso")
+	pruefe(_klang_spielt(probe, "hexer_tod") and _klang_spielt(probe, "zauber_abbruch")
+			and not _klang_spielt(probe, "hexer_schmerz"), "Beim Tod im Zauber hört man Abbruch und Tod ohne zusätzlichen Schmerzlaut")
+
+
+func _teste_hexer_klaenge(nur_platzhalter: bool) -> void:
+	var werte := KampfWerte.new()
+	if nur_platzhalter:
+		werte.geraeusch_dateien.clear()
+	var probe := await _neue_probe(false, werte)
+	var klaenge := probe.geraeusche._klaenge
+	if nur_platzhalter:
+		for schluessel: String in ["hexer_abprall", "hexer_hieb", "hexer_schmerz", "hexer_tod"]:
+			pruefe(klaenge.values().count(klaenge[schluessel]) == 1, "Eigener Platzhalter für " + schluessel)
+	var links := probe.gegner_erzeugen(Gegner.Art.HEXER, Vector3.LEFT * 8.0, true)
+	var rechts := probe.gegner_erzeugen(Gegner.Art.HEXER, Vector3.RIGHT * 8.0, true)
+	await _bis_zauber(links)
+	await _bis_zauber(rechts)
+	pruefe(links._wirken_klang.playing and rechts._wirken_klang.playing
+			and links._wirken_klang.global_position.x < 0 and rechts._wirken_klang.global_position.x > 0,
+			"Beide Beschwörungen spielen gleichzeitig am Ort ihres Hexers")
+	var stimmen: Array[AudioStream] = [links._wirken_klang.stream, rechts._wirken_klang.stream]
+	var gemeinsam_db: float = rechts._wirken_klang.volume_db
+	links.nimm_treffer(1.0, Vector3.RIGHT, 0.0, 0)
+	pruefe(not links._wirken_klang.playing and rechts._wirken_klang.playing,
+			"Ein Abbruch beendet nur die eigene Beschwörung")
+	await physics_frame
+	await physics_frame
+	pruefe(absf(rechts._wirken_klang.volume_db - gemeinsam_db - 3.0) < 0.1,
+			"Zwei Hexer teilen den Pegel, nach dem Abbruch gewinnt der zweite rund 3 dB zurück")
+	await _bis_zauber(links, probe.werte.hexer_taumeln + 0.5)
+	stimmen.append(links._wirken_klang.stream)
+	pruefe(stimmen[0] != stimmen[1] and stimmen[0] != stimmen[2] and stimmen[1] != stimmen[2],
+			"Drei aufeinanderfolgende Beschwörungen spielen drei verschiedene Streams")
+	for klang: String in Geraeusche.WIRKEN:
+		pruefe(klaenge[klang] in stimmen, "In drei Beschwörungen spielt auch " + klang)
+	var vorher: int = probe.geraeusche._naechster
+	for i: int in 5:
+		probe.geraeusche.spiele("zauber_entladen")
+	pruefe(probe.geraeusche._naechster == (vorher + 1) % Geraeusche.SPIELER_ANZAHL,
+			"Fünf gleichzeitige Entladungen belegen nur einen Spieler")
+	var neu := probe.gegner_erzeugen(Gegner.Art.HEXER, Vector3.FORWARD * 4.0, true)
+	var zufallsstand: int = probe.rng.state
+	neu.nimm_treffer(1.0, Vector3.RIGHT, 0.0, 0)
+	pruefe(_klang_spielt(probe, "hexer_schmerz") and probe.rng.state == zufallsstand,
+			"Ein Treffer außerhalb des Zaubers löst den Schmerzlaut aus und lässt den Kampfzufall unverändert")
+
+
+func _teste_hexer_pegel() -> void:
+	var probe := await _neue_probe(false)
+	var ton := probe.geraeusche
+	for klang: String in ["zauber_entladen", "zauber_abbruch", "hexer_hieb"]:
+		var leise: float = -6.0 if klang == "zauber_entladen" else -3.0
+		for leise_zuerst: bool in [true, false]:
+			await physics_frame
+			var vorher: int = ton._naechster
+			ton.spiele(klang, 1.0, leise if leise_zuerst else 0.0)
+			var spieler: AudioStreamPlayer = ton._spieler[vorher]
+			var erster_pegel: float = probe.werte.lautstaerke_db + (leise if leise_zuerst else 0.0)
+			pruefe(is_equal_approx(spieler.volume_db, erster_pegel), "%s startet mit dem angeforderten Pegel %.1f dB" % [klang, erster_pegel])
+			var tonhoehe: float = spieler.pitch_scale
+			ton.spiele(klang, 1.0, 0.0 if leise_zuerst else leise)
+			pruefe(ton._naechster == (vorher + 1) % Geraeusche.SPIELER_ANZAHL
+					and spieler.playing and spieler.stream == ton._klaenge[klang]
+					and spieler.pitch_scale == tonhoehe and is_equal_approx(spieler.volume_db, probe.werte.lautstaerke_db),
+					"%s spielt im selben Schritt einmal mit dem höheren Pegel (%s zuerst)" % [klang, "leise" if leise_zuerst else "laut"])
+	await physics_frame
+	var index: int = ton._naechster
+	ton.spiele("zauber_entladen", 1.0, -6.0)
+	ton.spiele("hexer_abprall")
+	ton.spiele("zauber_entladen", 1.0, -6.0)
+	pruefe(ton._naechster == (index + 2) % Geraeusche.SPIELER_ANZAHL
+			and is_equal_approx(ton._spieler[index].volume_db, probe.werte.lautstaerke_db - 6.0),
+			"Zwei Treffer an der Säule teilen sich eine leise Entladung, der Abprall spielt getrennt")
 
 
 ## Fehlerfall: Fehlt die Datei eines Klangs, nennt eine Meldung den Pfad, und
@@ -2447,6 +2922,12 @@ func _teste_rollen(mit_figur: bool) -> void:
 					func(netz: Node) -> bool: return (netz as MeshInstance3D).material_overlay == null)
 			pruefe(netze.size() > 1 and ohne_faerbung.is_empty(), "Jedes Netz der Figur samt Klinge trägt die Färbung (ohne: %d von %d)" % [
 					ohne_faerbung.size(), netze.size()])
+			if werte.held_figur.get_file() == "held_nachhut.scn":
+				var skelett := held.figur.find_child("GeneralSkeleton", true, false) as Skeleton3D
+				var montur := held.figur.find_child("Nachhut", true, false) as MeshInstance3D
+				pruefe(skelett != null and montur != null and montur.skin != null
+						and montur.get_node_or_null(montur.skeleton) == skelett,
+						"Die Montur der Nachhut ist an das Skelett des Helden gebunden")
 	else:
 		print("  --      Figur und Bibliotheken fehlen (%s), geprüft wird nur die Rolle" % werte.held_figur)
 

@@ -91,6 +91,10 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T51](T51.md) | Animationen des Hexers | 4b | P2 | done |
 | [T52](T52.md) | Zauber des Hexers: Effekt und Geräusch | 4b | P2 | done |
 | [T53](T53.md) | Gegner umgehen Säulen, Hexer zaubert nur mit Sicht | 4b | P1 | done |
+| [T72](T72.md) | Eigene Klänge für den Hexer | 4b | P2 | done |
+| [T73](T73.md) | Gegner umgehen Säulen auch im Gedränge | 4b | P1 | done |
+| [T74](T74.md) | CPU-Zeit für die Wege von 40 Gegnern senken | 4b | P1 | done |
+| [T75](T75.md) | Held mit der Montur der Nachhut | 4b | P2 | review |
 
 ## Übersicht Phase 4c: Höllenräume
 
@@ -129,9 +133,10 @@ T29 ──┬──► T32 ──┬──► T38 ──► T39 ─────�
 T39 ──► T44 ──┬──► T45
               └──► T46 ──┬──► T47
                          └──► T48 ──► T49 ──┬──► T50 ──► T51
-                                            ├──► T52
-                                            └──► T53
+                                            ├──► T52 ──► T72
+                                            └──► T53 ──► T73 ──► T74
 
+T17 ──► T75
 T03
 T13
 T04 ──► T12 ──► T05

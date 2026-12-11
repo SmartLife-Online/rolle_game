@@ -61,10 +61,15 @@ var _warteschlange: Array[Gegner.Art] = []
 var _gegner_figuren: Dictionary[int, Figur] = {}
 var _erscheinen_rest: float = 0.0
 var _spielzeit: float = 0.0
+var _wegzeit: float = 0.0
 var _echtzeit: float = 0.0
 var _feuer: Array[OmniLight3D] = []
 ## Alle Knoten des Raums, damit baue_raum_neu() ihn ersetzen kann.
 var _raum_knoten: Array[Node] = []
+var _saeulenwege: Dictionary[float, Saeulenweg] = {}
+## Vier versetzte Gruppen verteilen die Planung über die Spielsekunde.
+const WEGGRUPPEN: int = 4
+var _naechste_weggruppe: int = 0
 var _leben_balken: ProgressBar
 var _glut_balken: ProgressBar
 var _glut_text: Label
@@ -141,6 +146,11 @@ func _process(delta: float) -> void:
 	_spielablauf(delta)
 
 
+func _physics_process(delta: float) -> void:
+	if _spiel_laeuft():
+		_wegzeit += delta
+
+
 ## Läuft der Spielablauf samt Spielzeit weiter?
 func _spiel_laeuft() -> bool:
 	return _probestand_fehler.is_empty() and held.zustand != Held.Zustand.TOT
@@ -182,7 +192,18 @@ func baue_raum_neu() -> void:
 		knoten.queue_free()
 	_raum_knoten.clear()
 	_feuer.clear()
+	_saeulenwege.clear()
 	_baue_raum()
+
+
+func saeulenweg(radius: float) -> Saeulenweg:
+	if not _saeulenwege.has(radius):
+		_saeulenwege[radius] = Saeulenweg.new(werte, radius)
+	return _saeulenwege[radius]
+
+
+func wegrunde(gruppe: int) -> int:
+	return floori(_wegzeit * KampfWerte.WEGPRUEFUNGEN_JE_SEKUNDE + float(gruppe) / WEGGRUPPEN)
 
 
 ## Lässt das Geschoss der Feuerlanze von `ort` in `richtung` fliegen. Es gehört
@@ -203,6 +224,8 @@ func entferne_raum_teil(knoten: Node) -> void:
 ## Erzeugt einen Gegner. Ohne `sofort` kündigt er sich erst am Boden an.
 func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Gegner:
 	var neuer := Gegner.new(art, werte, self, 1.0 if rng.randf() < 0.5 else -1.0)
+	neuer.weggruppe = _naechste_weggruppe
+	_naechste_weggruppe = (_naechste_weggruppe + 1) % WEGGRUPPEN
 	neuer.position = Vector3(ort.x, 0.0, ort.z)
 	add_child(neuer)
 	gegner.append(neuer)

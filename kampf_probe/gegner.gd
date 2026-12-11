@@ -12,7 +12,7 @@ extends CharacterBody3D
 ## eine Kugel an seiner Hand. Ein Strahl zeigt am Ende, wo der Zauber
 ## einschlägt: am Helden oder an einem Hindernis. Ein abgebrochener verpufft.
 ##
-## Steht eine Säule im Weg, laufen alle drei um sie herum (wegpunkt()).
+## Stehen Säulen im Weg, laufen alle drei über die freien Ecken des Raums.
 ##
 ## Aussehen: die Figur der Art aus KampfWerte mit einem Clip je Rolle, sonst
 ## Grundformen. Welcher Clip spielt, folgt aus dem Zustand (rolle()).
@@ -21,6 +21,7 @@ signal besiegt(gegner: Gegner)
 
 enum Art { IMP, BRECHER, HEXER }
 enum Zustand { ERSCHEINEN, JAGEN, ANKUENDIGEN, ANGRIFF, ZAUBERN, HIEB, ERHOLEN, TAUMELN, TOT }
+enum HexerLaufmodus { RUHEN, FLUCHT, ANNAEHERUNG, PLATZSUCHE }
 
 const ENTFERNEN_NACH: float = 0.3
 ## So weit innerhalb der Reichweite seines Hiebs bleibt ein Gegner stehen.
@@ -41,10 +42,11 @@ const KUGEL_RADIUS: float = 0.2
 const KUGEL_VOR_DER_HAND: float = 0.2
 const SOG_RADIUS: float = 0.55
 const SOG_DAUER: float = 0.35
-## Tonhöhe des Klangs zu Beginn und am Ende der Wirkzeit: Man hört, wie weit
-## der Zauber ist.
-const WIRKEN_TON_VON: float = 0.8
-const WIRKEN_TON_BIS: float = 1.5
+## Der Anstieg lässt die Stimme tief und verbraucht über zwei Sekunden
+## genau zwei Sekunden der Aufnahme. Danach bleibt Reserve für Trefferstopps.
+const WIRKEN_TON_VON: float = 0.94
+const WIRKEN_TON_BIS: float = 1.06
+const GRUPPE_WIRKEN: StringName = &"hexer_wirken"
 ## So lange zeigt ein stehender Hexer nach einem gewirkten Zauber die Rolle
 ## entladen. Nur Anzeige, wie ENTFERNEN_NACH.
 const ENTLADEN_DAUER: float = 0.5
@@ -56,12 +58,7 @@ const SICHT_PUFFER: float = 0.5
 ## So weit voraus liegt das Ziel eines Gegners, der keinem festen Ort zuläuft:
 ## beim kreisenden Imp und, hinter dem Fluchtabstand, beim weichenden Hexer.
 const VORAUS: float = 1.0
-## Um so viel schrumpft ein Quader für _schneidet(): Ein Weg, der ihn nur
-## berührt, gilt als frei.
-const QUADER_RAND: float = 0.001
-## Eine bereits erreichte Ecke scheidet als nächster Wegpunkt aus.
-const ECKE_ERREICHT: float = 0.05
-
+const AUSWEICHWINKEL: Array[int] = [30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]
 var art: Art
 var werte: KampfWerte
 var probe: KampfProbe
@@ -69,6 +66,7 @@ var zustand: Zustand = Zustand.ERSCHEINEN
 var leben: float
 var max_leben: float
 var radius: float
+var weggruppe: int = 0
 ## Die Figur aus KampfWerte, etwa imp_figur. null bedeutet Grundformen.
 var figur: Figur.Exemplar
 ## Eigene Abklingzeit des großen Angriffs, also von Ansturm, Bodenschlag oder
@@ -106,9 +104,21 @@ var _entladen: float = 0.0
 var _rueckstoss: Vector3 = Vector3.ZERO
 var _blitz: float = 0.0
 var _seite: float = 1.0
+var _hexer_laufmodus: HexerLaufmodus = HexerLaufmodus.RUHEN
+var _routenmodus: HexerLaufmodus = HexerLaufmodus.RUHEN
 ## Umlaufrichtung bei der Platzsuche des Hexers, 0 zu Beginn der Suche.
 var _suchseite: float = 0.0
+var _wegrunde: int = -1
+var _wegenetz: Saeulenweg
+var _route := PackedVector2Array()
+var _wegindex: int = 0
+var _weg_zum_helden: bool = false
 var _sperre_gemeldet: bool = false
+var _vorausschau := KinematicCollision3D.new()
+## Erst zur Seite ausweichen, dann am blockierenden Gegner vorbeilaufen.
+var _ausweichziel: Vector3 = Vector3.INF
+var _vorbeilaufziel: Vector3 = Vector3.INF
+var _ausweichrunde: int = -1
 var _laeuft: bool = false
 ## Trägt die Grundformen oder die Figur. Sein Maßstab staucht beide.
 var _figur: Node3D
@@ -122,7 +132,7 @@ var _arme: Array[MeshInstance3D] = []
 var _zauber_effekt: Node3D
 var _zauberkugel: MeshInstance3D
 var _zauber_sog: CPUParticles3D
-var _wirken_klang: AudioStreamPlayer
+var _wirken_klang: AudioStreamPlayer3D
 ## Knochen der Zauberhand im Skelett der Figur, -1 ohne Figur oder Knochen.
 var _zauberhand: int = -1
 var _erscheinen_marke: MeshInstance3D
@@ -208,7 +218,7 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 func _ready() -> void:
 	_baue_lebensbalken()
 	if art == Art.HEXER:
-		_wirken_klang = probe.geraeusche.neuer_spieler("zauber_wirken")
+		_wirken_klang = AudioStreamPlayer3D.new()
 		# Ein Klang, der kürzer ist als die Wirkzeit, beginnt von vorn.
 		# stop() löst das nicht aus.
 		_wirken_klang.finished.connect(_wirken_klang.play)
@@ -279,117 +289,10 @@ static func rollen_der_art(gegner_art: Art) -> Array[String]:
 	return ["stehen", "laufen", "ankuendigen", "hieb", "erholen", "treffer", "tod"]
 
 
-## Der nächste Punkt auf dem Weg von `von` nach `ziel`, Orte am Boden als
-## (x, z): `ziel` selbst, wenn keine Säule im geraden Weg steht, sonst die Ecke
-## der Säule, über die der Umweg am kürzesten ist. Der Körper hält dabei zur
-## Säule seinen Radius und saeulen_abstand. Ecken hinter einer Wand oder in
-## einer anderen Säule zählen nicht. Führt an einer Säule keine Ecke vorbei,
-## liefert die Suche Vector2.INF und meldet die Säule an den Aufrufer.
+## Einzelne Wegabfrage ohne Szene. Gegner im Spiel teilen das Netz ihres Raums.
 static func wegpunkt(von: Vector2, ziel: Vector2, koerper_radius: float, kampf_werte: KampfWerte,
 		bei_sperre: Callable = Callable()) -> Vector2:
-	var sperre: Vector2 = _sperre(koerper_radius, kampf_werte)
-	var punkt: Vector2 = ziel
-	# Jede Runde weicht einer weiteren Säule aus, die vor dem Wegpunkt steht.
-	for runde in kampf_werte.saeulen.size():
-		var im_weg: int = -1
-		for nr in kampf_werte.saeulen.size():
-			var saeule: Vector2 = kampf_werte.saeulen[nr]
-			if _schneidet(_vor_quader(von, saeule, sperre), _vor_quader(punkt, saeule, sperre), saeule, sperre) \
-					and (im_weg < 0 or von.distance_squared_to(saeule) < von.distance_squared_to(kampf_werte.saeulen[im_weg])):
-				im_weg = nr
-		if im_weg < 0:
-			break
-		var ecke: Vector2 = _ecke_um_saeule(von, punkt, im_weg, koerper_radius, kampf_werte)
-		if ecke == Vector2.INF:
-			if bei_sperre.is_valid():
-				bei_sperre.call(kampf_werte.saeulen[im_weg])
-			return Vector2.INF
-		punkt = ecke
-	return punkt
-
-
-## Halbe Kantenlänge des Quaders um eine Säule, den die Mitte eines Körpers
-## meidet: die Säule, sein Radius und der halbe saeulen_abstand. Die Ecken für
-## den Umweg liegen um den ganzen saeulen_abstand außen und damit frei davor.
-static func _sperre(koerper_radius: float, kampf_werte: KampfWerte) -> Vector2:
-	return Vector2.ONE * (kampf_werte.saeulen_groesse * 0.5 + koerper_radius + kampf_werte.saeulen_abstand * 0.5)
-
-
-static func _arena_grenze(koerper_radius: float, kampf_werte: KampfWerte) -> Vector2:
-	return Vector2(kampf_werte.arena_breite, kampf_werte.arena_tiefe) * 0.5 - Vector2.ONE * koerper_radius
-
-
-## Die Ecke um die Säule `nr`, über die der Weg von `von` nach `ziel` am
-## kürzesten ist. Vector2.INF, wenn keine begehbare Ecke zum Ziel führt.
-static func _ecke_um_saeule(von: Vector2, ziel: Vector2, nr: int, koerper_radius: float, kampf_werte: KampfWerte) -> Vector2:
-	var saeule: Vector2 = kampf_werte.saeulen[nr]
-	var sperre: Vector2 = _sperre(koerper_radius, kampf_werte)
-	var aussen: float = sperre.x + kampf_werte.saeulen_abstand * 0.5
-	var start: Vector2 = _vor_quader(von, saeule, sperre)
-	var ende: Vector2 = _vor_quader(ziel, saeule, sperre)
-	var grenze: Vector2 = _arena_grenze(koerper_radius, kampf_werte)
-	# Die Ecken im Umlauf: Nachbarn in der Liste sind Nachbarn an der Säule.
-	var ecken: Array[Vector2] = []
-	var begehbar: Array[bool] = []
-	# Der kürzeste Weg von jeder Ecke zum Ziel, INF ohne Weg.
-	var rest: Array[float] = []
-	for vorzeichen: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
-		var ecke: Vector2 = saeule + vorzeichen * aussen
-		var frei: bool = absf(ecke.x) <= grenze.x and absf(ecke.y) <= grenze.y
-		for andere: Vector2 in kampf_werte.saeulen:
-			frei = frei and (andere == saeule or _vor_quader(ecke, andere, sperre) == ecke)
-		ecken.append(ecke)
-		begehbar.append(frei)
-		rest.append(ecke.distance_to(ende) if frei and not _schneidet(ecke, ende, saeule, sperre) else INF)
-	# Von Ecke zu Ecke an der Säule entlang. Nach drei Runden kennt jede Ecke
-	# ihren kürzesten Weg, auch den über drei andere.
-	for runde in 3:
-		for ecke_nr in 4:
-			for nachbar: int in [(ecke_nr + 1) % 4, (ecke_nr + 3) % 4]:
-				if begehbar[ecke_nr] and begehbar[nachbar]:
-					rest[ecke_nr] = minf(rest[ecke_nr], ecken[ecke_nr].distance_to(ecken[nachbar]) + rest[nachbar])
-	var beste := Vector2.INF
-	var kuerzester: float = INF
-	for ecke_nr in 4:
-		if not begehbar[ecke_nr] or von.distance_to(ecken[ecke_nr]) <= ECKE_ERREICHT or _schneidet(start, ecken[ecke_nr], saeule, sperre):
-			continue
-		var weg: float = start.distance_to(ecken[ecke_nr]) + rest[ecke_nr]
-		if weg < kuerzester:
-			kuerzester = weg
-			beste = ecken[ecke_nr]
-	return beste
-
-
-## Schneidet die Strecke von `a` nach `b` das Innere des Quaders um `mitte`
-## mit den halben Kantenlängen `halb`? Berühren zählt nicht.
-static func _schneidet(a: Vector2, b: Vector2, mitte: Vector2, halb: Vector2) -> bool:
-	var ein: float = 0.0
-	var aus: float = 1.0
-	for achse in 2:
-		var unten: float = mitte[achse] - halb[achse] + QUADER_RAND
-		var oben: float = mitte[achse] + halb[achse] - QUADER_RAND
-		var strecke: float = b[achse] - a[achse]
-		if is_zero_approx(strecke):
-			if a[achse] <= unten or a[achse] >= oben:
-				return false
-			continue
-		var erster: float = (unten - a[achse]) / strecke
-		var zweiter: float = (oben - a[achse]) / strecke
-		ein = maxf(ein, minf(erster, zweiter))
-		aus = minf(aus, maxf(erster, zweiter))
-	return ein < aus
-
-
-## `punkt`, wenn er außerhalb des Quaders liegt, sonst der nächste Punkt auf
-## dessen Rand. So findet auch ein Körper, der an der Säule lehnt, einen Weg.
-static func _vor_quader(punkt: Vector2, mitte: Vector2, halb: Vector2) -> Vector2:
-	var versatz: Vector2 = punkt - mitte
-	var tiefe: Vector2 = halb - versatz.abs()
-	if tiefe.x <= 0.0 or tiefe.y <= 0.0:
-		return punkt
-	if tiefe.x < tiefe.y:
-		return Vector2(mitte.x + halb.x * (1.0 if versatz.x >= 0.0 else -1.0), punkt.y)
-	return Vector2(punkt.x, mitte.y + halb.y * (1.0 if versatz.y >= 0.0 else -1.0))
+	return Saeulenweg.new(kampf_werte, koerper_radius).wegpunkt(von, ziel, bei_sperre)
 
 
 ## Die Rolle der Animation, allein aus dem Zustand und, beim Jagen, ob sich
@@ -425,7 +328,7 @@ func nimm_treffer(schaden: float, richtung: Vector3, rueckstoss: float, wucht: i
 		return
 	if zustand == Zustand.ZAUBERN:
 		probe.zeige_verpuffen(_zauber_effekt.global_position, ZAUBER_FARBE)
-		probe.geraeusche.spiele("zauber_abbruch")
+		probe.geraeusche.spiele("zauber_abbruch", 1.0, -3.0 if schaden >= leben else 0.0)
 	leben -= schaden
 	_blitz = werte.blitz_dauer
 	_rueckstoss = richtung * rueckstoss / _masse
@@ -433,6 +336,8 @@ func nimm_treffer(schaden: float, richtung: Vector3, rueckstoss: float, wucht: i
 	if leben <= 0.0:
 		_sterben()
 		return
+	if art == Art.HEXER and zustand != Zustand.ZAUBERN:
+		probe.geraeusche.spiele("hexer_schmerz")
 	# Den Zauber des Hexers bricht jeder Treffer ab, gleich mit welcher Wucht.
 	if wucht >= _standfestigkeit or zustand == Zustand.ZAUBERN:
 		if zustand == Zustand.ERHOLEN:
@@ -493,6 +398,9 @@ func _physics_process(delta: float) -> void:
 			if _zeit >= _taumeln:
 				zustand = Zustand.JAGEN
 
+	if zustand != Zustand.JAGEN:
+		_ausweichziel = Vector3.INF
+		_vorbeilaufziel = Vector3.INF
 	velocity = bewegung + _rueckstoss
 	_rueckstoss = _rueckstoss.lerp(Vector3.ZERO, minf(1.0, 8.0 * delta))
 	move_and_slide()
@@ -515,12 +423,13 @@ func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 	if held.zustand == Held.Zustand.TOT:
 		return Vector3.ZERO
 	# Steht eine Säule im Weg, führt die Laufrichtung um sie herum.
-	var lauf: Vector3 = _richtung_nach(held.position)
-	var umweg: bool = not lauf.is_equal_approx(richtung)
+	var lauf: Vector3 = _laufrichtung(held, richtung, abstand)
+	var umweg: bool = _wegindex < _route.size() - 1
 	_drehe_zu(lauf if umweg else richtung)
 	# Der große Angriff hat eine eigene Abklingzeit. Der Imp stürmt zudem nur
 	# aus der Ferne an.
-	var ansturm_zone: bool = art == Art.IMP and abstand >= werte.imp_ansturm_ab
+	var ansturm_zone: bool = art == Art.IMP and abstand >= werte.imp_ansturm_ab and abstand <= _angriffsabstand \
+			and _weg_frei(held.position - richtung * _sprung_trefferabstand())
 	var gross: bool = abstand <= _angriffsabstand and gross_wartet <= 0.0 and (ansturm_zone or art == Art.BRECHER)
 	var hieb: bool = abstand <= _hieb_reichweite + werte.held_radius
 	if (gross or hieb) and _abklingzeit <= 0.0 and probe.angriff_frei():
@@ -534,7 +443,7 @@ func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 	var wunschabstand: float = _hieb_reichweite + werte.held_radius - HIEB_NAEHER
 	if ansturm_zone:
 		wunschabstand = _angriffsabstand * 0.8
-	if abstand > wunschabstand or (ansturm_zone and umweg):
+	if abstand > wunschabstand or umweg:
 		bewegung = lauf * _tempo
 	elif ansturm_zone:
 		# Kreisen, bis ein Angriff frei ist. Das verteilt die Imps um den Helden.
@@ -542,9 +451,11 @@ func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 		var quer := Vector3(-richtung.z, 0.0, richtung.x)
 		if not _weg_frei(position + quer * _seite * VORAUS):
 			_seite = -_seite
-		bewegung = quer * _seite * _tempo * 0.5
-	bewegung += _abstand_zu_anderen() * _tempo
-	return bewegung.limit_length(_tempo)
+		if _weg_frei(position + quer * _seite * VORAUS):
+			bewegung = quer * _seite * _tempo * 0.5
+		else:
+			bewegung = lauf * _tempo
+	return _laufen_mit_abstand(bewegung)
 
 
 ## Der Hexer jagt nicht: Näher als hexer_fluchtabstand weicht er vor dem Helden
@@ -558,56 +469,89 @@ func _halte_abstand(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 		_hieb_beginnen(richtung)
 		return Vector3.ZERO
 	var lauf := Vector3.ZERO
+	var deckung: Node3D
+	var modus: HexerLaufmodus = HexerLaufmodus.ANNAEHERUNG
 	if abstand < werte.hexer_fluchtabstand:
+		modus = HexerLaufmodus.FLUCHT
+	elif abstand <= werte.hexer_zauber_reichweite:
+		deckung = _hindernis_zum(held).get("collider") as Node3D
+		if deckung == null:
+			modus = HexerLaufmodus.RUHEN
+		elif abstand <= werte.hexer_fluchtabstand + SICHT_PUFFER + _hexer_suchschritt():
+			modus = HexerLaufmodus.PLATZSUCHE
+	if modus != _hexer_laufmodus:
+		_hexer_laufmodus = modus
 		_suchseite = 0.0
-		lauf = _richtung_nach(_fluchtziel(-richtung, werte.hexer_fluchtabstand - abstand + VORAUS))
-	elif abstand > werte.hexer_zauber_reichweite:
-		_suchseite = 0.0
-		lauf = _richtung_nach(held.position)
-	elif not _hindernis_zum(held).is_empty():
-		# Platzsuche: um das Hindernis herum, bis er den Helden sieht, aber nicht
-		# näher heran als bis kurz vor den Fluchtabstand.
-		lauf = _richtung_nach(held.position)
-		if abstand < werte.hexer_fluchtabstand + SICHT_PUFFER and lauf != Vector3.ZERO:
-			var quer := Vector3(-richtung.z, 0.0, richtung.x)
-			if _suchseite == 0.0:
-				_suchseite = -1.0 if quer.dot(lauf) < 0.0 else 1.0
-			var voraus: Vector3 = position + quer * _suchseite * VORAUS
-			var grenze: Vector2 = _arena_grenze(radius, werte)
-			if absf(voraus.x) > grenze.x or absf(voraus.z) > grenze.y:
-				_suchseite = -_suchseite
-			lauf = _richtung_nach(position + quer * _suchseite * VORAUS)
-	else:
-		_suchseite = 0.0
-		if gross_wartet <= 0.0 and probe.hexer_zaubert:
-			_zauber_beginnen(richtung, abstand, held)
-			return Vector3.ZERO
+		_ausweichziel = Vector3.INF
+		_vorbeilaufziel = Vector3.INF
+		_ausweichrunde = -1
+	if modus != HexerLaufmodus.RUHEN:
+		lauf = _laufrichtung(held, richtung, abstand, deckung)
+	elif gross_wartet <= 0.0 and probe.hexer_zaubert:
+		_zauber_beginnen(richtung, abstand, held)
+		return Vector3.ZERO
 	# Er blickt dorthin, wohin er läuft, im Stehen zum Helden.
 	_drehe_zu(richtung if lauf == Vector3.ZERO else lauf)
-	var bewegung: Vector3 = lauf * _tempo + _abstand_zu_anderen() * _tempo
-	return bewegung.limit_length(_tempo)
+	return _laufen_mit_abstand(lauf * _tempo)
 
 
-## Liegt das Fluchtziel in einer Säule, führt der Umweg zu ihrer fernen Seite.
-func _fluchtziel(flucht: Vector3, weite: float) -> Vector3:
-	var ziel: Vector3 = position + flucht * weite
-	var sperre: Vector2 = _sperre(radius, werte)
-	for saeule: Vector2 in werte.saeulen:
-		var versatz := Vector2(ziel.x, ziel.z) - saeule
-		if absf(versatz.x) < sperre.x and absf(versatz.y) < sperre.y:
-			var bis_x: float = (signf(flucht.x) * sperre.x - versatz.x) / flucht.x if flucht.x != 0.0 else INF
-			var bis_z: float = (signf(flucht.z) * sperre.y - versatz.y) / flucht.z if flucht.z != 0.0 else INF
-			ziel += flucht * (minf(bis_x, bis_z) + QUADER_RAND)
-	return ziel
-
-
-## Laufrichtung zum Ziel, um Säulen herum (wegpunkt()). Null am Ziel oder bei gesperrtem Weg.
-func _richtung_nach(ziel: Vector3) -> Vector3:
-	var punkt: Vector2 = wegpunkt(Vector2(position.x, position.z), Vector2(ziel.x, ziel.z), radius, werte, _melde_sperre)
-	if punkt == Vector2.INF:
+## Zwischen zwei Wegentscheidungen kann der Gegner mehrere Ecken passieren.
+func _laufrichtung(held: Held, richtung: Vector3, abstand: float, deckung: Node3D = null) -> Vector3:
+	var ort := Vector2(position.x, position.z)
+	var heldenort := Vector2(held.position.x, held.position.z)
+	var netz: Saeulenweg = probe.saeulenweg(radius)
+	var runde: int = probe.wegrunde(weggruppe)
+	# Kurzes Ruhen an der Fluchtgrenze lässt die letzte Laufroute gültig.
+	if runde != _wegrunde or netz != _wegenetz or _routenmodus != _hexer_laufmodus:
+		if netz != _wegenetz:
+			_ausweichziel = Vector3.INF
+			_vorbeilaufziel = Vector3.INF
+			_ausweichrunde = -1
+		_wegrunde = runde
+		_routenmodus = _hexer_laufmodus
+		_wegenetz = netz
+		var ziel: Vector2 = heldenort
+		if art == Art.HEXER:
+			ziel = _hexer_laufziel(ort, ziel, Vector2(richtung.x, richtung.z), abstand, deckung)
+		_weg_zum_helden = ziel == heldenort
+		_route = netz.route(ort, ziel, _melde_sperre)
+		_wegindex = 0
+	if _route.is_empty():
 		return Vector3.ZERO
+	while _wegindex < _route.size() - 1 and ort.distance_to(_route[_wegindex]) < 0.02 \
+			and netz.gerade_frei(ort, _route[_wegindex + 1]):
+		_wegindex += 1
+	var punkt: Vector2 = _route[_wegindex]
+	if _weg_zum_helden and _wegindex == _route.size() - 1 and punkt != heldenort \
+			and (art != Art.HEXER or abstand >= werte.hexer_fluchtabstand) and netz.gerade_frei(ort, heldenort):
+		punkt = heldenort
 	var weg := Vector3(punkt.x - position.x, 0.0, punkt.y - position.z)
-	return weg.normalized() if weg.length() > 0.01 else Vector3.ZERO
+	var schritt: float = _tempo * get_physics_process_delta_time()
+	return weg.limit_length(schritt) / schritt if schritt > 0.0 else Vector3.ZERO
+
+
+func _hexer_suchschritt() -> float:
+	return maxf(VORAUS, _tempo / KampfWerte.WEGPRUEFUNGEN_JE_SEKUNDE)
+
+
+func _hexer_laufziel(ort: Vector2, held: Vector2, richtung: Vector2, abstand: float, deckung: Node3D) -> Vector2:
+	if _hexer_laufmodus == HexerLaufmodus.FLUCHT:
+		return _wegenetz.ziel_hinter_saeule(ort, -richtung, werte.hexer_fluchtabstand - abstand + VORAUS)
+	if _hexer_laufmodus == HexerLaufmodus.ANNAEHERUNG:
+		return held
+	# In Deckung nahe am Fluchtabstand sucht der Hexer seitlich freie Sicht.
+	var quer := Vector2(-richtung.y, richtung.x)
+	if _suchseite == 0.0:
+		var mitte := Vector2(deckung.global_position.x, deckung.global_position.z)
+		_suchseite = -1.0 if quer.dot(ort - mitte) < 0.0 else 1.0
+	# Das nächste Ziel liegt auf dem Kreis um den Helden. Über mehrere
+	# Physikschritte würde eine Tangente den Hexer immer weiter hinaustragen.
+	var winkel: float = _hexer_suchschritt() / abstand
+	var ziel: Vector2 = held - richtung.rotated(-winkel * _suchseite) * abstand
+	if ziel != ziel.clamp(-_wegenetz.grenze, _wegenetz.grenze):
+		_suchseite = -_suchseite
+		ziel = held - richtung.rotated(-winkel * _suchseite) * abstand
+	return _wegenetz.ziel_hinter_saeule(ort, ort.direction_to(ziel), ort.distance_to(ziel))
 
 
 func _melde_sperre(saeule: Vector2) -> void:
@@ -618,8 +562,73 @@ func _melde_sperre(saeule: Vector2) -> void:
 
 ## Führt der gerade Weg zum Ziel an allen Säulen vorbei?
 func _weg_frei(ziel: Vector3) -> bool:
-	var ort := Vector2(ziel.x, ziel.z)
-	return wegpunkt(Vector2(position.x, position.z), ort, radius, werte) == ort
+	return probe.saeulenweg(radius).gerade_frei(Vector2(position.x, position.z), Vector2(ziel.x, ziel.z))
+
+
+## Die Trennung von Nachbarn darf den geplanten Schritt nicht in eine Säule lenken.
+func _laufen_mit_abstand(lauf: Vector3) -> Vector3:
+	var schrittzeit: float = get_physics_process_delta_time()
+	if lauf.is_zero_approx():
+		_ausweichziel = Vector3.INF
+		_vorbeilaufziel = Vector3.INF
+	elif _ausweichziel != Vector3.INF:
+		var rest: Vector3 = _ausweichziel - position
+		if rest.length() < Saeulenweg.RAND:
+			_ausweichziel = _vorbeilaufziel
+			_vorbeilaufziel = Vector3.INF
+			if _ausweichziel != Vector3.INF:
+				rest = _ausweichziel - position
+		if _ausweichziel != Vector3.INF:
+			var schritt: Vector3 = rest.limit_length(_tempo * schrittzeit)
+			if _weg_frei(position + schritt) and not test_move(global_transform, schritt):
+				return schritt / schrittzeit
+		_ausweichziel = Vector3.INF
+		_vorbeilaufziel = Vector3.INF
+	var eng: bool = probe.saeulenweg(radius).nahe_saeule(Vector2(position.x, position.z), VORAUS + radius)
+	var gemeinsam: Vector3 = (lauf + _abstand_zu_anderen(eng) * _tempo).limit_length(_tempo)
+	if not _weg_frei(position + gemeinsam * schrittzeit):
+		gemeinsam = lauf if _weg_frei(position + lauf * schrittzeit) else Vector3.ZERO
+	if not eng or lauf.is_zero_approx():
+		return gemeinsam
+	# Trifft er einen Nachbarn, kann move_and_slide() ihn seitlich in die
+	# Säule lenken. Vor der Engstelle einen körperbreiten Schritt testen.
+	var richtung: Vector3 = lauf.normalized()
+	var voraus: Vector3 = richtung * radius
+	if not test_move(global_transform, voraus, _vorausschau):
+		return gemeinsam
+	var nachbar: Gegner = _vorausschau.get_collider() as Gegner
+	if nachbar == null:
+		return gemeinsam
+	var runde: int = probe.wegrunde(weggruppe)
+	if _ausweichrunde == runde:
+		return Vector3.ZERO if test_move(global_transform, gemeinsam * schrittzeit) else gemeinsam
+	_ausweichrunde = runde
+	# Zuerst auf der vom Nachbarn abgewandten Seite vorbeigehen. Auch schräg
+	# zurück ausweichen, wenn Nachbar und Säule den Weg nach vorn schließen.
+	var normale: Vector3 = _vorausschau.get_normal()
+	var seite: float = signf(voraus.rotated(Vector3.UP, PI * 0.5).dot(normale))
+	if is_zero_approx(seite):
+		seite = _seite
+	var seitenschritt := Vector3.ZERO
+	var netz: Saeulenweg = probe.saeulenweg(radius)
+	for grad: int in AUSWEICHWINKEL:
+		var ausweg: Vector3 = voraus.rotated(Vector3.UP, deg_to_rad(grad) * seite) * 2.0
+		if not _weg_frei(position + ausweg) or test_move(global_transform, ausweg):
+			continue
+		if seitenschritt == Vector3.ZERO:
+			seitenschritt = ausweg
+		var ecke: Vector3 = position + ausweg
+		var laenge: float = (nachbar.position - ecke).dot(richtung) + radius + nachbar.radius
+		var vorbei: Vector3 = richtung * laenge
+		var ziel: Vector3 = ecke + vorbei
+		if laenge > 0.0 and netz.gerade_frei(Vector2(ecke.x, ecke.z), Vector2(ziel.x, ziel.z)) \
+				and not test_move(global_transform.translated(ausweg), vorbei):
+			seitenschritt = ausweg
+			_vorbeilaufziel = ziel
+			break
+	if seitenschritt != Vector3.ZERO:
+		_ausweichziel = position + seitenschritt
+	return seitenschritt.normalized() * _tempo
 
 
 ## Wo sich der Zauber sammelt und der Strahl beginnt: vor der Zauberhand der
@@ -646,7 +655,8 @@ func _zauber_beginnen(richtung: Vector3, abstand: float, held: Held) -> void:
 	_anzeige_fuellung.visible = true
 	_zauber_effekt.visible = true
 	_zauber_sog.restart()
-	_wirken_klang.play()
+	_wirken_klang.add_to_group(GRUPPE_WIRKEN)
+	probe.geraeusche.beginne_wirken(_wirken_klang)
 	_zaubern_fortsetzen(richtung, abstand, held)
 
 
@@ -675,6 +685,12 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 	_zauber_effekt.global_position = _zauber_ort()
 	_zauberkugel.scale = Vector3.ONE * lerpf(0.3, 1.0, fortschritt)
 	_wirken_klang.pitch_scale = lerpf(WIRKEN_TON_VON, WIRKEN_TON_BIS, fortschritt)
+	# Die Stimmen teilen sich den Pegel, damit die Entladung auch bei
+	# mehreren Hexern heraussticht. Die kurze Ruhe davor folgt der Bodenlinie
+	# auch bei Trefferstopps, denn die Aufnahme selbst läuft in Echtzeit.
+	var stimmen: int = get_tree().get_node_count_in_group(GRUPPE_WIRKEN)
+	var ruhe_db: float = 18.0 * smoothstep(0.91, 0.96, fortschritt)
+	_wirken_klang.volume_db = werte.lautstaerke_db + 2.0 - linear_to_db(sqrt(float(stimmen))) - ruhe_db
 	if fortschritt < 1.0:
 		return
 	_anzeige_aus()
@@ -683,16 +699,19 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 	_entladen = ENTLADEN_DAUER
 	var ziel: Vector3 = position + hoehe + richtung * weite
 	probe.zeige_strahl(_zauber_effekt.global_position, ziel, ZAUBER_FARBE)
-	probe.geraeusche.spiele("zauber_entladen")
 	if hindernis.is_empty():
+		# Bei einem Treffer kommt der schwere Trefferklang des Helden hinzu.
+		probe.geraeusche.spiele("zauber_entladen")
 		probe.zeige_einschlag(ziel, ZAUBER_FARBE)
 		held.nimm_schaden(werte.hexer_zauber_schaden, position, werte.hexer_zauber_rueckstoss)
 	else:
+		probe.geraeusche.spiele("zauber_entladen", 1.0, -6.0)
+		probe.geraeusche.spiele("hexer_abprall")
 		var normale: Vector3 = hindernis["normal"]
 		probe.zeige_abprall(ziel, normale, ZAUBER_FARBE)
 
 
-func _abstand_zu_anderen() -> Vector3:
+func _abstand_zu_anderen(eng: bool) -> Vector3:
 	var weg := Vector3.ZERO
 	for anderer: Gegner in probe.gegner:
 		if anderer == self or not anderer.ist_aktiv():
@@ -700,9 +719,16 @@ func _abstand_zu_anderen() -> Vector3:
 		var abstand_vektor: Vector3 = position - anderer.position
 		abstand_vektor.y = 0.0
 		var abstand: float = abstand_vektor.length()
-		var mindestabstand: float = radius + anderer.radius + 0.4
+		var koerperabstand: float = radius + anderer.radius
+		var puffer: float = werte.gegner_abstand
+		if eng:
+			puffer += anderer.radius
+		var mindestabstand: float = koerperabstand + puffer
 		if abstand > 0.01 and abstand < mindestabstand:
-			weg += abstand_vektor / abstand * (1.0 - abstand / mindestabstand)
+			# Vor einer Engstelle machen kleine Gegner dem breiteren Körper
+			# früher Platz. An der Körperoberfläche wirkt die volle Trennung.
+			var gewicht: float = (mindestabstand - abstand) / puffer * anderer.radius / radius if eng else 1.0 - abstand / mindestabstand
+			weg += abstand_vektor / abstand * gewicht
 	return weg
 
 
@@ -741,10 +767,14 @@ func _ankuendigen_fortsetzen() -> void:
 		_bodenschlag()
 
 
+func _sprung_trefferabstand() -> float:
+	return radius + werte.held_radius + 0.15
+
+
 func _sprung_fortsetzen(delta: float, held: Held) -> Vector3:
 	_gesprungen += werte.imp_sprung_tempo * delta
 	var abstand: float = Vector2(held.position.x - position.x, held.position.z - position.z).length()
-	if not _held_getroffen and abstand <= radius + werte.held_radius + 0.15:
+	if not _held_getroffen and abstand <= _sprung_trefferabstand():
 		_held_getroffen = held.nimm_schaden(_schaden, position, _rueckstoss_auf_held)
 	# Ende nach voller Weite oder wenn eine Wand oder ein Körper bremst.
 	var gebremst: bool = _zeit > 0.05 and get_real_velocity().length() < werte.imp_sprung_tempo * 0.3
@@ -768,6 +798,8 @@ func _hieb_beginnen(richtung: Vector3) -> void:
 func _hieb_fortsetzen(held: Held) -> void:
 	if not _hieb_geprueft and _zeit >= _hieb_ausholen:
 		_hieb_geprueft = true
+		if art == Art.HEXER:
+			probe.geraeusche.spiele("hexer_hieb")
 		if KampfProbe.im_bogen(position, _angriffs_richtung, _hieb_reichweite, _hieb_winkel, held.position, werte.held_radius):
 			held.nimm_schaden(_hieb_schaden * werte.held_hieb_schaden_faktor, position, _hieb_rueckstoss, false)
 	if figur == null:
@@ -810,6 +842,8 @@ func _sterben() -> void:
 	zustand = Zustand.TOT
 	_zeit = 0.0
 	_anzeige_aus()
+	if art == Art.HEXER:
+		probe.geraeusche.spiele("hexer_tod")
 	_balken.visible = false
 	_setze_kollision(false)
 	probe.splitter(position + Vector3(0.0, _hoehe * 0.5, 0.0), _grundfarbe)
@@ -831,6 +865,8 @@ func _anzeige_aus() -> void:
 		_zauber_sog.emitting = false
 	if _wirken_klang != null:
 		_wirken_klang.stop()
+		if _wirken_klang.is_in_group(GRUPPE_WIRKEN):
+			_wirken_klang.remove_from_group(GRUPPE_WIRKEN)
 	_figur.scale.y = 1.0
 	_figur.position.z = 0.0
 

@@ -1,6 +1,6 @@
 class_name Geraeusche
 extends Node
-## Die acht Platzhaltergeräusche der Kampf-Probe.
+## Geräusche der Kampf-Probe und ihrer Einsätze.
 ##
 ## Ohne eigene Dateien werden die Geräusche beim Start im Code erzeugt.
 ## So gibt es keine Lizenzfrage, bis echte Geräusche (etwa CC0 von Kenney)
@@ -8,44 +8,57 @@ extends Node
 
 const ABTASTRATE: int = 22050
 const SPIELER_ANZAHL: int = 12
+const WIRKEN: Array[String] = ["zauber_wirken", "zauber_wirken_2", "zauber_wirken_3"]
 
 var _klaenge: Dictionary[String, AudioStream] = {}
 var _spieler: Array[AudioStreamPlayer] = []
 var _naechster: int = 0
 var _werte: KampfWerte
 var _rng: RandomNumberGenerator
+var _hexer_rng := RandomNumberGenerator.new()
+var _naechste_stimme: int = 0
+var _klang_schritt: int = -1
+var _spieler_im_schritt: Dictionary[String, AudioStreamPlayer] = {}
 
 
 func _init(werte: KampfWerte, rng: RandomNumberGenerator) -> void:
 	_werte = werte
 	_rng = rng
+	_hexer_rng.seed = rng.seed
+	_naechste_stimme = _hexer_rng.randi_range(0, WIRKEN.size() - 1)
 	name = "Geraeusche"
 
 
 func _ready() -> void:
-	var erzeugt: Dictionary[String, AudioStream] = {
-		"schlag": _als_wav(_erzeuge_schlag()),
-		"treffer": _als_wav(_erzeuge_treffer()),
-		"schwer": _als_wav(_erzeuge_schwer()),
-		"ausweichen": _als_wav(_erzeuge_ausweichen()),
-		"ankuendigung": _als_wav(_erzeuge_ankuendigung()),
-		# Der Hexer spielt das Wirken schneller als aufgenommen (Gegner.WIRKEN_TON_BIS).
-		"zauber_wirken": _als_wav(_erzeuge_zauber_wirken(maxf(0.1, _werte.hexer_wirkzeit) * Gegner.WIRKEN_TON_BIS)),
-		"zauber_entladen": _als_wav(_erzeuge_zauber_entladen()),
-		"zauber_abbruch": _als_wav(_erzeuge_zauber_abbruch()),
+	# Platzhalter dürfen dieselben Proben verwenden. Jeder Klang bekommt
+	# einen eigenen Stream, damit er auch ohne Dateien eindeutig bleibt.
+	var proben: Dictionary[String, PackedFloat32Array] = {
+		"schlag": _erzeuge_schlag(),
+		"treffer": _erzeuge_treffer(),
+		"schwer": _erzeuge_schwer(),
+		"ausweichen": _erzeuge_ausweichen(),
+		"ankuendigung": _erzeuge_ankuendigung(),
+		"zauber_entladen": _erzeuge_zauber_entladen(),
+		"zauber_abbruch": _erzeuge_zauber_abbruch(),
 	}
-	for name_klang: String in erzeugt:
-		_klaenge[name_klang] = erzeugt[name_klang]
+	var wirken := _erzeuge_zauber_wirken(maxf(0.1, _werte.hexer_wirkzeit) * Gegner.WIRKEN_TON_BIS)
+	for stimme: String in WIRKEN:
+		proben[stimme] = wirken
+	proben["hexer_abprall"] = proben["treffer"]
+	proben["hexer_hieb"] = proben["schlag"]
+	proben["hexer_schmerz"] = proben["ankuendigung"]
+	proben["hexer_tod"] = proben["schwer"]
+	for name_klang: String in proben:
 		var pfad: String = _werte.geraeusch_dateien.get(name_klang, "")
-		if pfad.is_empty():
-			continue
-		var datei: AudioStream = load(pfad) as AudioStream
-		if datei == null:
+		if not pfad.is_empty():
+			var datei: AudioStream = load(pfad) as AudioStream
+			if datei != null:
+				_klaenge[name_klang] = datei
+				continue
 			push_error("Geräusch '%s' nicht ladbar: %s. Es bleibt der Platzhalter." % [name_klang, pfad])
-		else:
-			_klaenge[name_klang] = datei
+		_klaenge[name_klang] = _als_wav(proben[name_klang])
 	for unbekannt: String in _werte.geraeusch_dateien:
-		if not erzeugt.has(unbekannt):
+		if not proben.has(unbekannt):
 			push_error("Unbekanntes Geräusch in KampfWerte.geraeusch_dateien: %s" % unbekannt)
 	for i in SPIELER_ANZAHL:
 		var spieler := AudioStreamPlayer.new()
@@ -60,23 +73,42 @@ func spiele(name_klang: String, tonhoehe: float = 1.0, lauter_db: float = 0.0) -
 	if klang == null:
 		push_error("Unbekanntes Geräusch: %s" % name_klang)
 		return
+	# Neue Akzente dürfen die Würfe für Gegner und Wellen nicht verschieben.
+	var zusatz: bool = name_klang.begins_with("hexer_")
+	var zufall: RandomNumberGenerator = _hexer_rng if zusatz else _rng
+	var tempo: float = tonhoehe * zufall.randf_range(0.94, 1.06)
+	var pegel: float = _werte.lautstaerke_db + lauter_db
 	var spieler: AudioStreamPlayer = _spieler[_naechster]
+	# Gleiche Effekte im selben Schritt nur einmal mit dem höchsten Pegel
+	# spielen. Den Zufall oben trotzdem je Ereignis ziehen.
+	if zusatz or name_klang.begins_with("zauber_"):
+		var schritt: int = Engine.get_physics_frames()
+		if schritt != _klang_schritt:
+			_spieler_im_schritt.clear()
+			_klang_schritt = schritt
+		var bisher: AudioStreamPlayer = _spieler_im_schritt.get(name_klang)
+		# Bei vielen Treffern kann der Spieler inzwischen neu belegt sein.
+		if bisher != null and bisher.stream == klang:
+			bisher.volume_db = maxf(bisher.volume_db, pegel)
+			return
+		_spieler_im_schritt[name_klang] = spieler
 	_naechster = (_naechster + 1) % _spieler.size()
 	spieler.stream = klang
-	spieler.pitch_scale = tonhoehe * _rng.randf_range(0.94, 1.06)
-	spieler.volume_db = _werte.lautstaerke_db + lauter_db
+	spieler.pitch_scale = tempo
+	spieler.volume_db = pegel
 	spieler.play()
 
 
-## Eigener Spieler für einen Klang, den der Aufrufer starten und anhalten
-## kann, etwa das Wirken eines Zaubers. Der Aufrufer hängt ihn ein.
-func neuer_spieler(name_klang: String) -> AudioStreamPlayer:
-	var spieler := AudioStreamPlayer.new()
-	spieler.stream = _klaenge.get(name_klang)
-	if spieler.stream == null:
-		push_error("Unbekanntes Geräusch: %s" % name_klang)
-	spieler.volume_db = _werte.lautstaerke_db
-	return spieler
+## Nur der Hexer selbst kann seine laufende Beschwörung abbrechen. Die Kamera
+## sitzt hoch über dem Kampf, daher die Richtung nutzen, ohne mit dem Abstand
+## die Warnung leiser und dumpfer zu machen.
+func beginne_wirken(spieler: AudioStreamPlayer3D) -> void:
+	spieler.stream = _klaenge[WIRKEN[_naechste_stimme]]
+	_naechste_stimme = (_naechste_stimme + 1) % WIRKEN.size()
+	spieler.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	spieler.attenuation_filter_cutoff_hz = 20500.0
+	spieler.panning_strength = 1.8
+	spieler.play()
 
 
 func _als_wav(proben: PackedFloat32Array) -> AudioStreamWAV:

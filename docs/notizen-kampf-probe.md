@@ -162,3 +162,22 @@ Geänderte Werte: `geraeusch_dateien` für `zauber_wirken`, `zauber_entladen` un
 Nicht gut: Die drei Klänge von JaggedStone passen gar nicht.
 Geänderte Werte: `geraeusch_dateien` für `zauber_wirken`, `zauber_entladen` und `zauber_abbruch` wieder auf den bisher besten Stand (`dark_magic_01.ogg`, `spell_02.ogg`, `dark_magic_02.ogg`).
 Entscheidung: Die Klänge bleiben so. Alle Geräusche werden in einer späteren Phase geprüft und verbessert.
+
+## Gegnerbewegung an Säulen (Inhaber)
+
+Gegner laufen gelegentlich gegen Säulen und bleiben daran hängen (T73).
+
+## 11. Dezember 2026, Hexerklänge aus T72 (Inhaber)
+
+Der Inhaber hat die Hexerklänge einschließlich der drei Beschwörungen mit Kehlrufen, Glocken und Männerchor freigegeben.
+
+**Geänderte Werte**
+
+- In `geraeusch_dateien` liegen die Klänge für `zauber_wirken`, `zauber_wirken_2`, `zauber_wirken_3`, `zauber_entladen` und `zauber_abbruch` sowie für die neuen Schlüssel `hexer_abprall`, `hexer_hieb`, `hexer_schmerz` und `hexer_tod` in `assets/geraeusche/hexer/`.
+- `WIRKEN_TON_VON` stieg von 0,8 auf 0,94, `WIRKEN_TON_BIS` sank von 1,5 auf 1,06.
+
+Fünf gleichzeitig zaubernde Hexer erreichten in der Godot-Aufnahme der freigegebenen Fassung −4,4 dBTP.
+
+## 11. Dezember 2026, Montur der Nachhut (T75, Sichtprüfung)
+
+In der Kampf-Probe und beiden Einsätzen sind das rote Tuch und die ungleichen Schulterplatten aus der Spielkamera erkennbar. Nur `held_figur` hat sich geändert, Größe und Kampfwerte bleiben gleich.
