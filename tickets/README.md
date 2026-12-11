@@ -7,7 +7,7 @@ Teile, etwa 4a. Phase 0 sammelt Arbeitsweise und Werkzeuge.
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
 für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
-aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T49 für den Hexer entstand am 10. Dezember 2026 auf Wunsch des Inhabers, ebenso T50 bis T52 für seine Figur, seine Animationen und den Effekt seines Zaubers. T53 entstand am 10. Dezember 2026 aus dem Urteil des Inhabers in T51.
+aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T49 für den Hexer entstand am 10. Dezember 2026 auf Wunsch des Inhabers, ebenso T50 bis T52 für seine Figur, seine Animationen und den Effekt seines Zaubers. T53 entstand am 10. Dezember 2026 aus dem Urteil des Inhabers in T51. T54 bis T71 für Stufe A von Teil 4d entstanden am 11. Dezember 2026 aus dem [Plan für Teil 4d](../docs/plan-teil-4d.md).
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -99,13 +99,31 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T46](T46.md) | Räume der Hölle verbergen ihren Inhalt | 4c | P1 | done |
 | [T48](T48.md) | Verstärkung nach Zeit in der Hölle | 4c | P1 | done |
 
-## Übersicht Phase 4d: Einheiten und Ressourcensystem
+## Übersicht Phase 4d: Einheiten, Karte und Befestigungen
 
 | ID | Titel | Phase | Prio | Status |
 |---|---|---|---|---|
 | [T44](T44.md) | Getrennte Währungen für Basis und Held | 4d | P1 | done |
 | [T45](T45.md) | Verteidigungseinsatz bringt Energie | 4d | P1 | done |
 | [T47](T47.md) | Erz als Fund in der Hölle | 4d | P1 | done |
+| [T54](T54.md) | Karte aus Orten und Wegen mit Reisezeit | 4d | P1 | todo |
+| [T55](T55.md) | Arten und Konter im Zahlenmodell | 4d | P1 | todo |
+| [T56](T56.md) | Drei Varianten des Bots für die Front | 4d | P1 | todo |
+| [T57](T57.md) | Mauer mit Stufe, Zustand, Plätzen und Erz | 4d | P1 | todo |
+| [T58](T58.md) | Haltung mit Reserve am Durchbruch und Messpunkt | 4d | P1 | todo |
+| [T59](T59.md) | Siedlungen des eigenen Abschnitts liefern Versorgung und Arten | 4d | P1 | todo |
+| [T60](T60.md) | Gefangene speisen das Budget des Fürsten | 4d | P1 | todo |
+| [T61](T61.md) | Offiziere als Geister im Zahlenmodell | 4d | P2 | todo |
+| [T62](T62.md) | Verteidigungseinsatz mit der Mischung des Heers | 4d | P1 | todo |
+| [T63](T63.md) | Kartenansicht mit Bildmarken und dem Befehl Ziehen | 4d | P1 | todo |
+| [T64](T64.md) | Produktion je Art, Sicht und Kampfbericht | 4d | P1 | todo |
+| [T65](T65.md) | Ansicht eines Orts mit Mauer, Plätzen und Haltung | 4d | P1 | todo |
+| [T66](T66.md) | Siedlungen auf der Karte | 4d | P1 | todo |
+| [T67](T67.md) | Gefangene in der Hölle befreien | 4d | P1 | todo |
+| [T68](T68.md) | Offiziere in der Hölle und auf der Karte | 4d | P2 | todo |
+| [T69](T69.md) | Bilder für den Kern von Teil 4d aus Higgsfield | 4d | P2 | todo |
+| [T70](T70.md) | Zwischenprüfung von Teil 4d | 4d | P1 | todo |
+| [T71](T71.md) | Zielwerte nach der Zwischenprüfung neu eichen | 4d | P1 | todo |
 
 ## Reihenfolge
 
@@ -132,6 +150,13 @@ T39 ──► T44 ──┬──► T45
                                             ├──► T52
                                             └──► T53
 
+T54 ──► T55 ──┬──► T56 ──► T57 ──► T58 ──┬──► T59 ──► T60 ──► T61
+              │                          └──► T63 ──┬──► T64 ──┬──► T66 ──────────┐
+              │                                     │          └──► T67 ──► T68 ──┤
+              │                                     ├──► T65 ────────────┘        │
+              │                                     └──► T69 ─────────────────────┼──► T70 ──► T71
+              └──► T62 ───────────────────────────────────────────────────────────┘
+
 T03
 T13
 T04 ──► T12 ──► T05
@@ -147,3 +172,4 @@ In Teil 4a können T32 und T34 sofort beginnen. Der Strang T38 bis T40 für die 
 In Teil 4d folgt T45 auf T44, weil die Energie aus der Verteidigung an den Helden geht und nicht mehr aufgeteilt wird.
 T46 folgt auf T44, weil die Schilder seither die Währung nennen. T47 und T48 folgen auf T46, weil Erzfund und Verstärkung nicht mehr angekündigt werden.
 T49 folgt auf T48, weil Hexer auch in den Räumen der Hölle stehen und mit der Verstärkung kommen. T51 folgt auf T50, weil Clips an der Figur gemessen werden. T52 hängt nur an T49 und kann neben T50 laufen. T53 hängt ebenfalls nur an T49.
+In Stufe A von Teil 4d laufen T54 bis T61 nacheinander, weil jedes Paket seine Wirkung im Zahlenmodell am Stand vor ihm misst. T62 hängt nur an T55 und kann daneben laufen. Die Tickets im Spiel ab T63 warten auf den Messpunkt in T58, weil eine einfachere Front ihre Befehle ändern würde. T64, T65 und T69 bauen auf der Karte aus T63 auf und können nebeneinander laufen. T66 braucht zusätzlich T59, T67 zusätzlich T60 und T68 zusätzlich T61. T71 eicht die Zielwerte erst nach der Zwischenprüfung in T70. Die Tickets für Stufe B entstehen nach der Entscheidung in T70.
