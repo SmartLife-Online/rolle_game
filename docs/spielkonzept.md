@@ -51,7 +51,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 **Entschieden**
 - Das Spiel hat zwei Teile:
   - **Action:** Der Held wird direkt gesteuert.
-  - **Strategie:** Basis ausbauen und die Einheiten, die als Nachschub aus der Versorgung entstehen, Frontabschnitten zuweisen (Abschnitt 10). Die Schlachten laufen automatisch ab.
+  - **Strategie:** Truppen aus gewonnenen Siedlungen aufstellen, über die Karte der Front führen und Befestigungen bauen (geändert am 11. Dezember 2026, Abschnitt 5). Die Schlachten laufen automatisch ab.
 - Der Spieler befehligt nur seine eigenen Truppen. Die übrigen Frontabschnitte hält die Kirche, gesteuert von einer KI (Abschnitt 8).
 - Der Held kämpft auch in der Menschenwelt, wenn eine Linie bricht.
 
@@ -128,8 +128,8 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Die Schlachten bleiben eine Tagesrechnung je Ort. Die Karte zeigt Einheiten als Bildmarken, ein Kampfbericht nennt Verluste und Ursachen, etwa „Reiter gegen Brecher unterlegen“ (entschieden am 11. Dezember 2026, Abschnitt 3).
 - Befestigungen stehen an den Linien: Mauer, Turm und Geschützstellung. Jede hat eine Stufe, die Wirkung und Plätze bestimmt, und einen Zustand, den Belagerung senkt und Reparatur mit Erz hebt. Auf die Plätze eines Gebäudes dürfen nur bestimmte Arten, etwa auf Türme nur Fernkämpfer, und Reiter auf keines. Fällt eine Linie, sind ihre Befestigungen verloren. Sie ersetzen die Befestigung als Zahl samt ihrem Verfall. Ideengeber für Stufe und Zustand ist Supremacy 1914, übernommen werden Grundsätze, keine Inhalte (entschieden am 11. Dezember 2026).
 - Einheiten ohne Platz auf einer Befestigung kämpfen nach der Haltung, die der Spieler je Ort wählt: im Feld davor, ohne Schutz, aber mit Zugriff auf die hinteren Dämonen, oder als Reserve dahinter, die erst bei zerstörter Mauer oder offenem Durchbruch kämpft (entschieden am 11. Dezember 2026).
-- Sicht: Vor den eigenen Stellungen zeigt die Karte Größe und Mischung eines Heers grob, genau erst nach Aufklärung. Hinter den Linien der Dämonen ist ohne Aufklärung nichts zu sehen (entschieden am 11. Dezember 2026).
-- Die Truppen der Kirche bleiben vorerst eine Zahl ohne Art und zählen wie eine gemischte Truppe. Der Spieler kann eigene Einheiten in Abschnitte der Kirche schicken. Arten bekommt die Kirche mit dem Ausbau ihrer KI (entschieden am 11. Dezember 2026).
+- Sicht: Vor allen Linien, auch denen der Kirche, zeigt die Karte Größe und Mischung eines Heers grob, genau erst nach Aufklärung. Hinter den Linien der Dämonen ist ohne Aufklärung nichts zu sehen (entschieden am 11. Dezember 2026).
+- Die Truppen der Kirche bleiben vorerst eine Zahl ohne Art und zählen wie eine ausgewogen gemischte Truppe, also ohne Konter. Der Spieler kann eigene Einheiten in Abschnitte der Kirche schicken. Arten bekommt die Kirche mit dem Ausbau ihrer KI (entschieden am 11. Dezember 2026).
 - Normale Einheiten sind Menschen, die der Held in der Menschenwelt für sich gewinnt. Dörfer, Städte und besondere Orte wie Kloster, Gestüt, Magierschule und Greifenhorst stehen als Siedlungen auf der Karte. Jede hat eine Gesinnung zum Helden, die Schutz und Gerettete heben. Gewonnene Siedlungen liefern die Versorgung und bestimmen, welche Arten entstehen: Dörfer und Städte Soldaten und Bogenschützen, die besonderen Orte ihre Art. Nur Katapulte baut eine Werkstatt der Basis. Fällt die Linie davor, ist die Siedlung verloren. Siedlungen in Abschnitten der Kirche zu gewinnen kostet Rückhalt (entschieden am 11. Dezember 2026).
 
 **Vorschläge**
@@ -350,7 +350,7 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - **Rückhalt der Kirche:** ein Wert von 0 bis 100. Der Spieler gibt ihn für Bitten aus, etwa um Verstärkung für einen Frontabschnitt. Gehaltene Linien, Gerettete und menschlich gebliebene Körperstellen heben ihn, dämonische Verbesserungen senken ihn. Niedriger Rückhalt löst die indirekten Mittel aus der Story aus: weniger Versorgung, weniger Freiwillige, ein Kamerad wendet sich ab. Zum offenen Gegner wird die Kirche in Version 1 nicht, denn sie braucht den Helden ([story.md](story.md), Abschnitt 10).
 - **Gerettete:** Gerettet ist, wer hinter eine gehaltene Linie gebracht wird. Jeder Tag, an dem eine Linie hält, bringt Gerettete. Fällt sie, gehen die Menschen davor verloren. Gerettete heben den Rückhalt der Kirche und zählen für die Account-Erfahrung.
 - Die Spielzeit wird in Spieltagen gemessen.
-- Die eigenen Truppen sind Hellbound und Freiwillige, die dem Helden folgen, darunter die benannten Kameraden (Abschnitt 3). Das passt zu Variante B der Story: Die Hellbound gelten als Ketzer, sind aber unverzichtbar.
+- ~~Die eigenen Truppen sind Hellbound und Freiwillige, die dem Helden folgen, darunter die benannten Kameraden (Abschnitt 3). Das passt zu Variante B der Story: Die Hellbound gelten als Ketzer, sind aber unverzichtbar.~~ Geändert am 11. Dezember 2026: Die eigenen Truppen sind Menschen aus gewonnenen Siedlungen und Geister aus der Hölle (Abschnitt 5). Die benannten Kameraden bleiben (Abschnitt 3).
 
 ## 11. Nächste Schritte
 

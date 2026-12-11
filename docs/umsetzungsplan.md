@@ -247,7 +247,7 @@ Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 
 **Ziel:** Die Front wird eine Karte, auf der der Spieler verschiedene Einheiten baut, bewegt und auf Befestigungen setzt. Konter, Tempo und Befestigungen machen aus dem Strategie-Teil echte Entscheidungen ([Spielkonzept, Abschnitte 3, 5 und 10](spielkonzept.md#5-front-portale-und-ziel)).
 
-Entscheidungen, Inhalt mit Startwerten, Reihenfolge, Abnahme und offene Fragen stehen im [Plan für Teil 4d](plan-teil-4d.md). Begonnen ist Teil 4d mit getrennten Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45) und Erz als Fund in der Hölle (T47).
+Entscheidungen, Inhalt mit Startwerten, Reihenfolge, Abnahme und offene Fragen stehen im [Plan für Teil 4d](plan-teil-4d.md). Er teilt Teil 4d in einen Kern und einen Ausbau, dazwischen liegt eine Zwischenprüfung durch den Inhaber. Begonnen ist Teil 4d mit getrennten Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45) und Erz als Fund in der Hölle (T47).
 
 ### Abnahme der Schleife
 
@@ -264,7 +264,7 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 5. Weitere Tiefen, Gegnertypen und Elitegegner.
 6. Prolog, Endkampf um den Thron und Kampf gegen den Fürsten.
 7. Körperveränderungen, Kameraden und die übrigen Freischaltungen.
-8. ~~Befreiung Gefallener in der Hölle und der seltene Offizier der Nachhut (Spielkonzept, Abschnitt 4). Ins Zahlenmodell kommt sie schon vorher mit Ticket T12, ins Spiel erst hier.~~ Geändert am 11. Dezember 2026: Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 9 und 15).
+8. ~~Befreiung Gefallener in der Hölle und der seltene Offizier der Nachhut (Spielkonzept, Abschnitt 4). Ins Zahlenmodell kommt sie schon vorher mit Ticket T12, ins Spiel erst hier.~~ Geändert am 11. Dezember 2026: Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 6, 10 und 17).
 
 ## Arbeitsweise mit KI
 
