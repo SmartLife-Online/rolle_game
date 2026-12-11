@@ -3,11 +3,11 @@
 So läuft eine Analyse ab:
 
 1. Im jeweiligen LLM einen neuen Chat öffnen.
-2. Den Prompt unten einfügen und abschicken. Er verlinkt die Dokumente im öffentlichen Repo; die Links zeigen immer auf den Standard-Branch.
-3. Kann das LLM keine Webseiten lesen, [story.md](story.md) und [spielkonzept.md](spielkonzept.md) zusätzlich anhängen.
-4. Die Antworten sammeln und gemeinsam auswerten. Übernommene Punkte fließen nach einer Entscheidung ins Spielkonzept ein.
+2. Einen der Prompts unten einfügen und abschicken. Er verlinkt die Dokumente im öffentlichen Repo; die Links zeigen immer auf den Standard-Branch. Liegt ein Dokument erst auf einem anderen Zweig, in den Links `HEAD` durch den Namen des Zweigs ersetzen.
+3. Kann das LLM keine Webseiten lesen, die Dateien zusätzlich anhängen, die der Prompt nennt.
+4. Die Antworten sammeln und gemeinsam auswerten. Übernommene Punkte fließen nach einer Entscheidung ins Spielkonzept oder in den Plan ein.
 
-## Prompt
+## Prompt: Spielkonzept
 
 ```text
 Du bist ein erfahrener Game Designer und technischer Berater für kleine Indie-Projekte. Lies zuerst diese zwei Dokumente zu einem Spiel im frühen Konzeptstadium:
@@ -44,5 +44,52 @@ Antworte auf Deutsch in dieser Form:
 2. Befunde als Liste, jeweils mit Priorität (kritisch / wichtig / gering), Bereich, Befund, Szenario und Vorschlag
 3. Die drei wichtigsten Empfehlungen für den nächsten Schritt
 4. Vorschläge zu den wichtigsten offenen Fragen
+5. Was gut ist und unbedingt bleiben sollte
+```
+
+## Prompt: Plan für Teil 4d
+
+Prüft den [Plan für Teil 4d](plan-teil-4d.md) zu Einheiten, Karte und Befestigungen, bevor daraus Tickets entstehen.
+
+```text
+Du bist ein erfahrener Game Designer für Strategiespiele und technischer Berater für kleine Indie-Projekte. Prüfe einen Plan für den nächsten Ausbau eines Spiels, bevor daraus Arbeitspakete entstehen. Lies dafür:
+
+- Plan für Teil 4d: Einheiten, Karte und Befestigungen (Gegenstand der Prüfung):
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/plan-teil-4d.md
+- Spielkonzept, vor allem die Abschnitte 3, 4, 5, 7 und 10:
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/spielkonzept.md
+- Umsetzungsplan, vor allem Schritt 1b mit den Zielwerten des Zahlenmodells:
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/umsetzungsplan.md
+- Die heutige Tagesschlacht an der Front und ihre Werte im Code (GDScript):
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/sim/front.gd
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/sim/sim_werte.gd
+
+Sind Dateien angehängt, nutze die Anhänge. Kannst du eine Datei weder öffnen noch lesen, sag das, statt ihren Inhalt zu erraten.
+
+Rahmen: Eine einzelne Person entwickelt das Spiel mithilfe von KI-Werkzeugen in Godot 4.7 mit GDScript. Es ist ein Einzelspieler-Spiel aus zwei Teilen: Im Action-Teil steuert man den Helden in 3D, im Strategie-Teil verwaltet man Front und Basis, Einheiten sind dort nur Bilder. Spielzeit vergeht in Spieltagen durch Handlungen, nicht in echter Zeit. Die Weltsimulation in sim/ ist zugleich ein Zahlenmodell: Bots spielen darin viele Welten, und ein Lauf prüft die Zielwerte. Was die Front ändert, kommt zuerst dorthin, dann ins Spiel.
+
+Der Plan trennt im Abschnitt „Grundlage“ die Entscheidungen des Entwicklers von Vorschlägen. Stelle Entscheidungen nur mit gewichtigen Gründen infrage und kennzeichne solche Befunde ausdrücklich. Die Vorschläge, also Zahlen, Namen, Tabellen, Reihenfolge und die Antworten auf offene Fragen, darfst du frei bewerten.
+
+Prüfe:
+1. Stimmigkeit: Passen Karte, Tempo, Rollen und Konter, Befestigungen, Haltung, Sicht und die Herkunft der Einheiten zusammen? Wo widerspricht sich der Plan, wo widerspricht er dem Spielkonzept?
+2. Entscheidungen im Spiel: Erzeugt jede Regel eine echte Wahl? Suche dominante Strategien, nutzlose Arten oder Befestigungen und Schleifen, die sich selbst verstärken. Spiele dafür zwei oder drei typische Lagen in Gedanken durch, etwa einen Sturm auf einen entfernten Abschnitt oder ein Heer mit Beschwörer.
+3. Anschluss an das Zahlenmodell: Lässt sich der Plan auf die heutige Tagesschlacht in sim/front.gd setzen, ohne die Zielwerte aus Schritt 1b zu verlieren? Stimmt die Annahme, dass die Konterfaktoren bei gleich gemischten Truppen das Verhältnis von Druck und Verteidigung nicht ändern? Was muss der Bot können, damit die Zielwerte noch etwas aussagen?
+4. Offene Fragen: Bewerte die offenen Fragen am Ende des Plans und die Vorschläge dazu. Welche Fragen fehlen? Vor welchem Paket muss jede geklärt sein?
+5. Umfang und Reihenfolge: Ist ein Paket zu groß für einen Durchgang aus Umsetzung und Prüfung? Stimmt die Reihenfolge? Was ließe sich streichen oder verschieben, ohne das Ziel zu verfehlen?
+6. Bedienung und Spielzeit: Wie viele Handgriffe kostet ein Spieltag im Strategie-Teil? Passt das zum Ziel von zwei bis vier Stunden für die erste Welt?
+
+Regeln:
+- Nenne zu jedem Befund ein konkretes Szenario: Was passiert beim Spielen oder in der Entwicklung, wenn das Problem bleibt?
+- Höchstens 15 Befunde, die wichtigsten zuerst.
+- Wo du mit Zahlen aus dem Plan oder dem Code argumentierst, zeige die Rechnung kurz.
+- Nenne Annahmen, die du triffst.
+- Vergleiche mit bekannten Spielen sind als Beispiele für Mechaniken willkommen.
+- Schreibe den Plan nicht neu, sondern prüfe ihn.
+
+Antworte auf Deutsch in dieser Form:
+1. Gesamteindruck in drei bis fünf Sätzen
+2. Befunde als Liste, jeweils mit Priorität (kritisch / wichtig / gering), Stelle im Plan, Befund, Szenario und Vorschlag
+3. Offene Fragen: zuerst die aus dem Plan mit deiner Empfehlung, dann fehlende, jeweils mit dem Paket, vor dem sie geklärt sein muss
+4. Vorschläge zu Umfang und Reihenfolge
 5. Was gut ist und unbedingt bleiben sollte
 ```
