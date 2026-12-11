@@ -1,6 +1,6 @@
 # Hellbound – Plan für Teil 4d: Einheiten, Karte und Befestigungen
 
-> **Status:** Entwurf vom 11. Dezember 2026, nach zwei Prüfungen (unten unter „Prüfungen“) und vor den Tickets. Der Plan gehört zu Teil 4d des [Umsetzungsplans](umsetzungsplan.md). Die Entscheidungen des Inhabers stehen auch im [Spielkonzept](spielkonzept.md), Abschnitte 5 und 10.
+> **Status:** Entwurf vom 11. Dezember 2026, nach zwei Prüfungen (unten unter „Prüfungen“). Die Tickets für Stufe A sind T54 bis T71 ([Übersicht](../tickets/README.md)), die für Stufe B entstehen nach der Zwischenprüfung. Der Plan gehört zu Teil 4d des [Umsetzungsplans](umsetzungsplan.md). Die Entscheidungen des Inhabers stehen auch im [Spielkonzept](spielkonzept.md), Abschnitte 5 und 10.
 
 **Ziel:** Die Front wird eine Karte, auf der der Spieler verschiedene Einheiten baut, bewegt und auf Befestigungen setzt. Konter, Tempo und Befestigungen machen aus dem Strategie-Teil echte Entscheidungen ([Spielkonzept, Abschnitte 3, 5 und 10](spielkonzept.md#5-front-portale-und-ziel)).
 
@@ -159,6 +159,7 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
 
 Jedes Paket kommt erst in die Weltsimulation, dann ins Spiel. Die Werte, auch der Aufbau der Karte, stehen in `sim/sim_werte.gd`.
 - Maßstab ist der Stand vor Teil 4d mit den Seeds 1, 7001 und 20001 (Ergebnisse, T45), nicht die Zielwerte, die er schon verfehlt.
+- **Spielstand:** Jedes Paket, das der Welt Felder hinzufügt, sichert sie im Spielstand und hebt dessen Version. Ältere Stände lehnt das Spiel wie bisher ab (`sim/spielstand.gd`), eine laufende Welt beginnt dann neu.
 - **Schalter:** Jede neue Regel bekommt einen Schalter für `--vergleich` (`SimWerte.schalte_ab()`): `reisezeit`, `konter`, `sicht`, `befestigungen`, `haltung`, `siedlungen`, `gefangene` und `geister`. Mit allen neuen Schaltern aus rechnet die Front wie bisher.
 - **Bot:** Er spielt die Front in drei Varianten:
   - **Wie heute** ist der Maßstab. Er baut ausgewogen, schickt neue Trupps dorthin, wo die Prognose am knappsten ist, baut dort die Mauer aus und lässt alle Trupps im Feld. Mit ihm verschiebt ein Paket die Dauer der ersten Welt um höchstens einen Spieltag, sonst nennen die Ergebnisse den Grund. Jedes Paket nennt dazu die Siegquote des starken Profils auf Stufe 0 und 8. Sie soll nicht steigen.
@@ -169,7 +170,7 @@ Jedes Paket kommt erst in die Weltsimulation, dann ins Spiel. Die Werte, auch de
 - **Neue Zielwerte**, als Vorschlag. Sie kommen mit Paket 5 in die Tabelle von Schritt 1b und in `sim/lauf.gd`, denn erst dann wirken Konter, Verlegen, Mauer und Reserve zusammen:
   - Vorbereitung lohnt sich: Der Bot, der kontert, überlebt im Mittel mindestens 10 % länger als der faule.
   - Ein vorbereiteter Sturm kostet die Linie im Mittel höchstens zwei Drittel der Zustandspunkte, die ein Sturm beim faulen Bot kostet.
-- **Messpunkt nach Paket 5**, vor allen Paketen im Spiel. Verfehlt der Bot dort die neuen Zielwerte, werden zuerst der Anteil der Leitrolle und die Neigungen des Fürsten angepasst. Reicht das nicht, entscheidet der Inhaber (Frage 2).
+- **Messpunkt nach Paket 5**, vor den Paketen 9 bis 12 im Spiel. Paket 8 hängt nur an Paket 2 und kann früher kommen. Verfehlt der Bot dort die neuen Zielwerte, werden zuerst der Anteil der Leitrolle und die Neigungen des Fürsten angepasst. Reicht das nicht, entscheidet der Inhaber (Frage 2).
 
 ## Reihenfolge
 
@@ -179,21 +180,21 @@ Aus diesen Paketen entstehen die Tickets. Nach jedem Paket lässt sich das Spiel
 
 Zahlenmodell:
 1. Karte aus Orten und Wegen mit Reisezeit. Die bisherige Art zieht über die Wege, neue Trupps beginnen in der Basis, der Bot verlegt Trupps.
-2. Arten und Konter: Soldaten, Bogenschützen und Reiter gegen Brecher, Imps und Hexer. Rechenregel, Mischung des Fürsten, Startaufstellung, Sicht und die Ursache „Konter“.
+2. Arten und Konter: Soldaten, Bogenschützen und Reiter gegen Brecher, Imps und Hexer. Rechenregel, Mischung des Fürsten, Startaufstellung, Flüchtlinge als Trupp Soldaten, Sicht und die Ursache „Konter“.
 3. Die drei Varianten des Bots, alle mit der Sicht des Spielers.
 4. Mauer mit Stufe, Zustand, Plätzen, Reparatur und Kosten in Erz. Geprüft werden die Dauer und der Vorsprung der gemischten Strategie zusammen.
 5. Haltung mit der Reserve am Durchbruch, dazu die neuen Zielwerte und der Messpunkt.
-6. Siedlungen des eigenen Abschnitts als Herkunft der Arten und Quelle der Versorgung, dazu die Flüchtlinge. Geprüft werden vor allem der Vorsprung der gemischten Strategie und die Aufholquote aus Schritt 1b. Verlorene Linien der Kirche kosten den Spieler dann keine Versorgung mehr.
+6. Siedlungen des eigenen Abschnitts als Herkunft der Arten und Quelle der Versorgung. Geprüft werden vor allem der Vorsprung der gemischten Strategie und die Aufholquote aus Schritt 1b. Verlorene Linien der Kirche kosten den Spieler dann keine Versorgung mehr.
 7. Gefangene aus den drei Quellen, das Budget des Fürsten aus den Gefangenen, dazu die Offiziere. Geprüft werden die Dauer der ersten Welt und die Aufholquote.
 
 Spiel:
 
 8. Verteidigungseinsatz mit der Mischung des Heers (nach 2).
-9. Kartenansicht mit Bildmarken und dem Befehl Ziehen (nach 1). Der Spielstand bekommt eine neue Version. Ältere lehnt das Spiel wie bisher ab (`sim/spielstand.gd`), eine laufende Welt beginnt dann neu.
+9. Kartenansicht mit Bildmarken und dem Befehl Ziehen (nach 5).
 10. Produktion je Art mit Sammelpunkt, Sicht und Kampfbericht (nach 2).
 11. Ansicht eines Orts mit Mauer, Plätzen und Haltung (nach 4 und 5).
 12. Siedlungen auf der Karte, Gefangene und Offiziere als Fund in den Räumen der Hölle, Offiziere auf der Karte (nach 6 und 7).
-13. **Inhaber:** Bilder für den Kern aus Higgsfield: drei Arten, drei Dämonen, Mauer, Siedlungen und Offizier. Bis dahin Platzhalter von game-icons.net oder Kenney (Spielkonzept, Abschnitt 9).
+13. **Inhaber:** Bilder für den Kern aus Higgsfield: drei Arten, drei Dämonen, Mauer, Siedlungen und Offizier. Bis dahin Grundformen, als Ersatz für ein schwaches Bild Icons von game-icons.net oder Kenney (Spielkonzept, Abschnitt 9).
 14. **Zwischenprüfung** (unten). Danach werden die verfehlten Zielwerte aus Schritt 1b neu geeicht, und der Inhaber entscheidet über Stufe B.
 
 **Stufe B: Ausbau, nach der Zwischenprüfung.** Jede neue Art kommt mit ihrem Gegenspieler, damit sich ihr Wert messen lässt.
@@ -252,7 +253,7 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 
 Entscheidung des Inhabers:
 1. Senken Geister den Rückhalt der Kirche? Entschieden wird das mit dem Ausbau der Kirche (Umsetzungsplan, Teil 4e, Punkt 2).
-2. Was geschieht, wenn der Bot am Messpunkt nach Paket 5 die neuen Zielwerte auch nach Anpassen der Mischung verfehlt? Zur Wahl stehen härtere Konter oder eine einfachere Front, auf der Trupps ihren Ort nur bei der Produktion bekommen. Vorschlag: härtere Konter nur für das Dreieck. Am Messpunkt, vor den Paketen im Spiel.
+2. Was geschieht, wenn der Bot am Messpunkt nach Paket 5 die neuen Zielwerte auch nach Anpassen der Mischung verfehlt? Zur Wahl stehen härtere Konter oder eine einfachere Front, auf der Trupps ihren Ort nur bei der Produktion bekommen. Vorschlag: härtere Konter nur für das Dreieck. Am Messpunkt, vor den Paketen 9 bis 12.
 
 Weitere Fragen:
 
