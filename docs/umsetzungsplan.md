@@ -1,6 +1,6 @@
 # Hellbound – Umsetzungsplan
 
-> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 1b ist am 7. Dezember 2026 abgenommen. Die drei offenen Entscheidungen stehen im Spielkonzept (Abschnitte 4, 7 und 10), die Überschlagsrechnung ist an das Modell angepasst. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Teil 2a von Schritt 2 ist am 8. Dezember 2026 abgenommen, alle drei Kriterien sind erfüllt. Entscheidung des Inhabers: Teil 2b beginnt. Der Vergleich von Meshy und Tripo ist am 8. Dezember 2026 entschieden (Ticket T15): Tripo ist das Werkzeug für Teil 2b, Meshy wird nicht gebucht, der bezahlte Monat bei Tripo läuft. Die Charakterblätter für Held, Kriecher und Brecher kommen aus der Higgsfield-API. Bodenschlag und Sprungangriff als Bewegung aus Text aus Tripo sind verworfen (Ticket T18), bis zum Ersatz aus Mixamo (Tickets T20, T21) bleibt der Behelf aus T17 ([Notizen zum technischen Test](technischer-test.md), Tickets T14 bis T19). Teil 2b und damit Schritt 2 sind am 8. Dezember 2026 abgenommen, alle sechs Kriterien sind erfüllt (Ticket T19). Entscheidung des Inhabers: KI-Figuren statt Plan B, 3D, Kamera von schräg oben und Godot sind bestätigt, weiter mit Schritt 3 ohne Testspieler (Tickets T22 bis T29). Das Abo bei Tripo läuft auf Entscheidung des Inhabers weiter. Schritt 3 ist am 9. Dezember 2026 als Prototyp abgeschlossen (Ticket T29). Entscheidung des Inhabers: weiter mit Schritt 4, der den Prototyp in Teilen zum Spiel ausbaut, zuerst den Helden (Teil 4a, Tickets T32 bis T43). Teil 4d beginnt auf Wunsch des Inhabers vom 10. Dezember 2026 mit getrennten Währungen für Basis und Held und mit Energie aus Verteidigungseinsätzen (Tickets T44, T45). Auf Wunsch des Inhabers vom selben Tag verbergen die Räume der Hölle ihren Inhalt, Erz wird ein Fund, und im Kampf kommt Verstärkung nach Zeit (Tickets T46 bis T48). Teil 4b beginnt auf Wunsch des Inhabers vom 10. Dezember 2026 mit dem Hexer, dem ersten Fernkampfgegner (Ticket T49). Die Ergebnisse von Schritt 1 stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
+> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 1b ist am 7. Dezember 2026 abgenommen. Die drei offenen Entscheidungen stehen im Spielkonzept (Abschnitte 4, 7 und 10), die Überschlagsrechnung ist an das Modell angepasst. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Teil 2a von Schritt 2 ist am 8. Dezember 2026 abgenommen, alle drei Kriterien sind erfüllt. Entscheidung des Inhabers: Teil 2b beginnt. Der Vergleich von Meshy und Tripo ist am 8. Dezember 2026 entschieden (Ticket T15): Tripo ist das Werkzeug für Teil 2b, Meshy wird nicht gebucht, der bezahlte Monat bei Tripo läuft. Die Charakterblätter für Held, Kriecher und Brecher kommen aus der Higgsfield-API. Bodenschlag und Sprungangriff als Bewegung aus Text aus Tripo sind verworfen (Ticket T18), bis zum Ersatz aus Mixamo (Tickets T20, T21) bleibt der Behelf aus T17 ([Notizen zum technischen Test](technischer-test.md), Tickets T14 bis T19). Teil 2b und damit Schritt 2 sind am 8. Dezember 2026 abgenommen, alle sechs Kriterien sind erfüllt (Ticket T19). Entscheidung des Inhabers: KI-Figuren statt Plan B, 3D, Kamera von schräg oben und Godot sind bestätigt, weiter mit Schritt 3 ohne Testspieler (Tickets T22 bis T29). Das Abo bei Tripo läuft auf Entscheidung des Inhabers weiter. Schritt 3 ist am 9. Dezember 2026 als Prototyp abgeschlossen (Ticket T29). Entscheidung des Inhabers: weiter mit Schritt 4, der den Prototyp in Teilen zum Spiel ausbaut, zuerst den Helden (Teil 4a, Tickets T32 bis T43). Teil 4d beginnt auf Wunsch des Inhabers vom 10. Dezember 2026 mit getrennten Währungen für Basis und Held und mit Energie aus Verteidigungseinsätzen (Tickets T44, T45). Auf Wunsch des Inhabers vom selben Tag verbergen die Räume der Hölle ihren Inhalt, Erz wird ein Fund, und im Kampf kommt Verstärkung nach Zeit (Tickets T46 bis T48). Teil 4b beginnt auf Wunsch des Inhabers vom 10. Dezember 2026 mit dem Hexer, dem ersten Fernkampfgegner (Ticket T49). Am 11. Dezember 2026 legt der Inhaber den Umfang von Teil 4d fest: eine Karte, Einheitenarten mit Kontern und Befestigungen. Die Ergebnisse von Schritt 1 stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
 
 ## Überblick
 
@@ -200,7 +200,7 @@ Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der P
 | 4a | Heldenausbau: Stufen, Attribute, Talente und Ausrüstung | Tickets T32 bis T43 |
 | 4b | Kampfsystem | Umfang offen |
 | 4c | Höllenräume | Umfang offen |
-| 4d | Einheiten und Ressourcensystem | Umfang offen |
+| 4d | Einheiten, Karte, Befestigungen und Ressourcensystem | Umfang festgelegt, Tickets T44, T45 und T47, weitere folgen |
 | 4e | Inhalte von Version 1 | Reihenfolge unten |
 
 Die Reihenfolge der Teile 4b bis 4d ist ein Vorschlag.
@@ -236,13 +236,143 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 - ~~Erz für die Front oder Energie für den Helden bleibt eine echte Wahl (getrennte Währungen seit T44).~~ Gestrichen am 10. Dezember 2026: Erz ist ein Fund in manchen Räumen (T47), die Räume verbergen ihren Inhalt (T46). Eine Wahl zwischen beiden gibt es im Einsatz nicht mehr.
 - Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
 
-### Teile 4b bis 4d
+### Teile 4b und 4c
 
 Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 
-- **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52.
+- **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52. Aus Teil 4d folgen Figur, Animationen und Kampfverhalten von Flugdämon, Belagerungsdämon und Beschwörer, je Dämon wie T49 bis T52.
 - **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48).
-- **4d Einheiten und Ressourcensystem:** Art der Einheiten und Konter-Einheiten, Verwendung des Erzes der Basis (Abschnitt 10). Begonnen: getrennte Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45), Erz als Fund in der Hölle (T47).
+
+### Teil 4d: Einheiten, Karte und Befestigungen
+
+**Ziel:** Die Front wird eine Karte, auf der der Spieler verschiedene Einheiten baut, bewegt und auf Befestigungen setzt. Konter, Tempo und Befestigungen machen aus dem Strategie-Teil echte Entscheidungen ([Spielkonzept, Abschnitte 3, 5 und 10](spielkonzept.md#5-front-portale-und-ziel)).
+
+**Ausgangslage**
+- Je Abschnitt rechnet die Front mit Zahlen: eigene Truppen, Truppen der Kirche, Befestigung und das Heer davor (`sim/front.gd`).
+- Es gibt eine Art Einheit mit Stärke 12. Sie entsteht aus der Versorgung, kommt sofort im Abschnitt an und bleibt dort.
+- Die Befestigung ist eine Zahl, mit Erz bezahlt, die täglich um 2 % verfällt.
+- Begonnen: getrennte Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45), Erz als Fund in der Hölle (T47).
+
+**Inhalt.** Zahlen und Namen sind Startwerte.
+
+- **Karte:** Orte und Wege, fest. Die Zahlen sind die Länge eines Wegs in Tagen für langsame Einheiten. Fällt eine Linie, wird ihr Ort zum Aufmarschraum vor der nächsten.
+
+  ```text
+      [Portal]          [Portal]          [Portal]
+         |2                |2                |2
+    (Aufmarsch 1)     (Aufmarsch 2)     (Aufmarsch 3)
+         |1                |1                |1
+     [A1 Linie 1]--2--[A2 Linie 1]--2--[A3 Linie 1]
+         |1                |1                |1
+     [A1 Linie 2]--2--[A2 Linie 2]--2--[A3 Linie 2]
+            \2             |2             2/
+             \----------[Basis]----------/
+  ```
+
+- **Bewegung:** Reisezeit = Länge des Wegs / Tempo der Art, aufgerundet auf ganze Tage. Wer unterwegs ist, kämpft nicht. Ein Befehl kostet keine Spielzeit. Die Bewegung läuft mit jedem Tag, auch während der Einsätze des Helden.
+- **Rollen und Konter:** Eine Rolle macht gegen die Rollen, die sie schlägt, 1,5-fachen Schaden, gegen die, denen sie unterliegt, 0,67-fachen, sonst einfachen. Die Faktoren heben sich im Mittel auf.
+
+  | Rolle | Menschen | Dämonen | stark gegen | schwach gegen |
+  |---|---|---|---|---|
+  | Fußvolk | Soldaten | Brecher | Schnelle | Fernkampf. Trifft Flieger kaum (0,3-fach) |
+  | Schnelle | Reiter | Imps | Fernkampf, Belagerung, Unterstützung | Fußvolk. Trifft Flieger kaum (0,3-fach) |
+  | Fernkampf | Bogenschützen, Magier | Hexer | Fußvolk, Flieger | Schnelle |
+  | Flieger | Greifenreiter | Flugdämon | Fernkampf, Belagerung. Greifenreiter auch Flugdämonen | – |
+  | Belagerung | Katapulte | Belagerungsdämon | Befestigungen, Fußvolk. Katapulte auch Belagerungsdämonen | Schnelle |
+  | Unterstützung | Priester | Beschwörer | kämpft kaum (0,5-fach gegen alle) | – |
+
+- **Eigene Arten.** Tempo in Wegtagen je Tag. Ein Trupp hat Stärke 12 wie die bisherige Einheit.
+
+  | Art | Rolle | Tempo | Kosten | Gebäude der Basis | Plätze |
+  |---|---|---|---|---|---|
+  | Soldaten | Fußvolk | 1 | Versorgung | Kaserne | Mauer |
+  | Bogenschützen | Fernkampf | 1 | Versorgung | Kaserne | Mauer, Turm |
+  | Reiter | Schnelle | 2 | Versorgung und Erz | Stall | keine |
+  | Katapulte | Belagerung | ½ | Versorgung und Erz | Werkstatt | Geschützstellung |
+  | Magier | Fernkampf | 2 | ein Gefangener aus der Hölle und Erz | Bindungskreis | Mauer, Turm |
+  | Greifenreiter | Flieger | 3, Luftlinie | ein Gefangener aus der Hölle und Erz | Bindungskreis | Turm |
+  | Priester | Unterstützung | 1 | ein Gefangener aus der Hölle und Erz | Bindungskreis | Mauer |
+
+  Magier verlieren mehr als Bogenschützen, ihr Wert ist das Tempo. Priester heilen die Trupps an ihrem Ort um einen Teil der Tagesverluste. Katapulte beschießen nur von einer Geschützstellung, dort auch das Heer im Aufmarschraum, schon vor dem Sturm. Greifenreiter klären auf (unten).
+- **Dämonen.** Flugdämon und Belagerungsdämon sind Arbeitsnamen. Der Fürst wählt die Mischung seiner Heere nach seiner Persönlichkeit und nach der Aufstellung, die er verzögert kennt (Konzept 5).
+
+  | Art | Rolle | Tempo | Besonderheit | Im Verteidigungseinsatz |
+  |---|---|---|---|---|
+  | Imp | Schnelle | 2 | – | vorhanden |
+  | Brecher | Fußvolk | 1 | beschädigt Befestigungen leicht | vorhanden |
+  | Hexer | Fernkampf | 1 | trifft Flieger voll | vorhanden |
+  | Flugdämon | Flieger | 2, Luftlinie | fliegt über Mauern auf Fernkämpfer und Katapulte | bis zur Figur als Imp |
+  | Belagerungsdämon | Belagerung | ½ | beschädigt Befestigungen stark aus der Ferne | bis zur Figur als Brecher |
+  | Beschwörer | Unterstützung | 1 | beschwört jeden Tag Imps in sein Heer | bis zur Figur als Hexer |
+
+- **Befestigungen** an jeder Linie, mit den Stufen 1 bis 3:
+
+  | Befestigung | Plätze je Stufe | Wirkung | Wer darauf darf |
+  |---|---|---|---|
+  | Mauer | 2 / 4 / 6 | Die Besatzung verliert weniger. Nahkampfdämonen erreichen sie erst nach dem Feld. | Soldaten, Bogenschützen, Magier, Priester |
+  | Turm | 1 / 2 / 3 | Fernkampf trifft stärker, auch Flieger | Bogenschützen, Magier, Greifenreiter |
+  | Geschützstellung | 1 / 2 / 3 | Nur von hier schießen Katapulte | Katapulte |
+
+  Bau und jede weitere Stufe kosten Erz und Bautage. Der Zustand läuft von 100 bis 0, die Wirkung sinkt mit ihm. Belagerungsdämonen senken ihn stark, Brecher leicht. Reparatur kostet Erz und hebt ihn je Tag um einen festen Wert. Bei 0 ist die Befestigung zerstört, und ihre Besatzung folgt der Haltung des Orts. Fällt die Linie, sind ihre Befestigungen verloren. Die Befestigungen ersetzen `befestigung`, `befestigung_verfall_je_tag` und den Regler „Befestigen“.
+- **Haltung je Ort:** Trupps ohne Platz stehen im Feld oder in der Reserve (Konzept 5). Im Feld treffen sie zuerst auf Nahkampfdämonen und erreichen die hinteren Dämonen, etwa Reiter die Hexer und Beschwörer. Die Reserve kämpft erst bei zerstörter Mauer oder am Durchbruch und senkt dort seinen Tagesverlust.
+- **Gebäude der Basis:** Kaserne, Stall, Werkstatt und der Bindungskreis am Thron, jedes einmal mit Erz gebaut, ohne Stufen. Die Versorgung füllt den Vorrat wie bisher. Der Spieler wählt je Produktion die Art. Nach drei Tagen steht der Trupp in der Basis und zieht von dort über die Karte.
+- **Gefangene aus der Hölle:** Sie liegen in manchen Räumen, wie das Erz (T47), und zählen als Beute. Beim Tod geht ein Teil verloren. Je mehr Linien gefallen sind, desto mehr liegen unten (Konzept 4). Am Bindungskreis bindet der Spieler jeden an eine Art. Das ersetzt `befreite` als Stärke, die direkt an der Front ankommt.
+- **Sicht:** Genau sieht der Spieler eigene und aufgeklärte Orte. Grob sieht er Heere an Orten neben eigenen Stellungen: Größe und Mischung als Spanne, etwa „50 bis 70, vor allem Brecher“. Verborgen bleiben ohne Aufklärung die Portale und die Wege dorthin. Ein Greifenreiter klärt einen Ort auf, der danach einige Tage genau bleibt. Die Prognose rechnet mit dem, was der Spieler sieht.
+- **Kirche:** Ihre Truppen bleiben eine Zahl ohne Art und zählen gegen jede Rolle einfach.
+- **Strategie-Teil:** Die Karte ersetzt die Felder der Abschnitte. Einheiten und Heere sind Bildmarken. Ein gewählter Ort zeigt Befestigungen, Besatzung, Haltung, das Heer davor und die Prognose. Befehle: ziehen, Platz belegen, Haltung wählen, bauen, ausbauen, reparieren. Eine Ansicht der Basis zeigt Gebäude, Produktion und das Binden. Jeden Tag nennt ein Kampfbericht Verluste und Ursachen.
+- **Verteidigungseinsatz:** Er übernimmt die Mischung des Heers am Durchbruch. Eigene Einheiten und Befestigungen zeigt er nicht.
+
+**Zahlenmodell zuerst.** Jedes Paket kommt erst in die Weltsimulation, dann ins Spiel. Die Werte, auch der Aufbau der Karte, stehen in `sim/sim_werte.gd`.
+- Mit ausgewogener Mischung auf beiden Seiten und ohne die neuen Regeln rechnet die Front wie bisher. So bleibt die Eichung aus Schritt 1b erhalten.
+- Der Bot lernt mit jedem Paket dazu: Arten nach der sichtbaren Mischung bauen, Plätze belegen, eine schnelle Reserve halten, Befestigungen bauen und reparieren, aufklären.
+- Jede neue Regel bekommt einen Schalter für `--vergleich` (`SimWerte.schalte_ab()`), etwa `konter`, `befestigungen` und `sicht`.
+- Die Zielwerte aus Schritt 1b gelten weiter. Zwei neue als Vorschlag, sie kommen mit Paket 2 in die Tabelle von Schritt 1b und in `sim/lauf.gd`:
+  - Konter zählen: Ein Bot, der die sichtbare Mischung kontert, überlebt im Mittel mindestens 10 % länger als einer, der nur Soldaten baut.
+  - Keine Art genügt allein: Kein Bot, der nur eine Art baut, überlebt so lange wie der, der kontert.
+
+**Reihenfolge.** Aus diesen Paketen entstehen die Tickets. Nach jedem Paket lässt sich das Spiel starten.
+
+Zahlenmodell:
+1. Karte aus Orten und Wegen. Die bisherige Art zieht in Tagen über die Wege, neue Trupps beginnen in der Basis.
+2. Arten, Rollen und Konter: Soldaten, Bogenschützen und Reiter gegen Imps, Brecher und Hexer. Der Fürst wählt Mischungen, der Bot kontert. Dazu die neuen Zielwerte.
+3. Befestigungen mit Stufe, Zustand, Plätzen und Reparatur, dazu die Haltung je Ort.
+4. Gebäude der Basis und Produktion je Art.
+5. Sicht, grob und verborgen. Die Prognose rechnet mit der Sicht.
+6. Katapulte und Geschützstellung, dazu der Belagerungsdämon.
+7. Gefangene und Bindungskreis mit Magiern und Priestern, dazu der Beschwörer.
+8. Greifenreiter, Flugdämon und ihre Flugregeln, dazu die Aufklärung.
+
+Spiel, jedes Paket nach seinem Gegenstück im Zahlenmodell:
+
+9. Kartenansicht im Strategie-Teil mit Bildmarken und Bewegungsbefehlen (nach 1 und 2). Der Spielstand bekommt eine neue Version. Ältere Versionen lehnt das Spiel ab (`sim/spielstand.gd`), eine laufende Welt beginnt dann neu.
+10. Ansicht eines Orts: Befestigungen bauen, ausbauen und reparieren, Plätze belegen, Haltung wählen (nach 3).
+11. Ansicht der Basis: Gebäude, Produktion und Binden (nach 4 und 7).
+12. Kampfbericht des Tages und Sicht auf der Karte (nach 2 und 5).
+13. Verteidigungseinsatz mit der Mischung des Heers (nach 2).
+14. Gefangene als Fund in den Räumen der Hölle (nach 7).
+15. **Inhaber:** Bilder der Einheiten und Dämonen für die Karte aus Higgsfield. Bis dahin Platzhalter von game-icons.net oder Kenney (Konzept 9).
+16. Teil 4d abnehmen.
+
+Figuren und Kampfverhalten der drei neuen Dämonen gehören zu Teil 4b (oben).
+
+**Nicht enthalten:** der Held auf der Karte, Arten und Befestigungen der Kirche, eigene Einheiten im Action-Teil, Karten per Seed, Gelände, Stufen der Gebäude in der Basis, Erfahrung und Zusammenlegen von Trupps, Kameraden und Offiziere als Einheiten (Teil 4e, Punkte 7 und 8) und die Wirkung von Untoten auf den Rückhalt der Kirche.
+
+**Abnahme.** Der Inhaber spielt mindestens eine Welt:
+- Eine Aufstellung, die die Mischung der Dämonen kontert, hält spürbar besser als eine, die es nicht tut, und der Kampfbericht nennt den Grund.
+- Schnelle Einheiten erreichen einen bedrohten Abschnitt rechtzeitig, langsame müssen vorher dort stehen, und das ist eine Entscheidung.
+- Welche Befestigung wo steht und wer auf ihr steht, ändert den Ausgang.
+- Aufklärung lohnt sich mindestens einmal je Welt.
+- Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
+- Die Zeit im Strategie-Teil ist gemessen (T28) und gegen die Annahme aus Schritt 1b beurteilt, dass auf ihn etwa 20 % der Spielzeit entfallen.
+
+**Risiken**
+- Viele neue Stellschrauben im Zahlenmodell. Spielt der Bot sie schlecht, sagen die Zielwerte wenig. Deshalb kommt jede Regel einzeln und mit Schalter.
+- Mehr Bedienung kostet Zeit im Strategie-Teil. Die erste Welt liegt nach der Schätzung schon bei bis zu 4,4 Stunden (Konzept 7).
+- Der Flugdämon passt nicht auf das gemeinsame menschenähnliche Skelett und braucht eigene Animationen (Konzept 9).
+
+**Offen**
+- **Inhaber:** Kämpfen die Gefangenen als Untote oder als Geister (Konzept 12)?
+- **Inhaber:** Werden Gefangene nur zu Magiern, Greifenreitern und Priestern gebunden, wie oben vorgeschlagen, oder auch zu anderen Arten?
 
 ### Abnahme der Schleife
 
