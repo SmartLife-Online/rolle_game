@@ -115,6 +115,8 @@ Daraus folgt für die Front: Bei drei Abschnitten mit je zwei Linien fällt beim
 
 Das Modell zeigt außerdem, welche der bremsenden Regeln aus Abschnitt 5 des Spielkonzepts wirken und ob es die Versorgung als eigene Währung braucht.
 
+Entschieden am 11. Dezember 2026: Dauer der ersten Welt und Siegchance sind schon vor Teil 4d verfehlt ([Ergebnisse](ergebnisse-zahlenmodell.md)). Bis zur Zwischenprüfung von Teil 4d ist der Stand nach T45 der Maßstab, danach werden die Zielwerte neu geeicht ([Plan für Teil 4d](plan-teil-4d.md)).
+
 **Danach: Experiment mit JEV**, höchstens zwei Tage, sobald die Regeln stabil sind. Das Modell zeichnet 200 Spielzustände auf, JEV 1.14 bewertet sie, und verglichen wird, wo es von den Regeln abweicht und ob das zur Persönlichkeit passt. Dafür braucht es einen OpenRouter-Schlüssel mit Ausgabenlimit, gespeichert außerhalb des Projektordners.
 
 ## Schritt 2: Technischer Test

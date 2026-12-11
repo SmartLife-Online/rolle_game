@@ -27,8 +27,12 @@
 - Die Truppen der Kirche bleiben vorerst eine Zahl ohne Art.
 - Der Held steht nicht auf der Karte, seine Einsätze kosten ihre Tage wie bisher.
 - Der Verteidigungseinsatz übernimmt nur die Mischung der Dämonen. Neue Dämonen kommen zuerst an die Front und werden im Einsatz bis zu ihrer Figur durch eine bekannte Art ersetzt.
+- Die Gesinnung einer Siedlung steigt nicht von selbst, sondern durch eigene Trupps an der Linie davor und durch Gerettete, die der Held bei einem Verteidigungseinsatz zusätzlich rettet. Ein Durchbruch im Abschnitt senkt sie.
+- Versorgung liefern nur Dörfer und Städte, besondere Orte nur ihre Art.
+- Das Gestüt liegt im Abschnitt des Spielers, Kloster, Magierschule und Greifenhorst liegen in Abschnitten der Kirche.
+- Teil 4d misst am Stand vor Teil 4d. Die verfehlten Zielwerte aus Schritt 1b werden nach der Zwischenprüfung neu geeicht.
 
-**Vorschläge:** alles Übrige, also alle Zahlen, die Rechenregeln, die Lage der Siedlungen, die Herkunft der Offiziere, die Konter außerhalb des Dreiecks, die neuen Zielwerte, die Teilung in Kern und Ausbau, die Reihenfolge und die Vorschläge zu den offenen Fragen.
+**Vorschläge:** alles Übrige, also alle Zahlen, die Rechenregeln, die Lage von Dörfern und Städten, die Herkunft der Offiziere, die Konter außerhalb des Dreiecks, die neuen Zielwerte, die Teilung in Kern und Ausbau, die Reihenfolge und die Vorschläge zu den offenen Fragen.
 
 ## Ausgangslage
 - Je Abschnitt rechnet die Front mit Zahlen: eigene Truppen, Truppen der Kirche, Befestigung und das Heer davor (`sim/front.gd`).
@@ -106,8 +110,8 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
   Bau und jede weitere Stufe kosten Erz und Bautage. Der Zustand läuft von 100 bis 0. Brecher senken ihn mit ihrem Anteil am Druck, Belagerungsdämonen stark. Das ersetzt den Verfall. Die Reparatur läuft von selbst, solange Erz da ist, und hebt den Zustand je Tag um einen festen Wert. Der Spieler kann sie je Ort abschalten. Ankommende Trupps belegen freie Plätze von selbst, Fernkampf zuerst, und der Spieler kann sie tauschen. Bei 0 ist die Befestigung zerstört, ihre Verteidigung entfällt, und ihre Besatzung folgt der Haltung des Orts. Der Spieler darf auch an Linien der Kirche bauen, mit eigenem Erz. Die Plätze gehören seinen Trupps, die Verteidigung der Mauer zählt für die ganze Linie. Die Kirche baut selbst nicht.
 - **Haltung je Ort:** Trupps ohne Platz, im Kern also Reiter und Trupps, für die die Mauer voll ist, stehen im Feld oder in der Reserve. Im Feld kämpfen sie jeden Tag mit und tragen den vollen Verschleiß. Die Reserve trägt keinen Verschleiß und kämpft nur bei zerstörter Mauer oder offenem Durchbruch. Dort senkt sie den täglichen Zusatzverlust des Durchbruchs, höchstens um die Hälfte. Schließen kann ihn weiter nur der Held (Spielkonzept, Abschnitt 4). So hängt die Wahl an der Mischung davor: Reiter gehören ins Feld, wenn Hexer führen, und in die Reserve, wenn Brecher führen.
 - **Linie fällt:** Jeder Trupp dort verliert wie heute ein Viertel seiner Stärke und steht danach an der nächsten Linie. Befestigungen und Siedlungen an der Linie sind verloren, ein Geist dort liegt wieder in Ketten. Trupps auf dem Weg dorthin halten am letzten Ort davor.
-- **Siedlungen und Versorgung:** Zu Beginn gehören dem Spieler Dorf, Gestüt und Stadt in seinem Abschnitt. Nur gewonnene Siedlungen hinter gehaltenen Linien liefern Versorgung. Vorschlag: nur Dörfer und Städte, besondere Orte liefern nur ihre Art (Frage 4). Startwerte: Dorf 5 und Stadt 7 je Tag, zusammen 12 wie heute, nach dem Fall der eigenen Linie 1 noch 7. Die Siedlungen ersetzen `versorgung_je_abschnitt` und `gebiet_anteil`, die Kürzung bei Misstrauen der Kirche bleibt.
-- **Gesinnung (Ausbau):** Jede Siedlung hat eine Gesinnung von 0 bis 100, ab 50 ist sie gewonnen. Die eigenen beginnen gewonnen, die der Kirche darunter. Vorschlag: Die Gesinnung steigt durch Schutz, an jedem Tag, an dem eigene Trupps an der Linie davor stehen, mit ihrem Anteil an der Verteidigung, und durch Gerettete, die der Held bei einem Verteidigungseinsatz zusätzlich in Sicherheit bringt. Ein Durchbruch im Abschnitt senkt sie (Frage 3). Mit der Gesinnung wächst die Versorgung einer Siedlung, die Startwerte bleiben bei 12 je Tag. Kippt eine Siedlung der Kirche zum Helden, sinkt der Rückhalt einmal.
+- **Siedlungen und Versorgung:** Zu Beginn gehören dem Spieler Dorf, Gestüt und Stadt in seinem Abschnitt. Versorgung liefern nur gewonnene Dörfer und Städte hinter gehaltenen Linien, besondere Orte liefern nur ihre Art. Startwerte: Dorf 5 und Stadt 7 je Tag, zusammen 12 wie heute, nach dem Fall der eigenen Linie 1 noch 7. Mit dem Dorf der Kirche steigt sie höchstens auf 17. Die Siedlungen ersetzen `versorgung_je_abschnitt` und `gebiet_anteil`, die Kürzung bei Misstrauen der Kirche bleibt.
+- **Gesinnung (Ausbau):** Jede Siedlung hat eine Gesinnung von 0 bis 100, ab 50 ist sie gewonnen. Die eigenen beginnen gewonnen, die der Kirche darunter. Die Gesinnung steigt durch Schutz, an jedem Tag, an dem eigene Trupps an der Linie davor stehen, mit ihrem Anteil an der Verteidigung, und durch Gerettete, die der Held bei einem Verteidigungseinsatz zusätzlich in Sicherheit bringt. Ein Durchbruch im Abschnitt senkt sie. Mit der Gesinnung wächst die Versorgung einer Siedlung, die Startwerte bleiben bei 12 je Tag. Kippt eine Siedlung der Kirche zum Helden, sinkt der Rückhalt einmal.
 - **Produktion:** Der Spieler wählt je Produktion eine Art und eine gewonnene Siedlung, die sie liefert. Nach drei Tagen steht der Trupp dort und zieht von dort über die Karte. Die Produktion wiederholt die letzte Wahl, bis der Spieler sie ändert. Katapulte entstehen in der Werkstatt der Basis, die einmal Erz kostet (Ausbau).
 - **Gefangene aus der Hölle:** Gewöhnliche Gefangene liegen in manchen Räumen, wie das Erz (T47). Je mehr Linien gefallen sind, desto mehr liegen dort. Sie zählen als Beute, beim Tod geht ein Teil verloren. Bei der Rückkehr kommen sie als gewonnene Menschen in den Vorrat der Versorgung. Das ersetzt `befreite` als Stärke, die direkt an der Front ankommt.
 - **Geister:** Sie liegen sehr selten in Ketten und kommen bei der Rückkehr des Helden am Thron an. Von dort ziehen sie mit Tempo 2 über die Karte.
@@ -131,7 +135,7 @@ Jedes Paket kommt erst in die Weltsimulation, dann ins Spiel. Die Werte, auch de
 - Zwei neue Zielwerte als Vorschlag. Sie kommen mit Paket 3 in die Tabelle von Schritt 1b und in `sim/lauf.gd`, weil sie mit der Sicht gelten müssen:
   - Kontern lohnt sich: Der Bot, der kontert, überlebt im Mittel mindestens 5 % länger als der ausgewogene.
   - Keine Art genügt allein: Kein Bot, der nur eine Art baut, überlebt so lange wie der ausgewogene.
-- Verfehlt Kontern sein Ziel, werden zuerst der Anteil der Leitrolle und die Vorlieben des Fürsten angepasst. Über härtere Faktoren entscheidet der Inhaber, denn er hat weiche Konter gewählt (Frage 5).
+- Verfehlt Kontern sein Ziel, werden zuerst der Anteil der Leitrolle und die Vorlieben des Fürsten angepasst. Über härtere Faktoren entscheidet der Inhaber, denn er hat weiche Konter gewählt (Frage 2).
 
 ## Reihenfolge
 
@@ -154,7 +158,7 @@ Spiel:
 9. Verteidigungseinsatz mit der Mischung des Heers (nach 2).
 10. Siedlungen auf der Karte, Gefangene und Offiziere als Fund in den Räumen der Hölle, Offiziere auf der Karte (nach 5 und 6).
 11. **Inhaber:** Bilder für den Kern aus Higgsfield: drei Arten, drei Dämonen, Mauer, Siedlungen und Offizier. Bis dahin Platzhalter von game-icons.net oder Kenney (Spielkonzept, Abschnitt 9).
-12. **Zwischenprüfung** (unten). Danach entscheidet der Inhaber über Stufe B und darüber, wann die verfehlten Zielwerte aus Schritt 1b neu geeicht werden.
+12. **Zwischenprüfung** (unten). Danach werden die verfehlten Zielwerte aus Schritt 1b neu geeicht, und der Inhaber entscheidet über Stufe B.
 
 **Stufe B: Ausbau, nach der Zwischenprüfung.** Jede neue Art kommt mit ihrem Gegenspieler, damit sich ihr Wert messen lässt.
 
@@ -205,16 +209,12 @@ Der Held auf der Karte, Arten und Befestigungen der Kirche, eigene Einheiten im 
 
 Entscheidung des Inhabers:
 1. Senken Geister den Rückhalt der Kirche? Entschieden wird das mit dem Ausbau der Kirche (Umsetzungsplan, Teil 4e, Punkt 2).
-2. Wann werden die verfehlten Zielwerte aus Schritt 1b neu geeicht? Vorschlag: nach der Zwischenprüfung, denn der Kern ändert die Front ohnehin, und eine Eichung davor wäre doppelte Arbeit. Bis dahin misst Teil 4d am heutigen Stand. Vor Paket 1.
-3. Wie gewinnt der Held eine Siedlung? Vorschlag: Die Gesinnung steigt nicht von selbst, sondern durch eigene Trupps an der Linie davor und durch Gerettete, die der Held bei einem Verteidigungseinsatz zusätzlich rettet (oben). So bleibt der Gewinn eine Entscheidung, ohne neuen Befehl. Vor Paket 13.
-4. Liefern auch besondere Orte Versorgung? Vorschlag: nein, nur Dörfer und Städte. So steigt die Versorgung mit dem Dorf der Kirche höchstens von 12 auf 17 je Tag, und besondere Orte gewinnt man für ihre Art. Vor Paket 5.
-5. Härtere Konter, falls Kontern auch nach Anpassen der Mischung sein Ziel verfehlt? Vorschlag: nur, wenn auch die Zwischenprüfung im Spiel keinen spürbaren Unterschied zeigt. Bei der Zwischenprüfung.
-6. Wo liegen die besonderen Siedlungen? Vorschlag wie auf der Karte: Reiter kommen aus dem eigenen Abschnitt, Priester, Magier und Greifenreiter aus Abschnitten der Kirche. So kostet jede besondere Art außer den Reitern zuerst Rückhalt. Vor Paket 13.
+2. Härtere Konter, falls Kontern auch nach Anpassen der Mischung sein Ziel verfehlt? Vorschlag: nur, wenn auch die Zwischenprüfung im Spiel keinen spürbaren Unterschied zeigt. Bei der Zwischenprüfung.
 
 Weitere Fragen:
 
-7. Wie wächst ein Heer mit Beschwörer nicht ohne Ende? Vorschlag: Er beschwört bis zu einem Anteil seines Heers, die Spanne zeigt das Wachstum, und Reiter im Feld treffen ihn stark. Vor Paket 15.
-8. Welche Fähigkeiten haben die Helden der Nachhut, und wie viele gibt es? Vorschlag: drei Helden mit je einer Fähigkeit, die Regeln der Tagesschlacht nutzt, etwa durch Mauern gehen oder Furcht, die Heere schwächt. Vor Paket 17.
+3. Wie wächst ein Heer mit Beschwörer nicht ohne Ende? Vorschlag: Er beschwört bis zu einem Anteil seines Heers, die Spanne zeigt das Wachstum, und Reiter im Feld treffen ihn stark. Vor Paket 15.
+4. Welche Fähigkeiten haben die Helden der Nachhut, und wie viele gibt es? Vorschlag: drei Helden mit je einer Fähigkeit, die Regeln der Tagesschlacht nutzt, etwa durch Mauern gehen oder Furcht, die Heere schwächt. Vor Paket 17.
 
 ## Prüfungen
 
@@ -226,5 +226,5 @@ Nicht übernommen:
 - Ein erster Versuch ohne Karte: Er misst nur neue Trupps, nicht das Verlegen der vorhandenen.
 - Der Beschwörer im Kern: Die Haltung hat schon mit Brechern und Hexern einen Zweck.
 - Die Reserve senkt die Chance eines Durchbruchs: Der Inhaber hat gewählt, dass sie am offenen Durchbruch kämpft.
-- Gesinnung gegen Erz oder Bitten: Der Inhaber hat Schutz und Gerettete gewählt, Frage 3 schärft diese.
+- Gesinnung gegen Erz oder Bitten: Der Inhaber hat Schutz und Gerettete gewählt und die Regel dafür geschärft (oben unter „Grundlage“).
 - Alte Spielstände umwandeln: bleibt ein Vorschlag (Spielkonzept, Abschnitt 9). Bisher lehnt das Spiel ältere Versionen ab.
