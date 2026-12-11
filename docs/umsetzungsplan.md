@@ -1,6 +1,6 @@
 # Hellbound – Umsetzungsplan
 
-> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 1b ist am 7. Dezember 2026 abgenommen. Die drei offenen Entscheidungen stehen im Spielkonzept (Abschnitte 4, 7 und 10), die Überschlagsrechnung ist an das Modell angepasst. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Teil 2a von Schritt 2 ist am 8. Dezember 2026 abgenommen, alle drei Kriterien sind erfüllt. Entscheidung des Inhabers: Teil 2b beginnt. Der Vergleich von Meshy und Tripo ist am 8. Dezember 2026 entschieden (Ticket T15): Tripo ist das Werkzeug für Teil 2b, Meshy wird nicht gebucht, der bezahlte Monat bei Tripo läuft. Die Charakterblätter für Held, Kriecher und Brecher kommen aus der Higgsfield-API. Bodenschlag und Sprungangriff als Bewegung aus Text aus Tripo sind verworfen (Ticket T18), bis zum Ersatz aus Mixamo (Tickets T20, T21) bleibt der Behelf aus T17 ([Notizen zum technischen Test](technischer-test.md), Tickets T14 bis T19). Teil 2b und damit Schritt 2 sind am 8. Dezember 2026 abgenommen, alle sechs Kriterien sind erfüllt (Ticket T19). Entscheidung des Inhabers: KI-Figuren statt Plan B, 3D, Kamera von schräg oben und Godot sind bestätigt, weiter mit Schritt 3 ohne Testspieler (Tickets T22 bis T29). Das Abo bei Tripo läuft auf Entscheidung des Inhabers weiter. Schritt 3 ist am 9. Dezember 2026 als Prototyp abgeschlossen (Ticket T29). Entscheidung des Inhabers: weiter mit Schritt 4, der den Prototyp in Teilen zum Spiel ausbaut, zuerst den Helden (Teil 4a, Tickets T32 bis T43). Teil 4d beginnt auf Wunsch des Inhabers vom 10. Dezember 2026 mit getrennten Währungen für Basis und Held und mit Energie aus Verteidigungseinsätzen (Tickets T44, T45). Auf Wunsch des Inhabers vom selben Tag verbergen die Räume der Hölle ihren Inhalt, Erz wird ein Fund, und im Kampf kommt Verstärkung nach Zeit (Tickets T46 bis T48). Teil 4b beginnt auf Wunsch des Inhabers vom 10. Dezember 2026 mit dem Hexer, dem ersten Fernkampfgegner (Ticket T49). Die Ergebnisse von Schritt 1 stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
+> **Status:** Stand Dezember 2026, erster Plan für den Beginn der Umsetzung. Kampf-Probe (1a) und Zahlenmodell (1b) sind als erste Fassung gebaut. Schritt 1a ist am 7. Dezember 2026 abgenommen, Entscheidung: weiter mit Schritt 2 ([Notizen](notizen-kampf-probe.md)). Schritt 1b ist am 7. Dezember 2026 abgenommen. Die drei offenen Entscheidungen stehen im Spielkonzept (Abschnitte 4, 7 und 10), die Überschlagsrechnung ist an das Modell angepasst. Schritt 2 ist nach einer Recherche zu Technik und Assets genauer gefasst. Teil 2a von Schritt 2 ist am 8. Dezember 2026 abgenommen, alle drei Kriterien sind erfüllt. Entscheidung des Inhabers: Teil 2b beginnt. Der Vergleich von Meshy und Tripo ist am 8. Dezember 2026 entschieden (Ticket T15): Tripo ist das Werkzeug für Teil 2b, Meshy wird nicht gebucht, der bezahlte Monat bei Tripo läuft. Die Charakterblätter für Held, Kriecher und Brecher kommen aus der Higgsfield-API. Bodenschlag und Sprungangriff als Bewegung aus Text aus Tripo sind verworfen (Ticket T18), bis zum Ersatz aus Mixamo (Tickets T20, T21) bleibt der Behelf aus T17 ([Notizen zum technischen Test](technischer-test.md), Tickets T14 bis T19). Teil 2b und damit Schritt 2 sind am 8. Dezember 2026 abgenommen, alle sechs Kriterien sind erfüllt (Ticket T19). Entscheidung des Inhabers: KI-Figuren statt Plan B, 3D, Kamera von schräg oben und Godot sind bestätigt, weiter mit Schritt 3 ohne Testspieler (Tickets T22 bis T29). Das Abo bei Tripo läuft auf Entscheidung des Inhabers weiter. Schritt 3 ist am 9. Dezember 2026 als Prototyp abgeschlossen (Ticket T29). Entscheidung des Inhabers: weiter mit Schritt 4, der den Prototyp in Teilen zum Spiel ausbaut, zuerst den Helden (Teil 4a, Tickets T32 bis T43). Teil 4d beginnt auf Wunsch des Inhabers vom 10. Dezember 2026 mit getrennten Währungen für Basis und Held und mit Energie aus Verteidigungseinsätzen (Tickets T44, T45). Auf Wunsch des Inhabers vom selben Tag verbergen die Räume der Hölle ihren Inhalt, Erz wird ein Fund, und im Kampf kommt Verstärkung nach Zeit (Tickets T46 bis T48). Teil 4b beginnt auf Wunsch des Inhabers vom 10. Dezember 2026 mit dem Hexer, dem ersten Fernkampfgegner (Ticket T49). Am 11. Dezember 2026 legt der Inhaber den Umfang von Teil 4d fest: eine Karte, Einheitenarten mit Kontern und Befestigungen. Die Ergebnisse von Schritt 1 stehen in den [Ergebnissen des Zahlenmodells](ergebnisse-zahlenmodell.md) und den [Notizen zur Kampf-Probe](notizen-kampf-probe.md). Was das Spiel sein soll, steht im [Spielkonzept](spielkonzept.md). Hier steht, in welcher Reihenfolge es entsteht, was jeder Schritt klären soll und woran man erkennt, dass er fertig ist. Alle Zahlen sind Startwerte, die die Schritte selbst überprüfen.
 
 ## Überblick
 
@@ -200,7 +200,7 @@ Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der P
 | 4a | Heldenausbau: Stufen, Attribute, Talente und Ausrüstung | Tickets T32 bis T43 |
 | 4b | Kampfsystem | Umfang offen |
 | 4c | Höllenräume | Umfang offen |
-| 4d | Einheiten und Ressourcensystem | Umfang offen |
+| 4d | Einheiten, Karte, Befestigungen und Ressourcensystem | Umfang festgelegt, Tickets T44, T45 und T47, weitere folgen |
 | 4e | Inhalte von Version 1 | Reihenfolge unten |
 
 Die Reihenfolge der Teile 4b bis 4d ist ein Vorschlag.
@@ -236,13 +236,18 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 - ~~Erz für die Front oder Energie für den Helden bleibt eine echte Wahl (getrennte Währungen seit T44).~~ Gestrichen am 10. Dezember 2026: Erz ist ein Fund in manchen Räumen (T47), die Räume verbergen ihren Inhalt (T46). Eine Wahl zwischen beiden gibt es im Einsatz nicht mehr.
 - Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
 
-### Teile 4b bis 4d
+### Teile 4b und 4c
 
 Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 
-- **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52.
+- **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52. Aus Teil 4d folgen Figur, Animationen und Kampfverhalten von Flugdämon, Belagerungsdämon und Beschwörer, je Dämon wie T49 bis T52.
 - **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48).
-- **4d Einheiten und Ressourcensystem:** Art der Einheiten und Konter-Einheiten, Verwendung des Erzes der Basis (Abschnitt 10). Begonnen: getrennte Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45), Erz als Fund in der Hölle (T47).
+
+### Teil 4d: Einheiten, Karte und Befestigungen
+
+**Ziel:** Die Front wird eine Karte, auf der der Spieler verschiedene Einheiten baut, bewegt und auf Befestigungen setzt. Konter, Tempo und Befestigungen machen aus dem Strategie-Teil echte Entscheidungen ([Spielkonzept, Abschnitte 3, 5 und 10](spielkonzept.md#5-front-portale-und-ziel)).
+
+Entscheidungen, Inhalt mit Startwerten, Reihenfolge, Abnahme und offene Fragen stehen im [Plan für Teil 4d](plan-teil-4d.md). Begonnen ist Teil 4d mit getrennten Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45) und Erz als Fund in der Hölle (T47).
 
 ### Abnahme der Schleife
 
@@ -259,7 +264,7 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 5. Weitere Tiefen, Gegnertypen und Elitegegner.
 6. Prolog, Endkampf um den Thron und Kampf gegen den Fürsten.
 7. Körperveränderungen, Kameraden und die übrigen Freischaltungen.
-8. Befreiung Gefallener in der Hölle und der seltene Offizier der Nachhut (Spielkonzept, Abschnitt 4). Ins Zahlenmodell kommt sie schon vorher mit Ticket T12, ins Spiel erst hier.
+8. ~~Befreiung Gefallener in der Hölle und der seltene Offizier der Nachhut (Spielkonzept, Abschnitt 4). Ins Zahlenmodell kommt sie schon vorher mit Ticket T12, ins Spiel erst hier.~~ Geändert am 11. Dezember 2026: Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 9 und 15).
 
 ## Arbeitsweise mit KI
 
