@@ -15,17 +15,18 @@ extends RefCounted
 ## die Welt vor dem Einsatz. Beim Laden wird der Einsatz als Tod ohne getragene
 ## Beute gemeldet. Die Welt verarbeitet ihn nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 5
+const VERSION: int = 7
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
 const PFAD: String = "user://welt.spielstand"
 
 ## Was je Objekt in den Spielstand kommt, Feld für Feld mit seinem Typ.
 const FELDER_WELT: Array[String] = ["seed_wert", "stufe", "tag", "erz",
-		"reserve_einheiten", "versorgung", "rueckhalt", "gerettete", "verlorene", "gefangene", "befreite", "ende",
+		"versorgung", "rueckhalt", "gerettete", "verlorene", "gefangene", "befreite", "ende",
 		"ursache", "ursachen", "statistik", "verlauf_linien", "_produktion", "_lagebilder", "_linien_gefallen"]
 const FELDER_FRONT: Array[String] = ["durchbrueche"]
-const FELDER_ABSCHNITT: Array[String] = ["nummer", "linie", "zustand", "truppen_eigen", "truppen_kirche", "befestigung",
+const FELDER_TRUPP: Array[String] = ["ort", "staerke", "tempo", "weg", "marsch_tage", "rueckweg"]
+const FELDER_ABSCHNITT: Array[String] = ["nummer", "linie", "zustand", "wiederhergestellt", "truppen_kirche", "befestigung",
 		"aufmarsch", "sturm_tage", "sturm_druck", "portale", "bevoelkerung", "gefallen", "held_heute",
 		"durchbruch_tage", "abzug_in", "ursachen"]
 const FELDER_HELD: Array[String] = ["kraft", "attribute", "talente", "rucksack", "plaetze", "energie", "regeneration",
@@ -39,12 +40,17 @@ const NICHT_GESICHERT: Dictionary[String, String] = {
 	"Welt.rng": "Gesichert wird sein Zustand, der Seed ist seed_wert.",
 	"Welt.profil": "Gesichert wird sein Name.",
 	"Welt.front": "Eigener Teil des Spielstands.",
+	"Welt.reserve_einheiten": "Anwesende Trupps in der Basis.",
 	"Welt.fuerst": "Eigener Teil des Spielstands.",
 	"Welt.kirche": "Eigener Teil des Spielstands.",
 	"Welt.held": "Eigener Teil des Spielstands.",
 	"Welt.spieler": "Gesichert wird die Strategie des Bots, leer ohne Bot.",
 	"Welt._einsatz_abgebrochen": "Gilt nur während Welt.fuehre_aus().",
 	"Front.abschnitte": "Eigener Teil des Spielstands.",
+	"Front.trupps": "Eigener Teil des Spielstands.",
+	"Front.Abschnitt.ort": "Folgt aus Nummer und aktiver Linie.",
+	"Front.Abschnitt._trupps": "Verweis auf die Trupps der Front.",
+	"Front.Abschnitt.truppen_eigen": "Summe der anwesenden Trupps.",
 	"Front._werte": "Die Spielwerte kommen aus sim_werte.gd.",
 	"SimHeld._werte": "Die Spielwerte kommen aus sim_werte.gd.",
 	"SimHeld._profil": "Kommt aus dem Profil der Welt.",
@@ -206,6 +212,10 @@ static func _daten(welt: Welt, einsatz: Option) -> Dictionary:
 		abschnitte.append(_felder(abschnitt, FELDER_ABSCHNITT))
 	var front: Dictionary = _felder(welt.front, FELDER_FRONT)
 	front["abschnitte"] = abschnitte
+	var trupps: Array[Dictionary] = []
+	for trupp in welt.front.trupps:
+		trupps.append(_felder(trupp, FELDER_TRUPP))
+	front["trupps"] = trupps
 	var teil_welt: Dictionary = _felder(welt, FELDER_WELT)
 	teil_welt["profil"] = welt.profil.name
 	teil_welt["strategie"] = welt.spieler.strategie if welt.spieler != null else Welt.OHNE_BOT
@@ -268,6 +278,11 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 		leser.pruefe(abschnitt.nummer == i, "Abschnitt %d trägt die Nummer %d." % [i, abschnitt.nummer])
 		leser.pruefe(abschnitt.linie >= 0 and abschnitt.linie < werte.linien_je_abschnitt,
 				"Abschnitt %d hat die ungültige Linie %d." % [i, abschnitt.linie])
+		leser.pruefe(abschnitt.truppen_kirche >= 0.0, "Negative Stärke der Kirche in Abschnitt %d." % i)
+		leser.pruefe(not abschnitt.wiederhergestellt or (welt.front.letzte_linie(abschnitt) and abschnitt.bevoelkerung == 0.0),
+				"Ungültige wiederhergestellte Linie in Abschnitt %d." % i)
+	if leser.fehler.is_empty():
+		_lade_trupps(welt, teil_front, leser)
 	leser.pruefe(not welt.held.im_einsatz, "Der Held steht mitten in einem Einsatz.")
 	leser.pruefe(welt.held.kraft >= 0 and welt.held.kraft <= SimHeld.MAX_KRAFT, "Ungültige Heldenstufe.")
 	for name_attribut: String in welt.held.attribute:
@@ -299,6 +314,87 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 	welt.rng.seed = seed_wert
 	welt.rng.state = zufall
 	return welt
+
+
+static func _lade_trupps(welt: Welt, daten: Dictionary, leser: _Leser) -> void:
+	var trupps: Array = leser.wert(daten, "trupps", TYPE_ARRAY)
+	welt.front.trupps.clear()
+	for i in trupps.size():
+		if not trupps[i] is Dictionary:
+			leser.pruefe(false, "Trupp %d fehlt." % i)
+			return
+		var trupp := Trupp.new("", 0.0)
+		leser.uebernimm(trupp, trupps[i], FELDER_TRUPP, "Trupp %d" % i)
+		if not leser.fehler.is_empty():
+			return
+		var fehler: String = _pruefe_trupp(welt, trupp)
+		if not fehler.is_empty():
+			leser.pruefe(false, "Trupp %d: %s" % [i, fehler])
+			return
+		welt.front.trupps.append(trupp)
+
+
+static func _pruefe_trupp(welt: Welt, trupp: Trupp) -> String:
+	if not trupp.gueltige_werte():
+		return "Stärke oder Tempo ist ungültig."
+	if trupp.marsch_tage < 0 or trupp.marsch_tage > welt.tag:
+		return "Ungültige Marschdauer."
+	if trupp.rueckweg != 0.0 and not _rueckweg_moeglich(welt, trupp):
+		return "Ungültige Strecke des Rückmarschs."
+	var von: String = trupp.ort
+	var besucht: Array[String] = []
+	var strecke: int = 0
+	var vollstaendig_gehalten: bool = true
+	for ort: String in [trupp.ort] + trupp.weg:
+		if not welt.werte.nachbarn.has(ort):
+			return "Unbekannter Ort %s." % ort
+		if not besucht.is_empty():
+			if ort in besucht or not welt.werte.nachbarn[von].has(ort):
+				return "Ungültiger Weg von %s nach %s." % [von, ort]
+			if trupp.rueckweg > 0.0 and (welt.front.gehalten(von) or Front.rueckzugslinie(von) != ort):
+				return "Ungültige Rückzugslinie %s für %s." % [ort, von]
+			strecke += welt.werte.nachbarn[von][ort]
+		if trupp.rueckweg > 0.0:
+			if ort == trupp.zielort() and not welt.front.gehalten(ort):
+				return "Gesperrtes Ziel des Rückmarschs %s." % ort
+		elif not welt.front.gehalten(ort):
+			vollstaendig_gehalten = false
+			# Ein seit dem Aufbruch gefallener Ort darf nur hinter dem Trupp
+			# liegen. Bei Weltende bleiben die Verteidiger am verlorenen Thron.
+			var passiert: bool = trupp.marsch_tage > 0 and strecke <= trupp.marsch_tage * trupp.tempo
+			var am_ende: bool = welt.ende == "thron" and trupp.weg.is_empty()
+			var erlaubt: bool = false
+			for abschnitt in welt.front.abschnitte:
+				var linien: Array = SimWerte.LINIEN[abschnitt.nummer]
+				if (passiert and ort in linien) or (am_ende and abschnitt.gefallen and abschnitt.ort == ort):
+					erlaubt = true
+			if not erlaubt:
+				return "Gesperrter Ort %s." % ort
+		besucht.append(ort)
+		von = ort
+	if not trupp.unterwegs():
+		if trupp.marsch_tage != 0:
+			return "Marschdauer ohne Weg."
+	elif trupp.resttage(welt.werte) <= 0:
+		return "Die Ankunft liegt nicht mehr in der Zukunft."
+	elif vollstaendig_gehalten and trupp.rueckweg == 0.0:
+		var kuerzester: Array[String] = welt.front.weg(trupp.ort, trupp.weg[-1])
+		if strecke != Trupp.reisezeit(welt.werte, trupp.ort, kuerzester, 1.0):
+			return "Der Marsch enthält einen Umweg."
+	return ""
+
+
+## Der Hinmarsch dauerte ganze Tage. Bis zum letzten gehaltenen Ort
+## liegen ganze Wegtage, der Rest ist die Strecke vom Umkehrpunkt zurück.
+static func _rueckweg_moeglich(welt: Welt, trupp: Trupp) -> bool:
+	if welt.linien_gefallen() == 0 or trupp.rueckweg <= 0.0 or trupp.rueckweg >= SimWerte.MAX_WEGTAGE:
+		return false
+	for bis_halt in SimWerte.MAX_WEGTAGE:
+		var tage: int = roundi((bis_halt + trupp.rueckweg) / trupp.tempo)
+		if tage > 0 and tage <= welt.tag - trupp.marsch_tage and tage * trupp.tempo < SimWerte.MAX_WEGTAGE \
+				and tage * trupp.tempo - bis_halt == trupp.rueckweg:
+			return true
+	return false
 
 
 ## Verarbeitet den offenen Einsatz als gemeldeten Tod ohne getragene Beute.

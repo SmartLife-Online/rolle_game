@@ -504,3 +504,75 @@ Die bremsenden Regeln wirken wie nach T44: Jede Variante dauert 0 bis 1 Tag län
 Mit `--setze "verteidigung_energie=0"` ist die CSV bytegleich zum Stand nach T44: beim kurzen Lauf mit Seed 1 und beim vollen Lauf mit den Seeds 1, 7001 und 20001.
 
 Der kurze Lauf mit Seed 1 ergibt mit der Regel 43,4 Spieltage und 13,2 Heldenstufen für die erste Welt, ohne sie 42,2 und 10,4.
+
+## 12. Dezember 2026 – Karte und Reisezeit (T54)
+
+Neue Trupps und Befreite starten in der Basis. Wer marschiert, fehlt in der Verteidigung. Der Bot verlegt vor einem Einsatz höchstens einen Trupp, wenn er vor dem erwarteten Fall ankommt. Nach einem gewonnenen Endkampf bleibt die Befestigung verloren. Ein erneuter Fall erzeugt keine weiteren Gefangenen aus derselben Bevölkerung.
+
+### Wirkung auf die erste Welt
+
+Je 1.000 Welten je Kombination und Seed. Die Tabelle zeigt das mittlere Profil mit gemischter Strategie auf Stufe 0 und die Siegquoten des starken Profils mit gemischter Strategie. Der direkte Vorgänger entspricht bei diesen Einstellungen T45. Die Klammern zeigen die Änderung gegenüber beiden Ständen, bei den Siegquoten in Prozentpunkten.
+
+| Kennzahl | Ziel | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---|---:|---:|---:|
+| Spieltage | 35–40 | 41,82 (−1,42) | 41,58 (−1,36) | 41,43 (−1,32) |
+| Siegquote Stufe 0 | ≤ 1 % | 1,9 % (−1,1) | 1,1 % (−1,8) | 1,8 % (−1,1) |
+| Siegquote Stufe 8 | 7–13 % | 10,0 % (−12,0) | 9,9 % (−11,3) | 12,0 % (−11,1) |
+
+Die Dauer und die Siegquote auf Stufe 0 liegen bei allen Seeds über dem Ziel. Die Siegquote auf Stufe 8 erreicht jetzt das Ziel. Auch die übrigen Ziele gelten mit 4,1 Toden, 30–32 % Aufholquote und 29–31 % Vorsprung vor reiner Verteidigung sowie 36–38 % vor reiner Hölle.
+
+### Vergleich der Regeln
+
+Mittlere Spieltage bei `mittel/gemischt/Stufe 0`. Der Regelvergleich schaltet jeweils eine Regel ab. Die letzte Zeile ist ein zusätzlicher Lauf mit `--setze bot_verlegt=false` und aktiver Reisezeit.
+
+| Variante | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---:|---:|---:|
+| Alle Regeln | 41,8 | 41,6 | 41,4 |
+| Ohne kürzere Front | 37,7 | 37,8 | 37,7 |
+| Ohne Flüchtlinge | 38,4 | 38,4 | 38,4 |
+| Ohne Rivalen | 38,8 | 38,8 | 38,6 |
+| Ohne Versorgung | 38,6 | 38,9 | 38,9 |
+| Ohne Befreite | 40,5 | 40,4 | 40,1 |
+| Ohne Ausrüstung | 40,0 | 40,2 | 40,0 |
+| Ohne Reisezeit | 42,2 | 43,0 | 42,0 |
+| Ohne Verlegung | 42,1 | 42,0 | 42,0 |
+
+Die erste Welt verkürzt sich bei allen Seeds um mehr als einen Tag. Verstärkung trifft erst nach zwei bis drei Tagen ein und verlegte Trupps fehlen sofort am Ausgangsort. Ohne Reisezeit hält die Welt je nach Seed 0,4 bis 1,4 Tage länger, ohne Verlegung 0,3 bis 0,6 Tage länger. Die Effekte überschneiden sich. Auch nach einem Sieg am Thron fehlt jetzt die bisher erhaltene Befestigung.
+
+Ohne Reisezeit siegt das starke Profil auf Stufe 0 in 2,1 / 1,0 / 1,4 % und auf Stufe 8 in 12,9 / 12,0 / 12,7 % der Welten. Die Reisezeit allein ändert die Siegquote auf Stufe 0 je nach Seed um −0,2 bis +0,4 Prozentpunkte. Gegenüber T45 sinken beide Siegquoten bei allen Seeds.
+
+### Referenz vor T54
+
+Mit `--ohne reisezeit --setze bot_verlegt=false` gilt im Bot-Lauf auch die frühere Abrechnung am Thron. Die CSV-Dateien stimmen bytegleich mit dem Vorgänger überein, im Kurzlauf mit Seed 1 (600 Welten) und in allen drei Vollläufen (je 27.000 Welten). Im Kurzlauf dauert die erste Welt mit T54 41,1 statt 43,4 Tage.
+
+## 12. Dezember 2026 – Rückmarsch und Truppenzuweisung (T54)
+
+Marschierende Trupps brauchen Zeit für den Rückweg und tragen keinen Rückzugsverlust. Der Bot schickt Rückkehrer wieder los und berücksichtigt bei gleicher Prognose alle möglichen Herkunftsabschnitte.
+
+Je 1.000 Welten pro Kombination und Seed, gemischte Strategie. Die Dauer gilt für das mittlere Profil auf Stufe 0, die Siegquoten für das starke Profil. In Klammern steht die Änderung gegenüber dem Vorgänger von T54 und damit auch T45, bei den Quoten in Prozentpunkten.
+
+| Kennzahl | Ziel | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---|---:|---:|---:|
+| Spieltage | 35–40 | 41,91 (−1,33) | 41,75 (−1,19) | 41,34 (−1,40) |
+| Siegquote Stufe 0 | ≤ 1 % | 2,0 % (−1,0) | 1,2 % (−1,7) | 1,7 % (−1,2) |
+| Siegquote Stufe 8 | 7–13 % | 10,3 % (−11,7) | 10,5 % (−10,7) | 12,0 % (−11,1) |
+
+Die Dauer und die Siegquote auf Stufe 0 überschreiten bei allen Seeds das Ziel. Alle anderen Ziele sind erreicht. Gegenüber der ersten T54-Messung streut die Änderung der Dauer von −0,09 bis +0,17 Tagen, die der Siegquoten von −0,1 bis +0,1 Prozentpunkten auf Stufe 0 und von 0 bis +0,6 auf Stufe 8.
+
+### Spieltage im Regelvergleich
+
+| Variante | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---:|---:|---:|
+| Alle Regeln | 41,9 | 41,8 | 41,3 |
+| Ohne kürzere Front | 37,8 | 37,9 | 37,7 |
+| Ohne Flüchtlinge | 38,4 | 38,5 | 38,5 |
+| Ohne Rivalen | 38,9 | 38,8 | 38,6 |
+| Ohne Versorgung | 38,5 | 39,0 | 38,9 |
+| Ohne Befreite | 40,5 | 40,5 | 40,1 |
+| Ohne Ausrüstung | 40,0 | 40,3 | 39,8 |
+| Ohne Reisezeit | 42,2 | 42,9 | 41,9 |
+| Ohne Verlegung (Zusatzlauf) | 42,2 | 42,1 | 42,0 |
+
+Die erste Welt endet gegenüber T45 mehr als einen Tag früher. Verstärkung braucht zwei bis drei Tage, und verlegte Trupps fehlen während des Marschs an beiden Linien. Ohne Reisezeit dauert die Welt rund 0,3 bis 1,1 Tage länger, ohne Verlegung 0,2 bis 0,7 Tage länger. Die Effekte überschneiden sich. Auch nach einem Sieg am Thron bleibt die Befestigung verloren.
+
+Im Kurzlauf dauert die erste Welt 41,2 statt 43,4 Tage. Mit `--ohne reisezeit --setze bot_verlegt=false` stimmen die CSV-Dateien des Kurzlaufs und der drei Vollläufe bytegleich mit dem Stand vor T54 überein (600 und dreimal 27.000 Welten).

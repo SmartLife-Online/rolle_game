@@ -11,6 +11,7 @@ func _lauf() -> void:
 	await _teste_anzeige()
 	await _teste_prognose_horizont()
 	await _teste_aktionen()
+	await _teste_rueckmarsch()
 	await _teste_volle_anteile()
 	await _teste_fehler()
 	await _teste_heldenbogen()
@@ -217,15 +218,25 @@ func _teste_aktionen() -> void:
 		if welt.reserve_einheiten > 0:
 			break
 		_druecke(schirm, "TagBeenden")
-	var truppen: float = welt.front.abschnitte[2].truppen_eigen
+	var truppen: float = welt.front.abschnitte[1].truppen_eigen
 	pruefe(welt.reserve_einheiten == 1 and _text(schirm, "Reserve").contains(": 1 ") and welt.linien_gefallen() == 0,
 			"„Tag beenden“ lässt Tage vergehen, bis eine Einheit in der Reserve steht (Tag %d)" % welt.tag)
-	_druecke(schirm, "Zuweisen2")
-	pruefe(welt.reserve_einheiten == 0 and welt.front.abschnitte[2].truppen_eigen == truppen + werte.einheit_staerke,
-			"„Einheit zuweisen“ verstärkt den Abschnitt aus der Reserve")
-	pruefe(_text(schirm, "Reserve").contains(": 0 ") and _prognose_stimmt(schirm, 2)
-			and _text(schirm, "Kraefte2").begins_with("Eigene Truppen %d " % roundi(truppen + werte.einheit_staerke)),
-			"Danach zeigt der Bildschirm die leere Reserve und die verstärkten Truppen")
+	var ankunft: int = welt.tag + 3
+	var prognose_vorher: String = _text(schirm, "Prognose1")
+	_druecke(schirm, "Zuweisen1")
+	pruefe(welt.reserve_einheiten == 0 and _text(schirm, "Reserve").contains(": 0 ")
+			and _text(schirm, "Prognose1") == prognose_vorher and welt.tag == ankunft - 3,
+			"„Einheit zuweisen“ leert die Reserve, die Prognose und der Tag bleiben gleich")
+	werte.verschleiss_truppen = 0.0
+	for i in 3:
+		pruefe(_text(schirm, "Unterwegs1").contains("1 Trupp unterwegs zu Linie 1 · Ankunft Tag %d" % ankunft)
+				and _text(schirm, "Unterwegs2").is_empty() and _prognose_stimmt(schirm, 1)
+				and welt.front.abschnitte[1].truppen_eigen == truppen,
+				"Abschnitt 2 zeigt den Marsch mit festem Ankunftstag, ohne vorzeitige Verstärkung")
+		_druecke(schirm, "TagBeenden")
+	pruefe(_text(schirm, "Unterwegs1").is_empty() and _prognose_stimmt(schirm, 1)
+			and _text(schirm, "Kraefte1").begins_with("Eigene Truppen %d " % roundi(truppen + werte.einheit_staerke)),
+			"Nach drei Tagen erscheinen die angekommenen Truppen in der Verteidigung von Abschnitt 2")
 
 	var prognosen: Array[String] = []
 	for nummer in 3:
@@ -240,6 +251,21 @@ func _teste_aktionen() -> void:
 	pruefe(welt.tag == tag + 1 and welt.statistik["tage_warten"] > 0 and _text(schirm, "Kopf").contains("Tag %d " % (welt.tag + 1)),
 			"„Tag beenden“ lässt in der Welt einen Tag vergehen, der Bildschirm zeigt ihn")
 	pruefe(geaendert and stimmen, "Nach dem Tag ändert sich die Prognose und stimmt mit der Front überein")
+
+
+func _teste_rueckmarsch() -> void:
+	var welt: Welt = _neue_welt()
+	var trupp: Trupp = welt.front.trupps[0]
+	welt.ziehe([trupp], "A3L1")
+	welt.front.abschnitte[1].zustand = 0.1
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_druecke(schirm, "TagBeenden")
+	pruefe(_text(schirm, "Unterwegs0").contains("1 Trupp unterwegs zu Linie 1 · Ankunft Tag 2")
+			and _text(schirm, "Unterwegs2").is_empty() and not trupp.steht_in("A1L1"),
+			"Beim Umkehren wechselt die Ankunftsanzeige zum Startabschnitt")
+	_druecke(schirm, "TagBeenden")
+	pruefe(_text(schirm, "Unterwegs0").is_empty() and trupp.steht_in("A1L1"),
+			"Nach der Rückkehr entfällt die Ankunftsanzeige")
 
 
 func _teste_volle_anteile() -> void:
@@ -761,7 +787,7 @@ func _teste_ende() -> void:
 	welt.held.rucksack.append({"platz": "helm", "seltenheit": "gewoehnlich", "guete": 1, "boni": [{"attribut": "macht", "betrag": 1}]})
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	welt.erz = 5.0
-	welt.reserve_einheiten = 1
+	welt.front.trupps.append(Trupp.new(SimWerte.BASIS, welt.werte.einheit_staerke))
 	welt.front.abschnitte[0].gefallen = true
 	welt.ende = "thron"
 	schirm.aktualisiere()

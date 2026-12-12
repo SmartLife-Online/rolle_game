@@ -401,7 +401,7 @@ func _teste_neustart_nach_endkampf() -> void:
 	# Seed 2 hält den Thron, Seed 3 verliert ihn.
 	for seed_wert: int in [2, 3]:
 		var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
-		welt.front.abschnitte[0].linie = welt.werte.linien_je_abschnitt - 1
+		welt._linien_fallen([welt.front.abschnitte[0]])
 		welt.front.abschnitte[0].zustand = 0.1
 		var fehler: String = Spielstand.speichere(welt, _pfad, Option.new("energie", -1, 1))
 		var spiel: Spiel = await _neues_spiel(null, _kampf_werte)
@@ -416,7 +416,7 @@ func _teste_neustart_nach_endkampf() -> void:
 func _teste_csv_nach_endkampf() -> void:
 	for seed_wert: int in [2, 3]:
 		var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
-		welt.front.abschnitte[0].linie = welt.werte.linien_je_abschnitt - 1
+		welt._linien_fallen([welt.front.abschnitte[0]])
 		welt.front.abschnitte[0].zustand = 0.1
 		var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 		_druecke(spiel, ENERGIE)

@@ -91,6 +91,7 @@ func _lauf() -> void:
 	await _teste_tod_und_neustart()
 	await _teste_rollen(false)
 	await _teste_rollen(true)
+	await _teste_einfache_klinge()
 	await _teste_falscher_pfad_der_figur()
 	await _teste_rollen_der_gegner(false)
 	await _teste_rollen_der_gegner(true)
@@ -2918,10 +2919,19 @@ func _teste_rollen(mit_figur: bool) -> void:
 		if held.figur != null:
 			# Figur und Klinge färben sich gemeinsam bei Treffer, Ausweichen und Unverwundbarkeit.
 			var netze: Array[Node] = held.figur.find_children("*", "MeshInstance3D", true, false)
-			var ohne_faerbung: Array[Node] = netze.filter(
-					func(netz: Node) -> bool: return (netz as MeshInstance3D).material_overlay == null)
-			pruefe(netze.size() > 1 and ohne_faerbung.is_empty(), "Jedes Netz der Figur samt Klinge trägt die Färbung (ohne: %d von %d)" % [
-					ohne_faerbung.size(), netze.size()])
+			var abweichend: Array[Node] = netze.filter(
+					func(netz: Node) -> bool: return (netz as MeshInstance3D).material_overlay != held._exemplar.faerbung)
+			pruefe(held._exemplar.faerbung != null and netze.size() > 1 and abweichend.is_empty(),
+					"Figur und Klinge teilen die Trefferfärbung (abweichend: %d von %d)" % [abweichend.size(), netze.size()])
+			var schwert := held.figur.find_child("Schwert", true, false) as MeshInstance3D
+			var hand := schwert.get_parent() as BoneAttachment3D if schwert != null else null
+			pruefe(hand != null and hand.bone_name == "RightHand" and hand.bone_idx >= 0
+					and schwert.material_overlay == held._exemplar.faerbung
+					and schwert.global_basis.get_scale().is_equal_approx(Vector3.ONE),
+					"Das Schwert folgt der rechten Hand in Originalgröße und teilt die Trefferfärbung")
+			pruefe(not werte.held_schwert.is_empty() and FileAccess.file_exists(werte.held_schwert)
+					and schwert != null and schwert.mesh != null and schwert.mesh.resource_path == werte.held_schwert,
+					"Die Hand trägt das eingestellte Schwert '%s'" % werte.held_schwert)
 			if werte.held_figur.get_file() == "held_nachhut.scn":
 				var skelett := held.figur.find_child("GeneralSkeleton", true, false) as Skeleton3D
 				var montur := held.figur.find_child("Nachhut", true, false) as MeshInstance3D
@@ -3017,13 +3027,39 @@ func _teste_rollen(mit_figur: bool) -> void:
 	await _pruefe_rolle(held, "glutbastion", wie + ", Glutbastion")
 
 
-## Ein falscher Pfad zur Figur: Der Held besteht aus Grundformen, und die Probe
-## läuft. Die Fehlermeldung mit dem Pfad prüft der Test nicht, denn
-## test_basis.gd erfasst nur Skriptfehler. Sie ist von Hand geprüft (T08).
+## Eine fehlende Waffe lässt die animierte Figur und ihre Färbung bestehen.
+func _teste_einfache_klinge() -> void:
+	var werte := KampfWerte.new()
+	if not FileAccess.file_exists(werte.held_figur):
+		return
+	for pfad: String in ["", "res://assets/waffen/gibt_es_nicht.res"]:
+		werte.held_schwert = pfad
+		var meldungen := Meldungen.new()
+		OS.add_logger(meldungen)
+		var probe := await _neue_probe(false, werte)
+		OS.remove_logger(meldungen)
+		if pfad.is_empty():
+			pruefe(meldungen.zahl("Schwert des Helden") == 0, "Ein leerer Schwertpfad bleibt ohne Fehlermeldung")
+		else:
+			pruefe(meldungen.zahl("Schwert des Helden nicht ladbar: " + pfad) > 0,
+					"Die Fehlermeldung nennt den Pfad des fehlenden Schwerts")
+		var held := probe.held
+		var ersatz := held.find_child("Schwert", true, false) as MeshInstance3D
+		pruefe(held.animation != null and ersatz != null and ersatz.mesh is BoxMesh
+				and ersatz.material_overlay == held._exemplar.faerbung,
+				"Schwertpfad '%s' behält die Figur mit einfacher Klinge" % pfad)
+
+
+## Die Probe meldet den fehlenden Figurenpfad einmal. Der Held bleibt aus Grundformen spielbar.
 func _teste_falscher_pfad_der_figur() -> void:
 	var werte := KampfWerte.new()
-	werte.held_figur = "res://assets/figuren/gibt_es_nicht.gltf"
+	werte.held_figur = "res://assets/figuren/held_fehlt.scn"
+	var meldung: String = "Figur des Helden nicht ladbar: " + werte.held_figur
+	var meldungen := Meldungen.new()
+	OS.add_logger(meldungen)
 	var probe := await _neue_probe(false, werte)
+	OS.remove_logger(meldungen)
+	pruefe(meldungen.zahl(meldung) == 1, "Beim Start nennt genau eine Meldung den Pfad der fehlenden Heldenfigur")
 	var held := probe.held
 	pruefe(held.figur == null and held.animation == null, "Mit falschem Pfad zur Figur besteht der Held aus Grundformen")
 	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.6, true)
@@ -3099,6 +3135,17 @@ func _teste_rollen_der_gegner(mit_figur: bool) -> void:
 	var held := probe.held
 	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 8.0, true)
 	_pruefe_figur_geladen(imp, wie)
+	if imp.figur != null and werte.imp_figur.get_file() == "imp_glut.scn":
+		var haut := imp.figur.skelett.get_node_or_null("Aschehaut") as MeshInstance3D
+		pruefe(haut != null and haut.skin != null and haut.get_node_or_null(haut.skeleton) == imp.figur.skelett
+				and haut.material_overlay == imp.figur.faerbung, "Die Aschehaut folgt dem Imp und trägt die Trefferfärbung")
+		var leuchtend: int = 0
+		if haut != null and haut.mesh != null:
+			for i: int in haut.mesh.get_surface_count():
+				var material := haut.get_active_material(i) as StandardMaterial3D
+				if material != null and material.emission_enabled and material.emission_texture != null:
+					leuchtend += 1
+		pruefe(leuchtend == 2, "Haut und Augen des Imps haben je eine Leuchttextur")
 	await physics_frame
 	await physics_frame
 	_pruefe_rolle_gegner(imp, "laufen", wie + ", Imp jagt")
@@ -3156,12 +3203,18 @@ func _teste_rollen_der_gegner(mit_figur: bool) -> void:
 	await physics_frame
 	_pruefe_rolle_gegner(brecher, "tod", wie + ", Brecher stirbt")
 
-	# Hieb: Imp aus der Nähe, Brecher bei laufender Abklingzeit des Bodenschlags.
+	# In Hiebnähe steht der Imp, bis die Abklingzeit nach dem Erscheinen endet.
 	probe = await _neue_probe(false, werte)
 	held = probe.held
 	imp = probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.0, true)
+	await physics_frame
+	await physics_frame
+	pruefe(imp.zustand == Gegner.Zustand.JAGEN, wie + ": Der nahe Imp ist im Zustand JAGEN")
+	_pruefe_rolle_gegner(imp, "stehen", wie + ", Imp wartet vor dem Hieb")
 	pruefe(await _bis_hieb(imp), wie + ": Der Imp erreicht den Zustand HIEB")
 	_pruefe_rolle_gegner(imp, "hieb", wie + ", Imp im Zustand HIEB")
+
+	# Der Brecher schlägt bei laufender Abklingzeit des Bodenschlags zu.
 	probe = await _neue_probe(false, werte)
 	held = probe.held
 	brecher = probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 1.9, true)
@@ -3253,11 +3306,20 @@ func _teste_fehlende_hexerfigur_beim_start() -> void:
 			"Beide Hexer bestehen aus Grundformen, ohne die Pfadmeldung zu wiederholen")
 
 
-## Ein falscher Pfad zur Figur des Brechers: Jeder Brecher besteht aus
-## Grundformen, der Imp bleibt eine Figur, und die Probe läuft. Ebenso ein
-## fehlender Clip des Imps und ein falscher Clipname beim Hexer. Die Meldungen
-## zum Brecher und zum Imp sind von Hand geprüft (T17).
+## Fehlt die Impfigur, nennt die Meldung den Pfad und die Grundformen bleiben.
+## Auch ohne Brecherfigur, Imp-Clip oder Hexer-Clip läuft die Probe weiter.
+## Nur die Meldungen zur fehlenden Brecherfigur und zum fehlenden Imp-Clip
+## wurden von Hand geprüft (T17).
 func _teste_fehler_der_gegnerfigur() -> void:
+	var ohne_imp := KampfWerte.new()
+	ohne_imp.imp_figur = "res://assets/figuren/imp_fehlt.scn"
+	var imp_fehler := Meldungen.new()
+	OS.add_logger(imp_fehler)
+	var vorlage := Gegner.lade_figur(Gegner.Art.IMP, ohne_imp)
+	OS.remove_logger(imp_fehler)
+	pruefe(vorlage == null and imp_fehler.zahl("Figur des Imps nicht ladbar: " + ohne_imp.imp_figur) == 1,
+			"Fehlt die Figur des Imps, meldet die Probe den Pfad und nutzt Grundformen")
+
 	var werte := KampfWerte.new()
 	werte.brecher_figur = "res://assets/figuren/gibt_es_nicht.fbx"
 	var probe := await _neue_probe(false, werte)

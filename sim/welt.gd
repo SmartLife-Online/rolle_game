@@ -8,7 +8,7 @@ extends RefCounted
 ##   optionen_held()               was der Held heute tun kann, leer während der Regeneration
 ##   fuehre_aus(option, ausgang)   führt einen Einsatz mit seinem gespielten Ausgang aus
 ##   beende_tag()                  „Tag beenden“: warten oder einen Tag regenerieren
-##   befestige(), weise_zu(), steige_auf(), verteile_attribut(), waehle_talent(), lege_an()   kosten keine Zeit
+##   befestige(), weise_zu(), ziehe(), steige_auf(), verteile_attribut(), waehle_talent(), lege_an()   kosten keine Zeit
 ## Jede dieser Handlungen liefert einen leeren Text, wenn sie gilt. Sonst liefert
 ## sie die Fehlermeldung und ändert die Welt nicht.
 
@@ -61,15 +61,19 @@ var spieler: Bot
 ## Erz der Basis, die Währung der Front: bezahlt Befestigung. Die Währung des
 ## Helden ist seine eigene Energie (SimHeld.energie).
 var erz: float = 0.0
-## Fertige Einheiten aus der Versorgung, die noch keinem Abschnitt zugewiesen sind. Der Bot weist sofort zu.
-var reserve_einheiten: int = 0
+## In der Basis verfügbare Trupps. Der Bot weist neue Trupps sofort zu.
+var reserve_einheiten: int:
+	set(_wert):
+		push_error("reserve_einheiten wird aus front.trupps berechnet und kann nicht gesetzt werden.")
+	get:
+		return trupps_in(SimWerte.BASIS).size()
 var versorgung: float = 0.0
 var rueckhalt: float
 var gerettete: float = 0.0
 var verlorene: float = 0.0
 ## Gefallene Soldaten in Ketten in der Hölle, in Stärkepunkten. Wächst mit jeder gefallenen Linie.
 var gefangene: float = 0.0
-## Stärke aller Befreiten, die an der Front angekommen sind.
+## Stärke aller Befreiten, einschließlich der noch reisenden.
 var befreite: float = 0.0
 ## Leer, solange die Welt läuft, sonst "thron", "sieg" oder "zeitlimit".
 var ende: String = ""
@@ -186,15 +190,14 @@ func beende_tag() -> String:
 	return fuehre_aus(Option.new("warten"))
 
 
-## Ein Spieltag: Fürst und Kirche entscheiden, die Front kämpft, dann Versorgung und Evakuierung.
+## Ein Spieltag: Marsch, Entscheidungen von Fürst und Kirche, Schlacht, Versorgung und Evakuierung.
 func tag_vergeht() -> void:
+	front.marschiere()
 	fuerst.handle(self)
 	kirche.tag(self)
 	var gefallene: Array[Front.Abschnitt] = front.schlacht(grunddruck(), werte.grunddruck, fuerst.druckfaktor(self), rng)
-	for abschnitt in gefallene:
-		_linie_faellt(abschnitt)
-		if not ende.is_empty():
-			break
+	if not gefallene.is_empty():
+		_linien_fallen(gefallene)
 	if ende.is_empty():
 		_versorgen_und_evakuieren()
 	_lagebild_merken()
@@ -247,9 +250,48 @@ func weise_zu(nummer: int) -> String:
 	var fehler: String = _pruefe_abschnitt(nummer)
 	if not fehler.is_empty():
 		return fehler
-	if reserve_einheiten <= 0:
+	var reserve: Array[Trupp] = trupps_in(SimWerte.BASIS)
+	if reserve.is_empty():
 		return "In der Reserve wartet keine Einheit."
-	_einheit_an(front.abschnitte[nummer])
+	return ziehe([reserve[0]], front.abschnitte[nummer].ort)
+
+
+func trupps_in(ort: String) -> Array[Trupp]:
+	var anwesend: Array[Trupp] = []
+	for trupp in front.trupps:
+		if trupp.steht_in(ort):
+			anwesend.append(trupp)
+	return anwesend
+
+
+## Ein Trupp oder alle eines Orts über trupps_in(). Erst nach der letzten
+## Prüfung aufbrechen, damit ein ungültiger Befehl niemanden bewegt.
+func ziehe(trupps: Array[Trupp], ziel: String) -> String:
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if trupps.is_empty():
+		return "Es fehlt ein Trupp."
+	if not front.gehalten(ziel):
+		return "Das Ziel %s ist unbekannt oder gesperrt." % ziel
+	var geprueft: Array[Trupp] = []
+	for trupp in trupps:
+		if trupp == null or not trupp in front.trupps:
+			return "Dieser Trupp gehört nicht zur Welt."
+		if trupp.unterwegs():
+			return "Dieser Trupp ist bereits unterwegs."
+		if trupp in geprueft or trupp.ort != trupps[0].ort:
+			return "Ein Zug braucht verschiedene Trupps am selben Ort."
+		if not trupp.gueltige_werte():
+			return "Stärke oder Tempo des Trupps ist ungültig."
+		geprueft.append(trupp)
+	var route: Array[String] = front.weg(trupps[0].ort, ziel)
+	if route.is_empty():
+		return "Kein Weg von %s nach %s." % [trupps[0].ort, ziel]
+	for trupp in trupps:
+		if werte.reisezeit:
+			trupp.weg = route.duplicate()
+		else:
+			trupp.ankommen(ziel)
 	return ""
 
 
@@ -386,9 +428,15 @@ func _regenerationstag() -> void:
 	tag_vergeht()
 
 
-func _einheit_an(abschnitt: Front.Abschnitt) -> void:
-	reserve_einheiten -= 1
-	abschnitt.truppen_eigen += werte.einheit_staerke
+func _neuer_trupp(staerke: float) -> void:
+	var trupp := Trupp.new(SimWerte.BASIS, staerke)
+	front.trupps.append(trupp)
+	if spieler != null:
+		var ziel: Front.Abschnitt = spieler.zuweisung(self)
+		if ziel != null:
+			var fehler: String = ziehe([trupp], ziel.ort)
+			if not fehler.is_empty():
+				push_error(fehler)
 
 
 func _verteidigen(abschnitt: Front.Abschnitt, gespielt: Ausgang) -> void:
@@ -544,8 +592,8 @@ func _liefere_ab(energie: float, getragenes_erz: float, gespielt: Ausgang) -> vo
 		gespielt.erz_angekommen = getragenes_erz
 
 
-## Ein erfolgreicher Einsatz befreit einen Anteil der Gefangenen. Sie verstärken
-## sofort den Abschnitt, der Verstärkung am dringendsten braucht. Ohne Bot wird
+## Ein erfolgreicher Einsatz befreit einen Anteil der Gefangenen. Sie ziehen
+## von der Basis zum dringendsten Abschnitt. Ohne Bot wird
 ## niemand befreit, das kommt erst in Schritt 4 des Umsetzungsplans ins Spiel.
 func _befreie_gefangene(tiefe: int) -> void:
 	if spieler == null:
@@ -553,12 +601,9 @@ func _befreie_gefangene(tiefe: int) -> void:
 	var staerke: float = gefangene * werte.befreiung_anteil[tiefe]
 	if staerke <= 0.0:
 		return
-	var ziel: Front.Abschnitt = spieler.zuweisung(self)
-	if ziel == null:
-		return
 	gefangene -= staerke
 	befreite += staerke
-	ziel.truppen_eigen += staerke
+	_neuer_trupp(staerke)
 
 
 ## Gemeldete Funde, die am Thron ankommen, kommen in den Rucksack.
@@ -581,26 +626,40 @@ func _finde_gegenstand(tiefe: int) -> void:
 	statistik["gegenstaende"] += 1
 
 
-func _linie_faellt(abschnitt: Front.Abschnitt) -> void:
+func _linien_fallen(gefallene: Array[Front.Abschnitt]) -> void:
+	var orte: Array[String] = []
+	for abschnitt in gefallene:
+		orte.append(abschnitt.ort)
+		_verbuche_fall(abschnitt)
+		if not ende.is_empty():
+			break
+	front.sperre(orte)
+
+
+func _verbuche_fall(abschnitt: Front.Abschnitt) -> void:
 	_linien_gefallen += 1
 	statistik["linien_gefallen"] += 1
-	if werte.befreite_aktiv:
+	# Nur die gemeinsame Referenz vor T54 behält die frühere Abrechnung
+	# am Thron (Befestigung bleibt, jeder Fall erzeugt Gefangene).
+	var referenz: bool = spieler != null and not werte.reisezeit and not werte.bot_verlegt
+	if werte.befreite_aktiv and (not abschnitt.wiederhergestellt or referenz):
 		gefangene += werte.gefangene_je_linie
 	verlorene += abschnitt.bevoelkerung
 	abschnitt.bevoelkerung = 0.0
 	rueckhalt = maxf(0.0, rueckhalt - werte.rueckhalt_linie_faellt)
+	var alt: String = abschnitt.ort
 	if front.letzte_linie(abschnitt):
+		if not referenz:
+			abschnitt.befestigung = 0.0
 		_endkampf(abschnitt)
 		return
 	abschnitt.linie += 1
 	abschnitt.zustand = 100.0
-	abschnitt.truppen_eigen *= 1.0 - werte.rueckzug_verlust
-	abschnitt.truppen_kirche *= 1.0 - werte.rueckzug_verlust
+	front.rueckzug(alt, abschnitt.ort)
+	abschnitt.truppen_kirche *= maxf(0.0, 1.0 - werte.rueckzug_verlust)
 	abschnitt.befestigung = 0.0
 	abschnitt.durchbruch_tage = 0
 	abschnitt.bevoelkerung = werte.bevoelkerung_je_zone[abschnitt.linie]
-	if werte.bremse_fluechtlinge:
-		abschnitt.truppen_eigen += werte.fluechtlinge_rekruten
 
 
 ## Die Front erreicht die Basis: Der Held kämpft um den Thron, auch geschwächt.
@@ -611,6 +670,7 @@ func _endkampf(abschnitt: Front.Abschnitt) -> void:
 		_einsatz_abgebrochen = true
 	held.regeneration = 0
 	if rng.randf() < chance:
+		abschnitt.wiederhergestellt = true
 		abschnitt.zustand = werte.endkampf_wiederherstellung
 		abschnitt.aufmarsch = 0.0
 		abschnitt.sturm_tage = 0
@@ -653,11 +713,7 @@ func _versorgen_und_evakuieren() -> void:
 		_produktion[i] -= 1
 		if _produktion[i] <= 0:
 			_produktion.remove_at(i)
-			reserve_einheiten += 1
-			# Der Bot weist sofort zu, der Spieler später aus der Reserve.
-			var ziel: Front.Abschnitt = spieler.zuweisung(self) if spieler != null else null
-			if ziel != null:
-				_einheit_an(ziel)
+			_neuer_trupp(werte.einheit_staerke)
 
 
 func _lagebild_merken() -> void:

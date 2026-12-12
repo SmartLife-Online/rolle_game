@@ -39,6 +39,7 @@ var _basis: VBoxContainer
 var _heldenbogen: Heldenbogen
 var _linien: Array[Label] = []
 var _kraefte: Array[Label] = []
+var _unterwegs: Array[Label] = []
 var _lage: Array[Label] = []
 var _prognosen: Array[Label] = []
 var _erz: Label
@@ -73,6 +74,8 @@ func aktualisiere() -> void:
 		_linien[nummer].text = _linien_text(abschnitt)
 		_kraefte[nummer].text = "Eigene Truppen %d · Kirche %d · Befestigung %d" % [
 				roundi(abschnitt.truppen_eigen), roundi(abschnitt.truppen_kirche), roundi(abschnitt.befestigung)]
+		_unterwegs[nummer].text = _marsch_text(abschnitt)
+		_unterwegs[nummer].visible = not _unterwegs[nummer].text.is_empty()
 		_lage[nummer].text = _lage_text(abschnitt)
 		_prognosen[nummer].text = "Prognose: %s" % prognose(abschnitt)
 	_erz.text = "Erz der Basis: %s" % _zahl(welt.erz)
@@ -216,6 +219,23 @@ func _linien_text(abschnitt: Front.Abschnitt) -> String:
 	return "\n".join(zeilen)
 
 
+## Die Schlacht am Ankunftstag zählt schon. welt.tag zählt abgeschlossene Tage.
+func _marsch_text(abschnitt: Front.Abschnitt) -> String:
+	var gruppen: Dictionary[String, int] = {}
+	var linien: Array = SimWerte.LINIEN[abschnitt.nummer]
+	for trupp in welt.front.trupps:
+		if not trupp.unterwegs() or not trupp.zielort() in linien:
+			continue
+		var ziel: String = "Linie %d · Ankunft Tag %d" % [
+				linien.find(trupp.zielort()) + 1, welt.tag + trupp.resttage(welt.werte)]
+		gruppen[ziel] = gruppen.get(ziel, 0) + 1
+	var zeilen: PackedStringArray = []
+	for ziel: String in gruppen:
+		var zahl: int = gruppen[ziel]
+		zeilen.append("%d %s unterwegs zu %s" % [zahl, "Trupp" if zahl == 1 else "Trupps", ziel])
+	return "\n".join(zeilen)
+
+
 ## Die sichtbaren Kräfte der Dämonen vor dem Abschnitt.
 func _lage_text(abschnitt: Front.Abschnitt) -> String:
 	var teile: PackedStringArray = ["Heer davor %d" % roundi(abschnitt.aufmarsch)]
@@ -273,6 +293,7 @@ func _baue() -> void:
 		var feld: VBoxContainer = _feld(front, "Abschnitt %d" % (nummer + 1))
 		_linien.append(_text(feld, "Linien%d" % nummer))
 		_kraefte.append(_text(feld, "Kraefte%d" % nummer))
+		_unterwegs.append(_text(feld, "Unterwegs%d" % nummer, &"Hinweis"))
 		_lage.append(_text(feld, "Lage%d" % nummer))
 		_prognosen.append(_text(feld, "Prognose%d" % nummer))
 		var knoepfe := HBoxContainer.new()

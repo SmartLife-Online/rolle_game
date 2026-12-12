@@ -8,8 +8,26 @@ extends RefCounted
 
 # --- Front --------------------------------------------------------------
 
-var abschnitte: int = 3
-var linien_je_abschnitt: int = 2
+const BASIS: String = "Basis"
+## Über die Basis sind es zwischen zwei Linien höchstens sechs Wegtage.
+const MAX_WEGTAGE: int = 6
+const LINIEN: Array = [["A1L1", "A1L2"], ["A2L1", "A2L2"], ["A3L1", "A3L2"]]
+## Jeder Weg gilt in beiden Richtungen. Nur Basis und gehaltene Linien sind begehbar.
+const WEGE: Array = [
+	["Portal1", "Aufmarsch1", 2], ["Portal2", "Aufmarsch2", 2], ["Portal3", "Aufmarsch3", 2],
+	["Aufmarsch1", "A1L1", 1], ["Aufmarsch2", "A2L1", 1], ["Aufmarsch3", "A3L1", 1],
+	["A1L1", "A2L1", 2], ["A2L1", "A3L1", 2],
+	["A1L1", "A1L2", 1], ["A2L1", "A2L2", 1], ["A3L1", "A3L2", 1],
+	["A1L2", "A2L2", 2], ["A2L2", "A3L2", 2],
+	[BASIS, "A1L2", 2], [BASIS, "A2L2", 2], [BASIS, "A3L2", 2],
+]
+const START_TRUPPS: int = 9
+const TEMPO: float = 1.0
+var abschnitte: int = LINIEN.size()
+var linien_je_abschnitt: int = LINIEN[0].size()
+var nachbarn: Dictionary[String, Dictionary] = {}
+var reisezeit: bool = true
+var bot_verlegt: bool = true
 ## So viele Tage hält eine Linie, wenn Druck und Verteidigung gleich stark sind.
 var haltetage_bei_gleichstand: float = 14.0
 ## Wie stark das Kräfteverhältnis den täglichen Verlust verschärft.
@@ -271,6 +289,14 @@ var profile: Dictionary[String, Profil] = {
 }
 
 
+func _init() -> void:
+	for weg: Array in WEGE:
+		var von: String = weg[0]
+		var bis: String = weg[1]
+		nachbarn.get_or_add(von, {})[bis] = weg[2]
+		nachbarn.get_or_add(bis, {})[von] = weg[2]
+
+
 ## Setzt kommagetrennte Zuweisungen "name=wert", Listen als "name=0/8/32/70".
 ## Erst wenn alle Werte zusammen gültig sind, übernimmt die Simulation sie.
 func setze(zuweisungen: String) -> String:
@@ -282,6 +308,9 @@ func setze(zuweisungen: String) -> String:
 	var fehler: String = _pruefe_ausruestungswerte(aenderungen)
 	if not fehler.is_empty():
 		return fehler
+	if aenderungen.get("abschnitte", abschnitte) != LINIEN.size() \
+			or aenderungen.get("linien_je_abschnitt", linien_je_abschnitt) != LINIEN[0].size():
+		return "Die feste Karte hat drei Abschnitte mit je zwei Linien."
 	for name_wert: String in aenderungen:
 		set(name_wert, aenderungen[name_wert])
 	return ""
@@ -310,6 +339,8 @@ func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]
 				return "kraft_kostenanstieg braucht einen Zuwachs ab 0."
 			if name_wert == "verteidigung_energie" and zahl < 0.0:
 				return "verteidigung_energie braucht eine Menge ab 0."
+			if name_wert in ["einheit_staerke", "start_truppen", "fluechtlinge_rekruten"] and zahl <= 0.0:
+				return "%s braucht eine positive Stärke." % name_wert
 			if name_wert == "bot_anteil_front" and (zahl < 0.0 or zahl > 1.0):
 				return "bot_anteil_front braucht einen Anteil von 0 bis 1, nicht %s." % text
 			aenderungen[name_wert] = zahl
@@ -380,10 +411,12 @@ func _pruefe_ausruestungswerte(aenderungen: Dictionary[String, Variant]) -> Stri
 	return ""
 
 
-## Schaltet eine bremsende Regel, die Versorgung, die Befreiten oder die Ausrüstung ab.
+## Schaltet eine Regel für den Vergleich ab.
 ## Liefert false bei unbekanntem Namen.
 func schalte_ab(name_regel: String) -> bool:
 	match name_regel:
+		"reisezeit":
+			reisezeit = false
 		"kurze_front":
 			bremse_kurze_front = false
 		"fluechtlinge":

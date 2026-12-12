@@ -541,6 +541,9 @@ var lautstaerke_db: float = -4.0
 ## "res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf"
 ## und braucht held_figur_groesse = 1.
 var held_figur: String = "res://assets/figuren/held_nachhut/held_nachhut.scn"
+## Eigenes Netz mit Ursprung im Griff und Spitze auf +X. Ein leerer Pfad
+## lässt die einfache Klinge an der Hand.
+var held_schwert: String = "res://assets/waffen/letzte_wacht/letzte_wacht.res"
 ## Maßstab der Figur gegenüber der Datei. Die Figuren aus Tripo sind in der
 ## Datei etwa 1 Einheit hoch, der Wert ist dann ihre Höhe in Metern.
 var held_figur_groesse: float = 1.8
@@ -594,14 +597,14 @@ var held_figur_drehen: float = 20.0
 
 # --- Figuren der Gegner -------------------------------------------------
 
-## Figur je Art statt der Grundformen, eingerichtet und importiert mit
-## werkzeuge/figuren_einrichten.gd. Leer bedeutet die Grundformen. Fehlt die
+## Der Imp nutzt eine fertige Szene. Die FBX-Figuren richtet
+## werkzeuge/figuren_einrichten.gd ein. Leer bedeutet Grundformen. Fehlt die
 ## Figur oder ein Clip, bleibt die Art aus Grundformen. Die Clips kommen aus
 ## held_bibliotheken. Die Kollision folgt weiter imp_radius, brecher_radius
 ## und hexer_radius, die Größe ist der Maßstab gegenüber der Datei wie bei
 ## held_figur_groesse. Herkunft und Lizenz jeder Datei gehören in
 ## assets/QUELLEN.md.
-var imp_figur: String = "res://assets/figuren/kriecher_tripo/kriecher_tripo_p2.fbx"
+var imp_figur: String = "res://assets/figuren/imp_glut/imp_glut.scn"
 var imp_figur_groesse: float = 1.2
 var brecher_figur: String = "res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx"
 var brecher_figur_groesse: float = 2.2

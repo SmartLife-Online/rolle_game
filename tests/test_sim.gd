@@ -14,6 +14,14 @@ func _lauf() -> void:
 	_teste_verteidigung_schliesst_durchbruch()
 	_teste_tod_in_der_hoelle()
 	_teste_befreite()
+	_teste_karte()
+	_teste_marsch()
+	_teste_gleichzeitige_faelle()
+	_teste_rueckmarsch_laden()
+	_teste_berechnete_werte()
+	_teste_rueckzug()
+	_teste_verlegen()
+	_teste_marsch_laden()
 	_teste_von_aussen_bis_zum_ende()
 	_teste_von_aussen_wie_bot()
 	_teste_aktionen_von_aussen()
@@ -37,6 +45,307 @@ func _lauf() -> void:
 	_teste_spielstand_nebendatei()
 	_teste_spielstand_fehler()
 	_teste_aufruf()
+
+
+func _teste_karte() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
+	var start: Array[Trupp] = welt.trupps_in("A1L1")
+	var gleich: bool = start.size() == 9
+	for trupp in start:
+		gleich = gleich and trupp.tempo == 1.0 and trupp.staerke == 100.0 / 9
+	pruefe(gleich and is_equal_approx(welt.front.abschnitte[0].truppen_eigen, 100.0),
+			"Neun gleich starke Trupps an der ersten eigenen Linie")
+	var direkt: Array[String] = welt.front.weg("A1L1", "A3L1")
+	welt._linien_fallen([welt.front.abschnitte[1]])
+	var umweg: Array[String] = welt.front.weg("A1L1", "A3L1")
+	pruefe(Trupp.reisezeit(werte, "A1L1", direkt, 1.0) == 4 and Trupp.reisezeit(werte, "A1L1", umweg, 1.0) == 6
+			and not "A2L1" in umweg, "Ohne mittlere Vorderlinie dauert der Weg sechs statt vier Tage")
+	for ziel: String in ["A2L1", "Aufmarsch1", "Portal1", "Unbekannt", "A1L1"]:
+		pruefe(_abgelehnt(welt, welt.ziehe.bind(start, ziel)), "Ungültiges Ziel %s lässt alle Trupps stehen" % ziel)
+	var fremd: Array[Trupp] = [start[1], Front.new(werte).trupps[0]]
+	var doppelt: Array[Trupp] = [start[1], start[1]]
+	var getrennt: Array[Trupp] = [start[1], welt.front.trupps[-1]]
+	pruefe(_abgelehnt(welt, welt.ziehe.bind(fremd, "A3L1")) and _abgelehnt(welt, welt.ziehe.bind(doppelt, "A3L1")),
+			"Ein fremder oder doppelter Trupp macht den ganzen Zug ungültig")
+	start[0].tempo = 0.0
+	pruefe(_abgelehnt(welt, welt.ziehe.bind(start, "A3L1")) and _abgelehnt(welt, welt.ziehe.bind(getrennt, "A3L1")),
+			"Ungültiges Tempo und verschiedene Startorte werden ohne Änderung abgelehnt")
+	start[0].tempo = 1.0
+	pruefe(not werte.setze("abschnitte=4").is_empty() and not werte.setze("linien_je_abschnitt=3").is_empty()
+			and not werte.setze("einheit_staerke=-1").is_empty(), "Die feste Karte und positive Stärke gelten auch für --setze")
+	werte.nachbarn["A1L1"].clear()
+	pruefe(_abgelehnt(welt, welt.ziehe.bind(start, "A3L1")), "Auch ein gehaltenes Ziel muss erreichbar sein")
+	var ohne := SimWerte.new()
+	pruefe("reisezeit" in Lauf.ABSCHALTBAR and ohne.schalte_ab("reisezeit") and ohne.bot_verlegt
+			and ohne.setze("bot_verlegt=false").is_empty() and not ohne.bot_verlegt, "Reisezeit und Bot-Verlegung getrennt abschaltbar")
+	var sofort := Welt.new(ohne, 1, "mittel", Welt.OHNE_BOT, 0)
+	pruefe(sofort.ziehe(sofort.trupps_in("A1L1"), "A3L1").is_empty() and sofort.trupps_in("A3L1").size() == 9
+			and sofort.tag == 0, "Ohne Reisezeit wechseln alle neun sofort den Ort")
+
+
+func _teste_marsch() -> void:
+	var werte := SimWerte.new()
+	werte.verschleiss_truppen = 0.0
+	var welt := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
+	var normal := Trupp.new(SimWerte.BASIS, werte.einheit_staerke)
+	var schnell := Trupp.new(SimWerte.BASIS, werte.einheit_staerke)
+	schnell.tempo = 2.0
+	welt.front.trupps.append_array([normal, schnell])
+	var ziel: Front.Abschnitt = welt.front.abschnitte[1]
+	pruefe(welt.ziehe(welt.trupps_in(SimWerte.BASIS), ziel.ort).is_empty() and welt.tag == 0
+			and normal.resttage(werte) == 3 and schnell.resttage(werte) == 2, "Nur die gesamte Reisezeit wird aufgerundet")
+	var gemischt: Array[Trupp] = [welt.front.trupps[0], normal]
+	pruefe(_abgelehnt(welt, welt.ziehe.bind(gemischt, "A3L1")), "Kein Teilzug bei einem bereits reisenden Trupp")
+	welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("erfolg"))
+	pruefe(normal.marsch_tage == 1 and ziel.truppen_eigen == 0.0, "Auch während des Einsatzes vergeht ein Marschtag")
+	welt.beende_tag()
+	pruefe(schnell.steht_in(ziel.ort) and ziel.truppen_eigen == 12.0, "Am zweiten Tag zählt nur der schnelle Trupp")
+	welt.beende_tag()
+	pruefe(normal.steht_in(ziel.ort) and ziel.truppen_eigen == 24.0, "Am dritten Tag zählen beide Trupps")
+	var halt := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
+	halt._neuer_trupp(12.0)
+	halt.weise_zu(1)
+	var reisend: Trupp = halt.front.trupps[-1]
+	halt.front.abschnitte[1].zustand = 0.1
+	halt.beende_tag()
+	pruefe(reisend.weg == ["A2L2"] and reisend.resttage(werte) == 1 and halt.trupps_in("A2L2").size() == 1,
+			"Nach einem Tag fällt das Ziel, nur Flüchtlinge stehen sofort an Linie 2")
+	halt.beende_tag()
+	pruefe(reisend.steht_in("A2L2") and halt.trupps_in("A2L2").size() == 2, "Am zweiten Tag hält der Trupp an Linie 2")
+	var quer: Trupp = welt.front.trupps[0]
+	welt.ziehe([quer], "A3L1")
+	welt.beende_tag()
+	welt._linien_fallen([ziel])
+	pruefe(not quer.steht_in("A1L1") and quer.resttage(werte) == 1,
+			"Ein gesperrter Durchgang kostet einen Tag für den Weg zurück")
+	welt.beende_tag()
+	pruefe(quer.steht_in("A1L1"), "Nach dem Rückmarsch steht der Trupp wieder am Start")
+	var gekuerzt := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
+	var weiter: Trupp = gekuerzt.front.trupps[0]
+	gekuerzt.ziehe([weiter], "A3L1")
+	gekuerzt.beende_tag()
+	gekuerzt._linien_fallen([gekuerzt.front.abschnitte[2]])
+	pruefe(weiter.weg == ["A2L1"] and weiter.resttage(werte) == 1, "Ein gekürzter Weg behält den Fortschritt zum Halt")
+
+
+func _teste_gleichzeitige_faelle() -> void:
+	for start: int in [2, 0]:
+		var welt := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
+		var von: Front.Abschnitt = welt.front.abschnitte[start]
+		var trupp := Trupp.new(von.ort, 12.0)
+		var auswahl: Array[Trupp] = [trupp]
+		welt.front.trupps.append(trupp)
+		var ziel: String = welt.front.abschnitte[2 - start].ort
+		pruefe(welt.ziehe([trupp], ziel).is_empty(), "Quermarsch von %s nach %s" % [von.ort, ziel])
+		von.zustand = 0.1
+		welt.front.abschnitte[1].zustand = 0.1
+		welt.beende_tag()
+		pruefe(trupp.staerke == 12.0 and trupp.resttage(welt.werte) == 2 and not trupp.steht_in(von.ort)
+				and trupp.zielort() == von.ort and _abgelehnt(welt, welt.ziehe.bind(auswahl, SimWerte.BASIS)),
+				"Start und Durchgang fallen zusammen, 12 Stärke bleiben zwei Tage unterwegs (Abschnitt %d)" % (start + 1))
+		welt.beende_tag()
+		pruefe(not trupp.steht_in(von.ort) and trupp.resttage(welt.werte) == 1 and trupp.staerke == 12.0,
+				"Der Weg vom gefallenen Start zur hinteren Linie kostet einen weiteren Tag")
+		welt.beende_tag()
+		pruefe(trupp.steht_in(von.ort) and trupp.staerke > 9.0 and trupp.staerke < 12.0,
+				"Erst am Ankunftstag kämpft der Trupp an %s" % von.ort)
+
+
+func _teste_rueckmarsch_laden() -> void:
+	var pfad: String = _spielstand_pfad("rueckmarsch")
+	for umgekehrt: bool in [false, true]:
+		var welt := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
+		var trupp := Trupp.new("A3L1", 12.0)
+		trupp.tempo = 0.75
+		welt.front.trupps.append(trupp)
+		welt.ziehe([trupp], "A1L1")
+		welt.beende_tag()
+		var faelle: Array[Front.Abschnitt] = [welt.front.abschnitte[1], welt.front.abschnitte[2]]
+		if umgekehrt:
+			faelle.reverse()
+		welt._linien_fallen(faelle)
+		pruefe(trupp.zielort() == "A3L2" and trupp.staerke == 12.0 and trupp.rueckweg == 0.75
+				and trupp.resttage(welt.werte) == 3, "Beide Reihenfolgen ergeben 1,75 Wegtage bei Tempo 0,75")
+		welt.beende_tag()
+		var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+		var gleich: bool = geladen != null and _abdruck(welt) == _abdruck(geladen)
+		for i in 2:
+			if not gleich:
+				break
+			welt.beende_tag()
+			geladen.beende_tag()
+			gleich = _abdruck(welt) == _abdruck(geladen)
+		pruefe(gleich and trupp.steht_in("A3L2"), "Geladener Rückmarsch endet am selben Tag mit gleicher Stärke")
+		var echt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+		var daten: Dictionary = bytes_to_var(echt.slice(Spielstand.KENNUNG.length() + 8))
+		var eintrag: Dictionary = daten["front"]["trupps"][welt.front.trupps.find(trupp)]
+		if umgekehrt:
+			eintrag["rueckweg"] = 0.5
+		else:
+			(eintrag["weg"] as Array).clear()
+		var datei := FileAccess.open(pfad, FileAccess.WRITE)
+		datei.store_buffer(_mit_spielstand_daten(echt, daten))
+		datei.close()
+		var falsch: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+		if umgekehrt:
+			pruefe(falsch.welt == null and "Strecke des Rückmarschs" in falsch.fehler,
+					"Der gespeicherte Rückweg muss zu Tempo und Marschtagen passen")
+		else:
+			pruefe(falsch.welt == null and "A3L1" in falsch.fehler, "Ein Rückmarsch darf nicht am gefallenen Start enden")
+	var quer := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
+	var reisend: Trupp = quer.front.trupps[0]
+	quer.ziehe([reisend], "A3L1")
+	quer.beende_tag()
+	quer.beende_tag()
+	quer.front.abschnitte[2].zustand = 0.1
+	quer.beende_tag()
+	var stand: Welt = _gesichert_und_geladen(quer, pfad)
+	pruefe(stand != null and _abdruck(stand) == _abdruck(quer) and reisend.zielort() == "A2L1"
+			and reisend.resttage(quer.werte) == 1 and not reisend.steht_in("A2L1"),
+			"Nach drei Wegtagen liegt der letzte gehaltene Durchgang einen Tag zurück")
+	_entferne(pfad)
+
+
+class Schreibfehler extends Logger:
+	var texte: PackedStringArray = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_ERROR:
+			texte.append(code + " " + rationale)
+
+
+func _teste_berechnete_werte() -> void:
+	var welt := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
+	var vorher: Array = _abdruck(welt)
+	var fehler := Schreibfehler.new()
+	OS.add_logger(fehler)
+	welt.front.abschnitte[0].truppen_eigen += 10.0
+	welt.reserve_einheiten = 1
+	OS.remove_logger(fehler)
+	pruefe(_abdruck(welt) == vorher and fehler.texte.size() == 2
+			and "truppen_eigen" in fehler.texte[0] and "reserve_einheiten" in fehler.texte[1],
+			"Schreibversuche auf berechnete Truppenstärke und Reserve melden beide Fehler und ändern nichts")
+
+
+func _teste_rueckzug() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
+	var ort: Front.Abschnitt = welt.front.abschnitte[1]
+	var angekommen: Trupp = welt.front.trupps[0]
+	var dahinter: Trupp = welt.front.trupps[1]
+	dahinter.ort = "A2L2"
+	welt.ziehe([angekommen], ort.ort)
+	welt.beende_tag()
+	var vorher: float = angekommen.staerke
+	ort.zustand = 0.1
+	welt.beende_tag()
+	pruefe(angekommen.steht_in("A2L2") and angekommen.staerke < vorher * 0.75
+			and angekommen.staerke > vorher * 0.7 and dahinter.staerke == vorher,
+			"Am Falltag angekommen trägt der Trupp Verschleiß und Rückzug, die hintere Linie bleibt verschont")
+	var klein := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
+	klein.front.trupps.clear()
+	var rest := Trupp.new("A1L1", 2.0)
+	klein.front.trupps.append(rest)
+	var abschnitt: Front.Abschnitt = klein.front.abschnitte[0]
+	abschnitt.truppen_kirche = 2.0
+	klein.front.schlacht(85.0, 85.0, 1.0, klein.rng)
+	klein._linien_fallen([abschnitt])
+	pruefe(rest.staerke == 0.0 and not rest in klein.front.trupps and abschnitt.truppen_kirche == 0.0
+			and abschnitt.truppen_eigen == 15.0, "Druck 85 gegen 4 reibt beide Seiten auf, nur die Flüchtlinge bleiben")
+	var thron := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
+	abschnitt = thron.front.abschnitte[0]
+	thron._linien_fallen([abschnitt])
+	abschnitt.befestigung = 30.0
+	abschnitt.zustand = 0.1
+	werte.verschleiss_truppen = 0.0
+	vorher = abschnitt.truppen_eigen
+	thron.beende_tag()
+	thron._neuer_trupp(12.0)
+	pruefe(thron.ende.is_empty() and abschnitt.wiederhergestellt and abschnitt.befestigung == 0.0
+			and abschnitt.truppen_eigen == vorher and thron.weise_zu(0).is_empty() and not thron.front.gehalten("A1L1"),
+			"Gewonnener Endkampf stellt nur Linie 2 als Ziel wieder her, ohne Rückzugsverlust")
+	var verloren: float = thron.verlorene
+	var gefangen: float = thron.gefangene
+	thron._linien_fallen([abschnitt])
+	pruefe(thron.verlorene == verloren and thron.gefangene == gefangen, "Kein zweiter Verlust bereits verlorener Menschen")
+
+
+func _teste_verlegen() -> void:
+	for tage: int in [2, 3]:
+		var welt := Welt.new(SimWerte.new(), 1, "mittel", "gemischt", 0)
+		welt.front.abschnitte[0].befestigung = 50.0
+		var ziel: Front.Abschnitt = welt.front.abschnitte[1]
+		ziel.zustand = (tage - 0.5) * welt.front.verlust(85.0, 100.0)
+		welt.spieler.verwalte(welt)
+		pruefe(welt.trupps_in("A1L1").size() == (8 if tage == 3 else 9)
+				and (tage == 2 or welt.front.trupps[0].weg == ["A2L1"]),
+				"Bot verlegt genau einen Trupp nur vor dem erwarteten Fall in %d Tagen" % tage)
+	var gleich := Welt.new(SimWerte.new(), 1, "mittel", "gemischt", 0)
+	gleich.front.abschnitte[1].befestigung = 500.0
+	gleich.front.abschnitte[2].befestigung = 500.0
+	gleich.front.trupps.append(Trupp.new("A3L1", 12.0))
+	gleich.front.trupps.append(Trupp.new("A3L1", 12.0))
+	gleich.spieler.verwalte(gleich)
+	pruefe(gleich.spieler._prognose[1] == 60 and gleich.spieler._prognose[2] == 60
+			and gleich.trupps_in("A3L1").size() == 1 and gleich.front.trupps[-2].weg == ["A2L1", "A1L1"],
+			"Bei gleicher längster Prognose verlegt der Bot aus der zweiten Quelle genau einen Trupp")
+	var bot := Welt.new(SimWerte.new(), 2, "mittel", "gemischt", 0)
+	bot.werte.bot_verlegt = false
+	var linie: Front.Abschnitt = bot.front.abschnitte[0]
+	bot._linien_fallen([linie])
+	var zurueck := Trupp.new(SimWerte.BASIS, 12.0)
+	bot.front.trupps.append(zurueck)
+	bot.weise_zu(0)
+	linie.zustand = 0.1
+	bot.beende_tag()
+	pruefe(bot.ende.is_empty() and linie.wiederhergestellt and bot.reserve_einheiten == 0,
+			"Nach einem gewonnenen Endkampf ist der Trupp noch auf dem Weg zurück zur Basis")
+	bot.beende_tag()
+	var knapp: Front.Abschnitt = bot.spieler.zuweisung(bot)
+	pruefe(zurueck.steht_in(SimWerte.BASIS), "Der Rückkehrer ist wieder verfügbar")
+	bot.spieler.verwalte(bot)
+	pruefe(not zurueck.weg.is_empty() and zurueck.weg[-1] == knapp.ort and bot.reserve_einheiten == 0,
+			"Der Bot weist den Rückkehrer wie einen neuen Trupp zu, auch ohne Verlegungen")
+
+
+func _teste_marsch_laden() -> void:
+	var pfad: String = _spielstand_pfad("marsch")
+	var welt := Welt.new(SimWerte.new(), 4, "mittel", Welt.OHNE_BOT, 0)
+	welt._neuer_trupp(12.0)
+	welt.weise_zu(1)
+	welt.beende_tag()
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	var gleich: bool = geladen != null and _abdruck(welt) == _abdruck(geladen)
+	if gleich:
+		var trupp: Trupp = geladen.front.trupps[-1]
+		gleich = trupp.weg == ["A2L2", "A2L1"] and geladen.tag + trupp.resttage(geladen.werte) == 3
+		for i in 2:
+			welt.beende_tag()
+			geladen.beende_tag()
+			gleich = gleich and _abdruck(welt) == _abdruck(geladen)
+		gleich = gleich and trupp.steht_in("A2L1")
+	pruefe(gleich, "Laden nach einem Marschtag erhält Weg, Stärke, Ankunftstag und die weitere Welt")
+	var echt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+	var daten: Dictionary = bytes_to_var(echt.slice(Spielstand.KENNUNG.length() + 8))
+	for fall: Array in [["ort", "Nirgendwo"], ["staerke", -1.0], ["tempo", 0.0], ["tempo", INF],
+			["rueckweg", -1.0], ["rueckweg", 0.5], ["rueckweg", NAN],
+			["marsch_tage", -1], ["marsch_tage", 3], ["weg", ["Nirgendwo"]], ["weg", ["A2L1"]],
+			["weg", ["A2L2", "A2L1", "Aufmarsch2"]], ["weg", ["A1L2", "A2L2", "A2L1"]]]:
+		var kopie: Dictionary = daten.duplicate(true)
+		var trupp: Dictionary = kopie["front"]["trupps"][-1]
+		if fall[0] == "weg":
+			(trupp["weg"] as Array).assign(fall[1])
+		else:
+			trupp[fall[0]] = fall[1]
+		var datei := FileAccess.open(pfad, FileAccess.WRITE)
+		datei.store_buffer(_mit_spielstand_daten(echt, kopie))
+		datei.close()
+		var stand: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+		pruefe(stand.welt == null and stand.fehler.contains("Trupp")
+				and (fall[0] != "ort" or stand.fehler.contains("Nirgendwo")), "Ungültiger Marsch wird gemeldet: %s" % [fall])
+	_entferne(pfad)
 
 
 ## Der Bot gewinnt beim Verteidigen Energie für den Helden: voll bei Erfolg, gemindert nach
@@ -209,6 +518,12 @@ func _teste_befreite() -> void:
 		kommt_an = kommt_an \
 				and is_equal_approx(welt.befreite, vorrat_ohne_befreiung * welt.werte.befreiung_anteil[1]) \
 				and is_equal_approx(welt.gefangene, vorrat_ohne_befreiung - welt.befreite)
+		var befreite: Trupp = welt.front.trupps[-1]
+		richtiger_abschnitt = richtiger_abschnitt and befreite.ort == SimWerte.BASIS \
+				and befreite.staerke == welt.befreite and befreite.weg[-1] == welt.spieler.zuweisung(welt).ort \
+				and _truppen_je_abschnitt(welt) == truppen
+		for i in befreite.resttage(welt.werte):
+			welt.front.marschiere()
 		richtiger_abschnitt = richtiger_abschnitt and _nur_zugewiesener_waechst(welt, truppen)
 	var ohne := SimWerte.new()
 	pruefe(ohne.schalte_ab("befreite") and not ohne.befreite_aktiv, "Die Befreiten lassen sich abschalten")
@@ -261,8 +576,7 @@ func _befreit_niemanden(welt: Welt) -> bool:
 			and is_equal_approx(welt.gefangene, welt.werte.gefangene_je_linie * welt.linien_gefallen())
 
 
-## Wahr, wenn genau ein Abschnitt um die befreite Stärke gewachsen ist und es der ist,
-## den der Spieler ohne die Befreiten zuweist.
+## Wahr, wenn genau der Zielabschnitt um die befreite Stärke gewachsen ist.
 func _nur_zugewiesener_waechst(welt: Welt, vorher: Array[float]) -> bool:
 	var gewachsen: Front.Abschnitt = null
 	for abschnitt in welt.front.abschnitte:
@@ -273,10 +587,7 @@ func _nur_zugewiesener_waechst(welt: Welt, vorher: Array[float]) -> bool:
 			return false
 	if gewachsen == null:
 		return false
-	gewachsen.truppen_eigen -= welt.befreite
-	var gewaehlt: Front.Abschnitt = welt.spieler.zuweisung(welt)
-	gewachsen.truppen_eigen += welt.befreite
-	return gewaehlt == gewachsen
+	return welt.front.trupps[-1].steht_in(gewachsen.ort)
 
 
 func _truppen_je_abschnitt(welt: Welt) -> Array[float]:
@@ -388,13 +699,14 @@ func _verwalte_von_aussen(welt: Welt) -> bool:
 
 ## Eine von außen geführte Welt, die nur befestigt und wartet, verläuft wie der Bot-Lauf
 ## „untaetig“ mit demselben Seed. Abgestellt ist, was der Bot zu anderer Zeit oder allein
-## tut: Zuweisen der Einheiten am Tagesende, Aufsteigen und Bitten an die Kirche.
+## tut: Zuweisen und Verlegen, Aufsteigen und Bitten an die Kirche.
 func _teste_von_aussen_wie_bot() -> void:
 	var gleich: bool = true
 	var befestigt: bool = true
 	for seed_wert in range(1, 6):
 		var werte := SimWerte.new()
 		werte.schalte_ab("versorgung")
+		werte.bot_verlegt = false
 		werte.bitte_kosten = 101.0
 		var bot := Welt.new(werte, seed_wert, "mittel", "untaetig", 0)
 		var aussen := Welt.new(werte, seed_wert, "mittel", Welt.OHNE_BOT, 0)
@@ -466,9 +778,9 @@ func _teste_aktionen_von_aussen() -> void:
 	pruefe(welt.reserve_einheiten == 1 and welt.linien_gefallen() == 0 and wartet,
 			"Eine fertige Einheit wartet in der Reserve (Tag %d)" % welt.tag)
 	pruefe(welt.weise_zu(2).is_empty() and welt.reserve_einheiten == 0
-			and welt.front.abschnitte[2].truppen_eigen == truppen[2] + werte.einheit_staerke
-			and welt.front.abschnitte[0].truppen_eigen == truppen[0] and abschnitt.truppen_eigen == truppen[1],
-			"Zuweisen verstärkt nur den gewählten Abschnitt um eine Einheit")
+			and _truppen_je_abschnitt(welt) == truppen and welt.front.trupps[-1].weg[-1] == "A3L1"
+			and welt.front.trupps[-1].staerke == werte.einheit_staerke,
+			"Zuweisen schickt die fertige Einheit los, bis zur Ankunft bleibt die Stärke gleich")
 	# Verteidigen: Nur ein Erfolg schließt den Durchbruch. Die gemeldete Energie geht an den
 	# Helden, nach einem Tod nur der Teil, der bleibt. Erz bringt die Verteidigung nicht.
 	for art: String in Welt.AUSGAENGE:
@@ -843,7 +1155,7 @@ func _teste_funde_von_aussen() -> void:
 			abgebrochen.werte.max_tage = 1
 		else:
 			var abschnitt: Front.Abschnitt = abgebrochen.front.abschnitte[0]
-			abschnitt.linie = abgebrochen.werte.linien_je_abschnitt - 1
+			abgebrochen._linien_fallen([abschnitt])
 			abschnitt.zustand = 0.01
 			abgebrochen.profil.endkampf = 1.0
 		var energie_vorher: float = abgebrochen.held.energie - abgebrochen.uebergangskosten(1)
@@ -1003,7 +1315,7 @@ func _teste_fehler_von_aussen() -> void:
 	pruefe(_abgelehnt(welt, welt.befestige.bind(0, 5.5)) and _abgelehnt(welt, welt.befestige.bind(0, 5.0000005))
 			and _abgelehnt(welt, welt.befestige.bind(0, 0.0)) and _abgelehnt(welt, welt.befestige.bind(0, NAN)),
 			"Befestigen mit mehr Erz als vorhanden oder ohne Erz wird abgelehnt")
-	welt.reserve_einheiten = 1
+	welt.front.trupps.append(Trupp.new(SimWerte.BASIS, welt.werte.einheit_staerke))
 	pruefe(_abgelehnt(welt, welt.befestige.bind(2, 1.0)) and _abgelehnt(welt, welt.weise_zu.bind(2)),
 			"Ein gefallener Abschnitt nimmt weder Befestigung noch Einheiten")
 	pruefe(_abgelehnt(welt, welt.befestige.bind(3, 1.0)) and _abgelehnt(welt, welt.weise_zu.bind(-1)),
@@ -1038,10 +1350,12 @@ func _abdruck(welt: Welt) -> Array:
 			welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.rucksack.duplicate(true),
 			welt.held.plaetze.duplicate(true), welt.held.regeneration, welt.held.tode, welt.held.taten,
 			welt.kirche.reserve, welt.fuerst.budget, welt.front.durchbrueche]
+	for trupp in welt.front.trupps:
+		bild.append([trupp.ort, trupp.staerke, trupp.tempo, trupp.weg.duplicate(), trupp.marsch_tage, trupp.rueckweg])
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
 				abschnitt.befestigung, abschnitt.aufmarsch, abschnitt.sturm_tage, abschnitt.portale, abschnitt.bevoelkerung,
-				abschnitt.gefallen, abschnitt.durchbruch_tage, abschnitt.abzug_in])
+				abschnitt.gefallen, abschnitt.durchbruch_tage, abschnitt.abzug_in, abschnitt.wiederhergestellt])
 	return bild
 
 
@@ -1338,6 +1652,7 @@ func _teste_spielstand_vollstaendig() -> void:
 	var objekte: Dictionary = {
 		"Welt": [welt, Spielstand.FELDER_WELT], "Front": [welt.front, Spielstand.FELDER_FRONT],
 		"Front.Abschnitt": [welt.front.abschnitte[0], Spielstand.FELDER_ABSCHNITT],
+		"Trupp": [welt.front.trupps[0], Spielstand.FELDER_TRUPP],
 		"SimHeld": [welt.held, Spielstand.FELDER_HELD],
 		"Fuerst": [welt.fuerst, Spielstand.FELDER_FUERST], "Kirche": [welt.kirche, Spielstand.FELDER_KIRCHE],
 		"Bot": [welt.spieler, [] as Array[String]],
@@ -1393,7 +1708,7 @@ func _teste_spielstand_abbruch_im_einsatz() -> void:
 func _teste_spielstand_abbruch_am_thron() -> void:
 	var pfad: String = _spielstand_pfad("thron")
 	var welt := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
-	welt.front.abschnitte[0].linie = welt.werte.linien_je_abschnitt - 1
+	welt._linien_fallen([welt.front.abschnitte[0]])
 	welt.front.abschnitte[0].zustand = 0.1
 	welt.held.tode = 2
 	var fehler: String = Spielstand.speichere(welt, pfad, Option.new("energie", -1, 1))

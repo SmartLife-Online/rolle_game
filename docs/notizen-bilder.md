@@ -74,3 +74,9 @@ Erfahrungen:
 - **Kurze Kleidung geht.** Ein Gewand, das auf halber Höhe der Oberschenkel endet, lässt den Spalt zwischen den Beinen frei. Tripo setzt das Skelett ohne Nacharbeit, das Gewand hängt danach an den Oberschenkeln und reißt bei weiten Schritten zwischen den Beinen auf (`docs/technischer-test.md`, T50).
 - **Bekleidete Figur und Inhaltsfilter:** Der Auftrag ging beim ersten Versuch durch.
 - **Schmale Seitenansicht:** Das Modell zeichnete wieder weiße Trennlinien, zwischen die Ansichten und an beide Bildränder. Die Seitenansicht füllt in ihren mittleren Spalten über 90 % der Höhe. Das Zuschneiden erkennt eine Trennlinie deshalb nur an der vollen Höhe.
+
+## 11. Dezember 2026, Gesichtsreferenz für den Imp (T77)
+
+Der Inhaber findet das bisherige Gesicht des Imps unnatürlich und zu wenig bedrohlich.
+
+Bei `imp_gesicht_s168406.png` zeigt Qwen in zwei Nahansichten die fast geschlossenen Zahnreihen, die hochgezogene Oberlippe und die tiefen Augenhöhlen gut erkennbar. Das Profil hilft vor allem beim Modellieren von Nase und Kinn. Die Hornspitzen sind angeschnitten.

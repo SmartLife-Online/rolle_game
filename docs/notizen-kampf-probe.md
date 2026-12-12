@@ -181,3 +181,15 @@ Fünf gleichzeitig zaubernde Hexer erreichten in der Godot-Aufnahme der freigege
 ## 11. Dezember 2026, Montur der Nachhut (T75, Sichtprüfung)
 
 In der Kampf-Probe und beiden Einsätzen sind das rote Tuch und die ungleichen Schulterplatten aus der Spielkamera erkennbar. Nur `held_figur` hat sich geändert, Größe und Kampfwerte bleiben gleich.
+
+## 11. Dezember 2026, Letzte Wacht (T76, Sichtprüfung)
+
+Aus der Spielkamera sind die hellen Kanten und der Glutkern des Schwerts erkennbar. Der gebrochene Ring und die Stoffenden sind vor allem in der Nahaufnahme sichtbar. Reichweite, Schaden und Animationen bleiben gleich.
+
+## 11. Dezember 2026, Imp mit Glutrissen (T77, Sichtprüfung)
+
+In der Spielkamera sind die Glut an Schultern und Rücken und die rote Sprungmarkierung gleichzeitig sichtbar. Die gebogenen Krallen bleiben beim Hieb offen. Maßstab, Kollision und Kampfwerte sind unverändert.
+
+## 12. Dezember 2026, Gesicht des Imps (T77, Sichtprüfung)
+
+In der Nahaufnahme sind die dunklen Pupillen, die gefletschten Fangzähne und der Glutriss über dem Auge erkennbar. Aus der Spielkamera prägen vor allem Hörner und glühende Schultern die Figur. Die Kampfwerte bleiben gleich.

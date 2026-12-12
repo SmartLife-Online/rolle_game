@@ -28,9 +28,10 @@ const EBENE_GEGNER: int = 4
 ## Ruhelage der Waffe rechts neben dem Helden, in Grad. Nur für die Grundformen.
 const WAFFE_RUHE: float = 50.0
 const FARBE_KAPSEL := Color(0.32, 0.36, 0.45)
-## Lage der Klinge im Handknochen RightHand der Figur, in Metern. Die Klinge
-## zeigt in Richtung des Daumens (X-Achse des Knochens im Humanoid-Profil) und
-## beginnt in der Faust.
+## Mitte des Griffs und Neigung entlang der Finger im Raum von RightHand.
+const GRIFF_IN_DER_HAND := Vector3(0.025, 0.1, 0.033)
+const SCHWERT_NEIGUNG_GRAD := Vector3(-53.0, 7.0, 24.0)
+## Der Ursprung der einfachen Klinge liegt in ihrer Mitte.
 const KLINGE_IN_DER_HAND := Vector3(0.78, 0.08, 0.03)
 ## Farbe der Glutbastion: Hülle um den Helden und Ring am Boden beim Auslösen.
 const FARBE_GLUTBASTION := Color(0.8, 0.85, 0.95)
@@ -211,6 +212,23 @@ func _neue_klinge() -> MeshInstance3D:
 	return klinge
 
 
+func _schwert_fuer_hand() -> MeshInstance3D:
+	var pfad: String = werte.held_schwert
+	if not pfad.is_empty():
+		var netz := load(pfad) as Mesh if ResourceLoader.exists(pfad) else null
+		if netz != null:
+			var schwert := MeshInstance3D.new()
+			schwert.mesh = netz
+			schwert.position = GRIFF_IN_DER_HAND
+			schwert.rotation_degrees = SCHWERT_NEIGUNG_GRAD
+			return schwert
+		push_error("Schwert des Helden nicht ladbar: %s. Die einfache Klinge bleibt." % pfad)
+	var klinge := _neue_klinge()
+	klinge.rotation_degrees.y = 90.0
+	klinge.position = KLINGE_IN_DER_HAND
+	return klinge
+
+
 ## Lädt die Figur aus KampfWerte.held_figur mit Klinge an der rechten Hand.
 ## Liefert null für die Grundformen: bei leerem Pfad still, bei einem Fehler
 ## mit Meldung. Ein fehlender Clip lässt nur seine Rolle ohne Clip.
@@ -234,9 +252,9 @@ func _lade_figur() -> Node3D:
 	var hand := BoneAttachment3D.new()
 	hand.bone_name = "RightHand"
 	_exemplar.skelett.add_child(hand)
-	var klinge := _neue_klinge()
-	klinge.rotation_degrees.y = 90.0
-	klinge.position = KLINGE_IN_DER_HAND / vorlage.groesse
+	var klinge := _schwert_fuer_hand()
+	klinge.name = "Schwert"
+	klinge.position /= vorlage.groesse
 	klinge.scale = Vector3.ONE / vorlage.groesse
 	# Die Klinge färbt sich mit der Figur, wie seit T08.
 	klinge.material_overlay = _exemplar.faerbung

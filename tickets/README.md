@@ -94,7 +94,9 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T72](T72.md) | Eigene Klänge für den Hexer | 4b | P2 | done |
 | [T73](T73.md) | Gegner umgehen Säulen auch im Gedränge | 4b | P1 | done |
 | [T74](T74.md) | CPU-Zeit für die Wege von 40 Gegnern senken | 4b | P1 | done |
-| [T75](T75.md) | Held mit der Montur der Nachhut | 4b | P2 | review |
+| [T75](T75.md) | Held mit der Montur der Nachhut | 4b | P2 | done |
+| [T76](T76.md) | Schwert der Nachhut „Letzte Wacht“ | 4b | P2 | done |
+| [T77](T77.md) | Imp mit Glutrissen und ausgeprägten Krallen | 4b | P2 | done |
 
 ## Übersicht Phase 4c: Höllenräume
 
@@ -110,7 +112,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T44](T44.md) | Getrennte Währungen für Basis und Held | 4d | P1 | done |
 | [T45](T45.md) | Verteidigungseinsatz bringt Energie | 4d | P1 | done |
 | [T47](T47.md) | Erz als Fund in der Hölle | 4d | P1 | done |
-| [T54](T54.md) | Karte aus Orten und Wegen mit Reisezeit | 4d | P1 | todo |
+| [T54](T54.md) | Karte aus Orten und Wegen mit Reisezeit | 4d | P1 | done |
 | [T55](T55.md) | Arten und Konter im Zahlenmodell | 4d | P1 | todo |
 | [T56](T56.md) | Drei Varianten des Bots für die Front | 4d | P1 | todo |
 | [T57](T57.md) | Mauer mit Stufe, Zustand, Plätzen und Erz | 4d | P1 | todo |
@@ -154,14 +156,17 @@ T39 ──► T44 ──┬──► T45
                                             ├──► T52 ──► T72
                                             └──► T53 ──► T73 ──► T74
 
-T17 ──► T75
+T17 ──┬──► T75 ──► T76
+      └──► T77
 
 T54 ──► T55 ──┬──► T56 ──► T57 ──► T58 ──┬──► T59 ──► T60 ──► T61
-              │                          └──► T63 ──┬──► T64 ──┬──► T66 ──────────┐
-              │                                     │          └──► T67 ──► T68 ──┤
-              │                                     ├──► T65 ────────────┘        │
-              │                                     └──► T69 ─────────────────────┼──► T70 ──► T71
-              └──► T62 ───────────────────────────────────────────────────────────┘
+              │                          └──► T63 ──┬──► T64
+              │                                     └──► T65
+              └──► T62
+
+T59 + T64 ──► T66                 T66 + T68 ──► T69
+T60 + T64 ──► T67                 T62 + T69 ──► T70 ──► T71
+T61 + T65 + T67 ──► T68
 
 T03
 T13
@@ -178,4 +183,11 @@ In Teil 4a können T32 und T34 sofort beginnen. Der Strang T38 bis T40 für die 
 In Teil 4d folgt T45 auf T44, weil die Energie aus der Verteidigung an den Helden geht und nicht mehr aufgeteilt wird.
 T46 folgt auf T44, weil die Schilder seither die Währung nennen. T47 und T48 folgen auf T46, weil Erzfund und Verstärkung nicht mehr angekündigt werden.
 T49 folgt auf T48, weil Hexer auch in den Räumen der Hölle stehen und mit der Verstärkung kommen. T51 folgt auf T50, weil Clips an der Figur gemessen werden. T52 hängt nur an T49 und kann neben T50 laufen. T53 hängt ebenfalls nur an T49.
-In Stufe A von Teil 4d laufen T54 bis T61 nacheinander, weil jedes Paket seine Wirkung im Zahlenmodell am Stand vor ihm misst. T62 hängt nur an T55 und kann daneben laufen. Die Tickets im Spiel ab T63 warten auf den Messpunkt in T58, weil eine einfachere Front ihre Befehle ändern würde. T64, T65 und T69 bauen auf der Karte aus T63 auf und können nebeneinander laufen. T66 braucht zusätzlich T59, T67 zusätzlich T60 und T68 zusätzlich T61. T71 eicht die Zielwerte erst nach der Zwischenprüfung in T70. Die Tickets für Stufe B entstehen nach der Entscheidung in T70.
+In Stufe A von Teil 4d laufen T54 bis T61 nacheinander. T62 kann ab T55 parallel laufen. T63 wartet auf den Messpunkt in T58, weil eine einfachere Front die Befehle ändern würde. T64 und T65 bauen auf der Karte auf. T69 prüft die Bilder mit den Siedlungen aus T66 und dem Offizier aus T68. T70 beurteilt den gesamten Kern. Erst danach eicht T71 die Zielwerte. Die Tickets für Stufe B folgen der Entscheidung in T70.
+
+## Prüfungen für Stufe A von Teil 4d
+
+- **Paketvergleich** – T54 bis T61 vergleichen bei gleichen Einstellungen je Seed den neuen Stand mit dem direkten Vorgänger. Für Dauer und Siegquoten bis T70 zusätzlich die Abweichung vom Stand nach T45 zeigen. Bei unterschiedlicher Tendenz der drei Seeds die Streuung nennen.
+- **Messläufe** – Voller Lauf und `--vergleich` mit 1.000 Welten je Kombination und den Seeds 1, 7001 und 20001. Ab T56 in beiden Aufrufen `--front "wie_heute,faul,kontert"` ergänzen. Dauer bei `mittel/gemischt/Stufe 0` und Siegquoten bei `stark/gemischt` auf Stufe 0 und 8 ausweisen. Für die bisherigen Ziele aus Plan 1b gilt `wie_heute`, für die beiden Frontziele gilt T58. Eine fehlende Kombination bleibt ungeprüft.
+- **Regression** – Im Referenzlauf müssen die bisherigen CSV-Spalten mit dem jeweiligen Vorgänger bytegleich sein. Für den Vergleich mit dem Stand vor T54 gilt dessen Rundungstoleranz. Einzelne Abschaltungen prüfen die jeweils genannte Wirkung. In T61 auch alle neuen Regeln zusammen abschalten und `wie_heute` mit den Referenzeinstellungen aus T54 und T55 gegen den Stand vor T54 prüfen.
+- **Spielstand** – Bei neuen Feldern die vorhandenen Lade- und Fortsetzungstests erweitern. Ein geladener Stand entwickelt sich wie ein durchgehend gespielter. Ungültige Werte oder Verweise werden mit Meldung abgelehnt. Die Prüfung der alten Versionsnummer gilt weiter (Plan 4d, Spielstand).

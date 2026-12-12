@@ -13,7 +13,22 @@ class Abschnitt:
 	var linie: int = 0
 	## Zustand der aktiven Linie, 100 bis 0.
 	var zustand: float = 100.0
-	var truppen_eigen: float = 0.0
+	var ort: String:
+		get:
+			return SimWerte.LINIEN[nummer][linie]
+	var truppen_eigen: float:
+		set(_wert):
+			push_error("truppen_eigen wird aus front.trupps berechnet und kann nicht gesetzt werden.")
+		get:
+			var summe: float = 0.0
+			var aktiv: String = ort
+			for trupp in _trupps:
+				if trupp.ort == aktiv and not trupp.unterwegs():
+					summe += trupp.staerke
+			return summe
+	var _trupps: Array[Trupp]
+	## Nach dem ersten Fall der letzten Linie gibt es dort keine weiteren Gefangenen.
+	var wiederhergestellt: bool = false
 	var truppen_kirche: float = 0.0
 	var befestigung: float = 0.0
 	## Dämonenheer, das sich vor dem Abschnitt sammelt. Sichtbar für die Prognose.
@@ -34,8 +49,9 @@ class Abschnitt:
 	## Mehrverlust an Linienzustand je Ursache, über die ganze Welt gezählt.
 	var ursachen: Dictionary[String, float] = {"schuebe": 0.0, "stuerme": 0.0, "portale": 0.0, "durchbrueche": 0.0, "truppenmangel": 0.0}
 
-	func _init(abschnitt_nummer: int) -> void:
+	func _init(abschnitt_nummer: int, trupps: Array[Trupp]) -> void:
 		nummer = abschnitt_nummer
+		_trupps = trupps
 
 	## Alle Ursachen, die größte zuerst. Bei gleichem Gewicht gilt die Reihenfolge in `ursachen`.
 	func ursachen_nach_gewicht() -> Array[String]:
@@ -53,6 +69,7 @@ class Abschnitt:
 const PROGNOSE_HORIZONT: int = 60
 
 var abschnitte: Array[Abschnitt] = []
+var trupps: Array[Trupp] = []
 ## Alle Durchbrüche der Welt, auch die durch Stürme.
 var durchbrueche: int = 0
 var _werte: SimWerte
@@ -61,13 +78,131 @@ var _werte: SimWerte
 func _init(werte: SimWerte) -> void:
 	_werte = werte
 	for i in werte.abschnitte:
-		var abschnitt := Abschnitt.new(i)
+		var abschnitt := Abschnitt.new(i, trupps)
 		if i == 0:
-			abschnitt.truppen_eigen = werte.start_truppen
+			for j in SimWerte.START_TRUPPS:
+				trupps.append(Trupp.new(abschnitt.ort, werte.start_truppen / SimWerte.START_TRUPPS))
 		else:
 			abschnitt.truppen_kirche = werte.start_truppen
 		abschnitt.bevoelkerung = werte.bevoelkerung_je_zone[0]
 		abschnitte.append(abschnitt)
+
+
+func gehalten(ort: String) -> bool:
+	if ort == SimWerte.BASIS:
+		return true
+	for abschnitt in abschnitte:
+		var linien: Array = SimWerte.LINIEN[abschnitt.nummer]
+		if not abschnitt.gefallen and linien.find(ort) >= abschnitt.linie:
+			return true
+	return false
+
+
+## Kürzester begehbarer Weg ohne Startort (Dijkstra). Leer, wenn kein Zug möglich ist.
+func weg(start: String, ziel: String) -> Array[String]:
+	var route: Array[String] = []
+	if start == ziel or not gehalten(start) or not gehalten(ziel):
+		return route
+	var offen: Array[String] = [start]
+	var kosten: Dictionary[String, int] = {start: 0}
+	var davor: Dictionary[String, String] = {}
+	while not offen.is_empty():
+		var ort: String = offen[0]
+		for kandidat in offen:
+			if kosten[kandidat] < kosten[ort]:
+				ort = kandidat
+		if ort == ziel:
+			while ort != start:
+				route.push_front(ort)
+				ort = davor[ort]
+			break
+		offen.erase(ort)
+		for nach: String in _werte.nachbarn[ort]:
+			var tage: int = kosten[ort] + _werte.nachbarn[ort][nach]
+			if (kosten.has(nach) and kosten[nach] <= tage) or not gehalten(nach):
+				continue
+			if not kosten.has(nach):
+				offen.append(nach)
+			kosten[nach] = tage
+			davor[nach] = ort
+	return route
+
+
+func marschiere() -> void:
+	for trupp in trupps:
+		if trupp.unterwegs():
+			trupp.marsch_tage += 1
+			if trupp.resttage(_werte) <= 0:
+				trupp.ankommen(trupp.zielort())
+
+
+## Erst nach allen Rückzügen des Tages. Auf dem Hinweg entscheidet die
+## erste Sperre vor dem Trupp, unabhängig von der Reihenfolge der Fälle.
+func sperre(gefallene: Array[String]) -> void:
+	for trupp in trupps:
+		if not trupp.unterwegs():
+			continue
+		if trupp.rueckweg == 0.0:
+			_kuerze_marsch(trupp, gefallene)
+		# Auch während des Rückmarschs kann der Startort fallen.
+		while trupp.rueckweg > 0.0 and not gehalten(trupp.zielort()):
+			var nach: String = rueckzugslinie(trupp.zielort())
+			if nach.is_empty():
+				push_error("Keine Rückzugslinie für %s." % trupp.zielort())
+				break
+			trupp.weg.append(nach)
+
+
+func _kuerze_marsch(trupp: Trupp, gefallene: Array[String]) -> void:
+	var geschafft: float = trupp.marsch_tage * trupp.tempo
+	var strecke: int = 0
+	var von: String = trupp.ort
+	var halt: int = 0
+	var bis_halt: int = 0
+	for i in trupp.weg.size():
+		var ort: String = trupp.weg[i]
+		strecke += _werte.nachbarn[von][ort]
+		if ort in gefallene and strecke > geschafft:
+			trupp.weg.resize(halt)
+			if geschafft == bis_halt:
+				trupp.ankommen(trupp.zielort())
+			elif geschafft > bis_halt:
+				trupp.ort = trupp.zielort()
+				trupp.weg.clear()
+				trupp.rueckweg = geschafft - bis_halt
+				trupp.marsch_tage = 0
+			return
+		if gehalten(ort):
+			halt = i + 1
+			bis_halt = strecke
+		von = ort
+
+
+static func rueckzugslinie(ort: String) -> String:
+	for linien: Array in SimWerte.LINIEN:
+		var index: int = linien.find(ort)
+		if index >= 0:
+			return linien[index + 1] if index + 1 < linien.size() else SimWerte.BASIS
+	return ""
+
+
+func rueckzug(alt: String, neu: String) -> void:
+	var bleibt: float = maxf(0.0, 1.0 - _werte.rueckzug_verlust)
+	_verluste(alt, bleibt)
+	for trupp in trupps:
+		if trupp.steht_in(alt):
+			trupp.ort = neu
+	if _werte.bremse_fluechtlinge:
+		trupps.append(Trupp.new(neu, _werte.fluechtlinge_rekruten))
+
+
+func _verluste(ort: String, bleibt: float) -> void:
+	for i in range(trupps.size() - 1, -1, -1):
+		var trupp: Trupp = trupps[i]
+		if trupp.steht_in(ort):
+			trupp.staerke *= bleibt
+			if trupp.staerke <= 0.0:
+				trupps.remove_at(i)
 
 
 func oeffne_durchbruch(abschnitt: Abschnitt) -> void:
@@ -149,8 +284,9 @@ func schlacht(grunddruck: float, grunddruck_anfang: float, faktor: float, rng: R
 		abschnitt.ursachen["schuebe"] += heute - verlust(gesamt - (grunddruck - grunddruck_anfang) * faktor, staerke)
 		abschnitt.ursachen["truppenmangel"] += heute - verlust(gesamt, maxf(staerke, soll))
 		var verschleiss: float = heute / 100.0 * _werte.verschleiss_truppen
-		abschnitt.truppen_eigen *= 1.0 - verschleiss
-		abschnitt.truppen_kirche *= 1.0 - verschleiss
+		var bleibt: float = maxf(0.0, 1.0 - verschleiss)
+		_verluste(abschnitt.ort, bleibt)
+		abschnitt.truppen_kirche *= bleibt
 		abschnitt.befestigung *= 1.0 - _werte.befestigung_verfall_je_tag
 		if abschnitt.sturm_tage > 0:
 			abschnitt.sturm_tage -= 1

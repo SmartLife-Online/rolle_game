@@ -98,8 +98,14 @@ func bewerte(welt: Welt, option: Option) -> float:
 ## Der Strategie-Teil: das Erz der Basis verbauen, den Helden aufsteigen lassen,
 ## bessere Gegenstände anlegen, bei drohendem Fall einer letzten Linie die Kirche um Hilfe bitten.
 func verwalte(welt: Welt) -> void:
+	for trupp in welt.trupps_in(SimWerte.BASIS):
+		var abschnitt: Front.Abschnitt = zuweisung(welt)
+		if abschnitt != null:
+			_gilt(welt.ziehe([trupp], abschnitt.ort))
 	_lage_erfassen(welt)
 	var werte: SimWerte = welt.werte
+	if werte.bot_verlegt:
+		_verlege(welt)
 	if welt.erz > 0.0:
 		var ziel: Front.Abschnitt = zuweisung(welt)
 		if ziel != null:
@@ -123,6 +129,26 @@ func verwalte(welt: Welt) -> void:
 			continue
 		if _prognose[abschnitt.nummer] <= werte.bot_bitte_ab_tagen and welt.kirche.bitte(welt, abschnitt):
 			break
+
+
+## Anders als bei neuen Trupps zählen hier die tatsächlichen Tage bis zum Fall.
+func _verlege(welt: Welt) -> void:
+	var kurz: int = _prognose.find(_prognose.min())
+	var laengste: float = _prognose.max()
+	var ziel: String = welt.front.abschnitte[kurz].ort
+	for quelle in welt.front.abschnitte:
+		if quelle.nummer == kurz or quelle.gefallen or _prognose[quelle.nummer] != laengste:
+			continue
+		var trupps: Array[Trupp] = welt.trupps_in(quelle.ort)
+		if trupps.is_empty():
+			continue
+		var route: Array[String] = welt.front.weg(quelle.ort, ziel)
+		if route.is_empty():
+			continue
+		for trupp in trupps:
+			if Trupp.reisezeit(_werte, quelle.ort, route, trupp.tempo) < _prognose[kurz]:
+				_gilt(welt.ziehe([trupp], ziel))
+				return
 
 
 ## Der Abschnitt, der Verstärkung am dringendsten braucht. Letzte Linien zählen doppelt.
