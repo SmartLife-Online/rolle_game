@@ -1,6 +1,7 @@
 extends "res://tests/test_basis.gd"
-## Test des Verteidigungseinsatzes am Durchbruch: Halten gegen Wellen, Erfolg,
-## Tod und die Meldung an die Welt. Die Testfälle steuern Held und Gegner.
+## Test des Verteidigungseinsatzes am Durchbruch: Halten gegen Wellen in der
+## Mischung des Heers, Erfolg, Tod und die Meldung an die Welt. Die Testfälle
+## steuern Held und Gegner.
 ##
 ## Aufruf: godot --headless --path . --fixed-fps 60 --script res://tests/test_verteidigungs_einsatz.gd
 
@@ -20,6 +21,8 @@ func _lauf() -> void:
 	await _teste_endkampf_am_einsatztag()
 	await _teste_durchbruch_laeuft_aus()
 	await _teste_hexer_in_wellen()
+	await _teste_mischung_des_heers()
+	await _teste_ungueltige_mischung()
 	await _teste_eigene_welt()
 	await _teste_attribute()
 	await _teste_talente()
@@ -36,9 +39,17 @@ func _werte() -> KampfWerte:
 	return werte
 
 
-## Eine Welt ohne Bot mit einem offenen Durchbruch in diesem Abschnitt.
-func _welt_mit_durchbruch(nummer: int) -> Welt:
+## Eine Welt ohne Bot mit einem offenen Durchbruch in diesem Abschnitt. Das
+## Heer dort ist ausgewogen gemischt. Mit `leit` hat diese Rolle 60 % Anteil,
+## die beiden anderen je 20 %.
+func _welt_mit_durchbruch(nummer: int, leit: String = "") -> Welt:
 	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var anteile: Dictionary[String, float] = {}
+	for rolle in SimWerte.ROLLEN:
+		anteile[rolle] = 1.0 / SimWerte.ROLLEN.size() if leit.is_empty() else 0.6 if rolle == leit else 0.2
+	var fehler: String = welt.setze_mischung(nummer, anteile)
+	if not fehler.is_empty():
+		push_error("Die Welt nimmt die Mischung %s nicht an: %s" % [anteile, fehler])
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[nummer])
 	return welt
 
@@ -106,6 +117,107 @@ func _gesehene(art: Gegner.Art) -> int:
 
 func _hinweis(einsatz: VerteidigungsEinsatz) -> String:
 	return einsatz._hinweis.text if einsatz._hinweis.visible else ""
+
+
+## Imps, Brecher und Hexer jeder der nächsten Wellen. Der Held steht außerhalb
+## des Kreises, damit die Zeit nicht läuft.
+func _zaehle_wellen(einsatz: VerteidigungsEinsatz, wellen: int) -> Array[Vector3i]:
+	einsatz.held.position = Vector3(einsatz.werte.verteidigung_radius + 2.0, 0.0, 0.0)
+	var je_welle: Array[Vector3i] = []
+	var bisher := Vector3i.ZERO
+	for nummer in range(1, wellen + 1):
+		await _halte_durch(einsatz, func() -> bool: return einsatz.halte_welle == nummer and einsatz._warteschlange.is_empty(), 3.0)
+		var gesamt := Vector3i(_gesehene(Gegner.Art.IMP), _gesehene(Gegner.Art.BRECHER), _gesehene(Gegner.Art.HEXER))
+		je_welle.append(gesamt - bisher)
+		bisher = gesamt
+	return je_welle
+
+
+func _summe(je_welle: Array[Vector3i]) -> Vector3i:
+	var summe := Vector3i.ZERO
+	for welle in je_welle:
+		summe += welle
+	return summe
+
+
+## Die Wellen folgen der Mischung des Heers am Durchbruch: Ausgewogen kommen sie
+## wie vor T62, sonst kommt mehr von der Art der Leitrolle. Der Hinweis nennt sie.
+func _teste_mischung_des_heers() -> void:
+	var werte: KampfWerte = _werte()
+	werte.erscheinen_abstand = 0.02
+	var bisher: Array[Vector3i] = []
+	for nummer in range(1, 7):
+		bisher.append(Vector3i(werte.verteidigung_imps_je_welle, 1 if nummer % werte.verteidigung_brecher_jede_welle == 0 else 0,
+				1 if nummer % werte.verteidigung_hexer_jede_welle == 0 else 0))
+	var welt: Welt = _welt_mit_durchbruch(1)
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+	var ohne_hinweis: bool = einsatz.fehler.is_empty() and not _hinweis(einsatz).contains("Mehr ")
+	var ausgewogen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)
+	pruefe(ohne_hinweis and ausgewogen == bisher and _summe(bisher) == Vector3i(24, 3, 2),
+			"Bei gleichen Dritteln kommen in jeder der sechs Wellen Art und Zahl wie vor T62, ohne Hinweis auf eine Art (%s)" % [ausgewogen])
+
+	# Stelle der Art in den gezählten Wellen und ihr Name im Hinweis.
+	var arten: Dictionary[String, int] = {"schnelle": 0, "fussvolk": 1, "fernkampf": 2}
+	for leit in SimWerte.ROLLEN:
+		welt = _welt_mit_durchbruch(1, leit)
+		einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+		var name_art: String = StrategieTeil.DAEMONEN_NAMEN[leit]
+		var hinweis: bool = einsatz.fehler.is_empty() and _hinweis(einsatz).ends_with("\nMehr %s als sonst" % name_art)
+		var wellen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)
+		var summe: Vector3i = _summe(wellen)
+		var stelle: int = arten[leit]
+		pruefe(hinweis and summe[stelle] > _summe(bisher)[stelle] and mini(summe.x, mini(summe.y, summe.z)) >= 1,
+				"Führen %s das Heer mit 60 %%, nennt der Hinweis sie, es kommen in sechs Wellen mehr von ihnen als ausgewogen, und die anderen bleiben vertreten (%s statt %s)" % [
+				name_art, summe, _summe(bisher)])
+		if leit == "fussvolk":
+			pruefe(wellen == [Vector3i(2, 0, 0), Vector3i(2, 1, 0), Vector3i(3, 0, 0), Vector3i(2, 2, 0), Vector3i(3, 0, 0), Vector3i(2, 2, 1)],
+					"Es kommen ganze Gegner, der Rest je Art zählt zur nächsten Welle (%s)" % [wellen])
+
+	# Knapp unter einem Drittel rundet die Toleranz auf. Der Rest danach bleibt
+	# bei 0, statt negativ zu werden und einer Welle -1 Gegner zu geben.
+	welt = _welt_mit_durchbruch(1)
+	var knapp: Dictionary[String, float] = {"fussvolk": 0.333334, "schnelle": 0.333333, "fernkampf": 0.333333}
+	var abgelehnt: String = welt.setze_mischung(1, knapp)
+	einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+	var knappe_wellen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)
+	pruefe(abgelehnt.is_empty() and einsatz.fehler.is_empty() and einsatz._halte_rest.values().all(func(rest: float) -> bool: return rest >= 0.0)
+			and knappe_wellen == [Vector3i(3, 0, 0), Vector3i(4, 1, 0), Vector3i(4, 0, 1), Vector3i(4, 1, 0), Vector3i(4, 0, 0), Vector3i(4, 1, 1)],
+			"Bei Anteilen knapp unter einem Drittel bleibt der Rest nie negativ, und die Hexer kommen in Welle 3 und 6 (%s)" % [knappe_wellen])
+
+
+## Fehlerfall: Eine Mischung, die nicht gilt, lässt den Einsatz nicht beginnen. Die Meldung nennt die Werte.
+func _teste_ungueltige_mischung() -> void:
+	var welt: Welt = _welt_mit_durchbruch(1)
+	var option: Option = _verteidigen(welt, 1)
+	var mischung: Dictionary[String, float] = welt.front.abschnitte[1].mischung
+	var abgelehnt: bool = not welt.setze_mischung(1, {"fussvolk": 0.6, "schnelle": 0.4, "fernkampf": 0.4}).is_empty()
+	mischung["fussvolk"] = 0.6
+	mischung["schnelle"] = 0.4
+	mischung["fernkampf"] = 0.4
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, option, _werte())
+	await _halte_durch(einsatz, func() -> bool: return false, 1.0)
+	pruefe(abgelehnt and einsatz.fehler.contains("Abschnitt 2") and einsatz.fehler.contains("zusammen 1.4 statt 1")
+			and einsatz.fehler.contains(str(mischung)) and _hinweis(einsatz) == einsatz.fehler and _gesehen.is_empty()
+			and not einsatz._kreis.visible and einsatz._meldung.text == "Der Einsatz beginnt nicht"
+			and einsatz.ausgang == null and welt.tag == 0 and welt.statistik["verteidigen"] == 0,
+			"Ergeben die Anteile zusammen 1,4, beginnt der Einsatz nicht, die Meldung im Bild nennt die Werte")
+
+	welt = _welt_mit_durchbruch(1)
+	option = _verteidigen(welt, 1)
+	welt.front.abschnitte[1].mischung["flieger"] = 0.0
+	einsatz = await _neuer_einsatz(welt, option, _werte())
+	await _halte_durch(einsatz, func() -> bool: return false, 1.0)
+	pruefe(einsatz.fehler.contains("unbekannte Rolle flieger") and _hinweis(einsatz) == einsatz.fehler and _gesehen.is_empty()
+			and einsatz.ausgang == null and welt.tag == 0,
+			"Mit einer unbekannten Rolle in der Mischung beginnt der Einsatz nicht und nennt sie")
+
+	welt = _welt_mit_durchbruch(1)
+	option = _verteidigen(welt, 1)
+	welt.front.abschnitte[1].mischung["fernkampf"] = NAN
+	einsatz = await _neuer_einsatz(welt, option, _werte())
+	await _halte_durch(einsatz, func() -> bool: return false, 1.0)
+	pruefe(einsatz.fehler.contains("Rolle fernkampf ist keine endliche Zahl") and _gesehen.is_empty() and einsatz.ausgang == null,
+			"Mit einem Anteil, der keine endliche Zahl ist, beginnt der Einsatz nicht")
 
 
 ## Jede so vielte Welle aus den Werten bringt einen Hexer, mit 0 keine.

@@ -37,6 +37,7 @@ const URSACHEN_TEXTE: Dictionary[String, String] = {
 	"stuerme": "Stürme: Dämonenheere, die sich vor dem Abschnitt gesammelt hatten, haben ihn gestürmt.",
 	"portale": "Offene Portale: Durch Portale kamen zusätzliche Dämonen an den Abschnitt.",
 	"durchbrueche": "Durchbrüche: Solange ein Durchbruch offen war, hat er die Linie jeden Tag zusätzlich geschwächt.",
+	"konter": "Konter: Die Arten der eigenen Trupps waren den Dämonen vor dem Abschnitt unterlegen.",
 }
 
 var welt: Welt
@@ -50,6 +51,9 @@ var lade_spielstand_beim_start: bool = DisplayServer.get_name() != "headless"
 ## eigenen an. Jeder braucht eigene, weil die Höllentiefe die Maße ihrer Räume
 ## hineinschreibt.
 var neue_kampf_werte: Callable
+## Die Darstellung des Strategie-Teils. Ohne sie gelten seine eigenen Werte.
+## Tests setzen leere Bildpfade, damit sie nicht von lokalen Bilddateien abhängen.
+var strategie_werte: StrategieWerte
 ## Der Strategie-Teil der laufenden Welt.
 var schirm: StrategieTeil
 ## Der Einsatz, den der Held gerade spielt. null in der Basis.
@@ -122,6 +126,7 @@ func _sichere_spielzeit() -> void:
 func _beginne_messung() -> void:
 	_zeiten = Spielzeiten.new()
 	_zeiten.ab_spieltag = welt.tag + 1
+	_setze_strategietag()
 	_zeiten.pausiere(_im_hintergrund or _anwendung_pausiert or get_tree().paused)
 	_csv_geschrieben = false
 	_welt_ohne_messdaten = false
@@ -196,6 +201,8 @@ func _baue_basis() -> void:
 		schirm.queue_free()
 	schirm = STRATEGIE.instantiate()
 	schirm.welt = welt
+	if strategie_werte != null:
+		schirm.werte = strategie_werte
 	schirm.einsatz_gewaehlt.connect(_starte_einsatz)
 	schirm.aktualisiert.connect(_neuer_stand)
 	add_child(schirm)
@@ -203,10 +210,17 @@ func _baue_basis() -> void:
 
 ## Der Strategie-Teil zeigt einen neuen Stand, etwa nach einer Handlung.
 func _neuer_stand() -> void:
+	_setze_strategietag()
 	_zeiten.wechsle(Spielzeiten.Phase.BASIS if welt.ende.is_empty() else Spielzeiten.Phase.INAKTIV)
 	_speichere()
 	_schreibe_weltbericht()
 	_zeige_ende()
+
+
+## Nach dem Ende der Welt folgt kein Strategietag mehr.
+func _setze_strategietag() -> void:
+	if welt.ende.is_empty():
+		_zeiten.setze_tag(welt.tag + 1, welt.bericht_mit_sturm_oder_durchbruch())
 
 
 func _schreibe_weltbericht() -> void:

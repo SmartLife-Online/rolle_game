@@ -2,16 +2,25 @@ class_name Spielzeiten
 extends RefCounted
 ## Misst mit einer monotonen Uhr. Im Spielstand stehen nur gemessene Dauern,
 ## kein Zeitpunkt, von dem aus beim nächsten Start weitergezählt würde.
+##
+## Die Zeit in der Basis zählt zum Strategietag, den setze_tag() zuletzt genannt
+## hat. Ein Tag mit neuem Sturm oder Durchbruch im Kampfbericht ist einer, an dem
+## der Spieler erstmals darauf reagieren kann (Welt.bericht_mit_sturm_oder_durchbruch()).
 
 enum Phase { INAKTIV, BASIS, EINSATZ }
 
-const SPALTEN: String = "zeile,seed,ab_spieltag,art,tiefe,dauer_s,ausgang,einsaetze,verteidigungen,verteidigungen_erfolgreich,verteidigung_erfolgsquote,strategie_s,aktiv_s"
+const SPALTEN: String = "zeile,seed,ab_spieltag,art,tiefe,dauer_s,ausgang,einsaetze,verteidigungen,verteidigungen_erfolgreich,verteidigung_erfolgsquote,strategie_s,aktiv_s,spieltag,tagesart"
+## Tagesarten der Tageszeilen.
+const GEWOEHNLICH: String = "gewoehnlich"
+const STURM_ODER_DURCHBRUCH: String = "sturm_oder_durchbruch"
 
 var kennung: int = roundi(Time.get_unix_time_from_system() * 1_000_000)
 var ab_spieltag: int = 1
 var _basis_us: int = 0
 var _einsatz_us: int = 0
 var _einsaetze: Array = []
+## Je besuchtem Strategietag [Spieltag, Tagesart, Basiszeit in µs], in aufsteigender Folge.
+var _tage: Array = []
 var _phase: Phase = Phase.INAKTIV
 var _seit: int = 0
 var _pausiert: bool = false
@@ -22,7 +31,11 @@ func _messe() -> void:
 	if not _pausiert:
 		match _phase:
 			Phase.BASIS:
-				_basis_us += jetzt - _seit
+				if _tage.is_empty():
+					push_error("Basiszeit ohne Strategietag, setze_tag() fehlt. Sie zählt nicht.")
+				else:
+					_basis_us += jetzt - _seit
+					(_tage[-1] as Array)[2] += jetzt - _seit
 			Phase.EINSATZ:
 				_einsatz_us += jetzt - _seit
 	_seit = jetzt
@@ -31,6 +44,14 @@ func _messe() -> void:
 func wechsle(phase: Phase) -> void:
 	_messe()
 	_phase = phase
+
+
+## Ab jetzt zählt die Basiszeit für diesen Spieltag. Ein schon besuchter Tag
+## behält seine Tagesart, etwa nach einem Neustart.
+func setze_tag(spieltag: int, sturm_oder_durchbruch: bool) -> void:
+	_messe()
+	if _tage.is_empty() or (_tage[-1] as Array)[0] != spieltag:
+		_tage.append([spieltag, STURM_ODER_DURCHBRUCH if sturm_oder_durchbruch else GEWOEHNLICH, 0])
 
 
 func pausiere(pausiert: bool) -> void:
@@ -47,7 +68,7 @@ func beende_einsatz(option: Option, ausgang: String) -> void:
 func stand() -> Dictionary:
 	_messe()
 	return {"kennung": kennung, "ab_spieltag": ab_spieltag, "basis_us": _basis_us,
-			"einsatz_us": _einsatz_us, "einsaetze": _einsaetze}
+			"einsatz_us": _einsatz_us, "einsaetze": _einsaetze, "tage": _tage}
 
 
 ## Prüft vor der Übernahme auch alle Werte, die später in Dateiname und CSV stehen.
@@ -67,16 +88,33 @@ func uebernimm(daten: Variant) -> bool:
 		if zeile.size() != 4 or zeile[0] not in ["energie", "verteidigen"] or not zeile[1] is int \
 				or not zeile[2] is int or zeile[2] < 0 or zeile[3] not in ["erfolg", "misserfolg", "tod", "rueckruf", "weltende", "abgelehnt"]:
 			return false
+	if not stand_daten.get("tage") is Array:
+		return false
+	var summe: int = 0
+	var bisher: int = stand_daten["ab_spieltag"] - 1
+	for eintrag: Variant in stand_daten["tage"]:
+		if not eintrag is Array:
+			return false
+		var tag: Array = eintrag
+		if tag.size() != 3 or not tag[0] is int or tag[0] <= bisher or tag[1] not in [GEWOEHNLICH, STURM_ODER_DURCHBRUCH] \
+				or not tag[2] is int or tag[2] < 0:
+			return false
+		bisher = tag[0]
+		summe += tag[2]
+	if summe != stand_daten["basis_us"]:
+		return false
 	kennung = stand_daten["kennung"]
 	ab_spieltag = stand_daten["ab_spieltag"]
 	_basis_us = stand_daten["basis_us"]
 	_einsatz_us = stand_daten["einsatz_us"]
 	_einsaetze = stand_daten["einsaetze"]
+	_tage = stand_daten["tage"]
 	return true
 
 
-## Eine Zeile je gespieltem Einsatz und eine Weltzeile, auch ohne Einsätze.
-## Ohne Verteidigung bleibt die Quote leer. Sie liegt sonst zwischen 0 und 1.
+## Eine Zeile je gespieltem Einsatz, eine je besuchtem Strategietag mit seiner
+## Basiszeit und eine Weltzeile, auch ohne Einsätze. Ohne Verteidigung bleibt die
+## Quote leer. Sie liegt sonst zwischen 0 und 1.
 func schreibe_csv(ordner_name: String, seed_wert: int) -> String:
 	if not ordner_name.is_valid_filename() or ordner_name in [".", ".."]:
 		return "Ungültiger Ordner für Spielzeiten unter user://: %s" % ordner_name
@@ -93,10 +131,12 @@ func schreibe_csv(ordner_name: String, seed_wert: int) -> String:
 			verteidigungen += 1
 			if einsatz[3] == "erfolg":
 				erfolge += 1
-		zeilen.append("einsatz,%d,%d,%s,%d,%.6f,%s,,,,,," % [
+		zeilen.append("einsatz,%d,%d,%s,%d,%.6f,%s,,,,,,,," % [
 				seed_wert, ab_spieltag, einsatz[0], einsatz[1], dauer / 1e6, einsatz[3]])
+	for tag: Array in _tage:
+		zeilen.append("tag,%d,%d,,,,,,,,,%.6f,,%d,%s" % [seed_wert, ab_spieltag, tag[2] / 1e6, tag[0], tag[1]])
 	var quote: String = "%.6f" % (float(erfolge) / verteidigungen) if verteidigungen > 0 else ""
-	zeilen.append("welt,%d,%d,,,,,%d,%d,%d,%s,%.6f,%.6f" % [
+	zeilen.append("welt,%d,%d,,,,,%d,%d,%d,%s,%.6f,%.6f,," % [
 			seed_wert, ab_spieltag, _einsaetze.size(), verteidigungen, erfolge, quote, _basis_us / 1e6, aktiv_us / 1e6])
 	var bytes: PackedByteArray = ("\n".join(zeilen) + "\n").to_utf8_buffer()
 	if FileAccess.file_exists(pfad) and FileAccess.get_file_as_bytes(pfad) == bytes:

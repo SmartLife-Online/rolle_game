@@ -90,6 +90,13 @@ var _treffer_rest: float = 0.0
 var _laufrichtung: Vector3 = Vector3.ZERO
 ## Drehung der Figur um die Hochachse, in der Welt.
 var _figur_winkel: float = 0.0
+## Nur die Montur der Nachhut hat ein frei schwingendes Tuch und einen Glutkern.
+var _tuch: MeshInstance3D
+var _tuch_hub: float = 0.0
+var _tuch_phase: float = 0.0
+var _glutkern: StandardMaterial3D
+var _grundglut: float
+var _glutimpuls: float = 0.0
 
 
 func _init(kampf_werte: KampfWerte, kampf_probe: KampfProbe) -> void:
@@ -246,6 +253,8 @@ func _lade_figur() -> Node3D:
 	geladen.rotation_degrees.y = 180.0
 	_figur_winkel = atan2(blick.x, blick.z)
 	add_child(geladen)
+	if werte.held_figur == KampfWerte.HELD_NACHHUT:
+		_montur_einrichten(geladen)
 
 	# Die Klinge folgt der Hand. Der Code dreht sie nicht, der Clip führt sie.
 	# Sie hängt im Maßstab der Figur und behält so ihre Länge in Metern.
@@ -260,6 +269,61 @@ func _lade_figur() -> Node3D:
 	klinge.material_overlay = _exemplar.faerbung
 	hand.add_child(klinge)
 	return geladen
+
+
+func _montur_einrichten(modell: Node3D) -> void:
+	var montur := _exemplar.skelett.get_node_or_null("Nachhut") as MeshInstance3D
+	var tuch := _exemplar.skelett.get_node_or_null("Nachhuttuch") as MeshInstance3D
+	var index: int = -1
+	var fehler: String = ""
+	if montur == null or not montur.mesh is ArrayMesh:
+		fehler = "Es fehlt der Knoten 'Nachhut' mit ArrayMesh"
+	elif tuch == null or tuch.mesh == null:
+		fehler = "Es fehlt der Knoten 'Nachhuttuch' mit Netz"
+	elif tuch.find_blend_shape_by_name("Anheben") != 0 or tuch.find_blend_shape_by_name("Schwingen") != 1:
+		fehler = "'Nachhuttuch' braucht die Formen 'Anheben' an Index 0 und 'Schwingen' an Index 1"
+	else:
+		index = (montur.mesh as ArrayMesh).surface_find_by_name("Thronglut")
+		if index < 0 or not montur.get_active_material(index) is StandardMaterial3D:
+			fehler = "'Nachhut' braucht die Fläche 'Thronglut' mit StandardMaterial3D"
+	if not fehler.is_empty():
+		push_error("Montur der Nachhut unvollständig in %s: %s. Der Held bleibt ohne Tuchbewegung, Kantenlicht und Glutimpuls." % [
+				werte.held_figur, fehler])
+		return
+	_tuch = tuch
+	# Das Netz ist geteilt. Nur der zaubernde Held darf aufleuchten.
+	_glutkern = montur.get_active_material(index).duplicate() as StandardMaterial3D
+	montur.set_surface_override_material(index, _glutkern)
+	_grundglut = _glutkern.emission_energy_multiplier
+
+	# Fest zur Spielkamera. Die zweite Lichtebene umfasst nur Körper und Montur.
+	for knoten: Node in modell.find_children("*", "MeshInstance3D", true, false):
+		(knoten as MeshInstance3D).set_layer_mask_value(2, true)
+	var kante := DirectionalLight3D.new()
+	kante.name = "Kantenlicht"
+	kante.top_level = true
+	kante.basis = Basis.looking_at(Vector3(5.0, -5.0, 8.0))
+	kante.light_cull_mask = 2
+	kante.light_color = Color(0.62, 0.81, 1.0)
+	kante.light_energy = 1.55
+	add_child(kante)
+
+
+func _montur_aktualisieren(delta: float) -> void:
+	if _tuch == null:
+		return
+	# Der Ansatz bleibt am Kragen. Nur das Ende hebt sich und läuft beim Halt nach.
+	var ziel: float = 0.0
+	if zustand != Zustand.TOT and werte.held_tempo > 0.0:
+		ziel = minf(get_real_velocity().length() / werte.held_tempo, 1.0)
+	_tuch_hub = move_toward(_tuch_hub, ziel, delta * 4.0)
+	if _tuch_hub > 0.0:
+		_tuch_phase = fmod(_tuch_phase + delta * 12.0, TAU)
+	_tuch.set_blend_shape_value(0, _tuch_hub * (0.84 + 0.16 * sin(_tuch_phase * 2.0)))
+	_tuch.set_blend_shape_value(1, _tuch_hub * sin(_tuch_phase))
+	if _glutimpuls > 0.0:
+		_glutimpuls = maxf(0.0, _glutimpuls - delta * 3.0)
+		_glutkern.emission_energy_multiplier = _grundglut * (1.0 + 5.0 * _glutimpuls * _glutimpuls)
 
 
 ## Alle Rollen der Animation. Jede braucht einen Clip in KampfWerte.held_clips,
@@ -406,6 +470,7 @@ func _physics_process(delta: float) -> void:
 	_kette_offen = maxf(0.0, _kette_offen - delta)
 	_blitz = maxf(0.0, _blitz - delta)
 	_treffer_rest = maxf(0.0, _treffer_rest - delta) if zustand == Zustand.FREI else 0.0
+	_montur_aktualisieren(delta)
 	_aktualisiere_aussehen()
 	if zustand == Zustand.TOT:
 		_spiele_rolle()
@@ -592,6 +657,7 @@ func _stoss_ausfuehren() -> void:
 	_zeit = 0.0
 	_stoss_wartet = werte.stoss_abklingzeit
 	aendere_glut(-werte.stoss_glut)
+	_glutimpuls = 1.0
 	probe.zeige_ring(position, werte.stoss_radius, Color(0.75, 0.2, 1.0, 0.8))
 	probe.treffe_im_umkreis(position, werte.stoss_radius, werte.stoss_schaden, werte.stoss_rueckstoss, werte.stoss_wucht)
 	probe.trefferstopp(werte.trefferstopp_stoss)
@@ -633,6 +699,7 @@ func _faehigkeit_fortsetzen() -> void:
 		_faehigkeit.schwung.call()
 	if not _getroffen and _zeit >= _faehigkeit.ausholen:
 		_getroffen = true
+		_glutimpuls = 1.0
 		_faehigkeit.wirkung.call()
 	if _zeit >= _faehigkeit.ausholen + _faehigkeit.nachlauf:
 		zustand = Zustand.FREI

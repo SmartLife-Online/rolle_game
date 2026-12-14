@@ -1,10 +1,14 @@
 class_name VerteidigungsEinsatz
 extends Einsatz
 ## Der Verteidigungseinsatz am Durchbruch: Der Held hält an der Front einen
-## Kreis gegen Wellen aus Imps und Brechern. Die Zeit läuft nur, solange er im
-## Kreis steht. Hält er ihn lange genug, meldet der Einsatz Erfolg an die Welt.
-## Fällt er, meldet der Einsatz den Tod des Helden. Mit der gehaltenen Zeit
-## gewinnt der Held Energie, weniger als in der Hölle (energie()).
+## Kreis gegen Wellen aus Imps, Brechern und Hexern. Die Zeit läuft nur, solange
+## er im Kreis steht. Hält er ihn lange genug, meldet der Einsatz Erfolg an die
+## Welt. Fällt er, meldet der Einsatz den Tod des Helden. Mit der gehaltenen
+## Zeit gewinnt der Held Energie, weniger als in der Hölle (energie()).
+##
+## Die Wellen folgen der Mischung des Heers am Durchbruch: Die Art jeder Rolle
+## kommt mit ihrem Anteil gewichtet (Einsatz._halte()), der Hinweis nennt die
+## verstärkte Art.
 ##
 ## Die Anbindung an die Welt und das Halten des Kreises kommen aus einsatz.gd,
 ## Kampf, Figuren und Raum aus der Kampf-Probe. Alle Werte stehen im Abschnitt
@@ -13,6 +17,10 @@ extends Einsatz
 ##
 ## Ohne gesetzte Welt beginnt eine neue mit einem offenen Durchbruch im ersten
 ## Abschnitt.
+
+## „Mehr Brecher als sonst“: die Art, von der mehr kommt als aus einem
+## ausgewogenen Heer. Leer, wenn keine Rolle das Heer führt.
+var _verstaerkt: String = ""
 
 
 func _ready() -> void:
@@ -26,6 +34,10 @@ func _ready() -> void:
 	if not fehler.is_empty():
 		_melde_fehlstart()
 		return
+	halte_mischung = welt.front.sicht(welt.front.abschnitte[option.ziel], true).anteile.duplicate()
+	var leit: String = Front.leitrolle(halte_mischung)
+	if halte_mischung[leit] * SimWerte.ROLLEN.size() > 1.0 + STUECK_TOLERANZ:
+		_verstaerkt = "Mehr %s als sonst" % StrategieTeil.DAEMONEN_NAMEN[leit]
 	_beginne_halten(werte.verteidigung_dauer)
 	zeige_meldung("Durchbruch in Abschnitt %d" % (option.ziel + 1), 1.5)
 
@@ -44,7 +56,7 @@ func _starte_zufall() -> void:
 
 
 ## Leer, wenn die Welt den Einsatz heute anbietet, also der Durchbruch offen
-## ist, und die Werte spielbar sind.
+## ist, die Werte spielbar sind und die Mischung des Heers dort gilt.
 func _pruefe_auftrag() -> String:
 	if option != null and option.art != "verteidigen":
 		return "Der Verteidigungseinsatz spielt nur den Einsatz „verteidigen“, nicht %s." % option
@@ -52,7 +64,13 @@ func _pruefe_auftrag() -> String:
 		return "Der Verteidigungseinsatz braucht eine Dauer und einen Wellenabstand über 0 und mindestens einen Imp je Welle " \
 				+ "(KampfWerte.verteidigung_dauer = %s, verteidigung_wellen_abstand = %s, verteidigung_imps_je_welle = %d)." % [
 				werte.verteidigung_dauer, werte.verteidigung_wellen_abstand, werte.verteidigung_imps_je_welle]
-	return _pruefe_angebot()
+	var grund: String = _pruefe_angebot()
+	if not grund.is_empty():
+		return grund
+	grund = Front.pruefe_mischung(welt.front.abschnitte[option.ziel].mischung)
+	if not grund.is_empty():
+		return "Das Heer am Durchbruch in Abschnitt %d hat keine gültige Mischung. %s" % [option.ziel + 1, grund]
+	return ""
 
 
 func _spiel_laeuft() -> bool:
@@ -62,8 +80,9 @@ func _spiel_laeuft() -> bool:
 func _spielablauf(delta: float) -> void:
 	var gehalten_bis_zum_ende: bool = _halte(delta, werte.verteidigung_wellen_abstand, werte.verteidigung_imps_je_welle,
 			werte.verteidigung_brecher_jede_welle, werte.verteidigung_hexer_jede_welle, werte.verteidigung_heilung_je_welle)
-	_zeige_hinweis("Durchbruch in Abschnitt %d: %s · Energie %s von %s" % [
-			option.ziel + 1, _halte_text(), _zahl(energie()), _zahl(welt.werte.verteidigung_energie)])
+	_zeige_hinweis("Durchbruch in Abschnitt %d: %s · Energie %s von %s%s" % [
+			option.ziel + 1, _halte_text(), _zahl(energie()), _zahl(welt.werte.verteidigung_energie),
+			"" if _verstaerkt.is_empty() else "\n" + _verstaerkt])
 	if gehalten_bis_zum_ende:
 		_schliesse_ab("erfolg")
 

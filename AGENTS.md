@@ -17,6 +17,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 - Assets kommen nur mit geklärter Lizenz ins Projekt. Herkunft und Lizenz jeder Datei stehen in `assets/QUELLEN.md`. Eine Zeile je Paketordner deckt alle unveränderten Dateien eines Pakets ab. Eine Datei, die verändert, kopiert oder aus einer anderen Quelle ergänzt wird, bekommt eine eigene Zeile.
 - Bilder, Grafiken, Videos, Audio und 3D-Modelle kommen nie ins Git, auch nicht außerhalb von `assets/`. Das Repo ist öffentlich, die Dateien werden zu groß, und viele Lizenzen erlauben keine Weitergabe. `.gitignore` schließt sie aus. Umgehe das nie, etwa mit `git add -f`. Gesichert sind die Dateien nur über die Datensicherung des Ordners.
 - Nie einen API-Schlüssel ins Repo. Schlüssel liegen außerhalb, etwa in einer Umgebungsvariable.
+- Für Higgsfield die API über `werkzeuge/bild.py` nutzen. Das Skript liest `HF_API_KEY_ID`, `HF_API_KEY_SECRET` und die Kostengrenze `MAX_USD_PER_RUN` aus der lokalen `.env` im Projektordner. Gesetzte Umgebungsvariablen haben Vorrang. Die `.env` bleibt aus Git.
 - Entscheidungen, die das Konzept betreffen, gehören in `docs/spielkonzept.md`.
 - Die Diablo-Spiele sind Ideengeber für das Kampfsystem, keine Vorlage zum Nachbauen. Übernommen werden Grundsätze, keine Namen, Figuren, Grafik, Klänge oder Abläufe (Konzept 4).
 - Berichte am Ende knapp, was geändert und geprüft wurde und was offenbleibt. Offen ist nur, was noch Arbeit oder eine Entscheidung verlangt.
@@ -69,6 +70,7 @@ Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript w
 - `ObjectDB instances were leaked at exit` und `resources still in use at exit` mit Klängen (`AudioStreamWAV`, `AudioStreamOggVorbis`) am Ende des Kampf-Tests und des Tests des Einsatzes in der Hölle sind harmlos. Godot gibt im Kopfmodus Klänge, die mehrfach abgespielt wurden, beim Beenden nicht frei. Das lässt sich in einem leeren Projekt nachstellen.
 - Unter Linux ohne Audiogerät meldet Godot beim Start `ERR_CANT_OPEN` für den Audiotreiber. Auch das ist harmlos.
 - Der Test des Import-Skripts gibt vier Fehler der Engine aus: `glTF: Error parsing .gltf JSON data` und `ufbx … error: Unrecognized file format`, je direkt gefolgt von `Condition "err != OK" is true. Returning: err`. Sie sind die erwartete Folge des Falls „unlesbare Datei“, den der Test dort für glTF und für FBX prüft.
+- Der Test des Zahlenmodells gibt zweimal `Die Welt beginnt nicht: gefangene_start muss positiv sein` aus. Das ist die erwartete Folge des Falls „ungültiger Startvorrat“, den der Test für 0 und für −1 prüft.
 - Der Test des Zahlenmodells gibt einmal `Kein Gegenstand für Tiefe 0 und Reihe 0` aus. Das ist die erwartete Folge des Falls „ungültige Tiefe“, den der Test bei der Erzeugung von Gegenständen prüft.
 
 ## Notizen

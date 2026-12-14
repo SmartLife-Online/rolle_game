@@ -7,7 +7,7 @@ Teile, etwa 4a. Phase 0 sammelt Arbeitsweise und Werkzeuge.
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
 für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
-aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T49 für den Hexer entstand am 10. Dezember 2026 auf Wunsch des Inhabers, ebenso T50 bis T52 für seine Figur, seine Animationen und den Effekt seines Zaubers. T53 entstand am 10. Dezember 2026 aus dem Urteil des Inhabers in T51. T54 bis T71 für Stufe A von Teil 4d entstanden am 11. Dezember 2026 aus dem [Plan für Teil 4d](../docs/plan-teil-4d.md).
+aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T49 für den Hexer entstand am 10. Dezember 2026 auf Wunsch des Inhabers, ebenso T50 bis T52 für seine Figur, seine Animationen und den Effekt seines Zaubers. T53 entstand am 10. Dezember 2026 aus dem Urteil des Inhabers in T51. T54 bis T71 für Stufe A von Teil 4d entstanden am 11. Dezember 2026 aus dem [Plan für Teil 4d](../docs/plan-teil-4d.md). T90 bis T101 für Stufe B entstanden am 14. Dezember 2026 nach der Entscheidung in T70.
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -97,6 +97,18 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T75](T75.md) | Held mit der Montur der Nachhut | 4b | P2 | done |
 | [T76](T76.md) | Schwert der Nachhut „Letzte Wacht“ | 4b | P2 | done |
 | [T77](T77.md) | Imp mit Glutrissen und ausgeprägten Krallen | 4b | P2 | done |
+| [T78](T78.md) | Brecher mit Widderhörnern und Basaltpanzer | 4b | P2 | done |
+| [T79](T79.md) | Glutwächter als Elitegegner in der Hölle | 4b | P2 | done |
+| [T80](T80.md) | Hexer mit gebrochener Krone und Seelenlicht | 4b | P2 | done |
+| [T81](T81.md) | Überarbeitete Montur der Nachhut | 4b | P2 | done |
+| [T82](T82.md) | Hexervarianten Seelenlicht und Aschenglut vergleichen | 4b | P2 | done |
+| [T83](T83.md) | Lauernder Imp mit lebendigen Glutrissen | 4b | P2 | done |
+| [T84](T84.md) | Hexer mit Glutkrone und Feuerzauber | 4b | P2 | done |
+| [T85](T85.md) | Glutwächter mit Lederschwingen | 4b | P2 | done |
+| [T86](T86.md) | Dämonenmagie für den Feuerzauber des Hexers | 4b | P2 | done |
+| [T87](T87.md) | Entladung des Hexers mit Feuerstoß und Nachhall | 4b | P2 | done |
+| [T88](T88.md) | Brecher mit mattem Basaltpanzer und aufglühenden Fäusten | 4b | P2 | done |
+| [T89](T89.md) | Glutrisse und Flammen an den Schwingen des Glutwächters | 4b | P2 | done |
 
 ## Übersicht Phase 4c: Höllenräume
 
@@ -113,30 +125,42 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T45](T45.md) | Verteidigungseinsatz bringt Energie | 4d | P1 | done |
 | [T47](T47.md) | Erz als Fund in der Hölle | 4d | P1 | done |
 | [T54](T54.md) | Karte aus Orten und Wegen mit Reisezeit | 4d | P1 | done |
-| [T55](T55.md) | Arten und Konter im Zahlenmodell | 4d | P1 | todo |
-| [T56](T56.md) | Drei Varianten des Bots für die Front | 4d | P1 | todo |
-| [T57](T57.md) | Mauer mit Stufe, Zustand, Plätzen und Erz | 4d | P1 | todo |
-| [T58](T58.md) | Haltung mit Reserve am Durchbruch und Messpunkt | 4d | P1 | todo |
-| [T59](T59.md) | Siedlungen des eigenen Abschnitts liefern Versorgung und Arten | 4d | P1 | todo |
-| [T60](T60.md) | Gefangene speisen das Budget des Fürsten | 4d | P1 | todo |
-| [T61](T61.md) | Offiziere als Geister im Zahlenmodell | 4d | P2 | todo |
-| [T62](T62.md) | Verteidigungseinsatz mit der Mischung des Heers | 4d | P1 | todo |
-| [T63](T63.md) | Kartenansicht mit Bildmarken und dem Befehl Ziehen | 4d | P1 | todo |
-| [T64](T64.md) | Produktion je Art, Sicht und Kampfbericht | 4d | P1 | todo |
-| [T65](T65.md) | Ansicht eines Orts mit Mauer, Plätzen und Haltung | 4d | P1 | todo |
-| [T66](T66.md) | Siedlungen auf der Karte | 4d | P1 | todo |
-| [T67](T67.md) | Gefangene in der Hölle befreien | 4d | P1 | todo |
-| [T68](T68.md) | Offiziere in der Hölle und auf der Karte | 4d | P2 | todo |
-| [T69](T69.md) | Bilder für den Kern von Teil 4d aus Higgsfield | 4d | P2 | todo |
-| [T70](T70.md) | Zwischenprüfung von Teil 4d | 4d | P1 | todo |
-| [T71](T71.md) | Zielwerte nach der Zwischenprüfung neu eichen | 4d | P1 | todo |
+| [T55](T55.md) | Arten und Konter im Zahlenmodell | 4d | P1 | done |
+| [T56](T56.md) | Drei Varianten des Bots für die Front | 4d | P1 | done |
+| [T57](T57.md) | Mauer mit Stufe, Zustand, Plätzen und Erz | 4d | P1 | done |
+| [T58](T58.md) | Haltung mit Reserve am Durchbruch und Messpunkt | 4d | P1 | done |
+| [T59](T59.md) | Siedlungen des eigenen Abschnitts liefern Versorgung und Arten | 4d | P1 | done |
+| [T60](T60.md) | Gefangene speisen das Budget des Fürsten | 4d | P1 | done |
+| [T61](T61.md) | Offiziere als Geister im Zahlenmodell | 4d | P2 | done |
+| [T62](T62.md) | Verteidigungseinsatz mit der Mischung des Heers | 4d | P1 | done |
+| [T63](T63.md) | Kartenansicht mit Bildmarken und dem Befehl Ziehen | 4d | P1 | done |
+| [T64](T64.md) | Produktion je Art, Sicht und Kampfbericht | 4d | P1 | done |
+| [T65](T65.md) | Ansicht eines Orts mit Mauer, Plätzen und Haltung | 4d | P1 | done |
+| [T66](T66.md) | Siedlungen auf der Karte | 4d | P1 | done |
+| [T67](T67.md) | Gefangene in der Hölle befreien | 4d | P1 | done |
+| [T68](T68.md) | Offiziere in der Hölle und auf der Karte | 4d | P2 | done |
+| [T69](T69.md) | Bilder für den Kern von Teil 4d aus Higgsfield | 4d | P2 | done |
+| [T70](T70.md) | Zwischenprüfung von Teil 4d | 4d | P1 | done |
+| [T71](T71.md) | Zielwerte nach der Zwischenprüfung neu eichen | 4d | P1 | review |
+| [T90](T90.md) | Siedlungen der Kirche mit Gesinnung | 4d | P1 | todo |
+| [T91](T91.md) | Katapulte, Geschützstellung und Belagerungsdämon | 4d | P1 | todo |
+| [T92](T92.md) | Magier, Priester und Beschwörer | 4d | P1 | todo |
+| [T93](T93.md) | Greifenreiter, Turm, Flugdämon und Aufklärung | 4d | P1 | todo |
+| [T94](T94.md) | Legenden im Zahlenmodell | 4d | P2 | todo |
+| [T95](T95.md) | Siedlungen der Kirche und Gesinnung im Spiel | 4d | P1 | todo |
+| [T96](T96.md) | Werkstatt, Katapulte und Geschützstellung im Spiel | 4d | P1 | todo |
+| [T97](T97.md) | Magier, Priester und Beschwörer im Spiel | 4d | P1 | todo |
+| [T98](T98.md) | Greifenreiter, Turm und Aufklärung im Spiel | 4d | P1 | todo |
+| [T99](T99.md) | Legenden in der Hölle und auf der Karte | 4d | P2 | todo |
+| [T100](T100.md) | Bilder für den Ausbau von Teil 4d aus Higgsfield | 4d | P2 | todo |
+| [T101](T101.md) | Teil 4d abnehmen | 4d | P1 | todo |
 
 ## Reihenfolge
 
 ```text
 T01 ──► T06 ──► T07 ──► T08 ──┐
           └───► T09 ──────────┼──► T10 ──► T14 ──► T15 ──► T16 ──► T17 ──► T18 ──► T19
-T02 ──────────────────────────┘                                              ├───► T20
+T02 ──────────────────────────┘                                              ├───► T20 ───► T78 ───► T88
                                                                              └───► T21
 
 T19 ──► T22 ──┬──► T23 ──────────┐
@@ -156,8 +180,12 @@ T39 ──► T44 ──┬──► T45
                                             ├──► T52 ──► T72
                                             └──► T53 ──► T73 ──► T74
 
-T17 ──┬──► T75 ──► T76
-      └──► T77
+T17 ──┬──► T75 ──► T76 ──► T81
+      └──► T77 ──► T83
+
+T20 + T24 ──► T79 ──► T85 ──► T89
+T51 + T52 ──► T80 ──► T82 ──► T84
+T72 + T84 ──► T86 ──► T87
 
 T54 ──► T55 ──┬──► T56 ──► T57 ──► T58 ──┬──► T59 ──► T60 ──► T61
               │                          └──► T63 ──┬──► T64
@@ -167,6 +195,12 @@ T54 ──► T55 ──┬──► T56 ──► T57 ──► T58 ──┬�
 T59 + T64 ──► T66                 T66 + T68 ──► T69
 T60 + T64 ──► T67                 T62 + T69 ──► T70 ──► T71
 T61 + T65 + T67 ──► T68
+
+T70 + T71 ──► T90 ──► T91 ──► T92 ──► T93 ──► T94
+
+T90 ──► T95                       T92 + T95 ──► T97
+T91 ──► T96                       T93 + T95 ──► T98
+T94 ──► T99                       T95 + T96 + T97 + T98 + T99 ──► T100 ──► T101
 
 T03
 T13
@@ -184,6 +218,7 @@ In Teil 4d folgt T45 auf T44, weil die Energie aus der Verteidigung an den Helde
 T46 folgt auf T44, weil die Schilder seither die Währung nennen. T47 und T48 folgen auf T46, weil Erzfund und Verstärkung nicht mehr angekündigt werden.
 T49 folgt auf T48, weil Hexer auch in den Räumen der Hölle stehen und mit der Verstärkung kommen. T51 folgt auf T50, weil Clips an der Figur gemessen werden. T52 hängt nur an T49 und kann neben T50 laufen. T53 hängt ebenfalls nur an T49.
 In Stufe A von Teil 4d laufen T54 bis T61 nacheinander. T62 kann ab T55 parallel laufen. T63 wartet auf den Messpunkt in T58, weil eine einfachere Front die Befehle ändern würde. T64 und T65 bauen auf der Karte auf. T69 prüft die Bilder mit den Siedlungen aus T66 und dem Offizier aus T68. T70 beurteilt den gesamten Kern. Erst danach eicht T71 die Zielwerte. Die Tickets für Stufe B folgen der Entscheidung in T70.
+In Stufe B laufen T90 bis T94 nacheinander und messen jeweils am Vorgänger. T90 folgt auf T71, damit Stufe B an den geeichten Zielwerten misst. Die Ansicht eines Pakets im Spiel, T95 bis T99, folgt, sobald das Paket im Zahlenmodell steht. T97 und T98 brauchen dazu die Siedlungen der Kirche auf der Karte aus T95. T100 prüft die Bilder aller neuen Marken, T101 nimmt Teil 4d ab.
 
 ## Prüfungen für Stufe A von Teil 4d
 
@@ -191,3 +226,14 @@ In Stufe A von Teil 4d laufen T54 bis T61 nacheinander. T62 kann ab T55 parallel
 - **Messläufe** – Voller Lauf und `--vergleich` mit 1.000 Welten je Kombination und den Seeds 1, 7001 und 20001. Ab T56 in beiden Aufrufen `--front "wie_heute,faul,kontert"` ergänzen. Dauer bei `mittel/gemischt/Stufe 0` und Siegquoten bei `stark/gemischt` auf Stufe 0 und 8 ausweisen. Für die bisherigen Ziele aus Plan 1b gilt `wie_heute`, für die beiden Frontziele gilt T58. Eine fehlende Kombination bleibt ungeprüft.
 - **Regression** – Im Referenzlauf müssen die bisherigen CSV-Spalten mit dem jeweiligen Vorgänger bytegleich sein. Für den Vergleich mit dem Stand vor T54 gilt dessen Rundungstoleranz. Einzelne Abschaltungen prüfen die jeweils genannte Wirkung. In T61 auch alle neuen Regeln zusammen abschalten und `wie_heute` mit den Referenzeinstellungen aus T54 und T55 gegen den Stand vor T54 prüfen.
 - **Spielstand** – Bei neuen Feldern die vorhandenen Lade- und Fortsetzungstests erweitern. Ein geladener Stand entwickelt sich wie ein durchgehend gespielter. Ungültige Werte oder Verweise werden mit Meldung abgelehnt. Die Prüfung der alten Versionsnummer gilt weiter (Plan 4d, Spielstand).
+
+## Prüfungen für Stufe B von Teil 4d
+
+Für T90 bis T94 gelten die Prüfungen für Stufe A mit den folgenden Änderungen. Zahlen und Rechenregeln der Tickets sind Startwerte für den Paketvergleich (Plan 4d, Grundlage).
+
+- **Messläufe** – Voller Lauf und `--vergleich` wie in Stufe A, stets mit `--front "wie_heute,faul,kontert"`. Je Seed mit dem direkten Vorgänger vergleichen, Dauer und Siegquoten zusätzlich mit T71. Im Volllauf jedes Ziel aus Plan 1b als erreicht, verfehlt oder ungeprüft ausweisen. Verfehlte Ziele, Abweichungen der Dauer um mehr als einen Tag und gestiegene Siegquoten begründen.
+- **Regression** – Je Paket ein Schalter für `--ohne` und `--vergleich`, in Reihenfolge `gesinnung`, `belagerung`, `magie`, `flieger`, `legenden`. Ausgeschaltete Pakete verbrauchen keinen Zufall. Ohne das neue Paket sind im Kurzlauf und den drei Vollläufen die bisherigen CSV-Spalten bytegleich mit dem Vorgänger. T94 vergleicht zusätzlich ohne alle fünf Pakete `wie_heute` mit T71.
+- **Einzelabschaltungen** – `--vergleich` schaltet jeweils nur eine Regel ab. Ohne Siedlungen oder Gesinnung fehlen die Orte der Kirche, ohne Befestigungen die Plätze. Fehlende Voraussetzungen sperren die zugehörigen Angebote und Bot-Aufträge. Die Basis ersetzt keine fehlende Siedlung für Ausbauarten. Die übrigen Rollen bleiben spielbar. `geister` steuert die Offiziere unabhängig von `legenden`. Gekoppelte Auswirkungen im Vergleich benennen.
+- **Bot und Trupps** – „Wie heute“ produziert ausgewogen und verteilt nach Prognose. „Faul“ legt die Aufträge am ersten Tag für den eigenen Abschnitt fest. „Kontert“ reagiert auf die sichtbare Bedrohung. Alle wählen nur verfügbare Arten. T91 bis T93 nennen je Frontvariante die fertiggestellten Trupps jeder neuen Art und den dafür eingesetzten Erzaufpreis je Welt. `erz_reiter` bleibt den Reitern vorbehalten.
+- **Spielstand und Bericht** – Wie in Stufe A. T90 bis T94 erfassen die für T95 bis T99 benötigten Ereignisse mit Ort, Tag und tatsächlicher Wirkung. Auch nach Änderungen am Ort bleiben vergangene Ereignisse gültig. Laden und Fortsetzen mit Ereignis prüfen. Bis zur jeweiligen Ansicht bleibt das Spiel mit Namen oder Grundformen bedienbar.
+- **Ansichten** – T95 bis T99 zeigen die Werte der Welt. Den betreffenden Bericht oder Auftrag auch nach Laden prüfen. Ändert sich `sim/`, zusätzlich den Test des Zahlenmodells und die kurze Simulation ausführen.

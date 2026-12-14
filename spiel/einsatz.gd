@@ -34,8 +34,17 @@ var halte_dauer: float = 0.0
 var gehalten: float = 0.0
 ## Nummer der letzten Welle, die beim Halten kam.
 var halte_welle: int = 0
+## Mischung des Heers, das beim Halten kommt: Anteil je Rolle (SimWerte.ROLLEN),
+## geprüft mit Front.pruefe_mischung(). Leer: Die Wellen kommen ungewichtet.
+var halte_mischung: Dictionary[String, float] = {}
+
+## So weit darf eine Stückzahl unter einer ganzen Zahl liegen und zählt doch
+## voll. Fängt die Rechengenauigkeit beim Aufsummieren der Reste ab.
+const STUECK_TOLERANZ: float = 1e-6
 
 var _eigene_welt: bool = false
+## Bruchteile von Gegnern je Rolle, die zur nächsten Welle zählen.
+var _halte_rest: Dictionary[String, float] = {}
 var _halte_radius: float = 0.0
 var _welle_rest: float = 0.0
 var _anzeige: CanvasLayer
@@ -101,6 +110,7 @@ func _beginne_halten(dauer: float) -> void:
 	halte_dauer = dauer
 	gehalten = 0.0
 	halte_welle = 0
+	_halte_rest.clear()
 	_welle_rest = werte.erste_welle_nach
 	_kreis.visible = true
 	_kreis_fuellung.visible = true
@@ -108,10 +118,12 @@ func _beginne_halten(dauer: float) -> void:
 
 ## Ein Schritt „Halten gegen Wellen“. Wellen kommen im Abstand `abstand`, ob der
 ## Held im Kreis steht oder nicht: `imps` Imps, in jeder `brecher_jede`-ten
-## Welle ein Brecher und in jeder `hexer_jede`-ten ein Hexer, bei 0 nie. Jede
-## Welle nach der ersten heilt den Helden um `heilung`. Die Zeit läuft nur im
-## Kreis. Liefert wahr, sobald der Kreis lange genug gehalten ist. Die Gegner
-## verschwinden dann.
+## Welle ein Brecher und in jeder `hexer_jede`-ten ein Hexer, bei 0 nie. Mit
+## `halte_mischung` zählt jede Art mit dem Anteil ihrer Rolle mal der Zahl der
+## Rollen, bei gleichen Anteilen also einfach. Es kommen ganze Gegner, der Rest
+## zählt zur nächsten Welle. Jede Welle nach der ersten heilt den Helden um
+## `heilung`. Die Zeit läuft nur im Kreis. Liefert wahr, sobald der Kreis lange
+## genug gehalten ist. Die Gegner verschwinden dann.
 func _halte(delta: float, abstand: float, imps: int, brecher_jede: int, hexer_jede: int, heilung: float = 0.0) -> bool:
 	_lasse_erscheinen(delta)
 	_welle_rest -= delta
@@ -122,7 +134,15 @@ func _halte(delta: float, abstand: float, imps: int, brecher_jede: int, hexer_je
 			held.heilen(heilung)
 		var mit_brecher: bool = brecher_jede > 0 and halte_welle % brecher_jede == 0
 		var mit_hexer: bool = hexer_jede > 0 and halte_welle % hexer_jede == 0
-		_stelle_gegner_bereit(imps, 1 if mit_brecher else 0, 1 if mit_hexer else 0)
+		var stueck: Dictionary[String, int] = {"schnelle": imps, "fussvolk": 1 if mit_brecher else 0, "fernkampf": 1 if mit_hexer else 0}
+		for rolle: String in halte_mischung:
+			var rest: float = _halte_rest.get(rolle, 0.0)
+			var menge: float = rest + stueck[rolle] * halte_mischung[rolle] * SimWerte.ROLLEN.size()
+			stueck[rolle] = floori(menge + STUECK_TOLERANZ)
+			# Nie unter 0: Hat die Toleranz aufgerundet, bliebe sonst ein
+			# negativer Rest, und die nächste Welle bekäme -1 Gegner.
+			_halte_rest[rolle] = maxf(0.0, menge - stueck[rolle])
+		_stelle_gegner_bereit(stueck["schnelle"], stueck["fussvolk"], stueck["fernkampf"])
 	if haelt_kreis():
 		gehalten += delta
 	var anteil: float = clampf(gehalten / halte_dauer, 0.01, 1.0)

@@ -394,11 +394,35 @@ func zeige_ring(mitte: Vector3, radius: float, farbe: Color) -> void:
 ## Kurz aufleuchtender Strahl von `von` nach `nach`, etwa der Zauber des
 ## Hexers: ein heller Kern in einer breiteren, leuchtenden Hülle.
 func zeige_strahl(von: Vector3, nach: Vector3, farbe: Color) -> void:
-	if von.distance_to(nach) <= 0.01:
+	const DAUER: float = 0.22
+	var laenge: float = von.distance_to(nach)
+	if laenge <= 0.01:
 		return
-	var kern := _strahl_teil(von, nach, 0.035, flaechenmaterial(farbe.lightened(0.75)), 0.22)
+	var kern := _strahl_teil(von, nach, 0.035, flaechenmaterial(farbe.lightened(0.75)), DAUER)
 	kern.add_to_group(GRUPPE_STRAHL)
-	_strahl_teil(von, nach, 0.11, leuchtflaeche(Color(farbe, 0.5)), 0.3)
+	var saum := MeshInstance3D.new()
+	var netz := QuadMesh.new()
+	netz.size = Vector2(0.9, laenge)
+	saum.mesh = netz
+	saum.extra_cull_margin = netz.size.x
+	saum.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var feuer := ShaderMaterial.new()
+	feuer.shader = preload("res://kampf_probe/feuerstrahl.gdshader")
+	saum.material_override = feuer
+	kern.add_child(saum)
+	saum.create_tween().tween_method(func(t: float) -> void: feuer.set_shader_parameter(&"vergehen", t), 0.0, 1.0, DAUER)
+	# Beim Entladen lösen sich kleine Glutpartikel vom Strahl.
+	var funken := _teilchen(farbe, 3.0, 0.03, ceili(laenge * 5.0), 0.33)
+	funken.use_fixed_seed = true
+	funken.seed = hash(von)
+	funken.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	funken.emission_box_extents = Vector3(0.045, laenge * 0.5, 0.045)
+	funken.quaternion = kern.quaternion
+	funken.spread = 180.0
+	funken.initial_velocity_min = 0.2
+	funken.initial_velocity_max = 1.7
+	funken.gravity = Vector3.UP * 1.8
+	_wirf(funken, kern.position)
 
 
 ## Einschlag eines Zaubers an seinem Ziel: ein Lichtball, der aufgeht, und

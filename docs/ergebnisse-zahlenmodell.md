@@ -576,3 +576,400 @@ Die Dauer und die Siegquote auf Stufe 0 überschreiten bei allen Seeds das Ziel.
 Die erste Welt endet gegenüber T45 mehr als einen Tag früher. Verstärkung braucht zwei bis drei Tage, und verlegte Trupps fehlen während des Marschs an beiden Linien. Ohne Reisezeit dauert die Welt rund 0,3 bis 1,1 Tage länger, ohne Verlegung 0,2 bis 0,7 Tage länger. Die Effekte überschneiden sich. Auch nach einem Sieg am Thron bleibt die Befestigung verloren.
 
 Im Kurzlauf dauert die erste Welt 41,2 statt 43,4 Tage. Mit `--ohne reisezeit --setze bot_verlegt=false` stimmen die CSV-Dateien des Kurzlaufs und der drei Vollläufe bytegleich mit dem Stand vor T54 überein (600 und dreimal 27.000 Welten).
+
+## 12. Dezember 2026 – Arten und Konter (T55)
+
+Soldaten, Bogenschützen und Reiter kämpfen gegen Mischungen aus Brechern, Imps und Hexern. Die Rollen ändern Verteidigung und Verschleiß. Reiter ziehen doppelt so schnell und kosten beim Produktionsstart 5 Erz, das der Bot dafür zurückhält. Frontbefehle und Prognose rechnen nur mit Leitrolle und gerundetem Heer, Portale bleiben verborgen.
+
+Je 1.000 Welten pro Kombination und Seed, gemischte Strategie. Die Dauer gilt für das mittlere Profil auf Stufe 0, die Siegquoten für das starke Profil. In Klammern steht die Änderung gegenüber T54 und gegenüber T45, bei den Quoten in Prozentpunkten.
+
+| Kennzahl | Ziel | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---|---:|---:|---:|
+| Spieltage | 35–40 | 39,80 (−2,11 / −3,44) | 41,13 (−0,62 / −1,81) | 39,89 (−1,45 / −2,85) |
+| Siegquote Stufe 0 | ≤ 1 % | 1,5 % (−0,5 / −1,5) | 0,9 % (−0,3 / −2,0) | 1,6 % (−0,1 / −1,3) |
+| Siegquote Stufe 8 | 7–13 % | 11,9 % (+1,6 / −10,1) | 11,5 % (+1,0 / −9,7) | 11,4 % (−0,6 / −11,7) |
+
+Verfehlt sind die Tode mit 3,9 statt 4 bis 6 bei allen Seeds, die Dauer bei Seed 7001 und die Siegquote auf Stufe 0 bei den Seeds 1 und 20001. Erreicht sind der Vorsprung der gemischten Strategie mit 26–30 % vor reiner Verteidigung und 33–38 % vor reiner Hölle, die Aufholquote mit 27–34 % und die Siegquote auf Stufe 8.
+
+### Grund der Verschiebung
+
+Die erste Welt endet bei zwei Seeds mehr als einen Tag früher als nach T54. Die Tabelle zeigt jede neue Regel allein, bei Seed 1 gegen die Referenz nach T54 mit 41,91 Tagen.
+
+| Variante | Spieltage |
+|---|---:|
+| Nur Reitertempo 2 | 41,41 (−0,50) |
+| Nur Reiteraufpreis 5 Erz | 40,17 (−1,74) |
+| Nur Konter | 41,62 (−0,29) |
+| Nur Sicht | 41,35 (−0,56) |
+| Alle zusammen | 39,80 (−2,11) |
+
+Den größten Teil trägt der Reiteraufpreis. Jeder dritte Trupp kostet 5 Erz, und der Bot hält dieses Erz zurück. Es fehlt der Befestigung, der es 20 Punkte brächte. Tempo, Konter und Sicht ändern die Dauer einzeln um 0,3 bis 0,6 Tage.
+
+Die Siegquote auf Stufe 8 steigt bei zwei Seeds um 1,6 und 1,0 Punkte und sinkt beim dritten um 0,6. Sie bleibt im Ziel. Einzeln geprüft hebt nur die Sicht die Quote bei beiden Seeds 1 und 7001, um 1,4 und 2,7 Punkte: Der Bot verteilt Trupps und Befestigung dann nach der sichtbaren Lage ohne Portale. Tempo, Aufpreis und Konter ändern sie einzeln um −1,0 bis +1,5 Punkte ohne gemeinsame Richtung. Bei 1.000 Welten streut eine Quote um 10 % je Lauf um etwa einen Punkt.
+
+### Spieltage im Regelvergleich
+
+| Variante | Seed 1 | Seed 7001 | Seed 20001 |
+|---|---:|---:|---:|
+| Alle Regeln | 39,8 | 41,1 | 39,9 |
+| Ohne kürzere Front | 36,1 | 36,6 | 36,4 |
+| Ohne Flüchtlinge | 36,6 | 37,3 | 36,8 |
+| Ohne Rivalen | 36,6 | 37,4 | 36,7 |
+| Ohne Versorgung | 38,3 | 38,7 | 38,7 |
+| Ohne Befreite | 38,8 | 39,3 | 38,5 |
+| Ohne Ausrüstung | 38,6 | 37,9 | 38,2 |
+| Ohne Reisezeit | 40,0 | 40,7 | 40,2 |
+| Ohne Konter | 39,9 | 40,8 | 40,6 |
+| Ohne Sicht | 39,9 | 40,1 | 40,3 |
+
+Ohne Konter ändert sich die Dauer je nach Seed um −0,3 bis +0,7 Tage, ohne Sicht um −1,0 bis +0,4 Tage. Mit ausgewogener Produktion tragen die Konter also wenig, wie im Ticket erwartet. Jede bremsende Regel verlängert die Welt weiter um 1 bis 4,5 Tage.
+
+### Referenz nach T54
+
+Mit `--ohne "konter,sicht" --setze "reiter_tempo=1,reiter_erz=0"` stimmen die CSV-Dateien des Kurzlaufs und der drei Vollläufe bytegleich mit dem Stand nach T54 überein (600 und dreimal 27.000 Welten). Zusammen mit `--ohne reisezeit --setze bot_verlegt=false` gleicht der Kurzlauf auch der Referenz vor T54. Im Kurzlauf dauert die erste Welt 39,5 statt 41,2 Tage.
+
+## 12. Dezember 2026 – Glutwächter (T79)
+
+Der Glutwächter ersetzt in Höllenräumen zwei Brecher. Die Simulation bestimmt den Ausgang des gesamten Einsatzes und bildet die einzelnen Kämpfe nicht ab. Bei je 1.000 Welten pro Kombination und den Seeds 1, 7001 und 20001 entsprechen Spieldauer, Siegquoten und alle 30 Dauern im Regelvergleich dem Stand von T55. Die dort genannten Zielabweichungen bleiben bestehen.
+
+## 12. Dezember 2026 – Drei Frontvarianten des Bots (T56)
+
+„Kontert“ hält im Mittel 10,31 bis 10,87 Spieltage länger durch als „faul“ (+35 bis +37 %). Gegenüber „wie heute“ verliert er 0,05 bis 1,19 Tage. Der Vorsprung vor festen Aufträgen misst die gesamte Vorbereitung einschließlich Zuweisung, Befestigung, Verlegung und Bitten an die Kirche.
+
+Je 1.000 Welten pro Kombination, Strategie gemischt. Spieltage und Aufholquote gelten für das mittlere Profil auf Stufe 0, die Siegquoten für das starke Profil.
+
+| Seed | Front | Spieltage | Sieg Stufe 0 | Sieg Stufe 8 | Aufholquote |
+|---:|---|---:|---:|---:|---:|
+| 1 | wie_heute | 39,80 | 1,5 % | 11,9 % | 29,6 % |
+| 1 | faul | 29,41 | 0,0 % | 0,0 % | 41,5 % |
+| 1 | kontert | 39,75 | 0,8 % | 10,3 % | 34,2 % |
+| 7001 | wie_heute | 41,13 | 0,9 % | 11,5 % | 26,7 % |
+| 7001 | faul | 29,07 | 0,0 % | 0,0 % | 35,6 % |
+| 7001 | kontert | 39,94 | 1,4 % | 9,0 % | 30,1 % |
+| 20001 | wie_heute | 39,89 | 1,6 % | 11,4 % | 33,5 % |
+| 20001 | faul | 29,51 | 0,0 % | 0,0 % | 40,5 % |
+| 20001 | kontert | 39,82 | 1,5 % | 11,9 % | 30,7 % |
+
+Im Regelvergleich ohne Rollenfaktoren erreicht „kontert“ 40,1 / 40,1 / 40,0 Tage in Seed-Reihenfolge. Die Rollenfaktoren allein bringen damit keinen messbaren Vorsprung. Genaue Sicht ändert die Dauer für „faul“ bei keinem Seed.
+
+„Wie heute“ bleibt gegenüber T55 in allen bisherigen CSV-Spalten bytegleich. Gegenüber T45 sinkt die Dauer um 3,44 / 1,81 / 2,85 Tage, die Siegquote auf Stufe 0 um 1,5 / 2,0 / 1,3 und auf Stufe 8 um 10,1 / 9,7 / 11,7 Prozentpunkte. Wie bei T55 verfehlen die Tode je Welt mit 3,9 bei allen Seeds das Ziel, die Dauer bei Seed 7001 und die Siegquote auf Stufe 0 bei Seed 1 und 20001.
+
+Nachtrag 13. Dezember 2026: „Kontert“ zieht keine Trupps mehr von gefährdeten Orten ab und verstärkt in der Reihenfolge der Haltedauer. Die Werte von „kontert“ in diesem Abschnitt und bis T60 gelten für die frühere Regel, T61 rechnet mit der neuen. „Wie heute“ und „faul“ ändern sich nicht. Gegenüber T60 (Stand nach T61 mit `--ohne geister`, 1.000 Welten, mittel auf Stufe 0, gemischt) ändert der Fix die Dauer von „kontert“ um +0,09 / −0,03 / −0,21 Tage auf 31,82 / 31,67 / 30,97 in Seed-Reihenfolge, innerhalb des Standardfehlers von 0,2 bis 0,3 Tagen. Der Vorsprung vor „faul“ liegt bei 6,85 / 6,78 / 3,89 % statt 6,52 / 6,90 / 4,61 %. Die Aufholquote sinkt auf 52,4 / 48,0 / 46,8 % statt 57,6 / 52,6 / 52,8 %.
+
+## 12. Dezember 2026 – Mauern an den Linien (T57)
+
+Die Mauer ersetzt die sofortige Befestigung mit Verfall. „Wie heute“ erreicht mit 36,36 bis 36,74 Tagen die Zieldauer. Der Vorsprung vor reiner Verteidigung sinkt von 26–30 % auf 16,2–16,5 % und verfehlt damit die geforderten 20 %.
+
+Voll- und Regelvergleich mit je 1.000 Welten pro Kombination. Dauer, Vorsprung und Erz je Welt gelten für das mittlere Profil auf Stufe 0, Siege für das starke Profil. Strategie gemischt, Vorsprung gegenüber reiner Verteidigung und reiner Hölle in dieser Reihenfolge. Klammern zeigen die Änderung gegenüber T56 derselben Variante und gegenüber T45, bei Siegen in Prozentpunkten.
+
+| Seed | Front | Tage | Vorsprung in % | Sieg 0 in % | Sieg 8 in % | Erz für Bau / Reparatur / Reiter von Ertrag |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | wie_heute | 36,61 (−3,19 / −6,63) | 16,2 / 34,3 | 0,0 (−1,5 / −3,0) | 2,7 (−9,2 / −19,3) | 68,7 / 21,1 / 10,1 von 109,5 |
+| 1 | faul | 29,93 (+0,51 / −13,31) | 1,9 / 21,2 | 0,0 (0 / −3,0) | 0,0 (0 / −22,0) | 40,2 / 11,0 / 9,2 von 84,9 |
+| 1 | kontert | 36,94 (−2,81 / −6,30) | 27,3 / 31,7 | 0,2 (−0,6 / −2,8) | 3,2 (−7,1 / −18,8) | 67,0 / 25,3 / 11,0 von 110,1 |
+| 7001 | wie_heute | 36,74 (−4,39 / −6,20) | 16,5 / 33,1 | 0,2 (−0,7 / −2,7) | 2,2 (−9,3 / −19,0) | 68,2 / 22,3 / 10,0 von 110,2 |
+| 7001 | faul | 29,81 (+0,74 / −13,13) | 2,0 / 21,7 | 0,0 (0 / −2,9) | 0,0 (0 / −21,2) | 41,3 / 11,5 / 9,2 von 86,2 |
+| 7001 | kontert | 36,90 (−3,04 / −6,04) | 30,3 / 30,6 | 0,1 (−1,3 / −2,8) | 2,7 (−6,3 / −18,5) | 67,0 / 26,0 / 11,3 von 111,1 |
+| 20001 | wie_heute | 36,36 (−3,54 / −6,39) | 16,2 / 33,2 | 0,1 (−1,5 / −2,8) | 2,0 (−9,4 / −21,1) | 66,3 / 21,2 / 9,9 von 107,1 |
+| 20001 | faul | 29,94 (+0,43 / −12,80) | 3,4 / 21,7 | 0,0 (0 / −2,9) | 0,0 (0 / −23,1) | 40,2 / 11,7 / 9,0 von 85,2 |
+| 20001 | kontert | 36,72 (−3,10 / −6,03) | 28,3 / 31,8 | 0,4 (−1,1 / −2,5) | 3,1 (−8,8 / −20,0) | 65,2 / 25,9 / 10,8 von 108,3 |
+
+**Wirkung.** Reine Verteidigung bringt auf Stufe 0 kein Erz und bleibt bei „wie heute“ mit 31,28 bis 31,55 Tagen unverändert. Die Hölle stellt weiter rund 57 % der gemischten Einsätze. Bau und Reparatur binden rund 82 % des Ertrags, vorher band die Befestigung 86–87 %. Zehn Erz brachten sofort 40 Punkte. Jetzt bringen sie nach zwei Tagen 20 plus Platzbonus, bei frühem Fall gehen sie verloren. Das trifft auch „kontert“. „Faul“ baut nur im eigenen Abschnitt und behält rund 24 Erz übrig. Auf Stufe 8 erreicht „wie heute“ den Fürsten seltener, mit 0,06–0,11 statt 0,32–0,34 Angriffen je Welt bei 51–52 statt 68–69 Spieltagen.
+
+**Startwerte.** Bei 85 Druck und 60 % Brechern kostet der Faktor 0,1 täglich 5,1 Zustand, etwa 1 Erz Reparatur. Ohne Schaden (`--setze brecher_schaden=0`) erreicht „wie heute“ 36,59–37,35 Tage und 17,0–18,6 % vor reiner Verteidigung. Günstigere Stufen (`--setze "mauer_kosten=5/8/10"`) bringen 37,56–37,90 Tage und 19,3 / 19,7 / 21,2 % Vorsprung in Seed-Reihenfolge. Nur der letzte Seed erreicht 20 %. Die Preise 10/15/20 und der Faktor 0,1 bleiben für T58 erhalten. Die Neueichung folgt in T71.
+
+**Weitere Zielabweichungen bei „wie heute“.** 3,6–3,7 Tode je Welt und 2,0–2,7 % Siege auf Stufe 8 liegen unter dem Ziel. Die Aufholquote liegt bei Seed 1 und 20001 mit je 44 % darüber, bei Seed 7001 mit 41 % im Ziel. Mit `--ohne befestigungen` stimmen die bisherigen CSV-Spalten im Kurzlauf und allen drei Vollläufen bytegleich mit T56 überein.
+
+Nachtrag 14. Dezember 2026: Der Bot wählt den Bauort nach der Haltedauer nach Verlegung und Haltung, ein Linienfall vergibt Mauerplätze erst nach den Marschhalten. Messung im [Nachtrag zu T57](#14-dezember-2026--nachtrag-zu-t57-mauerbau-nach-aktueller-haltedauer).
+
+## 12. Dezember 2026 – Reserve und Messpunkt (T58)
+
+**Beide Frontziele verfehlt.** „Kontert“ überlebt 5,95 / 7,65 / 5,25 % länger als „faul“ (Ziel mindestens 10 %). Vorbereitete Stürme kosten 80,3 / 79,0 / 81,3 % der Linienpunkte je Sturm bei „faul“ (Ziel höchstens zwei Drittel). Der Inhaber hat härtere Konter nur im Rollendreieck gewählt. Die Eichung folgt in T71.
+
+Vollläufe und Regelvergleiche mit 1.000 Welten je Kombination, Seeds 1 / 7001 / 20001, alle drei Frontvarianten. Gemischte Strategie, mittel auf Stufe 0, Siege bei stark auf Stufe 0 und 8. Klammern zeigen die Änderung gegenüber T57 derselben Variante und gegenüber T45, bei Siegen in Prozentpunkten.
+
+| Seed | Front | Tage | Sieg 0 in % | Sieg 8 in % | Aufholquote in % |
+|---:|---|---:|---:|---:|---:|
+| 1 | wie_heute | 36,23 (−0,39 / −7,02) | 0,0 (0 / −3,0) | 2,3 (−0,4 / −19,7) | 42,3 |
+| 1 | faul | 29,85 (−0,08 / −13,39) | 0,0 (0 / −3,0) | 0,0 (0 / −22,0) | 44,4 |
+| 1 | kontert | 31,63 (−5,31 / −11,61) | 0,0 (−0,2 / −3,0) | 0,4 (−2,8 / −21,6) | 53,5 |
+| 7001 | wie_heute | 36,57 (−0,17 / −6,37) | 0,0 (−0,2 / −2,9) | 1,7 (−0,5 / −19,5) | 42,2 |
+| 7001 | faul | 29,51 (−0,30 / −13,43) | 0,0 (0 / −2,9) | 0,0 (0 / −21,2) | 42,0 |
+| 7001 | kontert | 31,77 (−5,13 / −11,17) | 0,0 (−0,1 / −2,9) | 0,3 (−2,4 / −20,9) | 49,3 |
+| 20001 | wie_heute | 36,45 (+0,10 / −6,29) | 0,0 (−0,1 / −2,9) | 2,6 (+0,6 / −20,5) | 41,4 |
+| 20001 | faul | 29,85 (−0,09 / −12,89) | 0,0 (0 / −2,9) | 0,0 (0 / −23,1) | 45,8 |
+| 20001 | kontert | 31,42 (−5,30 / −11,33) | 0,0 (−0,4 / −2,9) | 0,5 (−2,6 / −22,6) | 52,1 |
+
+**Stürme.** Jeweils alle / davon mit passender Reserve. Verlust je Sturm ab dem Sturmtag bis Schließung, Ablauf, Fall, Folgesturm oder Weltende, vor Reparatur und auf den Restzustand begrenzt. Ein Folgesturmtag zählt nur beim neuen Sturm. Ein Strich bedeutet keine auswertbare Gruppe.
+
+| Seed | Front | Anzahl | Ø Verlust | Fall in % | Vorzeitig geschlossen |
+|---:|---|---:|---:|---:|---:|
+| 1 | wie_heute | 5549 / 0 | 31,87 / – | 39,8 / – | 2883 / 0 |
+| 1 | faul | 4221 / 0 | 33,03 / – | 40,9 / – | 2126 / 0 |
+| 1 | kontert | 4592 / 1350 | 31,05 / 26,51 | 35,9 / 41,8 | 2496 / 658 |
+| 7001 | wie_heute | 5711 / 0 | 31,43 / – | 39,8 / – | 2988 / 0 |
+| 7001 | faul | 4214 / 0 | 33,34 / – | 40,7 / – | 2131 / 0 |
+| 7001 | kontert | 4608 / 1393 | 30,77 / 26,33 | 37,0 / 42,5 | 2429 / 682 |
+| 20001 | wie_heute | 5648 / 0 | 31,73 / – | 39,6 / – | 2963 / 0 |
+| 20001 | faul | 4279 / 0 | 32,74 / – | 41,6 / – | 2177 / 0 |
+| 20001 | kontert | 4546 / 1303 | 31,40 / 26,61 | 35,4 / 41,4 | 2455 / 642 |
+
+**Wirkung.** Bei 28,7–30,2 % der Stürme steht die Gegenrolle bereit. Die Reserve fehlt täglich in der Verteidigung. Ohne Haltung erreicht „kontert“ 36,3 / 36,8 / 36,6 Tage, rund fünf mehr. Die niedrigeren Verluste bei vorbereiteten Stürmen gehen mit einer höheren Fallquote einher. Ein früher Fall begrenzt den messbaren Verlust. Bei „wie heute“ streut die Daueränderung gegenüber T57 von −0,39 bis +0,10 Tagen und die Änderung der Siegquote auf Stufe 8 von −0,5 bis +0,6 Prozentpunkten. Der Vorsprung vor reiner Verteidigung (15–17 %), die Tode (3,6) und die Siegquote auf Stufe 8 verfehlen die bisherigen Ziele, die Aufholquote liegt bei Seed 1 und 7001 knapp über 42 %.
+
+**Wahl der Werte.** Bei den bisherigen Faktoren 1,5 und 0,67 waren 1318 von 4621 / 1446 von 4697 / 1392 von 4652 Stürmen vorbereitet. „Kontert“ erreichte 31,70 / 32,32 / 31,59 Tage und verlor vorbereitet 25,87 / 26,39 / 26,43 Punkte. Die folgenden Einzelversuche mit `--setze` erreichten ebenfalls keines der beiden Ziele.
+
+| Änderung | Tage „kontert“ | Ø Verlust vorbereitet |
+|---|---|---|
+| `reserve_je_punkt=6` | 31,78 / 32,36 / 31,76 | 25,08 / 25,72 / 25,69 |
+| `reserve_untergrenze=2` | 31,75 / 32,45 / 31,77 | 25,24 / 25,31 / 25,55 |
+| `leitrolle_anteil=0.8,fuerst_neigung=0.8/0.8/0.8` | 31,54 / 31,74 / 31,29 | 26,19 / 26,97 / 26,59 |
+
+Die stärkere Neigung brachte nur 28,2–29,8 % vorbereitete Stürme. Mischung, Neigungen und Reserve bleiben bei 60 %, 50 %, 12 Stärke und 4 Punkten Untergrenze. Nur die Faktoren im Dreieck steigen bei Vorteil auf 2 und sinken bei Nachteil auf 0,5. Beide Einstellungen wurden vollständig und mit `--vergleich` gemessen. Mit den bisherigen Faktoren und `--ohne haltung` stimmen alle bisherigen CSV-Spalten im Kurzlauf und den drei Vollläufen bytegleich mit T57 überein.
+
+## 13. Dezember 2026 – Siedlungen (T59)
+
+Dorf und Stadt ersetzen die Versorgung aus allen Abschnitten. Der Fall der eigenen ersten Linie kostet 4 der 12 Versorgung je Tag. Nach dem Verlust von Stadt und Gestüt endet die Produktion. Vollläufe und Regelvergleiche mit 1.000 Welten je Kombination. Ohne Siedlungen stimmen Kurzlauf und alle drei vollständigen CSV-Dateien bytegleich mit T58 überein.
+
+Gemischte Strategie, Dauer und Aufholquote bei mittel auf Stufe 0, Siege bei stark. Klammern zeigen die Änderung gegenüber T58 und T45, bei Siegen in Prozentpunkten.
+
+| Seed | Front | Tage | Sieg 0 in % | Sieg 8 in % | Aufholquote in % |
+|---:|---|---:|---:|---:|---:|
+| 1 | wie_heute | 35,66 (−0,57 / −7,59) | 0,0 (0 / −3,0) | 3,1 (+0,8 / −18,9) | 43,7 |
+| 1 | faul | 29,83 (−0,02 / −13,41) | 0,0 (0 / −3,0) | 0,0 (0 / −22,0) | 45,7 |
+| 1 | kontert | 31,21 (−0,42 / −12,03) | 0,1 (+0,1 / −2,9) | 0,3 (−0,1 / −21,7) | 54,9 |
+| 7001 | wie_heute | 35,77 (−0,80 / −7,17) | 0,1 (+0,1 / −2,8) | 1,9 (+0,2 / −19,3) | 43,0 |
+| 7001 | faul | 29,37 (−0,15 / −13,58) | 0,0 (0 / −2,9) | 0,0 (0 / −21,2) | 40,7 |
+| 7001 | kontert | 31,23 (−0,54 / −11,71) | 0,0 (0 / −2,9) | 1,1 (+0,8 / −20,1) | 49,7 |
+| 20001 | wie_heute | 35,67 (−0,78 / −7,07) | 0,0 (0 / −2,9) | 1,9 (−0,7 / −21,2) | 43,7 |
+| 20001 | faul | 29,83 (−0,02 / −12,91) | 0,0 (0 / −2,9) | 0,0 (0 / −23,1) | 43,0 |
+| 20001 | kontert | 31,12 (−0,30 / −11,63) | 0,0 (0 / −2,9) | 0,2 (−0,3 / −22,9) | 48,4 |
+
+**Bisherige Ziele.** In Seed-Reihenfolge liegt „wie heute“ 15,8 (+0,3) / 17,6 (+0,8) / 16,0 (−0,4) % vor reiner Verteidigung und 31,8 (−1,3) / 32,2 (+0,1) / 32,5 (−0,5) % vor reiner Hölle, in Klammern die Änderung gegenüber T58 in Prozentpunkten. Dass Linien der Kirche keine Versorgung mehr kosten, schwächt den Vorsprung also kaum: Alle drei Strategien werden um 0,2 bis 0,9 Tage kürzer. Der Abstand von 30 % bleibt erreicht. Der Vorsprung von 20 % vor beiden Strategien, 4–6 Tode (je 3,6) und die Siegquote auf Stufe 8 bleiben verfehlt. Dauer und Siegquote auf Stufe 0 liegen im Ziel.
+
+**Aufholen.** Die mittlere Dauer sinkt bei allen Seeds unter 36 Tage. Damit genügt Tag 36 statt 37 zum Aufholen. Bei Seed 20001 kippt das Ziel von 41,4 auf 43,7 %. Von 350 zurückliegenden Welten erreichen 153 Tag 36, davon 127 Tag 37. Auch die beiden anderen Seeds überschreiten 42 %.
+
+**Siege.** Bei „wie heute“ steigen die Einsätze gegen den Fürsten auf Stufe 8 bei Seed 1 von 83 auf 95 und bei 7001 von 64 auf 77. Daraus werden 31 statt 23 und 19 statt 17 Siege. Bei 20001 sinken die Einsätze von 86 auf 71 und die Siege von 26 auf 19. Bei „kontert“ steigen sie bei 7001 von 25 auf 33 Einsätze und von 3 auf 11 Siege. Der Erfolgsanteil je Einsatz steigt dabei von 12 auf 33 %, mehr Einsätze erklären den Anstieg also nicht allein. Bei 3 gegen 11 Siegen in 1.000 Welten liegt der Unterschied bei etwa zwei Standardfehlern und damit nahe am Zufall. Auf Stufe 0 erklären je ein zusätzlicher Sieg bei drei bzw. zwei Einsätzen die beiden Anstiege. Der Vergleich schaltet Versorgung und Marsch vom Herkunftsort gemeinsam um, ihr Einzelbeitrag bleibt ungetrennt.
+
+**Frontziele.** „Kontert“ überlebt 4,63 / 6,34 / 4,31 % länger als „faul“. Vorbereitete Stürme kosten 27,28 / 26,70 / 26,45 Punkte gegenüber 32,97 / 33,53 / 32,74 bei „faul“. Beide Ziele bleiben verfehlt.
+
+## 13. Dezember 2026 – Gefangene und Budget des Fürsten (T60)
+
+Gefangene zählen in Menschen. Verschleppt werden an jedem Tag mit Durchbruchsschaden 5 % der nicht Evakuierten, beim Linienfall der Rest und die Hälfte des Rückzugsverlusts (10 Menschen je Stärkepunkt). Das Budget des Fürsten wächst je Tag um 0,5 + 0,5 × Gefangene / Anfangsvorrat. Befreite bringen Versorgung statt eines Trupps. Startwerte: 5.000 Gefangene zu Beginn, 0,02 Versorgung je Befreitem. Vollläufe und Regelvergleiche mit 1.000 Welten je Kombination. Mit `--ohne gefangene` stimmen Kurzlauf und alle drei vollständigen CSV-Dateien in den bisherigen Spalten mit T59 überein.
+
+Gemischte Strategie, Dauer und Aufholquote bei mittel auf Stufe 0, Siege bei stark. Klammern zeigen die Änderung gegenüber T59 und T45, bei Siegen in Prozentpunkten.
+
+| Seed | Front | Tage | Sieg 0 in % | Sieg 8 in % | Aufholquote in % |
+|---:|---|---:|---:|---:|---:|
+| 1 | wie_heute | 36,19 (+0,53 / −7,06) | 0,0 (0 / −3,0) | 0,1 (−3,0 / −21,9) | 39,1 |
+| 1 | faul | 29,78 (−0,05 / −13,46) | 0,0 (0 / −3,0) | 0,0 (0 / −22,0) | 42,9 |
+| 1 | kontert | 31,73 (+0,52 / −11,52) | 0,0 (−0,1 / −3,0) | 0,0 (−0,3 / −22,0) | 57,6 |
+| 7001 | wie_heute | 36,36 (+0,59 / −6,58) | 0,0 (−0,1 / −2,9) | 0,6 (−1,3 / −20,6) | 36,8 |
+| 7001 | faul | 29,66 (+0,29 / −13,28) | 0,0 (0 / −2,9) | 0,0 (0 / −21,2) | 43,5 |
+| 7001 | kontert | 31,70 (+0,47 / −11,24) | 0,0 (0 / −2,9) | 0,2 (−0,9 / −21,0) | 52,6 |
+| 20001 | wie_heute | 36,16 (+0,49 / −6,59) | 0,0 (0 / −2,9) | 0,5 (−1,4 / −22,6) | 41,8 |
+| 20001 | faul | 29,81 (−0,02 / −12,93) | 0,0 (0 / −2,9) | 0,0 (0 / −23,1) | 40,3 |
+| 20001 | kontert | 31,18 (+0,06 / −11,56) | 0,0 (0 / −2,9) | 0,0 (−0,2 / −23,1) | 52,8 |
+
+**Dauer und Siege.** Die Dauer verschiebt sich bei keiner Variante um mehr als 0,6 Spieltage, keine Siegquote steigt. Auf Stufe 8 sinken die Siege bei „wie heute“, weil der Fürst weniger Portale öffnet (3,11 statt 3,65 je Welt bei mittel auf Stufe 0) und der Held deshalb weniger schließt. Damit fehlen Taten für den Angriff auf den Fürsten: Die Einsätze gegen ihn fallen in Seed-Reihenfolge von 95 / 77 / 71 auf 11 / 28 / 9.
+
+**Bisherige Ziele.** „Wie heute“ liegt 18 / 19 / 18 % vor reiner Verteidigung und 33 % vor reiner Hölle. Die Aufholquote liegt bei „wie heute“ wieder im Ziel (39,1 / 36,8 / 41,8 % nach 43,7 / 43,0 / 43,7 %). Der Vorsprung von 20 %, 4–6 Tode (3,7 / 3,6 / 3,6) und die Siegquote auf Stufe 8 bleiben verfehlt, ebenso beide Frontziele: „Kontert“ überlebt 6,52 / 6,90 / 4,61 % länger als „faul“, vorbereitete Stürme kosten 26,52 / 25,85 / 26,79 Punkte gegenüber 32,93 / 33,55 / 33,28.
+
+**Gefangene je Welt** bei mittel, gemischt, Stufe 0, in Seed-Reihenfolge. Das Stärkeäquivalent ist die Stärke der Trupps, die aus der Versorgung der Befreiten entstehen können.
+
+| Front | Verschleppte | Befreite | Gefangene am Ende | Stärkeäquivalent |
+|---|---|---|---|---|
+| wie_heute | 5303 / 5276 / 5285 | 7111 / 7173 / 7263 | 3192 / 3103 / 3021 | 42,7 / 43,0 / 43,6 |
+| faul | 5124 / 5117 / 5118 | 6395 / 6348 / 6420 | 3729 / 3770 / 3698 | 38,4 / 38,1 / 38,5 |
+| kontert | 5473 / 5482 / 5463 | 6909 / 6899 / 6779 | 3565 / 3583 / 3684 | 41,5 / 41,4 / 40,7 |
+
+**Wirkung der Befreiung.** Gleiche Seeds mit und ohne `--ohne befreite`, mittel, gemischt, Stufe 0. Je Zelle mit / ohne Befreiung, Mittel der drei Seeds. Befreiungen senken die Zahl neuer Portale um rund ein Fünftel und die Zahl gleichzeitig offener um rund ein Viertel. Ohne Befreiung öffnet der Fürst mehr Portale als nach T59 (0,71 offen je Spieltag bei „wie heute“), weil der Vorrat nur wächst.
+
+| Front | Tage | Neue Portale je Welt | Offene Portale je Spieltag |
+|---|---|---|---|
+| wie_heute | 36,24 / 34,12 | 3,11 / 4,02 | 0,616 / 0,813 |
+| faul | 29,75 / 29,48 | 2,67 / 3,39 | 0,683 / 0,838 |
+| kontert | 31,54 / 30,09 | 2,85 / 3,55 | 0,648 / 0,819 |
+
+**Regelvergleich**, Seed 1, „wie heute“, mittel auf Stufe 0: Ohne Gefangene dauert die gemischte Welt 35,7 statt 36,2 Tage bei 44 statt 39 % Aufholquote. Ohne Befreite sinkt sie auf 34,1 Tage, der Vorsprung der gemischten Strategie von 18 auf 11 %.
+
+## 13. Dezember 2026 – Offiziere (T61)
+
+Ein erfolgreicher Einsatz des Bots in der Hölle findet in Tiefe 1 / 2 / 3 mit 10 / 17 / 30 % einen Offizier. Er zieht mit Tempo 2 vom Thron an einen Frontort und hebt dort die wirksame Stärke aller eigenen Trupps um 20 %, auch in der Reserve. Fällt seine Linie, liegt er wieder in Ketten und kehrt beim nächsten Fund zurück. Vollläufe und Regelvergleiche mit 1.000 Welten je Kombination.
+
+Gemischte Strategie, Dauer, Aufholquote und Funde bei mittel auf Stufe 0, Siege bei stark. Klammern zeigen die Änderung gegenüber demselben Stand mit `--ohne geister` und gegenüber T45, bei Siegen in Prozentpunkten. Für „wie heute“ und „faul“ ist das der Stand nach T60. „Kontert“ rechnet in beiden Läufen mit der korrigierten Verlegung aus dem Nachtrag zu T56.
+
+| Seed | Front | Tage | Sieg 0 in % | Sieg 8 in % | Aufholquote in % | Offiziersfunde je Welt |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | wie_heute | 36,58 (+0,39 / −6,67) | 0,0 (0 / −3,0) | 1,1 (+1,0 / −20,9) | 37,6 | 1,04 |
+| 1 | faul | 29,78 (0 / −13,46) | 0,0 (0 / −3,0) | 0,0 (0 / −22,0) | 41,5 | 0,84 |
+| 1 | kontert | 32,19 (+0,37 / −11,06) | 0,0 (0 / −3,0) | 0,0 (−0,1 / −22,0) | 46,5 | 0,95 |
+| 7001 | wie_heute | 36,58 (+0,23 / −6,36) | 0,0 (0 / −2,9) | 0,8 (+0,2 / −20,4) | 35,7 | 1,04 |
+| 7001 | faul | 29,52 (−0,14 / −13,42) | 0,0 (0 / −2,9) | 0,0 (0 / −21,2) | 38,8 | 0,84 |
+| 7001 | kontert | 32,04 (+0,37 / −10,90) | 0,0 (0 / −2,9) | 0,0 (0 / −21,2) | 45,7 | 0,91 |
+| 20001 | wie_heute | 36,32 (+0,17 / −6,42) | 0,0 (0 / −2,9) | 0,5 (0 / −22,6) | 35,9 | 1,00 |
+| 20001 | faul | 29,40 (−0,41 / −13,34) | 0,0 (0 / −2,9) | 0,0 (0 / −23,1) | 38,6 | 0,84 |
+| 20001 | kontert | 31,38 (+0,41 / −11,36) | 0,0 (0 / −2,9) | 0,1 (−0,1 / −23,0) | 45,6 | 0,84 |
+
+**Dauer.** Keine Variante verschiebt sich um mehr als 0,41 Spieltage. „Wie heute“ und „kontert“ halten bei allen Seeds länger, „faul“ bei zwei Seeds kürzer. Der Fundwurf verschiebt den Zufall der Welt ab dem ersten erfolgreichen Einsatz. Der Standardfehler der mittleren Änderung je Welt beträgt 0,2 bis 0,3 Tage.
+
+**Siege.** Auf Stufe 0 bleibt die Siegquote bei null. Auf Stufe 8 steigt sie bei „wie heute“ bei Seed 1 von 1 auf 11 und bei Seed 7001 von 6 auf 8 Siege je 1.000 Welten, bei Seed 20001 bleibt sie bei 5. Das starke Profil findet dort 2,8 Offiziere je Welt. Die Welt dauert damit 52,5 / 53,3 / 52,7 statt 51,7 / 51,3 / 51,4 Tage, und der Held sammelt 6,5 statt 6,3 bis 6,4 Taten. Den Fürsten greift er in 17 / 13 / 16 statt 9 / 17 / 7 Welten an. „Kontert“ siegt auf Stufe 8 gegenüber T60 mit 0,0 / 0,0 / 0,1 statt 0,0 / 0,2 / 0,0 %. Davon bringt der Nachtrag zu T56 +0,1 / −0,2 / +0,2 Punkte, die Offiziere −0,1 / 0 / −0,1. Der Anstieg bei Seed 20001 ist eine Welt von 1.000 und liegt im Rauschen. Auf Stufe 0 bleibt „kontert“ bei null.
+
+**Bisherige Ziele.** „Wie heute“ liegt 19,1 / 20,0 / 18,8 % vor reiner Verteidigung, auch Seed 7001 knapp unter 20 %, und 33 % vor reiner Hölle. Dauer, Aufholquote und Siegquote auf Stufe 0 liegen im Ziel. Verfehlt bleiben 4–6 Tode (3,7 / 3,6 / 3,7), die Siegquote auf Stufe 8 und beide Frontziele: „Kontert“ überlebt 8,07 / 8,54 / 6,73 % länger als „faul“, vorbereitete Stürme kosten 26,29 / 26,46 / 26,28 Punkte gegenüber 33,32 / 33,55 / 33,12.
+
+**Regelvergleich**, mittel auf Stufe 0, gemischt, alle Regeln / ohne Geister in Seed-Reihenfolge: „wie heute“ 36,6 / 36,2, 36,6 / 36,4 und 36,3 / 36,2 Tage, „kontert“ 32,2 / 31,8, 32,0 / 31,7 und 31,4 / 31,0, „faul“ 29,8 / 29,8, 29,5 / 29,7 und 29,4 / 29,8.
+
+**Regression.** Mit `--ohne geister` stimmen die bisherigen CSV-Spalten mit T60 überein: im Kurzlauf mit allen drei Varianten und in den Vollläufen für „wie heute“ und „faul“ bei allen drei Seeds. Für „kontert“ gilt das mit der Verlegung vor dem Nachtrag zu T56 ebenfalls bei allen drei Seeds. Mit allen neuen Regeln abgeschaltet (`--ohne "befestigungen,konter,sicht,reisezeit,haltung,siedlungen,gefangene,geister" --setze "reiter_tempo=1,reiter_erz=0,bot_verlegt=false"`) gleicht „wie heute“ im Kurzlauf und in allen drei Vollläufen bytegleich dem Stand vor T54.
+
+## 14. Dezember 2026 – Nachtrag zu T57: Mauerbau nach aktueller Haltedauer
+
+**Grund.** Review von T57. „Wie heute“ und „kontert“ wählten den Bauort nach der Haltedauer, die vor Verlegung, Konter und Haltung desselben Tages galt. Jetzt rechnen sie sie danach neu, wie die Zuweisung. Außerdem vergibt ein Linienfall Mauerplätze erst, wenn auch die Märsche gekürzt sind. So behält ein Bogenschütze, der dort hält, Vorrang vor Rückzug und Flüchtlingen.
+
+Stand nach T61, Vollläufe und Regelvergleiche mit 1.000 Welten je Kombination. Gemischte Strategie, Dauer, Vorsprung und Erz bei mittel auf Stufe 0, Siege bei stark. Vorsprung vor reiner Verteidigung und reiner Hölle. Klammern zeigen die Änderung gegenüber T61, bei Siegen in Prozentpunkten.
+
+| Seed | Front | Tage | Vorsprung in % | Sieg 0 in % | Sieg 8 in % | Erz für Bau / Reparatur / Reiter von Ertrag |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | wie_heute | 36,58 (0,00) | 19,1 / 32,2 | 0,0 (0) | 0,7 (−0,4) | 68,7 / 21,7 / 15,9 von 115,5 |
+| 1 | kontert | 32,18 (0,00) | 14,3 / 28,0 | 0,0 (0) | 0,0 (0) | 57,6 / 16,6 / 13,6 von 94,3 |
+| 7001 | wie_heute | 36,79 (+0,20) | 20,6 / 33,4 | 0,1 (+0,1) | 0,6 (−0,2) | 69,1 / 22,5 / 15,8 von 116,4 |
+| 7001 | kontert | 31,94 (−0,10) | 14,9 / 27,3 | 0,0 (0) | 0,1 (+0,1) | 57,1 / 17,0 / 13,4 von 93,8 |
+| 20001 | wie_heute | 36,42 (+0,10) | 19,2 / 32,9 | 0,0 (0) | 0,7 (+0,2) | 65,9 / 21,3 / 15,7 von 112,1 |
+| 20001 | kontert | 31,66 (+0,28) | 14,0 / 26,4 | 0,0 (0) | 0,1 (0) | 54,3 / 16,5 / 13,2 von 90,2 |
+
+**Wirkung.** Die Dauer ändert sich um höchstens 0,28 Tage, der Standardfehler der mittleren Änderung je Welt beträgt 0,08 bis 0,12 Tage. Die Bindung von Erz im Bau steigt bei „wie heute“ um 0,4 bis 1,1 Erz je Welt. „Faul“ baut nach festem Auftrag und bleibt in allen drei Vollläufen bytegleich.
+
+**Ziele.** „Wie heute“ liegt 19,1 / 20,6 / 19,2 % vor reiner Verteidigung, Seed 7001 erreicht jetzt 20 %. Verfehlt bleiben 4–6 Tode (3,67 / 3,65 / 3,71), die Siegquote auf Stufe 8 und beide Frontziele: „Kontert“ überlebt 8,05 / 8,21 / 7,68 % länger als „faul“, vorbereitete Stürme kosten 26,17 / 26,57 / 26,05 Punkte gegenüber 33,32 / 33,55 / 33,12.
+
+**Regelvergleich**, mittel auf Stufe 0, gemischt, alle Regeln in Seed-Reihenfolge: „wie heute“ 36,6 / 36,8 / 36,4 Tage, „kontert“ 32,2 / 31,9 / 31,7, „faul“ unverändert. Ohne Befestigungen bleiben alle Werte wie in T61.
+
+**Regression.** Der Stand vor dem Fix gleicht in allen Vollläufen bytegleich den Läufen zu T61. Mit `--ohne befestigungen` ist der Kurzlauf mit allen drei Varianten bytegleich mit dem Stand vor dem Fix.
+
+## 14. Dezember 2026 – Nachtrag zu T58: Haltung nach einem Regenerationstag
+
+**Grund.** Review von T58. Nach einem Regenerationstag setzte „kontert“ die Haltung erst am nächsten Tagesanfang neu. Lief ein Durchbruch während der Regeneration ab, blieb die Reserve bis dahin stehen und floss in Lagebild, Konter und Bauwahl des Folgetags ein. Jetzt setzt der Bot die Haltung auch nach einem Regenerationstag neu, wie nach jedem Einsatz.
+
+Vollläufe mit „kontert“ und Regelvergleich, je 1.000 Welten pro Kombination. Gemischte Strategie, Dauer und Vorsprung bei mittel auf Stufe 0, Siege bei stark. Klammern zeigen die Änderung gegenüber dem Stand vor dem Fix, bei Siegen in Prozentpunkten.
+
+| Seed | Tage | Vorsprung in % | Sieg 0 in % | Sieg 8 in % | Geänderte Welten |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 32,20 (+0,02) | 14,4 / 28,1 | 0,0 (0) | 0,0 (0) | 466 von 27.000 |
+| 7001 | 31,92 (−0,02) | 14,8 / 27,3 | 0,0 (0) | 0,1 (0) | 395 von 27.000 |
+| 20001 | 31,65 (−0,01) | 14,0 / 26,4 | 0,0 (0) | 0,1 (0) | 416 von 27.000 |
+
+**Wirkung.** Die mittlere Änderung je Welt liegt mit +0,022 / −0,017 / −0,010 Tagen innerhalb von etwa einem Standardfehler (0,018 / 0,031 / 0,012). „Wie heute“ und „faul“ setzen keine Haltung und bleiben im Lauf mit 200 Welten je Kombination bytegleich.
+
+**Ziele.** Beide Frontziele bleiben verfehlt: „Kontert“ überlebt 8,13 / 8,15 / 7,64 % länger als „faul“, vorbereitete Stürme kosten 26,16 / 26,64 / 26,04 Punkte gegenüber 33,32 / 33,55 / 33,12.
+
+**Regelvergleich**, „kontert“, Seed 1: Jede Zeile weicht höchstens um 0,1 Tage vom Stand vor dem Fix ab. Ohne Haltung, ohne Befestigungen und ohne Versorgung bleiben die Werte gleich.
+
+**Ursache des verfehlten Dauerziels.** Ohne Haltung überlebt „kontert“ 36,3 / 36,1 / 36,1 Tage, rund 21,8 / 22,4 / 22,8 % länger als „faul“ (29,8 / 29,5 / 29,4), und erfüllt das Ziel. Die Reserve, wie der Bot sie stellt, kostet ihn 4,1 / 4,2 / 4,5 Tage. Der Verlust entsteht bei den Einsätzen in der Hölle: Reine Verteidigung bleibt ohne Haltung gleich, reine Hölle gewinnt 3,2 / 2,9 / 2,6 Tage. Während eines Einsatzes in der Hölle stehen hinter jeder Mauer alle Trupps ohne Platz in der Reserve und fehlen täglich in der Verteidigung. Damit tritt das Gegenteil des Risikos „Reserve zu stark“ aus Plan 4d ein: Die Reserve verkürzt die Welten.
+
+## 14. Dezember 2026 – Zwischenprüfung von Teil 4d (T70)
+
+**Grund.** Prüfungen für Stufe A auf dem Stand des Kerns nach T69. Vollläufe mit `--front "wie_heute,faul,kontert"`, Regelvergleiche je Front und Läufe mit `--ohne befreite` bei mittel, gemischt, Stufe 0. Je 1.000 Welten pro Kombination, Seeds 1 / 7001 / 20001.
+
+**Regression.** T62 bis T69 ändern das Modell nicht. „Wie heute“ und „faul“ sind in allen drei Vollläufen bytegleich mit dem Nachtrag zu T57. „Kontert“ weicht nur in den 466 / 395 / 416 Welten ab, die der Nachtrag zu T58 geändert hat.
+
+Gemischte Strategie, Dauer und Aufholquote bei mittel auf Stufe 0, Siege bei stark. Klammern zeigen die Änderung gegenüber T45, bei Siegen in Prozentpunkten. Gegenüber den Nachträgen zu T57 und T58 ändert sich kein Wert.
+
+| Seed | Front | Tage | Sieg 0 in % | Sieg 8 in % | Aufholquote in % |
+|---:|---|---:|---:|---:|---:|
+| 1 | wie_heute | 36,58 (−6,67) | 0,0 (−3,0) | 0,7 (−21,3) | 38 |
+| 1 | faul | 29,78 (−13,46) | 0,0 (−3,0) | 0,0 (−22,0) | 41 |
+| 1 | kontert | 32,20 (−11,04) | 0,0 (−3,0) | 0,0 (−22,0) | 48 |
+| 7001 | wie_heute | 36,79 (−6,15) | 0,1 (−2,8) | 0,6 (−20,6) | 35 |
+| 7001 | faul | 29,52 (−13,42) | 0,0 (−2,9) | 0,0 (−21,2) | 39 |
+| 7001 | kontert | 31,92 (−11,02) | 0,0 (−2,9) | 0,1 (−21,1) | 51 |
+| 20001 | wie_heute | 36,42 (−6,32) | 0,0 (−2,9) | 0,7 (−22,4) | 37 |
+| 20001 | faul | 29,40 (−13,34) | 0,0 (−2,9) | 0,0 (−23,1) | 39 |
+| 20001 | kontert | 31,65 (−11,10) | 0,0 (−2,9) | 0,1 (−23,0) | 46 |
+
+**Verfehlte Zielwerte.** Bei „wie heute“ erfüllt sind Dauer, Abstand von 30 % (32 / 33 / 33 %), Aufholquote und Siegquote auf Stufe 0. Verfehlt sind:
+- der Vorsprung von 20 % vor reiner Verteidigung bei Seed 1 und 20001 (19,1 / 20,6 / 19,2 %, vor reiner Hölle 32 / 33 / 33 %),
+- 4–6 Tode je Welt (3,67 / 3,65 / 3,71),
+- die Siegquote des starken Profils auf Stufe 8 von 7–13 % (0,7 / 0,6 / 0,7 %),
+- beide Frontziele: „Kontert“ überlebt 8,13 / 8,15 / 7,64 % länger als „faul“ statt mindestens 10 %. Vorbereitete Stürme kosten 26,16 / 26,64 / 26,04 Punkte gegenüber 33,32 / 33,55 / 33,12 bei „faul“, also 79 % statt höchstens zwei Drittel.
+
+**Wirkung der Befreiung.** Gleiche Seeds mit und ohne `--ohne befreite`, mittel, gemischt, Stufe 0. Je Zelle mit / ohne Befreiung, Mittel der drei Seeds. Der Budgetzuwachs ist der rechnerische Zuwachs je Tag beim Endbestand der Gefangenen, 0,5 + 0,5 × Gefangene / 5.000, zu Beginn 1.
+
+| Front | Tage | Neue Portale je Welt | Offene Portale je Spieltag | Gefangene am Ende | Budgetzuwachs je Tag beim Endbestand |
+|---|---|---|---|---|---|
+| wie_heute | 36,59 / 34,51 | 3,16 / 4,08 | 0,618 / 0,821 | 3.076 / 10.370 | 0,81 / 1,54 |
+| faul | 29,57 / 29,26 | 2,65 / 3,39 | 0,700 / 0,854 | 3.731 / 10.182 | 0,87 / 1,52 |
+| kontert | 31,92 / 30,45 | 2,85 / 3,59 | 0,646 / 0,818 | 3.604 / 10.533 | 0,86 / 1,55 |
+
+Befreiungen senken die Zahl neuer Portale um 21 bis 23 % und die Zahl gleichzeitig offener um 18 bis 25 %. Mit Befreiung wächst das Budget am Ende langsamer als zu Beginn, ohne sie rund 1,5-mal so schnell. Portale bleiben auf der Karte verborgen.
+
+**Regelvergleich**, mittel auf Stufe 0, gemischt, Tage in Seed-Reihenfolge.
+
+| Variante | wie heute | faul | kontert |
+|---|---|---|---|
+| alle Regeln | 36,6 / 36,8 / 36,4 | 29,8 / 29,5 / 29,4 | 32,2 / 31,9 / 31,6 |
+| ohne Konter | 36,9 / 37,0 / 36,4 | 30,1 / 29,8 / 29,9 | 32,6 / 32,0 / 32,0 |
+| ohne Reisezeit | 38,0 / 37,6 / 37,1 | 29,8 / 29,6 / 29,4 | 31,2 / 31,0 / 31,0 |
+| ohne Befestigungen | 41,3 / 41,1 / 40,4 | 29,5 / 29,3 / 29,2 | 40,2 / 40,9 / 40,3 |
+| ohne Haltung | 36,6 / 36,8 / 36,4 | 29,8 / 29,5 / 29,4 | 36,3 / 36,1 / 36,1 |
+| ohne Siedlungen | 37,5 / 37,9 / 37,5 | 29,8 / 29,9 / 29,9 | 32,4 / 32,1 / 32,1 |
+| ohne Gefangene | 35,8 / 36,1 / 35,7 | 29,5 / 29,7 / 29,4 | 31,7 / 31,8 / 31,4 |
+| ohne Befreite | 34,5 / 34,6 / 34,4 | 29,3 / 29,3 / 29,2 | 30,4 / 30,6 / 30,3 |
+| ohne Geister | 36,2 / 36,2 / 36,1 | 29,8 / 29,7 / 29,8 | 31,8 / 31,6 / 31,0 |
+
+**Befund zu den Kriterien der Zwischenprüfung**, nur im Modell. Das Urteil über das Spiel trifft der Inhaber.
+- Konter: Ohne die Rollenfaktoren hält jede Variante gleich lang oder länger, „kontert“ um 0,1 bis 0,4 Tage. Die Faktoren bringen dem Bot keinen Vorsprung.
+- Verlegen: Ohne Reisezeit hält „wie heute“ 0,7 bis 1,4 Tage länger, „kontert“ 0,6 bis 1,0 Tage kürzer.
+- Mauer: Mit der früheren Befestigung statt der Mauer hält „wie heute“ 4,0 bis 4,7 Tage länger, „kontert“ 8,0 bis 9,0.
+- Reserve: Sie kostet „kontert“ 4,1 bis 4,5 Tage (Ursache im Nachtrag zu T58).
+- Hölle: Befreiung bringt „wie heute“ 2,1 Tage, Offiziere 0,3 bis 0,6.
+
+## 14. Dezember 2026 – Eichung nach der Zwischenprüfung (T71)
+
+**Ergebnis.** Alle neun Prüfungen aus Plan 1b sind bei jedem Seed erfüllt. Der Kern aus T70 verfehlte den Strategievorsprung, die Todeszahl, die Siegquote auf Stufe 8 und beide Frontziele. Geändert sind nur Werte in `sim/sim_werte.gd`. Der gefangenenabhängige Budgetanteil bleibt bei 0,5.
+
+| Wert | T70 | T71 | Zweck |
+|---|---:|---:|---|
+| `grunddruck` | 85 | 78 | Mehr Zeit für Einsätze und Taten |
+| `portal_druck` | 25 | 28 | Offene Portale kosten mehr, reine Verteidigung verliert Boden |
+| `fuerst_budget_fest` | 0,5 | 0,6 | Mehr Gelegenheiten, Portale zu schließen |
+| `taten_fuer_sieg` | 11 | 9 | Der Fürst wird auf Stufe 8 häufiger erreichbar |
+| `kraft_tod` | `1 − 0,92^0,25` (≈ 0,02063) | 0,012 | Jede Stufe senkt die Todeschance weniger stark |
+| `reserve_je_punkt` | 12 | 2 | Weniger gewichtete Stärke je eingespartem Linienpunkt |
+| `reserve_untergrenze` | 4 | 0,5 | Größere Entlastung bei vorbereiteten Stürmen |
+
+**Vollläufe.** 1.000 Welten je Kombination mit `--front "wie_heute,faul,kontert"`. Bei „wie heute“ gelten Dauer, Tode und Aufholquote für mittel/gemischt auf Stufe 0. Der Vorsprung vor reiner Hölle ist zugleich der größte Strategieabstand. Siegquoten für stark/gemischt. Auf Stufe 0 siegt „schwach“ nie und „mittel“ höchstens in 0,1 % der Welten.
+
+| Seed | Tage | Tode | Aufholquote | Vor Verteidigung | Vor Hölle | Sieg 0 | Sieg 8 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 39,131 | 4,153 | 35 % | 23,24 % | 34,55 % | 0,6 % | 8,4 % |
+| 7001 | 39,054 | 4,127 | 39 % | 22,44 % | 34,73 % | 0,7 % | 9,0 % |
+| 20001 | 38,385 | 4,112 | 38 % | 21,90 % | 31,72 % | 0,4 % | 9,5 % |
+
+**Frontziele.** Mittel/gemischt auf Stufe 0. Linienpunkte je vorbereitetem Sturm bei „kontert“ gegenüber allen Stürmen bei „faul“.
+
+| Seed | Tage kontert | Tage faul | Vorsprung | Punkte kontert | Punkte faul | Anteil |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 35,638 | 31,579 | 12,85 % | 19,356 | 33,398 | 57,95 % |
+| 7001 | 35,305 | 31,163 | 13,29 % | 19,581 | 33,411 | 58,61 % |
+| 20001 | 35,346 | 31,462 | 12,35 % | 20,181 | 32,957 | 61,23 % |
+
+**Regelvergleich.** `--vergleich` mit denselben Fronten und 1.000 Welten je Kombination. Spieltage bei mittel/gemischt auf Stufe 0 in der Reihenfolge 1 / 7001 / 20001.
+
+| Variante | wie heute | faul | kontert |
+|---|---|---|---|
+| alle Regeln | 39,1 / 39,1 / 38,4 | 31,6 / 31,2 / 31,5 | 35,6 / 35,3 / 35,3 |
+| ohne kurze Front | 35,5 / 35,9 / 35,9 | 29,4 / 28,9 / 28,8 | 32,0 / 31,7 / 31,9 |
+| ohne Flüchtlinge | 36,0 / 36,2 / 36,0 | 28,9 / 28,7 / 28,7 | 32,7 / 32,5 / 32,3 |
+| ohne Rivalen | 35,9 / 35,8 / 35,6 | 30,1 / 29,8 / 30,1 | 32,5 / 32,1 / 32,2 |
+| ohne Versorgung | 35,0 / 34,6 / 34,5 | 31,9 / 31,5 / 31,7 | 33,4 / 33,5 / 33,2 |
+| ohne Befreite | 36,3 / 36,5 / 36,0 | 31,0 / 30,7 / 30,8 | 33,5 / 33,0 / 33,2 |
+| ohne Ausrüstung | 38,1 / 37,9 / 38,0 | 31,1 / 30,9 / 31,2 | 34,2 / 34,4 / 34,4 |
+| ohne Reisezeit | 39,7 / 40,0 / 39,8 | 31,6 / 31,3 / 31,4 | 35,1 / 34,8 / 34,3 |
+| ohne Konter | 39,3 / 39,2 / 38,8 | 31,5 / 31,5 / 31,8 | 36,0 / 35,5 / 35,4 |
+| ohne Sicht | 39,2 / 39,4 / 38,8 | 31,6 / 31,2 / 31,5 | 35,3 / 35,3 / 35,1 |
+| ohne Befestigungen | 43,0 / 43,1 / 42,9 | 31,1 / 31,2 / 31,1 | 43,2 / 43,0 / 42,4 |
+| ohne Haltung | 39,1 / 39,1 / 38,4 | 31,6 / 31,2 / 31,5 | 38,7 / 38,6 / 38,2 |
+| ohne Siedlungen | 40,1 / 39,6 / 39,6 | 31,9 / 31,5 / 31,7 | 36,5 / 36,1 / 35,7 |
+| ohne Gefangene | 38,4 / 38,2 / 38,4 | 31,4 / 31,6 / 31,3 | 35,4 / 35,2 / 35,1 |
+| ohne Geister | 38,2 / 38,4 / 38,3 | 31,4 / 31,6 / 31,5 | 34,4 / 35,2 / 34,8 |
+
+„Kontert“ erfüllt beide Frontziele. Ohne Haltung überlebt er trotzdem rund drei Tage länger. Auch ohne Rollenfaktoren hält er bei allen drei Seeds etwas länger.
+
+**Regression.** Mit den sieben alten Werten über `--setze` stimmen der Kurzlauf und alle drei vollständigen CSV-Dateien bytegleich mit T70 überein.

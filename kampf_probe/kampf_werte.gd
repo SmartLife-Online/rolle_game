@@ -322,9 +322,16 @@ var brecher_hieb_schaden: float = 15.0
 var brecher_hieb_rueckstoss: float = 4.0
 var brecher_hieb_abklingzeit: float = 1.0
 
+## Ein Glutwächter ersetzt in einem Höllenraum zwei Brecher. Er teilt deren
+## Ankündigungen, Reichweiten, Laufwege und Abklingzeiten.
+var glutwaechter_leben: float = 300.0
+var glutwaechter_schaden: float = 42.0
+var glutwaechter_hieb_schaden: float = 22.0
+var glutwaechter_hoehe: float = 3.25
+
 # --- Hexer: schwach, zaubert aus der Ferne ---------------------------------
 # Der Hexer hält Abstand zum Helden und wirkt aus der Ferne einen Zauber. Der
-# Zauber braucht seine Wirkzeit: Eine grüne Linie am Boden wächst vom Hexer zum
+# Zauber braucht seine Wirkzeit: Eine goldene Linie am Boden wächst vom Hexer zum
 # Helden. Erreicht sie ihn, trifft der Zauber. Jeder Treffer am Hexer bricht ihn
 # ab, dann beginnt der Hexer von vorn. Einen anderen Fernangriff hat er nicht.
 
@@ -463,6 +470,21 @@ var hoelle_energie_je_staerke: float = 0.125
 ## Zahlenmodell (beute und beute_streuung in sim_werte.gd).
 var hoelle_erz_chance: float = 0.25
 var hoelle_erz_je_staerke: float = 0.5
+## Gefangene in Ketten sind ein Fund: Mit dieser Chance liegt eine Gruppe in
+## einem Raum. Betritt der Held ihn, umfasst sie diesen Anteil der Gefangenen
+## zu Einsatzbeginn, gerundet und mindestens einen Menschen, höchstens die noch
+## nicht vergebenen. Je Einheit Beute befreien die ersten drei Reihen damit
+## etwa so viele Menschen wie ein erfolgreicher Einsatz der Tiefe 1 im Zahlenmodell
+## (befreiung_anteil und beute in sim_werte.gd). Die Karte würfelt den Fund,
+## die Größe der Gruppe legt der Einsatz fest (spiel/hoellen_einsatz.gd).
+var hoelle_gefangene_chance: float = 0.25
+var hoelle_gefangene_anteil: float = 0.12
+## Ein Offizier in Ketten ist ein sehr seltener Fund: Mit dieser Chance liegt
+## einer in einem Raum, je Einsatz zeigt sich höchstens einer. Ein Einsatz der
+## Tiefe 1 mit 6 bis 7 Räumen findet damit in etwa 9 bis 10 % einen, das Zahlenmodell
+## in 10 % der erfolgreichen Einsätze (offizier_chance in sim_werte.gd).
+## Ohne Geister (SimWerte.geister) zeigt sich keiner.
+var hoelle_offizier_chance: float = 0.015
 var hoelle_heilung_nach_raum: float = 15.0
 ## Chance eines Raums auf einen Gegenstand: in Reihe 0 diese, in jeder Reihe
 ## dahinter diese mehr, höchstens 1. Die Räume der ersten drei Reihen bringen
@@ -480,7 +502,7 @@ var ritual_radius: float = 4.5
 ## Dauer ohne Beute und Funde, dazu ritual_dauer_je_beute je Einheit getragener Beute, Energie wie Erz.
 var ritual_grunddauer: float = 20.0
 var ritual_dauer_je_beute: float = 4.0
-## Dazu je getragenem Fund, so viel wie 2 Einheiten Beute.
+## Dazu je getragenem Fund, je Gruppe Befreiter und je befreitem Offizier, so viel wie 2 Einheiten Beute.
 var ritual_dauer_je_fund: float = 8.0
 var ritual_wellen_abstand: float = 8.0
 var ritual_imps_je_welle: int = 3
@@ -493,6 +515,9 @@ var ritual_hexer_jede_welle: int = 3
 # Für den Verteidigungseinsatz (spiel/verteidigungs_einsatz.gd) in der Arena
 # oben. Der Held hält den Kreis in der Raummitte gegen Wellen, wie im
 # Rückkehr-Ritual: Die Zeit läuft nur, solange er im Kreis steht.
+# Die Stückzahlen unten gelten für ein ausgewogenes Heer. Der Einsatz gewichtet
+# jede Art mit dem Anteil ihrer Rolle am Heer des Durchbruchs mal 3: Bei 60 %
+# Brechern kommen 1,8-mal so viele Brecher (Einsatz._halte()).
 
 ## Wie ritual_radius.
 var verteidigung_radius: float = 4.5
@@ -520,12 +545,12 @@ var geraeusch_dateien: Dictionary[String, String] = {
 	"ausweichen": "res://assets/geraeusche/dropLeather.ogg",
 	"ankuendigung": "res://assets/geraeusche/lowFrequency_explosion_001.ogg",
 	# Die drei Beschwörungen wechseln sich bei jedem Zauberbeginn ab.
-	"zauber_wirken": "res://assets/geraeusche/hexer/wirken1.wav",
-	"zauber_wirken_2": "res://assets/geraeusche/hexer/wirken2.wav",
-	"zauber_wirken_3": "res://assets/geraeusche/hexer/wirken3.wav",
-	"zauber_entladen": "res://assets/geraeusche/hexer/entladen.wav",
-	"zauber_abbruch": "res://assets/geraeusche/hexer/abbruch.wav",
-	"hexer_abprall": "res://assets/geraeusche/hexer/abprall.wav",
+	"zauber_wirken": "res://assets/geraeusche/glutkrone/wirken1.wav",
+	"zauber_wirken_2": "res://assets/geraeusche/glutkrone/wirken2.wav",
+	"zauber_wirken_3": "res://assets/geraeusche/glutkrone/wirken3.wav",
+	"zauber_entladen": "res://assets/geraeusche/glutkrone/feuerstrahl.wav",
+	"zauber_abbruch": "res://assets/geraeusche/glutkrone/abbruch.wav",
+	"hexer_abprall": "res://assets/geraeusche/glutkrone/abprall.wav",
 	"hexer_hieb": "res://assets/geraeusche/hexer/hieb.wav",
 	"hexer_schmerz": "res://assets/geraeusche/hexer/schmerz.wav",
 	"hexer_tod": "res://assets/geraeusche/hexer/tod.wav",
@@ -540,7 +565,8 @@ var lautstaerke_db: float = -4.0
 ## Die CC0-Figur aus T08 (Plan B) steht unter
 ## "res://assets/figuren/universal_base_characters_standard/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf"
 ## und braucht held_figur_groesse = 1.
-var held_figur: String = "res://assets/figuren/held_nachhut/held_nachhut.scn"
+const HELD_NACHHUT: String = "res://assets/figuren/held_nachhut/held_veteran.scn"
+var held_figur: String = HELD_NACHHUT
 ## Eigenes Netz mit Ursprung im Griff und Spitze auf +X. Ein leerer Pfad
 ## lässt die einfache Klinge an der Hand.
 var held_schwert: String = "res://assets/waffen/letzte_wacht/letzte_wacht.res"
@@ -597,35 +623,35 @@ var held_figur_drehen: float = 20.0
 
 # --- Figuren der Gegner -------------------------------------------------
 
-## Der Imp nutzt eine fertige Szene. Die FBX-Figuren richtet
+## Die Gegner nutzen fertige Szenen. Die ursprünglichen FBX-Figuren richtet
 ## werkzeuge/figuren_einrichten.gd ein. Leer bedeutet Grundformen. Fehlt die
 ## Figur oder ein Clip, bleibt die Art aus Grundformen. Die Clips kommen aus
-## held_bibliotheken. Die Kollision folgt weiter imp_radius, brecher_radius
+## held_bibliotheken und beim Imp zusätzlich aus imp_bibliothek.
+## Die Kollision folgt weiter imp_radius, brecher_radius
 ## und hexer_radius, die Größe ist der Maßstab gegenüber der Datei wie bei
 ## held_figur_groesse. Herkunft und Lizenz jeder Datei gehören in
 ## assets/QUELLEN.md.
-var imp_figur: String = "res://assets/figuren/imp_glut/imp_glut.scn"
+var imp_figur: String = "res://assets/figuren/imp_glut/imp_jagd.scn"
+var imp_bibliothek: String = "res://assets/figuren/imp_glut/imp_jagd.res"
 var imp_figur_groesse: float = 1.2
-var brecher_figur: String = "res://assets/figuren/brecher_tripo/brecher_tripo_p2.fbx"
-var brecher_figur_groesse: float = 2.2
-var hexer_figur: String = "res://assets/figuren/hexer_tripo/hexer_tripo_p2.fbx"
+var brecher_figur: String = "res://assets/figuren/brecher_basalt/brecher_basalt.scn"
+var brecher_figur_groesse: float = 2.35
+var glutwaechter_figur: String = "res://assets/figuren/glutwaechter_schmelze/schmelze.scn"
+var glutwaechter_figur_groesse: float = 2.95
+var hexer_figur: String = "res://assets/figuren/hexer_glutkrone/hexer_glutkrone.scn"
 var hexer_figur_groesse: float = 1.9
 ## Clip je Rolle als "bibliothek/clip". Die Rolle folgt aus Gegner.Zustand.
-## Behelf aus T17: Sprungangriff aus Jump_Start, beschleunigt. Der
-## Sprungangriff "Jump Attack" aus Mixamo spielt nicht am Platz und ist
-## verworfen, die anderen bietet Mixamo nicht "In Place" an
-## (docs/technischer-test.md, T21). Der Bodenschlag kommt aus Mixamo (T20),
-## sein Behelf aus T17 war "ual1/Sword_Attack" mit Tempo 0,5. Die Bewegungen
-## aus Tripo sind verworfen (docs/technischer-test.md, T18).
+## Die eigenen Imp-Clips aus T83 spielen am Platz. Die Bewegung bestimmt
+## weiterhin der Ansturm. Der Bodenschlag kommt aus Mixamo (T20).
 ## Der Brecher hat keine Rolle angriff, sein Schlag fällt am Ende der
 ## Ankündigung. Die Rolle hieb ist der normale Angriff aus der Nähe (T30).
 var imp_clips: Dictionary[String, String] = {
-	"stehen": "ual1/Idle",
+	"stehen": "imp/Lauern",
 	"laufen": "ual1/Sprint",
-	"ankuendigen": "ual1/Crouch_Idle",
-	"angriff": "ual1/Jump_Start",
+	"ankuendigen": "imp/Ausholen",
+	"angriff": "imp/Anspringen",
 	"hieb": "ual2/Zombie_Scratch",
-	"erholen": "ual1/Jump_Land",
+	"erholen": "imp/Landen",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual2/Hit_Knockback",
 }
@@ -646,9 +672,7 @@ var brecher_clips: Dictionary[String, String] = {
 ## und brecher_hieb_ausholen vorn. Die Spielregeln ändern sich dadurch
 ## nicht.
 var imp_clip_tempo: Dictionary[String, float] = {
-	"ual1/Jump_Start": 2.0,
 	"ual2/Zombie_Scratch": 2.0,
-	"ual1/Jump_Land": 1.8,
 	"ual2/Hit_Knockback": 2.8,
 }
 var brecher_clip_tempo: Dictionary[String, float] = {
@@ -689,7 +713,12 @@ var gegner_ueberblenden: float = 0.05
 ## wirkt. Beim Brecher gleitet der Schlag so in die Pause danach. Der Hexer hebt
 ## den Arm so zum Zauber und senkt ihn danach. In die Rolle treffer wechselt er
 ## hart: Das zeigt den abgebrochenen Zauber.
-var imp_rollen_ueberblenden: Dictionary[String, float] = {}
+var imp_rollen_ueberblenden: Dictionary[String, float] = {
+	"stehen": 0.12,
+	"ankuendigen": 0.16,
+	"angriff": 0.075,
+	"erholen": 0.10,
+}
 var brecher_rollen_ueberblenden: Dictionary[String, float] = {
 	"erholen": 0.4,
 }
@@ -698,8 +727,7 @@ var hexer_rollen_ueberblenden: Dictionary[String, float] = {
 	"stehen": 0.3,
 }
 ## Rollen, bei deren Beginn ein Clip weiterspielt, den schon die Rolle davor
-## spielt. So liefe ein Clip über Ankündigung und Sprung des Imps (T21). Mit
-## dem Behelf wirkt der Eintrag nicht, beide Rollen haben eigene Clips. Ohne
+## spielt. Ankündigung und Sprung des Imps haben derzeit eigene Clips. Ohne
 ## Eintrag beginnt ein geteilter Clip beim Wechsel der Rolle von vorn, beim
 ## Helden immer.
 var imp_rollen_weiterspielen: Array[String] = ["angriff"]

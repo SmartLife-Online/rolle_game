@@ -193,3 +193,81 @@ In der Spielkamera sind die Glut an Schultern und Rücken und die rote Sprungmar
 ## 12. Dezember 2026, Gesicht des Imps (T77, Sichtprüfung)
 
 In der Nahaufnahme sind die dunklen Pupillen, die gefletschten Fangzähne und der Glutriss über dem Auge erkennbar. Aus der Spielkamera prägen vor allem Hörner und glühende Schultern die Figur. Die Kampfwerte bleiben gleich.
+
+## 12. Dezember 2026, Brecher mit Basaltpanzer (T78, Sichtprüfung)
+
+Aus der Spielkamera heben sich die breiten Schultern und glühenden Unterarme von den schmalen Imps ab. Der orange Warnkreis bleibt beim Ausholen sichtbar, der angehobene Arm reicht dabei zeitweise über den Lebensbalken. Der Maßstab steigt von 2,2 auf 2,35, Kollision und Kampfwerte bleiben gleich.
+
+Der Inhaber fand das erste Gesicht zu wenig bedrohlich. In der Nahaufnahme des neuen Kopfes liegen die Glutaugen tief unter den Stirnplatten. Die langen oberen Fangzähne und der breite Unterkiefer bleiben beim Gehen sichtbar.
+
+## 12. Dezember 2026, Kiefer des Brechers (T78, Sichtprüfung)
+
+Das kantige Kinn mit dem Glutriss geht auf beiden Seiten in den Unterkiefer über. In vier Posen beim Ausholen und zwei beim Sturz überschneidet sich das Maul mit Schulter oder Brust. Aus der Spielkamera fällt das nicht auf.
+
+Der Inhaber hat das Gesicht des Brechers einschließlich Mund und Kinn abgenommen.
+
+## 12. Dezember 2026, Glutwächter in der Hölle (T79, Sichtprüfung)
+
+Beim Ausholen stehen die beiden glühenden Fächer über dem orangefarbenen Warnkreis. Von der Seite verdecken sich die Flügelplatten teilweise. Startwerte sind 300 Leben, 42 Schaden beim Bodenschlag und 22 beim Hieb.
+
+Der Inhaber lehnt das Aussehen des ersten Glutwächters ab.
+
+## 12. Dezember 2026, Hexer mit Seelenlicht (T80, Sichtprüfung)
+
+Die gebrochene Krone umrahmt die Kapuze. Beim Wirken verdeckt die Kugel die Fingerspitzen der linken Hand, die grüne Linie am Boden bleibt sichtbar. Maßstab und Kampfwerte sind unverändert.
+
+Der Inhaber hat Seelenlicht als Grundlage für die glutrote Fassung in T84 gewählt.
+
+## 12. Dezember 2026, Armglut des Brechers (T88, Sichtprüfung)
+
+Beim Ausholen heben sich die glühenden Unterarme und Fäuste von den matten Schulterplatten ab. Aus der Spielkamera bleibt der Warnkreis gut sichtbar, die helleren Hornrippen sind vor allem aus der Nähe zu erkennen. Maßstab und Kampfwerte sind unverändert.
+
+Der Inhaber hat das überarbeitete Erscheinungsbild des Brechers einschließlich der Armglut beim Bodenschlag abgenommen.
+
+## 12. Dezember 2026, lauernder Imp (T83, Sichtprüfung)
+
+Zwischen Brecher und Glutwächter fällt der angreifende Imp durch die tiefe Hocke und die gemeinsam aufleuchtenden Risse auf. Aus der Spielkamera zeigt die rote Linie die Sprungrichtung am deutlichsten, die vorgestreckten Klauen erkennt man vor allem aus der Nähe. Maßstab und Kampfwerte sind unverändert.
+
+Geänderte Werte: `imp_figur` lädt `imp_jagd.scn`. Neu ist `imp_bibliothek` mit `imp_jagd.res`. Die Rollen `stehen`, `ankuendigen`, `angriff` und `erholen` spielen `imp/Lauern`, `imp/Ausholen`, `imp/Anspringen` und `imp/Landen`. Die Tempi für `Jump_Start` und `Jump_Land` entfallen. `imp_rollen_ueberblenden` blendet in diese Rollen über 0,12, 0,16, 0,075 und 0,10 s.
+
+Der Inhaber hat das überarbeitete Erscheinungsbild des Imps mit der lauernden Haltung und den verteilten Glutrissen abgenommen.
+
+## 12. Dezember 2026, Vergleich der Hexer (T82, Sichtprüfung)
+
+Hörner und orange Glutrisse verbinden Aschenglut optisch mit Imp und Brecher. Aus der Spielkamera hebt sich Seelenlicht durch die türkisfarbene Haut stärker von den Imps ab. Die grüne Zauberkugel und die Ziellinie bleiben bei beiden sichtbar, die Kampfwerte sind unverändert.
+
+## 12. Dezember 2026, Montur der Nachhut (T81, Sichtprüfung)
+
+Das breite rote Tuch hebt sich beim Laufen, schwingt beim Halt nach und macht den Helden auch von hinten zwischen den Imps erkennbar. Auf dem orangefarbenen Warnkreis zeichnen sich die dunklen Platten mit den kühlen Lichtkanten ab. Maßstab und Kampfwerte sind unverändert.
+
+Der Inhaber hat das Erscheinungsbild des Helden mit der überarbeiteten Montur der Nachhut abgenommen.
+
+## 12. Dezember 2026, Hexer mit Glutkrone (T84, Sichtprüfung)
+
+Der helle Kern der Ziellinie bleibt neben den roten Sprungflächen der Imps erkennbar. Aus der Spielkamera fallen Kugel und Glutkrone auf, die einzelnen Flammen und Gravuren erkennt man vor allem aus der Nähe. Die Kampfwerte sind unverändert.
+
+## 12. Dezember 2026, Glutwächter mit Lederschwingen (T85, Sichtprüfung)
+
+Das Kantenlicht auf Ebene 5 hebt Hörner und Schulterplatte bei der Sicht von oben hervor. Beim Ausholen bleibt der orange Warnkreis vor den Schwingen sichtbar. Kampfwerte und Raumverteilung sind unverändert.
+
+Geänderte Werte: `glutwaechter_figur` lädt `glutwaechter_schmelze/schmelze.scn` statt `glutwaechter/glutwaechter.scn`. `glutwaechter_figur_groesse` ist 2,95.
+
+## 12. Dezember 2026, Glutrisse an den Schwingen (T89, Sichtprüfung)
+
+Die Glutrisse reichen von der Wirbelsäule bis in beide Flügel. Aus der Spielkamera sind die flackernden Spitzen und die dunklen Lederflächen getrennt erkennbar. Die Funken bleiben beim Bodenschlag außerhalb der Mitte des Warnkreises.
+
+## 12. Dezember 2026, Dämonenmagie der Glutkrone (T86, Hörprüfung)
+
+In der Aufnahme der Kampf-Probe sind die drei Silben der Beschwörung auch in Mono zu hören. Vor dem Strahl wird es für rund 140 Millisekunden still, an der Säule folgt ein Splittern und beim Abbruch verstummt der Ruf mit einem kurzen Kehlgeräusch. Wirkzeit, Schaden und Lautstärkeeinstellungen sind unverändert.
+
+Geänderte Werte: `geraeusch_dateien` lädt `zauber_wirken`, `zauber_wirken_2`, `zauber_wirken_3`, `zauber_entladen`, `zauber_abbruch` und `hexer_abprall` aus `assets/geraeusche/glutkrone/` statt aus `hexer/`.
+
+Dem Inhaber gefällt der Klang der Beschwörung.
+
+## 12. Dezember 2026, Entladung des Feuerstrahls (T87, Hörprüfung)
+
+Beim Abfeuern setzt der scharfe Riss mit dem ersten sichtbaren Bild des Strahls ein. Der tiefe Feuerstoß folgt dem Treffergeräusch, der Hall klingt dahinter ab. Bei fünf gleichzeitigen Strahlen beträgt der Spitzenpegel der Aufnahme `feuerstrahl_fuenf_hexer.wav` −3,6 dBTP.
+
+Geänderte Werte: `geraeusch_dateien` lädt `zauber_entladen` aus `assets/geraeusche/glutkrone/feuerstrahl.wav` statt aus `glutkrone/entladen.wav`.
+
+Der Inhaber ist mit dem Klang der Entladung einverstanden.

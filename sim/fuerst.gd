@@ -1,8 +1,9 @@
 class_name Fuerst
 extends Entscheider
 ## Der Dämonenfürst. Er sammelt Heere vor einem Abschnitt, lässt sie stürmen
-## und öffnet Portale mit einem Budget, das langsam nachwächst. Die Aufstellung
-## der Menschen kennt er nur mit Verzögerung.
+## und öffnet Portale mit einem Budget, das langsam nachwächst. Mit jedem Schub
+## mischt er die Rollen seiner Heere neu. Die Aufstellung der Menschen kennt er
+## nur mit Verzögerung.
 
 ## Persönlichkeitsgewichte. Jede Welt bekommt zufällig eine davon.
 const PERSOENLICHKEITEN: Dictionary = {
@@ -10,6 +11,9 @@ const PERSOENLICHKEITEN: Dictionary = {
 	"listig": {"sturm": 1.0, "portal": 1.5, "schwaeche": 1.6, "treue": 0.3, "ruhe": 0.2},
 	"geduldig": {"sturm": 0.7, "portal": 0.9, "schwaeche": 0.9, "treue": 1.2, "ruhe": 0.3},
 }
+## Leitrolle, zu der eine Persönlichkeit neigt: Brecher oder Hexer. Der listige
+## Fürst neigt zum Konter gegen die Aufstellung der Menschen (neigung()).
+const NEIGUNGEN: Dictionary[String, String] = {"aggressiv": "fussvolk", "geduldig": "fernkampf"}
 
 var persoenlichkeit: String
 var budget: float
@@ -28,7 +32,7 @@ func _init(welt_rng: RandomNumberGenerator, werte: SimWerte, name_persoenlichkei
 ## Ein Tag des Fürsten: Budget wächst nach, dann eine Entscheidung.
 func handle(welt: Welt) -> void:
 	var werte: SimWerte = welt.werte
-	budget += werte.fuerst_budget_je_tag
+	budget += welt.budgetzuwachs()
 	var wahl: Option = waehle(welt, optionen(welt))
 	if wahl.ziel < 0:
 		return
@@ -43,7 +47,7 @@ func handle(welt: Welt) -> void:
 			abschnitt.sturm_tage = werte.sturm_dauer
 			abschnitt.sturm_druck = abschnitt.aufmarsch * werte.sturm_wirkung
 			abschnitt.aufmarsch = 0.0
-			welt.front.oeffne_durchbruch(abschnitt)
+			welt.front.oeffne_durchbruch(abschnitt, true)
 		"portal":
 			abschnitt.portale += 1
 			budget -= werte.portal_kosten
@@ -85,9 +89,58 @@ func bewerte(welt: Welt, option: Option) -> float:
 ## Lagebild. Etwa 0,8 bei einer frischen, gut besetzten Linie bis über 2.
 func schwaeche(welt: Welt, nummer: int) -> float:
 	var bild: PackedFloat32Array = welt.lagebild_vor(welt.werte.fuerst_verzoegerung)
-	var staerke: float = bild[nummer * 2]
-	var zustand: float = bild[nummer * 2 + 1]
+	var staerke: float = bild[nummer * Welt.LAGEBILD_WERTE]
+	var zustand: float = bild[nummer * Welt.LAGEBILD_WERTE + 1]
 	return welt.grunddruck() / maxf(staerke, 1.0) * (1.5 - zustand / 200.0)
+
+
+## Die Leitrolle, zu der der Fürst vor diesem Abschnitt neigt. Der listige
+## kontert die stärkste Rolle der Menschen dort, wie er sie aus seinem
+## verzögerten Lagebild kennt. Leer bei Gleichstand und ohne eigene Trupps.
+func neigung(welt: Welt, nummer: int) -> String:
+	if NEIGUNGEN.has(persoenlichkeit):
+		return NEIGUNGEN[persoenlichkeit]
+	var bild: PackedFloat32Array = welt.lagebild_vor(welt.werte.fuerst_verzoegerung)
+	var rollen: Array[String] = SimWerte.ROLLEN
+	var staerkste: int = -1
+	var hoechste: float = 0.0
+	var gleichstand: bool = false
+	for i in rollen.size():
+		var staerke: float = bild[nummer * Welt.LAGEBILD_WERTE + Welt.LAGEBILD_ROLLEN + i]
+		if staerke > hoechste:
+			hoechste = staerke
+			staerkste = i
+			gleichstand = false
+		elif staerke == hoechste:
+			gleichstand = true
+	if staerkste < 0 or gleichstand:
+		return ""
+	return rollen[(staerkste + rollen.size() - 1) % rollen.size()]
+
+
+## Wählt für den laufenden Schub die Mischung jedes Abschnitts: Mit der Chance
+## seiner Persönlichkeit folgt der Fürst seiner Neigung, sonst wählt er die
+## Leitrolle gleichverteilt. Der Zufall kommt je Schub und Abschnitt aus einem
+## eigenen Seed, damit die Zufallsfolge der Welt davon unberührt bleibt.
+func mische(welt: Welt) -> void:
+	var werte: SimWerte = welt.werte
+	var rollen: Array[String] = SimWerte.ROLLEN
+	var folgt: float = werte.fuerst_neigung[PERSOENLICHKEITEN.keys().find(persoenlichkeit)]
+	for abschnitt in welt.front.abschnitte:
+		var zufall := RandomNumberGenerator.new()
+		zufall.seed = ("%d Mischung %d %d" % [welt.seed_wert, welt.schub(), abschnitt.nummer]).hash()
+		var leit: int = rollen.find(neigung(welt, abschnitt.nummer))
+		if leit < 0 or zufall.randf() >= folgt:
+			leit = zufall.randi_range(0, rollen.size() - 1)
+		var anteil: float = werte.leitrolle_anteil + zufall.randf_range(-werte.leitrolle_streuung, werte.leitrolle_streuung)
+		var zweite: float = (1.0 - anteil) * zufall.randf_range(SimWerte.REST_MIN, SimWerte.REST_MAX)
+		var fehler: String = welt.setze_mischung(abschnitt.nummer, {
+			rollen[leit]: anteil,
+			rollen[(leit + 1) % rollen.size()]: zweite,
+			rollen[(leit + 2) % rollen.size()]: 1.0 - anteil - zweite,
+		})
+		if not fehler.is_empty():
+			push_error("Schub %d, Abschnitt %d: %s Die bisherige Mischung bleibt." % [welt.schub(), abschnitt.nummer, fehler])
 
 
 ## Bremsende Regel: Führt der Fürst deutlich, zieht er Kräfte gegen seine Rivalen ab.

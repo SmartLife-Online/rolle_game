@@ -14,6 +14,13 @@ func _lauf() -> void:
 	_teste_verteidigung_schliesst_durchbruch()
 	_teste_tod_in_der_hoelle()
 	_teste_befreite()
+	_teste_gefangene()
+	_teste_gefangene_befreien()
+	_teste_offiziere()
+	_teste_offiziere_halt()
+	_teste_offiziere_ketten()
+	_teste_offiziere_bot()
+	_teste_offiziere_laden()
 	_teste_karte()
 	_teste_marsch()
 	_teste_gleichzeitige_faelle()
@@ -22,6 +29,31 @@ func _lauf() -> void:
 	_teste_rueckzug()
 	_teste_verlegen()
 	_teste_marsch_laden()
+	_teste_konter()
+	_teste_mischung()
+	_teste_listiger_fuerst()
+	_teste_sicht()
+	_teste_produktion()
+	_teste_siedlungen()
+	_teste_produktion_bot()
+	_teste_produktion_laden()
+	_teste_kampfbericht()
+	_teste_feste_auftraege()
+	_teste_mauerbau()
+	_teste_besatzung()
+	_teste_mauerschaden()
+	_teste_mauer_bot()
+	_teste_mauer_laden()
+	_teste_haltung()
+	_teste_reserve_gesamtverlust()
+	_teste_reserve_prognose()
+	_teste_reserve_laden()
+	_teste_sturmmessung()
+	_teste_haltung_bot()
+	_teste_gegenart()
+	_teste_sturmgefahr()
+	_teste_mehrere_sturmgefahren()
+	_teste_frontbefehle()
 	_teste_von_aussen_bis_zum_ende()
 	_teste_von_aussen_wie_bot()
 	_teste_aktionen_von_aussen()
@@ -31,6 +63,8 @@ func _lauf() -> void:
 	_teste_gegenstaende()
 	_teste_ausruestung()
 	_teste_funde_von_aussen()
+	_teste_befreite_von_aussen()
+	_teste_offizier_von_aussen()
 	_teste_gegenstaende_im_bot_lauf()
 	_teste_fehler_von_aussen()
 	_teste_prognose_spanne()
@@ -38,7 +72,8 @@ func _lauf() -> void:
 	_teste_feste_ursachen()
 	_teste_setze()
 	_teste_spielstand_von_aussen()
-	_teste_spielstand_bot()
+	for variante in Bot.FRONTEN:
+		_teste_spielstand_bot(variante)
 	_teste_spielstand_vollstaendig()
 	_teste_spielstand_abbruch_im_einsatz()
 	_teste_spielstand_abbruch_am_thron()
@@ -47,18 +82,351 @@ func _lauf() -> void:
 	_teste_aufruf()
 
 
+## Offiziere (Plan 4d, Geister): Wirkung am Ort, Reise mit Tempo 2 und höchstens einer je Frontort.
+func _teste_offiziere() -> void:
+	var front := Front.new(SimWerte.new())
+	front.trupps.clear()
+	front.stelle_auf("A1L1", 36.0, SimWerte.SOLDATEN)
+	var linie: Front.Abschnitt = front.abschnitte[0]
+	var ohne: float = front.verteidigung(linie)
+	var fuehrer: Offizier = front.befreie_offizier()
+	front.befreie_offizier()
+	var am_thron: float = front.verteidigung(linie)
+	var thron_ohne_bonus: bool = front.fuehrung(SimWerte.BASIS) == 1.0 and front.offizier_in(SimWerte.BASIS) == null
+	fuehrer.ankommen("A1L1")
+	pruefe(is_equal_approx(ohne, 36.0) and am_thron == ohne and is_equal_approx(front.verteidigung(linie) - ohne, 7.2)
+			and thron_ohne_bonus and front.fuehrung(SimWerte.BASIS) == 1.0,
+			"Ein Offizier hebt 36 Stärke Soldaten im Feld gegen eine ausgewogene Mischung um 7,2, am Thron wirken auch zwei nicht")
+	var reserve: Welt = _reservewelt(4.0)
+	var a: Front.Abschnitt = reserve.front.abschnitte[0]
+	reserve.front.oeffne_durchbruch(a, true)
+	var zusatz: float = reserve.front.zusatzverlust(a, a.mischung)
+	var mauer: float = reserve.front.mauern[a.ort].punkte()
+	var besatzung: float = reserve.front.verteidigung(a) - mauer
+	reserve.front.befreie_offizier().ankommen(a.ort)
+	pruefe(is_equal_approx(8.0 - reserve.front.zusatzverlust(a, a.mischung), (8.0 - zusatz) * 1.2)
+			and is_equal_approx(reserve.front.verteidigung(a) - mauer, besatzung * 1.2) and mauer == 20.0,
+			"Der Offizier stärkt auch die Reserve am Durchbruch und die Besatzung, nicht die Mauer")
+	var ruhig := SimWerte.new()
+	ruhig.verschleiss_truppen = 0.0
+	var welt := Welt.new(ruhig, 1, "mittel", Welt.OHNE_BOT, 0)
+	var eigene: Front.Abschnitt = welt.front.abschnitte[0]
+	var vorher: float = welt.front.verteidigung(eigene)
+	var erster: Offizier = welt.front.befreie_offizier()
+	pruefe(erster.nummer == 1 and welt.wartende_offiziere() == [erster] and welt.sende_offizier(erster, "A1L1").is_empty()
+			and welt.tag == 0 and erster.resttage(ruhig) == 2 and erster.zielort() == "A1L1" and welt.wartende_offiziere().is_empty(),
+			"Ein Offizier am Thron zieht ohne Spielzeit los und braucht mit Tempo 2 zwei Tage zur Linie 1")
+	var zweiter: Offizier = welt.front.befreie_offizier()
+	var meldung: String = welt.sende_offizier(zweiter, "A1L1")
+	pruefe(zweiter.nummer == 2 and meldung.contains("reserviert") and _abgelehnt(welt, welt.sende_offizier.bind(zweiter, "A1L1"))
+			and _abgelehnt(welt, welt.sende_offizier.bind(erster, SimWerte.BASIS)),
+			"Ein reserviertes Ziel wird mit Meldung abgelehnt, unterwegs gilt kein neuer Befehl")
+	welt.beende_tag()
+	pruefe(not erster.fuehrt("A1L1") and welt.front.verteidigung(eigene) == vorher, "Unterwegs wirkt der Offizier nicht")
+	welt.beende_tag()
+	pruefe(erster.fuehrt("A1L1") and is_equal_approx(welt.front.verteidigung(eigene), vorher * 1.2),
+			"Nach zwei Tagen steht er an Linie 1, die Trupps dort zählen um 20 % stärker")
+	meldung = welt.sende_offizier(zweiter, "A1L1")
+	pruefe(meldung.contains("führt bereits Offizier 1") and _abgelehnt(welt, welt.sende_offizier.bind(zweiter, "A1L1")),
+			"Ein besetztes Ziel wird mit Meldung abgelehnt")
+	var dritter: Offizier = welt.front.befreie_offizier()
+	pruefe(dritter.nummer == 3 and welt.wartende_offiziere() == [zweiter, dritter] and welt.sende_offizier(erster, SimWerte.BASIS).is_empty()
+			and welt.sende_offizier(dritter, "A1L1").is_empty(),
+			"Am besetzten Thron bleibt ein weiterer Fund gültig, dorthin darf auch ein dritter ziehen, der freie Ort ist wieder Ziel")
+	var fremd: Offizier = Front.new(ruhig).befreie_offizier()
+	for ziel: String in ["Dorf", "Portal1", "Aufmarsch1", "Unbekannt", SimWerte.BASIS]:
+		pruefe(_abgelehnt(welt, welt.sende_offizier.bind(zweiter, ziel)), "Offizier: ungültiges Ziel %s abgelehnt" % ziel)
+	pruefe(_abgelehnt(welt, welt.sende_offizier.bind(fremd, "A2L1")) and _abgelehnt(welt, welt.sende_offizier.bind(null, "A2L1")),
+			"Ein fremder oder fehlender Offizier wird abgelehnt")
+	welt._linien_fallen([welt.front.abschnitte[1]])
+	pruefe(_abgelehnt(welt, welt.sende_offizier.bind(zweiter, "A2L1")) and welt.sende_offizier(zweiter, "A2L2").is_empty(),
+			"Eine gefallene Linie ist kein Ziel, die Linie dahinter schon")
+	var sofort := SimWerte.new()
+	sofort.schalte_ab("reisezeit")
+	var ohne_reise := Welt.new(sofort, 1, "mittel", Welt.OHNE_BOT, 0)
+	var schnell: Offizier = ohne_reise.front.befreie_offizier()
+	pruefe(ohne_reise.sende_offizier(schnell, "A3L1").is_empty() and schnell.fuehrt("A3L1"), "Ohne Reisezeit steht der Offizier sofort am Ziel")
+	var gesetzt := SimWerte.new()
+	pruefe(gesetzt.setze("offizier_chance=0/2/0/0").contains("0 bis 1") and gesetzt.setze("offizier_bonus=-0.1").contains("ab 0")
+			and gesetzt.setze("offizier_tempo=0").contains("Tempo") and gesetzt.offizier_bonus == 0.2
+			and gesetzt.setze("offizier_chance=0/0/0/1,offizier_bonus=0,offizier_tempo=1").is_empty() and gesetzt.offizier_tempo == 1.0,
+			"--setze lehnt ungültige Werte für Offiziere ab und nimmt die Grenzen an")
+	# Der Fund: nur mit der Regel zieht der Zufall eine Zahl, nur ein erfolgreicher Einsatz des Bots findet.
+	var sicher := SimWerte.new()
+	sicher.offizier_chance.fill(1.0)
+	var mit := Welt.new(sicher, 1, "mittel", "hoelle", 0)
+	var zufall: int = mit.rng.state
+	mit._finde_offizier(1)
+	var aus_werte := SimWerte.new()
+	aus_werte.offizier_chance.fill(1.0)
+	var aus := Welt.new(aus_werte, 1, "mittel", "hoelle", 0)
+	pruefe("geister" in Lauf.ABSCHALTBAR and aus_werte.schalte_ab("geister") and not aus_werte.geister, "Die Geister lassen sich abschalten")
+	aus._finde_offizier(1)
+	pruefe(mit.rng.state != zufall and mit.statistik["offiziere"] == 1 and mit.wartende_offiziere().size() == 1
+			and aus.rng.state == zufall and aus.statistik["offiziere"] == 0 and aus.front.offiziere.is_empty(),
+			"Nur mit der Regel zieht der Fundwurf eine Zahl, der Offizier kommt am Thron an")
+	var erfolge: int = 0
+	var tode: int = 0
+	var nur_erfolg: bool = true
+	for seed_wert in range(1, 11):
+		for fall: Array in [[1.0, 0.0], [0.0, 0.0], [1.0, 1.0]]:
+			var probe := SimWerte.new()
+			probe.offizier_chance.fill(1.0)
+			_test_profil(probe, fall[1], fall[0])
+			var lauf := Welt.new(probe, seed_wert, "test", "hoelle", 0)
+			lauf.fuehre_aus(Option.new("energie", -1, 1))
+			var gefunden: int = lauf.statistik["offiziere"]
+			if fall[0] == 0.0:
+				nur_erfolg = nur_erfolg and gefunden == 0
+			elif fall[1] == 1.0:
+				tode += 1 if lauf.held.tode > 0 else 0
+				nur_erfolg = nur_erfolg and (gefunden == 0 or lauf.held.tode == 0)
+			else:
+				erfolge += gefunden
+				nur_erfolg = nur_erfolg and gefunden == (1 if lauf.befreite > 0.0 else 0)
+	var aussen := Welt.new(sicher, 3, "mittel", Welt.OHNE_BOT, 0)
+	aussen.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("erfolg"))
+	pruefe(nur_erfolg and erfolge >= 8 and tode >= 8 and aussen.front.offiziere.is_empty(),
+			"Erfolg des Bots findet bei Chance 1 einen Offizier (%d von 10), Misserfolg, Tod und ein gespielter Einsatz keinen" % erfolge)
+
+
+## Ein erzwungener Halt an einem besetzten oder reservierten Ort führt den Offizier zur Basis zurück.
+func _teste_offiziere_halt() -> void:
+	var ruhig := SimWerte.new()
+	ruhig.verschleiss_truppen = 0.0
+	for besetzt: bool in [true, false]:
+		var welt := Welt.new(ruhig, 2, "mittel", Welt.OHNE_BOT, 0)
+		var front: Front = welt.front
+		var steht: Offizier = null
+		if besetzt:
+			steht = front.befreie_offizier()
+			steht.ankommen("A1L2")
+		var zieht: Offizier = front.befreie_offizier()
+		welt.sende_offizier(zieht, "A1L1")
+		front.abschnitte[0].zustand = 0.1
+		welt.beende_tag()
+		if besetzt:
+			pruefe(front.abschnitte[0].linie == 1 and zieht.unterwegs() and zieht.zielort() == SimWerte.BASIS and zieht.resttage(ruhig) == 1
+					and front.offizier_in("A1L2") == steht and front.fuehrung("A1L2") == 1.2,
+					"Marschabbruch vor der besetzten Linie 2: zurück zur Basis mit regulärer Reisezeit, ohne zweiten Bonus")
+			welt.beende_tag()
+			pruefe(zieht.fuehrt(SimWerte.BASIS) and welt.wartende_offiziere() == [zieht] and front.fuehrung("A1L2") == 1.2,
+					"Nach einem Tag wartet der Offizier wieder am Thron")
+		else:
+			pruefe(front.abschnitte[0].linie == 1 and zieht.fuehrt("A1L2") and front.fuehrung("A1L2") == 1.2,
+					"Marschabbruch vor der freien Linie 2: Der Offizier hält dort und führt sie")
+	# Ein reservierter Halt gilt wie ein besetzter. Der Rückmarsch zum Halt zählt zur Reisezeit.
+	var quer := Welt.new(ruhig, 2, "mittel", Welt.OHNE_BOT, 0)
+	var erster: Offizier = quer.front.befreie_offizier()
+	var zweiter: Offizier = quer.front.befreie_offizier()
+	erster.ort = "A2L2"
+	erster.weg.assign(["A2L1", "A1L1"])
+	erster.marsch_tage = 1
+	pruefe(quer.sende_offizier(zweiter, "A2L1").is_empty(), "Der Durchgang des ersten ist für den zweiten frei")
+	quer._linien_fallen([quer.front.abschnitte[0]])
+	pruefe(erster.ort == "A2L1" and erster.rueckweg == 1.0 and erster.weg == ["A2L2", SimWerte.BASIS] and erster.resttage(ruhig) == 2
+			and zweiter.zielort() == "A2L1",
+			"Halt am reservierten Ort: ein Wegtag zurück und drei zur Basis dauern mit Tempo 2 zwei Tage")
+	quer.front.marschiere()
+	quer.front.marschiere()
+	pruefe(erster.fuehrt(SimWerte.BASIS) and zweiter.fuehrt("A2L1") and quer.front.fuehrung("A2L1") == 1.2,
+			"Der erste wartet am Thron, der zweite führt sein Ziel")
+
+
+## Fällt die Linie, liegt ihr Offizier wieder in Ketten. Der nächste Fund bringt denselben zurück.
+func _teste_offiziere_ketten() -> void:
+	var welt := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
+	var front: Front = welt.front
+	var offizier: Offizier = front.befreie_offizier()
+	var hinten: Offizier = front.befreie_offizier()
+	offizier.ankommen("A1L1")
+	hinten.ankommen("A1L2")
+	welt._linien_fallen([front.abschnitte[0]])
+	pruefe(offizier.in_ketten and offizier.ort.is_empty() and not hinten.in_ketten and front.offizier_in("A1L2") == hinten
+			and welt.sende_offizier(offizier, "A2L1").contains("Ketten") and _abgelehnt(welt, welt.sende_offizier.bind(offizier, "A2L1")),
+			"Fällt Linie 1, liegt ihr Offizier in Ketten und nimmt keinen Befehl an, der an Linie 2 führt weiter")
+	var gemeldet: Array[Dictionary] = []
+	for ereignis in front.ereignisse:
+		if ereignis["art"] == "offizier":
+			gemeldet.append(ereignis)
+	pruefe(gemeldet.size() == 1 and gemeldet[0]["ort"] == "A1L1" and gemeldet[0]["wert"] == 1.0,
+			"Der Kampfbericht nennt den Offizier, der beim Fall wieder in Ketten kommt: %s" % [gemeldet])
+	var pfad: String = _spielstand_pfad("ketten")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	_entferne(pfad)
+	var gleich_geladen: bool = geladen != null and _abdruck(geladen) == _abdruck(welt)
+	var zurueck: Offizier = front.befreie_offizier()
+	var neu: Offizier = front.befreie_offizier()
+	pruefe(zurueck == offizier and offizier.nummer == 1 and offizier.fuehrt(SimWerte.BASIS) and not offizier.in_ketten
+			and neu.nummer == 3 and front.offiziere.size() == 3,
+			"Der nächste Fund bringt denselben Offizier an den Thron, erst der übernächste einen neuen")
+	pruefe(gleich_geladen and geladen.front.offiziere.size() == 2
+			and geladen.front.offiziere[0].in_ketten and geladen.front.befreie_offizier().nummer == 1
+			and geladen.front.offiziere[0].fuehrt(SimWerte.BASIS) and geladen.front.offiziere.size() == 2,
+			"Auch nach Speichern und Laden kehrt derselbe Offizier zurück")
+	var werte := SimWerte.new()
+	werte.profile["mittel"].endkampf = 1.0
+	var thron := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
+	var abschnitt: Front.Abschnitt = thron.front.abschnitte[0]
+	abschnitt.linie = 1
+	var letzter: Offizier = thron.front.befreie_offizier()
+	letzter.ankommen("A1L2")
+	thron._linien_fallen([abschnitt])
+	var im_bericht: bool = false
+	for ereignis in thron.front.ereignisse:
+		im_bericht = im_bericht or (ereignis["art"] == "offizier" and ereignis["ort"] == "A1L2" and ereignis["wert"] == 1.0)
+	pruefe(thron.ende.is_empty() and abschnitt.wiederhergestellt and letzter.in_ketten and thron.front.fuehrung("A1L2") == 1.0
+			and im_bericht, "Auch nach gewonnenem Endkampf liegt der Offizier der Linie wieder in Ketten, der Bericht nennt ihn")
+
+
+## Der Bot schickt wartende Offiziere an einen freien Frontort mit eigenen Trupps, sonst warten sie.
+func _teste_offiziere_bot() -> void:
+	var ziele: Dictionary[String, Array] = {}
+	for variante in Bot.FRONTEN:
+		var welt := Welt.new(SimWerte.new(), 1, "mittel", "gemischt", 0, variante)
+		welt.front.stelle_auf("A2L1", 150.0, SimWerte.SOLDATEN)
+		welt.front.abschnitte[0].zustand = 5.0
+		var orte: Array[String] = []
+		for i in 3:
+			var offizier: Offizier = welt.front.befreie_offizier()
+			welt.spieler.verwalte(welt)
+			orte.append(offizier.zielort())
+		ziele[variante] = orte
+	pruefe(ziele[Bot.WIE_HEUTE] == ["A2L1", "A1L1", SimWerte.BASIS],
+			"„Wie heute“ schickt Offiziere zuerst an den Ort mit den meisten eigenen Trupps, ohne passenden Platz warten sie: %s" % [ziele[Bot.WIE_HEUTE]])
+	pruefe(ziele[Bot.KONTERT] == ["A1L1", "A2L1", SimWerte.BASIS],
+			"„Kontert“ schickt Offiziere zuerst an den bedrohten Ort: %s" % [ziele[Bot.KONTERT]])
+	pruefe(ziele[Bot.FAUL] == ["A1L1", SimWerte.BASIS, SimWerte.BASIS],
+			"„Faul“ schickt einen Offizier an die aktive eigene Linie, weitere warten am Thron: %s" % [ziele[Bot.FAUL]])
+	# Eine ganze Welt mit vielen Funden läuft ohne abgelehnten Befehl bis zum Ende.
+	var fehler := Schreibfehler.new()
+	OS.add_logger(fehler)
+	var funde: int = 0
+	var gefangen: int = 0
+	for variante in Bot.FRONTEN:
+		var viele := SimWerte.new()
+		viele.offizier_chance.fill(1.0)
+		var lauf := Welt.new(viele, 5, "stark", "gemischt", 2, variante)
+		lauf.spiele()
+		funde += lauf.statistik["offiziere"]
+		for offizier in lauf.front.offiziere:
+			gefangen += 1 if offizier.in_ketten else 0
+	OS.remove_logger(fehler)
+	pruefe(fehler.texte.is_empty() and funde >= 9 and gefangen > 0,
+			"Welten mit sicherem Fund enden ohne abgelehnten Befehl: %d Funde, %d Offiziere am Ende in Ketten %s" % [funde, gefangen, fehler.texte])
+
+
+## Der Spielstand sichert Identität, Aufenthaltsort, Reise und Gefangenschaft der Offiziere.
+func _teste_offiziere_laden() -> void:
+	var pfad: String = _spielstand_pfad("offiziere")
+	var welt := Welt.new(SimWerte.new(), 4, "mittel", Welt.OHNE_BOT, 0)
+	var front: Front = welt.front
+	var fuehrt: Offizier = front.befreie_offizier()
+	var gefangen: Offizier = front.befreie_offizier()
+	var reist: Offizier = front.befreie_offizier()
+	var wartet: Offizier = front.befreie_offizier()
+	fuehrt.ankommen("A1L1")
+	gefangen.kette()
+	welt.sende_offizier(reist, "A3L1")
+	welt.beende_tag()
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	var gleich: bool = geladen != null and _abdruck(welt) == _abdruck(geladen) and geladen.front.offiziere.size() == 4
+	if gleich:
+		var kopie: Offizier = geladen.front.offiziere[2]
+		gleich = kopie.weg == ["A3L2", "A3L1"] and kopie.marsch_tage == 1 and kopie.resttage(geladen.werte) == 1 \
+				and geladen.front.offiziere[1].in_ketten and geladen.front.offizier_in("A1L1").nummer == 1 \
+				and geladen.wartende_offiziere().size() == 1 and geladen.wartende_offiziere()[0].nummer == wartet.nummer
+		for i in 3:
+			welt.beende_tag()
+			geladen.beende_tag()
+			gleich = gleich and _abdruck(welt) == _abdruck(geladen)
+		gleich = gleich and kopie.fuehrt("A3L1") and reist.fuehrt("A3L1")
+	pruefe(gleich, "Laden erhält Identität, Ort, Reise und Ketten der Offiziere und die weitere Welt")
+	welt = Welt.new(SimWerte.new(), 4, "mittel", Welt.OHNE_BOT, 0)
+	front = welt.front
+	front.befreie_offizier().ankommen("A1L1")
+	welt.sende_offizier(front.befreie_offizier(), "A3L1")
+	welt.beende_tag()
+	Spielstand.speichere(welt, pfad)
+	var echt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+	var daten: Dictionary = bytes_to_var(echt.slice(Spielstand.KENNUNG.length() + 8))
+	for fall: Array in [[0, "nummer", 2], [1, "nummer", 1], [0, "ort", "Nirgendwo"], [0, "ort", "Dorf"], [0, "ort", "Aufmarsch1"],
+			[0, "in_ketten", true], [0, "marsch_tage", 1], [0, "rueckweg", -1.0], [0, "rueckweg", NAN], [0, "ort", "A3L1"],
+			[1, "weg", ["A1L1"]], [1, "weg", ["A3L2", "A3L1", "Aufmarsch3"]], [1, "weg", ["A3L2"]], [1, "marsch_tage", 2],
+			[1, "marsch_tage", -1], [1, "nummer", "zwei"], [1, "", null], [1, "ort", "Portal1", ["Aufmarsch1", "A1L1"]],
+			[1, "weg", ["A3L2", SimWerte.BASIS, "A3L2", "A3L1"]], [1, "weg", ["A2L2", "A2L1", "A3L1"]]]:
+		var kopie: Dictionary = daten.duplicate(true)
+		var eintraege: Array = kopie["front"]["offiziere"]
+		var eintrag: Dictionary = eintraege[fall[0]]
+		if fall[1] == "":
+			kopie["front"]["offiziere"] = [eintraege[0], 7]
+		elif fall[1] == "weg":
+			(eintrag["weg"] as Array).assign(fall[2])
+		else:
+			eintrag[fall[1]] = fall[2]
+		if fall.size() > 3:
+			(eintrag["weg"] as Array).assign(fall[3])
+		var datei := FileAccess.open(pfad, FileAccess.WRITE)
+		datei.store_buffer(_mit_spielstand_daten(echt, kopie))
+		datei.close()
+		var stand: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+		pruefe(stand.welt == null and stand.fehler.contains("Offizier %d" % (fall[0] + 1)),
+				"Ungültiger Offizier wird gemeldet: %s (%s)" % [fall, stand.fehler])
+	# Ist der Halt besetzt, zieht der Offizier von dort auf der Rückzugslinie zur Basis: nach einem
+	# Hinmarsch bis zum Halt oder nach einem Rückmarsch zu ihm. Beides lädt, ein falscher Weg nicht.
+	for fall: Array in [[2, "A3L2", "A1L2", ["A2L2", "A3L2", "A3L1"], ["A2L2", "A1L2", SimWerte.BASIS]],
+			[0, "A2L1", "A2L2", ["A2L1", "A1L1"], ["A2L2"]]]:
+		var halt := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
+		halt.front.befreie_offizier().ankommen(fall[1])
+		var zieht: Offizier = halt.front.befreie_offizier()
+		zieht.ankommen(fall[2])
+		zieht.weg.assign(fall[3])
+		halt.front.abschnitte[fall[0]].zustand = 0.1
+		halt.beende_tag()
+		var halt_geladen: Welt = _gesichert_und_geladen(halt, pfad)
+		var halt_gleich: bool = zieht.zielort() == SimWerte.BASIS and (zieht.rueckweg > 0.0) == (fall[0] == 0) \
+				and halt_geladen != null and _abdruck(halt_geladen) == _abdruck(halt)
+		var halt_echt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+		for tag in 2:
+			if halt_gleich:
+				halt.beende_tag()
+				halt_geladen.beende_tag()
+				halt_gleich = _abdruck(halt_geladen) == _abdruck(halt)
+		pruefe(halt_gleich and zieht.fuehrt(SimWerte.BASIS),
+				"Laden erhält den Weg vom besetzten Halt %s zur Basis%s" % [fall[1], " nach einem Rückmarsch" if fall[0] == 0 else ""])
+		var halt_daten: Dictionary = bytes_to_var(halt_echt.slice(Spielstand.KENNUNG.length() + 8))
+		((halt_daten["front"]["offiziere"] as Array)[1]["weg"] as Array).assign(fall[4])
+		var halt_datei := FileAccess.open(pfad, FileAccess.WRITE)
+		halt_datei.store_buffer(_mit_spielstand_daten(halt_echt, halt_daten))
+		halt_datei.close()
+		var halt_stand: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+		pruefe(halt_stand.welt == null and halt_stand.fehler.contains("Offizier 2"),
+				"Ungültiger Weg vom Halt %s zur Basis wird gemeldet: %s (%s)" % [fall[1], fall[4], halt_stand.fehler])
+	var ohne := SimWerte.new()
+	ohne.schalte_ab("geister")
+	Spielstand.speichere(welt, pfad)
+	var ohne_regel: Spielstand.Geladen = Spielstand.lade(pfad, ohne)
+	_entferne(pfad)
+	pruefe(ohne_regel.welt == null and ohne_regel.fehler.contains("Geister"), "Offiziere ohne die Regel der Geister werden beim Laden gemeldet")
+
+
 func _teste_karte() -> void:
 	var werte := SimWerte.new()
 	var welt := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
 	var start: Array[Trupp] = welt.trupps_in("A1L1")
 	var gleich: bool = start.size() == 9
+	var je_art: Dictionary[String, int] = {"soldaten": 0, "bogenschuetzen": 0, "reiter": 0}
 	for trupp in start:
-		gleich = gleich and trupp.tempo == 1.0 and trupp.staerke == 100.0 / 9
-	pruefe(gleich and is_equal_approx(welt.front.abschnitte[0].truppen_eigen, 100.0),
-			"Neun gleich starke Trupps an der ersten eigenen Linie")
+		gleich = gleich and trupp.tempo == (2.0 if trupp.art == "reiter" else 1.0) and trupp.staerke == 100.0 / 9
+		je_art[trupp.art] += 1
+	pruefe(gleich and je_art["soldaten"] == 3 and je_art["bogenschuetzen"] == 3 and je_art["reiter"] == 3
+			and is_equal_approx(welt.front.abschnitte[0].truppen_eigen, 100.0),
+			"Neun gleich starke Trupps an der ersten eigenen Linie: je drei Soldaten, Bogenschützen und Reiter mit Tempo 1, 1 und 2")
 	var direkt: Array[String] = welt.front.weg("A1L1", "A3L1")
 	welt._linien_fallen([welt.front.abschnitte[1]])
 	var umweg: Array[String] = welt.front.weg("A1L1", "A3L1")
+	pruefe(Trupp.reisezeit(werte, "Dorf", welt.front.weg("Dorf", "A3L1"), 1.0) == SimWerte.MAX_WEGTAGE,
+			"Vom Dorf zur dritten Vorderlinie sind mit Umweg sieben Wegtage möglich")
 	pruefe(Trupp.reisezeit(werte, "A1L1", direkt, 1.0) == 4 and Trupp.reisezeit(werte, "A1L1", umweg, 1.0) == 6
 			and not "A2L1" in umweg, "Ohne mittlere Vorderlinie dauert der Weg sechs statt vier Tage")
 	for ziel: String in ["A2L1", "Aufmarsch1", "Portal1", "Unbekannt", "A1L1"]:
@@ -79,6 +447,10 @@ func _teste_karte() -> void:
 	var ohne := SimWerte.new()
 	pruefe("reisezeit" in Lauf.ABSCHALTBAR and ohne.schalte_ab("reisezeit") and ohne.bot_verlegt
 			and ohne.setze("bot_verlegt=false").is_empty() and not ohne.bot_verlegt, "Reisezeit und Bot-Verlegung getrennt abschaltbar")
+	pruefe("konter" in Lauf.ABSCHALTBAR and "sicht" in Lauf.ABSCHALTBAR and ohne.schalte_ab("konter") and ohne.schalte_ab("sicht")
+			and not ohne.konter and not ohne.sicht and ohne.setze("reiter_tempo=1,reiter_erz=0").is_empty()
+			and ohne.tempo("reiter") == 1.0 and ohne.erzkosten("reiter") == 0.0,
+			"Konter, Sicht, Tempo und Erzpreis der Reiter lassen sich für die Referenz nach T54 zurücknehmen")
 	var sofort := Welt.new(ohne, 1, "mittel", Welt.OHNE_BOT, 0)
 	pruefe(sofort.ziehe(sofort.trupps_in("A1L1"), "A3L1").is_empty() and sofort.trupps_in("A3L1").size() == 9
 			and sofort.tag == 0, "Ohne Reisezeit wechseln alle neun sofort den Ort")
@@ -257,13 +629,16 @@ func _teste_rueckzug() -> void:
 	var thron := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
 	abschnitt = thron.front.abschnitte[0]
 	thron._linien_fallen([abschnitt])
-	abschnitt.befestigung = 30.0
+	var mauer: Front.Mauer = thron.front.mauern[abschnitt.ort]
+	mauer.stufe = 1
+	mauer.zustand = 100.0
+	thron.front.besetze(abschnitt.ort)
 	abschnitt.zustand = 0.1
 	werte.verschleiss_truppen = 0.0
 	vorher = abschnitt.truppen_eigen
 	thron.beende_tag()
 	thron._neuer_trupp(12.0)
-	pruefe(thron.ende.is_empty() and abschnitt.wiederhergestellt and abschnitt.befestigung == 0.0
+	pruefe(thron.ende.is_empty() and abschnitt.wiederhergestellt and mauer.stufe == 0 and mauer.besatzung.is_empty()
 			and abschnitt.truppen_eigen == vorher and thron.weise_zu(0).is_empty() and not thron.front.gehalten("A1L1"),
 			"Gewonnener Endkampf stellt nur Linie 2 als Ziel wieder her, ohne Rückzugsverlust")
 	var verloren: float = thron.verlorene
@@ -273,18 +648,27 @@ func _teste_rueckzug() -> void:
 
 
 func _teste_verlegen() -> void:
-	for tage: int in [2, 3]:
+	# Soldaten brauchen zwei Tage zum Nachbarn, Reiter einen.
+	for tage: int in [1, 2, 3]:
 		var welt := Welt.new(SimWerte.new(), 1, "mittel", "gemischt", 0)
-		welt.front.abschnitte[0].befestigung = 50.0
+		welt.front.abschnitte[0].truppen_kirche += 50.0
 		var ziel: Front.Abschnitt = welt.front.abschnitte[1]
 		ziel.zustand = (tage - 0.5) * welt.front.verlust(85.0, 100.0)
 		welt.spieler.verwalte(welt)
-		pruefe(welt.trupps_in("A1L1").size() == (8 if tage == 3 else 9)
-				and (tage == 2 or welt.front.trupps[0].weg == ["A2L1"]),
-				"Bot verlegt genau einen Trupp nur vor dem erwarteten Fall in %d Tagen" % tage)
+		var verlegt: Array[Trupp] = []
+		for trupp in welt.front.trupps:
+			if trupp.weg == ["A2L1"]:
+				verlegt.append(trupp)
+		var reiter: Trupp = welt.front.trupps[2]
+		var erwartet: Array[Trupp] = []
+		if tage > 1:
+			erwartet.append(reiter if tage == 2 else welt.front.trupps[0])
+		pruefe(verlegt == erwartet and reiter.art == "reiter" and welt.trupps_in("A1L1").size() == 9 - erwartet.size(),
+				"Bot verlegt nur, wer vor dem erwarteten Fall in %d Tagen ankommt: %s"
+				% [tage, ["niemanden", "einen Trupp Reiter", "den ersten Trupp"][tage - 1]])
 	var gleich := Welt.new(SimWerte.new(), 1, "mittel", "gemischt", 0)
-	gleich.front.abschnitte[1].befestigung = 500.0
-	gleich.front.abschnitte[2].befestigung = 500.0
+	gleich.front.abschnitte[1].truppen_kirche += 500.0
+	gleich.front.abschnitte[2].truppen_kirche += 500.0
 	gleich.front.trupps.append(Trupp.new("A3L1", 12.0))
 	gleich.front.trupps.append(Trupp.new("A3L1", 12.0))
 	gleich.spieler.verwalte(gleich)
@@ -348,6 +732,1296 @@ func _teste_marsch_laden() -> void:
 	_entferne(pfad)
 
 
+func _mischung(fussvolk: float, schnelle: float, fernkampf: float) -> Dictionary[String, float]:
+	return {"fussvolk": fussvolk, "schnelle": schnelle, "fernkampf": fernkampf}
+
+
+## Eine Front, an deren erster eigener Linie fünf gleich starke Trupps einer Art stehen.
+func _front_mit(werte: SimWerte, art: String, mischung: Dictionary[String, float]) -> Front:
+	var front := Front.new(werte)
+	front.trupps.clear()
+	for i in 5:
+		front.stelle_auf("A1L1", 20.0, art)
+	front.abschnitte[0].mischung = mischung
+	return front
+
+
+## Arten und Konter (Plan 4d): Jeder Trupp zählt mit dem Faktor seiner Rolle gegen die
+## Mischung der Dämonen, sein Verschleiß wächst mit ihrem Faktor gegen seine Rolle.
+func _teste_konter() -> void:
+	var werte := SimWerte.new()
+	var front := Front.new(werte)
+	var brecher: Dictionary[String, float] = _mischung(0.6, 0.2, 0.2)
+	var faktoren: Dictionary[String, float] = front.rollenfaktoren(brecher)
+	pruefe(is_equal_approx(snappedf(faktoren["fernkampf"], 0.01), 1.29) and is_equal_approx(snappedf(faktoren["fussvolk"], 0.01), 0.94)
+			and is_equal_approx(snappedf(faktoren["schnelle"], 0.01), 0.77),
+			"Gegen 60 % Brecher und je 20 % Imps und Hexer zählen Bogenschützen 1,29-fach, Soldaten 0,94-fach, Reiter 0,77-fach "
+			+ "(%.4f, %.4f, %.4f)" % [faktoren["fernkampf"], faktoren["fussvolk"], faktoren["schnelle"]])
+	var einfach: bool = true
+	for faktor: float in front.rollenfaktoren(_mischung(1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0)).values():
+		einfach = einfach and absf(faktor - 1.0) < 0.001
+	var abschnitt: Front.Abschnitt = front.abschnitte[0]
+	var nie_weniger: bool = true
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = 55
+	for i in 200:
+		var erster: float = zufall.randf()
+		var zweiter: float = zufall.randf() * (1.0 - erster)
+		abschnitt.mischung = _mischung(erster, zweiter, 1.0 - erster - zweiter)
+		var vorher: float = front.verteidigung(abschnitt)
+		einfach = einfach and absf(vorher / 100.0 - 1.0) < 0.001
+		for art: String in SimWerte.ARTEN:
+			var trupp: Trupp = front.stelle_auf(abschnitt.ort, 12.0, art)
+			nie_weniger = nie_weniger and front.verteidigung(abschnitt) >= vorher
+			front.trupps.erase(trupp)
+	pruefe(einfach, "Ist eine Seite ausgewogen gemischt, zählt die eigene Truppe zusammen einfach, auf 0,001 genau")
+	pruefe(nie_weniger, "Ein weiterer Trupp senkt die Verteidigung bei keiner Mischung, auch ein unterlegener nicht")
+	# Ausgewogene eigene Aufstellung: Rundungsrauschen zählt nicht als Konter.
+	var mit_konter: int = 0
+	for i in 2000:
+		var erster: float = zufall.randf()
+		var zweiter: float = zufall.randf() * (1.0 - erster)
+		var ausgewogen := Front.new(werte)
+		ausgewogen.abschnitte[0].mischung = _mischung(erster, zweiter, 1.0 - erster - zweiter)
+		ausgewogen.schlacht(85.0, 85.0, 1.0, zufall)
+		if ausgewogen.abschnitte[0].ursachen["konter"] != 0.0:
+			mit_konter += 1
+	pruefe(mit_konter == 0, "Gleich starke Trupps aller drei Arten zählen gegen jede Mischung keinen Konter (%d von 2000 Mischungen)" % mit_konter)
+	var verlust: Dictionary[String, float] = {}
+	var mehrverlust: Dictionary[String, float] = {}
+	for art: String in SimWerte.ARTEN:
+		var feld: Front = _front_mit(werte, art, brecher)
+		var wuerfel := RandomNumberGenerator.new()
+		wuerfel.seed = 3
+		feld.schlacht(85.0, 85.0, 1.0, wuerfel)
+		verlust[art] = 100.0 - feld.abschnitte[0].zustand
+		mehrverlust[art] = feld.abschnitte[0].ursachen["konter"]
+	pruefe(verlust["bogenschuetzen"] < verlust["soldaten"] and verlust["soldaten"] < verlust["reiter"],
+			"Gegen vor allem Brecher verliert die Linie mit Bogenschützen weniger als mit Soldaten und mit Reitern am meisten "
+			+ "(%.2f, %.2f, %.2f)" % [verlust["bogenschuetzen"], verlust["soldaten"], verlust["reiter"]])
+	pruefe(mehrverlust["reiter"] > mehrverlust["soldaten"] and mehrverlust["soldaten"] > 0.0 and mehrverlust["bogenschuetzen"] == 0.0
+			and is_equal_approx(mehrverlust["reiter"], verlust["reiter"] - front.verlust(85.0, 100.0)),
+			"Die Ursache Konter zählt nur den Mehrverlust gegenüber ausgewogener Mischung, ein Vorteil zählt nicht")
+	# Verschleiß: Brecher schlagen Reiter und unterliegen Bogenschützen.
+	var gemischt := Front.new(werte)
+	gemischt.abschnitte[0].mischung = brecher
+	gemischt.schlacht(85.0, 85.0, 1.0, zufall)
+	var soldaten: Trupp = gemischt.trupps[0]
+	var schuetzen: Trupp = gemischt.trupps[1]
+	var reiter: Trupp = gemischt.trupps[2]
+	pruefe(soldaten.art == "soldaten" and schuetzen.art == "bogenschuetzen" and reiter.art == "reiter"
+			and reiter.staerke < soldaten.staerke and soldaten.staerke < schuetzen.staerke and schuetzen.staerke < 100.0 / 9,
+			"Am selben Tag verschleißen Reiter gegen vor allem Brecher stärker als Soldaten, Bogenschützen am wenigsten")
+	var kirche: Front.Abschnitt = gemischt.abschnitte[1]
+	kirche.mischung = brecher
+	gemischt.mauern[kirche.ort].stufe = 3
+	gemischt.mauern[kirche.ort].zustand = 60.0
+	kirche.held_heute = 40.0
+	pruefe(gemischt.verteidigung(kirche) == kirche.truppen_kirche + 70.0, "Kirche, Befestigung und Held zählen gegen jede Mischung einfach")
+	var ohne := SimWerte.new()
+	ohne.schalte_ab("konter")
+	var flach: Front = _front_mit(ohne, "reiter", brecher)
+	var linie: Front.Abschnitt = flach.abschnitte[0]
+	var staerke: float = flach.verteidigung(linie)
+	flach.schlacht(85.0, 85.0, 1.0, zufall)
+	pruefe(staerke == 100.0 and is_equal_approx(100.0 - linie.zustand, flach.verlust(85.0, 100.0)) and linie.ursachen["konter"] == 0.0
+			and Front.leitrolle(linie.mischung) == "fussvolk" and flach.trupps[0].staerke == flach.trupps[4].staerke,
+			"Ohne Konter zählt jede Rolle einfach, die Mischung der Dämonen bleibt")
+
+
+## Die Mischung der Dämonen je Abschnitt und Schub: Anteil der Leitrolle, Neigung des
+## Fürsten, eigener Zufall. Ungültige Mischungen meldet die Welt.
+func _teste_mischung() -> void:
+	var werte := SimWerte.new()
+	var summe: float = 0.0
+	var proben: int = 0
+	var gueltig: bool = true
+	var zufall_unberuehrt: bool = true
+	var schuebe: Dictionary[String, int] = {"aggressiv": 0, "listig": 0, "geduldig": 0}
+	var brecher: Dictionary[String, int] = schuebe.duplicate()
+	var hexer: Dictionary[String, int] = schuebe.duplicate()
+	for seed_wert in range(1, 1001):
+		var welt := Welt.new(werte, seed_wert, "mittel", Welt.OHNE_BOT, 0)
+		var zustand: int = welt.rng.state
+		for schub in 5:
+			welt.tag = schub * werte.schub_intervall
+			welt.fuerst.mische(welt)
+			for abschnitt in welt.front.abschnitte:
+				var leit: String = Front.leitrolle(abschnitt.mischung)
+				gueltig = gueltig and Front.pruefe_mischung(abschnitt.mischung).is_empty() and abschnitt.mischung[leit] > 0.4999
+				summe += abschnitt.mischung[leit]
+				proben += 1
+				schuebe[welt.fuerst.persoenlichkeit] += 1
+				brecher[welt.fuerst.persoenlichkeit] += 1 if leit == "fussvolk" else 0
+				hexer[welt.fuerst.persoenlichkeit] += 1 if leit == "fernkampf" else 0
+		zufall_unberuehrt = zufall_unberuehrt and welt.rng.state == zustand
+	var aggressiv: float = float(brecher["aggressiv"]) / schuebe["aggressiv"]
+	var geduldig: float = float(hexer["geduldig"]) / schuebe["geduldig"]
+	var listig: float = float(brecher["listig"]) / schuebe["listig"]
+	pruefe(gueltig and absf(summe / proben - 0.6) < 0.005,
+			"Über 1.000 Welten hat die Leitrolle im Mittel 60 %% Anteil und ist stets die größte Rolle (%.4f)" % (summe / proben))
+	pruefe(absf(aggressiv - 2.0 / 3.0) < 0.03 and absf(geduldig - 2.0 / 3.0) < 0.03 and absf(listig - 1.0 / 3.0) < 0.03,
+			"Der aggressive Fürst wählt in etwa zwei Dritteln der Schübe Brecher, der geduldige ebenso oft Hexer, "
+			+ "der listige ohne Neigung gleichverteilt (%.3f, %.3f, %.3f)" % [aggressiv, geduldig, listig])
+	pruefe(zufall_unberuehrt, "Das Mischen lässt die Zufallsfolge der Welt unberührt")
+	var erste := Welt.new(werte, 7, "mittel", Welt.OHNE_BOT, 0)
+	var zweite := Welt.new(werte, 7, "mittel", "gemischt", 0)
+	var start: Dictionary = erste.front.abschnitte[0].mischung.duplicate()
+	var gleich: bool = start == zweite.front.abschnitte[0].mischung
+	for i in werte.schub_intervall:
+		gleich = gleich and erste.front.abschnitte[0].mischung == start
+		erste.beende_tag()
+	zweite.tag = werte.schub_intervall
+	zweite.fuerst.mische(zweite)
+	pruefe(gleich and erste.schub() == 1 and erste.front.abschnitte[0].mischung != start
+			and erste.front.abschnitte[0].mischung == zweite.front.abschnitte[0].mischung
+			and erste.front.abschnitte[0].mischung != erste.front.abschnitte[1].mischung,
+			"Die Mischung gilt je Abschnitt bis zum nächsten Schub und folgt allein aus Seed, Schub und Abschnitt")
+	var faelle: Dictionary[String, Array] = {
+		"unbekannte Rolle": [{"fussvolk": 0.5, "schnelle": 0.3, "flieger": 0.2}, "unbekannte Rolle flieger"],
+		"zusätzliche Rolle": [{"fussvolk": 0.5, "schnelle": 0.3, "fernkampf": 0.2, "flieger": 0.0}, "unbekannte Rolle flieger"],
+		"fehlende Rolle": [{"fussvolk": 0.5, "schnelle": 0.5}, "fernkampf fehlt"],
+		"nicht endlicher Anteil": [{"fussvolk": NAN, "schnelle": 0.3, "fernkampf": 0.2}, "keine endliche Zahl"],
+		"unendlicher Anteil": [{"fussvolk": 0.5, "schnelle": INF, "fernkampf": 0.2}, "keine endliche Zahl"],
+		"negativer Anteil": [{"fussvolk": -0.1, "schnelle": 0.6, "fernkampf": 0.5}, "nicht zwischen 0 und 1"],
+		"Anteil über 1": [{"fussvolk": 1.2, "schnelle": 0.0, "fernkampf": 0.0}, "nicht zwischen 0 und 1"],
+		"Summe unter 1": [{"fussvolk": 0.5, "schnelle": 0.2, "fernkampf": 0.2}, "zusammen 0.9 statt 1"],
+		"Summe über 1": [{"fussvolk": 0.5, "schnelle": 0.3, "fernkampf": 0.3}, "zusammen 1.1 statt 1"],
+	}
+	for fall: String in faelle:
+		var anteile: Dictionary = faelle[fall][0]
+		var meldung: String = erste.setze_mischung(1, anteile)
+		pruefe(_abgelehnt(erste, erste.setze_mischung.bind(1, anteile)) and meldung.contains(faelle[fall][1]),
+				"Die Welt meldet eine Mischung mit %s und behält die bisherige (%s)" % [fall, meldung])
+	# 0,1 + 0,2 + 0,7 ergibt als Kommazahl nicht genau 1.
+	pruefe(erste.setze_mischung(1, {"fussvolk": 0.1, "schnelle": 0.2, "fernkampf": 0.7}).is_empty()
+			and erste.front.abschnitte[1].mischung == _mischung(0.1, 0.2, 0.7) and not erste.setze_mischung(3, start).is_empty(),
+			"Eine Summe von 1 gilt im Rahmen der Rechengenauigkeit, ein unbekannter Abschnitt nicht")
+	# Werte an setze() vorbei: Der Fürst meldet je Abschnitt die ungültige Mischung.
+	var bild: Array = _abdruck(erste)
+	erste.werte.leitrolle_anteil = 1.5
+	var fehler := Schreibfehler.new()
+	OS.add_logger(fehler)
+	erste.fuerst.mische(erste)
+	OS.remove_logger(fehler)
+	erste.werte.leitrolle_anteil = 0.6
+	pruefe(fehler.texte.size() == 3 and "nicht zwischen 0 und 1" in fehler.texte[0] and _abdruck(erste) == bild,
+			"Eine ungültige Mischung des Fürsten wird je Abschnitt gemeldet, die bisherige bleibt")
+	var einstellbar := SimWerte.new()
+	pruefe(einstellbar.setze("leitrolle_anteil=0.7,leitrolle_streuung=0.05,fuerst_neigung=1/0/0.25").is_empty()
+			and einstellbar.leitrolle_anteil == 0.7 and einstellbar.fuerst_neigung == [1.0, 0.0, 0.25],
+			"Anteil der Leitrolle und Neigungen des Fürsten sind über --setze erreichbar")
+	for falsch: String in ["leitrolle_anteil=0.45", "leitrolle_anteil=0.96", "leitrolle_streuung=-0.1", "leitrolle_streuung=0.31",
+			"fuerst_neigung=1.5/0/0", "fuerst_neigung=0.5/-0.1/0.5", "fuerst_neigung=0.5/0.5", "konter_stark=0", "konter_schwach=-1",
+			"reiter_tempo=0", "reiter_tempo=-2", "reiter_erz=-1"]:
+		pruefe(not einstellbar.setze(falsch).is_empty() and einstellbar.leitrolle_anteil == 0.7 and einstellbar.reiter_tempo == 2.0,
+				"Ungültiger Wert für Konter oder Mischung wird abgelehnt: " + falsch)
+	var immer := SimWerte.new()
+	immer.setze("fuerst_neigung=1/1/1,leitrolle_streuung=0")
+	var treu: bool = true
+	for seed_wert in range(1, 41):
+		var welt := Welt.new(immer, seed_wert, "mittel", Welt.OHNE_BOT, 0)
+		if welt.fuerst.persoenlichkeit == "listig":
+			continue
+		var erwartet: String = Fuerst.NEIGUNGEN[welt.fuerst.persoenlichkeit]
+		for abschnitt in welt.front.abschnitte:
+			treu = treu and Front.leitrolle(abschnitt.mischung) == erwartet and is_equal_approx(abschnitt.mischung[erwartet], 0.6)
+	pruefe(treu, "Mit Neigung 1 und ohne Streuung führen der aggressive und der geduldige Fürst stets ihre Rolle mit 60 %")
+
+
+## Der listige Fürst kontert die stärkste Rolle der Menschen, wie er sie aus seinem
+## zwei Tage alten Lagebild kennt.
+func _teste_listiger_fuerst() -> void:
+	var werte := SimWerte.new()
+	werte.verschleiss_truppen = 0.0
+	werte.setze("fuerst_neigung=0.5/1/0.5")
+	var welt := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
+	welt.fuerst = Fuerst.new(welt.rng, werte, "listig")
+	var bild: PackedFloat32Array = welt.lagebild_vor(0)
+	pruefe(bild.size() == werte.abschnitte * Welt.LAGEBILD_WERTE and Welt.LAGEBILD_WERTE == Welt.LAGEBILD_ROLLEN + SimWerte.ROLLEN.size()
+			and is_equal_approx(bild[2], 100.0 / 3.0) and bild[2] == bild[3] and bild[3] == bild[4] and bild[Welt.LAGEBILD_WERTE + 2] == 0.0,
+			"Das Lagebild nennt je Abschnitt die Stärke der eigenen Rollen")
+	pruefe(welt.fuerst.neigung(welt, 0).is_empty() and welt.fuerst.neigung(welt, 1).is_empty(),
+			"Bei Gleichstand und ohne eigene Trupps hat der listige Fürst keine Neigung")
+	welt.front.stelle_auf("A1L1", 12.0, "bogenschuetzen")
+	var ohne_wirkung: bool = welt.fuerst.neigung(welt, 0).is_empty()
+	for i in 2:
+		welt.beende_tag()
+		ohne_wirkung = ohne_wirkung and welt.fuerst.neigung(welt, 0).is_empty()
+	welt.beende_tag()
+	pruefe(ohne_wirkung and welt.fuerst.neigung(welt, 0) == "schnelle",
+			"Ein Rollenwechsel ändert die Neigung des listigen Fürsten frühestens nach zwei Tagen, dann kontert er Bogenschützen mit Imps")
+	welt.fuerst.mische(welt)
+	pruefe(Front.leitrolle(welt.front.abschnitte[0].mischung) == "schnelle",
+			"Folgt der listige Fürst seiner Neigung, führt er vor diesem Abschnitt Imps")
+	for fall: Array in [["soldaten", "fernkampf"], ["reiter", "fussvolk"]]:
+		var andere := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
+		andere.fuerst = Fuerst.new(andere.rng, werte, "listig")
+		andere.front.stelle_auf("A1L1", 12.0, fall[0])
+		for i in 3:
+			andere.beende_tag()
+		pruefe(andere.fuerst.neigung(andere, 0) == fall[1], "Gegen vor allem %s neigt der listige Fürst zu %s" % fall)
+
+
+## Die gemeinsame Sicht: Leitrolle und auf zehn gerundetes Heer, Portale bleiben verborgen.
+## Prognose und Frontbefehle des Bots rechnen nur damit.
+func _teste_sicht() -> void:
+	var werte := SimWerte.new()
+	var sichten: Array[Array] = []
+	var prognosen: Array[Array] = []
+	var genaue: Array[float] = []
+	var lagen: Array[Array] = []
+	for fall: Array in [[76.0, 0, _mischung(0.55, 0.3, 0.15)], [84.0, 2, _mischung(0.68, 0.12, 0.2)]]:
+		var welt := Welt.new(werte, 1, "mittel", "gemischt", 0)
+		var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
+		abschnitt.aufmarsch = fall[0]
+		abschnitt.portale = fall[1]
+		welt.setze_mischung(0, fall[2])
+		var bild: Front.Sicht = welt.front.sicht(abschnitt)
+		sichten.append([bild.leitrolle, bild.heer, bild.portale, bild.anteile])
+		prognosen.append([welt.front.tage_bis_fall(abschnitt, 85.0, 1.0), welt.front.tage_bis_fall_bei_sturm(abschnitt, 85.0, 1.0)])
+		genaue.append(welt.front.tage_bis_fall(abschnitt, 85.0, 1.0, true))
+		welt.spieler._lage_erfassen(welt, false)
+		lagen.append([welt.spieler._prognose.duplicate(), welt.spieler.zuweisung(welt).nummer])
+	pruefe(sichten[0] == ["fussvolk", 80.0, 0, _mischung(0.6, 0.2, 0.2)] and sichten[0] == sichten[1],
+			"Die Sicht nennt Leitrolle und das auf zehn gerundete Heer, schätzt die Anteile und verbirgt Portale: %s" % [sichten[0]])
+	pruefe(prognosen[0] == prognosen[1] and prognosen[0][1] < prognosen[0][0] and lagen[0] == lagen[1],
+			"Gleiche Sicht ergibt dieselbe Prognose und dieselbe Lage des Bots, auch bei anderer Portalzahl und genauer Mischung")
+	pruefe(genaue[1] < genaue[0] and genaue[1] < prognosen[1][0], "Genau gerechnet verkürzen zwei verborgene Portale die Haltedauer")
+	var front := Front.new(werte)
+	var linie: Front.Abschnitt = front.abschnitte[0]
+	linie.aufmarsch = 16.0
+	pruefe(front.sicht(linie).heer == 20.0 and front.tage_bis_fall_bei_sturm(linie, 85.0, 1.0) < front.tage_bis_fall(linie, 85.0, 1.0)
+			and front.tage_bis_fall_bei_sturm(linie, 85.0, 1.0, true) == front.tage_bis_fall(linie, 85.0, 1.0, true),
+			"Die Sturmgefahr folgt dem sichtbaren Heer: 16 erscheint als 20 und erreicht das Sturm-Minimum")
+	var ohne := SimWerte.new()
+	ohne.schalte_ab("sicht")
+	var offen := Front.new(ohne)
+	linie = offen.abschnitte[0]
+	linie.aufmarsch = 76.0
+	linie.portale = 2
+	linie.mischung = _mischung(0.2, 0.7, 0.1)
+	var genau: Front.Sicht = offen.sicht(linie)
+	pruefe(genau.heer == 76.0 and genau.portale == 2 and genau.anteile == linie.mischung and genau.leitrolle == "schnelle"
+			and offen.tage_bis_fall(linie, 85.0, 1.0) == offen.tage_bis_fall(linie, 85.0, 1.0, true),
+			"Ohne die Regel der Sicht gelten Heer, Portale und Mischung genau")
+
+
+func _arten_in_arbeit(welt: Welt) -> Array[String]:
+	var arten: Array[String] = []
+	for auftrag in welt.laufende_produktion():
+		arten.append(auftrag["art"])
+	return arten
+
+
+## Produktion je Art: reihum oder gewählt, bezahlt beim Start, mit Sammelpunkt.
+func _teste_produktion() -> void:
+	var werte := SimWerte.new()
+	werte.schalte_ab("siedlungen") # T58 einschließlich Basis und Zuweisung.
+	var kosten: float = werte.einheit_kosten
+	var welt := Welt.new(werte, 4, "mittel", Welt.OHNE_BOT, 0)
+	# Mit der Basis als Sammelpunkt bleiben die fertigen Trupps dort.
+	welt.waehle_produktion("", SimWerte.BASIS)
+	welt.versorgung = kosten * 3.0
+	welt.beende_tag()
+	var einnahme: float = welt.versorgung
+	pruefe(_arten_in_arbeit(welt) == ["soldaten", "bogenschuetzen", "soldaten"] and welt.erz == 0.0 and einnahme < kosten
+			and welt.produktion_meldung().is_empty(),
+			"Ohne Erz läuft die Produktion reihum mit den bezahlbaren Arten weiter und überspringt Reiter")
+	welt.erz = 12.0
+	welt.versorgung = kosten * 3.0
+	welt.beende_tag()
+	pruefe(_arten_in_arbeit(welt) == ["soldaten", "bogenschuetzen", "soldaten", "bogenschuetzen", "reiter", "soldaten"]
+			and is_equal_approx(welt.erz, 12.0 - werte.reiter_erz) and is_equal_approx(welt.versorgung, einnahme),
+			"Mit Erz gehören Reiter zur Folge, ihr Start kostet einmal Versorgung und einmal 5 Erz")
+	welt.beende_tag()
+	var fertig: Array[Trupp] = welt.trupps_in(SimWerte.BASIS)
+	pruefe(fertig.size() == 3 and fertig[0].art == "soldaten" and fertig[1].art == "bogenschuetzen" and fertig[2].art == "soldaten"
+			and fertig[0].staerke == werte.einheit_staerke and _arten_in_arbeit(welt) == ["bogenschuetzen", "reiter", "soldaten"],
+			"Nach drei Produktionstagen stehen die Trupps mit ihrer Art in der Basis")
+	welt.beende_tag()
+	var reiter: Trupp = welt.trupps_in(SimWerte.BASIS)[4]
+	pruefe(reiter.art == "reiter" and reiter.tempo == 2.0 and is_equal_approx(welt.erz, 12.0 - werte.reiter_erz),
+			"Der fertige Trupp Reiter hat Tempo 2, bezahlt ist er seit dem Start")
+	# Wahl: Ungültiges ändert nichts, Gültiges gilt ab dem nächsten Start.
+	var wahl := Welt.new(werte, 4, "mittel", Welt.OHNE_BOT, 0)
+	wahl.versorgung = kosten
+	wahl.beende_tag()
+	wahl._linien_fallen([wahl.front.abschnitte[2]])
+	for fall: Array in [["drachen", "", "Unbekannte Art"], ["reiter", "", "Erz"], ["soldaten", "Portal1", "Sammelpunkt"],
+			["soldaten", "Aufmarsch1", "Sammelpunkt"], ["soldaten", "Nirgendwo", "Sammelpunkt"], ["soldaten", "A3L1", "Sammelpunkt"]]:
+		var meldung: String = wahl.waehle_produktion(fall[0], fall[1])
+		pruefe(_abgelehnt(wahl, wahl.waehle_produktion.bind(fall[0], fall[1])) and meldung.contains(fall[2]),
+				"Die Wahl %s mit Sammelpunkt „%s“ lässt laufende Produktion, letzte Wahl und Vorräte unverändert (%s)"
+				% [fall[0], fall[1], meldung])
+	pruefe(wahl.waehle_produktion("bogenschuetzen", "A1L1").is_empty() and wahl.laufende_produktion()[0]["art"] == "soldaten"
+			and wahl.laufende_produktion()[0]["sammelpunkt"] == "" and wahl.naechste_art() == "bogenschuetzen",
+			"Eine gültige Wahl gilt für den nächsten Start, die laufende Produktion behält Art und Sammelpunkt")
+	wahl.versorgung = kosten
+	wahl.beende_tag()
+	wahl.erz = werte.reiter_erz
+	pruefe(wahl.waehle_produktion("reiter", "A2L2").is_empty() and _arten_in_arbeit(wahl) == ["soldaten", "bogenschuetzen"]
+			and wahl.laufende_produktion()[1]["sammelpunkt"] == "A1L1",
+			"Eine neue Wahl ändert die schon laufenden Produktionen nicht")
+	wahl.beende_tag()
+	var ohne_ziel: Trupp = wahl.front.trupps[-1]
+	pruefe(ohne_ziel.art == "soldaten" and ohne_ziel.ort == SimWerte.BASIS and ohne_ziel.zielort() == "A1L1",
+			"Ohne Bot und ohne Sammelpunkt zieht der fertige Trupp zur aktiven eigenen Linie")
+	wahl.versorgung = kosten
+	wahl.beende_tag()
+	var schuetzen: Trupp = wahl.front.trupps[-1]
+	pruefe(schuetzen.art == "bogenschuetzen" and schuetzen.zielort() == "A1L1" and schuetzen.resttage(werte) == 3
+			and _arten_in_arbeit(wahl) == ["reiter"] and is_zero_approx(wahl.erz),
+			"Der fertige Trupp zieht von selbst zum Sammelpunkt seines Produktionsstarts, die gewählte Art wiederholt sich")
+	wahl.beende_tag()
+	wahl.beende_tag()
+	var zweiter: Trupp = wahl.front.trupps[-1]
+	var unterwegs: bool = zweiter.art == "reiter" and zweiter.zielort() == "A2L2" and zweiter.resttage(werte) == 1 \
+			and schuetzen.resttage(werte) == 1
+	wahl.beende_tag()
+	pruefe(unterwegs and schuetzen.steht_in("A1L1") and zweiter.steht_in("A2L2"),
+			"Bogenschützen brauchen von der Basis zur vorderen Linie drei Tage, Reiter zur hinteren einen")
+	# Später fehlt das Erz: Die Wiederholung pausiert mit Meldung, die Versorgung bleibt liegen.
+	var pause := Welt.new(werte, 4, "mittel", Welt.OHNE_BOT, 0)
+	pause.erz = 10.0
+	pruefe(pause.produktion_meldung().is_empty() and pause.waehle_produktion("reiter").is_empty()
+			and pause.baue_mauer("A1L1").is_empty(), "Reiter gewählt, dann das Erz verbaut")
+	pause.versorgung = kosten
+	pause.beende_tag()
+	pruefe(pause.laufende_produktion().is_empty() and pause.versorgung > kosten and pause.naechste_art().is_empty()
+			and pause.produktion_meldung().contains("pausiert") and pause.produktion_meldung().contains("5.0 Erz"),
+			"Fehlt später das Erz, pausiert die Wiederholung mit Meldung: %s" % pause.produktion_meldung())
+	pause.erz = werte.reiter_erz
+	pause.beende_tag()
+	pruefe(_arten_in_arbeit(pause) == ["reiter"] and is_zero_approx(pause.erz) and pause.versorgung < kosten,
+			"Mit neuem Erz startet die gewählte Produktion wieder")
+	pruefe(pause.waehle_produktion("").is_empty() and pause.produktion_meldung().is_empty() and pause.naechste_art() == "soldaten",
+			"Ohne gewählte Art gilt wieder die Folge reihum")
+	# Fällt der Sammelpunkt während des Baus, wartet der fertige Trupp in der Basis.
+	var fall_ziel := Welt.new(werte, 4, "mittel", Welt.OHNE_BOT, 0)
+	fall_ziel.waehle_produktion("soldaten", "A3L1")
+	fall_ziel.versorgung = kosten
+	fall_ziel.beende_tag()
+	fall_ziel._linien_fallen([fall_ziel.front.abschnitte[2]])
+	fall_ziel.beende_tag()
+	fall_ziel.beende_tag()
+	var wartend: Array[Trupp] = fall_ziel.trupps_in(SimWerte.BASIS)
+	pruefe(wartend.size() == 1 and wartend[0].art == "soldaten" and not wartend[0].unterwegs() and fall_ziel.laufende_produktion().is_empty(),
+			"Fällt der Sammelpunkt während des Baus, wartet der fertige Trupp in der Basis")
+	# Ist der gewählte Sammelpunkt bei einem wiederholten Start schon gefallen, läuft die
+	# Produktion weiter, der Trupp wartet in der Basis und die Meldung nennt den Verlust.
+	var verloren := Welt.new(werte, 4, "mittel", Welt.OHNE_BOT, 0)
+	pruefe(verloren.waehle_produktion("soldaten", "A3L1").is_empty() and verloren.produktion_meldung().is_empty(),
+			"Mit gehaltenem Sammelpunkt meldet die Produktion nichts")
+	verloren._linien_fallen([verloren.front.abschnitte[2]])
+	var meldung: String = verloren.produktion_meldung()
+	verloren.versorgung = kosten
+	var erz_vorher: float = verloren.erz
+	verloren.beende_tag()
+	var bezahlt: bool = _arten_in_arbeit(verloren) == ["soldaten"] and verloren.versorgung < kosten and verloren.erz == erz_vorher
+	for i in werte.produktion_tage - 1:
+		verloren.beende_tag()
+	var in_basis: Array[Trupp] = verloren.trupps_in(SimWerte.BASIS)
+	pruefe(meldung.contains("Sammelpunkt A3L1 ist verloren") and verloren.produktion_meldung() == meldung and bezahlt
+			and in_basis.size() == 1 and in_basis[0].art == "soldaten" and not in_basis[0].unterwegs()
+			and verloren.laufende_produktion().is_empty(),
+			"Ist der Sammelpunkt gefallen, startet die Produktion zum Preis eines Trupps, er wartet in der Basis, die Meldung bleibt (%s)" % meldung)
+	pruefe(verloren.waehle_produktion("soldaten", "A1L1").is_empty() and verloren.produktion_meldung().is_empty(),
+			"Mit neuem Sammelpunkt verschwindet die Meldung")
+	# Zu teure Art und verlorener Sammelpunkt zugleich: Geprüft wird nur, was sich ändert.
+	var klemme := Welt.new(werte, 4, "mittel", Welt.OHNE_BOT, 0)
+	klemme.erz = werte.reiter_erz
+	var gewaehlt: bool = klemme.waehle_produktion("reiter", "A3L1").is_empty()
+	klemme.erz = 0.0
+	klemme._linien_fallen([klemme.front.abschnitte[2]])
+	var stand: Array = [klemme.produktion_art, klemme.produktion_sammelpunkt]
+	var andere_art: String = klemme.waehle_produktion("bogenschuetzen", "A3L1")
+	var ruecksetzen: String = klemme.waehle_produktion("reiter", "A3L1")
+	pruefe(gewaehlt and andere_art.is_empty() and klemme.produktion_art == "bogenschuetzen" and klemme.produktion_sammelpunkt == "A3L1"
+			and ruecksetzen.contains("Erz") and klemme.produktion_art == "bogenschuetzen" and stand == ["reiter", "A3L1"],
+			"Bei verlorenem Sammelpunkt lässt sich die Art wechseln, Reiter ohne Erz bleiben als neue Wahl abgelehnt")
+	var klemme_ziel := Welt.new(werte, 4, "mittel", Welt.OHNE_BOT, 0)
+	klemme_ziel.erz = werte.reiter_erz
+	klemme_ziel.waehle_produktion("reiter", "A3L1")
+	klemme_ziel.erz = 0.0
+	klemme_ziel._linien_fallen([klemme_ziel.front.abschnitte[2]])
+	var neues_ziel: String = klemme_ziel.waehle_produktion("reiter", "A1L1")
+	var anderes_verloren: String = klemme_ziel.waehle_produktion("reiter", "A3L2")
+	klemme_ziel._linien_fallen([klemme_ziel.front.abschnitte[1]])
+	var neu_verloren: String = klemme_ziel.waehle_produktion("reiter", "A2L1")
+	pruefe(neues_ziel.is_empty() and klemme_ziel.produktion_art == "reiter" and anderes_verloren.is_empty()
+			and neu_verloren.contains("Sammelpunkt A2L1") and klemme_ziel.produktion_sammelpunkt == "A3L2",
+			"Mit zu teurer Art lässt sich der Sammelpunkt wechseln, ein neuer verlorener Sammelpunkt bleibt abgelehnt")
+
+
+func _teste_siedlungen() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
+	var eigene: Front.Abschnitt = welt.front.abschnitte[0]
+	welt.erz = 20.0
+	for ort in SimWerte.SIEDLUNGEN:
+		var linie: String = SimWerte.SIEDLUNGEN[ort]
+		pruefe(welt.front.weg(ort, linie) == [linie] and werte.nachbarn[ort][linie] == 1,
+				"%s liegt einen Tag hinter %s" % [ort, linie])
+	welt.beende_tag()
+	pruefe(welt.versorgung == 12.0 and welt.ertrag("Dorf") == 4.0 and welt.ertrag("Stadt") == 8.0
+			and welt.ertrag("Gestüt") == 0.0, "Nur Dorf und Stadt liefern Versorgung")
+	welt.rueckhalt = 0.0
+	pruefe(is_equal_approx(welt.ertrag("Stadt"), 8.0 * werte.versorgung_bei_misstrauen), "Misstrauen kürzt den Ertrag")
+	welt.rueckhalt = 100.0
+	pruefe(_abgelehnt(welt, welt.waehle_produktion.bind("reiter", "", "Stadt"))
+			and _abgelehnt(welt, welt.waehle_produktion.bind("soldaten", "", "Gestüt"))
+			and _abgelehnt(welt, welt.waehle_produktion.bind("soldaten", "", "Fremd")),
+			"Unpassende oder unbekannte Herkunft wird ohne Änderung abgelehnt")
+	pruefe(welt.waehle_produktion("bogenschuetzen", "A2L2").is_empty() and welt.herkunft_fuer("bogenschuetzen") == "Stadt"
+			and welt.waehle_produktion("soldaten").is_empty() and welt.herkunft_fuer("soldaten") == "Dorf",
+			"Der kürzeste Weg zählt, ohne Ziel der Weg zur aktiven Linie")
+	welt.versorgung = werte.einheit_kosten
+	welt.waehle_produktion("soldaten", "A3L1", "Dorf")
+	welt.beende_tag()
+	welt._linien_fallen([welt.front.abschnitte[2]])
+	welt.beende_tag()
+	welt.beende_tag()
+	pruefe(welt.trupps_in("Dorf").size() == 1 and welt.versorgung == 36.0,
+			"Bei Zielverlust wartet der Trupp im Dorf, der Fall der Kirchenlinie kostet keine Versorgung")
+	var wartend: Trupp = welt.front.trupps[-1]
+	welt.beende_tag()
+	pruefe(welt.laufende_produktion()[0]["herkunft"] == "Dorf" and welt.versorgung == 8.0, "Wiederholung bezahlt")
+	welt._linien_fallen([eigene])
+	pruefe(wartend.steht_in("A1L2") and wartend.staerke == werte.einheit_staerke * (1.0 - werte.rueckzug_verlust)
+			and welt.versorgung == 8.0 and welt.laufende_produktion().is_empty() and welt.produktion_meldung().contains("Dorf"),
+			"Rückzug des wartenden Trupps und Abbruch ohne Erstattung")
+	welt.versorgung = werte.einheit_kosten
+	welt.beende_tag()
+	pruefe(welt.versorgung == werte.einheit_kosten + 8.0 and welt.laufende_produktion().is_empty()
+			and welt.naechste_art().is_empty() and welt.produktion_meldung().contains("pausiert"),
+			"Nur Stadtertrag, kein erneutes Bezahlen oder Verlegen bei verlorener fester Wahl")
+	pruefe(welt.waehle_produktion("bogenschuetzen", "A1L2", "Dorf").is_empty() and welt.produktion_herkunft == "Dorf"
+			and welt.produktion_art == "bogenschuetzen" and welt.produktion_sammelpunkt == "A1L2" and welt.naechste_art().is_empty()
+			and welt.produktion_meldung().contains("Die Produktion pausiert. Dorf ist verloren."),
+			"Die verlorene feste Herkunft blockiert Sammelpunkt und Art nicht und bleibt als Pause stehen")
+	var pfad: String = _spielstand_pfad("siedlungen")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.produktion_herkunft == "Dorf" and geladen.produktion_meldung() == welt.produktion_meldung(),
+			"Verlorene feste Wahl und Abbruch bleiben beim Laden erhalten")
+	welt.waehle_produktion("soldaten")
+	pruefe(welt.herkunft_fuer("soldaten") == "Stadt" and _abgelehnt(welt, welt.waehle_produktion.bind("soldaten", "", "Dorf"))
+			and welt.waehle_produktion("reiter").is_empty(),
+			"Automatische Herkunft wechselt zur Stadt, das verlorene Dorf ist nicht neu wählbar, Reiter bleiben möglich")
+	for i in werte.produktion_tage:
+		welt.beende_tag()
+	var gestuet: Trupp = welt.front.trupps[-1]
+	pruefe(gestuet.art == "reiter" and gestuet.ort == "Gestüt" and gestuet.zielort() == "A1L2",
+			"Reiter entstehen auch nach dem Fall des Dorfes im Gestüt und ziehen zur aktiven eigenen Linie")
+	welt.versorgung = werte.einheit_kosten
+	welt.beende_tag()
+	werte.profile["mittel"].endkampf = 1.0
+	welt._linien_fallen([eigene])
+	pruefe(eigene.wiederhergestellt and welt.trupps_in("Gestüt").is_empty() and welt.laufende_produktion().is_empty()
+			and welt.versorgung == 8.0 and welt.erz == 20.0 - 2.0 * werte.reiter_erz,
+			"Gewonnener Endkampf rettet die Linie, die Reiterproduktion verfällt ohne Erstattung")
+	geladen = _gesichert_und_geladen(welt, pfad)
+	_entferne(pfad)
+	pruefe(geladen != null and not geladen.front.gehalten("Stadt") and not geladen.front.gehalten("Gestüt")
+			and _abgelehnt(geladen, geladen.waehle_produktion.bind("reiter", "", "Gestüt"))
+			and _abgelehnt(geladen, geladen.waehle_produktion.bind("reiter")), "Auch nach Laden keine Reiter ohne Gestüt")
+	if geladen != null:
+		geladen.versorgung = werte.einheit_kosten
+		geladen.beende_tag()
+		pruefe(geladen.versorgung == werte.einheit_kosten and geladen.laufende_produktion().is_empty(),
+				"Kein Ertrag und kein Produktionsstart trotz Vorrat")
+
+
+## Welt mit einem Heer aus vor allem Brechern, das Abschnitt 1 heute stürmen kann.
+## Liefert null, wenn der Fürst bei diesem Seed nicht dort stürmt und die Linie fällt.
+func _sturm_mit_fall(seed_wert: int) -> Welt:
+	var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
+	abschnitt.aufmarsch = welt.werte.aufmarsch_max
+	abschnitt.zustand = 0.5
+	welt.beende_tag()
+	var arten: Array[String] = []
+	for ereignis in welt.bericht:
+		if ereignis["ort"] == "A1L1" and ereignis["tag"] == 1:
+			arten.append(ereignis["art"])
+	return welt if arten.has("sturm") and arten.has("durchbruch") and arten.has("fall") else null
+
+
+## Kampfbericht: Ereignisse seit dem letzten Basisbesuch mit Ort und Tag, Konter mit
+## der Differenz der Schlacht, gesichert im Spielstand.
+func _teste_kampfbericht() -> void:
+	var welt: Welt = null
+	for seed_wert in range(1, 200):
+		welt = _sturm_mit_fall(seed_wert)
+		if welt != null:
+			break
+	pruefe(welt != null and welt.bericht_mit_sturm_oder_durchbruch() and welt.front.abschnitte[0].linie == 1,
+			"Sturm, Durchbruch und Fall am selben Tag stehen mit Ort und Tag im Bericht")
+	if welt == null:
+		return
+	var reihenfolge: Array[String] = []
+	for ereignis in welt.bericht:
+		if ereignis["ort"] == "A1L1" and ereignis["art"] != "konter":
+			reihenfolge.append(ereignis["art"])
+	pruefe(reihenfolge == ["sturm", "durchbruch", "fall", "verschleppt"],
+			"Der Bericht nennt die Ereignisse in der Reihenfolge des Tages, am Ende die Verschleppten: %s" % [reihenfolge])
+	var pfad: String = _spielstand_pfad("bericht")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.bericht == welt.bericht and geladen.bericht_mit_sturm_oder_durchbruch(),
+			"Der Bericht steht nach dem Laden unverändert im Spielstand")
+	# Ein ruhiger Folgetag: ausgewogene Heere, kein Heer, das stürmt, kein zufälliger Durchbruch.
+	welt.werte.durchbruch_chance = 0.0
+	for abschnitt in welt.front.abschnitte:
+		welt.setze_mischung(abschnitt.nummer, {"fussvolk": 1.0 / 3.0, "schnelle": 1.0 / 3.0, "fernkampf": 1.0 / 3.0})
+		abschnitt.aufmarsch = 0.0
+	welt.beende_tag()
+	pruefe(welt.bericht.is_empty() and not welt.bericht_mit_sturm_oder_durchbruch(), "Ein ruhiger Folgetag leert den Bericht")
+
+	# Ein offener Durchbruch zählt an Folgetagen nicht als neu.
+	var offen := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	offen.werte.durchbruch_chance = 0.0
+	offen.front.oeffne_durchbruch(offen.front.abschnitte[1])
+	offen.beende_tag()
+	pruefe(offen.front.abschnitte[1].durchbruch_tage > 0 and not offen.bericht_mit_sturm_oder_durchbruch(),
+			"Ein bereits offener Durchbruch allein ist kein neues Ereignis")
+	var verschleppt: Array[Dictionary] = []
+	for ereignis in offen.bericht:
+		if ereignis["art"] == "verschleppt":
+			verschleppt.append(ereignis)
+	pruefe(verschleppt.size() == 1 and verschleppt[0]["ort"] == offen.front.abschnitte[1].ort and verschleppt[0]["tag"] == 1
+			and verschleppt[0]["wert"] > 0.0 and is_equal_approx(verschleppt[0]["wert"], offen.verschleppte_heute),
+			"Die Verschleppten des offenen Durchbruchs stehen mit Linie und Zahl im Bericht: %s" % [verschleppt])
+	var ohne_gefangene := SimWerte.new()
+	ohne_gefangene.schalte_ab("gefangene")
+	var alt := Welt.new(ohne_gefangene, 3, "mittel", Welt.OHNE_BOT, 0)
+	alt.werte.durchbruch_chance = 0.0
+	alt.front.oeffne_durchbruch(alt.front.abschnitte[1])
+	alt.beende_tag()
+	var keine_verschleppten: bool = true
+	for ereignis in alt.bericht:
+		keine_verschleppten = keine_verschleppten and ereignis["art"] != "verschleppt"
+	pruefe(keine_verschleppten, "Ohne das Gefangenenmodell nennt der Bericht keine Verschleppten")
+
+	# Konter: gleiche Aufstellung, wechselnde Mischung. Der Bericht übernimmt die Differenz der Schlacht.
+	var konter := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	konter.werte.durchbruch_chance = 0.0
+	for trupp in konter.trupps_in("A1L1"):
+		if trupp.art == SimWerte.REITER:
+			konter.front.trupps.erase(trupp)
+	var linie: Front.Abschnitt = konter.front.abschnitte[0]
+	konter.setze_mischung(0, {"fussvolk": 0.6, "schnelle": 0.2, "fernkampf": 0.2})
+	var vorher: float = linie.ursachen["konter"]
+	konter.beende_tag()
+	var vorteil: Dictionary = _konter_im_bericht(konter)
+	pruefe(not vorteil.is_empty() and vorteil["wert"] > 0.0 and vorteil["tag"] == 1 and vorteil["vorteil"] == PackedStringArray(["bogenschuetzen"])
+			and vorteil["nachteil"] == PackedStringArray(["soldaten"]) and linie.ursachen["konter"] == vorher,
+			"Gegen vor allem Brecher nennt der Bericht Bogenschützen im Vorteil und eingesparte Linienpunkte: %s" % vorteil)
+	konter.setze_mischung(0, {"fussvolk": 0.2, "schnelle": 0.2, "fernkampf": 0.6})
+	vorher = linie.ursachen["konter"]
+	konter.beende_tag()
+	var nachteil: Dictionary = _konter_im_bericht(konter)
+	pruefe(not nachteil.is_empty() and nachteil["wert"] < 0.0 and nachteil["tag"] == 2 and nachteil["vorteil"] == PackedStringArray()
+			and nachteil["nachteil"] == PackedStringArray(["soldaten", "bogenschuetzen"])
+			and is_equal_approx(linie.ursachen["konter"] - vorher, -nachteil["wert"]),
+			"Gegen vor allem Hexer nennt der Bericht den Nachteil mit dem Mehrverlust der Ursache „Konter“: %s" % nachteil)
+	var genau: Welt = _gesichert_und_geladen(konter, pfad)
+	pruefe(genau != null and genau.bericht == konter.bericht, "Konter mit Arten und Differenz bleiben beim Laden erhalten")
+	konter.setze_mischung(0, {"fussvolk": 1.0 / 3.0, "schnelle": 1.0 / 3.0, "fernkampf": 1.0 / 3.0})
+	konter.beende_tag()
+	pruefe(_konter_im_bericht(konter).is_empty(), "Gegen eine ausgewogene Mischung nennt der Bericht keinen Konter")
+
+	# Am Durchbruch zählt die Reserve mit: dieselbe Aufstellung einmal mit, einmal ohne offenen Durchbruch.
+	var konter_je_fall: Array[Dictionary] = []
+	var ursache_je_fall: Array[float] = []
+	var reserve_eingespart: float = 0.0
+	for mit_durchbruch: bool in [false, true]:
+		var reserve: Welt = _reservewelt(4.0)
+		reserve.werte.durchbruch_chance = 0.0
+		var linie_a: Front.Abschnitt = reserve.front.abschnitte[0]
+		if mit_durchbruch:
+			reserve.front.oeffne_durchbruch(linie_a)
+			reserve_eingespart = reserve.front.zusatzverlust(linie_a, _mischung(1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0)) \
+					- reserve.front.zusatzverlust(linie_a, linie_a.mischung)
+		reserve.front.ereignisse.clear()
+		reserve.front.schlacht(30.0, 30.0, 1.0, reserve.rng)
+		var gefunden: Dictionary = {}
+		for ereignis in reserve.front.ereignisse:
+			if ereignis["art"] == "konter" and ereignis["ort"] == "A1L1":
+				gefunden = ereignis
+		konter_je_fall.append(gefunden)
+		ursache_je_fall.append(linie_a.ursachen["konter"])
+	var ohne_bruch: Dictionary = konter_je_fall[0]
+	var mit_bruch: Dictionary = konter_je_fall[1]
+	var wert_ohne: float = ohne_bruch.get("wert", 0.0)
+	pruefe(reserve_eingespart > 0.0 and not mit_bruch.is_empty()
+			and is_equal_approx(mit_bruch["wert"], wert_ohne + reserve_eingespart)
+			and "bogenschuetzen" in (mit_bruch["vorteil"] as PackedStringArray)
+			and "bogenschuetzen" not in (ohne_bruch.get("vorteil", PackedStringArray()) as PackedStringArray)
+			and ursache_je_fall[0] == ursache_je_fall[1],
+			"Am Durchbruch nennt der Konter die Bogenschützen der Reserve im Vorteil und rechnet ihre Ersparnis von %.2f ein, die Ursache „Konter“ bleibt: %s"
+			% [reserve_eingespart, mit_bruch])
+
+	# Ungültige Berichte lehnt das Laden mit Meldung ab.
+	var gueltig: Dictionary = {"tag": 1, "art": "konter", "ort": "A1L1", "wert": 1.0,
+			"vorteil": PackedStringArray(["reiter"]), "nachteil": PackedStringArray()}
+	var faelle: Dictionary[String, Array] = {
+		"unbekannte Art": [{"art": "drachen"}, "unbekannte Art drachen"],
+		"künftiger Tag": [{"tag": 99}, "ungültigen Tag 99"],
+		"unbekannter Ort": [{"ort": "Portal1"}, "unbekannten Ort Portal1"],
+		"Siedlung statt Linie": [{"ort": "Dorf"}, "unbekannten Ort Dorf"],
+		"Linie statt Siedlung": [{"art": "siedlung"}, "keine verlorene Siedlung"],
+		"gehaltene Siedlung": [{"art": "siedlung", "ort": "Stadt", "vorteil": PackedStringArray()}, "keine verlorene Siedlung"],
+		"unendlicher Wert": [{"wert": INF}, "keinen endlichen Wert"],
+		"Arten ohne Konter": [{"art": "fall"}, "obwohl es kein Konter ist"],
+		"Verschleppte ohne Menschen": [{"art": "verschleppt", "wert": 0.0, "vorteil": PackedStringArray()}, "keine Verschleppten"],
+		"unbekannter Offizier": [{"art": "offizier", "wert": 1.0, "vorteil": PackedStringArray()}, "keinen bekannten Offizier"],
+		"unbekannte eigene Art": [{"vorteil": PackedStringArray(["drachen"])}, "unbekannte Art drachen"],
+		"falscher Typ": [{"tag": "eins"}, "fehlt ein Feld"],
+	}
+	for fall in faelle:
+		var falsch := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+		falsch.beende_tag()
+		var ereignis: Dictionary = gueltig.duplicate(true)
+		ereignis.merge(faelle[fall][0], true)
+		falsch.bericht = [ereignis]
+		Spielstand.speichere(falsch, pfad)
+		var ergebnis: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+		pruefe(ergebnis.welt == null and ergebnis.fehler.contains(faelle[fall][1]),
+				"Ein Bericht mit %s wird beim Laden abgelehnt: %s" % [fall, ergebnis.fehler])
+	_entferne(pfad)
+
+
+func _konter_im_bericht(welt: Welt) -> Dictionary:
+	for ereignis in welt.bericht:
+		if ereignis["art"] == "konter" and ereignis["ort"] == "A1L1":
+			return ereignis
+	return {}
+
+
+## Der Bot hält beim Befestigen das Erz für die nächste geplante Produktion von Reitern zurück.
+func _teste_produktion_bot() -> void:
+	var werte := SimWerte.new()
+	werte.schalte_ab("befestigungen")
+	var welt := Welt.new(werte, 3, "mittel", "gemischt", 0)
+	welt._produktion_folge = SimWerte.ARTEN.keys().find("reiter")
+	welt.erz = 20.0
+	welt.versorgung = werte.einheit_kosten
+	welt.spieler.verwalte(welt)
+	var befestigung: float = 0.0
+	for abschnitt in welt.front.abschnitte:
+		befestigung += abschnitt.befestigung
+	pruefe(welt.naechste_art() == "reiter" and is_equal_approx(welt.erz, werte.reiter_erz)
+			and is_equal_approx(befestigung, (20.0 - werte.reiter_erz) * werte.befestigung_je_erz),
+			"Stehen Reiter an, verbaut der Bot nur das Erz über ihrem Preis als Befestigung")
+	welt.fuehre_aus(Option.new("warten"))
+	var einnahme: float = welt.versorgung
+	pruefe(_arten_in_arbeit(welt) == ["reiter"] and is_zero_approx(welt.erz) and einnahme < werte.einheit_kosten,
+			"Reichen Erz und Versorgung, beginnt trotz Befestigung ein Trupp Reiter")
+	for i in 2:
+		welt.spieler.verwalte(welt)
+		welt.fuehre_aus(Option.new("warten"))
+	var neu: Trupp = welt.front.trupps[-1]
+	pruefe(neu.art == "reiter" and neu.staerke == werte.einheit_staerke and neu.tempo == 2.0 and neu.unterwegs()
+			and is_zero_approx(welt.erz) and is_equal_approx(welt.versorgung, einnahme * 3.0) and welt.laufende_produktion().is_empty(),
+			"Der Bot baut den Trupp Reiter und zahlt Versorgung und Erz genau einmal")
+	var fest := Welt.new(werte, 3, "mittel", "gemischt", 0)
+	fest.waehle_produktion("soldaten")
+	fest.erz = 20.0
+	fest.spieler.verwalte(fest)
+	pruefe(is_zero_approx(fest.erz), "Sind keine Reiter geplant, verbaut der Bot das ganze Erz")
+
+
+## Nach dem Laden während einer Produktion stimmen Kosten, Ankunft und die nächste Mischung.
+func _teste_produktion_laden() -> void:
+	var pfad: String = _spielstand_pfad("produktion")
+	var welt := Welt.new(SimWerte.new(), 6, "mittel", Welt.OHNE_BOT, 0)
+	welt.erz = 20.0
+	welt.versorgung = welt.werte.einheit_kosten
+	var gewaehlt: bool = welt.waehle_produktion("reiter", "A2L1").is_empty()
+	welt.beende_tag()
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	var gleich: bool = gewaehlt and geladen != null and _abdruck(geladen) == _abdruck(welt) and _arten_in_arbeit(geladen) == ["reiter"] \
+			and geladen.produktion_art == "reiter" and geladen.produktion_sammelpunkt == "A2L1" \
+			and geladen.laufende_produktion()[0] == {"art": "reiter", "herkunft": "Gestüt", "sammelpunkt": "A2L1", "tage": 2}
+	var mischung: Dictionary = welt.front.abschnitte[0].mischung.duplicate()
+	var angekommen: int = -1
+	while gleich and welt.tag < welt.werte.schub_intervall + 2:
+		welt.beende_tag()
+		geladen.beende_tag()
+		gleich = _abdruck(welt) == _abdruck(geladen)
+		if angekommen < 0 and not geladen.trupps_in("A2L1").is_empty():
+			angekommen = geladen.tag
+	_entferne(pfad)
+	pruefe(gleich and angekommen == 5 and geladen.trupps_in("A2L1")[0].art == "reiter" and geladen.erz == welt.erz
+			and geladen.erz < 20.0 and geladen.schub() == 1 and geladen.front.abschnitte[0].mischung != mischung
+			and geladen.front.abschnitte[0].mischung == welt.front.abschnitte[0].mischung,
+			"Nach dem Laden während der Produktion stimmen Kosten, Ankunft am Sammelpunkt (Tag %d) und die nächste Mischung "
+			% angekommen + "mit dem durchgehenden Lauf überein")
+
+
+func _teste_mauerbau() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
+	var hinten: Front.Mauer = welt.front.mauern["A1L2"]
+	welt.erz = 30.0
+	pruefe(welt.baue_mauer("A1L2").is_empty() and welt.erz == 20.0 and hinten.bautage == 2
+			and hinten.punkte() == 0.0, "Neubau an der unbesetzten zweiten Linie kostet sofort 10 Erz")
+	pruefe(_abgelehnt(welt, welt.baue_mauer.bind("A1L2")) and _abgelehnt(welt, welt.baue_mauer.bind("Basis"))
+			and _abgelehnt(welt, welt.baue_mauer.bind("Portal1")) and _abgelehnt(welt, welt.befestige.bind(0, 1.0)),
+			"Weder Doppelbau noch Bau außerhalb der Linien oder alte Befestigung")
+	pruefe(welt.baue_mauer("A2L1").is_empty() and welt.baue_mauer("A2L2").is_empty()
+			and _abgelehnt(welt, welt.baue_mauer.bind("A3L1")), "Beide Kirchenlinien bauen zugleich, das Erz ist verbraucht")
+	welt.beende_tag()
+	pruefe(hinten.bautage == 1 and hinten.plaetze() == 0 and hinten.punkte() == 0.0, "Keine Wirkung am ersten Bautag")
+	welt.beende_tag()
+	pruefe(hinten.punkte() == 20.0 and hinten.zustand == 100.0 and hinten.plaetze() == 2 and hinten.besatzung.is_empty()
+			and welt.erz_bau == 30.0 and welt.front.mauern["A2L1"].punkte() == 20.0
+			and welt.front.mauern["A2L2"].punkte() == 20.0, "Alle Neubauten stehen nach zwei Tagen")
+	welt.erz = 50.0
+	welt.setze_reparatur("A2L1", false)
+	hinten.zustand = 50.0
+	pruefe(welt.setze_reparatur("A1L2", false).is_empty() and welt.baue_mauer("A1L2").is_empty()
+			and welt.erz == 35.0, "Stufe 2 kostet 15 Erz")
+	welt.beende_tag()
+	pruefe(hinten.punkte() == 10.0 and hinten.plaetze() == 2, "Beim Ausbau gilt die bisherige Stufe")
+	welt.beende_tag()
+	pruefe(hinten.punkte() == 17.5 and hinten.plaetze() == 4 and welt.baue_mauer("A1L2").is_empty()
+			and welt.erz == 15.0, "Stufe 2 behält den Schaden, Stufe 3 kostet 20 Erz")
+	welt.beende_tag()
+	welt.beende_tag()
+	pruefe(hinten.punkte() == 25.0 and hinten.plaetze() == 6 and _abgelehnt(welt, welt.baue_mauer.bind("A1L2")),
+			"Stufe 3 bei Zustand 50 liefert 25 Punkte und sechs Plätze, weiterer Ausbau ausgeschlossen")
+	welt.baue_mauer("A1L1")
+	welt._linien_fallen([welt.front.abschnitte[0]])
+	welt.erz = 30.0
+	pruefe(welt.front.mauern["A1L1"].bautage == 0 and hinten.besatzung.size() == 6
+			and _abgelehnt(welt, welt.baue_mauer.bind("A1L1")) and _abgelehnt(welt, welt.setze_reparatur.bind("A1L1", true)),
+			"Linienfall beendet den Bau, die zurückweichenden Trupps besetzen die hintere Mauer")
+	welt.ende = "zeitlimit"
+	pruefe(_abgelehnt(welt, welt.baue_mauer.bind("A3L1")) and _abgelehnt(welt, welt.setze_reparatur.bind("A1L2", true)),
+			"Nach Weltende keine Mauerbefehle")
+
+
+func _teste_besatzung() -> void:
+	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var front: Front = welt.front
+	var ort: String = "A1L1"
+	var mauer: Front.Mauer = front.mauern[ort]
+	welt.erz = 50.0
+	welt.baue_mauer(ort)
+	welt.beende_tag()
+	welt.beende_tag()
+	var soldat: Trupp = front.trupps[0]
+	var bogen: Trupp = front.trupps[1]
+	var reiter: Trupp = front.trupps[2]
+	pruefe(mauer.besatzung == [bogen, front.trupps[4]] and not reiter in mauer.besatzung,
+			"Bei Fertigstellung haben Bogenschützen Vorrang")
+	pruefe(_abgelehnt(welt, welt.tausche_platz.bind(ort, 0, reiter))
+			and _abgelehnt(welt, welt.tausche_platz.bind(ort, 1, bogen))
+			and _abgelehnt(welt, welt.tausche_platz.bind(ort, -1, soldat))
+			and _abgelehnt(welt, welt.tausche_platz.bind(ort, 0, Trupp.new(ort, 1.0)))
+			and welt.tausche_platz(ort, 0, soldat).is_empty(), "Nur freie, geeignete eigene Trupps dürfen tauschen")
+	pruefe(welt.ziehe([soldat], "A1L2").is_empty() and bogen in mauer.besatzung
+			and _abgelehnt(welt, welt.tausche_platz.bind(ort, 0, soldat)), "Abmarsch gibt den Platz sofort frei")
+	var ziel: Front.Mauer = front.mauern["A1L2"]
+	ziel.stufe = 1
+	ziel.zustand = 100.0
+	welt.ziehe([reiter, bogen, front.trupps[3]], "A1L2")
+	welt.beende_tag()
+	pruefe(ziel.besatzung == [bogen, soldat], "Gleichzeitige Ankunft bevorzugt Fernkampf und lässt Reiter draußen")
+	var fall := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	fall.front.trupps.clear()
+	var rueckzug: Trupp = fall.front.stelle_auf(ort, 10.0, SimWerte.SOLDATEN)
+	var halt: Trupp = fall.front.stelle_auf(SimWerte.BASIS, 10.0, "bogenschuetzen")
+	var hinten: Front.Mauer = fall.front.mauern["A1L2"]
+	hinten.stufe = 1
+	hinten.zustand = 100.0
+	fall.ziehe([halt], ort)
+	halt.marsch_tage = 2
+	fall._linien_fallen([fall.front.abschnitte[0]])
+	pruefe(halt.steht_in("A1L2") and hinten.besatzung == [halt, rueckzug],
+			"Beim Linienfall erhält ein dort haltender Bogenschütze vor Rückzug und Flüchtlingen einen Platz")
+	front = Front.new(welt.werte)
+	front.trupps.clear()
+	var linie: Front.Abschnitt = front.abschnitte[0]
+	linie.mischung = _mischung(0.6, 0.2, 0.2)
+	mauer = front.mauern[ort]
+	mauer.stufe = 1
+	mauer.zustand = 100.0
+	front.stelle_auf(ort, 10.0, "bogenschuetzen")
+	var faktor: float = (front.verteidigung(linie) - 20.0) / 15.0
+	pruefe(is_equal_approx(snappedf(faktor, 0.01), 1.29), "Bogenschützen zählen auf der Mauer rund 1,5 × 1,29")
+	welt.werte.konter = false
+	pruefe(front.verteidigung(linie) == 35.0, "Der Platzbonus gilt auch ohne Konter")
+
+
+func _teste_mauerschaden() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
+	var mauer: Front.Mauer = welt.front.mauern["A1L1"]
+	var zweite: Front.Mauer = welt.front.mauern["A2L1"]
+	for ort: String in ["A1L1", "A2L1"]:
+		welt.front.mauern[ort].stufe = 1
+		welt.front.mauern[ort].zustand = 100.0
+		welt.front.besetze(ort)
+	welt.setze_mischung(0, _mischung(0.6, 0.2, 0.2))
+	welt.setze_mischung(1, _mischung(0.4, 0.3, 0.3))
+	welt.front.schlacht(200.0, 200.0, 1.0, welt.rng)
+	pruefe(mauer.zustand == 88.0 and zweite.zustand == 92.0, "Schaden folgt dem Druckanteil der Brecher")
+	welt.erz = 1.75
+	welt._mauern_am_abend()
+	pruefe(mauer.zustand == 93.0 and zweite.zustand == 92.0 and welt.erz == 0.75,
+			"Nur das erste Gebäude erhält die bezahlbaren fünf Punkte")
+	welt.erz = 30.0
+	welt.setze_reparatur("A1L1", false)
+	welt._mauern_am_abend()
+	pruefe(mauer.zustand == 93.0 and zweite.zustand == 97.0 and welt.erz == 29.0 and welt.erz_reparatur == 2.0,
+			"Abgeschaltete Reparatur und Restschaden unter fünf kosten nichts")
+	welt.setze_reparatur("A1L1", true)
+	welt.baue_mauer("A1L1")
+	mauer.zustand = 1.0
+	welt.beende_tag()
+	pruefe(mauer.stufe == 0 and mauer.zustand == 0.0 and mauer.bautage == 0 and mauer.punkte() == 0.0
+			and mauer.plaetze() == 0 and mauer.besatzung.is_empty() and welt.front.gehalten("A1L1"),
+			"Zerstörung im Ausbau beendet Auftrag und Bonus vor der Reparatur")
+	var vorher: float = welt.erz
+	pruefe(welt.baue_mauer("A1L1").is_empty() and welt.erz == vorher - 10.0, "Nach Zerstörung beginnt der Neubau bei Stufe 1")
+	pruefe(werte.setze("mauer_kosten=9/14/19,brecher_schaden=0").is_empty()
+			and werte.mauer_kosten == [9, 14, 19] and werte.brecher_schaden == 0.0, "Kosten und Brecherschaden über --setze")
+
+
+func _teste_mauer_bot() -> void:
+	for variante in Bot.FRONTEN:
+		var welt := Welt.new(SimWerte.new(), 3, "mittel", "gemischt", 0, variante)
+		welt.front.abschnitte[1].zustand = 0.1
+		welt.erz = 15.0
+		welt.spieler.verwalte(welt)
+		var ziel: String = {Bot.WIE_HEUTE: "A2L1", Bot.KONTERT: "A2L2", Bot.FAUL: "A1L1"}[variante]
+		pruefe(welt.front.mauern[ziel].bautage == 2 and welt.erz == 5.0, "%s baut an %s" % [variante, ziel])
+	for variante: String in [Bot.WIE_HEUTE, Bot.KONTERT]:
+		var welt := Welt.new(SimWerte.new(), 3, "mittel", "gemischt", 0, variante)
+		welt.front.abschnitte[1].zustand = 30.0
+		welt.erz = 15.0
+		welt.spieler._lage_erfassen(welt, false)
+		welt.ziehe(welt.trupps_in("A1L1"), "A1L2")
+		welt.spieler._baue_mauer(welt, welt.erz)
+		var ziel: String = {Bot.WIE_HEUTE: "A1L1", Bot.KONTERT: "A1L2"}[variante]
+		pruefe(welt.front.mauern[ziel].bautage == 2, "%s baut nach dem Abzug an %s" % [variante, ziel])
+	var alt := SimWerte.new()
+	alt.schalte_ab("befestigungen")
+	var referenz := Welt.new(alt, 3, "mittel", "gemischt", 0)
+	referenz.erz = 10.0
+	pruefe(_abgelehnt(referenz, referenz.baue_mauer.bind("A1L1")) and referenz.befestige(0, 10.0).is_empty(),
+			"Ohne Mauern gilt nur das Befestigen mit Erz")
+	referenz.beende_tag()
+	pruefe(is_equal_approx(referenz.front.abschnitte[0].befestigung, 39.2),
+			"Die alte Befestigung verfällt täglich um zwei Prozent")
+	var knapp := Welt.new(SimWerte.new(), 3, "mittel", "gemischt", 0)
+	knapp.erz = 14.0
+	knapp.waehle_produktion("reiter")
+	knapp.versorgung = knapp.werte.einheit_kosten
+	knapp.spieler.verwalte(knapp)
+	knapp.beende_tag()
+	pruefe(knapp.erz_bau == 0.0 and knapp.erz_reiter == 5.0 and knapp.erz == 9.0,
+			"Der Bot lässt den Aufpreis der gewählten Reiter in der Basis")
+
+
+func _teste_mauer_laden() -> void:
+	var pfad: String = _spielstand_pfad("mauer")
+	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	welt.erz = 50.0
+	welt.baue_mauer("A1L1")
+	welt.beende_tag()
+	welt.beende_tag()
+	welt.tausche_platz("A1L1", 0, welt.front.trupps[0])
+	welt.setze_reparatur("A1L1", false)
+	welt.baue_mauer("A1L1")
+	welt.beende_tag()
+	welt.front.stelle_auf("A2L1", 10.0, SimWerte.SOLDATEN)
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and _abdruck(geladen) == _abdruck(welt), "Spielstand erhält Tausch, Reparaturschalter und laufenden Ausbau")
+	if geladen != null:
+		welt.beende_tag()
+		geladen.beende_tag()
+		var mauer: Front.Mauer = geladen.front.mauern["A1L1"]
+		pruefe(_abdruck(geladen) == _abdruck(welt) and geladen.erz_bau == 25.0 and mauer.stufe == 2
+				and mauer.besatzung.size() == 4 and mauer.besatzung[0] == geladen.front.trupps[0],
+				"Ausbau endet am selben Tag mit denselben Kosten und vier Plätzen")
+	var echt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+	for fall: Dictionary in [{"besatzung": []}, {"besatzung": [1, 1]}, {"besatzung": [2]}, {"besatzung": [100]}, {"besatzung": [-1]},
+			{"besatzung": [0, welt.front.trupps.size() - 1]}, {"besatzung": [0, 1, 4]}, {"besatzung": ["0"]}, {"bautage": 3}, {"zustand": NAN}, {"zustand": 101.0},
+			{"zustand": 0.0}, {"stufe": 4}, {"stufe": 3}, {"reparatur": 1}]:
+		var daten: Dictionary = bytes_to_var(echt.slice(Spielstand.KENNUNG.length() + 8))
+		var teil: Dictionary = daten["front"]["mauern"]["A1L1"]
+		teil.merge(fall, true)
+		var datei := FileAccess.open(pfad, FileAccess.WRITE)
+		datei.store_buffer(_mit_spielstand_daten(echt, daten))
+		datei.close()
+		var ergebnis: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+		pruefe(ergebnis.welt == null and ergebnis.fehler.contains("A1L1"), "Spielstand lehnt ungültige Mauer ab: %s" % [fall])
+	_entferne(pfad)
+
+
+## Mit 4 Stärke bleiben Konter und Offizier oberhalb der Untergrenze messbar.
+func _reservewelt(bogenstaerke: float = 24.0) -> Welt:
+	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var front: Front = welt.front
+	front.trupps.clear()
+	front.abschnitte[0].mischung = _mischung(0.6, 0.2, 0.2)
+	var mauer: Front.Mauer = front.mauern["A1L1"]
+	mauer.stufe = 1
+	mauer.zustand = 100.0
+	front.stelle_auf("A1L1", 10.0, SimWerte.SOLDATEN)
+	front.stelle_auf("A1L1", 10.0, SimWerte.SOLDATEN)
+	front.stelle_auf("A1L1", bogenstaerke, "bogenschuetzen")
+	welt.setze_haltung("A1L1", SimWerte.RESERVE)
+	return welt
+
+
+func _teste_haltung() -> void:
+	var welt: Welt = _reservewelt(4.0)
+	var front: Front = welt.front
+	var a: Front.Abschnitt = front.abschnitte[0]
+	var bogen: Trupp = front.trupps[2]
+	var mauer: Front.Mauer = front.mauern[a.ort]
+	pruefe(_abgelehnt(welt, welt.setze_haltung.bind(a.ort, "unbekannt"))
+			and _abgelehnt(welt, welt.setze_haltung.bind("Portal1", SimWerte.RESERVE)), "Haltung und Ort werden geprüft")
+	for falsch: String in ["reserve_je_punkt=0", "reserve_je_punkt=-1", "reserve_untergrenze=-1",
+			"reserve_untergrenze=9", "reserve_untergrenze=1e999", "durchbruch_dauer=0"]:
+		pruefe(not welt.werte.setze(falsch).is_empty(), "Ungültiger Wert abgelehnt: " + falsch)
+	var staerke: float = front.verteidigung(a)
+	front.oeffne_durchbruch(a, true)
+	var zusatz: float = front.zusatzverlust(a, a.mischung)
+	pruefe(roundi(zusatz * 100) == 543 and a.vorbereitet, "4 Stärke Bogenschützen gegen Brecher senken den Verlust mit härteren Kontern auf 5,43")
+	var referenz: Welt = _reservewelt(4.0)
+	referenz.werte.setze("konter_stark=1.5,konter_schwach=0.67")
+	var linie: Front.Abschnitt = referenz.front.abschnitte[0]
+	referenz.front.oeffne_durchbruch(linie, true)
+	pruefe(roundi(referenz.front.zusatzverlust(linie, linie.mischung) * 100) == 566, "Mit den Startfaktoren kostet der Durchbruch 5,66")
+	var vorher: float = a.zustand
+	front.schlacht(30.0, 30.0, 1.0, welt.rng)
+	pruefe(bogen.staerke == 4.0 and front.trupps[0].staerke < 10.0
+			and is_equal_approx(vorher - a.zustand, front.verlust(30.0, staerke) + zusatz),
+			"Nur die Besatzung verschleißt, der Durchbruch kostet den ungerundeten Zusatz")
+	staerke = front.verteidigung(a)
+	front.stelle_auf(a.ort, 100.0, SimWerte.REITER)
+	pruefe(front.verteidigung(a) == staerke and front.zusatzverlust(a, a.mischung) == zusatz
+			and front.zusatzverlust(a, a.mischung, true) == 0.5, "Späte Reserve zählt erst beim nächsten Sturm bis zur Untergrenze")
+	a.zustand = 2.0
+	a.aufmarsch = 80.0
+	welt.werte.sturm_wirkung = 0.0
+	pruefe(front.tage_bis_fall(a, 0.0, 1.0) == 1 and front.tage_bis_fall_bei_sturm(a, 0.0, 1.0) == 4,
+			"Prognose trennt den offenen Durchbruch von einem möglichen Folgesturm")
+	welt.ziehe([bogen], "A1L2")
+	pruefe(front.zusatzverlust(a, a.mischung) == 8.0, "Abzug beendet die Teilnahme sofort")
+	front.marschiere()
+	welt.ziehe([bogen], a.ort)
+	front.marschiere()
+	pruefe(bogen.steht_in(a.ort) and mauer.berechtigt.is_empty(), "Rückkehr hilft erst beim nächsten Durchbruch")
+	front.oeffne_durchbruch(a)
+	welt.tausche_platz(a.ort, 0, bogen)
+	welt.tausche_platz(a.ort, 0, front.trupps[0])
+	pruefe(bogen not in mauer.berechtigt and mauer.berechtigt.size() == 1, "Platztausch beendet die Teilnahme dauerhaft")
+	welt.setze_haltung(a.ort, SimWerte.FELD)
+	pruefe(front.verteidigung(a) > staerke and mauer.berechtigt.is_empty(), "Das Feld verteidigt täglich")
+	welt.setze_haltung(a.ort, SimWerte.RESERVE)
+	pruefe(mauer.berechtigt.is_empty(), "Zurückschalten stellt die Berechtigungen nicht wieder her")
+	front.oeffne_durchbruch(a)
+	mauer.zerstoere()
+	pruefe(mauer.berechtigt.is_empty() and front.verteidigung(a) > staerke, "Ohne Mauer gilt das Feld")
+	welt._linien_fallen([a])
+	pruefe(_abgelehnt(welt, welt.setze_haltung.bind("A1L1", SimWerte.RESERVE)), "Gefallene Linie lehnt Haltung ab")
+
+
+## Gleicher Sturmtag mit Feld und mit Reserve: Die Reserve senkt den Zusatzverlust,
+## fehlt aber in der täglichen Verteidigung.
+func _teste_reserve_gesamtverlust() -> void:
+	var zusatz: Dictionary[String, float] = {}
+	var gesamt: Dictionary[String, float] = {}
+	for haltung: String in [SimWerte.FELD, SimWerte.RESERVE]:
+		var welt: Welt = _reservewelt()
+		welt.setze_haltung("A1L1", haltung)
+		var a: Front.Abschnitt = welt.front.abschnitte[0]
+		welt.front.oeffne_durchbruch(a, true)
+		zusatz[haltung] = welt.front.zusatzverlust(a, a.mischung)
+		var vorher: float = a.zustand
+		welt.front.schlacht(100.0, 100.0, 1.0, welt.rng)
+		gesamt[haltung] = vorher - a.zustand
+	pruefe(zusatz[SimWerte.RESERVE] < zusatz[SimWerte.FELD] and gesamt[SimWerte.RESERVE] > gesamt[SimWerte.FELD],
+			"Mit Reserve sinkt der Zusatzverlust (%.2f statt %.2f), der Tag kostet trotzdem mehr (%.2f statt %.2f)"
+			% [zusatz[SimWerte.RESERVE], zusatz[SimWerte.FELD], gesamt[SimWerte.RESERVE], gesamt[SimWerte.FELD]])
+
+
+## Die Prognose rechnet die Reserve hinter stehender Mauer nicht in die tägliche Verteidigung.
+func _teste_reserve_prognose() -> void:
+	var reserve: Welt = _reservewelt()
+	var feld: Welt = _reservewelt()
+	feld.setze_haltung("A1L1", SimWerte.FELD)
+	var ohne: Welt = _reservewelt()
+	ohne.front.trupps.erase(ohne.front.trupps[2])
+	var tage: Array[float] = []
+	for welt: Welt in [reserve, feld, ohne]:
+		tage.append(welt.front.tage_bis_fall(welt.front.abschnitte[0], 30.0, 1.0))
+	pruefe(tage[0] < tage[1] and tage[0] == tage[2],
+			"Prognose ohne Durchbruch: Reserve %d Tage wie ohne den Trupp (%d), Feld %d Tage" % [tage[0], tage[2], tage[1]])
+
+
+func _teste_reserve_laden() -> void:
+	var welt: Welt = _reservewelt()
+	var pfad: String = _spielstand_pfad("reserve")
+	var a: Front.Abschnitt = welt.front.abschnitte[0]
+	welt.front.oeffne_durchbruch(a, true)
+	welt.front.schlacht(20.0, 20.0, 1.0, welt.rng)
+	welt.front.stelle_auf(a.ort, 50.0, SimWerte.REITER)
+	welt.front.stelle_auf("A2L1", 5.0, SimWerte.REITER)
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and _abdruck(geladen) == _abdruck(welt), "Laden erhält nur die ursprüngliche Reserve und die Sturmsummen")
+	if geladen != null:
+		var b: Front.Abschnitt = geladen.front.abschnitte[0]
+		pruefe(geladen.front.zusatzverlust(b, b.mischung) == welt.front.zusatzverlust(a, a.mischung), "Gleicher Zusatz nach Laden")
+		for i in 5:
+			welt.beende_tag()
+			geladen.beende_tag()
+			pruefe(_abdruck(geladen) == _abdruck(welt), "Gleiche Fortsetzung am Durchbruch")
+	var echt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+	for fall: Dictionary in [{"haltung": "falsch"}, {"haltung": "feld"}, {"berechtigt": [0]}, {"berechtigt": [2, 2]},
+			{"berechtigt": [4]}, {"berechtigt": [-1]}, {"berechtigt": [5]}, {"berechtigt": ["2"]}]:
+		var daten: Dictionary = bytes_to_var(echt.slice(Spielstand.KENNUNG.length() + 8))
+		var teil: Dictionary = daten["front"]["mauern"]["A1L1"]
+		teil.merge(fall, true)
+		var datei := FileAccess.open(pfad, FileAccess.WRITE)
+		datei.store_buffer(_mit_spielstand_daten(echt, daten))
+		datei.close()
+		var ergebnis: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+		pruefe(ergebnis.welt == null and ergebnis.fehler.contains("A1L1"), "Ungültige Reserve abgelehnt: %s" % [fall])
+	_entferne(pfad)
+
+
+func _teste_sturmmessung() -> void:
+	var welt: Welt = _reservewelt()
+	var front: Front = welt.front
+	var a: Front.Abschnitt = front.abschnitte[0]
+	a.zustand = 20.0
+	front.oeffne_durchbruch(a, true)
+	var gefallene: Array[Front.Abschnitt] = front.schlacht(200.0, 200.0, 1.0, welt.rng)
+	welt._linien_fallen(gefallene)
+	pruefe(a.zustand == 100.0 and front.stuerme["sturm_verlust"] == 20.0 and front.stuerme["vorbereitet_sturm_fall"] == 1,
+			"Beim Fall zählen höchstens die 20 Restpunkte vor Wiederherstellung")
+	for i in 2:
+		front.oeffne_durchbruch(a, true)
+		front.schlacht(0.0, 0.0, 1.0, welt.rng)
+	front.schliesse_durchbruch(a)
+	front.schlacht(0.0, 0.0, 1.0, welt.rng)
+	pruefe(front.stuerme["stuerme"] == 3 and front.stuerme["sturm_verlust"] == 36.0
+			and front.stuerme["sturm_geschlossen"] == 1, "Folgesturm zählt keinen Tag doppelt, Schließen beendet die Messung")
+
+
+func _teste_haltung_bot() -> void:
+	for variante in Bot.FRONTEN:
+		var welt := Welt.new(SimWerte.new(), 1, "mittel", "gemischt", 0, variante)
+		var a: Front.Abschnitt = welt.front.abschnitte[0]
+		var mauer: Front.Mauer = welt.front.mauern[a.ort]
+		mauer.stufe = 1
+		mauer.zustand = 100.0
+		welt.front.besetze(a.ort)
+		a.mischung = _mischung(0.6, 0.2, 0.2)
+		a.aufmarsch = 80.0
+		welt.spieler.haltung_setzen(welt)
+		pruefe((mauer.haltung == SimWerte.RESERVE) == (variante == Bot.KONTERT)
+				and (mauer.besatzung[0].art == SimWerte.SOLDATEN) == (variante == Bot.KONTERT),
+				"Nur kontert tauscht bei Gefahr die Bogenschützen in die Reserve")
+		a.aufmarsch = 0.0
+		welt.spieler.haltung_setzen(welt)
+		pruefe(mauer.haltung == SimWerte.FELD, "Nach der Gefahr gilt wieder Feld")
+	var einsatz := Welt.new(SimWerte.new(), 3, "mittel", "gemischt", 0, Bot.KONTERT)
+	var linie: Front.Abschnitt = einsatz.front.abschnitte[0]
+	var bau: Front.Mauer = einsatz.front.mauern[linie.ort]
+	bau.stufe = 1
+	bau.zustand = 100.0
+	einsatz.front.besetze(linie.ort)
+	einsatz.werte.durchbruch_chance = 100.0
+	einsatz.fuehre_aus(Option.new("energie", -1, 1))
+	pruefe(not bau.berechtigt.is_empty() and bau.haltung == SimWerte.RESERVE,
+			"Schon am ersten Höllentag steht die Reserve bereit und bleibt am offenen Durchbruch")
+	einsatz.front.schliesse_durchbruch(linie)
+	einsatz.spieler.haltung_setzen(einsatz)
+	pruefe(bau.haltung == SimWerte.FELD and bau.berechtigt.is_empty(), "Nach Einsatz und Schließung gilt wieder Feld")
+	var erholung := Welt.new(SimWerte.new(), 3, "mittel", "gemischt", 0, Bot.KONTERT)
+	var ort: Front.Abschnitt = erholung.front.abschnitte[0]
+	var stand: Front.Mauer = erholung.front.mauern[ort.ort]
+	stand.stufe = 1
+	stand.zustand = 100.0
+	erholung.front.besetze(ort.ort)
+	erholung.werte.durchbruch_chance = 0.0
+	erholung.setze_haltung(ort.ort, SimWerte.RESERVE)
+	erholung.front.oeffne_durchbruch(ort)
+	ort.durchbruch_tage = 1
+	erholung.held.regeneration = 1
+	erholung.beende_tag()
+	pruefe(erholung.ende.is_empty() and ort.durchbruch_tage == 0 and ort.aufmarsch < erholung.werte.sturm_minimum
+			and stand.haltung == SimWerte.FELD, "Läuft der Durchbruch in der Regeneration ab, gilt danach wieder Feld")
+	var welt: Welt = _reservewelt()
+	welt.werte.schalte_ab("befestigungen")
+	pruefe(not welt.front.in_reserve(welt.front.trupps[2]), "Abgeschaltete Befestigungen erzwingen Feldwirkung")
+	welt.werte.schalte_ab("haltung")
+	pruefe(not welt.setze_haltung("A1L1", SimWerte.RESERVE).is_empty(), "Abgeschaltete Haltung weist Befehle ab")
+
+
+func _teste_feste_auftraege() -> void:
+	var welt := Welt.new(SimWerte.new(), 1, "mittel", "gemischt", 0, Bot.FAUL)
+	var eigene: Front.Abschnitt = welt.front.abschnitte[0]
+	var andere: Front.Abschnitt = welt.front.abschnitte[1]
+	welt.erz = 20.0
+	welt.spieler.verwalte(welt)
+	pruefe(welt.produktion_sammelpunkt == eigene.ort and welt.produktion_art.is_empty() and welt.front.mauern[eigene.ort].bautage == 2,
+			"Faul produziert vom ersten Tag an reihum für die eigene Linie und befestigt dort")
+	var arten: Array[String] = []
+	for i in 3:
+		welt.versorgung = welt.werte.einheit_kosten
+		welt.beende_tag()
+		arten.append(welt.laufende_produktion()[-1]["art"])
+		# Ein sichtbares Heer und die knappste Prognose an einer fremden Linie.
+		andere.zustand = 35.0
+		andere.aufmarsch = 80.0
+		andere.mischung = _mischung(0.1, 0.2, 0.7)
+		welt.spieler.verwalte(welt)
+	pruefe(arten == SimWerte.ARTEN.keys() and welt.front.trupps[-1].zielort() == eigene.ort
+			and welt.trupps_in(eigene.ort).size() == SimWerte.START_TRUPPS,
+			"Faul hält Folge und Sammelpunkt trotz sichtbarer Gefahr anderswo ein und verlegt niemanden")
+	welt._linien_fallen([eigene, andere])
+	andere.zustand = 1.0
+	welt.erz = 20.0
+	welt.front.stelle_auf(SimWerte.BASIS, 10.0, SimWerte.SOLDATEN)
+	welt.spieler.verwalte(welt)
+	pruefe(welt.produktion_sammelpunkt == "A1L2" and welt.front.trupps[-1].zielort() == "A1L2"
+			and welt.front.mauern[eigene.ort].bautage == 2 and welt.front.mauern[andere.ort].bautage == 0 and welt.statistik["bitten"] == 0,
+			"Faul folgt der aktiven eigenen Linie auch mit Reserve und Erz, ohne taktische Bitten")
+
+
+func _teste_gegenart() -> void:
+	for fall: Array in [[_mischung(0.6, 0.2, 0.2), "bogenschuetzen"], [_mischung(0.2, 0.6, 0.2), "soldaten"],
+			[_mischung(0.2, 0.2, 0.6), "reiter"]]:
+		var welt := Welt.new(SimWerte.new(), 2, "mittel", "gemischt", 0, Bot.KONTERT)
+		welt.front.abschnitte[0].aufmarsch = 60.0
+		welt.setze_mischung(0, fall[0])
+		welt.erz = 20.0
+		welt.versorgung = welt.werte.einheit_kosten
+		welt.spieler.verwalte(welt)
+		welt.beende_tag()
+		pruefe(_arten_in_arbeit(welt) == [fall[1]] and welt.laufende_produktion()[0]["sammelpunkt"] == "A1L1"
+				and welt.erz_bau == 10.0 and welt.erz == 10.0 - welt.werte.erzkosten(fall[1]),
+				"Kontert baut am bedrohten Ort die Gegenart %s und zahlt genau einmal" % fall[1])
+	var arm := Welt.new(SimWerte.new(), 2, "mittel", "gemischt", 0, Bot.KONTERT)
+	arm.front.abschnitte[1].aufmarsch = 60.0
+	arm.setze_mischung(1, _mischung(0.2, 0.2, 0.6))
+	arm._produktion_folge = SimWerte.ARTEN.keys().find("reiter")
+	arm.spieler.verwalte(arm)
+	pruefe(arm.produktion_art.is_empty() and arm.naechste_art() == "soldaten" and arm.produktion_sammelpunkt == "A2L1",
+			"Kontert lässt ohne Erz die automatische Folge die Reiter überspringen")
+	arm.erz = arm.werte.reiter_erz
+	arm.versorgung = 2.0 * arm.werte.einheit_kosten
+	arm.spieler.verwalte(arm)
+	arm.beende_tag()
+	pruefe(_arten_in_arbeit(arm) == ["reiter", "soldaten"] and arm.produktion_art.is_empty(),
+			"Kontert produziert auch weiter, wenn der vorige Start das letzte Erz verbraucht hat")
+
+
+func _teste_sturmgefahr() -> void:
+	# Bogenschützen brauchen zwei Tage. 16 erscheint als 20, 14 als 10.
+	for fall: Array in [[16.0, 0, 2, true], [14.0, 0, 2, false], [20.0, 1, 2, false], [20.0, 0, 1, false]]:
+		var welt := Welt.new(SimWerte.new(), 1, "mittel", "gemischt", 0, Bot.KONTERT)
+		var ziel: Front.Abschnitt = welt.front.abschnitte[1]
+		ziel.mischung = _mischung(0.6, 0.2, 0.2)
+		ziel.aufmarsch = fall[0]
+		ziel.sturm_tage = fall[1]
+		var verlust: float = welt.front.verlust(welt.grunddruck() + 20.0 * welt.werte.sturm_wirkung,
+				ziel.truppen_kirche) + welt.werte.durchbruch_verlust
+		ziel.zustand = (fall[2] - 0.5) * verlust
+		welt.spieler.verwalte(welt)
+		welt.spieler.verwalte(welt)
+		var unterwegs: Array[String] = []
+		for trupp in welt.front.trupps:
+			if trupp.unterwegs() and trupp.zielort() == ziel.ort:
+				unterwegs.append(trupp.art)
+		pruefe(unterwegs == (["bogenschuetzen"] if fall[3] else []),
+				"Kontert berücksichtigt sichtbare Sturmgefahr, Ankunft und bereits Marschierende: %s" % [fall])
+
+
+## Zwei Kirchenabschnitte mit Brechern vor der Linie, beide mit sichtbarer Sturmgefahr.
+func _teste_mehrere_sturmgefahren() -> void:
+	for reisezeit: bool in [true, false]:
+		var werte := SimWerte.new()
+		if not reisezeit:
+			werte.schalte_ab("reisezeit")
+		var welt := Welt.new(werte, 1, "mittel", "gemischt", 0, Bot.KONTERT)
+		var eigene: Array[Trupp] = []
+		for nummer: int in [1, 2]:
+			var abschnitt: Front.Abschnitt = welt.front.abschnitte[nummer]
+			eigene.append(welt.front.stelle_auf(abschnitt.ort, 12.0, "bogenschuetzen"))
+			abschnitt.aufmarsch = 40.0
+			welt.setze_mischung(nummer, _mischung(0.6, 0.2, 0.2))
+			abschnitt.zustand = 3.5 * (welt.front.verlust(welt.grunddruck() + 40.0 * welt.werte.sturm_wirkung,
+					abschnitt.truppen_kirche) + welt.werte.durchbruch_verlust)
+		welt.spieler.verwalte(welt)
+		var ankunft: Array[int] = [0, 0]
+		for trupp in welt.front.trupps:
+			for i in 2:
+				if trupp.art == "bogenschuetzen" and trupp.zielort() == welt.front.abschnitte[i + 1].ort:
+					ankunft[i] += 1
+		pruefe(not eigene[0].unterwegs() and eigene[0].ort == "A2L1" and not eigene[1].unterwegs() and eigene[1].ort == "A3L1"
+				and ankunft == [2, 2],
+				"Kontert verstärkt beide gefährdeten Orte, ohne ihre eigenen Bogenschützen abzuziehen (Reisezeit %s)" % reisezeit)
+	# Ein einziger Bogenschütze erreicht beide Orte rechtzeitig. Abschnitt 2 fällt früher.
+	var vorrang := Welt.new(SimWerte.new(), 1, "mittel", "gemischt", 0, Bot.KONTERT)
+	var bogen: Array[Trupp] = []
+	for trupp in vorrang.front.trupps:
+		if trupp.art == "bogenschuetzen":
+			bogen.append(trupp)
+	for trupp: Trupp in bogen.slice(1):
+		vorrang.front.trupps.erase(trupp)
+	vorrang.front.abschnitte[0].aufmarsch = 0.0
+	for fall: Array in [[1, 90.0], [2, 50.0]]:
+		var abschnitt: Front.Abschnitt = vorrang.front.abschnitte[fall[0]]
+		abschnitt.aufmarsch = 20.0
+		vorrang.setze_mischung(fall[0], _mischung(0.6, 0.2, 0.2))
+		abschnitt.zustand = fall[1]
+	var tage: Array[float] = []
+	var reise: Array[int] = []
+	for nummer: int in [1, 2]:
+		var abschnitt: Front.Abschnitt = vorrang.front.abschnitte[nummer]
+		tage.append(vorrang.front.tage_bis_fall_bei_sturm(abschnitt, vorrang.grunddruck(), 1.0))
+		reise.append(Trupp.reisezeit(vorrang.werte, bogen[0].ort, vorrang.front.weg(bogen[0].ort, abschnitt.ort), bogen[0].tempo))
+	vorrang.spieler.verwalte(vorrang)
+	pruefe(tage[1] < tage[0] and reise[0] <= tage[0] and reise[1] <= tage[1] and bogen[0].zielort() == "A3L1",
+			"Kontert schickt einen knappen Trupp zum Ort mit der kürzeren Haltedauer: Tage %s, Reise %s" % [tage, reise])
+
+
+func _teste_frontbefehle() -> void:
+	for variante in Bot.FRONTEN:
+		var befehle: Array[Array] = []
+		for fall: Array in [[16.0, 0, _mischung(0.55, 0.3, 0.15)], [24.0, 3, _mischung(0.68, 0.12, 0.2)]]:
+			var welt := Welt.new(SimWerte.new(), 4, "mittel", "gemischt", 0, variante)
+			var ziel: Front.Abschnitt = welt.front.abschnitte[1]
+			ziel.aufmarsch = fall[0]
+			ziel.portale = fall[1]
+			welt.setze_mischung(1, fall[2])
+			welt.front.stelle_auf(ziel.ort, 10.0, "reiter")
+			welt.front.stelle_auf(SimWerte.BASIS, 10.0, "soldaten")
+			welt.erz = 20.0
+			# Dieselbe Heldenaktion (Warten), vor dem Tageswechsel nur die Befehle vergleichen.
+			welt.spieler.verwalte(welt)
+			var stand: Array = [welt.produktion_art, welt.produktion_sammelpunkt, welt.erz, welt.statistik["bitten"]]
+			for abschnitt in welt.front.abschnitte:
+				stand.append(abschnitt.truppen_kirche)
+			for ort in welt.front.mauern:
+				stand.append(welt.front.mauern[ort].bautage)
+			for trupp in welt.front.trupps:
+				stand.append(trupp.zielort())
+			befehle.append(stand)
+			welt.beende_tag()
+		pruefe(befehle[0] == befehle[1], "%s: Gleiche Sicht und Heldenaktion ergeben gleiche Frontbefehle" % variante)
+
+
 ## Der Bot gewinnt beim Verteidigen Energie für den Helden: voll bei Erfolg, gemindert nach
 ## Misserfolg und Tod, weniger als in der Hölle. Er rechnet sie in seine Wahl ein.
 func _teste_energie_aus_verteidigung() -> void:
@@ -399,7 +2073,7 @@ func _teste_energie_aus_verteidigung() -> void:
 	var wertungen: Array[float] = []
 	for welt: Welt in [mit, ohne]:
 		welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
-		welt.spieler._lage_erfassen(welt)
+		welt.spieler._lage_erfassen(welt, true)
 		wertungen.append(welt.spieler.bewerte(welt, Option.new("verteidigen", 1)))
 	pruefe(wertungen[0] > wertungen[1], "Der Bot bewertet das Verteidigen mit Energie höher als ohne (%.2f zu %.2f)" % wertungen)
 
@@ -483,9 +2157,9 @@ func _teste_tod_in_der_hoelle() -> void:
 	pruefe(regeln_gelten, "Ein Tod in Tiefe 2 kürzt den Einsatz, hängt die Regeneration an und kostet Energie")
 
 
-## Fällt eine Linie, liegen Gefangene in der Hölle. Ein erfolgreicher Einsatz bringt einen
-## Anteil davon an den Abschnitt, den der Spieler zuweist. Misserfolg, Tod und eine
-## abgeschaltete Regel befreien niemanden.
+## Regeln aus T59, ohne das Gefangenenmodell: Fällt eine Linie, liegen Gefangene in der
+## Hölle. Ein erfolgreicher Einsatz bringt einen Anteil davon an den Abschnitt, den der
+## Spieler zuweist. Misserfolg, Tod und eine abgeschaltete Regel befreien niemanden.
 func _teste_befreite() -> void:
 	var erfolge: int = 0
 	var mit_fall: int = 0
@@ -559,6 +2233,7 @@ func _welt_mit_gefallener_linie(seed_wert: int, erfolg: float, tod: float, mit_b
 	werte.rueckzug_verlust = 0.0
 	werte.bremse_fluechtlinge = false
 	werte.versorgung_aktiv = false
+	werte.schalte_ab("gefangene")
 	if not mit_befreiten:
 		werte.schalte_ab("befreite")
 	var welt := Welt.new(werte, seed_wert, "test", "hoelle", 0)
@@ -595,6 +2270,230 @@ func _truppen_je_abschnitt(welt: Welt) -> Array[float]:
 	for abschnitt in welt.front.abschnitte:
 		truppen.append(abschnitt.truppen_eigen)
 	return truppen
+
+
+## Gefangene zählen in Menschen: Durchbruch, Linienfall und Rückzugsverlust füllen den
+## Vorrat, und der Vorrat speist das Budget des Fürsten (Plan 4d, Gefangene).
+func _teste_gefangene() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 1, "mittel", Welt.OHNE_BOT, 0)
+	var start: float = werte.gefangene_start
+	welt.fuerst.budget = 0.0
+	welt.fuerst.handle(welt)
+	var anfangs: float = welt.fuerst.budget
+	welt.gefangene = start / 2.0
+	var halb: float = welt.budgetzuwachs()
+	welt.gefangene = 0.0
+	welt.fuerst.handle(welt)
+	pruefe(start > 0.0 and is_equal_approx(anfangs, 1.1) and is_equal_approx(halb, 0.85)
+			and is_equal_approx(welt.fuerst.budget - anfangs, 0.6),
+			"Das Budget wächst anfangs um 1,1 je Tag, bei halbem Vorrat um 0,85 und bei geleertem um 0,6")
+	var fester := SimWerte.new()
+	var mehr := Welt.new(fester, 1, "mittel", Welt.OHNE_BOT, 0)
+	pruefe(fester.setze("fuerst_budget_fest=0.8,fuerst_budget_variabel=0.5").is_empty() and is_equal_approx(mehr.budgetzuwachs(), 1.3)
+			and is_equal_approx(mehr.budgetzuwachs() - 0.8, anfangs - werte.fuerst_budget_fest),
+			"Ein anderer fester Anteil lässt den Zuwachs je Gefangenem gleich")
+	var ohne := SimWerte.new()
+	var alt := Welt.new(ohne, 1, "mittel", Welt.OHNE_BOT, 0)
+	pruefe("gefangene" in Lauf.ABSCHALTBAR and ohne.schalte_ab("gefangene") and alt.budgetzuwachs() == 1.0,
+			"Ohne das Gefangenenmodell wächst das Budget fest")
+	# 1.000 nicht Evakuierte und 20 Stärke Rückzugsverlust der Kirche.
+	var fall := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
+	var abschnitt: Front.Abschnitt = fall.front.abschnitte[1]
+	abschnitt.bevoelkerung = 1000.0
+	abschnitt.truppen_kirche = 80.0
+	fall._linien_fallen([abschnitt])
+	pruefe(is_equal_approx(fall.gefangene, start + 1100.0) and is_equal_approx(fall.verschleppte, 1100.0)
+			and fall.verlorene == 1000.0 and abschnitt.truppen_kirche == 60.0,
+			"Der Linienfall verschleppt 1.000 nicht Evakuierte und die Hälfte von 20 Stärke Rückzugsverlust: 1.100 Gefangene")
+	var ruhig := SimWerte.new()
+	ruhig.verschleiss_truppen = 0.0
+	var bruch := Welt.new(ruhig, 2, "mittel", Welt.OHNE_BOT, 0)
+	bruch.kirche.reserve = 0.0
+	abschnitt = bruch.front.abschnitte[1]
+	abschnitt.bevoelkerung = 1000.0
+	abschnitt.truppen_kirche = 80.0
+	abschnitt.durchbruch_tage = 2
+	abschnitt.zustand = 0.0
+	bruch.tag_vergeht()
+	pruefe(abschnitt.linie == 1 and is_equal_approx(bruch.verschleppte_heute, 1100.0) and is_equal_approx(bruch.verlorene, 1000.0)
+			and is_equal_approx(bruch.gefangene, start + 1100.0),
+			"Auch mit Durchbruch am Falltag kommen 1.100 Gefangene hinzu, jeder Verschleppte ist einmal verloren")
+	var eigene := Welt.new(SimWerte.new(), 2, "mittel", Welt.OHNE_BOT, 0)
+	abschnitt = eigene.front.abschnitte[0]
+	abschnitt.bevoelkerung = 0.0
+	var truppen: float = abschnitt.truppen_eigen
+	eigene._linien_fallen([abschnitt])
+	pruefe(is_equal_approx(eigene.verschleppte, truppen * ruhig.rueckzug_verlust * 0.5 * ruhig.menschen_je_staerke) and eigene.verlorene == 0.0,
+			"Die Hälfte des Rückzugsverlusts eigener Trupps gerät in Ketten, 10 Menschen je Stärkepunkt")
+	werte.profile["mittel"].endkampf = 1.0
+	var thron := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
+	abschnitt = thron.front.abschnitte[0]
+	abschnitt.linie = 1
+	abschnitt.bevoelkerung = 500.0
+	thron._linien_fallen([abschnitt])
+	pruefe(abschnitt.wiederhergestellt and is_equal_approx(thron.verschleppte, 500.0),
+			"Ein gewonnener Endkampf verschleppt die nicht Evakuierten, aber keine Truppen")
+	# Jeder Tag öffnet sofort einen Durchbruch, der Fürst stürmt nie.
+	var offen := SimWerte.new()
+	offen.durchbruch_chance = 1000.0
+	offen.sturm_minimum = 1e9
+	var tage := Welt.new(offen, 3, "mittel", Welt.OHNE_BOT, 0)
+	for linie in tage.front.abschnitte:
+		linie.truppen_kirche = 1000.0
+	tage.tag_vergeht()
+	var eroeffnung: bool = tage.verschleppte_heute == 0.0 and tage.verschleppte == 0.0
+	var je_tag: bool = true
+	for i in offen.durchbruch_dauer:
+		var erwartet: float = 0.0
+		var rest: float = 0.0
+		eroeffnung = eroeffnung and tage.front.abschnitte[1].durchbruch_tage == offen.durchbruch_dauer - i
+		for linie in tage.front.abschnitte:
+			erwartet += linie.bevoelkerung * 0.05
+			rest += linie.bevoelkerung * 0.95 * (1.0 - offen.evakuierung_je_tag)
+		tage.tag_vergeht()
+		var bleibt: float = 0.0
+		for linie in tage.front.abschnitte:
+			bleibt += linie.bevoelkerung
+		je_tag = je_tag and erwartet > 0.0 and is_equal_approx(tage.verschleppte_heute, erwartet) and is_equal_approx(bleibt, rest)
+	var gesamt: float = tage.verschleppte
+	tage.tag_vergeht()
+	pruefe(eroeffnung and tage.verschleppte_heute == 0.0 and tage.verschleppte == gesamt,
+			"Die Eröffnung eines Durchbruchs ohne Schaden verschleppt noch niemanden")
+	pruefe(je_tag and tage.linien_gefallen() == 0 and is_equal_approx(tage.verlorene, gesamt)
+			and is_equal_approx(tage.gefangene, start + gesamt),
+			"Vom ersten bis zum letzten Tag mit Durchbruchsschaden gehen je 5 % des Bestands vor der Evakuierung in Ketten")
+	# Ein offener Durchbruch ohne Schaden verschleppt niemanden.
+	var schadlos := SimWerte.new()
+	schadlos.durchbruch_chance = 1000.0
+	schadlos.sturm_minimum = 1e9
+	var gesetzt_schadlos: bool = schadlos.setze("durchbruch_verlust=0,reserve_untergrenze=0").is_empty()
+	var ohne_schaden := Welt.new(schadlos, 3, "mittel", Welt.OHNE_BOT, 0)
+	for linie in ohne_schaden.front.abschnitte:
+		linie.truppen_kirche = 1000.0
+	ohne_schaden.tag_vergeht()
+	var bestand: float = ohne_schaden.front.abschnitte[1].bevoelkerung
+	var war_offen: bool = ohne_schaden.front.abschnitte[1].durchbruch_tage > 0
+	ohne_schaden.tag_vergeht()
+	pruefe(gesetzt_schadlos and war_offen and bestand > 0.0 and ohne_schaden.verschleppte == 0.0 and ohne_schaden.gefangene == start,
+			"Ein offener Durchbruch ohne Schaden verschleppt niemanden")
+	# Fehlerfälle: Die Welt beginnt nicht, statt durch 0 zu teilen.
+	for ungueltig: float in [0.0, -1.0]:
+		var falsch := SimWerte.new()
+		falsch.gefangene_start = ungueltig
+		var keine := Welt.new(falsch, 1, "mittel", "gemischt", 0)
+		keine.spiele()
+		pruefe(keine.ende == "werte" and keine.ursache.contains("gefangene_start") and keine.tag == 0
+				and keine.beende_tag() == "Die Welt ist beendet.", "Ein Startvorrat von %s wird beim Start der Welt gemeldet" % ungueltig)
+	var gesetzt := SimWerte.new()
+	pruefe(gesetzt.setze("gefangene_start=0").contains("positiv") and gesetzt.setze("gefangene_start=-5").contains("positiv")
+			and gesetzt.setze("durchbruch_verschleppt=1.5").contains("0 bis 1") and gesetzt.setze("fuerst_budget_fest=-0.1").contains("ab 0")
+			and gesetzt.gefangene_start == start and gesetzt.setze("fuerst_budget_fest=0,fuerst_budget_variabel=1").is_empty(),
+			"--setze lehnt ungültige Werte für Gefangene ab und lässt die bisherigen stehen")
+	var anteile := SimWerte.new()
+	var bisher: Array[float] = anteile.befreiung_anteil.duplicate()
+	var abgelehnt: bool = anteile.setze("befreiung_anteil=0/0.2/1.5/0.5").contains("befreiung_anteil") \
+			and anteile.setze("befreiung_anteil=0/-0.1/0.35/0.5").contains("befreiung_anteil") and anteile.befreiung_anteil == bisher \
+			and anteile.setze("befreiung_anteil=0/0/1/1").is_empty()
+	anteile.befreiung_anteil[2] = 1.5
+	pruefe(abgelehnt and anteile.pruefe_gefangene().contains("befreiung_anteil"),
+			"Ein Anteil der Befreiung unter 0 oder über 1 wird bei --setze und beim Start der Welt abgelehnt")
+
+
+## Nur ein erfolgreicher Einsatz des Bots befreit Gefangene. Sie kommen als Versorgung an, ohne Versorgung als Erz.
+func _teste_gefangene_befreien() -> void:
+	var werte := SimWerte.new()
+	var welt := Welt.new(werte, 1, "mittel", "hoelle", 0)
+	var vorrat: float = welt.gefangene
+	var zuwachs: float = welt.budgetzuwachs()
+	welt._befreie_gefangene(2)
+	pruefe(is_equal_approx(welt.befreite, vorrat * werte.befreiung_anteil[2]) and is_equal_approx(welt.gefangene, vorrat - welt.befreite)
+			and is_equal_approx(welt.versorgung, welt.befreite * werte.versorgung_je_befreitem) and welt.front.trupps.size() == SimWerte.START_TRUPPS
+			and welt.budgetzuwachs() < zuwachs and welt.verschleppte == 0.0,
+			"Befreite kommen als Menschen in die Versorgung, der Vorrat und der Budgetzuwachs sinken")
+	pruefe(is_equal_approx(welt.staerke_aus_befreiten(werte.einheit_kosten / werte.versorgung_je_befreitem), werte.einheit_staerke),
+			"Die Versorgung der Befreiten zählt über Einheitenkosten und Stärke")
+	var erz_werte := SimWerte.new()
+	erz_werte.schalte_ab("versorgung")
+	var als_erz := Welt.new(erz_werte, 1, "mittel", "hoelle", 0)
+	als_erz._befreie_gefangene(2)
+	pruefe(als_erz.versorgung == 0.0 and is_equal_approx(als_erz.erz, als_erz.staerke_aus_befreiten(als_erz.befreite) / erz_werte.befestigung_je_erz)
+			and als_erz.erz > 0.0 and als_erz.erz_ertrag == als_erz.erz,
+			"Ohne Versorgung kommt die Gutschrift der Befreiten als Erz an")
+	var aussen := Welt.new(SimWerte.new(), 1, "mittel", Welt.OHNE_BOT, 0)
+	aussen._befreie_gefangene(2)
+	pruefe(aussen.befreite == 0.0 and aussen.gefangene == vorrat, "Ohne Bot befreit ein Einsatz niemanden")
+	# --ohne befreite: Vorrat und Budget bleiben, nur die Befreiung und ihre Bewertung entfallen.
+	var befreit: int = 0
+	var niemand: bool = true
+	var tode: int = 0
+	var tod_leer: bool = true
+	var misserfolg_leer: bool = true
+	for seed_wert in range(1, 11):
+		for fall: Array in [[true, 1.0, 0.0], [false, 1.0, 0.0], [true, 0.0, 0.0], [true, 1.0, 1.0]]:
+			var probe := SimWerte.new()
+			_test_profil(probe, fall[2], fall[1])
+			if not fall[0]:
+				probe.schalte_ab("befreite")
+			var lauf := Welt.new(probe, seed_wert, "test", "hoelle", 0)
+			var vor_fall: float = lauf.budgetzuwachs()
+			lauf.front.abschnitte[1].zustand = 0.0
+			lauf.tag_vergeht()
+			var gefangen: float = lauf.gefangene
+			var waechst: bool = gefangen > probe.gefangene_start and lauf.budgetzuwachs() > vor_fall
+			lauf.fuehre_aus(Option.new("energie", -1, 1))
+			var leer: bool = lauf.befreite == 0.0 and lauf.gefangene >= gefangen
+			if not fall[0]:
+				niemand = niemand and waechst and leer
+			elif fall[2] == 1.0:
+				if lauf.held.tode > 0:
+					tode += 1
+					tod_leer = tod_leer and leer
+			elif fall[1] == 0.0:
+				misserfolg_leer = misserfolg_leer and leer
+			elif lauf.befreite > 0.0 and waechst:
+				befreit += 1
+	pruefe(befreit == 10, "Ein erfolgreicher Einsatz in der Hölle befreit Gefangene (%d von 10)" % befreit)
+	pruefe(niemand, "Ohne Befreite erhöhen Verschleppte weiter Vorrat und Budget, ein erfolgreicher Einsatz befreit niemanden")
+	pruefe(misserfolg_leer and tode >= 8 and tod_leer, "Misserfolg und Tod befreien niemanden (%d Tode von 10)" % tode)
+	# Der Bot bewertet die Befreiung nur, wenn sie zählt und ein Produktionsort die Versorgung nutzt.
+	var wert: Array[float] = []
+	for fall: String in ["", "befreite", "ohne_ort", "versorgung"]:
+		var probe := SimWerte.new()
+		probe.schalte_ab(fall)
+		var lage := Welt.new(probe, 1, "mittel", "hoelle", 0)
+		if fall == "ohne_ort":
+			lage.front.abschnitte[0].linie = 1
+			lage.front.abschnitte[0].wiederhergestellt = true
+		lage.spieler._lage_erfassen(lage, true)
+		wert.append(lage.spieler.bewerte(lage, Option.new("energie", -1, 1)))
+		if fall == "ohne_ort":
+			probe.schalte_ab("befreite")
+			wert.append(lage.spieler.bewerte(lage, Option.new("energie", -1, 1)))
+	pruefe(wert[0] > wert[1] and is_equal_approx(wert[2], wert[3]) and is_equal_approx(wert[4], wert[0]),
+			"Der Bot bewertet Befreite über die Stärke ihrer Versorgung, ohne Produktionsort entfällt der Wert")
+	# Nach dem Laden stimmen Gefangene, Versorgung und der nächste Budgetzuwachs.
+	var stand := Welt.new(SimWerte.new(), 4, "mittel", "hoelle", 0)
+	stand.front.abschnitte[1].bevoelkerung = 1000.0
+	stand._linien_fallen([stand.front.abschnitte[1]])
+	stand._befreie_gefangene(1)
+	var pfad: String = _spielstand_pfad("gefangene")
+	var geladen: Welt = _gesichert_und_geladen(stand, pfad)
+	pruefe(geladen != null and stand.verschleppte > 1000.0 and geladen.gefangene == stand.gefangene and geladen.versorgung == stand.versorgung
+			and geladen.verschleppte == stand.verschleppte and geladen.verschleppte_heute == stand.verschleppte_heute
+			and geladen.befreite == stand.befreite and geladen.budgetzuwachs() == stand.budgetzuwachs() and geladen.budgetzuwachs() != zuwachs,
+			"Nach dem Laden stimmen Gefangene, Versorgung und nächster Budgetzuwachs")
+	stand.gefangene += 100.0
+	var fehler: String = Spielstand.speichere(stand, pfad)
+	var falsch: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.new())
+	pruefe(fehler.is_empty() and falsch.welt == null and falsch.fehler.contains("Anfangsvorrat"),
+			"Ein Spielstand, dessen Gefangene nicht zu Verschleppten und Befreiten passen, wird abgelehnt")
+	stand.gefangene = -1.0
+	fehler = Spielstand.speichere(stand, pfad)
+	falsch = Spielstand.lade(pfad, SimWerte.new())
+	_entferne(pfad)
+	pruefe(fehler.is_empty() and falsch.welt == null and falsch.fehler.contains("Negative Zahl Gefangener"),
+			"Ein Spielstand mit negativem Vorrat Gefangener wird abgelehnt")
 
 
 ## Welten ohne Bot laufen von außen geführt bis zu ihrem Ende, mit festen Ausgängen der Einsätze.
@@ -690,8 +2589,9 @@ func _verwalte_von_aussen(welt: Welt) -> bool:
 			ziel = abschnitt
 	while ok and welt.reserve_einheiten > 0:
 		ok = welt.weise_zu(ziel.nummer).is_empty()
-	if welt.erz > 0.0:
-		ok = ok and welt.befestige(ziel.nummer, welt.erz).is_empty() and welt.erz == 0.0
+	var mauer: Front.Mauer = welt.front.mauern[ziel.ort]
+	if mauer.bautage == 0 and mauer.stufe < welt.werte.mauer_kosten.size() and welt.erz >= welt.werte.mauer_kosten[mauer.stufe]:
+		ok = ok and welt.baue_mauer(ziel.ort).is_empty()
 	if welt.held.energie >= welt.held.aufstiegskosten():
 		ok = ok and welt.steige_auf().is_empty()
 	return ok
@@ -706,6 +2606,7 @@ func _teste_von_aussen_wie_bot() -> void:
 	for seed_wert in range(1, 6):
 		var werte := SimWerte.new()
 		werte.schalte_ab("versorgung")
+		werte.schalte_ab("befestigungen")
 		werte.bot_verlegt = false
 		werte.bitte_kosten = 101.0
 		var bot := Welt.new(werte, seed_wert, "mittel", "untaetig", 0)
@@ -734,10 +2635,10 @@ func _teste_aktionen_von_aussen() -> void:
 		arten.append(str(option))
 	pruefe(arten == ["warten(-1, 0)", "energie(-1, 1)"], "Ohne Bot und ohne Durchbruch: nur Warten und Energie in Tiefe 1")
 	var energie_held: float = welt.held.energie - welt.uebergangskosten(1)
-	var gemeldet_erfolg := Welt.Ausgang.new("erfolg", 4.0, 6.0)
+	var gemeldet_erfolg := Welt.Ausgang.new("erfolg", 4.0, 12.0)
 	pruefe(welt.fuehre_aus(energie, gemeldet_erfolg).is_empty() and welt.tag == 1
-			and welt.erz == 6.0 and welt.held.energie == energie_held + 4.0
-			and gemeldet_erfolg.energie_angekommen == 4.0 and gemeldet_erfolg.erz_angekommen == 6.0,
+			and welt.erz == 12.0 and welt.held.energie == energie_held + 4.0
+			and gemeldet_erfolg.energie_angekommen == 4.0 and gemeldet_erfolg.erz_angekommen == 12.0,
 			"Ein Erfolg liefert die gemeldete Beute ab: die Energie an den Helden, das Erz an die Basis")
 	# Der Bot würfelt die Beute aus und sammelt davon seinen festen Anteil als Erz.
 	var anteile: bool = true
@@ -756,7 +2657,7 @@ func _teste_aktionen_von_aussen() -> void:
 	pruefe(anteile and rueckkehrer >= 5,
 			"Im Bot-Lauf kommt von der gewürfelten Beute der Anteil bot_anteil_front als Erz an, der Rest als Energie (%d von 10)" % rueckkehrer)
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
-	pruefe(welt.befestige(1, 4.0).is_empty() and is_equal_approx(abschnitt.befestigung, 4.0 * werte.befestigung_je_erz)
+	pruefe(welt.baue_mauer(abschnitt.ort).is_empty() and welt.front.mauern[abschnitt.ort].bautage == 2
 			and is_equal_approx(welt.erz, 2.0) and welt.held.energie == energie_held + 4.0,
 			"Befestigen verbaut Erz der Basis im Abschnitt, die Energie des Helden bleibt")
 	welt.held.energie = welt.held.aufstiegskosten() + 1.0
@@ -765,7 +2666,8 @@ func _teste_aktionen_von_aussen() -> void:
 			and is_equal_approx(welt.rueckhalt, rueckhalt - werte.kraft_rueckhalt)
 			and welt.statistik["aufstiege"] == 1 and is_equal_approx(welt.erz, 2.0),
 			"Aufsteigen kostet Energie des Helden und Rückhalt, das Erz der Basis bleibt")
-	# Fertige Einheiten warten in der Reserve. Bis dahin fällt in dieser Welt keine Linie.
+	# Mit der Basis als Sammelpunkt warten fertige Einheiten in der Reserve. Bis dahin fällt in dieser Welt keine Linie.
+	pruefe(welt.waehle_produktion("", SimWerte.BASIS).is_empty(), "Die Basis ist als Sammelpunkt wählbar")
 	var truppen: Array[float] = _truppen_je_abschnitt(welt)
 	var wartet: bool = true
 	for i in 30:
@@ -777,9 +2679,10 @@ func _teste_aktionen_von_aussen() -> void:
 	truppen = _truppen_je_abschnitt(welt)
 	pruefe(welt.reserve_einheiten == 1 and welt.linien_gefallen() == 0 and wartet,
 			"Eine fertige Einheit wartet in der Reserve (Tag %d)" % welt.tag)
+	var bereit: Trupp = welt.reserve_trupps()[0] if welt.reserve_einheiten > 0 else null
 	pruefe(welt.weise_zu(2).is_empty() and welt.reserve_einheiten == 0
-			and _truppen_je_abschnitt(welt) == truppen and welt.front.trupps[-1].weg[-1] == "A3L1"
-			and welt.front.trupps[-1].staerke == werte.einheit_staerke,
+			and _truppen_je_abschnitt(welt) == truppen and bereit.weg[-1] == "A3L1"
+			and bereit.staerke == werte.einheit_staerke,
 			"Zuweisen schickt die fertige Einheit los, bis zur Ankunft bleibt die Stärke gleich")
 	# Verteidigen: Nur ein Erfolg schließt den Durchbruch. Die gemeldete Energie geht an den
 	# Helden, nach einem Tod nur der Teil, der bleibt. Erz bringt die Verteidigung nicht.
@@ -1182,6 +3085,186 @@ func _teste_funde_von_aussen() -> void:
 			"Ist ein gemeldeter Fund ungültig, lehnt die Welt den Ausgang mit einer Meldung ab")
 
 
+## Gespielte Befreite: Die Welt prüft die gemeldete Zahl vor dem Tag, zieht nur
+## Angekommene von den Gefangenen ab und rechnet sie in Versorgung um. Nach Tiefe
+## befreit sie dabei niemanden.
+func _teste_befreite_von_aussen() -> void:
+	var energie := Option.new("energie", -1, 1)
+	var keine: Array[Dictionary] = []
+	# Happy Path: 600 Befreite kommen an, verglichen mit derselben Welt ohne Befreite.
+	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var zwilling := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var ausgang := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 600)
+	pruefe(welt.fuehre_aus(energie, ausgang).is_empty() and zwilling.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 1.0, 0.0)).is_empty()
+			and ausgang.befreite_angekommen == 600 and is_equal_approx(welt.befreite - zwilling.befreite, 600.0)
+			and is_equal_approx(zwilling.gefangene - welt.gefangene, 600.0)
+			and is_equal_approx(welt.versorgung - zwilling.versorgung, 600.0 * welt.werte.versorgung_je_befreitem)
+			and welt.budgetzuwachs() < zwilling.budgetzuwachs() and welt.rng.state == zwilling.rng.state,
+			"600 gemeldete Befreite fehlen danach den Gefangenen und bringen %s Versorgung, sonst verläuft der Tag gleich" % (
+			600.0 * welt.werte.versorgung_je_befreitem))
+	var pfad: String = _spielstand_pfad("befreite")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.befreite == welt.befreite and geladen.gefangene == welt.gefangene
+			and geladen.versorgung == welt.versorgung, "Befreite, Gefangene und Versorgung stehen auch im Spielstand")
+	_entferne(pfad)
+	# Fehlerfall: Tod. Von den Befreiten fallen so viele zurück in Ketten wie Funde verloren gehen, aufgerundet.
+	var tod_gilt: bool = true
+	for paar: Array in [[600, 300], [7, 3], [1, 0]]:
+		var getragen: int = paar[0]
+		var erwartet: int = paar[1]
+		var gestorben := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+		var vorrat: float = gestorben.gefangene
+		var tot := Welt.Ausgang.new("tod", 0.0, 0.0, keine, getragen)
+		tod_gilt = tod_gilt and gestorben.fuehre_aus(energie, tot).is_empty() and gestorben.held.tode == 1 \
+				and tot.befreite_angekommen == erwartet and is_equal_approx(gestorben.befreite, erwartet) \
+				and is_equal_approx(gestorben.gefangene, vorrat + gestorben.verschleppte - erwartet)
+	pruefe(tod_gilt, "Nach dem Tod mindert nur der angekommene Teil den Vorrat: von 600 kommen 300, von 7 kommen 3, von 1 keiner an")
+	# Abbruch durch das Zeitlimit und durch einen Endkampf: Niemand kommt an.
+	var abbruch_gilt: bool = true
+	for grund: String in ["zeitlimit", "rueckruf"]:
+		var abgebrochen := Welt.new(SimWerte.new(), 4, "mittel", Welt.OHNE_BOT, 0)
+		if grund == "zeitlimit":
+			abgebrochen.werte.max_tage = 1
+		else:
+			var abschnitt: Front.Abschnitt = abgebrochen.front.abschnitte[0]
+			abgebrochen._linien_fallen([abschnitt])
+			abschnitt.zustand = 0.01
+			abgebrochen.profil.endkampf = 1.0
+		var befreite_vorher: float = abgebrochen.befreite
+		var gefangene_vorher: float = abgebrochen.gefangene
+		var verschleppte_vorher: float = abgebrochen.verschleppte
+		var zurueck := Welt.Ausgang.new("erfolg", 1.0, 1.0, keine, 600)
+		abbruch_gilt = abbruch_gilt and abgebrochen.fuehre_aus(energie, zurueck).is_empty() and zurueck.befreite_angekommen == 0 \
+				and abgebrochen.befreite == befreite_vorher \
+				and is_equal_approx(abgebrochen.gefangene, gefangene_vorher + abgebrochen.verschleppte - verschleppte_vorher) \
+				and (abgebrochen.ende == "zeitlimit" if grund == "zeitlimit" else abgebrochen.statistik["endkaempfe"] == 1)
+	pruefe(abbruch_gilt, "Bricht ein Endkampf oder das Weltende den Einsatz ab, kommt kein Befreiter an, die Gefangenen bleiben")
+	# Fehlerfälle: Die Welt lehnt den Ausgang vor jeder Änderung mit Meldung ab.
+	var pruef := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var zu_viele := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, pruef.befreibare() + 1)
+	pruefe(pruef.befreibare() == 5000 and _abgelehnt(pruef, pruef.fuehre_aus.bind(energie, zu_viele))
+			and pruef.fuehre_aus(energie, zu_viele) == "Der Einsatz meldet 5001 Befreite, befreien lassen sich heute höchstens 5000.",
+			"Mehr Befreite als Gefangene zu Einsatzbeginn lehnt die Welt mit einer Meldung ab")
+	var negativ := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, -1)
+	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(energie, negativ)) and pruef.fuehre_aus(energie, negativ).contains("ab 0, nicht -1"),
+			"Eine negative Zahl Befreiter lehnt die Welt mit einer Meldung ab")
+	pruef.front.oeffne_durchbruch(pruef.front.abschnitte[1])
+	var verteidigen := Option.new("verteidigen", 1)
+	var aus_verteidigung := Welt.Ausgang.new("erfolg", 0.0, 0.0, keine, 1)
+	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(verteidigen, aus_verteidigung))
+			and pruef.fuehre_aus(verteidigen, aus_verteidigung) == "Ein Verteidigungseinsatz befreit keine Gefangenen.",
+			"Befreite aus einem Verteidigungseinsatz lehnt die Welt mit einer Meldung ab")
+	for regel: String in ["gefangene", "befreite"]:
+		var werte := SimWerte.new()
+		werte.schalte_ab(regel)
+		var ohne := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
+		var einer := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 1)
+		pruefe(ohne.befreibare() == 0 and _abgelehnt(ohne, ohne.fuehre_aus.bind(energie, einer))
+				and ohne.fuehre_aus(energie, einer).contains("höchstens 0"),
+				"Ohne die Regel „%s“ lässt sich niemand befreien, die Welt lehnt gemeldete Befreite ab" % regel)
+	# Mit Bot: Ein gespielter Erfolg ohne Befreite befreit niemanden nach Tiefe.
+	var bot := Welt.new(SimWerte.new(), 3, "mittel", "gemischt", 0)
+	var bot_option: Option = null
+	for option in bot.optionen_held():
+		if option.art == "energie" and option.tiefe == 1:
+			bot_option = option
+	var vorrat_bot: float = bot.gefangene
+	pruefe(bot_option != null and bot.fuehre_aus(bot_option, Welt.Ausgang.new("erfolg", 1.0, 0.0)).is_empty()
+			and bot.befreite == 0.0 and is_equal_approx(bot.gefangene, vorrat_bot + bot.verschleppte),
+			"Ein gespielter Erfolg befreit auch mit Bot nur die gemeldeten Menschen, nicht den Anteil der Tiefe")
+
+
+## Ein gespielter Einsatz meldet höchstens einen befreiten Offizier. Die Welt
+## übernimmt nur ihn, ohne eigenen Wurf. Bei Tod und Abbruch kommt keiner an.
+func _teste_offizier_von_aussen() -> void:
+	var energie := Option.new("energie", -1, 1)
+	var keine: Array[Dictionary] = []
+	# Happy Path: Der Offizier kommt am Thron an, sonst verläuft der Tag wie ohne ihn.
+	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var zwilling := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var ausgang := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 1)
+	pruefe(welt.fuehre_aus(energie, ausgang).is_empty() and zwilling.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 1.0, 0.0)).is_empty()
+			and ausgang.offizier_angekommen == 1 and welt.front.offiziere.size() == 1 and welt.statistik["offiziere"] == 1
+			and welt.wartende_offiziere() == welt.front.offiziere and welt.front.offiziere[0].tempo == 2.0
+			and zwilling.front.offiziere.is_empty() and welt.rng.state == zwilling.rng.state,
+			"Ein gemeldeter Offizier steht danach mit Tempo 2 am Thron, ohne weiteren Wurf der Welt")
+	var zweiter := Welt.Ausgang.new("misserfolg", 0.0, 0.0, keine, 0, 1)
+	pruefe(welt.fuehre_aus(energie, zweiter).is_empty() and zweiter.offizier_angekommen == 2
+			and welt.wartende_offiziere().size() == 2, "Auch nach einem Misserfolg kommt er an, ein zweiter wartet ebenfalls am Thron")
+	var pfad: String = _spielstand_pfad("offizier_aussen")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	_entferne(pfad)
+	pruefe(geladen != null and geladen.front.offiziere.size() == 2 and geladen.wartende_offiziere().size() == 2,
+			"Die befreiten Offiziere stehen auch im Spielstand")
+	# Fällt seine Linie, nennt der Bericht des Tages ihn. Der Bericht bleibt beim Laden gültig.
+	var gefallen := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var vorne: Offizier = gefallen.front.befreie_offizier()
+	vorne.ankommen("A1L1")
+	gefallen.front.abschnitte[0].zustand = 0.01
+	var tag_ende: String = gefallen.beende_tag()
+	var nennt: bool = false
+	for ereignis in gefallen.bericht:
+		nennt = nennt or (ereignis["art"] == "offizier" and ereignis["ort"] == "A1L1" and ereignis["wert"] == 1.0
+				and ereignis["tag"] == 1)
+	var bericht_geladen: Welt = _gesichert_und_geladen(gefallen, pfad)
+	_entferne(pfad)
+	pruefe(tag_ende.is_empty() and nennt and vorne.in_ketten and bericht_geladen != null and bericht_geladen.bericht == gefallen.bericht,
+			"Der Bericht des Tages nennt den Offizier in Ketten, auch nach dem Laden: %s" % [gefallen.bericht])
+	# Tod: Ein gefesselter Offizier bleibt in Ketten, kein neuer entsteht.
+	var gestorben := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var gefesselt: Offizier = gestorben.front.befreie_offizier()
+	gefesselt.kette()
+	var tot := Welt.Ausgang.new("tod", 0.0, 0.0, keine, 0, 1)
+	pruefe(gestorben.fuehre_aus(energie, tot).is_empty() and gestorben.held.tode == 1 and tot.offizier_angekommen == 0
+			and gefesselt.in_ketten and gestorben.front.offiziere.size() == 1 and gestorben.statistik["offiziere"] == 0,
+			"Stirbt der Held, kommt der Offizier nicht an und liegt wieder in Ketten")
+	# Abbruch durch das Zeitlimit und durch einen Endkampf: Niemand kommt an.
+	var abbruch_gilt: bool = true
+	for grund: String in ["zeitlimit", "rueckruf"]:
+		var abgebrochen := Welt.new(SimWerte.new(), 4, "mittel", Welt.OHNE_BOT, 0)
+		if grund == "zeitlimit":
+			abgebrochen.werte.max_tage = 1
+		else:
+			var abschnitt: Front.Abschnitt = abgebrochen.front.abschnitte[0]
+			abgebrochen._linien_fallen([abschnitt])
+			abschnitt.zustand = 0.01
+			abgebrochen.profil.endkampf = 1.0
+		var zurueck := Welt.Ausgang.new("erfolg", 1.0, 1.0, keine, 0, 1)
+		abbruch_gilt = abbruch_gilt and abgebrochen.fuehre_aus(energie, zurueck).is_empty() and zurueck.offizier_angekommen == 0 \
+				and abgebrochen.front.offiziere.is_empty() \
+				and (abgebrochen.ende == "zeitlimit" if grund == "zeitlimit" else abgebrochen.statistik["endkaempfe"] == 1)
+	pruefe(abbruch_gilt, "Bricht ein Endkampf oder das Weltende den Einsatz ab, kommt kein Offizier an")
+	# Fehlerfälle: Die Welt lehnt den Ausgang vor dem Tagesfortschritt mit Meldung ab.
+	var pruef := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var zwei := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 2)
+	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(energie, zwei)) and pruef.tag == 0
+			and pruef.fuehre_aus(energie, zwei) == "Ein Einsatz bringt höchstens einen Offizier, gemeldet sind 2.",
+			"Zwei Offiziere in einem Einsatz lehnt die Welt mit einer Meldung ab")
+	var negativ := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, -1)
+	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(energie, negativ)), "Eine negative Zahl Offiziere lehnt die Welt ab")
+	pruef.front.oeffne_durchbruch(pruef.front.abschnitte[1])
+	var aus_verteidigung := Welt.Ausgang.new("erfolg", 0.0, 0.0, keine, 0, 1)
+	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(Option.new("verteidigen", 1), aus_verteidigung))
+			and pruef.fuehre_aus(Option.new("verteidigen", 1), aus_verteidigung) == "Ein Verteidigungseinsatz befreit keinen Offizier.",
+			"Einen Offizier aus einem Verteidigungseinsatz lehnt die Welt mit einer Meldung ab")
+	var ohne_werte := SimWerte.new()
+	ohne_werte.schalte_ab("geister")
+	var ohne := Welt.new(ohne_werte, 3, "mittel", Welt.OHNE_BOT, 0)
+	var einer := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 1)
+	pruefe(_abgelehnt(ohne, ohne.fuehre_aus.bind(energie, einer)) and ohne.fuehre_aus(energie, einer).contains("Geister"),
+			"Ohne Geister lehnt die Welt einen gemeldeten Offizier ab")
+	# Mit Bot: Ein gespielter Erfolg ohne Offizier würfelt keinen aus, auch bei Chance 1.
+	var sicher := SimWerte.new()
+	sicher.offizier_chance.fill(1.0)
+	var bot := Welt.new(sicher, 3, "mittel", "gemischt", 0)
+	var bot_option: Option = null
+	for option in bot.optionen_held():
+		if option.art == "energie" and option.tiefe == 1:
+			bot_option = option
+	pruefe(bot_option != null and bot.fuehre_aus(bot_option, Welt.Ausgang.new("erfolg", 1.0, 0.0)).is_empty()
+			and bot.front.offiziere.is_empty(), "Ein gespielter Erfolg bringt auch mit Bot und Chance 1 nur den gemeldeten Offizier")
+
+
 ## Zahlenmodell: Der Bot findet Gegenstände nur bei einem gewürfelten Erfolg in der
 ## Hölle und legt den mit höherem Wert an. Abgeschaltet entsteht keiner.
 func _teste_gegenstaende_im_bot_lauf() -> void:
@@ -1310,6 +3393,7 @@ func _teste_fehler_von_aussen() -> void:
 			"Ein Verteidigungseinsatz mit mehr Energie als in den Werten, mit Erz oder mit Funden wird mit Meldung abgelehnt")
 	var leer := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
 	leer.held.energie = 50.0
+	werte.schalte_ab("befestigungen")
 	pruefe(_abgelehnt(leer, leer.befestige.bind(0, 0.0000005)) and _abgelehnt(leer, leer.befestige.bind(0, 1.0)),
 			"Ohne Erz gilt kein Befestigen, auch wenn der Held Energie hat: Die Währungen sind getrennt")
 	pruefe(_abgelehnt(welt, welt.befestige.bind(0, 5.5)) and _abgelehnt(welt, welt.befestige.bind(0, 5.0000005))
@@ -1346,16 +3430,25 @@ func _abgelehnt(welt: Welt, aktion: Callable) -> bool:
 func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.ursache, welt.ursachen.duplicate(), welt.rng.state, welt.erz,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.verlorene, welt.gefangene,
-			welt.befreite, welt.statistik.duplicate(), welt.verlauf_linien.duplicate(), welt.held.energie, welt.held.kraft,
+			welt.verschleppte, welt.verschleppte_heute, welt.befreite, welt.statistik.duplicate(), welt.verlauf_linien.duplicate(), welt.held.energie, welt.held.kraft,
 			welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.rucksack.duplicate(true),
 			welt.held.plaetze.duplicate(true), welt.held.regeneration, welt.held.tode, welt.held.taten,
 			welt.kirche.reserve, welt.fuerst.budget, welt.front.durchbrueche]
+	bild.append_array([welt.erz_ertrag, welt.erz_bau, welt.erz_reparatur, welt.erz_reiter])
+	bild.append(welt.front.stuerme.duplicate())
+	bild.append(Spielstand._daten(welt, null)["front"]["mauern"])
+	bild.append_array([welt.produktion_art, welt.produktion_sammelpunkt, welt.produktion_herkunft, welt.abbrueche.duplicate(), welt._produktion_folge, welt.laufende_produktion(),
+			welt._lagebilder.duplicate()])
 	for trupp in welt.front.trupps:
-		bild.append([trupp.ort, trupp.staerke, trupp.tempo, trupp.weg.duplicate(), trupp.marsch_tage, trupp.rueckweg])
+		bild.append([trupp.ort, trupp.staerke, trupp.art, trupp.tempo, trupp.weg.duplicate(), trupp.marsch_tage, trupp.rueckweg])
+	for offizier in welt.front.offiziere:
+		bild.append([offizier.nummer, offizier.in_ketten, offizier.ort, offizier.tempo, offizier.weg.duplicate(),
+				offizier.marsch_tage, offizier.rueckweg])
 	for abschnitt in welt.front.abschnitte:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
-				abschnitt.befestigung, abschnitt.aufmarsch, abschnitt.sturm_tage, abschnitt.portale, abschnitt.bevoelkerung,
-				abschnitt.gefallen, abschnitt.durchbruch_tage, abschnitt.abzug_in, abschnitt.wiederhergestellt])
+				abschnitt.befestigung, abschnitt.mischung.duplicate(), abschnitt.aufmarsch, abschnitt.sturm_tage, abschnitt.portale,
+				abschnitt.bevoelkerung, abschnitt.gefallen, abschnitt.durchbruch_tage, abschnitt.abzug_in,
+				abschnitt.wiederhergestellt, abschnitt.sturm_messung, abschnitt.vorbereitet])
 	return bild
 
 
@@ -1404,6 +3497,11 @@ func _teste_feste_ursachen() -> void:
 	var faelle: Array[Array] = [
 		[{"schuebe": 1.0, "stuerme": 4.0, "portale": 5.0, "durchbrueche": 2.0, "truppenmangel": 3.0},
 				["portale", "stuerme", "truppenmangel"], "portale", "fünf Ursachen"],
+		[{"stuerme": 4.0, "portale": 5.0, "truppenmangel": 3.0, "konter": 4.5},
+				["portale", "konter", "stuerme"], "portale", "dem Konter unter den drei größten"],
+		[{"schuebe": 2.0, "stuerme": 4.0, "portale": 5.0, "konter": 1.0},
+				["portale", "stuerme", "schuebe"], "portale", "dem Konter als viertgrößter"],
+		[{"stuerme": 4.0, "konter": 4.0}, ["stuerme", "konter"], "stuerme", "Konter und Stürmen gleichauf"],
 		[{"portale": 5.0}, ["portale"], "portale", "einer Ursache"],
 		[{}, [], "schuebe", "keiner Ursache"],
 	]
@@ -1433,7 +3531,8 @@ func _teste_prognose_spanne() -> void:
 	var front := Front.new(werte)
 	var abschnitt: Front.Abschnitt = front.abschnitte[0]
 	var ohne_heer: float = front.tage_bis_fall(abschnitt, werte.grunddruck, 1.0)
-	abschnitt.aufmarsch = werte.sturm_minimum - 1.0
+	# Gesehen wird das Heer auf zehn gerundet: 14 erscheint als 10 und liegt unter dem Minimum von 20.
+	abschnitt.aufmarsch = werte.sturm_minimum - 6.0
 	pruefe(ohne_heer < Front.PROGNOSE_HORIZONT and front.tage_bis_fall_bei_sturm(abschnitt, werte.grunddruck, 1.0) == ohne_heer,
 			"Prognose: Ein Heer unter dem Sturm-Minimum ergibt keine Spanne")
 	abschnitt.aufmarsch = 80.0
@@ -1521,6 +3620,7 @@ func _teste_aufruf() -> void:
 	# erscheint mit "-", aufgeholten und zurückliegenden Welten und der Mindestzahl,
 	# ohne Prozentzahl und ohne ✓ oder ✗. Gesucht wird nur nach ASCII-Text, weil
 	# OS.execute die Ausgabe unter Windows nicht als UTF-8 liest.
+	pruefe("Dauervergleich nicht" in text and "Sturmvergleich nicht" in text, "Ohne Vergleichsgruppen bleiben beide Frontziele ungeprüft")
 	var zeilen_aufholen: Array[String] = []
 	for zeile: String in text.split("\n"):
 		if "holt auf" in zeile or "holen auf" in zeile:
@@ -1532,21 +3632,76 @@ func _teste_aufruf() -> void:
 			"Zu wenige zurückliegende Welten: Aufholquote mit - statt bewertet")
 	var datei := FileAccess.open(csv, FileAccess.READ)
 	var zeilen: PackedStringArray = datei.get_as_text().strip_edges().split("\n") if datei else PackedStringArray()
-	pruefe(zeilen.size() == 1 + 3 * 3 and zeilen[0].begins_with("seed,profil,strategie")
-			and zeilen[0].strip_edges().ends_with(",befreite,gegenstaende,ausruestung"),
-			"Die CSV hat eine Kopfzeile und je Welt eine Zeile, die Spalten der Ausrüstung stehen am Ende")
-	for falsch: Array in [["--welten", "0"], ["--profile", "mittelmaessig"], ["--setze", "grundruck=90"],
+	pruefe(zeilen.size() == 1 + 3 * 3 and zeilen[0].begins_with("seed,profil,strategie,front,stufe")
+			and zeilen[1].split(",")[3] == Bot.WIE_HEUTE
+			and ",ausruestung,erz_ertrag,erz_bau,erz_reparatur,erz_reiter,erz_rest,stuerme," in zeilen[0]
+			and zeilen[0].strip_edges().ends_with(",vorbereitet_sturm_geschlossen,gefangene,verschleppte,befreite_staerke,portal_tage,offiziere"),
+			"Die CSV hat eine Kopfzeile und je Welt eine Zeile, nach der Erzbilanz folgen die Stürme, die Gefangenen und die Offiziere")
+	datei.close()
+	_teste_front_aufruf(csv)
+	for falsch: Array in [["--front", "schnell"], ["--front", "faul,schnell"], ["--front", "kontert,"],
+			["--front", "faul,faul"], ["--front"], ["--welten", "0"], ["--profile", "mittelmaessig"], ["--setze", "grundruck=90"],
 			["--setze", "kraft_kosten=0"], ["--setze", "kraft_kostenanstieg=-1"],
 			["--setze", "gegenstand_reihen_je_guete=0"], ["--setze", "gegenstand_chance_selten=0.95"],
 			["--setze", "gegenstand_chance_selten=0.6", "--setze", "gegenstand_chance_aussergewoehnlich=0.5"],
 			["--setze", "ausruestung_kraft_je_punkt=1e400"], ["--setze", "GEGENSTAND_TIEFEN=5"],
 			["--setze", "GEGENSTAND_SPANNEN=1/2/3/4/5/6/7/8"], ["--setze", "gegenstand_reihen_je_guete=99999999999999999999"],
-			["--setze", "kraft_kosten=0.000000000001,kraft_kostenanstieg=0,start_energie_held=0,max_tage=1"], ["--unbekannt"]]:
+			["--setze", "kraft_kosten=0.000000000001,kraft_kostenanstieg=0,start_energie_held=0,max_tage=1"], ["--unbekannt"],
+			["--ohne", "kontern"], ["--setze", "leitrolle_anteil=0.3"], ["--setze", "fuerst_neigung=2/0/0"],
+			["--setze", "reiter_tempo=0"], ["--setze", "reiter_erz=-1"], ["--setze", "mauer_kosten=1/0/3"],
+			["--setze", "mauer_kosten=1/2"], ["--setze", "brecher_schaden=-1"], ["--setze", "brecher_schaden=1e400"],
+			["--setze", "offizier_chance=0/2/0/0"]]:
 		# Bei einer Regression nur eine Welt spielen und die CSV des Tests verwenden.
 		var argumente: Array = ["--welten", "1", "--profile", "mittel", "--strategien", "gemischt", "--stufen", "0", "--csv", csv]
 		argumente.append_array(falsch)
 		code = OS.execute(OS.get_executable_path(), _aufruf(argumente), [], true)
 		pruefe(code == 2, "Ungültiger Aufruf endet mit Code 2: %s" % " ".join(falsch))
+
+
+func _teste_front_aufruf(csv: String) -> void:
+	var argumente: Array = ["--welten", "3", "--profile", "mittel", "--stufen", "0", "--csv", csv]
+	var einzeln: PackedStringArray = []
+	var standard: String = ""
+	for variante: String in ["", "wie_heute", "faul", "kontert"]:
+		var aufruf: Array = argumente if variante.is_empty() else argumente + ["--front", variante]
+		var code: int = OS.execute(OS.get_executable_path(), _aufruf(aufruf), [], true)
+		var daten: String = FileAccess.get_file_as_string(csv)
+		if variante.is_empty():
+			standard = daten
+			pruefe(code == 0 and not standard.is_empty(), "Ohne --front entsteht die Standard-CSV")
+			continue
+		if variante == Bot.WIE_HEUTE:
+			pruefe(standard == daten, "Ohne --front ist die CSV bytegleich zu --front wie_heute")
+		var zeilen: PackedStringArray = daten.strip_edges().split("\n")
+		var richtig: bool = zeilen.size() == 10
+		if einzeln.is_empty():
+			einzeln.append(zeilen[0])
+		for i in range(1, zeilen.size()):
+			richtig = richtig and zeilen[i].split(",")[3] == variante
+			einzeln.append(zeilen[i])
+		pruefe(code == 0 and richtig, "CSV nennt %s für jede Welt des Einzellaufs" % variante)
+	var zusammen: Array = argumente + ["--front", ",".join(Bot.FRONTEN)]
+	var ausgabe: Array = []
+	var code: int = OS.execute(OS.get_executable_path(), _aufruf(zusammen), ausgabe, true)
+	pruefe(code == 0 and FileAccess.get_file_as_string(csv).strip_edges() == "\n".join(einzeln)
+			and "".join(ausgabe).count("Zielwerte aus dem Umsetzungsplan") == 1,
+			"Gemeinsamer Lauf wie die Einzelläufe, die Ziele aus Plan 1b gelten nur für wie_heute")
+	pruefe("Kontert" in "".join(ausgabe) and "Vorbereitete" in "".join(ausgabe), "Beide Frontziele erscheinen")
+	ausgabe.clear()
+	code = OS.execute(OS.get_executable_path(), _aufruf(zusammen + ["--ohne", "haltung"]), ausgabe, true)
+	pruefe(code == 0 and "Kontert" in "".join(ausgabe) and "Sturmvergleich nicht" in "".join(ausgabe),
+			"Ohne vorbereitete Stürme bleibt nur das Sturmziel ungeprüft")
+	ausgabe.clear()
+	code = OS.execute(OS.get_executable_path(), _aufruf(zusammen + ["--vergleich"]), ausgabe, true)
+	var text: String = "".join(ausgabe)
+	pruefe(code == 0 and text.count("alle Regeln") == 3 and text.count("ohne haltung") == 3 and text.count("ohne sicht") == 3 and text.count("ohne befestigungen") == 3
+			and "Front: wie_heute" in text and "Front: faul" in text and "Front: kontert" in text,
+			"Der Regelvergleich trennt die drei Frontvarianten")
+	ausgabe.clear()
+	var vorher: PackedByteArray = FileAccess.get_file_as_bytes(csv)
+	code = OS.execute(OS.get_executable_path(), _aufruf(argumente + ["--front", "schnell"]), ausgabe, true)
+	pruefe(code == 2 and "schnell" in "".join(ausgabe) and FileAccess.get_file_as_bytes(csv) == vorher,
+			"Unbekannte Frontvariante mit Meldung und Code 2, die CSV bleibt erhalten")
 
 
 func _aufruf(argumente: Array) -> PackedStringArray:
@@ -1608,20 +3763,21 @@ func _teste_spielstand_von_aussen() -> void:
 
 
 ## Auch eine Welt mit Bot und allen Einsatzarten, Portalen und Befreiten läuft nach dem Laden gleich weiter.
-func _teste_spielstand_bot() -> void:
+func _teste_spielstand_bot(variante: String) -> void:
 	var pfad: String = _spielstand_pfad("bot")
 	var gleich: bool = true
 	var portale: int = 0
 	var befreite: float = 0.0
 	for seed_wert in range(1, 6):
-		var durchgehend := Welt.new(SimWerte.new(), seed_wert, "stark", "gemischt", 2)
+		var durchgehend := Welt.new(SimWerte.new(), seed_wert, "stark", "gemischt", 2, variante)
 		durchgehend.spiele()
-		var welt := Welt.new(SimWerte.new(), seed_wert, "stark", "gemischt", 2)
+		var welt := Welt.new(SimWerte.new(), seed_wert, "stark", "gemischt", 2, variante)
 		var schritte: int = 0
 		while gleich and welt.ende.is_empty():
 			if schritte % 7 == 3:
 				var geladen: Welt = _gesichert_und_geladen(welt, pfad)
 				gleich = gleich and geladen != null and geladen.spieler != null and geladen.spieler.strategie == "gemischt"
+				gleich = gleich and geladen.spieler.frontvariante == variante
 				if not gleich:
 					break
 				welt = geladen
@@ -1641,7 +3797,7 @@ func _teste_spielstand_bot() -> void:
 		befreite += welt.befreite
 	_entferne(pfad)
 	pruefe(gleich and portale > 0 and befreite > 0.0,
-			"Spielstand: Eine Welt mit Bot läuft nach jedem Laden weiter wie ohne Unterbrechung (%d Portale zu)" % portale)
+			"Spielstand: Eine Welt mit Bot %s läuft nach jedem Laden weiter wie ohne Unterbrechung (%d Portale zu)" % [variante, portale])
 
 
 ## Jedes Feld der Weltsimulation steht im Spielstand oder ist mit Grund ausgenommen.
@@ -1651,8 +3807,10 @@ func _teste_spielstand_vollstaendig() -> void:
 	var welt := Welt.new(werte, 1, "mittel", "gemischt", 0)
 	var objekte: Dictionary = {
 		"Welt": [welt, Spielstand.FELDER_WELT], "Front": [welt.front, Spielstand.FELDER_FRONT],
+		"Front.Mauer": [welt.front.mauern["A1L1"], Spielstand.FELDER_MAUER],
 		"Front.Abschnitt": [welt.front.abschnitte[0], Spielstand.FELDER_ABSCHNITT],
 		"Trupp": [welt.front.trupps[0], Spielstand.FELDER_TRUPP],
+		"Offizier": [welt.front.befreie_offizier(), Spielstand.FELDER_OFFIZIER],
 		"SimHeld": [welt.held, Spielstand.FELDER_HELD],
 		"Fuerst": [welt.fuerst, Spielstand.FELDER_FUERST], "Kirche": [welt.kirche, Spielstand.FELDER_KIRCHE],
 		"Bot": [welt.spieler, [] as Array[String]],
@@ -1819,7 +3977,53 @@ func _teste_spielstand_fehler() -> void:
 	fremder_platz["held"]["plaetze"]["helm"] = _gegenstand("waffe", "staerke", [2])
 	var fehlender_platz: Dictionary = daten.duplicate(true)
 	(fehlender_platz["held"]["plaetze"] as Dictionary).erase("amulett")
+	var fremde_art: Dictionary = daten.duplicate(true)
+	fremde_art["front"]["trupps"][0]["art"] = "drachen"
+	var schiefe_mischung: Dictionary = daten.duplicate(true)
+	schiefe_mischung["front"]["abschnitte"][1]["mischung"]["fussvolk"] = 0.95
+	var endlose_mischung: Dictionary = daten.duplicate(true)
+	endlose_mischung["front"]["abschnitte"][2]["mischung"]["fernkampf"] = NAN
+	var fremde_rolle: Dictionary = daten.duplicate(true)
+	var rollen: Dictionary = fremde_rolle["front"]["abschnitte"][0]["mischung"]
+	rollen["flieger"] = rollen["schnelle"]
+	rollen.erase("schnelle")
+	var kurzes_lagebild: Dictionary = daten.duplicate(true)
+	kurzes_lagebild["welt"]["_lagebilder"][0] = PackedFloat32Array([100.0, 100.0, 100.0, 100.0, 100.0, 100.0])
+	var lagebild_werte: Dictionary[String, Array] = {
+		"Lagebild mit NAN": [0, NAN], "Lagebild mit INF": [1, INF],
+		"Lagebild mit negativer Rollenstärke": [Welt.LAGEBILD_ROLLEN, -1.0],
+	}
+	var lagebild_daten: Dictionary[String, Dictionary] = {}
+	for fall: String in lagebild_werte:
+		var kaputt: Dictionary = daten.duplicate(true)
+		var bild: PackedFloat32Array = (kaputt["welt"]["_lagebilder"][0] as PackedFloat32Array).duplicate()
+		bild[lagebild_werte[fall][0] as int] = lagebild_werte[fall][1] as float
+		kaputt["welt"]["_lagebilder"][0] = bild
+		lagebild_daten[fall] = kaputt
+	var fremde_wahl: Dictionary = daten.duplicate(true)
+	fremde_wahl["welt"]["produktion_art"] = "drachen"
+	var fremder_sammelpunkt: Dictionary = daten.duplicate(true)
+	fremder_sammelpunkt["welt"]["produktion_sammelpunkt"] = "Portal1"
+	var folge_zu_weit: Dictionary = daten.duplicate(true)
+	folge_zu_weit["welt"]["_produktion_folge"] = SimWerte.ARTEN.size()
+	var auftraege: Dictionary[String, Dictionary] = {
+		"Reiter aus Stadt": {"art": "reiter", "herkunft": "Stadt", "sammelpunkt": "", "tage": 2},
+		"fremde Herkunft": {"art": "soldaten", "herkunft": "Burg", "sammelpunkt": "", "tage": 2},
+		"laufende Produktion mit unbekannter Art": {"art": "drachen", "sammelpunkt": "", "tage": 2},
+		"laufende Produktion ohne Resttage": {"art": "reiter", "sammelpunkt": "", "tage": 0},
+		"laufende Produktion mit zu vielen Resttagen": {"art": "reiter", "sammelpunkt": "", "tage": welt.werte.produktion_tage + 1},
+		"laufende Produktion ohne Sammelpunkt-Feld": {"art": "reiter", "tage": 2},
+		"laufende Produktion mit unbekanntem Sammelpunkt": {"art": "reiter", "sammelpunkt": "Aufmarsch1", "tage": 2},
+	}
 	var faelle: Dictionary[String, PackedByteArray] = {
+		"unbekannte Art eines Trupps": _mit_spielstand_daten(echt, fremde_art),
+		"Mischung mit falscher Summe": _mit_spielstand_daten(echt, schiefe_mischung),
+		"Mischung mit nicht endlichem Anteil": _mit_spielstand_daten(echt, endlose_mischung),
+		"Mischung mit fremder Rolle": _mit_spielstand_daten(echt, fremde_rolle),
+		"zu kurzes Lagebild": _mit_spielstand_daten(echt, kurzes_lagebild),
+		"unbekannte Art der Produktion": _mit_spielstand_daten(echt, fremde_wahl),
+		"unbekannter Sammelpunkt der Produktion": _mit_spielstand_daten(echt, fremder_sammelpunkt),
+		"Produktion reihum außerhalb der Arten": _mit_spielstand_daten(echt, folge_zu_weit),
 		"ungültiger Gegenstand im Rucksack": _mit_spielstand_daten(echt, ungueltig_im_rucksack),
 		"ungültiger Gegenstand auf einem Platz": _mit_spielstand_daten(echt, ungueltig_angelegt),
 		"Gegenstand auf fremdem Platz": _mit_spielstand_daten(echt, fremder_platz),
@@ -1842,7 +4046,42 @@ func _teste_spielstand_fehler() -> void:
 		"Linie unterhalb des Bereichs": _mit_spielstand_daten(echt, unterste_linie),
 		"Linie oberhalb des Bereichs": _mit_spielstand_daten(echt, hoechste_linie),
 	}
+	for fall: Array in [["unbekannte Frontvariante", "gemischt", "schnell"], ["Frontvariante ohne Bot", "", "faul"],
+			["fehlende Frontvariante", "gemischt", null], ["leere Frontvariante", "gemischt", ""]]:
+		var mit_bot: Dictionary = daten.duplicate(true)
+		mit_bot["welt"]["strategie"] = fall[1]
+		mit_bot["welt"]["frontvariante"] = fall[2]
+		faelle[fall[0]] = _mit_spielstand_daten(echt, mit_bot)
+	for fall: String in lagebild_daten:
+		faelle[fall] = _mit_spielstand_daten(echt, lagebild_daten[fall])
+	for fall: String in auftraege:
+		var mit_auftrag: Dictionary = daten.duplicate(true)
+		auftraege[fall].get_or_add("herkunft", SimWerte.GESTUET)
+		(mit_auftrag["welt"]["_produktion"] as Array).append(auftraege[fall])
+		faelle[fall] = _mit_spielstand_daten(echt, mit_auftrag)
 	var meldungen: Dictionary[String, String] = {
+		"unbekannte Frontvariante": "Unbekannte Frontvariante schnell",
+		"Frontvariante ohne Bot": "Frontvariante faul ohne Bot",
+		"fehlende Frontvariante": "frontvariante fehlt oder hat den falschen Typ",
+		"leere Frontvariante": "Unbekannte Frontvariante",
+		"unbekannte Art eines Trupps": "Trupp 0: Unbekannte Art drachen.",
+		"Mischung mit falscher Summe": "Abschnitt 1: Die Anteile der Mischung ergeben zusammen",
+		"Mischung mit nicht endlichem Anteil": "Abschnitt 2: Der Anteil der Rolle fernkampf ist keine endliche Zahl",
+		"Mischung mit fremder Rolle": "abschnitt 0.mischung hat abweichende Schlüssel",
+		"zu kurzes Lagebild": "Die Lagebilder passen nicht zu den Abschnitten.",
+		"Lagebild mit NAN": "Lagebild 0, Abschnitt 0: Der Wert nan an Stelle 0 ist keine endliche Zahl ab 0.",
+		"Lagebild mit INF": "Lagebild 0, Abschnitt 0: Der Wert inf an Stelle 1 ist keine endliche Zahl.",
+		"Lagebild mit negativer Rollenstärke": "Lagebild 0, Abschnitt 0: Der Wert -1.0 an Stelle %d ist keine endliche Zahl ab 0." % Welt.LAGEBILD_ROLLEN,
+		"unbekannte Art der Produktion": "Die Produktion nennt die unbekannte Art drachen.",
+		"unbekannter Sammelpunkt der Produktion": "Die Produktion nennt den unbekannten Sammelpunkt Portal1.",
+		"Produktion reihum außerhalb der Arten": "Die Produktion reihum steht an der ungültigen Stelle %d." % SimWerte.ARTEN.size(),
+		"Reiter aus Stadt": "Die laufende Produktion 0 hat eine ungültige Herkunft.",
+		"fremde Herkunft": "Die laufende Produktion 0 hat eine ungültige Herkunft.",
+		"laufende Produktion mit unbekannter Art": "Die laufende Produktion 0 nennt die unbekannte Art drachen.",
+		"laufende Produktion ohne Resttage": "Die laufende Produktion 0 hat 0 Resttage, möglich sind 1 bis %d." % welt.werte.produktion_tage,
+		"laufende Produktion mit zu vielen Resttagen": "Die laufende Produktion 0 hat %d Resttage" % (welt.werte.produktion_tage + 1),
+		"laufende Produktion ohne Sammelpunkt-Feld": "Der laufenden Produktion 0 fehlt Art, Herkunft, Sammelpunkt oder Resttage.",
+		"laufende Produktion mit unbekanntem Sammelpunkt": "Die laufende Produktion 0 nennt den unbekannten Sammelpunkt Aufmarsch1.",
 		"ungültiger Gegenstand im Rucksack": "Der Gegenstand an Stelle 0 des Rucksacks ist ungültig. Ein Gegenstand der Seltenheit selten hat 2 Boni",
 		"ungültiger Gegenstand auf einem Platz": "Der Gegenstand auf dem Platz helm ist ungültig. Ein Bonus der Güte 2 hat 1 bis 3 ganze Punkte, nicht 0.",
 		"Gegenstand auf fremdem Platz": "Auf dem Platz helm liegt ein Gegenstand für den Platz waffe.",

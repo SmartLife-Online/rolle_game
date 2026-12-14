@@ -80,3 +80,28 @@ Erfahrungen:
 Der Inhaber findet das bisherige Gesicht des Imps unnatürlich und zu wenig bedrohlich.
 
 Bei `imp_gesicht_s168406.png` zeigt Qwen in zwei Nahansichten die fast geschlossenen Zahnreihen, die hochgezogene Oberlippe und die tiefen Augenhöhlen gut erkennbar. Das Profil hilft vor allem beim Modellieren von Nase und Kinn. Die Hornspitzen sind angeschnitten.
+
+## 12. Dezember 2026, Glutwächter (T85)
+
+Der Inhaber findet beide Entwürfe gut und bevorzugt den zweiten mit Seed 168407.
+
+Bei Qwen in 2K und 1:1 passen Hörner, Schwingen und Hufe vollständig ins Bild. Die Glutrisse auf der Brust treten im zweiten Entwurf stärker hervor. Die Flügel liegen im Bild hinter den Armen, der Stoff hängt zwischen den Beinen. Beide Übergänge beim Binden des Skeletts prüfen.
+
+## 14. Dezember 2026, Bildmarken der Karte (T69)
+
+Elf Sinnbilder mit Seed 168406 in `assets/vorlagen/marken/`, Qwen in 2K und 1:1. Alle gingen beim ersten Versuch durch. Die Marken daraus liegen in `assets/marken/`, die Aufträge und die Nacharbeit stehen in `assets/QUELLEN.md`.
+
+Vorlage für eine Marke. Sinnbild und Farbe in spitzen Klammern ersetzen: Türkis „bright turquoise teal“ für Eigene, Glutrot „bright ember red-orange“ für Dämonen, „pale stone beige“ für die Mauer, „pale ghostly blue-white“ für den Offizier.
+
+```text
+python werkzeuge/bild.py "Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: <Sinnbild>. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in <Farbe> with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image." --ordner marken --name <name> --seed 168406 --negativ "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"
+```
+
+Erfahrungen:
+
+- **Derselbe Seed hält den Stil über alle Motive.** Die elf Bilder haben denselben Strich, dieselbe Farbtiefe und einen rein schwarzen Grund.
+- **Gefüllte Fläche ausdrücklich verlangen.** Das erste Bild, die Soldaten, entstand noch mit „Bold flat simplified silhouette“ und wurde ein Schild als Umriss mit dunkler Fläche. Mit „Bold solid filled silhouette, not an outline drawing“ sind die übrigen zehn gefüllt.
+- **Schwarzer Grund lässt sich sauber entfernen.** Nach dem Verkleinern wird die Helligkeit zur Deckkraft, ohne Saum und ohne Freistellen von Hand.
+- **Bei 22 Pixeln trägt nur die Fläche.** Befund der KI am Kartenstand (`spiel/marken_probe.tscn`): Reiter, Brecher, Mauer, Stadt, Gestüt und Offizier sind klar zu erkennen. Der Bogen besteht aus dünnen Linien und wirkt blass, der Schild der Soldaten ist als Umriss dünn, Imp und Hexer sind nur an der Form des Flecks zu unterscheiden, die Hütte des Dorfs verliert ihre Einzelheiten. Freund und Feind trennt die Farbe sicher.
+
+Urteil des Inhabers: Alle elf Marken sind in Spielgröße lesbar, Freund und Feind sind klar zu unterscheiden, abgenommen.

@@ -112,10 +112,12 @@ Daraus folgt für die Front: Bei drei Abschnitten mit je zwei Linien fällt beim
 | Tode je Welt | 4–6 beim mittleren Profil in der ersten Welt |
 | Siegchance | auf Stufe 0 praktisch null, beim starken Profil auf der höchsten Stufe etwa 10 % |
 | Aufholquote | Etwa jede dritte Welt, die zur Halbzeit zurückliegt, erreicht noch die mittlere Überlebensdauer. Zurück liegt, wer zur Halbzeit mehr Linien verloren hat als der Median. |
+| Vorbereitung der Front | Bei mittel/gemischt auf Stufe 0 überlebt „kontert“ im Mittel mindestens 10 % mehr Spieltage je Welt als „faul“. |
+| Verluste bei Sturm | Bei mittel/gemischt auf Stufe 0 kosten vorbereitete Stürme bei „kontert“ im Mittel höchstens zwei Drittel der Linienpunkte je Sturm bei „faul“. Vorbereitet ist ein Sturm mit mindestens einem Trupp der Gegenrolle zur Leitrolle in wirksamer Reserve unmittelbar vor dem Sturm. |
 
 Das Modell zeigt außerdem, welche der bremsenden Regeln aus Abschnitt 5 des Spielkonzepts wirken und ob es die Versorgung als eigene Währung braucht.
 
-Entschieden am 11. Dezember 2026: Dauer der ersten Welt und Siegchance sind schon vor Teil 4d verfehlt ([Ergebnisse](ergebnisse-zahlenmodell.md)). Bis zur Zwischenprüfung von Teil 4d ist der Stand nach T45 der Maßstab, danach werden die Zielwerte neu geeicht ([Plan für Teil 4d](plan-teil-4d.md)).
+Entschieden am 11. Dezember 2026: Dauer der ersten Welt und Siegchance sind schon vor Teil 4d verfehlt ([Ergebnisse](ergebnisse-zahlenmodell.md)). Bis zur Zwischenprüfung von Teil 4d galt der Stand nach T45 als Maßstab. Seit der Eichung in T71 gilt wieder die Tabelle. Die bisherigen Ziele gelten für „wie heute“, die beiden Frontziele vergleichen „kontert“ mit „faul“ ([Plan für Teil 4d](plan-teil-4d.md)).
 
 **Danach: Experiment mit JEV**, höchstens zwei Tage, sobald die Regeln stabil sind. Das Modell zeichnet 200 Spielzustände auf, JEV 1.14 bewertet sie, und verglichen wird, wo es von den Regeln abweicht und ob das zur Persönlichkeit passt. Dafür braucht es einen OpenRouter-Schlüssel mit Ausgabenlimit, gespeichert außerhalb des Projektordners.
 
@@ -250,6 +252,8 @@ Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 **Ziel:** Die Front wird eine Karte, auf der der Spieler verschiedene Einheiten baut, bewegt und auf Befestigungen setzt. Konter, Tempo und Befestigungen machen aus dem Strategie-Teil echte Entscheidungen ([Spielkonzept, Abschnitte 3, 5 und 10](spielkonzept.md#5-front-portale-und-ziel)).
 
 Entscheidungen, Inhalt mit Startwerten, Reihenfolge, Abnahme und offene Fragen stehen im [Plan für Teil 4d](plan-teil-4d.md). Er teilt Teil 4d in einen Kern und einen Ausbau, dazwischen liegt eine Zwischenprüfung durch den Inhaber. Begonnen ist Teil 4d mit getrennten Währungen für Basis und Held (T44), Energie aus Verteidigungseinsätzen (T45) und Erz als Fund in der Hölle (T47). Die Tickets für Stufe A des Plans sind T54 bis T71.
+
+Zwischenprüfung am 14. Dezember 2026 (Ticket T70): Konter, Verlegen, Gefangene, Zeitbudget und Messläufe sind erfüllt, die Urteile zu Mauer, Reserve, Erz und Offizieren verschiebt der Inhaber in die Abnahme nach Stufe B (T101). Entscheidung des Inhabers: Stufe B folgt wie geplant mit den Paketen 15 bis 19 des Plans, ihre Tickets sind T90 bis T101. T71 liefert die Vergleichswerte für Stufe B.
 
 ### Abnahme der Schleife
 

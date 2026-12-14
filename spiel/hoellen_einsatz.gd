@@ -4,14 +4,16 @@ extends Einsatz
 ## Ende. Jeder Raum hat mehrere Ausgänge. Sie öffnen sich, sobald der Raum
 ## geräumt ist, und der Held läuft frei hindurch: Je nach Weg trifft er andere
 ## Gegner und findet andere Beute. Jeder Raum bringt Energie für den Helden.
-## In manchen liegt ein Fund: Erz für die Basis oder ein Gegenstand. Was in
+## In manchen liegt ein Fund: Erz für die Basis, ein Gegenstand oder Gefangene
+## in Ketten, die der Held als Befreite mitnimmt, sehr selten ein Offizier in
+## Ketten, höchstens einer je Einsatz. Was in
 ## einem Raum wartet, sieht der Held erst darin: Schilder und Karte nennen nur
 ## geräumte Räume. Die Gegner eines Raums stehen schon darin, wenn der Held
 ## ihn betritt. Je länger er in der Hölle ist, desto aufmerksamer wird sie:
 ## Solange er in einem Raum kämpft, schickt sie Verstärkung nach. Nach hinten
 ## werden die Räume immer stärker, bis der Held fällt. In jedem geräumten Raum kann er vorher
 ## zurückkehren. Die Rückkehr ist ein Ritual: Der Held hält einen Kreis gegen
-## Wellen, umso länger, je mehr Beute und Funde er trägt. Der Tod ist der
+## Wellen, umso länger, je mehr Beute, Funde, Befreite und Offiziere er trägt. Der Tod ist der
 ## Notrückruf.
 ##
 ## Die Anbindung an die Welt und das Halten des Kreises kommen aus einsatz.gd,
@@ -48,6 +50,14 @@ var energie: float = 0.0
 var erz: float = 0.0
 ## Gegenstände, die der Held trägt, aus den geräumten Räumen.
 var funde: Array[Dictionary] = []
+## Ganze Menschen, die zu Einsatzbeginn in Ketten liegen (Welt.befreibare()).
+## Mehr kann der Einsatz nicht befreien.
+var gefangene_zu_beginn: int = 0
+## Befreite, die der Held trägt, und die Zahl ihrer Gruppen.
+var befreite: int = 0
+var gruppen: int = 0
+## Befreite Offiziere, die der Held trägt: 0 oder 1.
+var offiziere: int = 0
 ## So oft hat die Hölle in diesem Einsatz Verstärkung geschickt.
 var verstaerkungen: int = 0
 ## Die Tore in den Ausgängen des Raums, Seite (KampfProbe.Seite) → Tor. Ein
@@ -57,6 +67,16 @@ var tore: Dictionary[int, StaticBody3D] = {}
 var _karten_felder: Array[Label] = []
 ## Sekunden bis zur nächsten Verstärkung im laufenden Kampf.
 var _naechste_verstaerkung: float = 0.0
+## Menschen, die schon einer Gruppe in einem betretenen Raum gehören.
+var _vergeben: int = 0
+## Die Grundform der Gefangenen im Raum, bis der Held sie mitnimmt.
+var _gefangene_im_raum: Node3D
+## Zeigt sich ein Offizier? Nur mit Geistern in der Welt (SimWerte.geister).
+var _offizier_moeglich: bool = false
+## Hat sich in diesem Einsatz schon ein Offizier gezeigt? Dann zeigt sich keiner mehr.
+var _offizier_vergeben: bool = false
+## Die Grundform des Offiziers im Raum, bis der Held ihn mitnimmt.
+var _offizier_im_raum: Node3D
 
 
 func _ready() -> void:
@@ -69,6 +89,8 @@ func _ready() -> void:
 	fehler = _pruefe_auftrag()
 	if fehler.is_empty():
 		platz = karte.start
+		gefangene_zu_beginn = welt.befreibare()
+		_offizier_moeglich = welt.werte.geister
 		_uebernimm_masse()
 	super()
 	_baue_haltekreis(werte.ritual_radius)
@@ -85,9 +107,10 @@ func beute() -> float:
 	return energie + erz
 
 
-## Dauer des Rituals mit der Beute und den Funden, die der Held jetzt trägt.
+## Dauer des Rituals mit der Beute, den Funden, den Gruppen Befreiter und dem Offizier, die der Held jetzt trägt.
 func ritual_dauer_jetzt() -> float:
-	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * beute() + werte.ritual_dauer_je_fund * funde.size()
+	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * beute() \
+			+ werte.ritual_dauer_je_fund * (funde.size() + gruppen + offiziere)
 
 
 ## Wie aufmerksam die Hölle auf den Helden ist: 1 mehr je
@@ -128,6 +151,15 @@ func _pruefe_auftrag() -> String:
 	var erz_menge: float = werte.hoelle_erz_je_staerke
 	if erz_chance > 0.0 and (not is_finite(erz_menge) or erz_menge <= 0.0):
 		return "KampfWerte.hoelle_erz_je_staerke muss endlich und größer als 0 sein, nicht %s." % erz_menge
+	var gefangene_chance: float = werte.hoelle_gefangene_chance
+	if not (gefangene_chance >= 0.0 and gefangene_chance <= 1.0):
+		return "KampfWerte.hoelle_gefangene_chance muss zwischen 0 und 1 liegen, nicht %s." % gefangene_chance
+	var anteil: float = werte.hoelle_gefangene_anteil
+	if gefangene_chance > 0.0 and not (anteil > 0.0 and anteil <= 1.0):
+		return "KampfWerte.hoelle_gefangene_anteil muss größer als 0 und höchstens 1 sein, nicht %s." % anteil
+	var offizier_chance: float = werte.hoelle_offizier_chance
+	if not (offizier_chance >= 0.0 and offizier_chance <= 1.0):
+		return "KampfWerte.hoelle_offizier_chance muss zwischen 0 und 1 liegen, nicht %s." % offizier_chance
 	for name: String in ["hoelle_aufmerksamkeit_alle", "hoelle_verstaerkung_abstand"]:
 		var sekunden: float = werte.get(name)
 		if not sekunden > 0.0:
@@ -218,12 +250,93 @@ func _beginne_raum() -> void:
 			gegner_erzeugen(Gegner.Art.IMP, _erscheinungsort(), true)
 		for i in raum.brecher:
 			gegner_erzeugen(Gegner.Art.BRECHER, _erscheinungsort(), true)
+		for i in raum.glutwaechter:
+			gegner_erzeugen(Gegner.Art.GLUTWAECHTER, _erscheinungsort(), true)
 		for i in raum.hexer:
 			gegner_erzeugen(Gegner.Art.HEXER, _erscheinungsort(), true)
 		_naechste_verstaerkung = _spielzeit + werte.hoelle_verstaerkung_abstand
 		_hinweis.visible = false
-		zeige_meldung(_gegner_text(raum.imps, raum.brecher, raum.hexer), 1.5)
+		zeige_meldung(_gegner_text(raum.imps, raum.brecher, raum.hexer, raum.glutwaechter), 1.5)
+		_teile_gefangene_zu(raum)
+		_zeige_offizier(raum)
 	_aktualisiere_karte()
+
+
+## Erst beim Betreten bekommt ein Fund seine Gruppe: der Anteil aus den Werten
+## an den Gefangenen zu Einsatzbeginn, mindestens ein Mensch, höchstens die
+## noch nicht vergebenen. Schilder und Karte belegen so keinen Vorrat. Die
+## Gefangenen stehen als Grundform an der hinteren Wand, links vom Ausgang.
+func _teile_gefangene_zu(raum: Raumkarte.Raum) -> void:
+	if not raum.gefangenen_fund or raum.gefangene > 0:
+		return
+	var gruppe: int = maxi(1, roundi(werte.hoelle_gefangene_anteil * gefangene_zu_beginn))
+	raum.gefangene = mini(gruppe, gefangene_zu_beginn - _vergeben)
+	_vergeben += raum.gefangene
+	if raum.gefangene < 1:
+		return
+	_gefangene_im_raum = Node3D.new()
+	_gefangene_im_raum.name = "Gefangene"
+	# An der Wand stehen keine Säulen, die Feuerschale steht in der Ecke.
+	_gefangene_im_raum.position = Vector3(-raum.breite * 0.25, 0.0, 1.2 - raum.tiefe * 0.5)
+	var pfahl := MeshInstance3D.new()
+	var pfahl_netz := CylinderMesh.new()
+	pfahl_netz.top_radius = 0.12
+	pfahl_netz.bottom_radius = 0.15
+	pfahl_netz.height = 1.6
+	pfahl.mesh = pfahl_netz
+	pfahl.material_override = leuchtmaterial(Color(0.25, 0.2, 0.18), 0.0)
+	pfahl.position.y = 0.8
+	_gefangene_im_raum.add_child(pfahl)
+	for i in 3:
+		var mensch := MeshInstance3D.new()
+		var netz := CapsuleMesh.new()
+		netz.radius = 0.25
+		netz.height = 1.0
+		mensch.mesh = netz
+		mensch.material_override = leuchtmaterial(Color(0.7, 0.65, 0.58), 0.0)
+		mensch.position = Vector3((i - 1) * 0.7, 0.5, 0.45)
+		_gefangene_im_raum.add_child(mensch)
+	_raum_teil(_gefangene_im_raum)
+
+
+## Erst beim Betreten zeigt sich ein Offizier, je Einsatz höchstens einer: der
+## im ersten betretenen Raum mit Fund. Schilder und Karte zeigen keinen. Er
+## steht als Grundform an der hinteren Wand, rechts vom Ausgang, angekettet
+## an einen Pfahl und mit einem Reif aus Gold.
+func _zeige_offizier(raum: Raumkarte.Raum) -> void:
+	if not raum.offizier_fund or not _offizier_moeglich or _offizier_vergeben:
+		return
+	_offizier_vergeben = true
+	raum.offizier = true
+	_offizier_im_raum = Node3D.new()
+	_offizier_im_raum.name = "Offizier"
+	_offizier_im_raum.position = Vector3(raum.breite * 0.25, 0.0, 1.2 - raum.tiefe * 0.5)
+	var pfahl := MeshInstance3D.new()
+	var pfahl_netz := CylinderMesh.new()
+	pfahl_netz.top_radius = 0.12
+	pfahl_netz.bottom_radius = 0.15
+	pfahl_netz.height = 2.0
+	pfahl.mesh = pfahl_netz
+	pfahl.material_override = leuchtmaterial(Color(0.25, 0.2, 0.18), 0.0)
+	pfahl.position.y = 1.0
+	_offizier_im_raum.add_child(pfahl)
+	var koerper := MeshInstance3D.new()
+	var koerper_netz := CapsuleMesh.new()
+	koerper_netz.radius = 0.32
+	koerper_netz.height = 1.6
+	koerper.mesh = koerper_netz
+	koerper.material_override = leuchtmaterial(Color(0.55, 0.6, 0.72), 0.0)
+	koerper.position = Vector3(0.0, 0.8, 0.45)
+	_offizier_im_raum.add_child(koerper)
+	var reif := MeshInstance3D.new()
+	var reif_netz := TorusMesh.new()
+	reif_netz.inner_radius = 0.16
+	reif_netz.outer_radius = 0.26
+	reif.mesh = reif_netz
+	reif.material_override = leuchtmaterial(Color(0.95, 0.78, 0.3), 1.5)
+	reif.position = Vector3(0.0, 1.62, 0.45)
+	_offizier_im_raum.add_child(reif)
+	_raum_teil(_offizier_im_raum)
 
 
 ## Solange im Raum gekämpft wird, schickt die Hölle im Abstand
@@ -252,6 +365,17 @@ func _raum_geraeumt() -> void:
 	held.heilen(werte.hoelle_heilung_nach_raum)
 	if not raum.gegenstand.is_empty():
 		funde.append(raum.gegenstand.duplicate(true))
+	# Die Gruppe geht wie das Erz von selbst mit dem Helden.
+	if raum.gefangene > 0:
+		befreite += raum.gefangene
+		gruppen += 1
+		if is_instance_valid(_gefangene_im_raum):
+			_gefangene_im_raum.visible = false
+	# Ebenso der Offizier.
+	if raum.offizier:
+		offiziere = 1
+		if is_instance_valid(_offizier_im_raum):
+			_offizier_im_raum.visible = false
 	var fund: String = _fund_text(raum)
 	if fund.is_empty():
 		zeige_meldung("Raum geräumt · Energie +%s" % _zahl(raum.energie), 1.5)
@@ -267,8 +391,10 @@ func _raum_geraeumt() -> void:
 func _gib_raum_frei() -> void:
 	phase = Phase.FREI
 	_setze_tore(true)
-	_zeige_hinweis("Getragene Beute: Energie %s · Erz %s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
-			_zahl(energie), _zahl(erz), "" if funde.is_empty() else " · Funde: %d" % funde.size(),
+	_zeige_hinweis("Getragene Beute: Energie %s · Erz %s%s%s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
+			_zahl(energie), _zahl(erz), "" if befreite == 0 else " · Befreite: %d" % befreite,
+			"" if offiziere == 0 else " · Offizier befreit",
+			"" if funde.is_empty() else " · Funde: %d" % funde.size(),
 			"" if tore.is_empty() else " · Die Ausgänge sind offen", ceili(ritual_dauer_jetzt())])
 
 
@@ -312,7 +438,7 @@ func _schliesse_ab(art: String) -> void:
 			"Gefallen im Ritual" if phase == Phase.RITUAL else "Gefallen im Kampf")
 	phase = Phase.ENDE
 	_beende_halten()
-	ausgang = Welt.Ausgang.new(art, energie, erz, funde)
+	ausgang = Welt.Ausgang.new(art, energie, erz, funde, befreite, offiziere)
 	var rucksack_vorher: int = welt.held.rucksack.size()
 	var zurueck: String = "Die Beute bleibt in der Hölle." if funde.is_empty() else "Beute und Funde bleiben in der Hölle."
 	var endkaempfe_vorher: int = welt.statistik["endkaempfe"]
@@ -337,6 +463,16 @@ func _schliesse_ab(art: String) -> void:
 					"kommt" if angekommen == 1 else "kommen", angekommen])
 		if welt.held.regeneration > 0:
 			zeilen.append("Der Held regeneriert %s." % ("1 Tag" if welt.held.regeneration == 1 else "%d Tage" % welt.held.regeneration))
+	# Auch nach einem Rückruf: Dann kommt keiner der Befreiten an.
+	if fehler.is_empty() and befreite > 0:
+		zeilen.append("Von %d Befreiten %s %d heim." % [befreite,
+				"kehrt" if ausgang.befreite_angekommen == 1 else "kehren", ausgang.befreite_angekommen])
+	# Ebenso der Offizier: Nach Tod, Rückruf und Weltende liegt er weiter in Ketten.
+	if fehler.is_empty() and offiziere > 0:
+		if ausgang.offizier_angekommen > 0:
+			zeilen.append("Offizier %d ist befreit und wartet am Thron auf seinen Befehl." % ausgang.offizier_angekommen)
+		else:
+			zeilen.append("Der befreite Offizier bleibt in der Hölle in Ketten.")
 	if _eigene_welt:
 		zeilen.append("R: neuer Einsatz")
 	zeige_meldung(meldung, INF)
@@ -344,12 +480,14 @@ func _schliesse_ab(art: String) -> void:
 	beendet.emit(ausgang)
 
 
-func _gegner_text(imps: int, brecher: int, hexer: int) -> String:
+func _gegner_text(imps: int, brecher: int, hexer: int, glutwaechter: int = 0) -> String:
 	var text: String = "1 Imp" if imps == 1 else "%d Imps" % imps
 	if brecher > 0:
 		text += ", %d Brecher" % brecher
 	if hexer > 0:
 		text += ", %d Hexer" % hexer
+	if glutwaechter > 0:
+		text += ", %d Glutwächter" % glutwaechter
 	return text
 
 
@@ -362,11 +500,15 @@ func _raum_text(raum: Raumkarte.Raum) -> String:
 	return "Kampf" if raum.platz == platz else "?"
 
 
-## Die Funde eines Raums für die Meldung, etwa „Erz +1,5 · Helm, selten“. Leer ohne Fund.
+## Die Funde eines Raums für die Meldung, etwa „Erz +1,5 · Befreite +600 · Offizier · Helm, selten“. Leer ohne Fund.
 func _fund_text(raum: Raumkarte.Raum) -> String:
 	var teile: PackedStringArray = []
 	if raum.erz > 0.0:
 		teile.append("Erz +%s" % _zahl(raum.erz))
+	if raum.gefangene > 0:
+		teile.append("Befreite +%d" % raum.gefangene)
+	if raum.offizier:
+		teile.append("Offizier")
 	if not raum.gegenstand.is_empty():
 		teile.append(gegenstand_text(raum.gegenstand))
 	return " · ".join(teile)
@@ -374,6 +516,10 @@ func _fund_text(raum: Raumkarte.Raum) -> String:
 
 func _info_text() -> String:
 	var text: String = "Reihe %d   Geräumt %d   Energie %s   Erz %s" % [platz.y + 1, geraeumt, _zahl(energie), _zahl(erz)]
+	if befreite > 0:
+		text += "   Befreite %d" % befreite
+	if offiziere > 0:
+		text += "   Offizier"
 	if fehler.is_empty():
 		text += "   Aufmerksamkeit %d" % aufmerksamkeit()
 	return text + "   Zeit " + _zeit_text()

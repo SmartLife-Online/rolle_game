@@ -23,11 +23,14 @@ func _lauf() -> void:
 		await _teste_kopfmodus_pfad()
 	await _teste_start()
 	await _teste_neustart_in_der_basis()
+	await _teste_neustart_auf_dem_weg()
 	await _teste_heldenbogen_im_spielstand()
 	await _teste_neustart_nach_tod_auf_dem_ergebnis()
 	await _teste_neustart_im_einsatz()
 	await _teste_zeitsicherung_im_einsatz()
 	await _teste_messpausen()
+	await _teste_tageszeiten()
+	await _teste_kampfbericht_nach_neustart()
 	await _teste_csv_schreibfehler()
 	await _teste_neustart_nach_endkampf()
 	await _teste_csv_nach_endkampf()
@@ -47,6 +50,7 @@ func _lauf() -> void:
 	await _teste_attribute_im_einsatz()
 	await _teste_talente_im_spiel()
 	await _teste_funde_im_spiel()
+	await _teste_offizier_im_spiel()
 	await _teste_ausruestung_im_spiel()
 	_entferne_spielstand()
 	var ordner: String = "user://".path_join(_messordner)
@@ -103,6 +107,10 @@ func _neues_spiel(welt: Welt, werte: Callable) -> Spiel:
 	var spiel: Spiel = (load("res://spiel/spiel.tscn") as PackedScene).instantiate()
 	spiel.welt = welt
 	spiel.neue_kampf_werte = werte
+	# Ohne Bilder: Die Meldungen im Bild hängen nicht von lokalen Dateien ab.
+	spiel.strategie_werte = StrategieWerte.new()
+	for art in spiel.strategie_werte.marken:
+		spiel.strategie_werte.marken[art] = ""
 	spiel.spielstand_pfad = _pfad
 	spiel.messordner_name = _messordner
 	spiel.lade_spielstand_beim_start = true
@@ -218,18 +226,17 @@ func _teste_start() -> void:
 ## Happy Path: Nach Beenden und Neustart zeigt die Basis die laufende Welt am selben Tag mit denselben Zahlen.
 func _teste_neustart_in_der_basis() -> void:
 	var welt: Welt = _neue_welt()
+	welt.erz = 10.0
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte_mit_erz)
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	await _spiele(spiel, "erfolg")
 	await _klick("weiter")
 	var erz: float = welt.erz
-	# Der Regler verbaut die Hälfte des Erzes, der Rest bleibt in der Basis. Seine Stellung steht nicht im Spielstand.
-	var regler := spiel.schirm.find_child("AnteilBefestigung", true, false) as HSlider
-	regler.value = 50.0
-	_druecke(spiel, "Befestigen1")
-	regler.value = 100.0
-	var befestigung: float = welt.front.abschnitte[1].befestigung
+	_druecke(spiel, "Ort_A2L1")
+	_druecke(spiel, "MauerBauen")
+	# Nach dem Neustart zeigt die Tafel wieder die aktive eigene Linie.
+	_druecke(spiel, "Ort_A1L1")
 	_druecke(spiel, "TagBeenden")
 	_druecke(spiel, "TagBeenden")
 	var texte: PackedStringArray = _texte(spiel)
@@ -239,11 +246,9 @@ func _teste_neustart_in_der_basis() -> void:
 	pruefe(geladen != welt and geladen.seed_wert == welt.seed_wert and geladen.tag == tag and tag == 3
 			and geladen.statistik == welt.statistik and geladen.rng.state == welt.rng.state,
 			"Nach dem Neustart läuft dieselbe Welt am selben Tag weiter, samt dem Stand ihres Zufalls")
-	pruefe(erz > 0.0 and is_equal_approx(befestigung, erz * 0.5 * welt.werte.befestigung_je_erz)
-			and is_equal_approx(welt.erz, erz * 0.5) and geladen.erz == welt.erz
-			and welt.front.abschnitte[1].befestigung > 0.0
-			and geladen.front.abschnitte[1].befestigung == welt.front.abschnitte[1].befestigung,
-			"Das Erz aus dem Einsatz, die Befestigung daraus und der Rest in der Basis stehen im Spielstand")
+	pruefe(erz > 10.0 and is_equal_approx(welt.erz, erz - 10.0) and geladen.erz == welt.erz
+			and geladen.front.mauern["A2L1"].stufe == 1 and geladen.front.mauern["A2L1"].zustand == 100.0,
+			"Das Erz aus dem Einsatz, die Mauer und der Rest in der Basis stehen im Spielstand")
 	pruefe(_texte(spiel) == texte and _text(spiel, "Kopf").contains("Tag 4 ") and spiel.schirm.visible
 			and not _sichtbar(spiel, "Ende") and _text(spiel, "Meldung").is_empty(),
 			"Die Basis zeigt nach dem Neustart dieselben Zahlen wie vor dem Beenden")
@@ -251,6 +256,18 @@ func _teste_neustart_in_der_basis() -> void:
 	welt.beende_tag()
 	pruefe(geladen.tag == welt.tag and _abdruck(geladen) == _abdruck(welt),
 			"Die geladene Welt läuft bei gleicher Handlung weiter wie die ohne Unterbrechung")
+
+
+func _teste_neustart_auf_dem_weg() -> void:
+	var spiel: Spiel = await _neues_spiel(_neue_welt(), _kampf_werte)
+	_druecke(spiel, "Trupp_A1L1_soldaten")
+	_druecke(spiel, "Ort_Basis")
+	_druecke(spiel, "Ziehen")
+	spiel = await _neues_spiel(null, _kampf_werte)
+	var marsch := spiel.find_child("Marsch0", true, false) as Button
+	pruefe(spiel.welt.tag == 0 and spiel.welt.front.trupps[0].weg == ["A1L2", "Basis"]
+			and marsch != null and marsch.text.contains("→ Basis") and marsch.text.ends_with("Ankunft Tag 3"),
+			"Ein Zug zur Basis ist sofort gespeichert und nach dem Laden samt Ankunftstag sichtbar")
 
 
 ## Aufstieg und verteilte Punkte stehen direkt nach der Handlung im Spielstand, ohne
@@ -436,7 +453,7 @@ func _teste_csv_nach_endkampf() -> void:
 			datei.get_csv_line()
 			zeile = datei.get_csv_line()
 		var erwartet: String = "rueckruf" if gehalten else "weltende"
-		pruefe(zeile.size() == 13 and zeile[0] == "einsatz" and zeile[3] == "energie" and zeile[6] == erwartet,
+		pruefe(zeile.size() == 15 and zeile[0] == "einsatz" and zeile[3] == "energie" and zeile[6] == erwartet,
 				"Die CSV nennt den Ausgang des Hölleneinsatzes am Thron: %s" % erwartet)
 
 
@@ -642,10 +659,9 @@ func _teste_welt_bis_zum_ende() -> void:
 		if not welt.ende.is_empty():
 			break
 		# Die Handlungen des Strategie-Teils, die keine Zeit kosten.
-		if welt.erz > 0.0:
-			_druecke(spiel, "Befestigen0")
-		if welt.reserve_einheiten > 0:
-			_druecke(spiel, "Zuweisen0")
+		var mauer: Front.Mauer = welt.front.mauern[welt.front.abschnitte[0].ort]
+		if mauer.bautage == 0 and mauer.stufe < welt.werte.mauer_kosten.size() and welt.erz >= welt.werte.mauer_kosten[mauer.stufe]:
+			_druecke(spiel, "MauerBauen")
 		if welt.held.regeneration > 0:
 			regeneriert += 1
 			_druecke(spiel, "TagBeenden")
@@ -709,8 +725,8 @@ func _pruefe_csv(welt: Welt, erwartet: Array[PackedStringArray], verteidigt: int
 	if datei == null:
 		return
 	var kopf: PackedStringArray = datei.get_csv_line()
-	pruefe(",".join(kopf) == "zeile,seed,ab_spieltag,art,tiefe,dauer_s,ausgang,einsaetze,verteidigungen,verteidigungen_erfolgreich,verteidigung_erfolgsquote,strategie_s,aktiv_s",
-			"Die CSV benennt alle Einsatz- und Weltspalten mit Zeiteinheit")
+	pruefe(",".join(kopf) == "zeile,seed,ab_spieltag,art,tiefe,dauer_s,ausgang,einsaetze,verteidigungen,verteidigungen_erfolgreich,verteidigung_erfolgsquote,strategie_s,aktiv_s,spieltag,tagesart",
+			"Die CSV benennt alle Einsatz-, Tages- und Weltspalten mit Zeiteinheit")
 	var richtig: bool = true
 	var dauer: float = 0.0
 	for soll: PackedStringArray in erwartet:
@@ -722,13 +738,135 @@ func _pruefe_csv(welt: Welt, erwartet: Array[PackedStringArray], verteidigt: int
 				and [zeile[3], zeile[4], zeile[6]] == Array(soll) and zeile[5].to_float() > 0.0
 		dauer += zeile[5].to_float()
 	pruefe(richtig, "Je gespieltem Einsatz stimmen Art, Tiefe, Dauer und Ausgang in der CSV, auch über einen Neustart")
+	var tage: Array[PackedStringArray] = _tageszeilen(datei, kopf.size())
 	var summe: PackedStringArray = datei.get_csv_line()
+	var tageszeit: float = 0.0
+	var folge: bool = not tage.is_empty()
+	for i in tage.size():
+		tageszeit += tage[i][11].to_float()
+		folge = folge and (i == 0 or tage[i][13].to_int() > tage[i - 1][13].to_int())
+	pruefe(folge and summe.size() == kopf.size() and absf(tageszeit - summe[11].to_float()) < 0.00001,
+			"Je besuchtem Strategietag steht eine Zeile, zusammen ergeben sie die Strategiezeit der Welt (%d Tage)" % tage.size())
 	pruefe(summe.size() == kopf.size() and summe[0] == "welt" and summe[7].to_int() == erwartet.size()
 			and summe[8].to_int() == verteidigt and summe[9].to_int() == erfolge
 			and absf(summe[10].to_float() - float(erfolge) / verteidigt) < 0.000001
 			and summe[11].to_float() > 0.0 and absf(summe[12].to_float() - summe[11].to_float() - dauer) < 0.000001
 			and datei.get_position() == datei.get_length(),
 			"Die Weltzeile enthält die Einsatzzahlen, die Erfolgsquote und die Summe aus Strategie- und Einsatzzeit")
+
+
+## Liest die Tageszeilen bis vor die Weltzeile. Eine fehlerhafte Zeile ergibt eine leere Liste.
+func _tageszeilen(datei: FileAccess, spalten: int) -> Array[PackedStringArray]:
+	var tage: Array[PackedStringArray] = []
+	while datei.get_position() < datei.get_length():
+		var anfang: int = datei.get_position()
+		var zeile: PackedStringArray = datei.get_csv_line()
+		if zeile[0] != "tag":
+			datei.seek(anfang)
+			break
+		var leer: bool = true
+		for spalte: int in [3, 4, 5, 6, 7, 8, 9, 10, 12]:
+			leer = leer and zeile[spalte].is_empty()
+		if zeile.size() != spalten or not leer or zeile[14] not in [Spielzeiten.GEWOEHNLICH, Spielzeiten.STURM_ODER_DURCHBRUCH]:
+			return []
+		tage.append(zeile)
+	return tage
+
+
+## Die CSV der Welt, gelesen nach ihrem Ende. Leer, wenn sie fehlt.
+func _csv_zeilen(welt: Welt, kennung: int) -> Array[PackedStringArray]:
+	var zeilen: Array[PackedStringArray] = []
+	var datei := FileAccess.open("user://%s/welt_%d_%d.spielzeiten.csv" % [_messordner, welt.seed_wert, kennung], FileAccess.READ)
+	if datei == null:
+		return zeilen
+	while datei.get_position() < datei.get_length():
+		zeilen.append(datei.get_csv_line())
+	return zeilen
+
+
+## Zeitmessung: Mehrere Befehle, eine Pause und ein Neustart am selben Strategietag
+## ergeben eine einzige Tageszeile ohne die Pausenzeit.
+func _teste_tageszeiten() -> void:
+	var welt: Welt = _neue_welt()
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	_druecke(spiel, "MauerBauen")
+	spiel.schirm.waehle_produktion("bogenschuetzen", "A2L1")
+	await warte(0.05)
+	spiel.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	var vor_pause: Array = (spiel._zeiten.stand()["tage"] as Array).duplicate(true)
+	OS.delay_msec(60)
+	var nach_pause: Array = spiel._zeiten.stand()["tage"]
+	pruefe(vor_pause.size() == 1 and vor_pause[0][0] == 1 and vor_pause[0][2] > 0 and nach_pause == vor_pause,
+			"Während der Pause wächst die Zeit des Strategietags nicht")
+	spiel.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	spiel = await _neues_spiel(null, _kampf_werte)
+	_druecke(spiel, "MauerBauen")
+	await warte(0.02)
+	spiel.welt.werte.max_tage = 2
+	_druecke(spiel, "TagBeenden")
+	await warte(0.02)
+	_druecke(spiel, "TagBeenden")
+	var kennung: int = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten["kennung"]
+	var zeilen: Array[PackedStringArray] = _csv_zeilen(spiel.welt, kennung)
+	var tage: Array[PackedStringArray] = []
+	for zeile in zeilen:
+		if zeile.size() == 15 and zeile[0] == "tag":
+			tage.append(zeile)
+	pruefe(spiel.welt.ende == "zeitlimit" and tage.size() == 2 and tage[0][13] == "1" and tage[1][13] == "2"
+			and tage[0][14] == Spielzeiten.GEWOEHNLICH and tage[0][11].to_float() > vor_pause[0][2] / 1e6,
+			"Die CSV hat für den ersten Strategietag genau eine Zeile über Befehle, Pause und Neustart")
+
+
+## Sturm, Durchbruch und Fall eines Tages bleiben über einen Neustart im Kampfbericht.
+## Der Tag danach zählt in der CSV als Tag mit neuem Sturm oder Durchbruch, ein ruhiger als gewöhnlich.
+func _teste_kampfbericht_nach_neustart() -> void:
+	var seed_wert: int = -1
+	for kandidat in range(1, 200):
+		var probe := Welt.new(SimWerte.new(), kandidat, "mittel", Welt.OHNE_BOT, 0)
+		probe.front.abschnitte[0].aufmarsch = probe.werte.aufmarsch_max
+		probe.front.abschnitte[0].zustand = 0.5
+		probe.beende_tag()
+		var arten: Array[String] = []
+		for ereignis in probe.bericht:
+			if ereignis["ort"] == "A1L1":
+				arten.append(ereignis["art"])
+		if arten.has("sturm") and arten.has("durchbruch") and arten.has("fall"):
+			seed_wert = kandidat
+			break
+	var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+	welt.front.abschnitte[0].aufmarsch = welt.werte.aufmarsch_max
+	welt.front.abschnitte[0].zustand = 0.5
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	spiel.schirm.waehle_produktion("bogenschuetzen", "A1L2", "Dorf")
+	_druecke(spiel, "TagBeenden")
+	var bericht: String = _text(spiel, "Kampfbericht")
+	pruefe(seed_wert > 0 and bericht.contains("Tag 1 · A1L1: Sturm mit Druck ") and bericht.contains("Tag 1 · A1L1: Durchbruch")
+			and bericht.contains("Tag 1 · A1L1: Linie gefallen"), "Sturm, Durchbruch und Fall stehen im Kampfbericht (Seed %d)" % seed_wert)
+	spiel = await _neues_spiel(null, _kampf_werte)
+	var geladen: Welt = spiel.welt
+	pruefe(bericht.contains("Tag 1 · Dorf: Siedlung hinter A1L1 verloren")
+			and _text(spiel, "Kampfbericht") == bericht and geladen.bericht == welt.bericht
+			and _text(spiel, "Ertrag_Dorf") == "verloren" and geladen.produktion_herkunft == "Dorf"
+			and _text(spiel, "Produktion").contains("Die Produktion pausiert. Dorf ist verloren."),
+			"Nach dem Neustart bleiben Dorfverlust, Kampfbericht und pausierte Herkunft sichtbar")
+	geladen.werte.durchbruch_chance = 0.0
+	geladen.werte.max_tage = 3
+	for abschnitt in geladen.front.abschnitte:
+		geladen.setze_mischung(abschnitt.nummer, {"fussvolk": 1.0 / 3.0, "schnelle": 1.0 / 3.0, "fernkampf": 1.0 / 3.0})
+		abschnitt.aufmarsch = 0.0
+		abschnitt.durchbruch_tage = 0
+	_druecke(spiel, "TagBeenden")
+	pruefe(geladen.bericht.is_empty() and _text(spiel, "Kampfbericht") == "Keine neuen Ereignisse seit dem letzten Tag.",
+			"Ein ruhiger Folgetag leert den Bericht")
+	_druecke(spiel, "TagBeenden")
+	var kennung: int = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten["kennung"]
+	var arten: PackedStringArray = []
+	for zeile in _csv_zeilen(geladen, kennung):
+		if zeile.size() == 15 and zeile[0] == "tag":
+			arten.append("%s:%s" % [zeile[13], zeile[14]])
+	pruefe(geladen.ende == "zeitlimit" and arten == PackedStringArray(["1:gewoehnlich", "2:sturm_oder_durchbruch", "3:gewoehnlich"]),
+			"Die CSV trennt gewöhnliche Tage vom Tag, an dem der Spieler auf den Sturm reagieren kann: %s" % [arten])
 
 
 ## Endet die Welt am Tag eines Einsatzes, zeigt die Basis danach das Ende. Von dort beginnt eine neue Welt.
@@ -780,8 +918,6 @@ func _teste_ende_in_der_basis() -> void:
 	pruefe(welt.ende == "zeitlimit" and _sichtbar(spiel, "Ende") and _text(spiel, "EndeText").contains("das Zeitlimit ist erreicht")
 			and _einsaetze(spiel).is_empty(), "Endet die Welt mit „Tag beenden“, steht das Ende sofort im Bild")
 	pruefe(root.gui_get_focus_owner() == null, "Beim Weltende verliert die Basis den Tastaturfokus")
-	var regler := spiel.schirm.find_child("AnteilBefestigung", true, false) as HSlider
-	var anteil: float = regler.value
 	var meldung: String = _text(spiel, "Meldung")
 	for taste: Key in [KEY_ENTER, KEY_SPACE, KEY_TAB, KEY_LEFT, KEY_UP, KEY_RIGHT, KEY_DOWN]:
 		var ereignis := InputEventKey.new()
@@ -792,8 +928,8 @@ func _teste_ende_in_der_basis() -> void:
 		root.push_input(ereignis)
 		var fokus: Control = root.gui_get_focus_owner()
 		pruefe((fokus == null or not spiel.schirm.is_ancestor_of(fokus)) and spiel.welt == welt
-				and _text(spiel, "Meldung") == meldung and regler.value == anteil,
-				"%s bedient beim Weltende weder Knöpfe noch Regler der Basis" % OS.get_keycode_string(taste))
+				and _text(spiel, "Meldung") == meldung,
+				"%s bedient beim Weltende keine Knöpfe der Basis" % OS.get_keycode_string(taste))
 	_druecke(spiel, "TagBeenden")
 	pruefe(_text(spiel, "Meldung") == "Die Welt ist beendet." and welt.tag == 1, "Die beendete Welt nimmt keinen weiteren Tag an")
 	var bericht: String = _text(spiel, "EndeText")
@@ -803,10 +939,12 @@ func _teste_ende_in_der_basis() -> void:
 	pruefe(datei != null, "Auch ohne Einsätze gibt es eine Welt-CSV")
 	if datei != null:
 		datei.get_csv_line()
+		var tag: PackedStringArray = datei.get_csv_line()
 		var summe: PackedStringArray = datei.get_csv_line()
-		pruefe(summe.size() == 13 and summe[0] == "welt" and summe[7] == "0" and summe[8] == "0"
+		pruefe(tag.size() == 15 and tag[0] == "tag" and tag[13] == "1" and tag[11] == summe[11]
+				and summe.size() == 15 and summe[0] == "welt" and summe[7] == "0" and summe[8] == "0"
 				and summe[10].is_empty() and summe[11] == summe[12],
-				"Ohne Einsätze bleibt die Verteidigungsquote offen und die Strategiezeit ist die gesamte aktive Spielzeit")
+				"Ohne Einsätze bleibt die Verteidigungsquote offen, die Strategiezeit des einen Tags ist die gesamte aktive Spielzeit")
 		datei.close()
 	var original: PackedByteArray = FileAccess.get_file_as_bytes(csv)
 	var nebendatei: String = csv + ".neu"
@@ -843,6 +981,15 @@ func _teste_bericht_mit_einer_ursache() -> void:
 			ohne_text.append(name_ursache)
 	pruefe(ohne_text.is_empty() and Spiel.URSACHEN_TEXTE.size() == welt.front.abschnitte[0].ursachen.size(),
 			"Jede Ursache hat einen Satz im Bericht, ohne Satz: %s" % [ohne_text])
+	var mit_konter: Welt = _neue_welt()
+	mit_konter.ende = "thron"
+	mit_konter.ursache = "portale"
+	mit_konter.ursachen.assign(["portale", "konter", "stuerme"])
+	mit_konter.front.abschnitte[0].gefallen = true
+	pruefe(Spiel.abschlussbericht(mit_konter).contains("Abschnitt 1 ist gefallen. Die größten Ursachen:\n1. %s\n2. %s\n3. %s\n" % [
+			Spiel.URSACHEN_TEXTE["portale"], Spiel.URSACHEN_TEXTE["konter"], Spiel.URSACHEN_TEXTE["stuerme"]])
+			and Spiel.URSACHEN_TEXTE["konter"].begins_with("Konter:"),
+			"Gehört der Konter zu den drei größten Ursachen, nennt ihn der Abschlussbericht")
 
 
 ## Ein Einsatz, der nicht beginnt, lässt die Basis im Bild und nennt den Grund.
@@ -988,6 +1135,32 @@ func _teste_funde_im_spiel() -> void:
 			"Nach einem Neustart übernimmt das Spiel die Spielzeiten mit dem abgelehnten Einsatz")
 
 
+## Happy Path: Im Startraum liegt ein Offizier in Ketten. Der Held befreit ihn
+## und kehrt zurück. Danach steht er am Thron auf der Karte und im Spielstand.
+func _teste_offizier_im_spiel() -> void:
+	var mit_offizier: Callable = func() -> KampfWerte:
+		var werte: KampfWerte = _kampf_werte()
+		werte.hoelle_offizier_chance = 1.0
+		return werte
+	var welt: Welt = _neue_welt()
+	var spiel: Spiel = await _neues_spiel(welt, mit_offizier)
+	_druecke(spiel, ENERGIE)
+	await warte(0.05)
+	var hoelle := spiel.einsatz as HoellenEinsatz
+	var gezeigt: bool = hoelle != null and hoelle.karte.raum(hoelle.platz).offizier
+	await _spiele(spiel, "erfolg")
+	var gesichert: Welt = Spielstand.lade(_pfad, SimWerte.new()).welt
+	pruefe(gezeigt and hoelle.ausgang != null and hoelle.ausgang.art == "erfolg" and hoelle.ausgang.offizier_angekommen == 1
+			and welt.wartende_offiziere().size() == 1 and gesichert != null and gesichert.wartende_offiziere().size() == 1
+			and hoelle._hinweis.text.contains("Offizier 1 ist befreit"),
+			"Nach der Rückkehr mit dem Offizier steht er in der Welt und im Spielstand am Thron")
+	await _klick("weiter")
+	var marke := spiel.schirm.find_child("Offizier_1", true, false) as Button
+	var basis := spiel.schirm.find_child("Ort_Basis", true, false) as Button
+	pruefe(spiel.schirm.visible and marke != null and basis != null and basis.is_ancestor_of(marke),
+			"Zurück in der Basis steht seine Marke am Thron auf der Karte")
+
+
 ## Ausrüstung im Spiel: Ein angelegter Gegenstand steht direkt nach dem Anlegen im
 ## Spielstand, ohne Namen. Anlegen aus dem leeren Rucksack zeigt die Meldung der
 ## Welt und ändert nichts. Nach einem Neustart zeigt der Heldenbogen ihn wieder,
@@ -1046,6 +1219,6 @@ func _abdruck(welt: Welt) -> Array:
 			welt.held.tode, welt.held.rucksack.duplicate(true), welt.held.plaetze.duplicate(true),
 			welt.fuerst.budget, welt.kirche.reserve]
 	for abschnitt in welt.front.abschnitte:
-		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.befestigung,
+		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, welt.front.mauern[abschnitt.ort].bautage,
 				abschnitt.aufmarsch, abschnitt.durchbruch_tage])
 	return bild

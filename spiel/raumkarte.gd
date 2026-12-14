@@ -6,8 +6,9 @@ extends RefCounted
 ## Raum mehrere Ausgänge, und jeder Weg führt zu anderen Gegnern und anderer
 ## Beute: Jeder Raum bringt Energie für den Helden. In manchen liegt als Fund
 ## Erz für die Basis, in manchen ein Gegenstand, weiter hinten häufiger und
-## bessere. Jede Reihe ist stärker als die davor, ohne Grenze. Ihre Stärke
-## teilt sich auf Imps, Brecher und Hexer auf (teile_auf()).
+## bessere, in manchen Gefangene in Ketten, sehr selten ein Offizier in Ketten. Jede Reihe ist stärker als die davor, ohne Grenze. Ihre Stärke
+## teilt sich auf Imps, Brecher und Hexer auf (teile_auf()). Ein Paar
+## Brecher wird im Raum zu einem Glutwächter gleicher Gesamtstärke.
 ##
 ## Ein Raum entsteht, sobald er gebraucht wird, allein aus dem Seed der Karte
 ## und seinem Platz. Derselbe Seed liefert so dieselbe Karte, gleich auf
@@ -50,12 +51,23 @@ class Raum:
 	var imps: int
 	var brecher: int
 	var hexer: int
+	var glutwaechter: int = 0
 	## Energie für den Helden, die der geräumte Raum bringt.
 	var energie: float
 	## Erz für die Basis, das als Fund im Raum liegt. 0 ohne Fund.
 	var erz: float = 0.0
 	## Gegenstand, den der geräumte Raum bringt (sim/gegenstand.gd). Leer ohne.
 	var gegenstand: Dictionary = {}
+	## Liegen Gefangene in Ketten im Raum? Wie viele, legt der Einsatz erst
+	## fest, wenn der Held den Raum betritt.
+	var gefangenen_fund: bool = false
+	## Menschen der Gruppe, die der Einsatz beim Betreten zuteilt. 0 ohne.
+	var gefangene: int = 0
+	## Liegt ein Offizier in Ketten im Raum? Ob er sich zeigt, legt der Einsatz
+	## beim Betreten fest: je Einsatz höchstens einer.
+	var offizier_fund: bool = false
+	## Der Offizier, den der Einsatz beim Betreten zuteilt.
+	var offizier: bool = false
 	## Der Einsatz setzt das, sobald alle Gegner des Raums besiegt sind.
 	var geraeumt: bool = false
 
@@ -121,6 +133,10 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	neuer.imps = trupp.x
 	neuer.brecher = trupp.y
 	neuer.hexer = trupp.z
+	# Ohne weiteren Wurf bleiben Stärke, Beute und Funde für den Seed gleich.
+	if neuer.brecher >= 2:
+		neuer.brecher -= 2
+		neuer.glutwaechter = 1
 	neuer.energie = _werte.hoelle_energie_je_staerke * neuer.staerke
 	if rng.randf() < _werte.hoelle_erz_chance:
 		neuer.erz = _werte.hoelle_erz_je_staerke * neuer.staerke
@@ -129,6 +145,13 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	if _sim_werte.ausruestung_aktiv and rng.randf() < chance:
 		# Ungültige Werte meldet erzeuge(), der Raum bleibt dann ohne Gegenstand.
 		neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, _tiefe, platz.y)
+	# Gefangene zuletzt und nur mit einer Chance über 0: So bleiben alle
+	# übrigen Würfe der Räume, auch die alter Seeds.
+	if _werte.hoelle_gefangene_chance > 0.0:
+		neuer.gefangenen_fund = rng.randf() < _werte.hoelle_gefangene_chance
+	# Der Offizier nach den Gefangenen, aus demselben Grund.
+	if _werte.hoelle_offizier_chance > 0.0:
+		neuer.offizier_fund = rng.randf() < _werte.hoelle_offizier_chance
 	return neuer
 
 

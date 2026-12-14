@@ -31,18 +31,20 @@ var _bibliotheken: Dictionary[String, AnimationLibrary] = {}
 ## sonst spielt die Rolle ohne gültigen Clip nichts. `wer` steht in den
 ## Meldungen, etwa "des Imps", `folge` sagt, was dann gilt. `werte_name`
 ## ist der Anfang der Namen in KampfWerte, etwa "imp" für imp_clips.
+## `groesse_name` nennt den Wert der Größe, wenn er nicht
+## `werte_name`_figur_groesse heißt, etwa bei geteilten Clips.
 ## `blende_je_rolle` gilt beim Wechsel in die genannte Rolle statt `blende`.
 ## `rollen_weiterspielen` nennt die Rollen, die einen laufenden Clip gleichen
 ## Namens fortsetzen, statt ihn von vorn zu beginnen.
 static func laden(pfad: String, figur_groesse: float, rollen: Array[String], rollen_clips: Dictionary[String, String],
 		clip_tempo: Dictionary[String, float], bibliotheken: Dictionary[String, String], blende: float,
 		blende_je_rolle: Dictionary[String, float], rollen_weiterspielen: Array[String], streng: bool, wer: String,
-		folge: String, werte_name: String) -> Figur:
+		folge: String, werte_name: String, groesse_name: String = "") -> Figur:
 	if pfad.is_empty():
 		return null
 	if figur_groesse <= 0.0:
-		push_error("Größe der Figur %s muss über 0 liegen (KampfWerte.%s_figur_groesse = %s). %s" % [
-				wer, werte_name, figur_groesse, folge])
+		push_error("Größe der Figur %s muss über 0 liegen (KampfWerte.%s = %s). %s" % [
+				wer, groesse_name if not groesse_name.is_empty() else werte_name + "_figur_groesse", figur_groesse, folge])
 		return null
 	var szene := load(pfad) as PackedScene
 	var probe: Node = szene.instantiate() if szene != null else null

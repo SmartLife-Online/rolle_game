@@ -40,7 +40,7 @@ Lokale Hörproben in `assets/geraeusche/zauber_auswahl/`, aufgenommen mit Godot 
 | Datei | Mischung | Lizenz der Aufnahmen |
 |---|---|---|
 | `hexer_hoerprobe.wav` | Alle neun Hexer-Klänge oben mit Kenneys `knifeSlice`, `impactPunch_medium_000` und `impactPunch_heavy_000` | CC0 1.0 |
-| `hexer_vergleich.wav` | Zweite und aktuelle Mischung von `wirken1` und `entladen`, beide mit `impactPunch_heavy_000`. Lautheit mit FFmpeg angeglichen. | CC0 1.0 |
+| `hexer_vergleich.wav` | Zweite und dritte Mischung aus T72 von `wirken1` und `entladen`, beide mit `impactPunch_heavy_000`. Lautheit mit FFmpeg angeglichen. | CC0 1.0 |
 
 Die erste Mischung liegt in `assets/geraeusche/zauber_auswahl/hexer_werkstatt/erste_mischung/`. Sie nutzt dieselbe eigene Synthesetechnik und die folgenden Quellen. Das zugehörige Skript ist `hexer_v1.py` im übergeordneten Ordner.
 
@@ -68,10 +68,36 @@ Die zweite Mischung liegt in `assets/geraeusche/zauber_auswahl/hexer_werkstatt/z
 | `hexer_hoerprobe.wav` | Zweite Mischung mit Abprall und Kenneys `knifeSlice`, `impactPunch_medium_000` und `impactPunch_heavy_000` | CC0 1.0 |
 | `hexer_vergleich.wav` | Erste und zweite Mischung von `wirken1` und `entladen` mit Kenneys `impactPunch_heavy_000` | CC0 1.0 |
 
+### Dämonenmagie der Glutkrone (T86)
+
+Die Klänge liegen in `assets/geraeusche/glutkrone/`. Sie verbinden eigene synthetische Stimmen, Chor, Resonanzen und Feuer mit Ausschnitten aus rubberducks „80 CC0 RPG SFX“ (Paket oben). Alle außer `feuerstrahl.wav` enthalten auch die gleichnamige Mischung aus `hexer/` (T72). Lokal am 12. Dezember 2026 mit Python 3.11, NumPy, SciPy und FFmpeg erzeugt. Die Quellnamen lassen die Endung `.ogg` weg.
+
+| Datei | Zusätzliche Aufnahmen von rubberduck | Herkunft und Lizenz |
+|---|---|---|
+| `wirken1.wav` | `creature_monster_04`, `creature_roar_02`, `spell_fire_03` | Eigenarbeit und CC0 1.0 |
+| `wirken2.wav` | `creature_monster_04`, `creature_roar_02`, `spell_fire_03` | Eigenarbeit und CC0 1.0 |
+| `wirken3.wav` | `creature_monster_04`, `creature_roar_02`, `spell_fire_03` | Eigenarbeit und CC0 1.0 |
+| `entladen.wav` | Frühere Entladung mit `spell_fire_06`, `creature_roar_03`, `creature_roar_01` und `spell_fire_04`. | Eigenarbeit und CC0 1.0 |
+| `feuerstrahl.wav` | Aktive Entladung aus [T87](../tickets/T87.md) mit `misc_03`, `metal_03`, `spell_fire_02`, `spell_fire_05`, `spell_fire_06`, `spell_fire_07` und `creature_roar_02`. | Eigenarbeit und CC0 1.0 |
+| `abbruch.wav` | `spell_fire_07` | Eigenarbeit und CC0 1.0 |
+| `abprall.wav` | `spell_fire_01`, `stones_04` | Eigenarbeit und CC0 1.0 |
+
+Lokale Dateien in `assets/geraeusche/zauber_auswahl/`. Die Hörproben stammen aus der Kampf-Probe in Godot 4.7.2 mit Seed 862400.
+
+| Datei | Inhalt | Herkunft und Lizenz |
+|---|---|---|
+| `hexer_werkstatt/glutkrone/glutstimme.py` | Synthese und Mischung mit festen Seeds. Aus dem Projektordner gestartet schreibt das Skript die sechs WAV-Dateien in seinen Unterordner `ausgabe/`. | Eigenarbeit mit KI-Unterstützung |
+| `hexer_werkstatt/glutkrone/feuerstrahl.py` | Synthese und Mischung der aktiven Entladung mit festen Seeds. Aufruf im Projektordner erzeugt `ausgabe/feuerstrahl.wav` neben dem Skript. | Eigenarbeit mit KI-Unterstützung |
+| `glutkrone_vergleich.wav` | Treffer mit `wirken1` und `entladen` aus T72, ab 4,5 s aus T86. Beide mit Kenneys `impactPunch_heavy_000` und gleicher Lautheit. | Eigenarbeit und CC0 1.0 |
+| `glutkrone_hoerprobe.wav` | Drei Rufe mit `entladen`, Treffer, Abprall und Abbruch. Beim Treffer spielt zusätzlich Kenneys `impactPunch_heavy_000`. | Eigenarbeit und CC0 1.0 |
+| `feuerstrahl_vergleich.wav` | Derselbe Ruf und Treffer mit `entladen`, ab 4,5 s mit `feuerstrahl`. Beide mit Kenneys `impactPunch_heavy_000` und gleicher Lautheit. | Eigenarbeit und CC0 1.0 |
+| `feuerstrahl_hoerprobe.wav` | Drei Rufe mit `feuerstrahl`, Abprall und Abbruch. Beim Treffer spielt zusätzlich Kenneys `impactPunch_heavy_000`. | Eigenarbeit und CC0 1.0 |
+| `feuerstrahl_fuenf_hexer.wav` | Fünf Hexer zaubern gleichzeitig auf den Helden: Rufe, `feuerstrahl` und Kenneys `impactPunch_heavy_000`. Tonspur einer Aufnahme im Movie-Maker-Modus, mit FFmpeg als WAV gespeichert. | Eigenarbeit und CC0 1.0 |
+
 ### Stand der Asset-Dateien
 
-- Die Kampf-Probe nutzt die fünf Kenney-Geräusche und die neun Mischungen für den Hexer. Die drei alten Zauberklänge aus T52 bleiben zum Vergleich. Fehlt eine Datei, meldet die Probe den Pfad und spielt einen Platzhalter aus `kampf_probe/geraeusche.gd`.
-- Die Kampf-Probe und beide Einsätze verwenden `held_nachhut.scn` (Abschnitt „Held nach der ersten Rückkehr“). Der Imp nutzt `imp_glut.scn` aus T77, der Brecher `brecher_tripo_p2.fbx`. Beide verwenden die Animationsbibliotheken aus dem Abschnitt „Pakete“ unten. Der Bodenschlag des Brechers stammt seit T20 aus Mixamo (Abschnitt „Animationen aus Mixamo“). Der Hexer ist seit T50 die Figur aus Tripo (`hexer_tripo_p2.fbx`), mit Clips aus denselben Bibliotheken. Die CC0-Figur `Superhero_Male_FullBody.gltf` aus T08 bleibt als Plan B. Fehlt eine Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und diese Figur besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie. Beim Helden fehlen dann nur deren Clips, jeder mit eigener Meldung, ein Gegner ohne gültigen Clip besteht aus Grundformen.
+- Die Kampf-Probe nutzt die fünf Kenney-Geräusche, die drei Rufe, Abbruch und Abprall aus T86, die Entladung aus T87 und Hieb, Schmerz und Tod aus T72. Die früheren Zauberklänge bleiben zum Vergleich. Fehlt eine Datei, meldet die Probe den Pfad und spielt einen Platzhalter aus `kampf_probe/geraeusche.gd`.
+- Die Kampf-Probe und beide Einsätze verwenden `held_veteran.scn` aus T81 (Abschnitt „Held nach der ersten Rückkehr“). Der Imp nutzt `imp_jagd.scn` mit vier eigenen Clips aus T83, der Brecher `brecher_basalt.scn` aus T78. Beide verwenden die Animationsbibliotheken aus dem Abschnitt „Pakete“ unten. Der Bodenschlag des Brechers stammt seit T20 aus Mixamo (Abschnitt „Animationen aus Mixamo“). Der Hexer nutzt `hexer_glutkrone.scn` aus T84 mit dem Skelett aus T50 und Clips aus den Bibliotheken von Quaternius. Die CC0-Figur `Superhero_Male_FullBody.gltf` aus T08 bleibt als Plan B. Fehlt eine Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und diese Figur besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie. Beim Helden fehlen dann nur deren Clips, jeder mit eigener Meldung, ein Gegner ohne gültigen Clip besteht aus Grundformen.
 - Boden, Wände und Säulen der Kampf-Probe zeigen seit T09 drei Teile des Bausatzes aus dem Abschnitt „Pakete“ unten: `floor_tile_large.gltf`, `wall.gltf` und `pillar.gltf`, unverändert. Fehlt ein Teil oder lässt es sich nicht laden, meldet die Probe den Pfad, und dieses Teil besteht aus der Grundform.
 
 ## Pakete
@@ -143,6 +169,20 @@ Lokale Variante vom 11. Dezember 2026. Grundlage ist `held_tripo_p2.fbx` aus Tri
 | `assets/figuren/held_nachhut/held_nachhut_godot.png` | Godot 4.7.2, Szene in drei Posen aus `Idle`, `Jog_Fwd` und `Spell_Simple_Shoot` von Quaternius (Universal Animation Library 1). | Tripo Pro, Eigenarbeit und CC0 |
 | `assets/figuren/held_nachhut/held_nachhut_einsatz.png` | Aufnahme aus Godot 4.7.2, Hölleneinsatz mit Welt-Seed 21808711, Held, Imps, KayKit Dungeon Pack und Animationen von Quaternius. | Tripo Pro, Eigenarbeit und CC0 |
 
+#### Überarbeitete Montur der Nachhut (T81)
+
+Lokale Weiterarbeit vom 12. Dezember 2026 an T75 mit Godot 4.7.2, Seed 168406. Geometrie, Farbwerte, Normalen- und Rauheitskarten sind Eigenarbeit mit KI-Unterstützung. Die Vorschauen verwenden die Standanimation von Quaternius (Universal Animation Library 1, CC0) und das separate Schwert aus T76. Nur die Studioansichten haben zusätzliches Licht und einen eigenen Sockel.
+
+| Datei | Herkunft | Lizenz |
+|---|---|---|
+| `assets/figuren/held_nachhut/held_veteran.scn` | Aus `held_nachhut.scn` mit stärkerer Brandnarbe, überarbeiteten Schultern und Oberflächen, Rückentuch mit zwei Formschlüsseln. Körpertexturen aus `held_tripo/`. | Tripo Pro und Eigenarbeit |
+| `assets/figuren/held_nachhut/held_veteran.glb` | Geometrie und Materialien der Spielfigur, Skelett und Standpose aus `held_nachhut.glb`, eingebettete Texturen. Ohne Clips und Formschlüssel. Das Körpermaterial „Hellbound“ hat die Normalenstärke 0,8, in `held_veteran.scn` 0,0, also ohne wirksame Normalenkarte. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/held_nachhut/held_veteran.png` | Vorderansicht in Godot. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/held_nachhut/held_veteran_hinten.png` | Rückansicht in Godot. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/held_nachhut/held_veteran_detail.png` | Nahaufnahme von Kopf und Schultern in Godot. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/held_nachhut/held_veteran.mp4` | Rundansicht der Standanimation, in Godot gerendert und mit FFmpeg kodiert. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/held_nachhut/held_veteran_kampf.png` | Zwei Ausschnitte der Spielkamera mit Brecher, Imps, ihren Quaternius-Clips, Bodenschlag aus Mixamo und KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit, CC0 und Mixamo |
+
 ### Schwert der Nachhut „Letzte Wacht“
 
 Eigenes Modell mit KI-Unterstützung vom 11. Dezember 2026. Geometrie, Farben und Oberflächen entstanden lokal mit Python, die Spuren auf dem Metall mit Seed 168406.
@@ -162,6 +202,14 @@ Lokale Überarbeitung vom 11. und 12. Dezember 2026 mit KI-Unterstützung, Seed 
 | Datei | Herkunft | Lizenz |
 |---|---|---|
 | `assets/figuren/imp_glut/imp_glut.scn` | Spielfigur für Godot 4.7.2 mit eingerichtetem Skelett und eingebetteten Texturen bis 1024 × 1024. | Tripo Pro und Eigenarbeit |
+| `assets/figuren/imp_glut/imp_jagd.scn` | T83, aus `imp_glut.scn` mit Mipmaps für die zweite Gluttextur und eigenem Shader für die Glutrisse. | Tripo Pro und Eigenarbeit |
+| `assets/figuren/imp_glut/imp_jagd.res` | T83, eigene Bewegungsbibliothek für das Humanoid-Profil aus `Idle`, `Crouch_Idle` und `Jump_Land` aus UAL1 sowie `Zombie_Idle` und `NinjaJump_Idle` aus UAL2 von Quaternius. | Eigenarbeit und CC0 |
+| `assets/figuren/imp_glut/imp_jagd_lauern.png` | T83, Godot 4.7.2, Stand mit offenen Klauen in der Kampf-Probe mit KayKit Dungeon Pack, Seed 168406. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/imp_glut/imp_jagd_ausholen.png` | T83, Godot 4.7.2, Hocke mit aufleuchtenden Rissen in derselben Szene. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/imp_glut/imp_jagd_sprung.png` | T83, Godot 4.7.2, Anspringen in derselben Szene. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/imp_glut/imp_jagd_sprung.mp4` | T83, Godot 4.7.2, nachgestellter Sprung mit Kamerafahrt, 156 Bilder in halber Geschwindigkeit, mit FFmpeg ohne Ton kodiert. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/imp_glut/imp_jagd_gruppe.png` | T83, Godot 4.7.2, drei Imps neben Nachhut, Brecher und Glutwächter mit Quaternius-Clips und KayKit Dungeon Pack, Seed 168406. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/imp_glut/imp_jagd_spiel.png` | T83, Godot 4.7.2, dieselbe Aufstellung aus der Spielkamera. | Tripo Pro, Eigenarbeit und CC0 |
 | `assets/figuren/imp_glut/imp_glut.glb` | Austauschmodell mit Skelett, eingebetteten Texturen bis 2048 × 2048 und Standpose aus `Idle`, ohne Clips. | Tripo Pro, Eigenarbeit und CC0 |
 | `assets/figuren/imp_glut/imp_glut.png` | Blender 4.5, Render in einer Pose aus `Zombie_Scratch` mit eigener Kulisse. | Tripo Pro, Eigenarbeit und CC0 |
 | `assets/figuren/imp_glut/imp_glut_gesicht.png` | Blender 4.5, Porträt in einer Pose aus `Zombie_Scratch` mit eigener Kulisse. | Tripo Pro, Eigenarbeit und CC0 |
@@ -171,6 +219,138 @@ Lokale Überarbeitung vom 11. und 12. Dezember 2026 mit KI-Unterstützung, Seed 
 | `assets/figuren/imp_glut/imp_glut_vergleich.png` | Blender 4.5, Tripo-Original und zwei Ansichten der Überarbeitung in `Idle`. | Tripo Pro, Eigenarbeit und CC0 |
 | `assets/figuren/imp_glut/imp_glut_godot.png` | Godot 4.7.2, Nahaufnahme beim Hieb im Hölleneinsatz mit KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
 | `assets/figuren/imp_glut/imp_glut_einsatz.png` | Godot 4.7.2, Spielkamera im Hölleneinsatz mit Seed 21808711, Held aus T75, Schwert aus T76 und KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+
+### Brecher mit Widderhörnern und Basaltpanzer
+
+Lokale Modellarbeit mit KI-Unterstützung vom 12. Dezember 2026, Seed 168406. Grundkörper, Skelett und Grundtexturen stammen aus `brecher_tripo_p2.fbx` aus Tripo Pro, siehe Lizenz oben. Proportionen, Knochengewichte, Gesicht auf Basis der Gesichtsgeometrie aus T77, Hörner, Panzerplatten, Gürtel, Kette, Armschienen und Materialien sind Eigenarbeit. Die Posen für die GLB und die Render stammen aus `Idle` und `Walk` von Quaternius (Universal Animation Library 1, CC0). Godot legt die sieben eingebetteten Texturen der GLB beim Import als `brecher_basalt_0.png` bis `brecher_basalt_6.png` daneben ab.
+
+| Datei | Herkunft | Lizenz |
+|---|---|---|
+| `assets/figuren/brecher_basalt/brecher_basalt.scn` | Spielfigur für Godot 4.7.2 mit eingerichtetem Skelett, eigener Glut für Unterarme und Fäuste sowie eingebetteten Texturen bis 1024 × 1024. | Tripo Pro und Eigenarbeit |
+| `assets/figuren/brecher_basalt/brecher_basalt.glb` | Austauschmodell mit Skelett, Standpose, sechs Materialien und eingebetteten Texturen bis 2048 × 2048, ohne Clips. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/brecher_basalt/brecher_basalt.png` | Blender 4.5, Ganzkörperansicht im Gehen vor eigener Basaltkulisse. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/brecher_basalt/brecher_basalt_gesicht.png` | Blender 4.5, Porträt in derselben Pose. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/brecher_basalt/brecher_basalt_ansichten.png` | Blender 4.5, GLB in drei Ansichten. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/brecher_basalt/brecher_basalt_godot.png` | Godot 4.7.2, Nahaufnahme beim Gehen im Hölleneinsatz mit KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/brecher_basalt/brecher_basalt_godot_gesicht.png` | Godot 4.7.2, Kopf mit Widderhörnern in der Standpose im Hölleneinsatz mit KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/brecher_basalt/brecher_basalt_einsatz.png` | Godot 4.7.2, Hölleneinsatz mit zusätzlich platziertem Brecher beim Ausholen aus T20, Seed 21808711, Held, Schwert, Imps und KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit, CC0 und Mixamo |
+| `assets/figuren/brecher_basalt/brecher_basalt_bodenschlag.mp4` | Godot 4.7.2, Bodenschlag im selben Hölleneinsatz mit Seed 21808711. Nahaufnahme und zweifach vergrößerter Ausschnitt der Spielkamera, ohne Ton. | Tripo Pro, Eigenarbeit, CC0 und Mixamo |
+
+### Glutwächter mit Lederschwingen (T85)
+
+Vorlage ist der zweite eigene Higgsfield-Entwurf `glutwaechter_schmelze_s168407.png` aus dem Abschnitt „Bilder aus Higgsfield“. Tripo Studio hat daraus am 12. Dezember 2026 im Pro-Konto des Inhabers ein privates Modell erzeugt. Es gelten die oben dokumentierten Tripo-Bedingungen. Die Spielversion nutzt die Knochenstruktur des Brechers aus Tripo Pro, angepasste Gelenke, zwei zusätzliche Flügelknochen und eine eigene Flügelanimation. Die Standpose stammt aus `Idle` von Quaternius (Universal Animation Library 1, CC0). Die Kampfclips bleiben in den vorhandenen Projektbibliotheken.
+
+| Datei | Herkunft | Lizenz |
+|---|---|---|
+| `assets/figuren/glutwaechter_schmelze/original/glutwaechter_schmelze_tripo_hd.glb` | Unveränderter Export aus [Tripo Studio](https://studio.tripo3d.ai/workspace/generate/f50900ba-dd1b-4c3f-8d9d-49ac21462b13), H3.5 Preview, HD, 4.981.562 Dreiecke, 4K. Der Ordner bleibt vom Godot-Import ausgenommen. | Tripo Pro |
+| `assets/figuren/glutwaechter_schmelze/schmelze.glb` | Lokale Überarbeitung mit KI-Unterstützung. Netz mit meshoptimizer auf 74.998 Dreiecke reduziert, Stoff angepasst, 67 Knochen neu gewichtet, Material und Glut ausgearbeitet. Eingebettete Texturen und Standpose, ohne Clips. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/glutwaechter_schmelze/schmelze.scn` | Spielversion aus der GLB in Godot 4.7.2 mit eigener Schwingenbewegung, Kantenlicht auf Ebene 5 und S3TC-Texturen. Der eingebettete Shader animiert Flammen und Funken an beiden Flügelknochen. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/glutwaechter_schmelze/schmelze_0.jpg` | Grundfarbe aus dem 4K-Original, von Godot aus der GLB extrahiert. | Tripo Pro |
+| `assets/figuren/glutwaechter_schmelze/schmelze_1.jpg` | Überarbeitete Rauheit und Metallanteile in 2K aus der GLB. | Tripo Pro und Eigenarbeit |
+| `assets/figuren/glutwaechter_schmelze/schmelze_2.png` | Auf 2K verkleinerte Normalenkarte aus der GLB. | Tripo Pro und Eigenarbeit |
+| `assets/figuren/glutwaechter_schmelze/schmelze_3.png` | Leuchtkarte in 2K aus der GLB. Aus der Grundfarbe abgeleitet und um Augenglut, verzweigte Risse am Rücken und glühende Flügeladern und Säume ergänzt. | Tripo Pro und Eigenarbeit |
+| `assets/figuren/glutwaechter_schmelze/schmelze.png` | Blender 4.5, Standpose aus der GLB in eigener Felskulisse. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/glutwaechter_schmelze/schmelze.mp4` | Godot 4.7.2, Rundansicht der Spielfigur auf eigenem Sockel mit Standanimation, bewegten Schwingen, Flammen und Funken. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/glutwaechter_schmelze/schmelze_ansichten.png` | Vorder- und Rückansicht der Spielfigur auf demselben Sockel mit eigener Studiobeleuchtung in Godot. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/glutwaechter_schmelze/schmelze_godot.png` | Godot 4.7.2, zusätzlich platzierter Glutwächter im Hölleneinsatz mit Welt-Seed 21808711, Held, Imps, KayKit Dungeon Pack und Animationen von Quaternius. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/glutwaechter_schmelze/schmelze_ruecken.png` | Rückansicht des Glutwächters im selben Hölleneinsatz mit Welt-Seed 21808711. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/glutwaechter_schmelze/schmelze_kopf.png` | Nahaufnahme der Spielfigur im selben Hölleneinsatz mit Welt-Seed 21808711. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/glutwaechter_schmelze/schmelze_einsatz.png` | Spielkamera in Reihe 4 mit Welt-Seed 109, Held, Schwert, Imps, KayKit Dungeon Pack und Animationen von Quaternius. | Tripo Pro, Eigenarbeit und CC0 |
+| `assets/figuren/glutwaechter_schmelze/schmelze_bodenschlag.png` | Ausholen im selben Raum mit Welt-Seed 109, Bodenschlag aus Mixamo. | Tripo Pro, Eigenarbeit, CC0 und Mixamo |
+
+### Erster Glutwächter (T79)
+
+Lokale Modellarbeit mit KI-Unterstützung vom 12. Dezember 2026, Seed 168406 (T79). Netz, Gewichte, Texturen und Schwingen sind Eigenarbeit. Vom verlinkten Galeriemodell wurden keine Modelldaten, Bilder oder Texturen übernommen. Das Grundskelett stammt aus dem eigenen `brecher_tripo_p2.fbx` aus Tripo Pro, siehe „Figuren und Bewegungen aus Tripo“. Stand und Schritt stammen aus `Idle` und `Walk` von Quaternius (Universal Animation Library 1, CC0).
+
+| Datei | Herkunft | Lizenz |
+|---|---|---|
+| `assets/figuren/glutwaechter/glutwaechter.scn` | Godot 4.7.2, 65 Knochen des Brechers, zwei eigene Flügelknochen mit eigener Animation, Standpose und vier eingebettete Texturen. | Eigenarbeit, Tripo Pro und CC0 |
+| `assets/figuren/glutwaechter/glutwaechter.glb` | Austauschmodell mit Standpose, 67 Knochen und eingebetteten Texturen, ohne Clips. | Eigenarbeit, Tripo Pro und CC0 |
+| `assets/figuren/glutwaechter/glutwaechter_0.png` | Von Godot beim Import aus der GLB extrahierte Grundfarbe. | Eigenarbeit |
+| `assets/figuren/glutwaechter/glutwaechter_1.png` | Aus der GLB extrahierte Rauheit und Metallanteile. | Eigenarbeit |
+| `assets/figuren/glutwaechter/glutwaechter_2.png` | Aus der GLB extrahierte Normalen. | Eigenarbeit |
+| `assets/figuren/glutwaechter/glutwaechter_3.png` | Aus der GLB extrahierte Glut. | Eigenarbeit |
+| `assets/figuren/glutwaechter/glutwaechter.png` | Blender 4.5, Standpose mit eigener Kulisse. | Eigenarbeit, Tripo Pro und CC0 |
+| `assets/figuren/glutwaechter/glutwaechter_ansichten.png` | Blender 4.5, Vorder-, Seiten- und Rückansicht in Stand und Schritt. | Eigenarbeit, Tripo Pro und CC0 |
+| `assets/figuren/glutwaechter/glutwaechter.mp4` | Godot 4.7.2, Rundansicht der Spielfigur in der Standanimation auf eigenem Sockel. | Eigenarbeit, Tripo Pro und CC0 |
+| `assets/figuren/glutwaechter/glutwaechter_godot.png` | Godot 4.7.2, Nahaufnahme beim Gehen im Hölleneinsatz mit KayKit Dungeon Pack. | Eigenarbeit, Tripo Pro und CC0 |
+| `assets/figuren/glutwaechter/glutwaechter_einsatz.png` | Godot 4.7.2, Spielkamera in Reihe 4, Welt-Seed 109, Held, Schwert, Imps, KayKit Dungeon Pack und Animationen von Quaternius. | Eigenarbeit, Tripo Pro und CC0 |
+
+### Hexer mit gebrochener Krone und Seelenlicht
+
+Lokale Modellarbeit mit KI-Unterstützung vom 12. Dezember 2026, Seed 168406 (T80). Skelett, Teile der Arme und Unterschenkel, Hände, Füße und deren Grundtexturen stammen aus `hexer_tripo_p2.fbx` aus Tripo Pro (T50, Bedingungen oben). Kopf, Krone, Körper, Gewand, Schmuck, angepasste Gewichte und Materialien sind Eigenarbeit. Stand und Zauberpose stammen aus `Idle` und `Spell_Simple_Idle` von Quaternius (Universal Animation Library 1, CC0). Alle Dateien liegen in `assets/figuren/hexer_seelenlicht/`.
+
+| Datei | Herkunft | Lizenz |
+|---|---|---|
+| `hexer_seelenlicht.scn` | Godot 4.7.2, Spielfigur mit 65 Knochen und eingebetteten Texturen bis 1024 × 1024. | Tripo Pro und Eigenarbeit |
+| `hexer_seelenlicht.glb` | Austauschmodell mit Skelett, Standpose und eingebetteten Texturen bis 2048 × 2048, ohne Clips. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_seelenlicht_0.png` | Von Godot aus der GLB extrahierte Hautfarbe. | Tripo Pro und Eigenarbeit |
+| `hexer_seelenlicht_1.png` | Aus der GLB extrahierte Rauheit und Metallanteile der Haut. | Eigenarbeit |
+| `hexer_seelenlicht_2.png` | Aus der GLB extrahierte Normalen der Haut. | Tripo Pro und Eigenarbeit |
+| `hexer_seelenlicht_3.png` | Aus der GLB extrahierte Leuchtadern. | Eigenarbeit |
+| `hexer_seelenlicht_4.png` | Aus der GLB extrahierte Grundfarbe für Gewebe, Metall und Knochen. | Eigenarbeit |
+| `hexer_seelenlicht_5.png` | Aus der GLB extrahierte Rauheit und Metallanteile dieser Materialien. | Eigenarbeit |
+| `hexer_seelenlicht_6.png` | Aus der GLB extrahierte Normalen dieser Materialien. | Eigenarbeit |
+| `hexer_seelenlicht_7.png` | Aus der GLB extrahiertes Leuchten für Augen, Krone, Brustkern und Zierat. | Eigenarbeit |
+| `hexer_seelenlicht.png` | Blender 4.5, Zauberpose mit eigener Kulisse und eigener Blitzkugel für das Standbild. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_seelenlicht_gesicht.png` | Blender 4.5, Porträt in der Standpose. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_seelenlicht_ansichten.png` | Blender 4.5, Vorder-, Seiten- und Rückansicht in Stand- und Zauberpose. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_seelenlicht.mp4` | Godot 4.7.2, Rundansicht beim Zaubern auf eigenem Sockel, kodiert mit FFmpeg. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_seelenlicht_godot.png` | Godot 4.7.2, Nahaufnahme beim Wirken in der Hölle mit KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_seelenlicht_einsatz.png` | Godot 4.7.2, Spielkamera in der Hölle mit zusätzlich platziertem Hexer, Seed 21808711, Held, Schwert, Imps und KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+
+### Hexer mit Aschenglut
+
+Lokale Modellarbeit mit KI-Unterstützung vom 12. Dezember 2026, Seed 168406 (T82). Skelett, Teile der Gliedmaßen und deren Grundtexturen stammen wie bei Seelenlicht aus `hexer_tripo_p2.fbx` (T50, Tripo Pro, Bedingungen oben). Kopf, Hörner, Rippen, Gewand, Schmuck, angepasste Gewichte und Materialien sind Eigenarbeit. Stand und Zauberpose verwenden `Idle` und `Spell_Simple_Idle` von Quaternius (Universal Animation Library 1, CC0). Alle Dateien liegen in `assets/figuren/hexer_aschenglut/`. In den Paaren steht Seelenlicht links und Aschenglut rechts. Skripte für Python, Blender 4.5 und Godot 4.7.2, Zwischenstände, Protokolle und Probebilder der Modellarbeit liegen in `werkstatt/`. Herkunft und Lizenz wie bei Figur und Vorschauen: Tripo Pro, Eigenarbeit und CC0. Die Skripte erwarten noch ihre früheren Pfade unter `.godot/`.
+
+| Datei | Herkunft | Lizenz |
+|---|---|---|
+| `hexer_aschenglut.scn` | Godot 4.7.2, 65 Knochen, aktivierte Vertexfarben und eingebettete Texturen bis 1024 × 1024. | Tripo Pro und Eigenarbeit |
+| `hexer_aschenglut.glb` | Austauschmodell in Standpose mit Skelett und eingebetteten Texturen bis 2048 × 2048, ohne Clips. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_aschenglut_0.png` | Von Godot aus der GLB extrahierte Hautfarbe. | Tripo Pro und Eigenarbeit |
+| `hexer_aschenglut_1.png` | Aus der GLB extrahierte Rauheit und Metallanteile der Haut. | Eigenarbeit |
+| `hexer_aschenglut_2.png` | Aus der GLB extrahierte Normalen der Haut. | Tripo Pro und Eigenarbeit |
+| `hexer_aschenglut_3.png` | Aus der GLB extrahierte Glutrisse der Gliedmaßen. | Eigenarbeit |
+| `hexer_aschenglut_4.png` | Aus der GLB extrahierte Grundfarbe für Basalt, Stoff, Metall und Horn. | Eigenarbeit |
+| `hexer_aschenglut_5.png` | Aus der GLB extrahierte Rauheit und Metallanteile dieser Materialien. | Eigenarbeit |
+| `hexer_aschenglut_6.png` | Aus der GLB extrahierte Normalen dieser Materialien. | Eigenarbeit |
+| `hexer_aschenglut_7.png` | Aus der GLB extrahierte Glut für Augen, Brust, Körper und Zierat. | Eigenarbeit |
+| `hexer_aschenglut.png` | Blender 4.5, Zauberpose mit Kulisse und Blitzkugel aus T80 für das Standbild. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_aschenglut_gesicht.png` | Blender 4.5, Porträt in der Standpose. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_aschenglut_ansichten.png` | Blender 4.5, drei Blickwinkel in Stand- und Zauberpose. | Tripo Pro, Eigenarbeit und CC0 |
+| `vergleich.png` | Beide Blender-Standbilder aus T80 und T82 mit FFmpeg nebeneinandergestellt. | Tripo Pro, Eigenarbeit und CC0 |
+| `vergleich.mp4` | Godot 4.7.2, synchrone Rundansicht beider Figuren auf eigenem Sockel, kodiert mit FFmpeg. | Tripo Pro, Eigenarbeit und CC0 |
+| `vergleich_daemonen.png` | Godot 4.7.2, beide Hexer mit Imp, Brecher und Glutwächter im Spielmaßstab auf eigener Bühne. | Tripo Pro, Eigenarbeit und CC0 |
+| `vergleich_godot.png` | Godot 4.7.2, Nahaufnahmen des Zaubers im Hölleneinsatz mit KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+| `vergleich_spiel.png` | Godot 4.7.2, Ausschnitte der Spielkamera mit zusätzlich platziertem Hexer, Seed 21808711, Nachhut, Schwert, Imps und KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+
+### Hexer mit Glutkrone
+
+Lokale Modellarbeit mit KI-Unterstützung vom 12. Dezember 2026, Seed 168406 (T84). Weiterentwicklung von Seelenlicht (T80) mit den glühenden Gliedmaßen von Aschenglut (T82). Skelett, Teile der Gliedmaßen und ihre Grundtexturen stammen aus `hexer_tripo_p2.fbx` (T50, Tripo Pro, Bedingungen oben). Überarbeitete Maske, Krone, Gewand, Schmuck, Materialien und Feuer sind Eigenarbeit. Stand und Zauberpose verwenden `Idle` und `Spell_Simple_Idle` von Quaternius (Universal Animation Library 1, CC0). Die Dateien liegen in `assets/figuren/hexer_glutkrone/`.
+
+| Datei | Herkunft | Lizenz |
+|---|---|---|
+| `hexer_glutkrone.scn` | Godot 4.7.2, 65 Knochen, Vertexfarben und eingebettete Texturen bis 1024 × 1024. | Tripo Pro und Eigenarbeit |
+| `hexer_glutkrone.glb` | Austauschmodell in Standpose mit Skelett und Texturen bis 2048 × 2048, ohne Clips. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_glutkrone_0.png` | Von Godot aus der GLB extrahierte Hautfarbe aus T82. | Tripo Pro und Eigenarbeit |
+| `hexer_glutkrone_1.png` | Aus der GLB extrahierte Rauheit und Metallanteile der Haut aus T82. | Eigenarbeit |
+| `hexer_glutkrone_2.png` | Aus der GLB extrahierte Normalen der Haut aus T82. | Tripo Pro und Eigenarbeit |
+| `hexer_glutkrone_3.png` | Aus der GLB extrahierte Glutrisse der Gliedmaßen aus T82. | Eigenarbeit |
+| `hexer_glutkrone_4.png` | Aus der GLB extrahierte Grundfarbe für Gewebe, Metall, Basalt und Bein. | Eigenarbeit |
+| `hexer_glutkrone_5.png` | Aus der GLB extrahierte Rauheit und Metallanteile dieser Materialien. | Eigenarbeit |
+| `hexer_glutkrone_6.png` | Aus der GLB extrahierte Normalen mit Stoffmuster und Gravuren. | Eigenarbeit |
+| `hexer_glutkrone_7.png` | Aus der GLB extrahiertes Leuchten der Krone, Maske, Brust und Schmucksteine. | Eigenarbeit |
+| `hexer_glutkrone.png` | Blender 4.5, Zauberpose mit eigener Kulisse und Flammen für das Standbild. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_glutkrone_gesicht.png` | Blender 4.5, Porträt in der Standpose. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_glutkrone_ansichten.png` | Blender 4.5, drei Blickwinkel in Stand- und Zauberpose. | Tripo Pro, Eigenarbeit und CC0 |
+| `vergleich.png` | Standbilder von Seelenlicht und Glutkrone aus T80 und T84, mit FFmpeg zusammengestellt. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_glutkrone.mp4` | Godot 4.7.2, Rundansicht der Zauberpose auf eigenem Sockel, kodiert mit FFmpeg. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_glutkrone_godot.png` | Godot 4.7.2, Nahaufnahme beim Wirken im Hölleneinsatz mit KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+| `hexer_glutkrone_einsatz.png` | Spielkamera in der Hölle mit zusätzlich platziertem Hexer, Seed 21808711, Nachhut, Schwert, Imps und KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+| `feuerstrahl.png` | Godot 4.7.2, Entladung in der Hölle mit Nachhut, Schwert und KayKit Dungeon Pack. | Tripo Pro, Eigenarbeit und CC0 |
+| `feuerzauber.mp4` | Zwei Godot-Aufnahmen wie `feuerstrahl.png`, mit FFmpeg vertont aus `wirken1.wav`, `wirken2.wav` und `entladen.wav` aus T72 (CC0). | Tripo Pro, Eigenarbeit und CC0 |
+| `feuerzauber_daemonenmagie.mp4` | Bildspur aus `feuerzauber.mp4` mit zwei in Godot aufgenommenen Treffern aus T86, Rufe 1 und 2, `entladen.wav` und Kenneys `impactPunch_heavy_000`. Tonspur mit FFmpeg kodiert. | Tripo Pro, Eigenarbeit und CC0 |
+| `feuerzauber_inferno.mp4` | Bildspur aus `feuerzauber.mp4` mit zwei in Godot aufgenommenen Treffern aus T87, Rufe 1 und 2 aus T86, `feuerstrahl.wav` und Kenneys `impactPunch_heavy_000`. Tonspur mit FFmpeg kodiert. | Tripo Pro, Eigenarbeit und CC0 |
 
 ## Animationen aus Mixamo
 
@@ -214,6 +394,19 @@ Geladen von der KI im Adobe-Konto des Inhabers (Ticket T20). Befunde stehen in `
 | `assets/vorlagen/charakterblaetter/brecher_blatt3_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-08 | {"aspect_ratio": "16:9", "seed": 168406, "resolution": "2k", "negative_prompt": "text, labels, watermark, logo, extra characters, weapon, wings, tail, clothing, shorts, underwear, loincloth, cloth, belt, dramatic lighting, cast shadows, cropped feet, perspective, background scenery, fists, curled fingers, bent fingers, long talons"} | Character turnaround sheet for a 3D model: the same character shown three times side by side, front view, left side view, back view. Full body from head to feet, standing upright in A-pose, arms angled down and away from the body, legs slightly apart with a clear gap between the legs, open empty hands with clearly separated fingers. Character: the Crusher, a hulking and massive humanoid demon, slow brute, very broad shoulders, barrel chest, thick arms with oversized hands, short thick neck, ash-grey skin with thin glowing ember cracks, heavy forward-curving horns, brightly glowing red eyes, fierce scowl, hardened plates of the same ash-grey skin on the shoulders and forearms, flat open hands with five straight fingers spread wide apart and short claw tips, clawed bare feet. No clothing at all: the demon is a creature, its pelvis is smooth and featureless like a mannequin, covered by the same cracked ash-grey skin, with slightly harder plated skin over the hips. No wings, no tail, no weapon. Stylized dark fantasy game art, flat even lighting, plain light grey background, identical design and proportions in all three views, orthographic |
 | `assets/vorlagen/charakterblaetter/hexer_blatt1_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-10 | {"aspect_ratio": "16:9", "seed": 168406, "resolution": "2k", "negative_prompt": "text, labels, watermark, logo, extra characters, weapon, staff, wand, wings, tail, long robe, floor-length robe, cloak, cape, long skirt, loincloth, dramatic lighting, cast shadows, cropped feet, perspective, background scenery, fists, curled fingers, bent fingers, long talons"} | Character turnaround sheet for a 3D model: the same character shown three times side by side, front view, left side view, back view. Full body from head to feet, standing upright in A-pose, arms angled down and away from the body, legs slightly apart with a clear gap between the legs, open empty hands with clearly separated fingers. Character: the Warlock, a tall, gaunt and emaciated humanoid demon sorcerer, narrow shoulders, long thin arms and long thin legs, ash-grey skin with thin glowing ember cracks, gaunt angular face in the shadow of a hood, brightly glowing green eyes, flat open hands with five straight fingers spread wide apart and short claw tips, clawed bare feet. He wears a tattered dark sleeveless tunic with a deep hood pulled over the head, close-fitting on the torso and tied with a plain cord at the waist, the ragged hem ends at mid-thigh well above the knees, bare thin arms, bare thin legs clearly separated below the hem. No long robe, no cloak, no cape. No wings, no tail, no weapon, no staff. Stylized dark fantasy game art, flat even lighting, plain light grey background, identical design and proportions in all three views, orthographic |
 | `assets/vorlagen/charakterblaetter/imp_gesicht_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-11 | {"aspect_ratio": "16:9", "seed": 168406, "resolution": "2k", "negative_prompt": "letters, text, logo, watermark, duplicate views, helmet, armor, decorative spikes, mask, robot, metal, human, cartoon, anime, cute, smile, grin, open round mouth, tusks, glowing eyebrows, large eyes, hair, beard, blood, cropped horns"} | Dark fantasy AAA action RPG creature head reference sheet for a 3D sculptor. The exact same original Imp demon in TWO equally large close views side by side, directly frontal on the left and a true side profile facing left on the right, matching head scale, aligned eyes and jaw. Both show the entire head, horns and upper neck. A lean vicious ancient predator of volcanic hell. An unsettling, feral, intelligent snarl. One continuous organic charcoal grey hide, weathered leathery skin creasing over prominent high cheekbones, hollow gaunt cheeks, deeply furrowed sloping brow that grows naturally into two ridged dark swept back horns, tiny intense ember red eyes deep in black eye sockets, short flattened bat nose with flared nostrils, pointed tattered ears. Lips pulled up in an asymmetric snarl, exposing interlocking uneven yellowed fangs, jaw nearly clenched. A long tapered lower jaw with a strong pointed chin. Sparse thin ember fissures at the temples. Sculptural realistic anatomy, premium dark fantasy concept design, rich fine skin detail, subdued studio light showing the forms, neutral grey seamless background, orthographic, menacing and bestial |
+| `assets/vorlagen/gegner/glutwaechter_schmelze_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-12 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "multiple views, character sheet, text, logo, cartoon, chibi, toy, plastic, polished sci-fi armor, mechanical parts, wings made of feathers, separate floating objects, cropped wings, cropped feet, weapon, tail, scenic background, dramatic shadows, smoke"} | Premium dark fantasy action RPG character design. A single imposing original colossal volcanic pit demon, the ancient warden of a ruined iron cathedral. A handcrafted highly detailed textured 3D creature sculpt with realistic anatomy, full body front view, almost orthographic. Burly massive muscular brute with a thick trapezius bulging over a low snarling bestial head, wide gorilla-like shoulders, narrow hips, very heavy clawed hands. A savage expressive face with a blunt leonine muzzle, deep socketed blazing yellow eyes, wrinkled brow and exposed interlocking bone fangs. Two huge weathered ribbed black ram horns splay out from the temples then hook upward like a broken crown, two smaller chin horns. Matte charcoal rock hide stretched over sinewy dark crimson muscle, irregular blazing molten orange fissures branching across the pectorals and arms, glowing like a furnace under the skin. Blackened medieval gothic iron armor on shoulders, forearms, hips and shins with subtle worn bronze bevels, one pauldron cast as a snarling beast skull, split strips of torn burgundy leather at the belt. Thick legs and heavy cloven hooves. Two enormous ragged bat wings rising steeply behind the back, bony hooked spurs at their peaks higher than the horns, dark blood-red leathery membranes scorched to incandescent fiery orange at the torn edges. Powerful clear iconic silhouette. Empty open five-fingered claw hands spaced away from the torso. Neutral relaxed A pose with feet planted apart, arms lowered diagonally, clearly separated legs. Wings frame the head and clear the arms. Entire figure centered from horn and wing tips to toes, small margin all around. Seamless plain light gray background. Clean diffuse softbox light with crisply sculpted volumes, material contrast, top tier cinematic game character lookdev render. No pedestal, no floor, no shadow, no loose effects, no smoke, no embers, no text. |
+| `assets/vorlagen/gegner/glutwaechter_schmelze_s168407.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-12 | {"aspect_ratio": "1:1", "seed": 168407, "resolution": "2k", "negative_prompt": "multiple views, character sheet, text, logo, cartoon, chibi, toy, plastic, polished sci-fi armor, mechanical parts, wings made of feathers, separate floating objects, cropped wings, cropped feet, weapon, tail, scenic background, dramatic shadows, smoke"} | Premium dark fantasy action RPG character design. A single imposing original colossal volcanic pit demon, the ancient warden of a ruined iron cathedral. A handcrafted highly detailed textured 3D creature sculpt with realistic anatomy, full body front view, almost orthographic. Burly massive muscular brute with a thick trapezius bulging over a low snarling bestial head, wide gorilla-like shoulders, narrow hips, very heavy clawed hands. A savage expressive face with a blunt leonine muzzle, deep socketed blazing yellow eyes, wrinkled brow and exposed interlocking bone fangs. Two huge weathered ribbed black ram horns splay out from the temples then hook upward like a broken crown, two smaller chin horns. Matte charcoal rock hide stretched over sinewy dark crimson muscle, irregular blazing molten orange fissures branching across the pectorals and arms, glowing like a furnace under the skin. Blackened medieval gothic iron armor on shoulders, forearms, hips and shins with subtle worn bronze bevels, one pauldron cast as a snarling beast skull, split strips of torn burgundy leather at the belt. Thick legs and heavy cloven hooves. Two enormous ragged bat wings rising steeply behind the back, bony hooked spurs at their peaks higher than the horns, dark blood-red leathery membranes scorched to incandescent fiery orange at the torn edges. Powerful clear iconic silhouette. Empty open five-fingered claw hands spaced away from the torso. Neutral relaxed A pose with feet planted apart, arms lowered diagonally, clearly separated legs. Wings frame the head and clear the arms. Entire figure centered from horn and wing tips to toes, small margin all around. Seamless plain light gray background. Clean diffuse softbox light with crisply sculpted volumes, material contrast, top tier cinematic game character lookdev render. No pedestal, no floor, no shadow, no loose effects, no smoke, no embers, no text. |
+| `assets/vorlagen/marken/soldaten_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: a kite shield with one upright sword in front of it. Bold flat simplified silhouette with thick shapes and only a few inner details, painted in bright turquoise teal with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/bogenschuetzen_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: a drawn longbow with one arrow nocked on the string, seen from the side. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in bright turquoise teal with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/reiter_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: the head and neck of a war horse in side profile, like a chess knight. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in bright turquoise teal with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/brecher_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: the head of a hulking demon brute seen from the front with two massive curled ram horns, much wider than tall. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in bright ember red-orange with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/imp_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: the narrow head of a lean demon imp in side profile facing left, with one long swept-back horn, a pointed ear and an open jaw full of fangs. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in bright ember red-orange with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/hexer_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: the head of a demon warlock seen from the front under a tall pointed hood, with a crown of flames rising above the hood and two narrow eye slits. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in bright ember red-orange with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/mauer_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: a short section of a castle wall with three square battlements on top, seen from the front. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in pale stone beige with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/dorf_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: a small village hut with a steep pitched roof and a door. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in bright turquoise teal with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/stadt_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: a town gate between two tall towers with battlements. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in bright turquoise teal with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/gestuet_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: a single thick horseshoe. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in bright turquoise teal with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
+| `assets/vorlagen/marken/offizier_s168406.png` | qwen (alibaba/qwen-image-3/text-to-image) | 2026-12-14 | {"aspect_ratio": "1:1", "seed": 168406, "resolution": "2k", "negative_prompt": "text, letters, numbers, watermark, logo, border, frame, circle, badge, multiple objects, tiny details, thin lines, scenery, ground, floor, shadow, glow, smoke, particles, gradient background, grey background, photo, 3D render"} | Game icon for a dark fantasy strategy map, must stay readable at very small size. One single large emblem centered and filling most of the square image: a royal crown with three tall points. Bold solid filled silhouette, not an outline drawing, with thick shapes and only a few inner details, painted in pale ghostly blue-white with slightly darker shading of the same color, strong contrast against a pure solid black background. Slightly rough hand-painted dark fantasy look. No border, no frame, nothing else in the image. |
 
 ## Zugeschnittene Ansichten der Charakterblätter
 
@@ -242,3 +435,26 @@ Je abgenommenem Charakterblatt drei Ausschnitte für die 3D-Werkzeuge: vorne, Se
 | `hexer_blatt1_s168406_vorne.png` | `hexer_blatt1_s168406.png` | 25–710 | 686 × 1152 |
 | `hexer_blatt1_s168406_seite.png` | `hexer_blatt1_s168406.png` | 881–1129 | 249 × 1152 |
 | `hexer_blatt1_s168406_hinten.png` | `hexer_blatt1_s168406.png` | 1313–2000 | 688 × 1152 |
+
+## Bildmarken der Karte
+
+Elf Marken der Frontkarte (Ticket T69), alle in `assets/marken/`, 64 × 64 Pixel. Die Pfade stehen in `spiel/strategie_werte.gd`. Für alle Zeilen gilt:
+
+- Werkzeug, Modell, Tarif, Bedingungen, Auftragstext und Seed: wie beim Original in `assets/vorlagen/marken/`, siehe dessen Zeile unter „Bilder aus Higgsfield“.
+- Eigene Nacharbeit: am 14. Dezember 2026 von der KI mit einem Wegwerf-Skript außerhalb des Repos, mit Godot 4.7.2 und Python. Auf das Sinnbild zugeschnitten, mit 3 % Rand zum Quadrat ergänzt und mit Lanczos verkleinert. Der schwarze Grund ist durchsichtig: Die Deckkraft folgt der Helligkeit, über Schwarz gelegt ergibt die Marke wieder das verkleinerte Bild.
+- Herkunftsmerkmale: Die C2PA-Daten des Originals (PNG-Chunk `caBX`) und sein `iTXt`-Chunk stehen unverändert in jeder Marke. Die Signatur gehört zum Original. Für sie gilt die offene Frage aus dem Abschnitt „Zugeschnittene Ansichten der Charakterblätter“.
+- KI-erzeugt.
+
+| Datei | Marke | Original | Ausschnitt: links, oben, Breite × Höhe |
+|---|---|---|---|
+| `soldaten.png` | Soldaten | `soldaten_s168406.png` | 251, 83, 1034 × 1381 |
+| `bogenschuetzen.png` | Bogenschützen | `bogenschuetzen_s168406.png` | 116, 59, 1307 × 1409 |
+| `reiter.png` | Reiter | `reiter_s168406.png` | 201, 65, 1221 × 1395 |
+| `brecher.png` | Brecher | `brecher_s168406.png` | 56, 207, 1426 × 1211 |
+| `imp.png` | Imp | `imp_s168406.png` | 240, 50, 1100 × 1458 |
+| `hexer.png` | Hexer | `hexer_s168406.png` | 204, 22, 1132 × 1493 |
+| `mauer.png` | Mauer | `mauer_s168406.png` | 216, 256, 1122 × 1028 |
+| `dorf.png` | Dorf | `dorf_s168406.png` | 198, 184, 1195 × 1196 |
+| `stadt.png` | Stadt | `stadt_s168406.png` | 152, 187, 1249 × 1168 |
+| `gestuet.png` | Gestüt | `gestuet_s168406.png` | 175, 142, 1194 × 1275 |
+| `offizier.png` | Offizier | `offizier_s168406.png` | 230, 226, 1076 × 978 |

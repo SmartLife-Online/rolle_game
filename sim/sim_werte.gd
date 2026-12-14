@@ -9,11 +9,17 @@ extends RefCounted
 # --- Front --------------------------------------------------------------
 
 const BASIS: String = "Basis"
-## Über die Basis sind es zwischen zwei Linien höchstens sechs Wegtage.
-const MAX_WEGTAGE: int = 6
+## Bis zu sechs Wegtage zwischen Linien, dazu der Weg aus dem Dorf.
+const MAX_WEGTAGE: int = 7
 const LINIEN: Array = [["A1L1", "A1L2"], ["A2L1", "A2L2"], ["A3L1", "A3L2"]]
-## Jeder Weg gilt in beiden Richtungen. Nur Basis und gehaltene Linien sind begehbar.
+const DORF: String = "Dorf"
+const STADT: String = "Stadt"
+const GESTUET: String = "Gestüt"
+const SIEDLUNGEN: Dictionary[String, String] = {DORF: "A1L1", STADT: "A1L2", GESTUET: "A1L2"}
+const ERTRAG: Dictionary[String, float] = {DORF: 4.0, STADT: 8.0, GESTUET: 0.0}
+## Jeder Weg gilt in beiden Richtungen.
 const WEGE: Array = [
+	[DORF, SIEDLUNGEN[DORF], 1], [STADT, SIEDLUNGEN[STADT], 1], [GESTUET, SIEDLUNGEN[GESTUET], 1],
 	["Portal1", "Aufmarsch1", 2], ["Portal2", "Aufmarsch2", 2], ["Portal3", "Aufmarsch3", 2],
 	["Aufmarsch1", "A1L1", 1], ["Aufmarsch2", "A2L1", 1], ["Aufmarsch3", "A3L1", 1],
 	["A1L1", "A2L1", 2], ["A2L1", "A3L1", 2],
@@ -23,6 +29,32 @@ const WEGE: Array = [
 ]
 const START_TRUPPS: int = 9
 const TEMPO: float = 1.0
+## Rollen im Dreieck: Jede schlägt die nächste, die letzte die erste. Fußvolk
+## schlägt Schnelle, Schnelle schlagen Fernkampf, Fernkampf schlägt Fußvolk.
+## Bei den Dämonen sind das Brecher, Imps und Hexer.
+const ROLLEN: Array[String] = ["fussvolk", "schnelle", "fernkampf"]
+## Eigene Arten mit ihrer Rolle, in der Reihenfolge der Produktion reihum.
+## Die Starttrupps verteilen sich gleichmäßig auf sie.
+const ARTEN: Dictionary[String, String] = {"soldaten": "fussvolk", "bogenschuetzen": "fernkampf", "reiter": "schnelle"}
+## Flüchtlinge und Befreite sind Soldaten.
+const SOLDATEN: String = "soldaten"
+const REITER: String = "reiter"
+## Die zweite Rolle bekommt mindestens und höchstens diesen Teil dessen, was
+## die Leitrolle übrig lässt. Die dritte bekommt den Rest (Fuerst.mische).
+const REST_MIN: float = 1.0 / 3.0
+const REST_MAX: float = 2.0 / 3.0
+## Die Leitrolle braucht mehr als diesen Anteil, damit sie bei jeder Verteilung
+## des Rests die größte Rolle bleibt.
+const LEITROLLE_MIN: float = REST_MAX / (1.0 + REST_MAX)
+## Auf so viele Stärkepunkte genau sehen die Menschen ein Heer im Aufmarschraum.
+const SICHT_RUNDUNG: float = 10.0
+## Absolute Toleranz in Erz beim Bezahlen eines Produktionsstarts.
+const ERZ_TOLERANZ: float = 1e-9
+## Kleinere Unterschiede der Linienpunkte durch Konter nennt der Kampfbericht nicht.
+const KONTER_BERICHT_MINIMUM: float = 0.05
+## Ereignisse des Kampfberichts (Welt.bericht).
+## "offizier" nennt als Wert die Nummer des Offiziers, der beim Fall wieder in Ketten kommt.
+const BERICHT_ARTEN: Array[String] = ["sturm", "durchbruch", "fall", "mauer", "konter", "siedlung", "verschleppt", "offizier"]
 var abschnitte: int = LINIEN.size()
 var linien_je_abschnitt: int = LINIEN[0].size()
 var nachbarn: Dictionary[String, Dictionary] = {}
@@ -37,6 +69,18 @@ var verlust_exponent: float = 1.5
 var start_truppen: float = 100.0
 ## Anteil des Linienverlusts, der zugleich als Truppenverlust (in Prozent) abgeht.
 var verschleiss_truppen: float = 0.15
+## Aus: alte Befestigung je Abschnitt mit täglichem Verfall (Referenz T56).
+var befestigungen: bool = true
+const MAUER_TAGE: int = 2
+const MAUER_PUNKTE: Array[float] = [0.0, 20.0, 35.0, 50.0]
+const MAUER_PLAETZE: Array[int] = [0, 2, 4, 6]
+const MAUER_FAKTOR: float = 1.5
+const REPARATUR_JE_ERZ: float = 5.0
+const MAUER_ARTEN: Array[String] = ["bogenschuetzen", SOLDATEN]
+## Index der bisherigen Stufe, 0 für Neubau.
+var mauer_kosten: Array[int] = [10, 15, 20]
+## Zustandspunkte je Druckpunkt der Brecher.
+var brecher_schaden: float = 0.1
 var befestigung_verfall_je_tag: float = 0.02
 ## Truppenverlust, wenn eine Linie fällt. Die Befestigung der Linie geht ganz verloren.
 var rueckzug_verlust: float = 0.25
@@ -47,10 +91,38 @@ var durchbruch_chance: float = 0.07
 var durchbruch_dauer: int = 5
 ## Zusätzlicher Verlust je Tag, solange der Durchbruch offen ist.
 var durchbruch_verlust: float = 8.0
+const FELD: String = "feld"
+const RESERVE: String = "reserve"
+var haltung: bool = true
+var reserve_je_punkt: float = 2.0
+var reserve_untergrenze: float = 0.5
+
+# --- Arten, Konter und Sicht (Plan 4d) -------------------------------------
+
+## Aus: Jede Rolle zählt gegen jede einfach. Die Mischung der Dämonen bleibt.
+var konter: bool = true
+## Faktor einer Rolle gegen die Rolle, die sie schlägt, und gegen die, der sie
+## unterliegt. Gegen die eigene Rolle gilt 1. Gerechnet wird mit allen dreien
+## geteilt durch ihren Mittelwert, damit eine ausgewogene Truppe einfach zählt.
+var konter_stark: float = 2.0
+var konter_schwach: float = 0.5
+## Wegtage je Tag. Alle anderen Arten haben TEMPO.
+var reiter_tempo: float = 2.0
+## Erz, das ein Trupp Reiter beim Produktionsstart zusätzlich zur Versorgung kostet.
+var reiter_erz: float = 5.0
+## Aus: Die Menschen sehen Heer, Mischung und Portale vor jeder Linie genau.
+var sicht: bool = true
+## Anteil der Leitrolle am Druck eines Abschnitts: der Mittelwert und wie weit
+## er bei jedem Schub nach oben oder unten davon abweichen kann.
+var leitrolle_anteil: float = 0.6
+var leitrolle_streuung: float = 0.1
+## Wie oft der Fürst bei einem Schub seiner Neigung folgt, je Persönlichkeit:
+## aggressiv, listig, geduldig. Sonst wählt er die Leitrolle gleichverteilt.
+var fuerst_neigung: Array[float] = [0.5, 0.5, 0.5]
 
 # --- Dämonen und Fürst --------------------------------------------------
 
-var grunddruck: float = 85.0
+var grunddruck: float = 78.0
 ## Die Dämonen werden in Schüben stärker, mit Atempausen dazwischen.
 var schub_intervall: int = 8
 var schub_wachstum: float = 0.12
@@ -62,7 +134,7 @@ var sturm_ziel: float = 60.0
 var sturm_dauer: int = 3
 ## Zusätzlicher Druck je Sturmtag als Anteil des Aufmarschs.
 var sturm_wirkung: float = 0.5
-var portal_druck: float = 25.0
+var portal_druck: float = 28.0
 var portal_kosten: float = 10.0
 var fuerst_budget_start: float = 8.0
 var fuerst_budget_je_tag: float = 1.0
@@ -87,12 +159,46 @@ var rivalen_abzug: float = 0.25
 
 # --- Befreite Gefallene (Spielkonzept, Abschnitte 4 und 10) ---------------
 
-## Aus: kein Vorrat Gefangener, kein Einsatz befreit jemanden.
+## Aus: kein Einsatz befreit jemanden. Ohne das Gefangenenmodell gibt es dann auch keinen Vorrat.
 var befreite_aktiv: bool = true
-## Mit jeder gefallenen Linie wächst der Vorrat Gefangener in der Hölle um so viele Stärkepunkte.
+## Nur ohne das Gefangenenmodell: Mit jeder gefallenen Linie wächst der Vorrat
+## Gefangener in der Hölle um so viele Stärkepunkte.
 var gefangene_je_linie: float = 20.0
 ## Anteil des Vorrats, den ein erfolgreicher Einsatz in der Hölle befreit, je Tiefe.
 var befreiung_anteil: Array[float] = [0.0, 0.2, 0.35, 0.5]
+
+# --- Gefangene und Budget des Fürsten (Plan 4d) ---------------------------
+
+## Aus: die Regeln aus T59. Gefangene und Befreite zählen dann in Stärkepunkten,
+## jede gefallene Linie bringt gefangene_je_linie, Befreite kommen als Trupp
+## an die Front, und das Budget des Fürsten wächst fest.
+var gefangene_aktiv: bool = true
+## Menschen, die zu Beginn aus dem bisherigen Krieg in der Hölle liegen.
+var gefangene_start: float = 5000.0
+## So viele Menschen entsprechen beim Verschleppen einem Stärkepunkt Truppen.
+var menschen_je_staerke: float = 10.0
+## Anteil der noch nicht Evakuierten, den die Dämonen an jedem Tag mit
+## Durchbruchsschaden verschleppen.
+var durchbruch_verschleppt: float = 0.05
+## Anteil des Rückzugsverlusts eigener und kirchlicher Truppen, der in Ketten gerät.
+var rueckzug_gefangen: float = 0.5
+## Das Budget wächst je Tag um fuerst_budget_je_tag mal
+## (fester Anteil + variabler Anteil × Gefangene / gefangene_start).
+var fuerst_budget_fest: float = 0.6
+var fuerst_budget_variabel: float = 0.5
+## Versorgung, die ein befreiter Mensch bei der Rückkehr des Helden bringt.
+var versorgung_je_befreitem: float = 0.02
+
+# --- Geister (Plan 4d) ------------------------------------------------------
+
+## Aus: Kein Einsatz findet einen Offizier, und der Zufall der Welt gibt dafür keine Zahl her.
+var geister: bool = true
+## Chance eines erfolgreichen Bot-Einsatzes in der Hölle auf einen Offizier in Ketten, je Tiefe.
+var offizier_chance: Array[float] = [0.0, 0.1, 0.17, 0.3]
+## Um diesen Anteil zählen alle eigenen Trupps am Ort eines Offiziers stärker, auch in der Reserve.
+var offizier_bonus: float = 0.2
+## Wegtage je Tag.
+var offizier_tempo: float = 2.0
 
 # --- Kirche -------------------------------------------------------------
 
@@ -120,6 +226,7 @@ var evakuierung_mit_held: float = 2.0
 
 # --- Versorgung ---------------------------------------------------------
 
+var siedlungen: bool = true
 ## Aus: gleich viel Nachschub als Erz, aber unabhängig vom gehaltenen Gebiet.
 var versorgung_aktiv: bool = true
 var versorgung_je_abschnitt: float = 4.0
@@ -173,7 +280,7 @@ var kraft_verteidigung: float = 0.02
 var verteidigung_reparatur: float = 25.0
 ## Je Heldenstufe: Erfolg absolut höher, Tod relativ seltener.
 var kraft_erfolg: float = 0.0075
-var kraft_tod: float = 1.0 - pow(0.92, 0.25)
+var kraft_tod: float = 0.012
 var tod_energie_verlust: float = 0.2
 ## Wer stirbt, trägt einen zufälligen Teil der Beute (im Mittel die Hälfte) und verliert davon diesen Anteil.
 var tod_beute_verlust: float = 0.5
@@ -183,7 +290,7 @@ var portal_tiefe: int = 2
 var fuerst_tage: int = 3
 var nachschub_wirkung: Array[float] = [0.0, 0.35, 0.55, 0.75]
 var artefakt_chance: float = 0.35
-var taten_fuer_sieg: int = 11
+var taten_fuer_sieg: int = 9
 ## Endkampf um den Thron, wenn die letzte Linie eines Abschnitts fällt.
 var endkampf_geschwaecht: float = 0.6
 var endkampf_abnahme: float = 0.15
@@ -297,6 +404,21 @@ func _init() -> void:
 		nachbarn.get_or_add(bis, {})[von] = weg[2]
 
 
+func tempo(art: String) -> float:
+	return reiter_tempo if art == REITER else TEMPO
+
+
+## Erz, das der Produktionsstart dieser Art zusätzlich zur Versorgung kostet.
+func erzkosten(art: String) -> float:
+	return reiter_erz if art == REITER else 0.0
+
+
+## Auch die längste schleifenfreie Route muss als Anzahl Tage in einen
+## 64-Bit-Integer passen. Auf der festen Karte ist jede Kante höchstens 2 lang.
+static func gueltiges_tempo(wert: float) -> bool:
+	return is_finite(wert) and wert > 0.0 and WEGE.size() * 2.0 / wert < float(0x7fffffffffffffff)
+
+
 ## Setzt kommagetrennte Zuweisungen "name=wert", Listen als "name=0/8/32/70".
 ## Erst wenn alle Werte zusammen gültig sind, übernimmt die Simulation sie.
 func setze(zuweisungen: String) -> String:
@@ -308,6 +430,22 @@ func setze(zuweisungen: String) -> String:
 	var fehler: String = _pruefe_ausruestungswerte(aenderungen)
 	if not fehler.is_empty():
 		return fehler
+	fehler = _pruefe_mischungswerte(aenderungen)
+	if not fehler.is_empty():
+		return fehler
+	if aenderungen.get("reserve_je_punkt", reserve_je_punkt) <= 0.0:
+		return "reserve_je_punkt muss positiv sein."
+	var grenze: float = aenderungen.get("reserve_untergrenze", reserve_untergrenze)
+	if grenze < 0.0 or grenze > aenderungen.get("durchbruch_verlust", durchbruch_verlust):
+		return "reserve_untergrenze muss zwischen 0 und durchbruch_verlust liegen."
+	fehler = _pruefe_gefangenenwerte(aenderungen)
+	if not fehler.is_empty():
+		return fehler
+	fehler = _pruefe_geisterwerte(aenderungen)
+	if not fehler.is_empty():
+		return fehler
+	if aenderungen.get("durchbruch_dauer", durchbruch_dauer) < 1:
+		return "durchbruch_dauer braucht mindestens einen Tag."
 	if aenderungen.get("abschnitte", abschnitte) != LINIEN.size() \
 			or aenderungen.get("linien_je_abschnitt", linien_je_abschnitt) != LINIEN[0].size():
 		return "Die feste Karte hat drei Abschnitte mit je zwei Linien."
@@ -343,6 +481,12 @@ func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]
 				return "%s braucht eine positive Stärke." % name_wert
 			if name_wert == "bot_anteil_front" and (zahl < 0.0 or zahl > 1.0):
 				return "bot_anteil_front braucht einen Anteil von 0 bis 1, nicht %s." % text
+			if name_wert in ["konter_stark", "konter_schwach"] and zahl <= 0.0:
+				return "%s braucht einen Faktor über 0, nicht %s." % [name_wert, text]
+			if name_wert == "reiter_tempo" and not gueltiges_tempo(zahl):
+				return "reiter_tempo braucht ein Tempo über 0, nicht %s." % text
+			if name_wert in ["reiter_erz", "brecher_schaden"] and zahl < 0.0:
+				return "%s braucht eine Menge ab 0, nicht %s." % [name_wert, text]
 			aenderungen[name_wert] = zahl
 		TYPE_INT:
 			if not text.is_valid_int():
@@ -370,6 +514,8 @@ func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]
 				if not ganzzahlig and not is_finite(eintrag.to_float()):
 					return "%s braucht endliche Zahlen, nicht %s" % [name_wert, eintrag]
 				neu[i] = eintrag.to_int() if ganzzahlig else eintrag.to_float()
+				if name_wert == "mauer_kosten" and neu[i] <= 0:
+					return "mauer_kosten braucht drei positive Erzpreise, nicht %s." % text
 			aenderungen[name_wert] = neu
 		_:
 			return "%s lässt sich nicht beim Aufruf setzen, nur in sim_werte.gd" % name_wert
@@ -411,10 +557,74 @@ func _pruefe_ausruestungswerte(aenderungen: Dictionary[String, Variant]) -> Stri
 	return ""
 
 
+func _pruefe_mischungswerte(aenderungen: Dictionary[String, Variant]) -> String:
+	var anteil: float = aenderungen.get("leitrolle_anteil", leitrolle_anteil)
+	var streuung: float = aenderungen.get("leitrolle_streuung", leitrolle_streuung)
+	if streuung < 0.0:
+		return "leitrolle_streuung muss mindestens 0 betragen."
+	if anteil - streuung <= LEITROLLE_MIN or anteil + streuung > 1.0:
+		return "Die Leitrolle braucht stets mehr als %s und höchstens 1 als Anteil, leitrolle_anteil und leitrolle_streuung ergeben %s bis %s." % [
+				LEITROLLE_MIN, anteil - streuung, anteil + streuung]
+	for neigung: float in aenderungen.get("fuerst_neigung", fuerst_neigung):
+		if neigung < 0.0 or neigung > 1.0:
+			return "fuerst_neigung braucht je Persönlichkeit einen Anteil von 0 bis 1."
+	return ""
+
+
+## Leer, wenn die Werte für Gefangene und Budget des Fürsten gelten. Die Welt prüft sie beim Start.
+func pruefe_gefangene() -> String:
+	return _pruefe_gefangenenwerte({})
+
+
+func _pruefe_gefangenenwerte(aenderungen: Dictionary[String, Variant]) -> String:
+	for name_wert: String in ["gefangene_start", "menschen_je_staerke"]:
+		var wert: float = aenderungen.get(name_wert, get(name_wert))
+		if not is_finite(wert) or wert <= 0.0:
+			return "%s muss positiv sein, nicht %s." % [name_wert, wert]
+	for name_wert: String in ["durchbruch_verschleppt", "rueckzug_gefangen"]:
+		var wert: float = aenderungen.get(name_wert, get(name_wert))
+		if not is_finite(wert) or wert < 0.0 or wert > 1.0:
+			return "%s braucht einen Anteil von 0 bis 1, nicht %s." % [name_wert, wert]
+	for name_wert: String in ["fuerst_budget_fest", "fuerst_budget_variabel", "versorgung_je_befreitem"]:
+		var wert: float = aenderungen.get(name_wert, get(name_wert))
+		if not is_finite(wert) or wert < 0.0:
+			return "%s braucht einen Wert ab 0, nicht %s." % [name_wert, wert]
+	# Ein Anteil über 1 machte den Vorrat und damit den Budgetzuwachs negativ.
+	for anteil: float in aenderungen.get("befreiung_anteil", befreiung_anteil):
+		if not is_finite(anteil) or anteil < 0.0 or anteil > 1.0:
+			return "befreiung_anteil braucht je Tiefe einen Anteil von 0 bis 1, nicht %s." % anteil
+	return ""
+
+
+func _pruefe_geisterwerte(aenderungen: Dictionary[String, Variant]) -> String:
+	for chance: float in aenderungen.get("offizier_chance", offizier_chance):
+		if chance < 0.0 or chance > 1.0:
+			return "offizier_chance braucht je Tiefe eine Chance von 0 bis 1."
+	var bonus: float = aenderungen.get("offizier_bonus", offizier_bonus)
+	if bonus < 0.0:
+		return "offizier_bonus braucht einen Anteil ab 0, nicht %s." % bonus
+	var geschwindigkeit: float = aenderungen.get("offizier_tempo", offizier_tempo)
+	if not gueltiges_tempo(geschwindigkeit):
+		return "offizier_tempo braucht ein Tempo über 0, nicht %s." % geschwindigkeit
+	return ""
+
+
 ## Schaltet eine Regel für den Vergleich ab.
 ## Liefert false bei unbekanntem Namen.
 func schalte_ab(name_regel: String) -> bool:
 	match name_regel:
+		"geister":
+			geister = false
+		"siedlungen":
+			siedlungen = false
+		"haltung":
+			haltung = false
+		"befestigungen":
+			befestigungen = false
+		"konter":
+			konter = false
+		"sicht":
+			sicht = false
 		"reisezeit":
 			reisezeit = false
 		"kurze_front":
@@ -427,6 +637,8 @@ func schalte_ab(name_regel: String) -> bool:
 			versorgung_aktiv = false
 		"befreite":
 			befreite_aktiv = false
+		"gefangene":
+			gefangene_aktiv = false
 		"ausruestung":
 			ausruestung_aktiv = false
 		_:

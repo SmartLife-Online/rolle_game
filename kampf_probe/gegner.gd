@@ -1,25 +1,26 @@
 class_name Gegner
 extends CharacterBody3D
-## Imp, Brecher und Hexer. Imp und Brecher jagen den Helden und kündigen ihren
-## großen Angriff am Boden an: der Imp den Ansturm mit einer Linie, der Brecher
-## den Bodenschlag mit einem Kreis. Die Anzeige füllt sich, bis der Angriff
-## kommt. Aus der Nähe schlagen beide Hiebe, ohne Marke am Boden.
+## Imp und Brecher jagen den Helden und kündigen ihren großen Angriff am Boden
+## an: der Imp den Ansturm mit einer Linie, der Brecher den Bodenschlag mit
+## einem Kreis. Die Anzeige füllt sich, bis der Angriff kommt. Aus der Nähe
+## schlagen beide Hiebe, ohne Marke am Boden. Der Glutwächter ist ein
+## Elitegegner mit den Angriffen des Brechers.
 ##
 ## Der Hexer hält Abstand und wirkt aus der Ferne einen Zauber: Eine Linie am
 ## Boden wächst vom Hexer zum Helden, an ihrem Ende trifft der Zauber. Jeder
 ## Treffer am Hexer bricht ihn ab. Erreicht ihn der Held, schlägt er Hiebe.
 ## Er beginnt den Zauber nur mit freier Sicht zum Helden. Beim Wirken wächst
-## eine Kugel an seiner Hand. Ein Strahl zeigt am Ende, wo der Zauber
+## eine Feuerkugel an seiner Hand. Ein Strahl zeigt am Ende, wo der Zauber
 ## einschlägt: am Helden oder an einem Hindernis. Ein abgebrochener verpufft.
 ##
-## Stehen Säulen im Weg, laufen alle drei über die freien Ecken des Raums.
+## Stehen Säulen im Weg, laufen alle Gegner über die freien Ecken des Raums.
 ##
 ## Aussehen: die Figur der Art aus KampfWerte mit einem Clip je Rolle, sonst
 ## Grundformen. Welcher Clip spielt, folgt aus dem Zustand (rolle()).
 
 signal besiegt(gegner: Gegner)
 
-enum Art { IMP, BRECHER, HEXER }
+enum Art { IMP, BRECHER, HEXER, GLUTWAECHTER }
 enum Zustand { ERSCHEINEN, JAGEN, ANKUENDIGEN, ANGRIFF, ZAUBERN, HIEB, ERHOLEN, TAUMELN, TOT }
 enum HexerLaufmodus { RUHEN, FLUCHT, ANNAEHERUNG, PLATZSUCHE }
 
@@ -29,10 +30,18 @@ const HIEB_NAEHER: float = 0.1
 ## Grundformen: So weit weicht der Körper im Ausholen zurück und stößt im
 ## Treffermoment vor.
 const HIEB_BEWEGUNG: float = 0.3
+## Shader der Glutrisse des Imps. Seine Instanz-Uniform imp_glut setzt _imp_glut().
+const IMP_GLUT: String = "res://kampf_probe/imp_glut.gdshader"
+## Helligkeit der Hände und Unterarme beim Bodenschlag relativ zur Ruhe.
+const ARMGLUT_FAKTOR: float = 7.0
+## Namen der Materialien am Basaltpanzer, die beim Bodenschlag aufglühen.
+const ARMGLUT_MATERIALIEN: Array[String] = ["Armglut", "Faustglut"]
 ## Höhe über dem Boden, in der der Zauber des Hexers fliegt, unter der
 ## Oberkante der Wände (KampfProbe.WAND_HOEHE): Wände und Säulen halten ihn auf.
 const ZAUBER_HOEHE: float = 1.0
-const ZAUBER_FARBE := Color(0.4, 1.0, 0.4)
+const ZAUBER_FARBE := Color(1.0, 0.25, 0.035)
+const FEUERKUGEL: Shader = preload("res://kampf_probe/feuerkugel.gdshader")
+const GLUTLINIE: Shader = preload("res://kampf_probe/glutlinie.gdshader")
 ## Breite der Linie am Boden, die den Zauber ankündigt.
 const ZAUBER_BREITE: float = 0.3
 ## Wirken des Zaubers: So groß ist die Kugel an der Hand am Ende der Wirkzeit,
@@ -122,15 +131,21 @@ var _ausweichrunde: int = -1
 var _laeuft: bool = false
 ## Trägt die Grundformen oder die Figur. Sein Maßstab staucht beide.
 var _figur: Node3D
+## Beide Materialien des Imps teilen den Shader, jede Instanz hat ihre eigene Glut.
+var _imp_haut: MeshInstance3D
+var _imp_glutzeit: float = 0.0
 var _material: StandardMaterial3D
 var _grundfarbe: Color
 var _anzeige: MeshInstance3D
 var _anzeige_fuellung: MeshInstance3D
 var _arme: Array[MeshInstance3D] = []
+## Eigene Materialien je Brecher mit ihrer Leuchtstärke in Ruhe.
+var _armglut: Dictionary[StandardMaterial3D, float] = {}
 ## Wirken des Zaubers, nur beim Hexer: Kugel und Funken in einer Hülle, die in
 ## der Welt der Zauberhand folgt, und der Klang dazu.
 var _zauber_effekt: Node3D
 var _zauberkugel: MeshInstance3D
+var _feuerschein: OmniLight3D
 var _zauber_sog: CPUParticles3D
 var _wirken_klang: AudioStreamPlayer3D
 ## Knochen der Zauberhand im Skelett der Figur, -1 ohne Figur oder Knochen.
@@ -168,13 +183,14 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 		_hieb_schaden = werte.imp_hieb_schaden
 		_hieb_rueckstoss = werte.imp_hieb_rueckstoss
 		_hieb_abklingzeit = werte.imp_hieb_abklingzeit
-	elif art == Art.BRECHER:
-		name = "Brecher"
-		max_leben = werte.brecher_leben
+	elif art == Art.BRECHER or art == Art.GLUTWAECHTER:
+		var elite: bool = art == Art.GLUTWAECHTER
+		name = "Glutwächter" if elite else "Brecher"
+		max_leben = werte.glutwaechter_leben if elite else werte.brecher_leben
 		radius = werte.brecher_radius
 		_tempo = werte.brecher_tempo
 		_ankuendigung = werte.brecher_ankuendigung
-		_schaden = werte.brecher_schaden
+		_schaden = werte.glutwaechter_schaden if elite else werte.brecher_schaden
 		_rueckstoss_auf_held = werte.brecher_rueckstoss
 		_erholung = werte.brecher_erholung
 		_angriffsabstand = werte.brecher_angriffsabstand
@@ -182,12 +198,12 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 		_standfestigkeit = werte.brecher_standfestigkeit
 		_masse = werte.brecher_masse
 		_taumeln = werte.brecher_taumeln
-		_hoehe = 2.0
+		_hoehe = werte.glutwaechter_hoehe if elite else 2.0
 		_hieb_ausholen = werte.brecher_hieb_ausholen
 		_hieb_nachlauf = werte.brecher_hieb_nachlauf
 		_hieb_reichweite = werte.brecher_hieb_reichweite
 		_hieb_winkel = werte.brecher_hieb_winkel
-		_hieb_schaden = werte.brecher_hieb_schaden
+		_hieb_schaden = werte.glutwaechter_hieb_schaden if elite else werte.brecher_hieb_schaden
 		_hieb_rueckstoss = werte.brecher_hieb_rueckstoss
 		_hieb_abklingzeit = werte.brecher_hieb_abklingzeit
 	else:
@@ -217,7 +233,12 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 
 func _ready() -> void:
 	_baue_lebensbalken()
+	if _imp_haut != null:
+		# Versatz nach Startort, ohne den Zufall des Kampfes zu verbrauchen.
+		_imp_glutzeit = position.x * 0.73 + position.z * 1.17
 	if art == Art.HEXER:
+		# Der Startort steht erst nach der Erzeugung fest.
+		_zauber_sog.seed = hash(position)
 		_wirken_klang = AudioStreamPlayer3D.new()
 		# Ein Klang, der kürzer ist als die Wirkzeit, beginnt von vorn.
 		# stop() löst das nicht aus.
@@ -242,10 +263,20 @@ func greift_an() -> bool:
 static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 	var rollen: Array[String] = rollen_der_art(gegner_art)
 	if gegner_art == Art.IMP:
-		return Figur.laden(kampf_werte.imp_figur, kampf_werte.imp_figur_groesse, rollen,
-				kampf_werte.imp_clips, kampf_werte.imp_clip_tempo, kampf_werte.held_bibliotheken,
+		var bibliotheken: Dictionary[String, String] = kampf_werte.held_bibliotheken.duplicate()
+		if not kampf_werte.imp_bibliothek.is_empty():
+			bibliotheken["imp"] = kampf_werte.imp_bibliothek
+		var imp: Figur = Figur.laden(kampf_werte.imp_figur, kampf_werte.imp_figur_groesse, rollen,
+				kampf_werte.imp_clips, kampf_werte.imp_clip_tempo, bibliotheken,
 				kampf_werte.gegner_ueberblenden, kampf_werte.imp_rollen_ueberblenden, kampf_werte.imp_rollen_weiterspielen,
 				true, "des Imps", "Jeder Imp bleibt aus Grundformen.", "imp")
+		if imp != null:
+			var exemplar: Figur.Exemplar = imp.erzeuge()
+			if _imp_glutnetz(exemplar.skelett) == null:
+				push_error("Figur des Imps ohne Netz 'Aschehaut' mit dem Shader %s: %s. Die Glutrisse leuchten vor dem Sprung nicht auf." % [
+						IMP_GLUT, kampf_werte.imp_figur])
+			exemplar.knoten.free()
+		return imp
 	if gegner_art == Art.HEXER:
 		var hexer: Figur = Figur.laden(kampf_werte.hexer_figur, kampf_werte.hexer_figur_groesse, rollen,
 				kampf_werte.hexer_clips, kampf_werte.hexer_clip_tempo, kampf_werte.held_bibliotheken,
@@ -258,10 +289,33 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 						kampf_werte.hexer_zauber_hand, kampf_werte.hexer_figur])
 			exemplar.knoten.free()
 		return hexer
-	return Figur.laden(kampf_werte.brecher_figur, kampf_werte.brecher_figur_groesse, rollen,
+	var elite: bool = gegner_art == Art.GLUTWAECHTER
+	var pfad: String = kampf_werte.glutwaechter_figur if elite else kampf_werte.brecher_figur
+	var groesse: float = kampf_werte.glutwaechter_figur_groesse if elite else kampf_werte.brecher_figur_groesse
+	# Der Glutwächter teilt die Clips des Brechers, nur seine Größe heißt anders.
+	var brecher: Figur = Figur.laden(pfad, groesse, rollen,
 			kampf_werte.brecher_clips, kampf_werte.brecher_clip_tempo, kampf_werte.held_bibliotheken,
 			kampf_werte.gegner_ueberblenden, kampf_werte.brecher_rollen_ueberblenden, kampf_werte.brecher_rollen_weiterspielen,
-			true, "des Brechers", "Jeder Brecher bleibt aus Grundformen.", "brecher")
+			true, "des Glutwächters" if elite else "des Brechers",
+			"Jeder Glutwächter bleibt aus Grundformen." if elite else "Jeder Brecher bleibt aus Grundformen.", "brecher",
+			"glutwaechter_figur_groesse" if elite else "")
+	if brecher != null and not elite:
+		var exemplar: Figur.Exemplar = brecher.erzeuge()
+		var panzer := exemplar.skelett.get_node_or_null("Basaltpanzer") as MeshInstance3D
+		if panzer != null and panzer.mesh == null:
+			push_error("Dem Basaltpanzer fehlt das Netz in %s. Die Arme glühen vor dem Bodenschlag nicht auf." %
+					kampf_werte.brecher_figur)
+		elif panzer != null:
+			# Ein Material darf mehrere Flächen tragen, nur fehlen darf keines.
+			var gefunden: Array[String] = []
+			for i: int in _armglut_flaechen(panzer):
+				gefunden.append(panzer.get_active_material(i).resource_name)
+			for name_glut: String in ARMGLUT_MATERIALIEN:
+				if not name_glut in gefunden:
+					push_error("Dem Basaltpanzer fehlt das Material '%s' in %s. Diese Glut steigt vor dem Bodenschlag nicht an." % [
+							name_glut, kampf_werte.brecher_figur])
+		exemplar.knoten.free()
+	return brecher
 
 
 ## Leer, wenn die Werte dem Hexer einen Zauber erlauben. Sonst der Grund: Ohne
@@ -344,8 +398,8 @@ func nimm_treffer(schaden: float, richtung: Vector3, rueckstoss: float, wucht: i
 			gross_wartet = _gross_abklingzeit
 		elif zustand == Zustand.HIEB and _hieb_geprueft:
 			_abklingzeit = _hieb_abklingzeit
-		_anzeige_aus()
 		zustand = Zustand.TAUMELN
+		_anzeige_aus()
 		_zeit = 0.0
 
 
@@ -390,6 +444,8 @@ func _physics_process(delta: float) -> void:
 		Zustand.ERHOLEN:
 			for arm in _arme:
 				arm.position.y = lerpf(arm.position.y, 1.0, 0.08)
+			if not _armglut.is_empty():
+				_setze_armglut(0.0 if _zeit >= _erholung else 1.0 - _zeit / _erholung)
 			if _zeit >= _erholung:
 				zustand = Zustand.JAGEN
 				# Die Pause sperrt nur den nächsten großen Angriff, ein Hieb folgt sofort.
@@ -430,7 +486,8 @@ func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 	# aus der Ferne an.
 	var ansturm_zone: bool = art == Art.IMP and abstand >= werte.imp_ansturm_ab and abstand <= _angriffsabstand \
 			and _weg_frei(held.position - richtung * _sprung_trefferabstand())
-	var gross: bool = abstand <= _angriffsabstand and gross_wartet <= 0.0 and (ansturm_zone or art == Art.BRECHER)
+	var bodenschlag: bool = art == Art.BRECHER or art == Art.GLUTWAECHTER
+	var gross: bool = abstand <= _angriffsabstand and gross_wartet <= 0.0 and (ansturm_zone or bodenschlag)
 	var hieb: bool = abstand <= _hieb_reichweite + werte.held_radius
 	if (gross or hieb) and _abklingzeit <= 0.0 and probe.angriff_frei():
 		if gross:
@@ -684,6 +741,8 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 	_anzeige_fuellung.position.z = -weite * fortschritt * 0.5
 	_zauber_effekt.global_position = _zauber_ort()
 	_zauberkugel.scale = Vector3.ONE * lerpf(0.3, 1.0, fortschritt)
+	_zauberkugel.set_instance_shader_parameter(&"wirkzeit", _zeit)
+	_feuerschein.light_energy = lerpf(0.12, 1.05, fortschritt * fortschritt)
 	_wirken_klang.pitch_scale = lerpf(WIRKEN_TON_VON, WIRKEN_TON_BIS, fortschritt)
 	# Die Stimmen teilen sich den Pegel, damit die Entladung auch bei
 	# mehreren Hexern heraussticht. Die kurze Ruhe davor folgt der Bodenlinie
@@ -749,9 +808,11 @@ func _ankuendigen_fortsetzen() -> void:
 		var laenge: float = werte.imp_sprung_weite + radius
 		_anzeige_fuellung.scale.z = maxf(0.01, fortschritt)
 		_anzeige_fuellung.position.z = -laenge * fortschritt * 0.5
-		_figur.scale.y = lerpf(1.0, 0.7, fortschritt)
+		if figur == null:
+			_figur.scale.y = lerpf(1.0, 0.7, fortschritt)
 	else:
 		_anzeige_fuellung.scale = Vector3(maxf(0.01, fortschritt), 1.0, maxf(0.01, fortschritt))
+		_setze_armglut(fortschritt)
 		for arm in _arme:
 			arm.position.y = lerpf(1.0, 2.3, ease(fortschritt, 0.5))
 	if fortschritt < 1.0:
@@ -869,6 +930,8 @@ func _anzeige_aus() -> void:
 			_wirken_klang.remove_from_group(GRUPPE_WIRKEN)
 	_figur.scale.y = 1.0
 	_figur.position.z = 0.0
+	if zustand == Zustand.TAUMELN or zustand == Zustand.TOT:
+		_setze_armglut(0.0)
 
 
 func _drehe_zu(richtung: Vector3) -> void:
@@ -876,7 +939,25 @@ func _drehe_zu(richtung: Vector3) -> void:
 	rotation.y = lerp_angle(rotation.y, ziel, 0.2)
 
 
+## Der Rücken glüht mit der Warnlinie auf. Beim Abbruch fällt die Spannung
+## sofort weg, beim Absprung klingt sie während des Ansturms ab.
+func _imp_glut() -> Vector3:
+	var spannung: float = 0.0
+	var restglut: float = 1.0
+	match zustand:
+		Zustand.ANKUENDIGEN:
+			spannung = smoothstep(0.0, _ankuendigung, _zeit)
+		Zustand.ANGRIFF:
+			spannung = 1.0 - smoothstep(0.0, 0.16, _zeit)
+		Zustand.TOT:
+			restglut = 1.0 - smoothstep(0.0, ENTFERNEN_NACH * 0.65, _zeit)
+	return Vector3(_imp_glutzeit, spannung, restglut)
+
+
 func _aktualisiere_aussehen(delta: float) -> void:
+	if _imp_haut != null:
+		_imp_glutzeit += delta
+		_imp_haut.set_instance_shader_parameter(&"imp_glut", _imp_glut())
 	if figur != null:
 		figur.faerbe(Color.WHITE if _blitz > 0.0 else Color(1.0, 1.0, 1.0, 0.0))
 	elif _blitz > 0.0:
@@ -885,7 +966,7 @@ func _aktualisiere_aussehen(delta: float) -> void:
 	else:
 		_material.albedo_color = _grundfarbe
 		_material.emission = Color.BLACK
-	var kauert: bool = art == Art.IMP and zustand == Zustand.ANKUENDIGEN
+	var kauert: bool = figur == null and art == Art.IMP and zustand == Zustand.ANKUENDIGEN
 	if zustand != Zustand.TOT and not kauert:
 		_figur.scale = _figur.scale.lerp(Vector3.ONE, minf(1.0, 12.0 * delta))
 	if _balken != null:
@@ -908,17 +989,26 @@ func _baue_figur() -> void:
 	_figur = Node3D.new()
 	_figur.visible = false
 	add_child(_figur)
+	# Auch aus Grundformen unterscheiden sich die Arten in der Farbe: Imp rot,
+	# Brecher graulila, Glutwächter orange, Hexer purpur.
 	_grundfarbe = Color(0.55, 0.12, 0.08)
 	if art == Art.BRECHER:
 		_grundfarbe = Color(0.3, 0.22, 0.32)
+	elif art == Art.GLUTWAECHTER:
+		_grundfarbe = Color(0.8, 0.24, 0.04)
 	elif art == Art.HEXER:
-		_grundfarbe = Color(0.16, 0.45, 0.3)
+		_grundfarbe = Color(0.4, 0.05, 0.34)
 	var vorlage: Figur = probe.figur_der_art(art)
 	if vorlage != null:
 		figur = vorlage.erzeuge()
 		# Die Figur blickt nach +Z, der Gegner nach -Z.
 		figur.knoten.rotation_degrees.y = 180.0
 		_figur.add_child(figur.knoten)
+		if art == Art.IMP:
+			# Ein fehlendes Netz ist schon gemeldet (lade_figur()).
+			_imp_haut = _imp_glutnetz(figur.skelett)
+		if art == Art.BRECHER:
+			_richte_armglut_ein()
 	else:
 		_baue_grundformen()
 	if art == Art.HEXER:
@@ -926,16 +1016,22 @@ func _baue_figur() -> void:
 		_zauberhand = figur.skelett.find_bone(werte.hexer_zauber_hand) if figur != null else -1
 		_baue_zauber_effekt()
 
-	# Imp rot, Brecher orange, Hexer grün: Alle heben sich vom grauen Boden ab,
-	# der Hexer auch vom violetten Kreis der Einsätze.
+	# Der Hexer hat eine schmale, hell gefüllte Linie zwischen den breiten
+	# roten Sprungflächen der Imps und den orangefarbenen Kreisen der Brecher.
 	var anzeige_farbe := Color(1.0, 0.12, 0.05, 0.28) if art == Art.IMP else Color(1.0, 0.45, 0.0, 0.25)
 	var fuellung_farbe := Color(1.0, 0.25, 0.1, 0.6) if art == Art.IMP else Color(1.0, 0.6, 0.1, 0.55)
 	if art == Art.HEXER:
 		# Eine Linie von 1 m, die _zaubern_fortsetzen() bis zum Helden streckt.
-		_anzeige = _bodenflaeche(PlaneMesh.new(), Color(ZAUBER_FARBE, 0.22))
+		_anzeige = _bodenflaeche(PlaneMesh.new(), Color(1.0, 0.61, 0.16, 0.33))
 		(_anzeige.mesh as PlaneMesh).size = Vector2(ZAUBER_BREITE, 1.0)
 		_anzeige.position.y = 0.03
-		_anzeige_fuellung = _bodenflaeche(PlaneMesh.new(), Color(ZAUBER_FARBE, 0.6))
+		var linie := ShaderMaterial.new()
+		linie.shader = GLUTLINIE
+		linie.render_priority = 2
+		_anzeige_fuellung = MeshInstance3D.new()
+		_anzeige_fuellung.mesh = PlaneMesh.new()
+		_anzeige_fuellung.material_override = linie
+		_anzeige_fuellung.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		(_anzeige_fuellung.mesh as PlaneMesh).size = Vector2(ZAUBER_BREITE, 1.0)
 		_anzeige_fuellung.position.y = 0.04
 	elif art == Art.IMP:
@@ -970,21 +1066,88 @@ func _baue_figur() -> void:
 	add_child(_erscheinen_marke)
 
 
+## Das Netz der Imp-Figur, dessen Glut _imp_glut() steuert. Null, wenn keine
+## Fläche der Aschehaut den Shader IMP_GLUT trägt.
+static func _imp_glutnetz(skelett: Skeleton3D) -> MeshInstance3D:
+	var netz := skelett.get_node_or_null("Aschehaut") as MeshInstance3D
+	if netz == null or netz.mesh == null:
+		return null
+	for i: int in netz.mesh.get_surface_count():
+		var material := netz.get_active_material(i) as ShaderMaterial
+		if material != null and material.shader != null and material.shader.resource_path == IMP_GLUT:
+			return netz
+	return null
+
+
+## Nur der Basaltpanzer hat eigene Flächen für die Glut beim Bodenschlag.
+## Netz und Texturen bleiben zwischen allen Exemplaren geteilt. Was dem Panzer
+## fehlt, ist schon gemeldet (lade_figur()), hier wird nur das Vorhandene
+## eingerichtet. Eine Figur ohne Basaltpanzer bleibt ohne Meldung, denn die
+## frühere Figur in brecher_tripo/ hat keine Armglut.
+func _richte_armglut_ein() -> void:
+	var panzer := figur.skelett.get_node_or_null("Basaltpanzer") as MeshInstance3D
+	if panzer == null:
+		return
+	for i: int in _armglut_flaechen(panzer):
+		var eigenes := panzer.get_active_material(i).duplicate() as StandardMaterial3D
+		panzer.set_surface_override_material(i, eigenes)
+		_armglut[eigenes] = eigenes.emission_energy_multiplier
+
+
+## Die Flächen des Panzers mit den Materialien aus ARMGLUT_MATERIALIEN. Leer
+## ohne Netz.
+static func _armglut_flaechen(panzer: MeshInstance3D) -> Array[int]:
+	var flaechen: Array[int] = []
+	if panzer.mesh == null:
+		return flaechen
+	for i: int in panzer.mesh.get_surface_count():
+		var material := panzer.get_active_material(i) as StandardMaterial3D
+		if material != null and material.resource_name in ARMGLUT_MATERIALIEN:
+			flaechen.append(i)
+	return flaechen
+
+
+func _setze_armglut(anteil: float) -> void:
+	var faktor: float = lerpf(1.0, ARMGLUT_FAKTOR, smoothstep(0.0, 1.0, anteil))
+	for material: StandardMaterial3D in _armglut:
+		material.emission_energy_multiplier = _armglut[material] * faktor
+
+
 ## Kugel und Funken des Wirkens. _zaubern_fortsetzen() setzt die Hülle an die
 ## Hand und lässt die Kugel wachsen.
 func _baue_zauber_effekt() -> void:
 	_zauber_effekt = Node3D.new()
 	_zauber_effekt.top_level = true
 	add_child(_zauber_effekt)
-	_zauberkugel = _kugel(KUGEL_RADIUS, Vector3.ZERO, KampfProbe.leuchtmaterial(ZAUBER_FARBE, 5.0))
+	# Der Shader zeichnet den Kern mittig und lässt Platz für die Flammen.
+	var feuer := ShaderMaterial.new()
+	feuer.shader = FEUERKUGEL
+	var flaeche := QuadMesh.new()
+	flaeche.size = Vector2.ONE * (6.0 * KUGEL_RADIUS)
+	_zauberkugel = MeshInstance3D.new()
+	_zauberkugel.mesh = flaeche
+	_zauberkugel.material_override = feuer
+	_zauberkugel.extra_cull_margin = KUGEL_RADIUS * 3.0
 	_zauberkugel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_zauber_effekt.add_child(_zauberkugel)
+	_feuerschein = OmniLight3D.new()
+	_feuerschein.light_color = Color(1.0, 0.32, 0.065)
+	_feuerschein.omni_range = 1.85
+	_zauber_effekt.add_child(_feuerschein)
 	_zauber_sog = CPUParticles3D.new()
-	var netz := BoxMesh.new()
-	netz.size = Vector3.ONE * 0.05
-	netz.material = KampfProbe.leuchtmaterial(ZAUBER_FARBE, 4.0)
+	_zauber_sog.use_fixed_seed = true
+	var netz := SphereMesh.new()
+	netz.radius = 0.0065
+	netz.height = 0.043
+	netz.radial_segments = 5
+	netz.rings = 2
+	netz.material = KampfProbe.leuchtmaterial(Color(1.0, 0.53, 0.085), 3.5)
 	_zauber_sog.mesh = netz
-	_zauber_sog.amount = 10
+	_zauber_sog.amount = 32
+	_zauber_sog.particle_flag_align_y = true
+	_zauber_sog.scale_amount_min = 0.35
+	_zauber_sog.scale_amount_max = 1.1
+	_zauber_sog.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_zauber_sog.lifetime = SOG_DAUER
 	_zauber_sog.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
 	_zauber_sog.emission_sphere_radius = SOG_RADIUS
@@ -1015,11 +1178,12 @@ func _baue_grundformen() -> void:
 		for x: float in [-0.1, 0.1]:
 			_figur.add_child(_kugel(0.05, Vector3(x, 1.55, -0.26), KampfProbe.leuchtmaterial(ZAUBER_FARBE, 4.0)))
 	else:
-		_figur.add_child(_quader(Vector3(1.3, 1.8, 1.0), Vector3(0.0, 0.9, 0.0), _material))
-		_figur.add_child(_quader(Vector3(0.6, 0.45, 0.6), Vector3(0.0, 2.0, -0.1), _material))
+		var rumpf: float = _hoehe - 0.2
+		_figur.add_child(_quader(Vector3(1.3, rumpf, 1.0), Vector3(0.0, rumpf * 0.5, 0.0), _material))
+		_figur.add_child(_quader(Vector3(0.6, 0.45, 0.6), Vector3(0.0, _hoehe, -0.1), _material))
 		augen_farbe = Color(1.0, 0.4, 0.1)
 		for x: float in [-0.14, 0.14]:
-			_figur.add_child(_kugel(0.07, Vector3(x, 2.05, -0.42), KampfProbe.leuchtmaterial(augen_farbe, 4.0)))
+			_figur.add_child(_kugel(0.07, Vector3(x, _hoehe + 0.05, -0.42), KampfProbe.leuchtmaterial(augen_farbe, 4.0)))
 		for x: float in [-0.9, 0.9]:
 			var arm := _quader(Vector3(0.4, 1.2, 0.45), Vector3(x, 1.0, -0.1), _material)
 			_figur.add_child(arm)
@@ -1032,7 +1196,7 @@ func _baue_lebensbalken() -> void:
 	_balken.top_level = true
 	add_child(_balken)
 	_balken.global_basis = probe.kamera_ausrichtung()
-	var breite: float = 1.6 if art == Art.BRECHER else 1.0
+	var breite: float = 1.6 if art == Art.BRECHER or art == Art.GLUTWAECHTER else 1.0
 	_balken.scale = Vector3(breite, 1.0, 1.0)
 	_balken.add_child(_quader(Vector3(1.0, 0.1, 0.02), Vector3.ZERO, KampfProbe.leuchtmaterial(Color(0.1, 0.05, 0.05), 0.0)))
 	_balken_fuellung = _quader(Vector3(1.0, 0.1, 0.02), Vector3(0.0, 0.0, 0.01), KampfProbe.leuchtmaterial(Color(0.9, 0.15, 0.1), 1.0))

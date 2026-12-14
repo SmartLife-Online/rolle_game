@@ -1,8 +1,9 @@
 class_name Bot
 extends Entscheider
 ## Spielt den Spieler. Er wählt die Einsätze des Helden nach Profil und
-## Strategie und erledigt den Strategie-Teil nach festen Regeln, die für alle
-## Strategien gleich sind. So vergleicht ein Lauf nur die Wahl der Einsätze.
+## Strategie. Unabhängig davon legt die Frontvariante seine Befehle fest.
+## Für die Befehle an der Front rechnet er nur mit dem, was die Menschen sehen
+## (Front.sicht). Die Einsätze des Helden wählt er nach der tatsächlichen Lage.
 ##
 ## Bewertet wird in Linienpunkten: wie viel Zustand der Front ein Einsatz
 ## voraussichtlich bewahrt, umgerechnet auf einen Tag.
@@ -17,7 +18,13 @@ const ERLAUBT: Dictionary = {
 	"untaetig": ["warten"],
 }
 
+const WIE_HEUTE: String = "wie_heute"
+const FAUL: String = "faul"
+const KONTERT: String = "kontert"
+const FRONTEN: Array[String] = [WIE_HEUTE, FAUL, KONTERT]
+
 var strategie: String
+var frontvariante: String
 ## Anteil der Beute aus der Hölle, den der Bot als Erz sammelt (SimWerte.bot_anteil_front).
 var anteil_front: float
 var _werte: SimWerte
@@ -29,8 +36,11 @@ var _grunddruck: float = 0.0
 var _faktor: float = 1.0
 
 
-func _init(welt_rng: RandomNumberGenerator, werte: SimWerte, bot_strategie: String) -> void:
+func _init(welt_rng: RandomNumberGenerator, werte: SimWerte, bot_strategie: String,
+		variante: String = WIE_HEUTE) -> void:
 	assert(ERLAUBT.has(bot_strategie), "Unbekannte Strategie: %s" % bot_strategie)
+	assert(variante in FRONTEN, "Unbekannte Frontvariante: %s" % variante)
+	frontvariante = variante
 	rng = welt_rng
 	_werte = werte
 	strategie = bot_strategie
@@ -43,7 +53,7 @@ func erlaubt(art: String) -> bool:
 
 
 func waehle(welt: Welt, optionen: Array[Option]) -> Option:
-	_lage_erfassen(welt)
+	_lage_erfassen(welt, true)
 	return super.waehle(welt, optionen)
 
 
@@ -58,7 +68,7 @@ func bewerte(welt: Welt, option: Option) -> float:
 		var druck: float = welt.front.druck(abschnitt, _grunddruck, _faktor)
 		var entlastung: float = welt.front.verlust(druck, staerke) - welt.front.verlust(druck, staerke + held.verteidigungsstaerke())
 		# Ein geschlossener Durchbruch erspart dessen restlichen Zusatzverlust.
-		var geschlossen: float = werte.verteidigung_reparatur + werte.durchbruch_verlust * maxi(0, abschnitt.durchbruch_tage - 1)
+		var geschlossen: float = werte.verteidigung_reparatur + welt.front.zusatzverlust(abschnitt, abschnitt.mischung) * maxi(0, abschnitt.durchbruch_tage - 1)
 		# Dazu die erwartete Energie des Helden aus dem Einsatz.
 		var gewinn: float = (entlastung + _erfolg(held, 0) * geschlossen) * _wichtigkeit[option.ziel] \
 				+ werte.verteidigung_energie * _beuteanteil(held, 0) * _energiewert()
@@ -84,8 +94,12 @@ func bewerte(welt: Welt, option: Option) -> float:
 			erfolg = (1.0 - held.todeschance(tiefe)) * held.fuerst_chance()
 	var beute: float = werte.beute[tiefe] * werte.beute_anteil[option.art] * _beuteanteil(held, tiefe)
 	var kosten: float = 0.0 if option.art == "portal" else welt.uebergangskosten(tiefe)
-	# Befreite Gefallene verstärken die Front, ohne Gefangene ist der Summand null.
+	# Befreite bringen Versorgung für neue Trupps, ohne Versorgung Erz. Ohne
+	# Produktionsort verstärkt ihre Versorgung die Front nicht.
 	var befreit: float = erfolg * welt.gefangene * werte.befreiung_anteil[tiefe] * werte.bot_staerkewert
+	if werte.gefangene_aktiv:
+		var nutzbar: bool = werte.befreite_aktiv and (not werte.versorgung_aktiv or welt.hat_produktion())
+		befreit = welt.staerke_aus_befreiten(befreit) if nutzbar else 0.0
 	var gewinn: float = erfolg * wirkung + (beute - kosten) * _energiewert() + befreit
 	# Wer geht, während eine letzte Linie zu fallen droht, riskiert die Welt.
 	if _knappste_letzte_linie <= dauer:
@@ -98,18 +112,35 @@ func bewerte(welt: Welt, option: Option) -> float:
 ## Der Strategie-Teil: das Erz der Basis verbauen, den Helden aufsteigen lassen,
 ## bessere Gegenstände anlegen, bei drohendem Fall einer letzten Linie die Kirche um Hilfe bitten.
 func verwalte(welt: Welt) -> void:
-	for trupp in welt.trupps_in(SimWerte.BASIS):
+	for trupp in welt.reserve_trupps():
 		var abschnitt: Front.Abschnitt = zuweisung(welt)
 		if abschnitt != null:
 			_gilt(welt.ziehe([trupp], abschnitt.ort))
-	_lage_erfassen(welt)
+	for offizier in welt.wartende_offiziere():
+		var ort: String = _offizier_ziel(welt)
+		if ort.is_empty():
+			break
+		_gilt(welt.sende_offizier(offizier, ort))
 	var werte: SimWerte = welt.werte
-	if werte.bot_verlegt:
-		_verlege(welt)
-	if welt.erz > 0.0:
+	if frontvariante == FAUL:
+		pruefe_auftrag(welt)
+	else:
+		_lage_erfassen(welt, false)
+		if frontvariante == KONTERT:
+			_kontere(welt)
+			haltung_setzen(welt)
+		elif werte.bot_verlegt:
+			_verlege(welt)
+	var erz: float = welt.erz - _erz_fuer_reiter(welt)
+	if werte.befestigungen:
+		if frontvariante == FAUL:
+			bauauftrag(welt)
+		else:
+			_baue_mauer(welt, erz)
+	elif erz > 0.0:
 		var ziel: Front.Abschnitt = zuweisung(welt)
 		if ziel != null:
-			_gilt(welt.befestige(ziel.nummer, welt.erz))
+			_gilt(welt.befestige(ziel.nummer, erz))
 	# Wer in die Hölle geht, behält Energie für den teuersten Übergang zurück.
 	var reserve: float = 0.0 if strategie == "verteidigen" else welt.uebergangskosten(3)
 	while true:
@@ -124,6 +155,8 @@ func verwalte(welt: Welt) -> void:
 		var gegenstand: Dictionary = welt.held.rucksack[index]
 		if Gegenstand.wert(gegenstand) > Gegenstand.wert(welt.held.plaetze[gegenstand["platz"]]):
 			_gilt(welt.lege_an(index))
+	if frontvariante == FAUL:
+		return
 	for abschnitt in welt.front.abschnitte:
 		if abschnitt.gefallen or not welt.front.letzte_linie(abschnitt):
 			continue
@@ -131,7 +164,149 @@ func verwalte(welt: Welt) -> void:
 			break
 
 
-## Anders als bei neuen Trupps zählen hier die tatsächlichen Tage bis zum Fall.
+## Wie bei der Zuweisung zählen letzte Linien doppelt. Kontert sichert
+## die nächste Linie, wenn ein Bau vorne zu spät käme oder dort keiner frei ist.
+## Die Haltedauer gilt nach Verlegung und Haltung dieses Tages.
+func _baue_mauer(welt: Welt, erz: float) -> void:
+	var ziel: String = ""
+	var knappste: float = INF
+	var grunddruck: float = welt.grunddruck()
+	var faktor: float = welt.fuerst.druckfaktor(welt)
+	for abschnitt in welt.front.abschnitte:
+		if abschnitt.gefallen:
+			continue
+		var ort: String = abschnitt.ort
+		var tage: float = welt.front.tage_bis_fall(abschnitt, grunddruck, faktor)
+		if welt.front.letzte_linie(abschnitt):
+			tage *= 0.5
+		elif frontvariante == KONTERT and (tage <= SimWerte.MAUER_TAGE or not _baubar(welt, ort, erz)):
+			ort = Front.rueckzugslinie(ort)
+		if tage < knappste and _baubar(welt, ort, erz):
+			ziel = ort
+			knappste = tage
+	if not ziel.is_empty():
+		_gilt(welt.baue_mauer(ziel))
+
+
+func _baubar(welt: Welt, ort: String, erz: float) -> bool:
+	var mauer: Front.Mauer = welt.front.mauern[ort]
+	return mauer.bautage == 0 and mauer.stufe < _werte.mauer_kosten.size() \
+			and erz >= _werte.mauer_kosten[mauer.stufe] - SimWerte.ERZ_TOLERANZ
+
+
+## Fester Bauauftrag für „faul“, auch an Tagen ohne Heldenentscheidung.
+func bauauftrag(welt: Welt) -> void:
+	var ort: String = welt.front.abschnitte[0].ort
+	if _werte.befestigungen and _baubar(welt, ort, welt.erz - _erz_fuer_reiter(welt)):
+		_gilt(welt.baue_mauer(ort))
+
+
+## Feste Aufträge gelten auch zwischen zwei Entscheidungen des Helden.
+func pruefe_auftrag(welt: Welt) -> void:
+	if not welt.hat_produktion():
+		return
+	if frontvariante == FAUL:
+		var ort: String = welt.front.abschnitte[0].ort
+		if welt.produktion_sammelpunkt != ort or not welt.produktion_art.is_empty():
+			_gilt(welt.waehle_produktion("", ort))
+	elif frontvariante == KONTERT and not welt.produktion_art.is_empty() and not welt.bezahlbar(welt.produktion_art):
+		var ziel: String = welt.produktion_sammelpunkt
+		_gilt(welt.waehle_produktion("", ziel if welt.front.gehalten(ziel) else ""))
+
+
+func haltung_setzen(welt: Welt) -> void:
+	if frontvariante != KONTERT or not _werte.haltung or not _werte.befestigungen:
+		return
+	for abschnitt in welt.front.abschnitte:
+		if abschnitt.gefallen:
+			continue
+		var ort: String = abschnitt.ort
+		var mauer: Front.Mauer = welt.front.mauern[ort]
+		var bild: Front.Sicht = welt.front.sicht(abschnitt)
+		var gefahr: bool = abschnitt.sturm_tage == 0 and bild.heer >= _werte.sturm_minimum
+		if gefahr or welt.held.im_einsatz:
+			_gilt(welt.setze_haltung(ort, SimWerte.RESERVE))
+			if gefahr:
+				_tausche_konter(welt, ort, mauer, Front.gegenart(bild.leitrolle))
+		elif abschnitt.durchbruch_tage == 0 and mauer.haltung != SimWerte.FELD:
+			_gilt(welt.setze_haltung(ort, SimWerte.FELD))
+
+
+func _tausche_konter(welt: Welt, ort: String, mauer: Front.Mauer, art: String) -> void:
+	for platz in mauer.besatzung.size():
+		if mauer.besatzung[platz].art != art:
+			continue
+		for trupp in welt.front.trupps:
+			if trupp.art != art and trupp.art in SimWerte.MAUER_ARTEN and trupp.steht_in(ort) \
+					and trupp not in mauer.besatzung and trupp not in mauer.berechtigt:
+				_gilt(welt.tausche_platz(ort, platz, trupp))
+				break
+
+
+## Bei Sturmgefahr hat der Ort mit der kürzesten geschätzten Haltedauer
+## Vorrang, bei Produktion und Verstärkung. Gleich knappe Orte kommen in der
+## Reihenfolge der Abschnitte. Sonst bestimmt die normale Zuweisung den Produktionsort.
+func _kontere(welt: Welt) -> void:
+	var gefahr: Array[Front.Abschnitt] = []
+	var haltedauer: Dictionary[int, float] = {}
+	for abschnitt in welt.front.abschnitte:
+		if abschnitt.gefallen or abschnitt.sturm_tage > 0:
+			continue
+		if welt.front.sicht(abschnitt).heer < _werte.sturm_minimum:
+			continue
+		gefahr.append(abschnitt)
+		haltedauer[abschnitt.nummer] = welt.front.tage_bis_fall_bei_sturm(abschnitt, _grunddruck, _faktor)
+	gefahr.sort_custom(func(a: Front.Abschnitt, b: Front.Abschnitt) -> bool:
+		if haltedauer[a.nummer] != haltedauer[b.nummer]:
+			return haltedauer[a.nummer] < haltedauer[b.nummer]
+		return a.nummer < b.nummer)
+	if _werte.bot_verlegt:
+		var gefaehrdet: Array[String] = []
+		for abschnitt in gefahr:
+			gefaehrdet.append(abschnitt.ort)
+		for abschnitt in gefahr:
+			_verstaerke(welt, abschnitt, Front.gegenart(welt.front.sicht(abschnitt).leitrolle),
+					haltedauer[abschnitt.nummer], gefaehrdet)
+	var ziel: Front.Abschnitt = gefahr[0] if not gefahr.is_empty() else zuweisung(welt)
+	if ziel != null and _werte.versorgung_aktiv and welt.hat_produktion():
+		var art: String = Front.gegenart(welt.front.sicht(ziel).leitrolle)
+		_gilt(welt.waehle_produktion(art if welt.bezahlbar(art) else "", ziel.ort))
+
+
+## Je gefährdetem Ort eine passende Verstärkung. Der Marsch kommt vor
+## der Schlacht, auch am geschätzten Falltag kann ein Trupp noch helfen.
+## Trupps an anderen gefährdeten Orten bleiben dort.
+func _verstaerke(welt: Welt, ziel: Front.Abschnitt, art: String, tage: float, gefaehrdet: Array[String]) -> void:
+	var bester: Trupp = null
+	var kuerzeste: float = INF
+	for trupp in welt.front.trupps:
+		if trupp.art != art:
+			continue
+		if trupp.unterwegs():
+			if trupp.zielort() == ziel.ort and trupp.resttage(_werte) <= tage:
+				return
+			continue
+		if trupp.ort in gefaehrdet:
+			continue
+		var route: Array[String] = welt.front.weg(trupp.ort, ziel.ort)
+		if route.is_empty():
+			continue
+		var reise: int = Trupp.reisezeit(_werte, trupp.ort, route, trupp.tempo)
+		if reise <= tage and reise < kuerzeste:
+			bester = trupp
+			kuerzeste = reise
+	if bester != null:
+		_gilt(welt.ziehe([bester], ziel.ort))
+
+
+## Erz, das für die nächste geplante Produktion von Reitern in der Basis bleibt.
+func _erz_fuer_reiter(welt: Welt) -> float:
+	if not welt.werte.versorgung_aktiv or not welt.hat_produktion() or not welt.produktion_art in ["", SimWerte.REITER]:
+		return 0.0
+	return welt.werte.erzkosten(SimWerte.REITER)
+
+
+## Anders als bei neuen Trupps zählen hier die Tage bis zum Fall ohne doppeltes Gewicht der letzten Linien.
 func _verlege(welt: Welt) -> void:
 	var kurz: int = _prognose.find(_prognose.min())
 	var laengste: float = _prognose.max()
@@ -153,6 +328,8 @@ func _verlege(welt: Welt) -> void:
 
 ## Der Abschnitt, der Verstärkung am dringendsten braucht. Letzte Linien zählen doppelt.
 func zuweisung(welt: Welt) -> Front.Abschnitt:
+	if frontvariante == FAUL:
+		return welt.front.abschnitte[0]
 	var grunddruck: float = welt.grunddruck()
 	var faktor: float = welt.fuerst.druckfaktor(welt)
 	var beste: Front.Abschnitt = null
@@ -169,6 +346,32 @@ func zuweisung(welt: Welt) -> Front.Abschnitt:
 	return beste
 
 
+## Der freie Frontort für einen wartenden Offizier, leer, wenn keiner passt:
+## „Faul“ nimmt nach festem Auftrag die aktive eigene Linie. „Wie heute“ nimmt
+## die aktive Linie mit den meisten eigenen Trupps nach Stärke, „kontert“ die
+## bedrohteste mit eigenen Trupps, nach der Haltedauer bei einem Sturm.
+func _offizier_ziel(welt: Welt) -> String:
+	var front: Front = welt.front
+	if frontvariante == FAUL:
+		var eigene: String = front.abschnitte[0].ort
+		return eigene if front.belegt_von(eigene) == null else ""
+	var grunddruck: float = welt.grunddruck()
+	var faktor: float = welt.fuerst.druckfaktor(welt)
+	var ziel: String = ""
+	var bester: float = -INF
+	for abschnitt in front.abschnitte:
+		var truppen: float = abschnitt.truppen_eigen
+		if abschnitt.gefallen or truppen <= 0.0 or front.belegt_von(abschnitt.ort) != null:
+			continue
+		var wert: float = truppen
+		if frontvariante == KONTERT:
+			wert = -front.tage_bis_fall_bei_sturm(abschnitt, grunddruck, faktor)
+		if wert > bester:
+			ziel = abschnitt.ort
+			bester = wert
+	return ziel
+
+
 ## Der Bot wählt nur, was gilt. Eine Meldung der Welt zeigt deshalb einen Programmfehler.
 func _gilt(meldung: String) -> bool:
 	if not meldung.is_empty():
@@ -176,7 +379,8 @@ func _gilt(meldung: String) -> bool:
 	return meldung.is_empty()
 
 
-func _lage_erfassen(welt: Welt) -> void:
+## Mit `genau` nach der tatsächlichen Lage, sonst nach dem, was die Menschen sehen.
+func _lage_erfassen(welt: Welt, genau: bool) -> void:
 	_grunddruck = welt.grunddruck()
 	_faktor = welt.fuerst.druckfaktor(welt)
 	_prognose.clear()
@@ -187,7 +391,7 @@ func _lage_erfassen(welt: Welt) -> void:
 			_prognose.append(INF)
 			_wichtigkeit.append(0.0)
 			continue
-		var tage: float = welt.front.tage_bis_fall(abschnitt, _grunddruck, _faktor)
+		var tage: float = welt.front.tage_bis_fall(abschnitt, _grunddruck, _faktor, genau)
 		var letzte: bool = welt.front.letzte_linie(abschnitt)
 		_prognose.append(tage)
 		_wichtigkeit.append((3.0 if letzte else 1.0) * clampf(8.0 / maxf(tage, 1.0), 0.3, 4.0))

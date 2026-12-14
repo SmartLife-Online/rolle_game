@@ -34,6 +34,7 @@ func _lauf() -> void:
 	await _teste_probestand()
 	await _teste_probestand_talente()
 	await _teste_imp_sprung()
+	await _teste_imp_gestalt()
 	await _teste_ausweichen_vor_dem_sprung()
 	await _teste_bodenschlag()
 	await _teste_reaktion_imp()
@@ -93,8 +94,10 @@ func _lauf() -> void:
 	await _teste_rollen(true)
 	await _teste_einfache_klinge()
 	await _teste_falscher_pfad_der_figur()
+	await _teste_unvollstaendige_montur()
 	await _teste_rollen_der_gegner(false)
 	await _teste_rollen_der_gegner(true)
+	await _teste_armglut_des_brechers()
 	await _teste_fehlende_hexerfigur_beim_start()
 	await _teste_fehler_der_gegnerfigur()
 	await _teste_geteilter_clip()
@@ -1341,6 +1344,58 @@ func _teste_imp_sprung() -> void:
 	pruefe(is_equal_approx(werte.held_leben - held.leben, werte.imp_schaden), "Der Sprung macht den Schaden aus den Werten")
 
 
+func _teste_imp_gestalt() -> void:
+	var werte := KampfWerte.new()
+	if not _figur_da(werte, Gegner.Art.IMP):
+		print("  --      Die Figur des Imps fehlt (%s), Haltung und Glut sind nur mit Assets prüfbar" % werte.imp_figur)
+		return
+	var probe := await _neue_probe(false, werte)
+	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, Vector3.FORWARD * 3.5, true)
+	var anderer := probe.gegner_erzeugen(Gegner.Art.IMP, Vector3.RIGHT * 1.0, true)
+	anderer.set_physics_process(false)
+	pruefe(imp.figur != null and imp._imp_haut != null and anderer._imp_haut != null, "Die Spielfigur des Imps hat eine Aschehaut")
+	if imp._imp_haut == null or anderer._imp_haut == null:
+		return
+	var netz: MeshInstance3D = imp._imp_haut
+	pruefe(netz.skin != null and netz.get_node_or_null(netz.skeleton) == imp.figur.skelett
+			and netz.material_overlay == imp.figur.faerbung, "Aschehaut folgt dem Skelett und trägt die Trefferfärbung")
+	var leuchtend: int = 0
+	for i: int in netz.mesh.get_surface_count():
+		var material := netz.get_active_material(i) as ShaderMaterial
+		if material != null and material.shader != null:
+			var risse := material.get_shader_parameter(&"risse") as Texture2D
+			if risse != null and risse.get_image().has_mipmaps():
+				leuchtend += 1
+	pruefe(leuchtend == 2, "Glutrisse auf Körper und Details haben Mipmaps")
+	anderer._aktualisiere_aussehen(0.0)
+	var normal: Vector3 = anderer._imp_haut.get_instance_shader_parameter(&"imp_glut")
+	var bereit := await warte_bis(func() -> bool:
+		return imp.zustand == Gegner.Zustand.ANKUENDIGEN and imp._zeit >= werte.imp_ankuendigung * 0.85, 2.0)
+	var warnung: Vector3 = netz.get_instance_shader_parameter(&"imp_glut")
+	pruefe(bereit and imp._anzeige.visible and imp._figur.scale.is_equal_approx(Vector3.ONE),
+			"Beim Ausholen bleibt das Modell ungestaucht und die Linie sichtbar")
+	pruefe(warnung.y > 0.9 and normal.y == 0.0 and anderer._imp_haut.get_instance_shader_parameter(&"imp_glut") == normal,
+			"Nur der angreifende Imp leuchtet auf")
+	var springt := await warte_bis(func() -> bool: return imp.zustand == Gegner.Zustand.ANGRIFF and imp._zeit >= 0.1, 0.4)
+	var s: Skeleton3D = imp.figur.skelett
+	for hand: String in ["LeftHand", "RightHand"]:
+		pruefe(springt and s.get_bone_global_pose(s.find_bone(hand)).origin.z > s.get_bone_global_pose(s.find_bone("Head")).origin.z,
+				"Im Sprung greift der Imp mit %s nach vorn" % hand)
+	imp.nimm_treffer(1.0, Vector3.ZERO, 0.0, 3)
+	await physics_frame
+	var abbruch: Vector3 = netz.get_instance_shader_parameter(&"imp_glut")
+	pruefe(imp.zustand == Gegner.Zustand.TAUMELN and abbruch.y == 0.0 and abbruch.z == 1.0, "Beim Abbruch bleibt nur die Grundglut")
+	var blitz: Color = imp.figur.faerbung.albedo_color
+	pruefe(blitz.r == 1.0 and blitz.g == 1.0 and blitz.b == 1.0 and blitz.a > 0.0, "Ein Treffer färbt den Imp weiß")
+	await warte(werte.blitz_dauer)
+	await physics_frame
+	pruefe(imp.figur.faerbung.albedo_color.a == 0.0, "Nach der Blitzdauer ist die Färbung wieder durchsichtig")
+	imp.nimm_treffer(1000.0, Vector3.ZERO, 0.0, 0)
+	await warte(Gegner.ENTFERNEN_NACH * 0.8)
+	var erloschen: Vector3 = netz.get_instance_shader_parameter(&"imp_glut")
+	pruefe(erloschen.z == 0.0, "Beim Tod erlischt die Glut vor dem Verschwinden")
+
+
 func _teste_ausweichen_vor_dem_sprung() -> void:
 	var probe := await _neue_probe(false)
 	var held := probe.held
@@ -2536,6 +2591,7 @@ func _teste_zauber_treffer() -> void:
 	await _bis_zauber(hexer)
 	await physics_frame
 	var klein: float = hexer._zauberkugel.scale.x
+	var schwach: float = hexer._feuerschein.light_energy
 	var tief: float = hexer._wirken_klang.pitch_scale
 	var laut: float = hexer._wirken_klang.volume_db
 	var hand: Vector3 = hexer._zauber_effekt.global_position - hexer.global_position
@@ -2545,6 +2601,10 @@ func _teste_zauber_treffer() -> void:
 	var halb: float = hexer._zauberkugel.scale.x
 	await warte(werte.hexer_wirkzeit * 0.4)
 	var gross: float = hexer._zauberkugel.scale.x
+	pruefe(hexer._feuerschein.is_visible_in_tree() and hexer._feuerschein.light_energy > schwach
+			and hexer._feuerschein.global_position.is_equal_approx(hexer._zauber_effekt.global_position)
+			and hexer._feuerschein.light_color.r > hexer._feuerschein.light_color.g,
+			"Der rote Feuerschein folgt der Kugel und wird beim Wirken stärker")
 	pruefe(klein < halb and halb < gross and hexer._zauber_effekt.visible and _effekte(probe, KampfProbe.GRUPPE_STRAHL).is_empty(),
 			"Über die Wirkzeit wächst die Kugel, ein Strahl erscheint noch nicht (Größe %.2f, %.2f, %.2f)" % [klein, halb, gross])
 	pruefe(hexer._wirken_klang.playing and tief < hexer._wirken_klang.pitch_scale,
@@ -2559,6 +2619,8 @@ func _teste_zauber_treffer() -> void:
 	var getroffen := await warte_bis(func() -> bool: return held.leben < werte.held_leben, werte.hexer_wirkzeit * 0.1 + 0.2)
 	var strahlen := _effekte(probe, KampfProbe.GRUPPE_STRAHL)
 	var einschlaege := _effekte(probe, KampfProbe.GRUPPE_EINSCHLAG)
+	pruefe(not hexer._feuerschein.is_visible_in_tree() and not hexer._anzeige_fuellung.visible,
+			"Mit der Entladung erlöschen der Feuerschein und die Linie")
 	pruefe(getroffen and strahlen.size() == 1 and einschlaege.size() == 1 and _klang_spielt(probe, "zauber_entladen"),
 			"Am Ende der Wirkzeit erscheinen ein Strahl und ein Einschlag, und der Klang des Entladens spielt")
 	pruefe(_klang_spielt(probe, "schwer") and not _klang_spielt(probe, "hexer_abprall"),
@@ -2618,7 +2680,8 @@ func _teste_zauber_abbruch() -> void:
 	var verpufft := _effekte(probe, KampfProbe.GRUPPE_VERPUFFEN)
 	pruefe(verpufft.size() == 1 and verpufft[0].global_position.distance_to(hand) < 0.01 and _klang_spielt(probe, "zauber_abbruch"),
 			"Bricht ein Treffer den Zauber ab, verpufft er am Hexer, und der Klang des Abbruchs spielt")
-	pruefe(not hexer._zauber_effekt.visible and not hexer._zauber_sog.emitting and not hexer._wirken_klang.playing,
+	pruefe(not hexer._zauber_effekt.visible and not hexer._zauber_sog.emitting and not hexer._wirken_klang.playing
+			and not hexer._feuerschein.is_visible_in_tree() and not hexer._anzeige_fuellung.visible,
 			"Mit dem Abbruch enden Effekt und Klang des Wirkens")
 	# Über das Ende der abgebrochenen Wirkzeit hinaus.
 	var entladen: Array[bool] = [false]
@@ -2932,12 +2995,23 @@ func _teste_rollen(mit_figur: bool) -> void:
 			pruefe(not werte.held_schwert.is_empty() and FileAccess.file_exists(werte.held_schwert)
 					and schwert != null and schwert.mesh != null and schwert.mesh.resource_path == werte.held_schwert,
 					"Die Hand trägt das eingestellte Schwert '%s'" % werte.held_schwert)
-			if werte.held_figur.get_file() == "held_nachhut.scn":
+			if werte.held_figur == KampfWerte.HELD_NACHHUT:
 				var skelett := held.figur.find_child("GeneralSkeleton", true, false) as Skeleton3D
 				var montur := held.figur.find_child("Nachhut", true, false) as MeshInstance3D
 				pruefe(skelett != null and montur != null and montur.skin != null
 						and montur.get_node_or_null(montur.skeleton) == skelett,
 						"Die Montur der Nachhut ist an das Skelett des Helden gebunden")
+				var tuch := held._tuch
+				pruefe(tuch != null and tuch.skin != null and tuch.get_node_or_null(tuch.skeleton) == skelett
+						and tuch.find_blend_shape_by_name("Anheben") == 0 and tuch.find_blend_shape_by_name("Schwingen") == 1,
+						"Das Rückentuch folgt dem Skelett und hat zwei bewegliche Formen")
+				var licht := held.get_node_or_null("Kantenlicht") as DirectionalLight3D
+				pruefe(licht != null and licht.top_level and licht.light_cull_mask == 2
+						and montur != null and tuch != null and schwert != null
+						and montur.get_layer_mask_value(2) and tuch.get_layer_mask_value(2)
+						and not schwert.get_layer_mask_value(2), "Das Kantenlicht trifft nur die Figur")
+				pruefe(held._glutkern != null and held._glutkern.emission_enabled and held._grundglut > 0.0,
+						"Der Glutkern leuchtet in der Ruhepose")
 	else:
 		print("  --      Figur und Bibliotheken fehlen (%s), geprüft wird nur die Rolle" % werte.held_figur)
 
@@ -2946,10 +3020,17 @@ func _teste_rollen(mit_figur: bool) -> void:
 	await warte(0.1)
 	await _pruefe_rolle(held, "laufen", wie + ", mit Bewegung")
 	await _pruefe_richtung(held, Vector3.RIGHT, wie + ", beim Laufen nach rechts")
+	if held._tuch != null:
+		pruefe(held._tuch.get_blend_shape_value(0) > 0.0 and not is_zero_approx(held._tuch.get_blend_shape_value(1)),
+				"Beim Laufen hebt sich das Tuch und schwingt seitlich")
 	Input.action_release("rechts")
 	await warte(0.1)
 	await _pruefe_rolle(held, "stehen", wie + ", nach der Bewegung")
 	await _pruefe_richtung(held, held.blick, wie + ", im Stehen")
+	if held._tuch != null:
+		await warte(0.3)
+		pruefe(is_zero_approx(held._tuch.get_blend_shape_value(0)) and is_zero_approx(held._tuch.get_blend_shape_value(1)),
+				"Nach dem Anhalten kommt das Tuch zur Ruhe")
 
 	# Schlagfolge: Jeder Klick während eines Schlags merkt den nächsten vor.
 	await _klick("angriff_leicht")
@@ -2969,7 +3050,12 @@ func _teste_rollen(mit_figur: bool) -> void:
 	await _bis_frei(held)
 	await _klick("stoss")
 	await _pruefe_rolle(held, "stoss", wie + ", Stoß")
+	if held._glutkern != null:
+		pruefe(held._glutkern.emission_energy_multiplier > held._grundglut, "Beim Stoß flammt der Glutkern auf")
 	await _bis_frei(held)
+	if held._glutkern != null:
+		pruefe(is_equal_approx(held._glutkern.emission_energy_multiplier, held._grundglut),
+				"Nach dem Stoß hat der Kern wieder seine Grundhelligkeit")
 	await _klick("rundumschlag")
 	await _pruefe_rolle(held, "rundumschlag", wie + ", Rundumschlag")
 	if not mit_figur:
@@ -2981,6 +3067,12 @@ func _teste_rollen(mit_figur: bool) -> void:
 	held.aendere_glut(werte.glut_max)
 	await _klick("feuerlanze")
 	await _pruefe_rolle(held, "feuerlanze", wie + ", Feuerlanze")
+	if held._glutkern != null:
+		pruefe(is_equal_approx(held._glutkern.emission_energy_multiplier, held._grundglut),
+				"Beim Ausholen der Feuerlanze ist der Glutkern noch ruhig")
+		var leuchtet: bool = await warte_bis(func() -> bool:
+			return held._glutkern.emission_energy_multiplier > held._grundglut, werte.feuerlanze_ausholen + 0.1)
+		pruefe(leuchtet, "Beim Abschuss der Feuerlanze flammt der Glutkern auf")
 	await _bis_frei(held)
 	Input.action_press("rechts")
 	await _klick("ausweichen")
@@ -3068,6 +3160,26 @@ func _teste_falscher_pfad_der_figur() -> void:
 	pruefe(getroffen, "Mit falschem Pfad zur Figur läuft die Probe: Der Schlag trifft")
 
 
+## Eine Szene ohne bewegliches Tuch behält ihre Figur. Die Meldung nennt Pfad und fehlenden Knoten.
+func _teste_unvollstaendige_montur() -> void:
+	var werte := KampfWerte.new()
+	werte.held_figur = "res://assets/figuren/held_nachhut/held_nachhut.scn"
+	if not FileAccess.file_exists(werte.held_figur):
+		print("  --      Die Montur aus T75 fehlt (%s), die Meldung zur Montur ist nur mit Assets prüfbar" % werte.held_figur)
+		return
+	var probe := await _neue_probe(false, werte)
+	var held := probe.held
+	var meldungen := Meldungen.new()
+	OS.add_logger(meldungen)
+	held._montur_einrichten(held.figur)
+	OS.remove_logger(meldungen)
+	pruefe(meldungen.zahl("Montur der Nachhut unvollständig in %s: Es fehlt der Knoten 'Nachhuttuch'" % werte.held_figur) == 1,
+			"Fehlt das Tuch, nennt genau eine Meldung Pfad und Knoten")
+	await physics_frame
+	pruefe(held.figur != null and held.animation != null and held._tuch == null and held._glutkern == null
+			and held.get_node_or_null("Kantenlicht") == null, "Ohne Tuch behält der Held seine Figur ohne Tuch, Licht und Glutkern")
+
+
 ## Clip je Rolle und Pfad der Figur einer Gegnerart aus den Werten.
 func _clips_der_art(werte: KampfWerte, art: Gegner.Art) -> Dictionary[String, String]:
 	if art == Gegner.Art.HEXER:
@@ -3109,6 +3221,80 @@ func _pruefe_figur_geladen(einer: Gegner, wie: String) -> void:
 		print("  --      Die Figur fehlt (%s), geprüft wird nur die Rolle" % pfad)
 
 
+func _pruefe_glutfigur(figur: Figur.Exemplar, netzname: String, leuchtflaechen: int = 2) -> void:
+	var netz := figur.skelett.get_node_or_null(NodePath(netzname)) as MeshInstance3D
+	pruefe(netz != null and netz.skin != null and netz.get_node_or_null(netz.skeleton) == figur.skelett
+			and netz.material_overlay == figur.faerbung, "%s folgt dem Skelett und trägt die Trefferfärbung" % netzname)
+	var leuchtend: int = 0
+	if netz != null and netz.mesh != null:
+		for i: int in netz.mesh.get_surface_count():
+			var material := netz.get_active_material(i) as StandardMaterial3D
+			if material != null and material.emission_enabled and material.emission_texture != null:
+				leuchtend += 1
+	pruefe(leuchtend == leuchtflaechen, "%s hat %d Flächen mit Leuchttexturen" % [netzname, leuchtflaechen])
+
+
+func _teste_armglut_des_brechers() -> void:
+	var probe := await _neue_probe(false)
+	var held := probe.held
+	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
+	if brecher.figur == null or probe.werte.brecher_figur.get_file() != "brecher_basalt.scn":
+		return
+	var nachbar := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3.RIGHT * 6.0, true)
+	nachbar.process_mode = Node.PROCESS_MODE_DISABLED
+	var panzer := brecher.figur.skelett.get_node("Basaltpanzer") as MeshInstance3D
+	var anderer := nachbar.figur.skelett.get_node("Basaltpanzer") as MeshInstance3D
+	var arme: Array[StandardMaterial3D] = []
+	var ruhe: Array[float] = []
+	var nachbar_arme: Array[StandardMaterial3D] = []
+	var nachbar_ruhe: Array[float] = []
+	for i: int in panzer.mesh.get_surface_count():
+		var material := panzer.get_active_material(i) as StandardMaterial3D
+		if panzer.mesh.surface_get_material(i).resource_name in Gegner.ARMGLUT_MATERIALIEN:
+			var fremdes := anderer.get_active_material(i) as StandardMaterial3D
+			pruefe(material != fremdes, "Jeder Brecher hat seine eigene %s" % material.resource_name)
+			arme.append(material)
+			ruhe.append(material.emission_energy_multiplier)
+			nachbar_arme.append(fremdes)
+			nachbar_ruhe.append(fremdes.emission_energy_multiplier)
+	pruefe(arme.size() == 2, "Unterarme und Fäuste haben Leuchtmaterialien")
+	var nachbar_unveraendert := func(wann: String) -> void:
+		for i: int in nachbar_arme.size():
+			pruefe(is_equal_approx(nachbar_arme[i].emission_energy_multiplier, nachbar_ruhe[i]),
+					"%s: Der zweite Brecher behält seine %s" % [wann, nachbar_arme[i].resource_name])
+	await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.ANKUENDIGEN, 1.5)
+	await warte(probe.werte.brecher_ankuendigung * 0.5)
+	var halb: Array[float] = []
+	for material: StandardMaterial3D in arme:
+		halb.append(material.emission_energy_multiplier)
+	nachbar_unveraendert.call("Beim Ausholen")
+	await warte_bis(func() -> bool: return brecher.zustand == Gegner.Zustand.ERHOLEN, 1.5)
+	for i: int in arme.size():
+		pruefe(ruhe[i] < halb[i] and halb[i] < arme[i].emission_energy_multiplier,
+				"%s steigt bis zum Einschlag" % arme[i].resource_name)
+		pruefe(is_equal_approx(arme[i].emission_energy_multiplier, ruhe[i] * Gegner.ARMGLUT_FAKTOR),
+				"%s erreicht beim Einschlag die %s-fache Leuchtstärke (ist %s, Ruhe %s)" % [arme[i].resource_name,
+				Gegner.ARMGLUT_FAKTOR, arme[i].emission_energy_multiplier, ruhe[i]])
+	nachbar_unveraendert.call("Beim Einschlag")
+	await warte(probe.werte.brecher_erholung * 0.75)
+	for i: int in arme.size():
+		pruefe(ruhe[i] < arme[i].emission_energy_multiplier and arme[i].emission_energy_multiplier < halb[i],
+				"%s klingt bei der Erholung ab" % arme[i].resource_name)
+	nachbar_unveraendert.call("In der Erholung")
+	await warte(probe.werte.brecher_erholung * 0.35)
+	for i: int in arme.size():
+		pruefe(is_equal_approx(arme[i].emission_energy_multiplier, ruhe[i]), "Nach dem Bodenschlag ist die Glut wieder normal")
+	brecher._ankuendigen_beginnen(held.blick)
+	await warte(0.3)
+	for i: int in arme.size():
+		pruefe(arme[i].emission_energy_multiplier > ruhe[i], "%s glüht vor dem Abbruch auf" % arme[i].resource_name)
+	brecher.nimm_treffer(1.0, Vector3.ZERO, 0.0, probe.werte.brecher_standfestigkeit)
+	pruefe(brecher.zustand == Gegner.Zustand.TAUMELN, "Der Treffer bricht das Ausholen ab")
+	for i: int in arme.size():
+		pruefe(is_equal_approx(arme[i].emission_energy_multiplier, ruhe[i]), "Ein Abbruch beendet die Glut sofort")
+	nachbar_unveraendert.call("Nach dem Abbruch")
+
+
 ## Die Rolle der Gegner folgt dem Zustand, ohne Figur genauso wie mit. Mit
 ## `mit_figur` gelten die Werte aus kampf_werte.gd, auf einem PC mit Assets
 ## prüft der Test dann zusätzlich den Clip jeder Rolle.
@@ -3135,17 +3321,6 @@ func _teste_rollen_der_gegner(mit_figur: bool) -> void:
 	var held := probe.held
 	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 8.0, true)
 	_pruefe_figur_geladen(imp, wie)
-	if imp.figur != null and werte.imp_figur.get_file() == "imp_glut.scn":
-		var haut := imp.figur.skelett.get_node_or_null("Aschehaut") as MeshInstance3D
-		pruefe(haut != null and haut.skin != null and haut.get_node_or_null(haut.skeleton) == imp.figur.skelett
-				and haut.material_overlay == imp.figur.faerbung, "Die Aschehaut folgt dem Imp und trägt die Trefferfärbung")
-		var leuchtend: int = 0
-		if haut != null and haut.mesh != null:
-			for i: int in haut.mesh.get_surface_count():
-				var material := haut.get_active_material(i) as StandardMaterial3D
-				if material != null and material.emission_enabled and material.emission_texture != null:
-					leuchtend += 1
-		pruefe(leuchtend == 2, "Haut und Augen des Imps haben je eine Leuchttextur")
 	await physics_frame
 	await physics_frame
 	_pruefe_rolle_gegner(imp, "laufen", wie + ", Imp jagt")
@@ -3183,6 +3358,8 @@ func _teste_rollen_der_gegner(mit_figur: bool) -> void:
 	held = probe.held
 	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 1.8, true)
 	_pruefe_figur_geladen(brecher, wie)
+	if brecher.figur != null and werte.brecher_figur.get_file() == "brecher_basalt.scn":
+		_pruefe_glutfigur(brecher.figur, "Basaltpanzer", 6)
 	await physics_frame
 	await physics_frame
 	_pruefe_rolle_gegner(brecher, "stehen", wie + ", Brecher steht nah am Helden")
@@ -3227,6 +3404,8 @@ func _teste_rollen_der_gegner(mit_figur: bool) -> void:
 	held = probe.held
 	var hexer := probe.gegner_erzeugen(Gegner.Art.HEXER, held.position + Vector3(3.0, 0.0, 0.0), true)
 	_pruefe_figur_geladen(hexer, wie)
+	if hexer.figur != null and werte.hexer_figur.get_file() == "hexer_glutkrone.scn":
+		_pruefe_glutfigur(hexer.figur, "Glutkrone")
 	await physics_frame
 	await physics_frame
 	_pruefe_rolle_gegner(hexer, "laufen", wie + ", Hexer weicht zurück")
@@ -3320,12 +3499,29 @@ func _teste_fehler_der_gegnerfigur() -> void:
 	pruefe(vorlage == null and imp_fehler.zahl("Figur des Imps nicht ladbar: " + ohne_imp.imp_figur) == 1,
 			"Fehlt die Figur des Imps, meldet die Probe den Pfad und nutzt Grundformen")
 
+	var ohne_clips := KampfWerte.new()
+	ohne_clips.imp_bibliothek = "res://assets/figuren/imp_glut/gibt_es_nicht.res"
+	if _figur_da(ohne_clips, Gegner.Art.IMP):
+		var clip_fehler := Meldungen.new()
+		OS.add_logger(clip_fehler)
+		var ohne_bibliothek := Gegner.lade_figur(Gegner.Art.IMP, ohne_clips)
+		OS.remove_logger(clip_fehler)
+		pruefe(ohne_bibliothek == null and clip_fehler.zahl("Animationsbibliothek 'imp' nicht ladbar: " + ohne_clips.imp_bibliothek) == 1,
+				"Fehlt die Bibliothek des Imps, meldet die Probe den Pfad und nutzt Grundformen")
+	else:
+		print("  --      Die Figur des Imps fehlt (%s), die Meldung zur Bibliothek ist nur mit Assets prüfbar" % ohne_clips.imp_figur)
+
 	var werte := KampfWerte.new()
 	werte.brecher_figur = "res://assets/figuren/gibt_es_nicht.fbx"
+	var brecher_fehler := Meldungen.new()
+	OS.add_logger(brecher_fehler)
 	var probe := await _neue_probe(false, werte)
 	var held := probe.held
 	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
 	var zweiter := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position - held.blick * 6.0, true)
+	OS.remove_logger(brecher_fehler)
+	pruefe(brecher_fehler.zahl("Figur des Brechers nicht ladbar: " + werte.brecher_figur) == 1,
+			"Fehlt die Figur des Brechers, nennt genau eine Meldung den Pfad")
 	pruefe(brecher.figur == null and zweiter.figur == null, "Mit falschem Pfad zur Figur besteht jeder Brecher aus Grundformen")
 	# Der erste Treffer kommt vom nahen Brecher. Der Imp entsteht erst danach,
 	# damit sein Sprung den Bodenschlag nicht vortäuscht.
@@ -3391,6 +3587,7 @@ func _teste_geteilter_clip() -> void:
 	werte.held_figur = ordner.path_join("figur.tscn")
 	werte.held_figur_groesse = 1.0
 	werte.imp_figur = werte.held_figur
+	werte.imp_bibliothek = ""
 	werte.imp_figur_groesse = 1.0
 	werte.held_clip_tempo.clear()
 	werte.imp_clip_tempo.clear()
@@ -3399,6 +3596,14 @@ func _teste_geteilter_clip() -> void:
 	for rolle: String in werte.imp_clips:
 		werte.imp_clips[rolle] = "test/lang"
 	werte.imp_rollen_weiterspielen = ["angriff"]
+
+	# Der Figur des Tests fehlt die Aschehaut: eine Meldung mit Pfad, die Figur bleibt.
+	var ohne_glut := Meldungen.new()
+	OS.add_logger(ohne_glut)
+	var vorlage := Gegner.lade_figur(Gegner.Art.IMP, werte)
+	OS.remove_logger(ohne_glut)
+	pruefe(vorlage != null and ohne_glut.zahl("Figur des Imps ohne Netz 'Aschehaut' mit dem Shader %s: %s" % [
+			Gegner.IMP_GLUT, werte.imp_figur]) == 1, "Ohne Glutnetz meldet die Probe den Pfad und behält die Figur des Imps")
 
 	# Held: stehen und laufen teilen den Clip, beim Wechsel beginnt er von vorn.
 	var probe := await _neue_probe(false, werte)
