@@ -9,17 +9,29 @@ extends RefCounted
 # --- Front --------------------------------------------------------------
 
 const BASIS: String = "Basis"
-## Bis zu sechs Wegtage zwischen Linien, dazu der Weg aus dem Dorf.
-const MAX_WEGTAGE: int = 7
+## Bis zu sechs Wegtage zwischen Linien, dazu je einer zu beiden Siedlungen.
+const MAX_WEGTAGE: int = 8
 const LINIEN: Array = [["A1L1", "A1L2"], ["A2L1", "A2L2"], ["A3L1", "A3L2"]]
 const DORF: String = "Dorf"
 const STADT: String = "Stadt"
 const GESTUET: String = "Gestüt"
-const SIEDLUNGEN: Dictionary[String, String] = {DORF: "A1L1", STADT: "A1L2", GESTUET: "A1L2"}
-const ERTRAG: Dictionary[String, float] = {DORF: 4.0, STADT: 8.0, GESTUET: 0.0}
+const KIRCHENDORF: String = "Kirchendorf"
+const KLOSTER: String = "Kloster"
+const MAGIERSCHULE: String = "Magierschule"
+const GREIFENHORST: String = "Greifenhorst"
+const SIEDLUNGEN: Dictionary[String, String] = {
+	DORF: "A1L1", STADT: "A1L2", GESTUET: "A1L2",
+	KIRCHENDORF: "A2L1", KLOSTER: "A2L2", MAGIERSCHULE: "A3L1", GREIFENHORST: "A3L2",
+}
+const KIRCHENSIEDLUNGEN: Array[String] = [KIRCHENDORF, KLOSTER, MAGIERSCHULE, GREIFENHORST]
+const ERTRAG: Dictionary[String, float] = {
+	DORF: 4.0, STADT: 8.0, GESTUET: 0.0, KIRCHENDORF: 4.0, KLOSTER: 0.0, MAGIERSCHULE: 0.0, GREIFENHORST: 0.0,
+}
 ## Jeder Weg gilt in beiden Richtungen.
 const WEGE: Array = [
 	[DORF, SIEDLUNGEN[DORF], 1], [STADT, SIEDLUNGEN[STADT], 1], [GESTUET, SIEDLUNGEN[GESTUET], 1],
+	[KIRCHENDORF, SIEDLUNGEN[KIRCHENDORF], 1], [KLOSTER, SIEDLUNGEN[KLOSTER], 1],
+	[MAGIERSCHULE, SIEDLUNGEN[MAGIERSCHULE], 1], [GREIFENHORST, SIEDLUNGEN[GREIFENHORST], 1],
 	["Portal1", "Aufmarsch1", 2], ["Portal2", "Aufmarsch2", 2], ["Portal3", "Aufmarsch3", 2],
 	["Aufmarsch1", "A1L1", 1], ["Aufmarsch2", "A2L1", 1], ["Aufmarsch3", "A3L1", 1],
 	["A1L1", "A2L1", 2], ["A2L1", "A3L1", 2],
@@ -32,15 +44,19 @@ const TEMPO: float = 1.0
 ## Rollen im Dreieck: Jede schlägt die nächste, die letzte die erste. Fußvolk
 ## schlägt Schnelle, Schnelle schlagen Fernkampf, Fernkampf schlägt Fußvolk.
 ## Bei den Dämonen sind das Brecher, Imps und Hexer.
-const ROLLEN: Array[String] = ["fussvolk", "schnelle", "fernkampf"]
+const KERNROLLEN: Array[String] = ["fussvolk", "schnelle", "fernkampf"]
+## Feste Positionen im Lagebild, auch für noch inaktive Rollen.
+const ROLLEN: Array[String] = ["fussvolk", "schnelle", "fernkampf", "belagerung", "unterstuetzung", "flieger"]
+const KERNARTEN: Array[String] = ["soldaten", "bogenschuetzen", "reiter"]
+const KATAPULTE: String = "katapulte"
 ## Eigene Arten mit ihrer Rolle, in der Reihenfolge der Produktion reihum.
-## Die Starttrupps verteilen sich gleichmäßig auf sie.
-const ARTEN: Dictionary[String, String] = {"soldaten": "fussvolk", "bogenschuetzen": "fernkampf", "reiter": "schnelle"}
+const ARTEN: Dictionary[String, String] = {"soldaten": "fussvolk", "bogenschuetzen": "fernkampf",
+		"reiter": "schnelle", KATAPULTE: "belagerung"}
 ## Flüchtlinge und Befreite sind Soldaten.
 const SOLDATEN: String = "soldaten"
 const REITER: String = "reiter"
 ## Die zweite Rolle bekommt mindestens und höchstens diesen Teil dessen, was
-## die Leitrolle übrig lässt. Die dritte bekommt den Rest (Fuerst.mische).
+## die Leitrolle übrig lässt. Den Rest teilen die übrigen Rollen (Fuerst.mische).
 const REST_MIN: float = 1.0 / 3.0
 const REST_MAX: float = 2.0 / 3.0
 ## Die Leitrolle braucht mehr als diesen Anteil, damit sie bei jeder Verteilung
@@ -54,7 +70,8 @@ const ERZ_TOLERANZ: float = 1e-9
 const KONTER_BERICHT_MINIMUM: float = 0.05
 ## Ereignisse des Kampfberichts (Welt.bericht).
 ## "offizier" nennt als Wert die Nummer des Offiziers, der beim Fall wieder in Ketten kommt.
-const BERICHT_ARTEN: Array[String] = ["sturm", "durchbruch", "fall", "mauer", "konter", "siedlung", "verschleppt", "offizier"]
+const BERICHT_ARTEN: Array[String] = ["sturm", "durchbruch", "fall", "mauer", "konter", "siedlung", "verschleppt",
+		"offizier", "gesinnung", "gewinn", "beschuss", "schaden", "stellung"]
 var abschnitte: int = LINIEN.size()
 var linien_je_abschnitt: int = LINIEN[0].size()
 var nachbarn: Dictionary[String, Dictionary] = {}
@@ -81,6 +98,15 @@ const MAUER_ARTEN: Array[String] = ["bogenschuetzen", SOLDATEN]
 var mauer_kosten: Array[int] = [10, 15, 20]
 ## Zustandspunkte je Druckpunkt der Brecher.
 var brecher_schaden: float = 0.1
+var belagerung: bool = true
+var belagerungsdaemon_schaden: float = 0.2
+var werkstatt_erz: float = 10.0
+var katapult_erz: float = 5.0
+const KATAPULT_TEMPO: float = 0.5
+## Abzug je gewichteten Stärkepunkt auf der Stellung.
+var beschuss: float = 0.25
+const STELLUNG_PLAETZE: Array[int] = [0, 1, 2, 3]
+const STELLUNG_ARTEN: Array[String] = [KATAPULTE]
 var befestigung_verfall_je_tag: float = 0.02
 ## Truppenverlust, wenn eine Linie fällt. Die Befestigung der Linie geht ganz verloren.
 var rueckzug_verlust: float = 0.25
@@ -101,12 +127,12 @@ var reserve_untergrenze: float = 0.5
 
 ## Aus: Jede Rolle zählt gegen jede einfach. Die Mischung der Dämonen bleibt.
 var konter: bool = true
-## Faktor einer Rolle gegen die Rolle, die sie schlägt, und gegen die, der sie
-## unterliegt. Gegen die eigene Rolle gilt 1. Gerechnet wird mit allen dreien
-## geteilt durch ihren Mittelwert, damit eine ausgewogene Truppe einfach zählt.
-var konter_stark: float = 2.0
-var konter_schwach: float = 0.5
-## Wegtage je Tag. Alle anderen Arten haben TEMPO.
+## Die Paarungen im Dreieck bleiben auch bei Versuchen mit anderen Faktoren gleich.
+const KONTER_STARK: float = 2.0
+const KONTER_SCHWACH: float = 0.5
+var konter_stark: float = KONTER_STARK
+var konter_schwach: float = KONTER_SCHWACH
+## Wegtage je Tag.
 var reiter_tempo: float = 2.0
 ## Erz, das ein Trupp Reiter beim Produktionsstart zusätzlich zur Versorgung kostet.
 var reiter_erz: float = 5.0
@@ -227,6 +253,16 @@ var evakuierung_mit_held: float = 2.0
 # --- Versorgung ---------------------------------------------------------
 
 var siedlungen: bool = true
+var gesinnung: bool = true
+const GESINNUNG_EIGEN: float = 100.0
+const GEWINNSCHWELLE: float = 50.0
+var gesinnung_kirche: float = 35.0
+## Punkte bei vollem Schutz, je zusätzlich gerettetem Menschen und je neuem Durchbruch.
+var gesinnung_schutz: float = 6.0
+var gesinnung_rettung: float = 0.05
+var gesinnung_durchbruch: float = 5.0
+var rueckhalt_gewinn: float = 5.0
+const BOT_GEWINN_VORSPRUNG: float = 1.0
 ## Aus: gleich viel Nachschub als Erz, aber unabhängig vom gehaltenen Gebiet.
 var versorgung_aktiv: bool = true
 var versorgung_je_abschnitt: float = 4.0
@@ -405,12 +441,75 @@ func _init() -> void:
 
 
 func tempo(art: String) -> float:
+	if art == KATAPULTE:
+		return KATAPULT_TEMPO
 	return reiter_tempo if art == REITER else TEMPO
 
 
 ## Erz, das der Produktionsstart dieser Art zusätzlich zur Versorgung kostet.
 func erzkosten(art: String) -> float:
+	if art == KATAPULTE:
+		return katapult_erz
 	return reiter_erz if art == REITER else 0.0
+
+
+func aktive_rollen(aenderungen: Dictionary[String, Variant] = {}) -> Array[String]:
+	var rollen: Array[String] = KERNROLLEN.duplicate()
+	if aenderungen.get("belagerung", belagerung):
+		rollen.append("belagerung")
+	return rollen
+
+
+## Zeile greift Spalte an, Reihenfolge wie ROLLEN. Die härteren Konter
+## gelten nur im Dreieck. Nur die Menschen kontern die eigene Belagerungs-
+## und Fliegerrolle. Die Grundstärke der Unterstützung gehört nicht hierher.
+static func ausgangsfaktoren(daemonen: bool, stark: float = KONTER_STARK, schwach: float = KONTER_SCHWACH) -> Array:
+	return [
+		[1.0, stark, schwach, 1.0, 1.0, 0.3],
+		[schwach, 1.0, stark, 1.5, 1.5, 0.3],
+		[stark, schwach, 1.0, 1.0, 1.0, 1.5],
+		[1.5, 0.67, 1.0, 0.67 if daemonen else 1.5, 1.0, 0.45],
+		[1.0, 0.67, 1.0, 1.0, 1.0, 1.0],
+		[1.0, 1.0, 0.67, 1.5, 1.0, 0.4 if daemonen else 1.5],
+	]
+
+
+## Nur die aktiven Zeilen und Spalten abwechselnd auf Mittelwert 1
+## skalieren. Positive Ausgangswerte erhalten dabei ihr Vorzeichen.
+func normiere(rollen: Array[String], daemonen: bool) -> Array[PackedFloat64Array]:
+	var matrix: Array[PackedFloat64Array] = _normiere(rollen, ausgangsfaktoren(daemonen, konter_stark, konter_schwach))
+	if matrix.is_empty():
+		push_error("Die Konterfaktoren für %s lassen sich nicht normieren." % [rollen])
+	return matrix
+
+
+static func _normiere(rollen: Array[String], basis: Array) -> Array[PackedFloat64Array]:
+	var matrix: Array[PackedFloat64Array] = []
+	var n: int = rollen.size()
+	for rolle in rollen:
+		var zeile := PackedFloat64Array()
+		for ziel in rollen:
+			zeile.append(basis[ROLLEN.find(rolle)][ROLLEN.find(ziel)])
+		matrix.append(zeile)
+	for schritt in 64:
+		var spalten := PackedFloat64Array()
+		spalten.resize(n)
+		var fehler: float = 0.0
+		for zeile in matrix:
+			var summe: float = 0.0
+			for faktor in zeile:
+				summe += faktor
+			fehler = maxf(fehler, absf(summe - n))
+			for j in n:
+				zeile[j] *= n / summe
+				spalten[j] += zeile[j]
+		for j in n:
+			fehler = maxf(fehler, absf(spalten[j] - n))
+			for zeile in matrix:
+				zeile[j] *= n / spalten[j]
+		if fehler < 1e-12:
+			return matrix
+	return []
 
 
 ## Auch die längste schleifenfreie Route muss als Anzahl Tage in einen
@@ -442,6 +541,9 @@ func setze(zuweisungen: String) -> String:
 	if not fehler.is_empty():
 		return fehler
 	fehler = _pruefe_geisterwerte(aenderungen)
+	if not fehler.is_empty():
+		return fehler
+	fehler = pruefe_gesinnung(aenderungen)
 	if not fehler.is_empty():
 		return fehler
 	if aenderungen.get("durchbruch_dauer", durchbruch_dauer) < 1:
@@ -485,8 +587,10 @@ func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]
 				return "%s braucht einen Faktor über 0, nicht %s." % [name_wert, text]
 			if name_wert == "reiter_tempo" and not gueltiges_tempo(zahl):
 				return "reiter_tempo braucht ein Tempo über 0, nicht %s." % text
-			if name_wert in ["reiter_erz", "brecher_schaden"] and zahl < 0.0:
+			if name_wert in ["reiter_erz", "brecher_schaden", "belagerungsdaemon_schaden", "beschuss"] and zahl < 0.0:
 				return "%s braucht eine Menge ab 0, nicht %s." % [name_wert, text]
+			if name_wert in ["werkstatt_erz", "katapult_erz"] and zahl <= ERZ_TOLERANZ:
+				return "%s braucht einen positiven Erzpreis." % name_wert
 			aenderungen[name_wert] = zahl
 		TYPE_INT:
 			if not text.is_valid_int():
@@ -558,6 +662,16 @@ func _pruefe_ausruestungswerte(aenderungen: Dictionary[String, Variant]) -> Stri
 
 
 func _pruefe_mischungswerte(aenderungen: Dictionary[String, Variant]) -> String:
+	if aenderungen.has("konter_stark") or aenderungen.has("konter_schwach") or aenderungen.has("belagerung"):
+		var stark: float = aenderungen.get("konter_stark", konter_stark)
+		var schwach: float = aenderungen.get("konter_schwach", konter_schwach)
+		if not is_finite(stark + schwach):
+			return "Die Summe der Konterfaktoren ist zu groß."
+		var rollen: Array[String] = aktive_rollen(aenderungen)
+		if rollen.size() > KERNROLLEN.size():
+			for daemonen: bool in [true, false]:
+				if _normiere(rollen, ausgangsfaktoren(daemonen, stark, schwach)).is_empty():
+					return "Die Konterfaktoren lassen sich nicht normieren."
 	var anteil: float = aenderungen.get("leitrolle_anteil", leitrolle_anteil)
 	var streuung: float = aenderungen.get("leitrolle_streuung", leitrolle_streuung)
 	if streuung < 0.0:
@@ -596,6 +710,16 @@ func _pruefe_gefangenenwerte(aenderungen: Dictionary[String, Variant]) -> String
 	return ""
 
 
+func pruefe_gesinnung(aenderungen: Dictionary[String, Variant] = {}) -> String:
+	for name_wert: String in ["gesinnung_kirche", "gesinnung_schutz", "gesinnung_rettung", "gesinnung_durchbruch", "rueckhalt_gewinn"]:
+		var wert: float = aenderungen.get(name_wert, get(name_wert))
+		if not is_finite(wert) or wert < 0.0 or wert > 100.0:
+			return "%s braucht einen Wert von 0 bis 100." % name_wert
+		if name_wert == "gesinnung_kirche" and wert >= GEWINNSCHWELLE:
+			return "gesinnung_kirche muss unter der Gewinnschwelle liegen."
+	return ""
+
+
 func _pruefe_geisterwerte(aenderungen: Dictionary[String, Variant]) -> String:
 	for chance: float in aenderungen.get("offizier_chance", offizier_chance):
 		if chance < 0.0 or chance > 1.0:
@@ -613,6 +737,10 @@ func _pruefe_geisterwerte(aenderungen: Dictionary[String, Variant]) -> String:
 ## Liefert false bei unbekanntem Namen.
 func schalte_ab(name_regel: String) -> bool:
 	match name_regel:
+		"belagerung":
+			belagerung = false
+		"gesinnung":
+			gesinnung = false
 		"geister":
 			geister = false
 		"siedlungen":

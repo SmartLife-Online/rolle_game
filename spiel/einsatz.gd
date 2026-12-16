@@ -34,8 +34,8 @@ var halte_dauer: float = 0.0
 var gehalten: float = 0.0
 ## Nummer der letzten Welle, die beim Halten kam.
 var halte_welle: int = 0
-## Mischung des Heers, das beim Halten kommt: Anteil je Rolle (SimWerte.ROLLEN),
-## geprüft mit Front.pruefe_mischung(). Leer: Die Wellen kommen ungewichtet.
+## Anteil je Kernrolle nach Zusammenfassen der Ersatzarten.
+## Leer: Die Wellen kommen ungewichtet.
 var halte_mischung: Dictionary[String, float] = {}
 
 ## So weit darf eine Stückzahl unter einer ganzen Zahl liegen und zählt doch
@@ -137,7 +137,7 @@ func _halte(delta: float, abstand: float, imps: int, brecher_jede: int, hexer_je
 		var stueck: Dictionary[String, int] = {"schnelle": imps, "fussvolk": 1 if mit_brecher else 0, "fernkampf": 1 if mit_hexer else 0}
 		for rolle: String in halte_mischung:
 			var rest: float = _halte_rest.get(rolle, 0.0)
-			var menge: float = rest + stueck[rolle] * halte_mischung[rolle] * SimWerte.ROLLEN.size()
+			var menge: float = rest + stueck[rolle] * halte_mischung[rolle] * SimWerte.KERNROLLEN.size()
 			stueck[rolle] = floori(menge + STUECK_TOLERANZ)
 			# Nie unter 0: Hat die Toleranz aufgerundet, bliebe sonst ein
 			# negativer Rest, und die nächste Welle bekäme -1 Gegner.

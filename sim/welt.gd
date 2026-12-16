@@ -24,7 +24,7 @@ const URSACHEN_IM_BERICHT: int = 3
 ## Ein Lagebild nennt je Abschnitt Verteidigung und Zustand, ab dieser Stelle
 ## folgt die Stärke der eigenen Trupps je Rolle (SimWerte.ROLLEN).
 const LAGEBILD_ROLLEN: int = 2
-const LAGEBILD_WERTE: int = LAGEBILD_ROLLEN + 3
+const LAGEBILD_WERTE: int = LAGEBILD_ROLLEN + 6
 
 
 ## Ausgang eines gespielten Einsatzes, wie ihn das Spiel meldet.
@@ -81,6 +81,10 @@ var erz_ertrag: float = 0.0
 var erz_bau: float = 0.0
 var erz_reparatur: float = 0.0
 var erz_reiter: float = 0.0
+var werkstatt: bool = false
+var erz_werkstatt: float = 0.0
+var erz_katapulte: float = 0.0
+var katapulte_fertig: int = 0
 ## In Basis und Siedlungen verfügbare Trupps. Der Bot weist neue Trupps sofort zu.
 var reserve_einheiten: int:
 	set(_wert):
@@ -96,6 +100,9 @@ var produktion_art: String = ""
 var produktion_sammelpunkt: String = ""
 var produktion_herkunft: String = ""
 var abbrueche: Array[String] = []
+## Tatsächliche Kosten je Erstgewinn und Versorgung aus dem Kirchendorf über die Welt.
+var gewinnkosten: Dictionary[String, float] = {}
+var versorgung_kirchendorf: float = 0.0
 var rueckhalt: float
 var gerettete: float = 0.0
 var verlorene: float = 0.0
@@ -147,6 +154,8 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	stufe = account_stufe
 	profil = werte.profile[profil_name]
 	front = Front.new(werte)
+	for ort in front.gewinntag:
+		gewinnkosten[ort] = 0.0
 	held = SimHeld.new(werte, profil)
 	var fuersten: Array = Fuerst.PERSOENLICHKEITEN.keys()
 	var kirchen: Array = Kirche.PERSOENLICHKEITEN.keys()
@@ -164,6 +173,8 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 			"tiefe_1", "tiefe_2", "tiefe_3", "durchbrueche_geschlossen", "gegenstaende", "portal_tage", "offiziere"]:
 		statistik[schluessel] = 0
 	var fehler: String = werte.pruefe_gefangene()
+	if fehler.is_empty():
+		fehler = werte.pruefe_gesinnung()
 	if not fehler.is_empty():
 		push_error("Die Welt beginnt nicht: %s" % fehler)
 		ende = "werte"
@@ -253,13 +264,14 @@ func beende_tag() -> String:
 
 
 ## Ein Spieltag: Marsch, Entscheidungen von Fürst und Kirche, Schlacht, Versorgung und Evakuierung.
-func tag_vergeht() -> void:
+func tag_vergeht(erfolgreich_verteidigt: Front.Abschnitt = null) -> void:
 	if spieler != null and spieler.frontvariante == Bot.FAUL:
 		spieler.bauauftrag(self)
 	if spieler != null:
 		spieler.haltung_setzen(self)
 	front.ereignisse.clear()
 	front.marschiere()
+	front.beschiesse_aufmarsch()
 	fuerst.handle(self)
 	kirche.tag(self)
 	verschleppte_heute = 0.0
@@ -280,11 +292,15 @@ func tag_vergeht() -> void:
 			verlorene += menschen
 			_verschleppe(menschen, abschnitt.ort)
 	if not gefallene.is_empty():
-		_linien_fallen(gefallene)
+		_linien_fallen(gefallene, tag + 1)
 	if ende.is_empty():
-		_versorgen_und_evakuieren()
+		_versorgen_und_evakuieren(null if erfolgreich_verteidigt in gefallene else erfolgreich_verteidigt)
 		if werte.befestigungen:
 			_mauern_am_abend()
+	elif werte.siedlungen and werte.gesinnung:
+		# Der letzte Kampftag hat keine Evakuierung oder Produktion mehr.
+		for abschnitt in front.abschnitte:
+			_gesinnung(abschnitt, 0.0)
 	_lagebild_merken()
 	verlauf_linien.append(_linien_gefallen)
 	statistik["portal_tage"] += portale_offen()
@@ -371,11 +387,11 @@ func lagebild_vor(tage: int) -> PackedFloat32Array:
 func setze_mischung(nummer: int, anteile: Dictionary) -> String:
 	if nummer < 0 or nummer >= front.abschnitte.size():
 		return "Es gibt keinen Abschnitt %d." % nummer
-	var fehler: String = Front.pruefe_mischung(anteile)
+	var fehler: String = front.pruefe_mischung(anteile)
 	if not fehler.is_empty():
 		return fehler
 	var mischung: Dictionary[String, float] = front.abschnitte[nummer].mischung
-	for rolle in SimWerte.ROLLEN:
+	for rolle in front.rollen:
 		mischung[rolle] = anteile[rolle]
 	return ""
 
@@ -389,26 +405,104 @@ func reserve_trupps() -> Array[Trupp]:
 
 
 func hat_produktion() -> bool:
-	return not werte.siedlungen or front.gehalten(SimWerte.STADT)
+	return not werte.siedlungen or front.gehalten(SimWerte.STADT) or front.gehalten(SimWerte.KIRCHENDORF)
 
 
+## Welche Art eine Herkunft grundsätzlich liefert, auch für eine inzwischen pausierte Wahl.
 func liefert(ort: String, art: String) -> bool:
+	if art not in front.arten:
+		return false
+	if art == SimWerte.KATAPULTE:
+		return ort == SimWerte.BASIS
 	if not werte.siedlungen:
 		return ort == SimWerte.BASIS
-	return SimWerte.SIEDLUNGEN.has(ort) and SimWerte.ARTEN.has(art) and (art == SimWerte.REITER) == (ort == SimWerte.GESTUET)
+	if art == SimWerte.REITER:
+		return ort == SimWerte.GESTUET
+	return front.siedlungen.has(ort) and ort in [SimWerte.DORF, SimWerte.STADT, SimWerte.KIRCHENDORF]
+
+
+func kaufe_werkstatt() -> String:
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if not werte.belagerung:
+		return "Belagerung ist abgeschaltet."
+	if werkstatt:
+		return "Die Basis hat schon eine Werkstatt."
+	if werte.siedlungen and not front.gehalten(SimWerte.STADT):
+		return "Mit der eigenen Stadt ist die Werkstatt verloren."
+	if not is_finite(erz) or erz < werte.werkstatt_erz - SimWerte.ERZ_TOLERANZ:
+		return "Die Werkstatt kostet %s Erz, die Basis hat nur %s." % [werte.werkstatt_erz, erz]
+	werkstatt = true
+	erz_werkstatt = werte.werkstatt_erz
+	erz = maxf(0.0, erz - erz_werkstatt)
+	return ""
+
+
+class Angebot:
+	var art: String
+	var herkunft: String = ""
+	var versorgung: float
+	var erz: float
+	var erz_fehlt: bool = false
+	var sperrgrund: String = ""
+
+
+func _pruefe_sammelpunkt(ort: String) -> String:
+	if not ort.is_empty() and ort != produktion_sammelpunkt and not front.gehalten(ort):
+		return "Der Sammelpunkt %s ist unbekannt oder gesperrt." % ort
+	return ""
+
+
+## Ein Auftrag kann schon vor dem Ansparen der Versorgung gewählt werden.
+## Erst beim Start wird beides abgebucht. Ein verlorener Sammelpunkt bleibt
+## für bestehende Aufträge gültig, die fertigen Trupps warten dann am Ort.
+func angebot(art: String, sammelpunkt: String = "", herkunft: String = "") -> Angebot:
+	var wahl := Angebot.new()
+	wahl.art = art
+	wahl.versorgung = werte.einheit_kosten
+	wahl.erz = werte.erzkosten(art)
+	wahl.sperrgrund = _pruefe_sammelpunkt(sammelpunkt)
+	if not wahl.sperrgrund.is_empty():
+		return wahl
+	if not SimWerte.ARTEN.has(art):
+		wahl.sperrgrund = "Unbekannte Art: %s." % art
+	elif art not in front.arten:
+		wahl.sperrgrund = "Die Art %s ist abgeschaltet." % art
+	elif art == SimWerte.KATAPULTE and not werkstatt:
+		wahl.sperrgrund = "Mit der eigenen Stadt ist die Werkstatt verloren." if werte.siedlungen and not front.gehalten(SimWerte.STADT) \
+				else "Katapulte brauchen eine Werkstatt in der Basis."
+	elif not is_finite(erz):
+		wahl.sperrgrund = "Ungültiger Erzvorrat der Basis."
+	elif not herkunft.is_empty() and not liefert(herkunft, art):
+		wahl.sperrgrund = "%s liefert die gewählte Art nicht." % herkunft
+	elif not herkunft.is_empty() and not front.gehalten(herkunft):
+		wahl.sperrgrund = "%s gehört der Kirche." % herkunft if front.verblieben(herkunft) else "%s ist verloren." % herkunft
+	else:
+		wahl.herkunft = herkunft if not herkunft.is_empty() else _automatische_herkunft(art, sammelpunkt)
+		if wahl.herkunft.is_empty():
+			wahl.sperrgrund = "Ohne Gestüt gibt es keine Reiter mehr." if art == SimWerte.REITER \
+					else "Keine geeignete Siedlung erreicht den Sammelpunkt."
+		elif erz < wahl.erz - SimWerte.ERZ_TOLERANZ:
+			wahl.erz_fehlt = true
+			wahl.sperrgrund = "Ein Trupp dieser Art kostet %s Erz, die Basis hat nur %s." % [wahl.erz, erz]
+	return wahl
 
 
 func herkunft_fuer(art: String) -> String:
-	if not produktion_herkunft.is_empty():
-		return produktion_herkunft if front.gehalten(produktion_herkunft) and liefert(produktion_herkunft, art) else ""
-	if not werte.siedlungen:
+	return angebot(art, produktion_sammelpunkt, produktion_herkunft).herkunft
+
+
+func _automatische_herkunft(art: String, sammelpunkt: String) -> String:
+	if art == SimWerte.KATAPULTE or not werte.siedlungen:
 		return SimWerte.BASIS
-	var ziel: String = produktion_sammelpunkt
+	if art == SimWerte.REITER:
+		return SimWerte.GESTUET if front.gehalten(SimWerte.GESTUET) else ""
+	var ziel: String = sammelpunkt
 	if not front.gehalten(ziel):
 		ziel = front.abschnitte[0].ort
 	var beste: String = ""
 	var minimum: int = 0
-	for ort in SimWerte.SIEDLUNGEN:
+	for ort in front.siedlungen:
 		if not liefert(ort, art) or not front.gehalten(ort):
 			continue
 		var weg: Array[String] = front.weg(ort, ziel)
@@ -436,21 +530,20 @@ func herkunft_fuer(art: String) -> String:
 func waehle_produktion(art: String, sammelpunkt: String = "", herkunft: String = "") -> String:
 	if not ende.is_empty():
 		return "Die Welt ist beendet."
-	if not art.is_empty() and not SimWerte.ARTEN.has(art):
-		return "Unbekannte Art: %s." % art
-	if sammelpunkt != produktion_sammelpunkt and not sammelpunkt.is_empty() and not front.gehalten(sammelpunkt):
-		return "Der Sammelpunkt %s ist unbekannt oder gesperrt." % sammelpunkt
-	if not herkunft.is_empty():
-		if art.is_empty():
+	var fehler: String = _pruefe_sammelpunkt(sammelpunkt)
+	if not fehler.is_empty():
+		return fehler
+	var pausiert: bool = not herkunft.is_empty() and herkunft == produktion_herkunft \
+			and not front.gehalten(herkunft) and liefert(herkunft, art)
+	if art.is_empty():
+		if not herkunft.is_empty():
 			return "Eine feste Herkunft braucht eine Art."
-		if not liefert(herkunft, art):
-			return "%s liefert die gewählte Art nicht." % herkunft
-		if herkunft != produktion_herkunft and not front.gehalten(herkunft):
-			return "Die Herkunft %s ist verloren." % herkunft
-	if not hat_produktion():
+	elif art != produktion_art or herkunft != produktion_herkunft:
+		var wahl: Angebot = angebot(art, sammelpunkt, herkunft)
+		if not wahl.sperrgrund.is_empty() and not pausiert and not (art == produktion_art and wahl.erz_fehlt):
+			return wahl.sperrgrund
+	if not hat_produktion() and not pausiert and (spieler == null or not art.is_empty()):
 		return "Keine Produktion möglich. Stadt und Gestüt sind verloren."
-	if art != produktion_art and not art.is_empty() and not bezahlbar(art):
-		return "Ein Trupp dieser Art kostet %s Erz, die Basis hat nur %s." % [werte.erzkosten(art), erz]
 	produktion_herkunft = herkunft
 	produktion_art = art
 	produktion_sammelpunkt = sammelpunkt
@@ -460,33 +553,43 @@ func waehle_produktion(art: String, sammelpunkt: String = "", herkunft: String =
 ## Die Art, mit der die nächste Produktion beginnt: die gewählte oder reihum die
 ## nächste, die das Erz der Basis bezahlt. Leer, solange die gewählte zu teuer ist.
 func naechste_art() -> String:
+	var wahl: Angebot = naechstes_angebot()
+	return wahl.art if wahl.sperrgrund.is_empty() else ""
+
+
+func naechstes_angebot() -> Angebot:
 	if not produktion_art.is_empty():
-		return produktion_art if bezahlbar(produktion_art) and not herkunft_fuer(produktion_art).is_empty() else ""
-	var arten: Array = SimWerte.ARTEN.keys()
+		return angebot(produktion_art, produktion_sammelpunkt, produktion_herkunft)
+	var arten: Array[String] = front.arten
+	var wahl: Angebot
 	for i in arten.size():
 		var art: String = arten[(_produktion_folge + i) % arten.size()]
-		if bezahlbar(art) and not herkunft_fuer(art).is_empty():
-			return art
-	return ""
+		wahl = angebot(art, produktion_sammelpunkt)
+		if wahl.sperrgrund.is_empty():
+			break
+	return wahl
 
 
 ## Abgebrochene Aufträge und Gründe für eine Pause oder wartende Trupps.
 func produktion_meldung() -> String:
 	var meldungen: PackedStringArray = []
 	for ort in abbrueche:
-		meldungen.append("Produktion abgebrochen, weil %s verloren ist." % ort)
+		if ort == SimWerte.BASIS:
+			meldungen.append("Katapultauftrag abgebrochen, weil mit der Stadt die Werkstatt verloren ist.")
+		else:
+			meldungen.append("Produktion abgebrochen, weil %s verloren ist." % ort)
 	if not werte.versorgung_aktiv or not ende.is_empty():
 		return " ".join(meldungen)
 	if not hat_produktion():
 		meldungen.append("Keine Produktion möglich. Stadt und Gestüt sind verloren. Ohne Gestüt gibt es keine Reiter mehr.")
+		if not produktion_herkunft.is_empty():
+			meldungen.append(naechstes_angebot().sperrgrund)
 		return " ".join(meldungen)
-	if not produktion_herkunft.is_empty() and not front.gehalten(produktion_herkunft):
-		meldungen.append("Die Produktion pausiert. %s ist verloren." % produktion_herkunft)
-	elif naechste_art().is_empty() and (produktion_art.is_empty() or bezahlbar(produktion_art)):
-		meldungen.append("Die Produktion pausiert. Keine geeignete Siedlung erreicht den Sammelpunkt.")
-	elif not produktion_art.is_empty() and not bezahlbar(produktion_art):
-		meldungen.append("Die Produktion pausiert: Ein Trupp der gewählten Art kostet %s Erz, die Basis hat nur %s." % [
-				werte.erzkosten(produktion_art), erz])
+	var wahl: Angebot = naechstes_angebot()
+	if wahl.erz_fehlt:
+		meldungen.append("Die Produktion pausiert: Ein Trupp der gewählten Art kostet %s Erz, die Basis hat nur %s." % [wahl.erz, erz])
+	elif not wahl.sperrgrund.is_empty():
+		meldungen.append("Die Produktion pausiert. " + wahl.sperrgrund)
 	if not produktion_sammelpunkt.is_empty() and not front.gehalten(produktion_sammelpunkt):
 		meldungen.append("Der Sammelpunkt %s ist verloren: Neue Trupps warten am Herkunftsort, bis ein neuer gewählt ist." % produktion_sammelpunkt)
 	return " ".join(meldungen)
@@ -497,33 +600,44 @@ func laufende_produktion() -> Array[Dictionary]:
 	return _produktion.duplicate(true)
 
 
-func _pruefe_mauer(ort: String) -> String:
+func _pruefe_bauort(ort: String) -> String:
 	if not ende.is_empty():
 		return "Die Welt ist beendet."
 	if not werte.befestigungen:
-		return "Mauern sind abgeschaltet."
+		return "Befestigungen sind abgeschaltet."
 	if not front.mauern.has(ort) or not front.gehalten(ort):
 		return "%s ist keine gehaltene Linie." % ort
 	return ""
 
 
 func baue_mauer(ort: String) -> String:
-	var fehler: String = _pruefe_mauer(ort)
+	return _baue(ort, false)
+
+
+func baue_stellung(ort: String) -> String:
+	return _baue(ort, true)
+
+
+func _baue(ort: String, stellung: bool) -> String:
+	var fehler: String = _pruefe_bauort(ort)
 	if not fehler.is_empty():
 		return fehler
-	var mauer: Front.Mauer = front.mauern[ort]
-	if mauer.bautage > 0:
-		return "An dieser Linie läuft bereits ein Bau."
-	if mauer.stufe == werte.mauer_kosten.size():
-		return "Die Mauer hat schon die höchste Stufe."
-	var kosten: int = werte.mauer_kosten[mauer.stufe]
+	if stellung and not werte.belagerung:
+		return "Belagerung ist abgeschaltet."
+	var bau: Front.Befestigung = front.stellungen[ort] if stellung else front.mauern[ort]
+	var name_bau: String = "Geschützstellung" if stellung else "Mauer"
+	if bau.bautage > 0:
+		return "Die %s wird bereits gebaut." % name_bau
+	if bau.stufe == werte.mauer_kosten.size():
+		return "Die %s hat schon die höchste Stufe." % name_bau
+	var kosten: int = werte.mauer_kosten[bau.stufe]
 	if not is_finite(erz):
 		return "Ungültiger Erzvorrat der Basis."
 	if erz < kosten - SimWerte.ERZ_TOLERANZ:
-		return "Die Mauer kostet %d Erz, die Basis hat nur %s." % [kosten, erz]
+		return "Die %s kostet %d Erz, die Basis hat nur %s." % [name_bau, kosten, erz]
 	erz = maxf(0.0, erz - kosten)
 	erz_bau += kosten
-	mauer.bautage = SimWerte.MAUER_TAGE
+	bau.bautage = SimWerte.MAUER_TAGE
 	return ""
 
 
@@ -544,44 +658,48 @@ func setze_haltung(ort: String, haltung: String) -> String:
 
 
 func setze_reparatur(ort: String, aktiv: bool) -> String:
-	var fehler: String = _pruefe_mauer(ort)
+	var fehler: String = _pruefe_bauort(ort)
 	if not fehler.is_empty():
 		return fehler
 	front.mauern[ort].reparatur = aktiv
 	return ""
 
 
-func tausche_platz(ort: String, platz: int, trupp: Trupp) -> String:
-	var fehler: String = _pruefe_mauer(ort)
+func tausche_platz(ort: String, platz: int, trupp: Trupp, stellung: bool = false) -> String:
+	var fehler: String = _pruefe_bauort(ort)
 	if not fehler.is_empty():
 		return fehler
-	var mauer: Front.Mauer = front.mauern[ort]
-	if platz < 0 or platz >= mauer.besatzung.size():
-		return "Kein besetzter Mauerplatz mit Nummer %d." % platz
-	if not trupp in front.trupps or not trupp.steht_in(ort) or not trupp.art in SimWerte.MAUER_ARTEN:
-		return "Auf die Mauer dürfen nur anwesende Soldaten und Bogenschützen."
-	if trupp in mauer.besatzung:
-		return "Dieser Trupp besetzt schon einen Mauerplatz."
-	mauer.berechtigt.erase(trupp)
-	mauer.besatzung[platz] = trupp
+	if stellung and not werte.belagerung:
+		return "Belagerung ist abgeschaltet."
+	var bau: Front.Befestigung = front.stellungen[ort] if stellung else front.mauern[ort]
+	if not trupp in front.trupps or not trupp.steht_in(ort) or not trupp.art in bau.arten():
+		return "Auf die Geschützstellung dürfen nur anwesende Katapulte." if stellung \
+				else "Auf die Mauer dürfen nur anwesende Soldaten und Bogenschützen."
+	if platz < 0 or platz >= bau.besatzung.size():
+		return "Kein besetzter Platz mit Nummer %d." % platz
+	if trupp in bau.besatzung:
+		return "Dieser Trupp besetzt schon einen Platz."
+	front.mauern[ort].berechtigt.erase(trupp)
+	bau.besatzung[platz] = trupp
 	return ""
 
 
-## Erst zahlt die Produktion ihren Reiteraufpreis. Danach reparieren wir
+## Erst zahlt die Produktion ihre Aufpreise. Danach reparieren wir
 ## in Kartenreihenfolge und schließen den Bautag mit der bisherigen Stufe ab.
 func _mauern_am_abend() -> void:
 	for ort in front.mauern:
 		var mauer: Front.Mauer = front.mauern[ort]
-		if mauer.stufe > 0 and mauer.reparatur:
-			var fehlend: float = 100.0 - mauer.zustand
-			var kosten: float = minf(floorf(erz + SimWerte.ERZ_TOLERANZ), floorf(fehlend / SimWerte.REPARATUR_JE_ERZ))
-			erz = maxf(0.0, erz - kosten)
-			erz_reparatur += kosten
-			mauer.zustand += kosten * SimWerte.REPARATUR_JE_ERZ
-		if mauer.bautage > 0:
-			mauer.bautag()
-			if mauer.bautage == 0:
-				front.besetze(ort)
+		for bau: Front.Befestigung in [mauer, front.stellungen[ort]]:
+			if bau.stufe > 0 and mauer.reparatur:
+				var fehlend: float = 100.0 - bau.zustand
+				var kosten: float = minf(floorf(erz + SimWerte.ERZ_TOLERANZ), floorf(fehlend / SimWerte.REPARATUR_JE_ERZ))
+				erz = maxf(0.0, erz - kosten)
+				erz_reparatur += kosten
+				bau.zustand += kosten * SimWerte.REPARATUR_JE_ERZ
+			if bau.bautage > 0:
+				bau.bautag()
+				if bau.bautage == 0:
+					front.besetze(ort)
 
 
 ## Nur für die Referenz mit --ohne befestigungen.
@@ -648,6 +766,7 @@ func ziehe(trupps: Array[Trupp], ziel: String) -> String:
 		if front.mauern.has(start):
 			front.mauern[start].berechtigt.erase(trupp)
 			front.mauern[start].besatzung.erase(trupp)
+			front.stellungen[start].besatzung.erase(trupp)
 		if werte.reisezeit:
 			trupp.weg = route.duplicate()
 		else:
@@ -837,10 +956,6 @@ func _ist_menge(wert: float) -> bool:
 	return is_finite(wert) and wert >= 0.0
 
 
-func bezahlbar(art: String) -> bool:
-	return SimWerte.ARTEN.has(art) and erz >= werte.erzkosten(art) - SimWerte.ERZ_TOLERANZ
-
-
 func _regenerationstag() -> void:
 	bericht.clear()
 	held.regeneration -= 1
@@ -874,7 +989,7 @@ func _verteidigen(abschnitt: Front.Abschnitt, gespielt: Ausgang) -> void:
 	var ausgang: String = gespielt.art if gespielt != null else _wuerfle_ausgang(0)
 	abschnitt.held_heute = held.verteidigungsstaerke() * (0.5 if ausgang == "tod" else 1.0)
 	held.verteidigt = abschnitt.nummer
-	tag_vergeht()
+	tag_vergeht(abschnitt if ausgang == "erfolg" else null)
 	abschnitt.held_heute = 0.0
 	held.verteidigt = -1
 	if not ende.is_empty():
@@ -1116,7 +1231,7 @@ func _finde_offizier(tiefe: int) -> void:
 	statistik["offiziere"] += 1
 
 
-func _linien_fallen(gefallene: Array[Front.Abschnitt]) -> void:
+func _linien_fallen(gefallene: Array[Front.Abschnitt], falltag: int = tag) -> void:
 	var orte: Array[String] = []
 	# Auch bei mehreren Fällen und einem vorzeitigen Ende am Thron gehen alle Mauern
 	# verloren, und der Offizier jeder Linie kommt wieder in Ketten.
@@ -1124,6 +1239,9 @@ func _linien_fallen(gefallene: Array[Front.Abschnitt]) -> void:
 		front.melde("fall", abschnitt.ort)
 		if front.mauern[abschnitt.ort].stufe > 0:
 			front.melde("mauer", abschnitt.ort, front.mauern[abschnitt.ort].stufe)
+		if front.stellungen[abschnitt.ort].stufe > 0:
+			front.melde("stellung", abschnitt.ort, front.stellungen[abschnitt.ort].stufe)
+		front.stellungen[abschnitt.ort].zerstoere()
 		front.messende(abschnitt)
 		front.mauern[abschnitt.ort].haltung = SimWerte.FELD
 		front.mauern[abschnitt.ort].zerstoere()
@@ -1132,26 +1250,34 @@ func _linien_fallen(gefallene: Array[Front.Abschnitt]) -> void:
 			front.melde("offizier", abschnitt.ort, gefesselt.nummer)
 	for abschnitt in gefallene:
 		orte.append(abschnitt.ort)
-		if werte.siedlungen and abschnitt.nummer == 0:
-			for ort in SimWerte.SIEDLUNGEN:
-				if SimWerte.SIEDLUNGEN[ort] != abschnitt.ort:
+		if werte.siedlungen:
+			for ort in front.siedlungen:
+				if SimWerte.SIEDLUNGEN[ort] != abschnitt.ort or not front.verblieben(ort):
 					continue
-				if front.gehalten(ort):
-					front.melde("siedlung", ort)
+				front.verlusttag[ort] = falltag
+				front.melde("siedlung", ort)
 				orte.append(ort)
 				# Wartende teilen den Rückzug der Linie, auch am Thron.
 				for trupp in front.trupps:
 					if trupp.ort == ort and trupp.marsch_tage == 0 and trupp.rueckweg == 0.0:
 						trupp.ankommen(abschnitt.ort)
-				for i in range(_produktion.size() - 1, -1, -1):
-					if _produktion[i]["herkunft"] == ort:
-						_produktion.remove_at(i)
-						if ort not in abbrueche:
-							abbrueche.append(ort)
-		_verbuche_fall(abschnitt)
-		if not ende.is_empty():
+				_abbrechen(ort)
+				if ort == SimWerte.STADT and werkstatt:
+					werkstatt = false
+					_abbrechen(SimWerte.BASIS)
+		if ende.is_empty():
+			_verbuche_fall(abschnitt)
+		if not ende.is_empty() and not (werte.siedlungen and werte.gesinnung):
 			break
 	front.sperre(orte)
+
+
+func _abbrechen(ort: String) -> void:
+	for i in range(_produktion.size() - 1, -1, -1):
+		if _produktion[i]["herkunft"] == ort:
+			_produktion.remove_at(i)
+			if ort not in abbrueche:
+				abbrueche.append(ort)
 
 
 func _verbuche_fall(abschnitt: Front.Abschnitt) -> void:
@@ -1215,16 +1341,53 @@ func ertrag(ort: String) -> float:
 		return 0.0
 	if not werte.versorgung_aktiv or not front.gehalten(ort):
 		return 0.0
-	return SimWerte.ERTRAG[ort] * _kirchenfaktor()
+	var anteil: float = front.siedlungen[ort].gesinnung / 100.0 if werte.gesinnung else 1.0
+	return SimWerte.ERTRAG[ort] * anteil * _kirchenfaktor()
 
 
 func _kirchenfaktor() -> float:
 	return werte.versorgung_bei_misstrauen if rueckhalt < werte.rueckhalt_schwelle else 1.0
 
 
-func _versorgen_und_evakuieren() -> void:
+## Erst nach dem Linienfall steht fest, welche Orte noch geschützt sind.
+## Die Durchbruchsmeldung nennt auch nach einem Rückzug die ursprüngliche Linie.
+func _gesinnung(abschnitt: Front.Abschnitt, zusaetzlich: float) -> void:
+	var durchbrueche: int = 0
+	var linie: String = abschnitt.ort
+	for ereignis in front.ereignisse:
+		if ereignis["art"] == "durchbruch" and ereignis["ort"] in SimWerte.LINIEN[abschnitt.nummer]:
+			durchbrueche += 1
+			linie = ereignis["ort"]
+	var vorher: float = abschnitt.gesinnung
+	var schutz: float = abschnitt.schutz * werte.gesinnung_schutz
+	var rettung: float = zusaetzlich * werte.gesinnung_rettung
+	var abzug: float = durchbrueche * werte.gesinnung_durchbruch
+	abschnitt.gesinnung = clampf(vorher + schutz + rettung - abzug, 0.0, 100.0)
+	var melden: bool = durchbrueche > 0 or zusaetzlich > 0.0
+	if not melden and abschnitt.gesinnung < SimWerte.GEWINNSCHWELLE:
+		return
+	var orte: PackedStringArray = []
+	for ort in front.siedlungen:
+		if front.siedlungen[ort] == abschnitt and front.verblieben(ort):
+			orte.append(ort)
+	if melden:
+		front.melde("gesinnung", linie, abschnitt.gesinnung - vorher)
+		front.ereignisse[-1].merge({"siedlungen": orte, "schutz": schutz, "rettung": rettung,
+				"zusaetzlich": zusaetzlich, "durchbrueche": durchbrueche, "abzug": abzug})
+	if abschnitt.nummer == 0 or abschnitt.gesinnung < SimWerte.GEWINNSCHWELLE:
+		return
+	for ort in orte:
+		if front.gewinntag[ort] == 0:
+			front.gewinntag[ort] = tag + 1
+			gewinnkosten[ort] = minf(rueckhalt, werte.rueckhalt_gewinn)
+			rueckhalt -= gewinnkosten[ort]
+			front.melde("gewinn", ort, gewinnkosten[ort])
+
+
+func _versorgen_und_evakuieren(erfolg: Front.Abschnitt) -> void:
 	var einnahme: float = 0.0
 	var gerettet_heute: float = 0.0
+	var zusaetzlich: float = 0.0
 	for abschnitt in front.abschnitte:
 		if abschnitt.gefallen:
 			continue
@@ -1232,14 +1395,22 @@ func _versorgen_und_evakuieren() -> void:
 			einnahme += werte.versorgung_je_abschnitt * werte.gebiet_anteil[abschnitt.linie]
 		var rate: float = werte.evakuierung_je_tag * (werte.evakuierung_mit_held if held.verteidigt == abschnitt.nummer else 1.0)
 		var menschen: float = abschnitt.bevoelkerung * minf(1.0, rate)
+		if abschnitt == erfolg:
+			zusaetzlich = maxf(0.0, menschen - abschnitt.bevoelkerung * minf(1.0, werte.evakuierung_je_tag))
 		abschnitt.bevoelkerung -= menschen
 		gerettet_heute += menschen
 	gerettete += gerettet_heute
 	rueckhalt = clampf(rueckhalt + gerettet_heute / werte.gerettete_je_rueckhalt, 0.0, 100.0)
+	if werte.siedlungen and werte.gesinnung:
+		for abschnitt in front.abschnitte:
+			_gesinnung(abschnitt, zusaetzlich if abschnitt == erfolg else 0.0)
 	if werte.versorgung_aktiv:
 		if werte.siedlungen:
-			for ort in SimWerte.SIEDLUNGEN:
-				versorgung += ertrag(ort)
+			for ort in front.siedlungen:
+				var menge: float = ertrag(ort)
+				versorgung += menge
+				if ort == SimWerte.KIRCHENDORF:
+					versorgung_kirchendorf += menge
 		else:
 			versorgung += einnahme * _kirchenfaktor()
 		# Versorgung und Erz gehen einmal beim Start ab. Ist die gewählte Art
@@ -1249,15 +1420,18 @@ func _versorgen_und_evakuieren() -> void:
 			# oder der vorige Start das letzte Erz verbrauchen.
 			if spieler != null:
 				spieler.pruefe_auftrag(self)
-			var art: String = naechste_art()
-			if art.is_empty():
+			var wahl: Angebot = naechstes_angebot()
+			if not wahl.sperrgrund.is_empty():
 				break
-			versorgung -= werte.einheit_kosten
-			erz = maxf(0.0, erz - werte.erzkosten(art))
-			erz_reiter += werte.erzkosten(art)
+			versorgung -= wahl.versorgung
+			erz = maxf(0.0, erz - wahl.erz)
+			if wahl.art == SimWerte.REITER:
+				erz_reiter += wahl.erz
+			elif wahl.art == SimWerte.KATAPULTE:
+				erz_katapulte += wahl.erz
 			if produktion_art.is_empty():
-				_produktion_folge = (SimWerte.ARTEN.keys().find(art) + 1) % SimWerte.ARTEN.size()
-			_produktion.append({"art": art, "herkunft": herkunft_fuer(art), "sammelpunkt": produktion_sammelpunkt, "tage": werte.produktion_tage})
+				_produktion_folge = (front.arten.find(wahl.art) + 1) % front.arten.size()
+			_produktion.append({"art": wahl.art, "herkunft": wahl.herkunft, "sammelpunkt": produktion_sammelpunkt, "tage": werte.produktion_tage})
 	else:
 		# Gleich viel Nachschub wie mit voller Versorgung, aber unabhängig vom
 		# gehaltenen Gebiet, als Erz der Basis.
@@ -1270,6 +1444,8 @@ func _versorgen_und_evakuieren() -> void:
 		auftrag["tage"] -= 1
 		if auftrag["tage"] <= 0:
 			_produktion.remove_at(i)
+			if auftrag["art"] == SimWerte.KATAPULTE:
+				katapulte_fertig += 1
 			var sammelpunkt: String = auftrag["sammelpunkt"]
 			# Ohne Bot und ohne Sammelpunkt zieht der Trupp zur aktiven eigenen Linie.
 			if sammelpunkt.is_empty() and spieler == null:

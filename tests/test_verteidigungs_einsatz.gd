@@ -44,9 +44,9 @@ func _werte() -> KampfWerte:
 ## die beiden anderen je 20 %.
 func _welt_mit_durchbruch(nummer: int, leit: String = "") -> Welt:
 	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
-	var anteile: Dictionary[String, float] = {}
-	for rolle in SimWerte.ROLLEN:
-		anteile[rolle] = 1.0 / SimWerte.ROLLEN.size() if leit.is_empty() else 0.6 if rolle == leit else 0.2
+	var anteile: Dictionary[String, float] = {"belagerung": 0.0}
+	for rolle in SimWerte.KERNROLLEN:
+		anteile[rolle] = 1.0 / SimWerte.KERNROLLEN.size() if leit.is_empty() else 0.6 if rolle == leit else 0.2
 	var fehler: String = welt.setze_mischung(nummer, anteile)
 	if not fehler.is_empty():
 		push_error("Die Welt nimmt die Mischung %s nicht an: %s" % [anteile, fehler])
@@ -158,7 +158,7 @@ func _teste_mischung_des_heers() -> void:
 
 	# Stelle der Art in den gezählten Wellen und ihr Name im Hinweis.
 	var arten: Dictionary[String, int] = {"schnelle": 0, "fussvolk": 1, "fernkampf": 2}
-	for leit in SimWerte.ROLLEN:
+	for leit in SimWerte.KERNROLLEN:
 		welt = _welt_mit_durchbruch(1, leit)
 		einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
 		var name_art: String = StrategieTeil.DAEMONEN_NAMEN[leit]
@@ -173,10 +173,25 @@ func _teste_mischung_des_heers() -> void:
 			pruefe(wellen == [Vector3i(2, 0, 0), Vector3i(2, 1, 0), Vector3i(3, 0, 0), Vector3i(2, 2, 0), Vector3i(3, 0, 0), Vector3i(2, 2, 1)],
 					"Es kommen ganze Gegner, der Rest je Art zählt zur nächsten Welle (%s)" % [wellen])
 
+	var folge: Array[Vector3i] = []
+	var meldung: String = ""
+	for ersatz: float in [0.0, 0.4]:
+		welt = _welt_mit_durchbruch(1)
+		var fehler: String = welt.setze_mischung(1, {"schnelle": 0.29, "fussvolk": 0.51 - ersatz,
+				"fernkampf": 0.20, "belagerung": ersatz})
+		einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+		var hinweis: String = _hinweis(einsatz)
+		var wellen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)
+		pruefe(fehler.is_empty() and einsatz.fehler.is_empty() and hinweis.ends_with("Mehr Brecher als sonst")
+				and (ersatz == 0.0 or (wellen == folge and hinweis == meldung)),
+				"Belagerungsdämonen zählen vor Hinweis, Rundung und Restübertrag als Brecher (%s)" % [wellen])
+		folge = wellen
+		meldung = hinweis
+
 	# Knapp unter einem Drittel rundet die Toleranz auf. Der Rest danach bleibt
 	# bei 0, statt negativ zu werden und einer Welle -1 Gegner zu geben.
 	welt = _welt_mit_durchbruch(1)
-	var knapp: Dictionary[String, float] = {"fussvolk": 0.333334, "schnelle": 0.333333, "fernkampf": 0.333333}
+	var knapp: Dictionary[String, float] = {"fussvolk": 0.333334, "schnelle": 0.333333, "fernkampf": 0.333333, "belagerung": 0.0}
 	var abgelehnt: String = welt.setze_mischung(1, knapp)
 	einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
 	var knappe_wellen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)

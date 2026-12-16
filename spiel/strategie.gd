@@ -31,8 +31,10 @@ const ENDE_TEXTE: Dictionary[String, String] = {
 	"sieg": "der Fürst ist besiegt",
 }
 ## Namen der eigenen Arten (SimWerte.ARTEN) und der Dämonen je Rolle (SimWerte.ROLLEN).
-const ARTEN_NAMEN: Dictionary[String, String] = {"soldaten": "Soldaten", "bogenschuetzen": "Bogenschützen", "reiter": "Reiter"}
-const DAEMONEN_NAMEN: Dictionary[String, String] = {"fussvolk": "Brecher", "schnelle": "Imps", "fernkampf": "Hexer"}
+const ARTEN_NAMEN: Dictionary[String, String] = {"soldaten": "Soldaten", "bogenschuetzen": "Bogenschützen",
+		"reiter": "Reiter", SimWerte.KATAPULTE: "Katapulte"}
+const DAEMONEN_NAMEN: Dictionary[String, String] = {"fussvolk": "Brecher", "schnelle": "Imps",
+		"fernkampf": "Hexer", "belagerung": "Belagerungsdämonen"}
 ## Wahl der Produktion: leere Art heißt reihum, leerer Sammelpunkt die aktive eigene Linie.
 const REIHUM: String = "Reihum"
 const AKTIVE_LINIE: String = "Aktive eigene Linie"
@@ -101,12 +103,14 @@ func aktualisiere() -> void:
 	_energie_held.text = "Eigene Energie des Helden: %s · Heldenstufe: %d" % [Heldenbogen.energie_text(welt.held.energie), welt.held.kraft]
 	_versorgung.text = "Versorgung: %s von %s für den Produktionsstart (Einheit fertig nach %s)" % [
 			_zahl(welt.versorgung), _zahl(welt.werte.einheit_kosten), _in_tagen(welt.werte.produktion_tage)]
-	var aufpreis: float = welt.werte.erzkosten(SimWerte.REITER)
-	if aufpreis > 0.0:
-		_versorgung.text += "\nReiter kosten beim Start zusätzlich %s Erz." % _zahl(aufpreis)
+	var reiter: Welt.Angebot = welt.angebot(SimWerte.REITER, welt.produktion_sammelpunkt)
+	if not reiter.herkunft.is_empty() and reiter.erz > 0.0:
+		_versorgung.text += "\nReiter kosten beim Start zusätzlich %s Erz." % _zahl(reiter.erz)
 	if welt.werte.siedlungen and welt.werte.versorgung_aktiv:
 		var ertraege: PackedStringArray = []
-		for ort in SimWerte.SIEDLUNGEN:
+		for ort in welt.front.siedlungen:
+			if not welt.front.jemals_eigen(ort) or (ort in SimWerte.KIRCHENSIEDLUNGEN and ort != SimWerte.KIRCHENDORF):
+				continue
 			var beitrag: String = _zahl(welt.ertrag(ort)) if welt.front.gehalten(ort) else "verloren"
 			ertraege.append("%s %s" % [ort, beitrag])
 		_versorgung.text += "\nJe Tag: " + " · ".join(ertraege)
@@ -197,6 +201,14 @@ func bericht_text() -> String:
 				text = "Linie gefallen"
 			"siedlung":
 				text = "Siedlung hinter %s verloren" % SimWerte.SIEDLUNGEN[ereignis["ort"]]
+			"gewinn":
+				text = "Siedlung gewonnen für %s Rückhalt" % _zahl(ereignis["wert"])
+			"gesinnung":
+				# Die ausführliche Tagesbilanz zeigt erst T95.
+				continue
+			"schaden", "beschuss", "stellung":
+				# Die Meldungen zur Belagerung zeigt T96.
+				continue
 			"mauer":
 				text = "Mauer der Stufe %d zerstört" % roundi(ereignis["wert"])
 			"verschleppt":
@@ -216,7 +228,7 @@ func bericht_text() -> String:
 				push_error("Unbekanntes Ereignis im Kampfbericht: %s" % ereignis)
 				text = str(ereignis)
 		zeilen.append("Tag %d · %s: %s" % [ereignis["tag"], ereignis["ort"], text])
-	return "\n".join(zeilen)
+	return "\n".join(zeilen) if not zeilen.is_empty() else "Keine neuen Ereignisse seit dem letzten Tag."
 
 
 ## Eine Zahl Menschen, gerundet, etwa „1 Mensch“ oder „50 Menschen“.
@@ -505,15 +517,15 @@ func _arten_text(trupps: Array[Trupp]) -> String:
 func _produktion_text() -> String:
 	if not welt.werte.versorgung_aktiv:
 		return ""
-	var art: String = welt.naechste_art()
+	var angebot: Welt.Angebot = welt.naechstes_angebot()
 	var ziel: String = welt.produktion_sammelpunkt
 	if ziel.is_empty():
 		ziel = "aktive eigene Linie %s" % welt.front.abschnitte[0].ort
 	var zeilen: PackedStringArray = ["Wahl: %s → %s" % [
 			"reihum" if welt.produktion_art.is_empty() else _art_name(welt.produktion_art), ziel]]
-	if not art.is_empty():
-		var kosten: float = welt.werte.erzkosten(art)
-		zeilen.append("Nächste Produktion: %s%s" % [_art_name(art), "" if kosten <= 0.0 else ", kostet %s Erz" % _zahl(kosten)])
+	if angebot.sperrgrund.is_empty():
+		zeilen.append("Nächste Produktion: %s%s" % [_art_name(angebot.art),
+				"" if angebot.erz <= 0.0 else ", kostet %s Erz" % _zahl(angebot.erz)])
 	var meldung: String = welt.produktion_meldung()
 	if not meldung.is_empty():
 		zeilen.append(meldung)
@@ -532,22 +544,28 @@ func _produktion_text() -> String:
 ## Zeigt die Wahl, die in der Welt gilt, auch nach einer Ablehnung.
 func _zeige_produktionswahl() -> void:
 	_produktion_art.select(SimWerte.ARTEN.keys().find(welt.produktion_art) + 1)
-	var laeuft: bool = welt.ende.is_empty() and welt.werte.versorgung_aktiv and welt.hat_produktion()
+	var aktiv: bool = welt.ende.is_empty() and welt.werte.versorgung_aktiv
+	var laeuft: bool = aktiv and welt.hat_produktion()
+	for art: String in SimWerte.ARTEN:
+		var wahl: Welt.Angebot = welt.angebot(art, welt.produktion_sammelpunkt)
+		var index: int = SimWerte.ARTEN.keys().find(art) + 1
+		_produktion_art.set_item_disabled(index, wahl.herkunft.is_empty())
+		_produktion_art.set_item_tooltip(index, wahl.sperrgrund)
 	_herkunft.disabled = not laeuft or welt.produktion_art.is_empty()
 	var automatisch: String = "Automatisch"
 	if laeuft and _beide_orte_verloren():
 		automatisch = "Automatisch zur aktiven Linie"
 	elif laeuft and welt.produktion_herkunft.is_empty():
-		var art: String = welt.naechste_art() if welt.produktion_art.is_empty() else welt.produktion_art
-		var ort: String = welt.herkunft_fuer(art) if not art.is_empty() else ""
+		var ort: String = welt.naechstes_angebot().herkunft
 		if not ort.is_empty():
 			automatisch += " · " + ort
 	_herkunft.set_item_text(0, automatisch)
 	for i in range(1, _herkuenfte.size()):
 		var ort: String = _herkuenfte[i]
-		var gehalten: bool = welt.front.gehalten(ort)
-		_herkunft.set_item_text(i, ort if gehalten else ort + " · verloren")
-		_herkunft.set_item_disabled(i, not gehalten or not welt.liefert(ort, welt.produktion_art))
+		var wahl: Welt.Angebot = welt.angebot(welt.produktion_art, welt.produktion_sammelpunkt, ort)
+		var zusatz: String = "" if welt.front.gehalten(ort) else (" · Kirche" if welt.front.verblieben(ort) else " · verloren")
+		_herkunft.set_item_text(i, ort + zusatz)
+		_herkunft.set_item_disabled(i, not wahl.sperrgrund.is_empty() and not wahl.erz_fehlt)
 	_herkunft.select(_herkuenfte.find(welt.produktion_herkunft))
 	for i in _sammelpunkte.size():
 		var ort: String = _sammelpunkte[i]
@@ -562,7 +580,7 @@ func _zeige_produktionswahl() -> void:
 		gewaehlt = _sammelpunkte.size() - 1
 	_sammelpunkt.select(gewaehlt)
 	_produktion_art.disabled = not laeuft
-	_sammelpunkt.disabled = not laeuft
+	_sammelpunkt.disabled = not (laeuft or (aktiv and not welt.produktion_herkunft.is_empty()))
 
 
 ## Sind beide Orte gefallen, würde jede einzelne Änderung am jeweils anderen scheitern.
@@ -742,7 +760,9 @@ func _baue() -> void:
 	_herkunft.fit_to_longest_item = false
 	_herkunft.tooltip_text = "Siedlung der Produktion. Bei Reihum wählt die Welt vor jedem Start."
 	_herkunft.add_item("Automatisch")
-	for ort in SimWerte.SIEDLUNGEN:
+	for ort in welt.front.siedlungen:
+		if not welt.liefert(ort, SimWerte.SOLDATEN) and not welt.liefert(ort, SimWerte.REITER):
+			continue
 		_herkuenfte.append(ort)
 		_herkunft.add_item(ort)
 	_herkunft.item_selected.connect(_produktion_gewaehlt)

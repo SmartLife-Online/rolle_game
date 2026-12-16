@@ -942,6 +942,13 @@ Befreiungen senken die Zahl neuer Portale um 21 bis 23 % und die Zahl gleichzeit
 | 7001 | 39,054 | 4,127 | 39 % | 22,44 % | 34,73 % | 0,7 % | 9,0 % |
 | 20001 | 38,385 | 4,112 | 38 % | 21,90 % | 31,72 % | 0,4 % | 9,5 % |
 
+Siegquoten der beiden anderen Fronten, stark/gemischt, in der Reihenfolge 1 / 7001 / 20001.
+
+| Front | Sieg 0 | Sieg 8 |
+|---|---|---|
+| faul | 0,0 / 0,0 / 0,0 % | 0,0 / 0,0 / 0,1 % |
+| kontert | 0,5 / 0,7 / 0,2 % | 6,6 / 7,3 / 7,0 % |
+
 **Frontziele.** Mittel/gemischt auf Stufe 0. Linienpunkte je vorbereitetem Sturm bei „kontert“ gegenüber allen Stürmen bei „faul“.
 
 | Seed | Tage kontert | Tage faul | Vorsprung | Punkte kontert | Punkte faul | Anteil |
@@ -973,3 +980,262 @@ Befreiungen senken die Zahl neuer Portale um 21 bis 23 % und die Zahl gleichzeit
 „Kontert“ erfüllt beide Frontziele. Ohne Haltung überlebt er trotzdem rund drei Tage länger. Auch ohne Rollenfaktoren hält er bei allen drei Seeds etwas länger.
 
 **Regression.** Mit den sieben alten Werten über `--setze` stimmen der Kurzlauf und alle drei vollständigen CSV-Dateien bytegleich mit T70 überein.
+
+## 15. Dezember 2026 – Siedlungen der Kirche und Gesinnung (T90)
+
+**Ergebnis.** Gegenüber T71 verkürzt sich die mittlere Dauer um höchstens 0,308 Tage. Die Siegquoten ändern sich je nach Seed in beide Richtungen. Von 27 Zielprüfungen verfehlt nur die Aufholquote bei Seed 7001 den Zielbereich.
+
+**Startwerte.** Eigene Gesinnung 100, Kirche 35. Täglich +6 × Verteidigungsanteil eigener Trupps, +0,05 je zusätzlich gerettetem Menschen und −5 je neuem Durchbruch. Ab 50 kostet jeder gewonnene Ort einmal bis zu 5 Rückhalt. „Kontert“ gibt gewinnbaren Abschnitten bei der Zuweisung einen Tag Vorsprung.
+
+**Vollläufe.** Godot 4.7.2, 1.000 Welten je Kombination mit `--front "wie_heute,faul,kontert"`. Alle Dreiergruppen stehen für die Seeds **1 / 7001 / 20001**. Dauer und Frontwerte gelten für mittel/gemischt auf Stufe 0, Siege für stark/gemischt.
+
+| Front | Stand | Tage | Sieg Stufe 0 in % | Sieg Stufe 8 in % |
+|---|---|---|---|---|
+| wie heute | T71 | 39,131 / 39,054 / 38,385 | 0,6 / 0,7 / 0,4 | 8,4 / 9,0 / 9,5 |
+| wie heute | T90 | 38,918 / 38,938 / 38,380 | 0,6 / 0,7 / 0,5 | 8,6 / 8,5 / 9,4 |
+| faul | T71 | 31,579 / 31,163 / 31,462 | 0,0 / 0,0 / 0,0 | 0,0 / 0,0 / 0,1 |
+| faul | T90 | 31,568 / 31,156 / 31,456 | 0,0 / 0,0 / 0,0 | 0,0 / 0,0 / 0,1 |
+| kontert | T71 | 35,638 / 35,305 / 35,346 | 0,5 / 0,7 / 0,2 | 6,6 / 7,3 / 7,0 |
+| kontert | T90 | 35,459 / 35,220 / 35,038 | 0,2 / 0,5 / 0,5 | 6,9 / 6,1 / 7,7 |
+
+**Ziele aus Plan 1b.** Die ersten sieben gelten für „wie heute“. Auf Stufe 0 siegen „schwach“ und „mittel“ bei keinem Seed. Der größte Strategieabstand ist der Vorsprung vor reiner Hölle.
+
+| Ziel | 1 | 7001 | 20001 |
+|---|---:|---:|---:|
+| Gemischt mindestens 20 % vor Verteidigung und Hölle | ✓ 22,73 und 33,67 % | ✓ 22,35 und 34,31 % | ✓ 21,37 und 31,68 % |
+| Größter Strategieabstand mindestens 30 % | ✓ 33,67 % | ✓ 34,31 % | ✓ 31,68 % |
+| 35 bis 40 Tage | ✓ 38,918 | ✓ 38,938 | ✓ 38,380 |
+| 4 bis 6 Tode | ✓ 4,173 | ✓ 4,127 | ✓ 4,115 |
+| Aufholquote 25 bis 42 % | ✓ 34,91 % | ✗ 44,70 % | ✓ 38,94 % |
+| Sieg Stufe 0 höchstens 1 % | ✓ 0,6 % | ✓ 0,7 % | ✓ 0,5 % |
+| Sieg Stufe 8 zwischen 7 und 13 % | ✓ 8,6 % | ✓ 8,5 % | ✓ 9,4 % |
+| „Kontert“ mindestens 10 % länger als „faul“ | ✓ 12,33 % | ✓ 13,04 % | ✓ 11,39 % |
+| Verlust je vorbereitetem Sturm bei „kontert“ höchstens ⅔ des Verlusts je Sturm bei „faul“ | ✓ 58,28 % | ✓ 59,18 % | ✓ 59,44 % |
+
+Bei Seed 7001 sinkt die Dauer von 39,054 auf 38,938 Tage. Damit fällt der Messpunkt für Rückstand von Tag 21 auf Tag 20. Bei gleichem Median von zwei verlorenen Linien liegen 217 statt 287 Welten zurück. Zum Aufholen reichen 39 statt 40 Tage. 14 der 97 Aufholer enden genau an Tag 39. Mit der alten Mindestdauer wären es 83 von 217 (38,25 %).
+
+**Gewinne bei mittel/gemischt auf Stufe 0.** Der erste Gewinntag zählt nur bei Gewinn. Rückhalt und Versorgung sind tatsächliche Summen je Welt einschließlich der Welten ohne Gewinn.
+
+| Front | Ort | Welten mit Gewinn in % | Ø erster Gewinntag | Gezahlter Rückhalt je Welt |
+|---|---|---|---|---|
+| wie heute | Kirchendorf | 26,3 / 26,2 / 26,6 | 19,82 / 19,75 / 20,02 | 1,315 / 1,310 / 1,330 |
+| wie heute | Kloster | 87,2 / 88,3 / 85,3 | 24,15 / 24,02 / 24,07 | 4,356 / 4,403 / 4,242 |
+| wie heute | Magierschule | 20,6 / 23,2 / 21,0 | 20,26 / 20,14 / 20,40 | 1,030 / 1,160 / 1,046 |
+| wie heute | Greifenhorst | 80,1 / 82,5 / 77,9 | 24,93 / 24,93 / 25,04 | 3,997 / 4,116 / 3,881 |
+| faul | Kirchendorf | 0 / 0 / 0 | – | 0 / 0 / 0 |
+| faul | Kloster | 7,0 / 5,6 / 6,9 | 29,40 / 29,46 / 30,39 | 0,350 / 0,280 / 0,345 |
+| faul | Magierschule | 0 / 0 / 0 | – | 0 / 0 / 0 |
+| faul | Greifenhorst | 6,9 / 5,4 / 6,9 | 29,99 / 29,46 / 29,58 | 0,345 / 0,270 / 0,345 |
+| kontert | Kirchendorf | 30,0 / 29,3 / 35,1 | 17,09 / 17,69 / 18,00 | 1,500 / 1,460 / 1,744 |
+| kontert | Kloster | 82,3 / 79,4 / 81,1 | 22,85 / 22,96 / 22,55 | 4,063 / 3,930 / 4,001 |
+| kontert | Magierschule | 19,7 / 20,4 / 17,3 | 18,96 / 18,42 / 19,06 | 0,985 / 1,015 / 0,859 |
+| kontert | Greifenhorst | 68,1 / 69,4 / 68,3 | 24,91 / 24,84 / 25,16 | 3,336 / 3,419 / 3,308 |
+
+| Front | Versorgung aus dem Kirchendorf je Welt | Rückhalt für alle Gewinne je Welt |
+|---|---|---|
+| wie heute | 3,619 / 3,685 / 3,804 | 10,699 / 10,989 / 10,499 |
+| faul | 0 / 0 / 0 | 0,695 / 0,550 / 0,690 |
+| kontert | 6,353 / 5,212 / 6,750 | 9,884 / 9,824 / 9,912 |
+
+**Wirkung.** Das Kirchendorf liefert im Mittel weniger als 7 der 40 Versorgung für einen Trupp. Kloster und Greifenhorst kosten häufig Rückhalt und liefern noch keine Trupps. Bei weniger als 30 Rückhalt sinkt der Ertrag aller Orte um 30 %. Für eine Bitte braucht der Held 15 Rückhalt. Bei „wie heute“ sinken die erfüllten Bitten je Welt von 2,41–2,48 auf 2,14–2,15. Zusammen mit dem gesinnungsabhängigen Ertrag der eigenen Orte erklärt das den geringen Nutzen für die Dauer.
+
+Auf Stufe 8 liefert das Kirchendorf bei „wie heute“ und „kontert“ im Mittel 13 bis 14 Versorgung je Welt. Die Gewinne kosten zusammen 11,5 bis 15,5 Rückhalt. Die gestiegenen Siegquoten haben unterschiedliche Gründe.
+
+- Bei Seed 1 auf Stufe 8 erreicht der Held den Fürsten in mehr Welten. Bei „wie heute“ sind es 164 statt 151 (+2 Siege), bei „kontert“ 145 statt 130 (+3 Siege).
+- Bei Seed 20001 auf Stufe 0 steigt diese Zahl bei „wie heute“ von 19 auf 26 (+1 Sieg), bei „kontert“ von 11 auf 13 (+3 Siege).
+- Bei Seed 20001 auf Stufe 8 gewinnt „kontert“ häufiger gegen den Fürsten, 77 von 142 Welten mit Angriff gegenüber 70 von 154. In 19 der 35 neu gewonnenen Welten gehörte das Kirchendorf zeitweise dem Helden. 28 frühere Siege entfallen.
+
+**Regelvergleich.** `--vergleich` mit denselben Seeds, Fronten und 1.000 Welten je Kombination. Spieltage bei mittel/gemischt auf Stufe 0.
+
+| Variante | wie heute | faul | kontert |
+|---|---|---|---|
+| alle Regeln | 38,9 / 38,9 / 38,4 | 31,6 / 31,2 / 31,5 | 35,5 / 35,2 / 35,0 |
+| ohne kurze Front | 35,4 / 35,7 / 36,0 | 29,4 / 28,9 / 28,8 | 31,7 / 31,7 / 31,2 |
+| ohne Flüchtlinge | 35,9 / 36,0 / 36,0 | 28,9 / 28,7 / 28,7 | 32,5 / 32,6 / 31,9 |
+| ohne Rivalen | 35,8 / 35,9 / 35,6 | 30,1 / 29,8 / 30,1 | 32,5 / 32,1 / 32,1 |
+| ohne Versorgung | 34,9 / 34,5 / 34,5 | 31,9 / 31,5 / 31,7 | 33,4 / 33,5 / 33,1 |
+| ohne Befreite | 36,2 / 36,4 / 36,1 | 31,0 / 30,7 / 30,8 | 33,6 / 33,1 / 32,7 |
+| ohne Ausrüstung | 38,1 / 38,0 / 37,9 | 31,1 / 30,9 / 31,1 | 33,7 / 34,0 / 34,3 |
+| ohne Reisezeit | 39,8 / 40,0 / 39,8 | 31,6 / 31,3 / 31,4 | 34,6 / 34,6 / 34,0 |
+| ohne Konter | 39,3 / 39,2 / 38,9 | 31,5 / 31,5 / 31,7 | 36,2 / 35,7 / 35,3 |
+| ohne Sicht | 39,2 / 39,3 / 38,7 | 31,6 / 31,2 / 31,5 | 35,0 / 35,1 / 35,0 |
+| ohne Befestigungen | 42,9 / 43,2 / 42,8 | 31,1 / 31,3 / 31,2 | 42,9 / 42,8 / 42,5 |
+| ohne Haltung | 38,9 / 38,9 / 38,4 | 31,6 / 31,2 / 31,5 | 38,8 / 38,7 / 38,0 |
+| ohne Siedlungen | 40,1 / 39,6 / 39,6 | 31,9 / 31,5 / 31,7 | 36,5 / 36,1 / 35,7 |
+| ohne Gefangene | 38,3 / 38,2 / 38,5 | 31,4 / 31,7 / 31,3 | 35,1 / 34,9 / 35,1 |
+| ohne Geister | 38,2 / 38,3 / 38,5 | 31,4 / 31,7 / 31,5 | 34,4 / 35,1 / 34,1 |
+| ohne Gesinnung | 39,1 / 39,1 / 38,4 | 31,6 / 31,2 / 31,5 | 35,6 / 35,3 / 35,3 |
+
+Ohne `gesinnung` entfallen die Orte der Kirche samt Gewinnen, Kosten und Vorrang bei „kontert“. Die eigenen Orte liefern wieder unabhängig von der Gesinnung. Ohne `siedlungen` entfallen auch die eigenen Orte. Die Versorgung hängt dann vom gehaltenen Gebiet ab und alle drei Kernarten kommen aus der Basis. Ohne `versorgung` erhält die Basis Erz, die Gewinnkosten bleiben. Ohne `befestigungen` entfallen auch die Mauerplätze. Bei „kontert“ erhöht das die Dauer um 7,4 bis 7,6 Tage.
+
+**Regression.** Mit `--ohne gesinnung` stimmen die bisherigen CSV-Spalten im Kurzlauf und allen drei Vollläufen bytegleich mit T71 überein (600 + 3 × 81.000 Datenzeilen).
+
+## 15. Dezember 2026 – Katapulte, Geschützstellung und Belagerungsdämon (T91)
+
+### Messung vor der Korrektur der Verstärkung
+
+Diese Messung enthält noch Verlegungen von Katapulten ohne rechtzeitig nutzbaren Geschützplatz.
+
+**Ergebnis.** Mit Belagerung sinkt die Dauer gegenüber T90 bei „wie heute“ um 1,69 bis 1,76 Tage und bei „kontert“ um 1,63 bis 1,70 Tage. Bei „faul“ steigt sie um 0,095 bis 0,472 Tage. Vorbereitete Stürme erfüllen bei allen Seeds das Verlustziel. Insgesamt sind 15 von 27 Zielen erreicht.
+
+**Startwerte.** Die Werkstatt kostet 10 Erz, der Start eines Katapulttrupps 5 Erz zusätzlich zur Versorgung. Die Stellung kostet je Stufe 10 / 15 / 20 Erz und bietet 1 / 2 / 3 Plätze. Katapulte marschieren mit Tempo ½. Ihr Beschuss senkt den Aufmarsch vor der Sturmwahl um 0,25 je gewichtetem Stärkepunkt. Je Druckpunkt kosten Belagerungsdämonen jede stehende Befestigung 0,2 Zustand, Brecher 0,1. Die Konterfaktoren beider Seiten sind über die vier aktiven Rollen auf Zeilen- und Spaltenmittel 1 normiert.
+
+**Vollläufe.** Godot 4.7.2, 1.000 Welten je Kombination mit `--front "wie_heute,faul,kontert"`. Dreiergruppen stehen für die Seeds **1 / 7001 / 20001**. Dauer und Frontwerte gelten für mittel/gemischt auf Stufe 0, Siegquoten für stark/gemischt.
+
+| Front | Stand | Tage | Sieg Stufe 0 in % | Sieg Stufe 8 in % |
+|---|---|---|---|---|
+| wie heute | T71 | 39,131 / 39,054 / 38,385 | 0,6 / 0,7 / 0,4 | 8,4 / 9,0 / 9,5 |
+| wie heute | T90 | 38,918 / 38,938 / 38,380 | 0,6 / 0,7 / 0,5 | 8,6 / 8,5 / 9,4 |
+| wie heute | T91 | 37,226 / 37,183 / 36,628 | 0,2 / 0,3 / 0,2 | 3,9 / 4,2 / 4,0 |
+| faul | T71 | 31,579 / 31,163 / 31,462 | 0,0 / 0,0 / 0,0 | 0,0 / 0,0 / 0,1 |
+| faul | T90 | 31,568 / 31,156 / 31,456 | 0,0 / 0,0 / 0,0 | 0,0 / 0,0 / 0,1 |
+| faul | T91 | 31,872 / 31,628 / 31,551 | 0,0 / 0,0 / 0,0 | 0,0 / 0,0 / 0,1 |
+| kontert | T71 | 35,638 / 35,305 / 35,346 | 0,5 / 0,7 / 0,2 | 6,6 / 7,3 / 7,0 |
+| kontert | T90 | 35,459 / 35,220 / 35,038 | 0,2 / 0,5 / 0,5 | 6,9 / 6,1 / 7,7 |
+| kontert | T91 | 33,770 / 33,592 / 33,341 | 0,0 / 0,0 / 0,0 | 1,7 / 1,6 / 1,5 |
+
+**Ziele aus Plan 1b und T58.** Die ersten sieben Ziele gelten für „wie heute“. Auf Stufe 0 zählt die höchste Siegquote der drei Profile. ✓ bedeutet erreicht, ✗ verfehlt. Alle Ziele sind geprüft.
+
+| Ziel | 1 | 7001 | 20001 |
+|---|---|---|---|
+| Gemischt je ≥ 20 % vor Verteidigung und Hölle | ✗ 18,63 und 31,07 % | ✗ 16,58 und 31,06 % | ✗ 16,35 und 27,47 % |
+| Größter Strategieabstand ≥ 30 % | ✓ 31,07 % | ✓ 31,06 % | ✗ 27,47 % |
+| 35 bis 40 Tage | ✓ 37,226 | ✓ 37,183 | ✓ 36,628 |
+| 4 bis 6 Tode | ✗ 3,969 | ✓ 4,000 | ✗ 3,998 |
+| Aufholquote 25 bis 42 % | ✓ 37,59 % | ✓ 37,59 % | ✓ 38,61 % |
+| Sieg Stufe 0 höchstens 1 % | ✓ 0,2 % | ✓ 0,3 % | ✓ 0,2 % |
+| Sieg Stufe 8 zwischen 7 und 13 % | ✗ 3,9 % | ✗ 4,2 % | ✗ 4,0 % |
+| „Kontert“ ≥ 10 % länger als „faul“ | ✗ 5,96 % | ✗ 6,21 % | ✗ 5,67 % |
+| Verlust je vorbereitetem Sturm bei „kontert“ ≤ ⅔ des Verlusts je Sturm bei „faul“ | ✓ 63,87 % | ✓ 64,38 % | ✓ 65,38 % |
+
+**Sturmziel.** Die Fallquote ist der Anteil der verglichenen Stürme, bei denen die Linie während der Messung fällt. Der Verlust ist in Linienpunkten angegeben.
+
+| Verglichene Gruppe | Stürme insgesamt | Verlust je Sturm | Fallquote in % |
+|---|---|---|---|
+| faul · alle | 4534 / 4506 / 4561 | 33,704 / 33,384 / 33,480 | 37,69 / 39,88 / 38,15 |
+| kontert · vorbereitet | 630 / 648 / 587 | 21,527 / 21,491 / 21,888 | 29,68 / 31,79 / 35,78 |
+
+**Beschuss, Produktion und Erz je Welt.** Der Abzug zählt die tatsächlich entfernte Stärke. Der Aufpreis fertiger Katapulte ist ihre Anzahl mal 5. Die Erzbilanz zählt stattdessen jede Abbuchung beim Start einmal, einschließlich abgebrochener und unfertiger Aufträge. Bau und Reparatur enthalten Mauer und Stellung. In allen 243.000 Welten entsprechen Ausgaben und Rest dem Startvorrat plus Ertrag.
+
+| Front | Abzug durch Beschuss | Stürme | Fertige Katapulte | Erz für fertige Katapulte |
+|---|---|---|---|---|
+| wie heute | 17,091 / 17,051 / 15,874 | 5,722 / 5,699 / 5,622 | 1,443 / 1,446 / 1,377 | 7,215 / 7,230 / 6,885 |
+| faul | 9,595 / 10,593 / 8,904 | 4,534 / 4,506 / 4,561 | 1,353 / 1,353 / 1,313 | 6,765 / 6,765 / 6,565 |
+| kontert | 12,081 / 12,611 / 12,036 | 4,909 / 4,798 / 4,820 | 2,354 / 2,332 / 2,332 | 11,770 / 11,660 / 11,660 |
+
+| Front | Werkstatt | Bau | Reparatur | Katapultstarts | Reiterstarts |
+|---|---|---|---|---|---|
+| wie heute | 9,860 / 9,840 / 9,750 | 46,540 / 45,160 / 43,440 | 26,056 / 25,891 / 25,499 | 7,575 / 7,500 / 7,275 | 12,340 / 12,290 / 12,265 |
+| faul | 9,860 / 9,820 / 9,820 | 33,520 / 33,390 / 31,760 | 21,301 / 21,432 / 20,048 | 7,230 / 7,165 / 6,990 | 11,950 / 11,830 / 11,660 |
+| kontert | 7,770 / 7,750 / 7,670 | 38,570 / 38,195 / 36,385 | 18,176 / 18,145 / 17,044 | 12,365 / 12,200 / 12,260 | 11,810 / 11,710 / 11,775 |
+
+**Wirkung und verfehlte Ziele.**
+
+- Bei „wie heute“ fließen rund 17 Erz in Werkstatt und Katapultstarts. Gegenüber T90 sinkt der Ertrag um 7 bis 9 Erz, die Reparatur kostet 2 bis 4 Erz mehr. Für den Bau beider Befestigungen bleiben 43 bis 47 statt 64 bis 67 Erz für Mauern allein. Nur in 581 bis 623 von 1.000 Welten schießen Katapulte. Die Zahl der Stürme sinkt um rund 0,6 je Welt. Das gleicht den Rückgang beim Bau und den zusätzlichen Gebäudeschaden nicht aus.
+- Die Dauer bei reiner Verteidigung ändert sich gegenüber T90 um höchstens 0,33 Tage. Der Vorsprung der gemischten Strategie bleibt damit unter 20 %. Bei Seed 20001 hält die reine Höllenstrategie 28,735 Tage, die gemischte 36,628. Damit bleibt auch der größte Abstand unter 30 %. Mit der kürzeren Dauer sinken die Einsätze bei Seed 1 von 20,249 auf 19,519 und bei Seed 20001 von 20,010 auf 19,222 je Welt. Damit fehlen bei diesen Seeds 31 bzw. 2 Tode in 1.000 Welten bis zum Ziel.
+- Auf Stufe 8 bei „wie heute“ und starkem Profil steigen die Reparaturkosten von 83 bis 84 auf 122 bis 124 Erz. Die Dauer sinkt von rund 55 auf 49 bis 50 Tage. Der Held erreicht den Fürsten in 80 / 88 / 84 statt 164 / 161 / 162 Welten. Die Siegquote bleibt bei rund 4 %. Bei stark/gemischt steigt keine Siegquote gegenüber T90 oder T71. Bei mittel auf Stufe 0 und Seed 7001 erreicht der Held den Fürsten einmal und siegt. In T90 scheiterten dort alle vier Welten mit Angriff.
+- „Kontert“ baut die meisten Katapulte. Als Reservisten tragen diese nichts zur Sturmvorbereitung bei. Die Bauausgaben sinken von 55 bis 58 auf 36 bis 39 Erz. Pro 1.000 Welten treffen 587 bis 648 statt 1.583 bis 1.657 Stürme auf passende Reserve. „Faul“ kann die zusätzlichen Kosten weitgehend aus dem bisherigen Rest von 24 bis 26 Erz decken. So schrumpft der Vorsprung von „kontert“ auf rund 6 %.
+
+**Regelvergleich.** `--vergleich` mit denselben Seeds, Fronten und 1.000 Welten je Kombination. Spieltage bei mittel/gemischt auf Stufe 0.
+
+| Variante | wie heute | faul | kontert |
+|---|---|---|---|
+| alle Regeln | 37,2 / 37,2 / 36,6 | 31,9 / 31,6 / 31,6 | 33,8 / 33,6 / 33,3 |
+| ohne kurze Front | 34,0 / 34,1 / 33,8 | 29,5 / 28,9 / 29,0 | 30,4 / 30,3 / 30,4 |
+| ohne Flüchtlinge | 34,7 / 34,4 / 34,2 | 29,2 / 28,8 / 28,8 | 30,8 / 30,6 / 30,6 |
+| ohne Rivalen | 34,0 / 34,1 / 33,5 | 29,9 / 29,7 / 29,7 | 30,9 / 30,5 / 30,6 |
+| ohne Versorgung | 34,2 / 33,9 / 34,0 | 31,9 / 31,4 / 31,7 | 32,2 / 32,3 / 32,2 |
+| ohne Befreite | 35,1 / 35,4 / 35,0 | 31,2 / 30,9 / 31,2 | 32,0 / 32,0 / 32,0 |
+| ohne Ausrüstung | 36,3 / 36,3 / 36,3 | 31,3 / 31,2 / 31,1 | 32,7 / 33,0 / 32,9 |
+| ohne Reisezeit | 37,9 / 37,7 / 37,7 | 31,9 / 31,5 / 31,5 | 33,2 / 32,7 / 32,5 |
+| ohne Konter | 37,5 / 37,4 / 37,1 | 31,9 / 31,9 / 31,8 | 34,0 / 33,9 / 34,1 |
+| ohne Sicht | 36,9 / 37,4 / 36,9 | 31,9 / 31,6 / 31,6 | 33,6 / 33,9 / 33,4 |
+| ohne Befestigungen | 43,4 / 43,0 / 42,3 | 31,2 / 31,1 / 31,3 | 42,4 / 42,6 / 42,2 |
+| ohne Haltung | 37,2 / 37,2 / 36,6 | 31,9 / 31,6 / 31,6 | 35,2 / 35,8 / 35,0 |
+| ohne Siedlungen | 37,9 / 38,0 / 37,6 | 31,9 / 31,7 / 31,7 | 34,6 / 34,1 / 33,7 |
+| ohne Gefangene | 37,1 / 37,2 / 36,8 | 31,6 / 31,7 / 31,5 | 34,1 / 33,7 / 33,8 |
+| ohne Geister | 36,3 / 37,0 / 36,8 | 31,7 / 32,0 / 31,4 | 32,9 / 33,6 / 32,9 |
+| ohne Gesinnung | 37,3 / 37,2 / 36,7 | 31,9 / 31,6 / 31,6 | 33,9 / 33,6 / 33,6 |
+| ohne Belagerung | 38,9 / 38,9 / 38,4 | 31,6 / 31,2 / 31,5 | 35,5 / 35,2 / 35,0 |
+
+Ohne `belagerung` entfallen die vierte Rolle, Werkstatt, Katapulte und Stellungen. Ohne `konter` bleiben der Platzbedarf und der Beschuss mit neutralem Gewicht. Ohne `haltung` entfällt die Reserve. Ohne `befestigungen` fehlen alle Plätze und die Bots verzichten auf die Werkstatt. Erz erhöht dann direkt die Verteidigung. Bei „kontert“ steigt die Dauer dadurch um 8,6 bis 9,0 Tage. Ohne `versorgung` gibt es Ersatzerz, keine Truppstarts und keinen Werkstattkauf durch den Bot. Ohne `gesinnung` fehlen die Orte der Kirche und ihre Gewinnkosten. Ohne `siedlungen` kommen die drei Kernarten aus der Basis. Katapulte brauchen weiter die Werkstatt.
+
+**Regression.** Ohne `belagerung` sind die bisherigen CSV-Spalten im Kurzlauf und allen drei Vollläufen bytegleich mit T90 (600 + 3 × 81.000 Datenzeilen).
+
+### Messung mit korrigierter Verstärkung
+
+16. Dezember 2026, Godot 4.7.2. Ein Katapult zählt als Verstärkung, wenn es bis zum geschätzten Falltag einen Geschützplatz beziehen kann. Die Vollläufe verwenden 1.000 Welten je Kombination mit `--front "wie_heute,faul,kontert"`. Die Dreiergruppen stehen für die Seeds **1 / 7001 / 20001**.
+
+**Dauer und Siege.** T71 und T90 stehen in der Vergleichstabelle oben. Die Dauer gilt für mittel/gemischt auf Stufe 0, die Siegquoten für stark/gemischt.
+
+| Front | Tage | Sieg Stufe 0 in % | Sieg Stufe 8 in % |
+|---|---|---|---|
+| wie heute | 37,226 / 37,183 / 36,628 | 0,2 / 0,3 / 0,2 | 3,9 / 4,2 / 4,0 |
+| faul | 31,872 / 31,628 / 31,551 | 0,0 / 0,0 / 0,0 | 0,0 / 0,0 / 0,1 |
+| kontert | 33,628 / 33,544 / 33,320 | 0,0 / 0,0 / 0,0 | 1,9 / 1,5 / 1,8 |
+
+**Ziele aus Plan 1b und T58.** 15 von 27 Zielprüfungen sind erfüllt. Die ersten sieben Ziele gelten für „wie heute“. Auf Stufe 0 zählt die höchste Siegquote der drei Profile.
+
+| Ziel | 1 | 7001 | 20001 |
+|---|---|---|---|
+| Gemischt je ≥ 20 % vor Verteidigung und Hölle | ✗ 18,63 und 31,07 % | ✗ 16,58 und 31,06 % | ✗ 16,35 und 27,47 % |
+| Größter Strategieabstand ≥ 30 % | ✓ 31,07 % | ✓ 31,06 % | ✗ 27,47 % |
+| 35 bis 40 Tage | ✓ 37,226 | ✓ 37,183 | ✓ 36,628 |
+| 4 bis 6 Tode | ✗ 3,969 | ✓ 4,000 | ✗ 3,998 |
+| Aufholquote 25 bis 42 % | ✓ 37,59 % | ✓ 37,59 % | ✓ 38,61 % |
+| Sieg Stufe 0 höchstens 1 % | ✓ 0,2 % | ✓ 0,3 % | ✓ 0,2 % |
+| Sieg Stufe 8 zwischen 7 und 13 % | ✗ 3,9 % | ✗ 4,2 % | ✗ 4,0 % |
+| „Kontert“ ≥ 10 % länger als „faul“ | ✗ 5,51 % | ✗ 6,06 % | ✗ 5,61 % |
+| Verlust je vorbereitetem Sturm bei „kontert“ ≤ ⅔ des Verlusts je Sturm bei „faul“ | ✓ 63,47 % | ✓ 64,57 % | ✓ 65,21 % |
+
+**Sturmziel.** Verlust in Linienpunkten je Sturm. Die Fallquote bezieht sich auf die verglichenen Stürme.
+
+| Verglichene Gruppe | Stürme insgesamt | Verlust je Sturm | Fallquote in % |
+|---|---|---|---|
+| faul · alle | 4534 / 4506 / 4561 | 33,704 / 33,384 / 33,480 | 37,69 / 39,88 / 38,15 |
+| kontert · vorbereitet | 634 / 670 / 600 | 21,391 / 21,556 / 21,832 | 31,23 / 31,94 / 37,50 |
+
+**Beschuss, Produktion und Erz je Welt.** Fertige Katapulte kosten je 5 Erz. Die Erzbilanz zählt die Ausgaben aller Starts einschließlich abgebrochener und unfertiger Aufträge. In allen 243.000 Welten entsprechen Ausgaben und Rest dem Startvorrat plus Ertrag.
+
+| Front | Abzug durch Beschuss | Stürme | Fertige Katapulte | Erz für fertige Katapulte |
+|---|---|---|---|---|
+| wie heute | 17,091 / 17,051 / 15,874 | 5,722 / 5,699 / 5,622 | 1,443 / 1,446 / 1,377 | 7,215 / 7,230 / 6,885 |
+| faul | 9,595 / 10,593 / 8,904 | 4,534 / 4,506 / 4,561 | 1,353 / 1,353 / 1,313 | 6,765 / 6,765 / 6,565 |
+| kontert | 12,142 / 12,318 / 11,978 | 4,860 / 4,771 / 4,804 | 2,338 / 2,330 / 2,325 | 11,690 / 11,650 / 11,625 |
+
+| Front | Werkstatt | Bau | Reparatur | Katapultstarts | Reiterstarts |
+|---|---|---|---|---|---|
+| wie heute | 9,860 / 9,840 / 9,750 | 46,540 / 45,160 / 43,440 | 26,056 / 25,891 / 25,499 | 7,575 / 7,500 / 7,275 | 12,340 / 12,290 / 12,265 |
+| faul | 9,860 / 9,820 / 9,820 | 33,520 / 33,390 / 31,760 | 21,301 / 21,432 / 20,048 | 7,230 / 7,165 / 6,990 | 11,950 / 11,830 / 11,660 |
+| kontert | 7,770 / 7,750 / 7,670 | 38,240 / 37,665 / 35,865 | 18,309 / 18,083 / 16,652 | 12,230 / 12,180 / 12,205 | 11,740 / 11,705 / 11,715 |
+
+**Wirkung und verfehlte Ziele.** Die CSV-Zeilen für „wie heute“ und „faul“ sind bytegleich mit der vorherigen T91-Messung. Die Gründe für die verfehlten Ziele bei „wie heute“ stehen in deren Auswertung oben.
+
+- „Kontert“ hält 0,021 bis 0,142 Tage kürzer als vor der Korrektur und 1,676 bis 1,831 Tage kürzer als in T90. Werkstatt und Katapultstarts binden rund 20 Erz je Welt. Im Vergleich zu T90 sinken die Bauausgaben von 55 bis 58 auf 36 bis 38 Erz. Statt 1.583 bis 1.657 Stürmen je 1.000 Welten treffen 600 bis 670 auf passende Reserve. Katapulte tragen in Reserve weiterhin nichts zur Vorbereitung bei. Der Vorsprung vor „faul“ bleibt unter dem Ziel von 10 %.
+- Die Siegquoten bei „kontert“ bleiben unter T90 und T71. Gegenüber dem bisherigen T91-Stand erreicht der Held den Fürsten auf Stufe 8 in 38 / 32 / 35 statt 37 / 35 / 38 Welten und gewinnt dort 19 / 15 / 18 statt 17 / 16 / 15 Mal.
+
+**Regelvergleich.** `--vergleich` mit denselben Seeds, Fronten und 1.000 Welten je Kombination. Spieltage bei mittel/gemischt auf Stufe 0.
+
+| Variante | wie heute | faul | kontert |
+|---|---|---|---|
+| alle Regeln | 37,2 / 37,2 / 36,6 | 31,9 / 31,6 / 31,6 | 33,6 / 33,5 / 33,3 |
+| ohne kurze Front | 34,0 / 34,1 / 33,8 | 29,5 / 28,9 / 29,0 | 30,3 / 30,1 / 30,2 |
+| ohne Flüchtlinge | 34,7 / 34,4 / 34,2 | 29,2 / 28,8 / 28,8 | 30,8 / 30,4 / 30,5 |
+| ohne Rivalen | 34,0 / 34,1 / 33,5 | 29,9 / 29,7 / 29,7 | 30,8 / 30,4 / 30,6 |
+| ohne Versorgung | 34,2 / 33,9 / 34,0 | 31,9 / 31,4 / 31,7 | 32,2 / 32,3 / 32,2 |
+| ohne Befreite | 35,1 / 35,4 / 35,0 | 31,2 / 30,9 / 31,2 | 31,9 / 32,0 / 31,9 |
+| ohne Ausrüstung | 36,3 / 36,3 / 36,3 | 31,3 / 31,2 / 31,1 | 32,6 / 32,9 / 32,7 |
+| ohne Reisezeit | 37,9 / 37,7 / 37,7 | 31,9 / 31,5 / 31,5 | 33,2 / 32,7 / 32,6 |
+| ohne Konter | 37,5 / 37,4 / 37,1 | 31,9 / 31,9 / 31,8 | 34,0 / 34,0 / 33,9 |
+| ohne Sicht | 36,9 / 37,4 / 36,9 | 31,9 / 31,6 / 31,6 | 33,4 / 33,8 / 33,3 |
+| ohne Befestigungen | 43,4 / 43,0 / 42,3 | 31,2 / 31,1 / 31,3 | 42,4 / 42,6 / 42,2 |
+| ohne Haltung | 37,2 / 37,2 / 36,6 | 31,9 / 31,6 / 31,6 | 35,1 / 35,6 / 34,9 |
+| ohne Siedlungen | 37,9 / 38,0 / 37,6 | 31,9 / 31,7 / 31,7 | 34,6 / 34,0 / 33,8 |
+| ohne Gefangene | 37,1 / 37,2 / 36,8 | 31,6 / 31,7 / 31,5 | 33,9 / 33,6 / 33,7 |
+| ohne Geister | 36,3 / 37,0 / 36,8 | 31,7 / 32,0 / 31,4 | 32,8 / 33,3 / 32,7 |
+| ohne Gesinnung | 37,3 / 37,2 / 36,7 | 31,9 / 31,6 / 31,6 | 33,7 / 33,6 / 33,4 |
+| ohne Belagerung | 38,9 / 38,9 / 38,4 | 31,6 / 31,2 / 31,5 | 35,5 / 35,2 / 35,0 |
+
+Ohne `befestigungen` fehlen die Geschützplätze und der Bot spart den Werkstattkauf. Erz fließt direkt in die Verteidigung. „Kontert“ hält dann rund neun Tage länger. Die Kopplung der übrigen Abschaltungen gilt wie in der Auswertung oben.
+
+**Regression.** Ohne `belagerung` sind alle 67 bisherigen CSV-Spalten im Kurzlauf und in den drei Vollläufen bytegleich mit T90 (600 plus 3 × 81.000 Datenzeilen).

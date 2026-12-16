@@ -13,10 +13,15 @@ extends SceneTree
 ##   --strategien a,b   verteidigen, hoelle, gemischt (Standard: alle)
 ##   --front a,b        wie_heute, faul, kontert (Standard: wie_heute)
 ##   --stufen 0,4,8     Account-Stufen (Standard: 0,4,8)
-##   --ohne a,b         schaltet ab: kurze_front, fluechtlinge, rivalen, versorgung, befreite, ausruestung, reisezeit, konter, sicht, befestigungen, haltung, siedlungen, gefangene, geister
+##   --ohne a,b         schaltet ab: kurze_front, fluechtlinge, rivalen, versorgung, befreite, ausruestung, reisezeit, konter, sicht, befestigungen, haltung, siedlungen, gefangene, geister, gesinnung, belagerung
+##   Referenz T90: --ohne belagerung (auch bei allen älteren Referenzen abschalten)
+##   Referenz T71: --ohne gesinnung (auch bei allen älteren Referenzen abschalten)
+##   Jede Referenz vor T71 braucht zusätzlich die alten Startwerte:
+##     --setze "grunddruck=85,portal_druck=25,fuerst_budget_fest=0.5,taten_fuer_sieg=11,kraft_tod=0.020629638664440675,reserve_je_punkt=12,reserve_untergrenze=4"
 ##   Referenz T60: --ohne geister
-##   Referenz T57: --ohne haltung --setze "konter_stark=1.5,konter_schwach=0.67"
-##   Referenz nach T54: --ohne "befestigungen,konter,sicht" --setze "reiter_tempo=1,reiter_erz=0"
+##   Referenz T57: --ohne "haltung,siedlungen,gefangene,geister" --setze "konter_stark=1.5,konter_schwach=0.67"
+##   T60 und T57 stellen nur Regeln und Werte her. Wegen späterer Korrekturen am Bot sind sie nicht bytegleich.
+##   Referenz nach T54: --ohne "befestigungen,konter,sicht,siedlungen,gefangene,geister" --setze "reiter_tempo=1,reiter_erz=0"
 ##   Referenz vor T54:  dazu reisezeit abschalten und bot_verlegt=false setzen
 ##   --setze a=1,b=2    ändert Zahlen aus sim_werte.gd für diesen Lauf, Listen als beute=0/8/32/70
 ##   Die Strategie "untaetig" (nur per --strategien) zeigt die Front ohne Helden.
@@ -34,9 +39,12 @@ const SPALTEN: Array[String] = [
 	"stuerme", "sturm_verlust", "sturm_fall", "sturm_geschlossen",
 	"vorbereitet_stuerme", "vorbereitet_sturm_verlust", "vorbereitet_sturm_fall", "vorbereitet_sturm_geschlossen",
 	"gefangene", "verschleppte", "befreite_staerke", "portal_tage", "offiziere",
+	"gewinntag_kirchendorf", "rueckhalt_kirchendorf", "gewinntag_kloster", "rueckhalt_kloster",
+	"gewinntag_magierschule", "rueckhalt_magierschule", "gewinntag_greifenhorst", "rueckhalt_greifenhorst",
+	"versorgung_kirchendorf", "beschuss", "erz_werkstatt", "katapulte_fertig", "erz_katapulte",
 ]
 const ABSCHALTBAR: Array[String] = ["kurze_front", "fluechtlinge", "rivalen", "versorgung", "befreite", "ausruestung", "reisezeit",
-		"konter", "sicht", "befestigungen", "haltung", "siedlungen", "gefangene", "geister"]
+		"konter", "sicht", "befestigungen", "haltung", "siedlungen", "gefangene", "geister", "gesinnung", "belagerung"]
 ## Die Aufholquote wird erst bewertet, wenn beim mittleren Profil (gemischt,
 ## Stufe 0) mindestens so viele Welten zur Halbzeit zurückliegen. Der volle Lauf
 ## hat rund 500, der Kurzlauf aus AGENTS.md rund 40. Darunter schwankt die Quote
@@ -185,7 +193,15 @@ func _zeile(welt: Welt) -> Dictionary:
 		"befreite_staerke": welt.staerke_aus_befreiten(welt.befreite) if welt.werte.gefangene_aktiv else welt.befreite,
 		"portal_tage": welt.statistik["portal_tage"],
 		"offiziere": welt.statistik["offiziere"],
+		"versorgung_kirchendorf": welt.versorgung_kirchendorf,
+		"beschuss": welt.front.beschuss,
+		"erz_werkstatt": welt.erz_werkstatt,
+		"katapulte_fertig": welt.katapulte_fertig,
+		"erz_katapulte": welt.erz_katapulte,
 	}
+	for ort in SimWerte.KIRCHENSIEDLUNGEN:
+		zeile["gewinntag_" + ort.to_lower()] = welt.front.gewinntag.get(ort, 0)
+		zeile["rueckhalt_" + ort.to_lower()] = welt.gewinnkosten.get(ort, 0.0)
 	zeile.merge(welt.front.stuerme)
 	var einsaetze: int = 0
 	for art in Welt.EINSATZARTEN:
@@ -359,6 +375,9 @@ func _pruefe_ziele(auswertungen: Dictionary[String, Auswertung], werte: SimWerte
 			for frontvariante: String in fronten:
 				je_front.append("%s %.2f" % [frontvariante, fronten[frontvariante].mittel_offiziere])
 			print("     Info: Offiziersfunde je Welt: %s. Plan 4d: etwa einer." % ", ".join(je_front))
+		if werte.siedlungen and werte.gesinnung:
+			for frontvariante: String in fronten:
+				_drucke_gewinne(fronten[frontvariante])
 	var stufe_null: Array[String] = []
 	var hoechste_siegquote: float = 0.0
 	for profil: String in ["schwach", "mittel", "stark"]:
@@ -374,6 +393,26 @@ func _pruefe_ziele(auswertungen: Dictionary[String, Auswertung], werte: SimWerte
 				"Siegchance stark auf Stufe %d etwa 10 %% (7 bis 13 %%): %.1f %%" % [werte.max_stufe, stark_max.siegquote * 100.0])
 	else:
 		print("  -  Siegchance auf der höchsten Stufe nicht geprüft: braucht stark, gemischt, Stufe %d" % werte.max_stufe)
+
+
+func _drucke_gewinne(lauf: Auswertung) -> void:
+	var anzahl: int = lauf.zeilen.size()
+	for ort in SimWerte.KIRCHENSIEDLUNGEN:
+		var tage: int = 0
+		var gewinne: int = 0
+		var kosten: float = 0.0
+		var ertrag: float = 0.0
+		for zeile in lauf.zeilen:
+			var tag: int = zeile["gewinntag_" + ort.to_lower()]
+			if tag > 0:
+				tage += tag
+				gewinne += 1
+				kosten += zeile["rueckhalt_" + ort.to_lower()]
+				ertrag += zeile["versorgung_kirchendorf"]
+		var mittel: String = "%.2f" % (float(tage) / gewinne) if gewinne > 0 else "–"
+		var zusatz: String = ", %.3f Versorgung/Welt" % (ertrag / anzahl) if ort == SimWerte.KIRCHENDORF else ""
+		print("     %s · %s: %.1f %% gewonnen, erster Tag Ø %s, %.3f Rückhalt/Welt%s" % [
+				lauf.frontvariante, ort, 100.0 * gewinne / anzahl, mittel, kosten / anzahl, zusatz])
 
 
 func _ziel(erfuellt: bool, text: String) -> void:
@@ -409,12 +448,19 @@ func _vergleiche_regeln(einstellungen: Dictionary, frontvariante: String) -> voi
 			gemischt.mittel_tode, quote, roundi(gemischt.mittel_gerettete), gemischt.siegquote * 100.0])
 
 
-## Werte für einen Lauf: Startwerte, dann --setze, dann --ohne. Die Argumente sind schon geprüft.
+## Werte für einen Lauf: Startwerte mit --ohne und --setze. --ohne gilt schon, wenn
+## --setze geprüft wird, und hat danach Vorrang, auch vor einem --setze regel=true.
+## Liefert null und meldet den Fehler, wenn --setze nicht passt.
 func _neue_werte(einstellungen: Dictionary) -> SimWerte:
 	var werte := SimWerte.new()
+	for name_regel: String in einstellungen["ohne"]:
+		werte.schalte_ab(name_regel)
 	var zuweisungen: Array = einstellungen["setze"]
 	if not zuweisungen.is_empty():
-		werte.setze(",".join(zuweisungen))
+		var fehler: String = werte.setze(",".join(zuweisungen))
+		if not fehler.is_empty():
+			printerr(fehler)
+			return null
 	for name_regel: String in einstellungen["ohne"]:
 		werte.schalte_ab(name_regel)
 	return werte
@@ -531,9 +577,4 @@ func _lies_argumente(argumente: PackedStringArray) -> Variant:
 				printerr("Unbekannter Schalter: %s" % schalter)
 				return null
 		i += 2
-	if not zuweisungen.is_empty():
-		var fehler: String = werte.setze(",".join(zuweisungen))
-		if not fehler.is_empty():
-			printerr(fehler)
-			return null
-	return einstellungen
+	return einstellungen if _neue_werte(einstellungen) != null else null

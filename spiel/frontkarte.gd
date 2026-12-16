@@ -57,6 +57,7 @@ func _grundform(art: String) -> Texture2D:
 				"fussvolk": innen = x >= 2 and x < 20 and y >= 2 and y < 20
 				"fernkampf": innen = Vector2(x, y).distance_to(Vector2(10.5, 10.5)) <= 10
 				"schnelle": innen = absf(x - 10.5) + absf(y - 10.5) <= 11
+				"belagerung": innen = y >= 2 and y <= 19 and absf(x - 10.5) <= y * 0.5
 				"kirche": innen = (x >= 8 and x < 14) or (y >= 7 and y < 13)
 				"mauer": innen = y >= 7 or x % 8 < 6
 				SimWerte.DORF: innen = y >= absf(x - 10.5) and (y < 11 or x in range(3, 19))
@@ -96,22 +97,22 @@ func aktualisiere() -> void:
 	# Oben links, auf der Seite der Portale: Menschen, die die Dämonen gefangen halten.
 	if _welt.werte.gefangene_aktiv:
 		var gefangene: Label = _label(self, "Gefangene", "Gefangene der Dämonen\n%s" % StrategieTeil.menschen_text(_welt.gefangene))
-		gefangene.position = Vector2(10, 30)
+		gefangene.position = Vector2(10, 2)
 		gefangene.size.x = 200
 		gefangene.modulate = StrategieWerte.DAEMONEN
-	if _welt.werte.siedlungen:
-		for ort in SimWerte.SIEDLUNGEN:
-			_siedlung(ort)
+	for ort in _welt.front.siedlungen:
+		_siedlung(ort)
 	_baue_maersche()
 	var legende := VBoxContainer.new()
-	legende.position = Vector2(244, 432)
+	legende.name = "Konterlegende"
+	legende.position = Vector2(6, 60)
 	add_child(legende)
-	for rolle in SimWerte.ROLLEN:
-		var art: String = Front.gegenart(rolle)
+	for rolle in SimWerte.KERNROLLEN:
+		var art: String = _welt.front.gegenarten[rolle][0]
 		var reihe: HBoxContainer = _reihe(legende)
 		reihe.alignment = BoxContainer.ALIGNMENT_BEGIN
 		_marke(reihe, art, "%s kontern %s" % [StrategieTeil.ARTEN_NAMEN[art],
-				StrategieTeil.DAEMONEN_NAMEN[rolle]])
+				StrategieTeil.DAEMONEN_NAMEN[rolle]], 13)
 
 
 func vorschau(route: Array[String]) -> void:
@@ -164,27 +165,35 @@ func _reihe(feld: VBoxContainer) -> HBoxContainer:
 	return reihe
 
 
-func _marke(reihe: HBoxContainer, art: String, text: String) -> void:
+func _marke(reihe: HBoxContainer, art: String, text: String, schrift: int = 16) -> void:
 	var marke := TextureRect.new()
 	marke.name = "Marke_" + art
-	marke.texture = bilder[art]
+	marke.texture = bilder[SimWerte.DORF if art == SimWerte.KIRCHENDORF else art]
 	marke.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	marke.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	marke.custom_minimum_size = Vector2(22, 22)
 	marke.mouse_filter = MOUSE_FILTER_IGNORE
 	reihe.add_child(marke)
-	_label(reihe, "Wert_" + art, text)
+	_label(reihe, "Wert_" + art, text).add_theme_font_size_override("font_size", schrift)
 
 
 func _siedlung(ort: String) -> void:
-	var feld: VBoxContainer = _feld(ort, SIEDLUNG)
-	_marke(_reihe(feld), ort, ort)
-	if not _welt.front.gehalten(ort):
+	var besonders: bool = ort in [SimWerte.KLOSTER, SimWerte.MAGIERSCHULE, SimWerte.GREIFENHORST]
+	var feld: VBoxContainer = _feld(ort, Vector2(144, SIEDLUNG.y) if besonders else SIEDLUNG)
+	_orte[ort].tooltip_text = "%s hinter %s" % [ort, SimWerte.SIEDLUNGEN[ort]]
+	if besonders:
+		_label(feld, "Wert_" + ort, ort)
+	else:
+		_marke(_reihe(feld), ort, ort)
+	if not _welt.front.verblieben(ort):
 		_label(feld, "Ertrag_" + ort, "verloren").modulate = StrategieWerte.DAEMONEN
+		return
+	if not _welt.front.gehalten(ort):
+		_label(feld, "Ertrag_" + ort, "Kirche").modulate = StrategieWerte.KIRCHE
 		return
 	var beitrag: String = StrategieTeil.ARTEN_NAMEN[SimWerte.REITER] if _welt.liefert(ort, SimWerte.REITER) \
 			else "%s Versorgung/Tag" % ("%.1f" % _welt.ertrag(ort)).trim_suffix(".0").replace(".", ",")
-	_label(feld, "Ertrag_" + ort, beitrag)
+	_label(feld, "Ertrag_" + ort, "gewonnen" if besonders else beitrag)
 	var trupps: Array[Trupp] = _welt.trupps_in(ort)
 	if not trupps.is_empty():
 		_truppmarken(feld, ort, trupps)
@@ -332,6 +341,17 @@ func _markenart(reisender: Reisender) -> String:
 	return (reisender as Trupp).art
 
 
+## Die Wege von Linie 1 zur unteren Siedlungsreihe kreuzen die Felder von Linie 2.
+func _wegmitte(von: String, nach: String) -> Vector2:
+	for ort: String in [SimWerte.KIRCHENDORF, SimWerte.MAGIERSCHULE]:
+		if ort == von or ort == nach:
+			var oben: float = LAGEN["A1L2"].y + FELD.y / 2
+			var unten: float = LAGEN[ort].y - SIEDLUNG.y / 2
+			var anteil: float = inverse_lerp(LAGEN[von].y, LAGEN[nach].y, (oben + unten) / 2)
+			return LAGEN[von].lerp(LAGEN[nach], anteil)
+	return (LAGEN[von] + LAGEN[nach]) / 2
+
+
 func _draw() -> void:
 	if LAGEN.has(gewaehlter_ort):
 		draw_rect(Rect2(LAGEN[gewaehlter_ort] - FELD / 2, FELD).grow(5), GOLD, false, 3)
@@ -340,13 +360,13 @@ func _draw() -> void:
 		var nach: String = weg[1]
 		if not LAGEN.has(von) or not LAGEN.has(nach):
 			continue
-		if not _welt.werte.siedlungen and (SimWerte.SIEDLUNGEN.has(von) or SimWerte.SIEDLUNGEN.has(nach)):
+		if SimWerte.SIEDLUNGEN.has(von) and not _welt.front.siedlungen.has(von):
 			continue
 		var aktiv: bool = _welt.front.gehalten(von) and _welt.front.gehalten(nach)
 		var farbe := Color("92664e") if aktiv else Color("63332b")
 		if von in _vorschau and nach in _vorschau and absi(_vorschau.find(von) - _vorschau.find(nach)) == 1:
 			farbe = GOLD
-		var mitte: Vector2 = (LAGEN[von] + LAGEN[nach]) / 2
+		var mitte: Vector2 = _wegmitte(von, nach)
 		draw_line(LAGEN[von], LAGEN[nach], farbe, 4, true)
 		draw_circle(mitte, 14, farbe, true, -1, true)
 		draw_string(get_theme_default_font(), mitte + Vector2(-14, 6), str(weg[2]), HORIZONTAL_ALIGNMENT_CENTER,
@@ -358,13 +378,17 @@ func _marschmarke(von: String, nach: String, reisender: Reisender, platz: int) -
 	var quer: Vector2 = richtung.orthogonal()
 	# Auch an schrägen Wegen bleibt die Reihe in der Lücke zwischen den Orten.
 	var achse: Vector2 = Vector2.UP * signf(richtung.x) if richtung.x != 0 else quer
-	var mitte: Vector2 = (LAGEN[von] + LAGEN[nach]) / 2
+	var mitte: Vector2 = _wegmitte(von, nach)
 	var punkt: Vector2 = mitte + achse * 26
 	# Auf den kurzen Siedlungswegen stehen beide Richtungen links der Wegzahl.
 	if SimWerte.SIEDLUNGEN.has(von) or SimWerte.SIEDLUNGEN.has(nach):
 		achse = Vector2.DOWN
 		var siedlung: String = von if SimWerte.SIEDLUNGEN.has(von) else nach
-		punkt = Vector2(mitte.x - 37 + 11 * signf(richtung.x), lerpf(mitte.y, LAGEN[siedlung].y, 0.5) - 30)
+		if siedlung in [SimWerte.KIRCHENDORF, SimWerte.MAGIERSCHULE]:
+			achse = Vector2.RIGHT * signf(richtung.x)
+			punkt = mitte + achse * 24
+		else:
+			punkt = Vector2(mitte.x - 37 + 11 * signf(richtung.x), lerpf(mitte.y, LAGEN[siedlung].y, 0.5) - 30)
 	if platz == 1:
 		var pfeil := Polygon2D.new()
 		pfeil.position = punkt

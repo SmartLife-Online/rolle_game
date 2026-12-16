@@ -51,7 +51,7 @@
 
 Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** enthält die drei Rollen des Dreiecks, die Mauer, die Haltung, die Siedlungen des eigenen Abschnitts und die Offiziere. Der **Ausbau** bringt die übrigen Arten, Turm und Geschützstellung, die Gesinnung und die Legenden. Was nur zum Ausbau gehört, ist markiert.
 
-- **Karte:** Orte und Wege, fest. Die Zahlen sind die Länge eines Wegs in Wegtagen. Neben jeder Linie stehen die Siedlungen hinter ihr, je einen Wegtag entfernt. Fällt eine Linie, wird ihr Ort zum Aufmarschraum vor der nächsten. Jeder Ort hat eine Lage auf der Karte, daraus ergibt sich die Luftlinie für Flieger (Ausbau).
+- **Karte** – Orte und Wege sind fest. Die Zahlen geben Wegtage an. Die Siedlungen liegen einen Wegtag hinter ihrer Linie. Fällt eine Linie, wird ihr Ort zum Aufmarschraum vor der nächsten. Die Luftlinie für Flieger ergibt sich aus den Ortslagen in Wegtagen im Modell, unabhängig von der Darstellung auf dem Bildschirm.
 
   ```text
          [Portal]               [Portal]               [Portal]
@@ -59,7 +59,7 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
        (Aufmarsch 1)          (Aufmarsch 2)          (Aufmarsch 3)
             |1                     |1                     |1
         [A1 Linie 1]-----2-----[A2 Linie 1]-----2-----[A3 Linie 1]
-             Dorf |1               Dorf |1        Magierschule |1
+             Dorf |1        Kirchendorf |1        Magierschule |1
         [A1 Linie 2]-----2-----[A2 Linie 2]-----2-----[A3 Linie 2]
       Stadt, Gestüt \2         Kloster |2       Greifenhorst /2
                      \---------------[Basis]---------------/
@@ -67,7 +67,7 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
   ```
 
 - **Bewegung:** Reisezeit = Länge des ganzen Wegs / Tempo der Art, aufgerundet auf ganze Tage. Von der Basis zur Linie 1 eines Abschnitts sind es 3 Wegtage: Soldaten brauchen 3 Tage, Reiter 2, Katapulte 6. Wer unterwegs ist, kämpft nicht. Ein Befehl kostet keine Spielzeit und kann alle Trupps eines Orts zugleich ziehen lassen. Die Bewegung läuft mit jedem Tag weiter, auch während der Einsätze des Helden. Die Heere der Dämonen ziehen nicht über die Karte, sie sammeln sich wie heute im Aufmarschraum.
-- **Rollen und Konter:** Im Dreieck gelten die Faktoren 2 gegen die unterlegene Rolle, 0,5 gegen die überlegene und 1 gegen die eigene. Sie werden durch ihren exakten Mittelwert (7/6) geteilt, damit eine ausgewogene Truppe genau einfach zählt. Im Kern gibt es nur das Dreieck. Die Faktoren der übrigen Rollen legt Paket 16 so fest, dass eine ausgewogene Truppe auch gegen eine Mischung aller Rollen einfach zählt.
+- **Rollen und Konter** – Im Dreieck gelten die Faktoren 2 gegen die unterlegene Rolle, 0,5 gegen die überlegene und 1 gegen die eigene. Sind nur die Kernrollen aktiv, werden sie wie in T58 durch ihren exakten Mittelwert 7/6 geteilt. Im Ausbau sind die Tabellenwerte Ausgangswerte. Für jede aktive Rollenmenge ergeben die relativen Faktoren je Zeile und Spalte im Mittel 1. So zählt eine ausgewogene Seite gegen jede einzelne Rolle einfach. Die halbe Grundstärke der Unterstützung bleibt davon unabhängig.
 
   | Rolle | Menschen | Dämonen | stark gegen | schwach gegen |
   |---|---|---|---|---|
@@ -76,10 +76,10 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
   | Fernkampf | Bogenschützen, Magier | Hexer | Fußvolk, Flieger | Schnelle |
   | Flieger (Ausbau) | Greifenreiter | Flugdämon | Belagerung, Greifenreiter auch Flugdämonen. Fliegt über Feld und Mauer direkt zu Fernkampf und Belagerung | Fernkampf |
   | Belagerung (Ausbau) | Katapulte | Belagerungsdämon | Befestigungen, Fußvolk, Katapulte auch Belagerungsdämonen | Schnelle |
-  | Unterstützung (Ausbau) | Priester | Beschwörer | kämpft kaum (0,5-fach gegen alle) | Schnelle |
+  | Unterstützung (Ausbau) | Priester | Beschwörer | – | Schnelle |
 
 - **Rechenregel der Konter:** Je Ort zählt jeder eigene Trupp in der Verteidigung mit dem Faktor seiner Rolle gegen die Mischung der Dämonen dort, gemittelt nach ihren Anteilen. Seinen Verschleiß verändert ebenso der Faktor der Dämonen gegen seine Rolle. Truppen der Kirche, Mauer und Held zählen einfach, der Druck bleibt, wie er ist. Ist eine Seite ausgewogen gemischt, zählt die eigene Truppe zusammen einfach, und die Front rechnet wie bisher. Jeder Trupp zählt für sich, damit ein weiterer Trupp die Verteidigung nie senkt, auch ein unterlegener nicht. Die Reserve zählt nicht in der täglichen Verteidigung, sie kämpft am Durchbruch (Haltung). Beispiel gegen ein Heer aus 60 % Brechern und je 20 % Imps und Hexern: Bogenschützen zählen 1,29-fach, Soldaten 0,94-fach, Reiter 0,77-fach. 4 Stärke Bogenschützen in Reserve senken den Zusatzverlust von 8 auf rund 5,43.
-- **Mischung der Dämonen:** Die Mischung gilt für den ganzen Druck eines Abschnitts, für Grunddruck, Portale und Sturm zusammen. Ihre Leitrolle macht im Mittel 60 % aus, der Rest verteilt sich auf die übrigen Rollen. Mit jedem Schub wählt der Fürst die Leitrolle je Abschnitt neu. Seine Persönlichkeit ist eine Neigung, der er etwa jedes zweite Mal folgt, sonst wählt er zufällig. Der aggressive Fürst neigt zu Brechern, der geduldige zu Hexern. Der listige neigt zu der Rolle, die die größte Rolle des Spielers an diesem Ort kontert, so wie er sie mit seiner Verzögerung von zwei Tagen kennt. So lohnt es, den Fürsten zu lesen, und jedes neue Heer verlangt einen Blick. Startwerte: Der Anteil der Leitrolle streut gleichverteilt um 10 Punkte um die 60 %, die zweite Rolle bekommt ein bis zwei Drittel des Rests.
+- **Mischung der Dämonen** – Die Mischung gilt für den ganzen Druck eines Abschnitts aus Grunddruck, Portalen und Sturm. Mit jedem Schub wählt der Fürst je Abschnitt eine aktive Leitrolle. Etwa jedes zweite Mal folgt er seiner Neigung, sonst wählt er zufällig. Der aggressive Fürst neigt zu Brechern, der geduldige zu Hexern. Der listige neigt zu einer der passenden Gegenrollen zur stärksten Rolle des Spielers in seinem zwei Tage alten Lagebild. Die Leitrolle erhält 60 % mit gleichverteilter Streuung um 10 Prozentpunkte, die nächste aktive Rolle ein bis zwei Drittel des Rests. Die übrigen aktiven Rollen teilen den verbleibenden Anteil gleichmäßig.
 - **Eigene Arten.** Tempo in Wegtagen je Tag. Neue Trupps haben Stärke 12. Die 100 Stärkepunkte zu Beginn verteilen sich gleichmäßig auf neun Trupps, je drei Soldaten, Bogenschützen und Reiter. Trupps kosten keinen Unterhalt, der Verschleiß begrenzt ihre Zahl wie heute.
 
   | Art | Rolle | Tempo | Kosten | Herkunft | Plätze | Stufe |
@@ -94,8 +94,8 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
 
   Jede Art des Ausbaus hat eine Aufgabe, die keine andere erfüllt:
   - Magier sind der schnelle Konter gegen Fußvolk, wie Reiter der schnelle Konter gegen Fernkampf. Weil sie zerbrechlich sind, verlieren sie beim Fall einer Linie die Hälfte statt ein Viertel.
-  - Priester heilen die Trupps an ihrem Ort bis zur vollen Stärke von 12, Startwert zusammen 1 Stärke je Tag.
-  - Katapulte senken von einer Geschützstellung schon vor dem Sturm die Stärke des Heers im Aufmarschraum.
+  - Priester eines Orts heilen nach dem Verschleiß zusammen bis zu 1 Stärke je Tag, höchstens bis zur vollen Truppstärke von 12.
+  - Katapulte verteidigen und beschießen den Aufmarsch vor der Sturmwahl nur von einer Geschützstellung an der aktiven Linie aus. Ohne Platz gilt der Verschleiß der Haltung. Am Durchbruch tragen sie als Reserve nichts bei.
   - Greifenreiter klären auf (unten unter „Sicht“).
 - **Dämonen.** Flugdämon und Belagerungsdämon sind Arbeitsnamen.
 
@@ -106,33 +106,34 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
   | Hexer | Fernkampf | trifft Flieger voll | vorhanden | Kern |
   | Flugdämon | Flieger | fliegt über Mauern auf Fernkämpfer und Katapulte | bis zur Figur als Imp | Ausbau |
   | Belagerungsdämon | Belagerung | beschädigt Befestigungen stark aus der Ferne | bis zur Figur als Brecher | Ausbau |
-  | Beschwörer | Unterstützung | beschwört jeden Tag Imps in sein Heer, bis zu einer Obergrenze | bis zur Figur als Hexer | Ausbau |
+  | Beschwörer | Unterstützung | beschwört täglich Dämonen, Einzelheiten offen (Frage 3) | bis zur Figur als Hexer | Ausbau |
 
 - **Befestigungen** an jeder Linie, mit den Stufen 1 bis 3. Sie ersetzen `befestigung`, `befestigung_verfall_je_tag` und den Regler „Befestigen“.
 
   | Befestigung | Plätze je Stufe | Wirkung | Wer darauf darf | Stufe |
   |---|---|---|---|---|
   | Mauer | 2 / 4 / 6 | Verteidigung 20 / 35 / 50 × Zustand / 100. Trupps auf ihr zählen 1,5-fach, zusätzlich zum Faktor ihrer Rolle. | Soldaten, Bogenschützen, Magier, Priester | Kern |
-  | Turm | 1 / 2 / 3 | Fernkampf auf ihm trifft stärker, auch Flieger | Bogenschützen, Magier, Greifenreiter | Ausbau, mit den Greifenreitern |
+  | Turm | 1 / 2 / 3 | Nur Fernkämpfer erhalten Verstärkung und Schutz vor dem Zusatzverschleiß durch Flugdämonen | Bogenschützen, Magier, Greifenreiter | Ausbau, mit den Greifenreitern |
   | Geschützstellung | 1 / 2 / 3 | Nur von hier schießen Katapulte | Katapulte | Ausbau, mit den Katapulten |
 
   - **Bau:** Stufe 1 kostet 10 Erz, Stufe 2 15 Erz und Stufe 3 20 Erz, jede Stufe braucht 2 Bautage. Gebaut werden darf an jeder gehaltenen Linie, auch an Linie 2 im Voraus und an Linien der Kirche, mit eigenem Erz. Die Plätze gehören den Trupps des Spielers, die Verteidigung der Mauer zählt für die ganze Linie. Die Kirche baut selbst nicht.
   - **Erz:** Alle Mauern zusammen müssen etwa so viel Erz binden können, wie eine Welt bringt. Sonst verliert die Hölle ihren Wert für die Front. Nach der zweiten Prüfung senkt schon eine Obergrenze von 50 je Abschnitt den Vorsprung der gemischten Strategie von 32 auf 21 %. Paket 4 prüft deshalb die Dauer und diesen Vorsprung zusammen.
-  - **Zustand:** Er läuft von 100 bis 0. Brecher senken ihn mit ihrem Anteil am Druck, Belagerungsdämonen stark. Das ersetzt den Verfall. In T57 kostet jeder Druckpunkt der Brecher 0,1 Zustand. Nach der Schlacht und dem Aufpreis für Reiter repariert die Welt in der Reihenfolge der Abschnitte, je Abschnitt von vorn nach hinten. Je volle 5 fehlende Punkte kostet das 1 Erz, solange der Vorrat reicht. Der Spieler kann die Reparatur je Ort abschalten.
+  - **Zustand** – Er läuft von 100 bis 0. Brecher und stärker noch Belagerungsdämonen senken ihn nach Druckanteil. In T57 kostet jeder Druckpunkt der Brecher 0,1 Zustand. Nach der Schlacht und den Erzaufpreisen für Trupps repariert die Welt in der Reihenfolge der Abschnitte, je Abschnitt von vorn nach hinten, je Ort erst Mauer, dann Geschützstellung, dann Turm. Je volle 5 fehlende Punkte kostet das 1 Erz, solange der Vorrat reicht. Der Spieler kann die Reparatur je Ort abschalten.
   - **Zerstört:** Bei 0 ist die Befestigung zerstört. Ihre Verteidigung entfällt, und ihre Besatzung folgt der Haltung des Orts.
-  - **Plätze:** Ankommende Trupps belegen freie Plätze von selbst, Fernkampf zuerst. Der Spieler kann sie tauschen.
+  - **Plätze** – Die Besatzung bleibt, je Trupp höchstens ein Platz. Freie Turmplätze gehen zuerst an Greifenreiter, dann an Fernkämpfer. Auf der Mauer haben Fernkämpfer weiter Vorrang. Katapulte beziehen freie Geschützstellungen. Der Spieler kann Plätze tauschen.
 - **Haltung je Ort:** Sie gilt für Trupps ohne Platz, im Kern also für Reiter und für Trupps, für die die Mauer voll ist.
-  - **Feld:** Die Trupps zählen jeden Tag in der Verteidigung. Damit senken sie den Verlust und die Chance eines Durchbruchs. Sie tragen den vollen Verschleiß.
-  - **Reserve:** Sie zählt nicht in der Verteidigung und trägt keinen Verschleiß. Öffnet sich an ihrer Linie ein Durchbruch, auch durch einen Sturm, kämpfen die Trupps, die bei seinem Beginn schon in der Reserve standen. Je 2 gewichtete Stärkepunkte senken den täglichen Zusatzverlust um 1 Punkt, von 8 auf mindestens 0,5 (T71). Wer erst während des Durchbruchs in die Reserve geht, kämpft an ihm nicht. Wer die Reserve verlässt, verliert seinen Beitrag für diesen Durchbruch. Ohne stehende Mauer gilt die Feldwirkung.
+  - **Feld** – Die Trupps verteidigen täglich und tragen den vollen Verschleiß. Katapulte brauchen zum Verteidigen eine Geschützstellung. Flugdämonen erhöhen den Verschleiß kämpfender Fernkämpfer und Katapulte auch auf Mauer und Geschützstellung.
+  - **Reserve:** Sie zählt nicht in der Verteidigung und trägt keinen Verschleiß. Öffnet sich an ihrer Linie ein Durchbruch, auch durch einen Sturm, kämpfen die bei seinem Beginn bereits anwesenden Reservisten mit Ausnahme der Katapulte. Je 2 gewichtete Stärkepunkte senken den täglichen Zusatzverlust um 1 Punkt, von 8 auf mindestens 0,5 (T71). Wer erst während des Durchbruchs in die Reserve geht, kämpft an ihm nicht. Wer die Reserve verlässt, verliert seinen Beitrag für diesen Durchbruch. Ohne stehende Mauer gilt die Feldwirkung.
   - Schließen kann einen Durchbruch weiter nur der Held (Spielkonzept, Abschnitt 4). Die Haltung ist so eine Abwägung vor dem Durchbruch: Das Feld hält die Linie täglich, die Reserve fängt einen Durchbruch ab, vor allem, während der Held in der Hölle ist. Sammelt sich ein Heer zum Sturm, lohnt eine Reserve, deren Rolle seine Leitrolle kontert.
-- **Vordere Linie fällt** – Jeder Trupp dort verliert wie heute ein Viertel seiner Stärke und steht danach an der nächsten Linie. Befestigungen und Siedlungen an der Linie sind verloren, ein Geist dort liegt wieder in Ketten. Trupps auf dem Weg dorthin halten am letzten Ort davor. Flüchtlinge stellen wie heute 15 Stärke an der nächsten Linie, als ein Trupp Soldaten, auch in Abschnitten der Kirche.
-- **Letzte Linie fällt** – Gewinnt der Held den Endkampf, steht die Linie wieder. Die Trupps bleiben dort ohne Rückzugsverlust. Mauer und Siedlungen bleiben verloren, der Offizier kommt in Ketten. Mit dem Verlust von Stadt und Gestüt endet die eigene Produktion für diese Welt (Konzept 5).
+- **Vordere Linie fällt** – Die Trupps dort verlieren beim Rückzug an die nächste Linie ein Viertel ihrer Stärke, Magier die Hälfte. Befestigungen und Siedlungen an der Linie sind verloren, ein Geist dort liegt wieder in Ketten. Bodentruppen auf dem Weg dorthin halten am letzten Ort davor. Greifenreiter auf dem Flug zu einem verlorenen eigenen Ziel kehren zum Start zurück, bei dessen Verlust zur Basis. Flüchtlinge stellen wie bisher 15 Stärke an der nächsten Linie als Trupp Soldaten, auch in Abschnitten der Kirche.
+- **Letzte Linie fällt** – Gewinnt der Held den Endkampf, steht die Linie wieder. Die Trupps bleiben dort ohne Rückzugsverlust. Befestigungen und Siedlungen bleiben verloren, die Geister dort kommen in Ketten. Mit dem Verlust der eigenen Stadt endet auch die Werkstatt. Gewonnene Siedlungen hinter gehaltenen Linien der Kirche liefern und produzieren weiter.
 - **Siedlungen und Versorgung:** Zu Beginn gehören dem Spieler Dorf, Stadt und Gestüt in seinem Abschnitt. Das Dorf liegt hinter Linie 1, Stadt und Gestüt liegen hinter Linie 2. So bleiben nach dem Fall der eigenen Linie 1 die Reiter. Versorgung liefern nur gewonnene Dörfer und Städte hinter gehaltenen Linien, besondere Orte liefern nur ihre Art.
-  - **Startwerte:** Dorf 4 und Stadt 8 je Tag, zusammen 12 wie heute. Nach dem Fall der eigenen Linie 1 bleiben 8. Mit dem Dorf der Kirche steigt sie höchstens auf 16.
+  - **Startwerte** – Bei voller Gesinnung und ohne Kürzung liefern Dorf und Stadt täglich 4 und 8, zusammen 12. Nach dem Fall der eigenen Linie 1 bleiben dann 8. Mit dem Kirchendorf sind insgesamt bis zu 16 möglich.
   - Die Siedlungen ersetzen `versorgung_je_abschnitt` und `gebiet_anteil`. Die Kürzung bei Misstrauen der Kirche bleibt.
-- **Gesinnung (Ausbau)** – Jede Siedlung hat 0 bis 100 Gesinnung. Die eigenen beginnen gewonnen, die der Kirche unter 50. Bei mindestens 50 gewinnt der Held eine Kirchensiedlung und zahlt einmal Rückhalt. Die Gesinnung bestimmt weiterhin den Ertrag. Der Besitz bleibt bis zum Fall der zugehörigen Linie.
-  - Der eigene Anteil an der täglichen Verteidigung der aktiven Linie hebt die Gesinnung aller verbliebenen Siedlungen des Abschnitts. Das gilt auch für Menschen, die der Held bei erfolgreicher Verteidigung dieser Linie zusätzlich rettet. Ein Durchbruch im Abschnitt senkt die Gesinnung.
-- **Produktion:** Der Spieler wählt je Produktion eine Art, eine gewonnene Siedlung, die sie liefert, und einen Sammelpunkt. Nach drei Tagen steht der Trupp in der Siedlung und zieht von selbst zum Sammelpunkt. Die Produktion wiederholt die letzte Wahl, bis der Spieler sie ändert. Ohne Wahl entstehen die Arten reihum. Die automatische Wahl nimmt die passende gehaltene Siedlung mit dem kürzesten Weg zum Sammelpunkt, ohne Ziel zur eigenen aktiven Linie. Jede Siedlung ist einen Wegtag von ihrer Linie entfernt. Reiter kosten beim Start zusätzlich Erz, Startwert 5. Katapulte entstehen in der Werkstatt der Basis, die einmal Erz kostet (Ausbau).
+- **Gesinnung (Ausbau)** – Die verbliebenen Siedlungen eines Abschnitts teilen einen Wert von 0 bis 100. Im eigenen Abschnitt beginnt er bei 100, in den Abschnitten der Kirche unter 50. Ab 50 gewinnt der Held jede verbliebene Kirchensiedlung und zahlt je Ort einmal Rückhalt. Der erste Gewinntag bleibt je Ort erhalten. Unter 50 sinkt nur der Ertrag. Der Besitz endet mit dem Fall der zugehörigen Linie.
+  - Der Anteil eigener Trupps an der täglichen Verteidigung der aktiven Linie und die bei erfolgreicher Verteidigung dieser Linie zusätzlich Geretteten heben die Gesinnung. Jeder neue Durchbruch senkt sie einmal, auch beim Sturm. Nach Linienverlusten die Tagesbilanz einmal je Abschnitt anwenden und begrenzen. Erst nach den Gewinnen und ihren Kosten folgen Versorgung und Produktion. Der Tagesertrag ist Grundwert × Gesinnung / 100 × Kirchenfaktor.
+- **Produktion** – Der Spieler wählt Art, Herkunft und Sammelpunkt. Nach drei Tagen steht der Trupp am Herkunftsort und zieht zum Sammelpunkt. Die Wahl wiederholt sich, ohne feste Art entstehen verfügbare Arten reihum. Die automatische Herkunft nimmt den passenden gehaltenen Ort mit dem kürzesten Weg zum Sammelpunkt, ohne Ziel zur aktiven eigenen Linie. Für Befehle und jeden Start gilt das Angebot der Welt. Versorgung und Erzaufpreis fallen je Start an, für Reiter anfangs 5 Erz. Die Werkstatt der Basis kostet einmal Erz.
+  - Verliert der Held eine Herkunft, verfallen die dort laufenden Aufträge ohne Erstattung. Eine feste Wahl des Spielers pausiert, der Bot wechselt bei entfallener Art zu Reihum. Die Produktionsanzeige nennt den Grund.
 - **Gefangene:** Sie zählen in Menschen, ein Stärkepunkt Truppen entspricht 10 Menschen. Sie bleiben in der Hölle, bis der Held sie befreit. Zu Beginn liegen dort schon Gefangene aus dem bisherigen Krieg, Startwert 5.000 Menschen (T60). Das ersetzt `gefangene_je_linie`. Verschleppt werden:
   - beim Fall einer Linie alle Menschen hinter ihr, die noch nicht evakuiert sind,
   - an jedem Tag, an dem ein offener Durchbruch Schaden anrichtet, vor der Evakuierung 5 % der Menschen hinter der Linie, die noch nicht evakuiert sind,
@@ -141,30 +142,31 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
 - **Befreien:** Gefangene liegen in manchen Räumen, wie das Erz (T47), umso mehr, je mehr die Dämonen halten. Sie zählen als Beute. Stirbt der Held, fällt ein Teil zurück in Ketten. Bei der Rückkehr kommen sie als gewonnene Menschen in den Vorrat der Versorgung. Sie bringen so viel Versorgung, dass eine Welt im Mittel so viel Stärke bringt wie heute die Befreiten, etwa 40 bis 50. Startwert: 0,02 Versorgung je Mensch (T60). Im Zahlenmodell befreit ein erfolgreicher Einsatz des Bots einen Anteil des Vorrats nach Tiefe. Das ersetzt `befreite` als Stärke, die direkt an der Front ankommt.
 - **Geister:** Sie sind Hellbound, die in der Hölle gefallen sind. Sie liegen sehr selten in Ketten und kommen bei der Rückkehr des Helden am Thron an. Von dort ziehen sie mit Tempo 2 über die Karte.
   - Ein **Offizier** war ein Anführer der Hellbound, der Held findet im Mittel etwa einen je Welt. Startwert: Ein erfolgreicher Einsatz des Bots findet ihn in Tiefe 1 / 2 / 3 mit 10 / 17 / 30 % (T61). Er führt einen Ort: Alle eigenen Trupps dort zählen stärker, Startwert 20 %. Er kämpft selbst kaum und braucht keinen Platz. Je Ort führt höchstens ein Offizier. Am Thron dürfen mehrere ohne Bonus auf ihre Zuweisung warten.
-  - Eine **Legende** (Ausbau, Arbeitsname) ist ein benannter Hellbound und kämpft selbst wie ein starker Trupp mit eigener Fähigkeit.
-  - Fällt die Linie, an der ein Geist steht, liegt er wieder in Ketten. Bei einem der nächsten Funde in der Hölle ist er es bevorzugt.
-- **Sicht:** Grob sieht der Spieler vor jeder Linie, auch vor denen der Kirche, die Leitrolle des Abschnitts und die Größe des Heers im Aufmarschraum, auf zehn gerundet, etwa „etwa 60, vor allem Brecher“. Genau sieht er eigene Orte und das Heer am Durchbruch, an dem der Held kämpft. Ein laufender Sturm mit seinem Druck und ein offener Durchbruch sind ebenfalls genau sichtbar. Verborgen bleiben ohne Aufklärung die Portale. Die Prognose und der Bot rechnen mit dem, was der Spieler sieht. Im Ausbau hält ein Greifenreiter mit dem Auftrag Aufklärung einen Ort genau sichtbar, solange er dort steht. An einem Portal zeigt er schon den nächsten Schub mit Leitrolle und Größe. Das bringt Vorwarnzeit, die langsame Arten zum Verlegen brauchen.
+  - Eine **Legende** (Ausbau, Arbeitsname) ist ein benannter Hellbound, der selbst kämpft und eine eigene Fähigkeit hat. Über Anzahl, Kampfbeitrag und Fähigkeit entscheidet der Inhaber vor T94 (Frage 4).
+  - Fällt die Linie eines Geistes, liegt er wieder in Ketten. Gibt es mehrere mögliche Funde derselben Art, haben erneut Gefangene Vorrang. Offizier und Legende können im selben Einsatz gefunden werden.
+- **Sicht** – Vor jeder Linie, auch denen der Kirche, sieht der Spieler die Leitrolle und die auf zehn gerundete Stärke des Aufmarschs. Eigene Orte, das Heer am vom Helden verteidigten Durchbruch, laufende Stürme mit ihrem Druck und offene Durchbrüche sieht er genau. Ohne Aufklärung bleiben die Portale verborgen. Für Anzeige, Prognose und Frontbefehle des Bots gilt bei gleicher Heldenaktion dieselbe Sicht. Der Bot wählt den Einsatz des Helden weiter nach der tatsächlichen Lage (T56).
+  - **Aufklärung** – Greifenreiter ziehen zum Aufmarschraum oder zum Portalort eines Abschnitts und klären dort ohne Landung oder Linienkampf auf. Vom Eintreffen bis zum Abzug des letzten Aufklärers ist am aktuellen Aufmarschraum das Heer genau sichtbar, am Portalort die Zahl offener Portale. Dort erscheinen auch Zeitpunkt, Leitrolle und Grunddruck des nächsten Schubs, sobald das verzögerte Lagebild feststeht. Der Portalort ist auch bei null offenen Portalen wählbar. Nach Linienfall erfordert der neue Aufmarschraum einen eigenen Anflug.
 - **Kirche:** Ihre Truppen bleiben eine Zahl ohne Art und zählen einfach, wie eine ausgewogene Truppe.
 - **Strategie-Teil:** Die Karte ersetzt die Felder der Abschnitte. Einheiten und Heere sind Bildmarken. Ein gewählter Ort zeigt Mauer, Besatzung, Haltung, das Heer davor und die Prognose.
-  - **Befehle:** ziehen, auch mit allen Trupps eines Orts, Haltung wählen, Mauer bauen und ausbauen, Reparatur abschalten, Plätze tauschen, Art, Siedlung und Sammelpunkt der Produktion wählen.
+  - **Befehle** – Trupps einzeln oder gemeinsam ziehen, Haltung wählen, Befestigungen bauen und ausbauen, Reparatur abschalten, Plätze tauschen, Werkstatt kaufen, Art, Herkunft und Sammelpunkt der Produktion wählen.
   - **Gefangene:** Die Karte zeigt, wie viele Menschen die Dämonen gefangen halten.
-  - **Kampfbericht:** Er nennt nur, was sich am Tag geändert hat: einen Fall, einen Durchbruch, verschleppte Menschen, eine zerstörte Mauer, Trupps im Vorteil oder Nachteil gegen die Mischung und die dadurch eingesparten oder zusätzlich verlorenen Linienpunkte.
-  - Im Ausbau kommt eine Ansicht der Siedlungen mit Gesinnung und der Geister dazu.
+  - **Kampfbericht** – Er nennt Änderungen mit Ort, Tag, Ursachen und tatsächlicher Wirkung nach damaliger Sicht. Dazu gehören Linien- und Siedlungsverluste, Durchbrüche, Verschleppungen, Vor- und Nachteile durch Konter mit den betroffenen Trupps und Linienpunkten, Beschuss vor dem Sturm und je Befestigung der gesamte Zustandsverlust vor Reparatur samt beteiligten Arten.
+  - Im Ausbau kommen Ansichten der Siedlungen mit Gesinnung und der Geister hinzu. Der Bericht zeigt bei Durchbruch oder zusätzlicher Rettung die Tagesbilanz des Abschnitts und bei Gewinn die gezahlten Rückhaltkosten je Siedlung.
 - **Zeitbudget:** Ein gewöhnlicher Tag im Strategie-Teil braucht etwa eine Minute. Ein Tag mit einem neuen Sturm oder Durchbruch braucht höchstens etwa drei. Ein Durchbruch, der schon offen ist, verlangt keinen neuen Handgriff. Deshalb laufen Plätze, Reparatur und Produktion mit ihrem Sammelpunkt von selbst weiter, bis der Spieler eingreift.
-- **Verteidigungseinsatz:** Er übernimmt die Mischung des Heers am Durchbruch. Eigene Einheiten und Befestigungen zeigt er nicht.
+- **Verteidigungseinsatz** – Er übernimmt die Mischung am Durchbruch. Die Anteile der Ersatzarten zählen vor Hinweis, Rundung und Restübertrag zu den drei vorhandenen Arten. Für die Wellen gilt weiter der Faktor drei (T62). Eigene Einheiten und Befestigungen erscheinen im Einsatz nicht.
 
 ## Zahlenmodell zuerst
 
 Jedes Paket kommt erst in die Weltsimulation, dann ins Spiel. Die Werte, auch der Aufbau der Karte, stehen in `sim/sim_werte.gd`.
-- Stufe B misst an der Tabelle in Schritt 1b und vergleicht Dauer und Siegquoten mit T71 bei den Seeds 1, 7001 und 20001 ([Ergebnisse](ergebnisse-zahlenmodell.md)).
+- Stufe B misst an der Tabelle in Schritt 1b und vergleicht Dauer und Siegquoten mit T71 bei den Seeds 1, 7001 und 20001 ([Ergebnisse](ergebnisse-zahlenmodell.md)). Für Schalter, Messläufe und Regression gelten die [Prüfungen für Stufe B](../tickets/README.md#prüfungen-für-stufe-b-von-teil-4d).
 - **Spielstand:** Jedes Paket, das der Welt Felder hinzufügt, sichert sie im Spielstand und hebt dessen Version. Ältere Stände lehnt das Spiel wie bisher ab (`sim/spielstand.gd`), eine laufende Welt beginnt dann neu.
-- **Schalter:** Jede neue Regel bekommt einen Schalter für `--vergleich` (`SimWerte.schalte_ab()`): `reisezeit`, `konter`, `sicht`, `befestigungen`, `haltung`, `siedlungen`, `gefangene` und `geister`. Für die Rückkehr zum Stand vor T54 gelten die [Referenzeinstellungen und Prüfungen für Stufe A](../tickets/README.md#prüfungen-für-stufe-a-von-teil-4d).
+- **Schalter** – In Stufe A gibt es für `--vergleich` die Schalter `reisezeit`, `konter`, `sicht`, `befestigungen`, `haltung`, `siedlungen`, `gefangene` und `geister`. Für die Rückkehr zum Stand vor T54 gelten die [Referenzeinstellungen und Prüfungen für Stufe A](../tickets/README.md#prüfungen-für-stufe-a-von-teil-4d). In Stufe B kommt je Modellpaket ein Schalter für `--ohne` und `--vergleich` hinzu.
 - **Bot:** Er spielt die Front in drei Varianten:
   - **Wie heute** ist der Maßstab. Er baut ausgewogen, schickt neue Trupps dorthin, wo die Prognose am knappsten ist, baut dort die Mauer aus und lässt alle Trupps im Feld. Mit ihm verschiebt ein Paket die Dauer der ersten Welt um höchstens einen Spieltag, sonst nennen die Ergebnisse den Grund. Jedes Paket nennt dazu die Siegquote des starken Profils auf Stufe 0 und 8. Sie soll nicht steigen.
   - **Faul** legt am ersten Tag alles fest: ausgewogene Produktion mit dem Sammelpunkt im eigenen Abschnitt, alle Trupps im Feld, Mauerausbau und Offiziere an der aktiven eigenen Linie. Diese Aufträge laufen ohne spätere taktische Entscheidung weiter.
-  - **Kontert** sieht nur, was der Spieler sieht. Er baut die Art, die die Leitrolle am bedrohten Ort kontert, verlegt Trupps bei sichtbarer Sturmgefahr nach der geschätzten Haltedauer und stellt bei Gefahr und vor einem Einsatz in der Hölle eine Reserve. Mauern baut er auch an Linie 2.
-- Der Bot lernt mit jedem Paket dazu: verlegen, Arten wählen, Mauer bauen, Haltung, Offiziere setzen, im Ausbau Siedlungen gewinnen und aufklären.
-- Die Ursache „Konter“ rechnet das Modell wie die übrigen Ursachen: als Mehrverlust gegenüber demselben Tag mit ausgewogener Mischung.
+  - **Kontert** berücksichtigt beim Verteilen auch gewinnbare Siedlungen. Er baut gegen die sichtbare Leitrolle, verlegt bei sichtbarer Sturmgefahr nach geschätzter Haltedauer und stellt bei Gefahr und vor Hölleneinsätzen eine Reserve. Mauern baut er auch an Linie 2. Gegen Belagerungsdämonen bevorzugt er Katapulte. Gegen Brecher bevorzugt er bei aktivem Paket 17 Magier, ersatzweise Bogenschützen. Ist Paket 17 inaktiv, gilt die Katapultwahl aus T91.
+- Im Ausbau klären „wie heute“ und „kontert“ mit Greifenreitern auf. „Kontert“ nutzt die Vorwarnung zum Verlegen.
+- Für die Ursache „Konter“ vergleicht das Modell dieselbe Aufstellung am selben Tag mit neutralen Rollenfaktoren. Grundstärken und Platzboni bleiben gleich.
 - **Frontziele** ab Paket 5 in Schritt 1b und in `sim/lauf.gd`, denn erst dann wirken Konter, Verlegen, Mauer und Reserve zusammen:
   - Vorbereitung lohnt sich: Der Bot, der kontert, überlebt im Mittel mindestens 10 % länger als der faule.
   - Ein vorbereiteter Sturm kostet die Linie im Mittel höchstens zwei Drittel der Zustandspunkte, die ein Sturm beim faulen Bot kostet.
@@ -179,7 +181,7 @@ Aus diesen Paketen entstehen die Tickets. Nach jedem Paket lässt sich das Spiel
 Zahlenmodell:
 1. Karte aus Orten und Wegen mit Reisezeit. Die bisherige Art zieht über die Wege, neue Trupps beginnen in der Basis, der Bot verlegt Trupps. [T54](../tickets/T54.md) zeigt Ankunftstage in den bisherigen Abschnittsfeldern. Die Kartenansicht folgt in T63.
 2. Arten und Konter: Soldaten, Bogenschützen und Reiter gegen Brecher, Imps und Hexer. Rechenregel, Mischung des Fürsten, Startaufstellung, Flüchtlinge als Trupp Soldaten, Sicht und die Ursache „Konter“.
-3. Die drei Varianten des Bots, alle mit der Sicht des Spielers.
+3. Die drei Varianten des Bots mit der Sicht des Spielers für die Frontbefehle.
 4. Mauer mit Stufe, Zustand, Plätzen, Reparatur und Kosten in Erz. Geprüft werden die Dauer und der Vorsprung der gemischten Strategie zusammen.
 5. Haltung mit der Reserve am Durchbruch, dazu die neuen Zielwerte und der Messpunkt.
 6. Siedlungen des eigenen Abschnitts als Herkunft der Arten und Quelle der Versorgung. Geprüft werden vor allem der Vorsprung der gemischten Strategie und die Aufholquote aus Schritt 1b. Verlorene Linien der Kirche kosten den Spieler dann keine Versorgung mehr.
@@ -239,7 +241,7 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 
 **Entscheidung des Inhabers über Stufe B (T70).** Stufe B folgt wie geplant mit den Paketen 15 bis 19, keines entfällt oder ändert sich. Die Fragen 3 und 4 sind bis vor ihr Paket verschoben.
 
-**Abnahme nach Stufe B.** Wie die Zwischenprüfung, dazu:
+**Abnahme nach Stufe B.** Der Inhaber spielt mindestens eine vollständige Welt und beurteilt alle Kriterien der Zwischenprüfung einschließlich der verschobenen. Für den fertigen Ausbau gelten die [Messläufe für Stufe B](../tickets/README.md#prüfungen-für-stufe-b-von-teil-4d). T101 darf die vollständigen Läufe von T94 nur bei nachweislich unveränderten Bedingungen übernehmen. Zusätzlich gelten folgende Kriterien.
 - Eine Siedlung zu halten oder zu gewinnen ist ein eigener Grund, Truppen an einen Ort zu stellen.
 - Jede Art des Ausbaus wird für ihre Aufgabe gebaut, keine bleibt ungenutzt.
 - Turm und Geschützstellung ändern den Ausgang.
@@ -262,12 +264,14 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 
 Entscheidung des Inhabers:
 1. Senken Geister den Rückhalt der Kirche? Entschieden wird das mit dem Ausbau der Kirche (Umsetzungsplan, Teil 4e, Punkt 2).
-2. **Entschieden (T58).** Der Inhaber wählt härtere Konter nur für das Rollendreieck, das Verlegen bleibt erhalten. Beide Frontziele bleiben bei allen drei Seeds verfehlt ([Messpunkt](ergebnisse-zahlenmodell.md)), Eichung in T71.
+2. **Entschieden (T58).** Der Inhaber wählt härtere Konter nur für das Rollendreieck, das Verlegen bleibt erhalten. Am Messpunkt waren beide Frontziele bei allen drei Seeds verfehlt, seit der Eichung in T71 sind sie bei allen dreien erfüllt ([Ergebnisse](ergebnisse-zahlenmodell.md)).
 
-Weitere Fragen:
+Die folgenden Entscheidungen des Inhabers stehen noch aus. Die Vorschläge dienen dem jeweiligen Paketvergleich.
 
-3. **Verschoben (T70).** Wie wächst ein Heer mit Beschwörer nicht ohne Ende, und wie trifft man ihn? Vorschlag: Er beschwört bis zur Hälfte seines Heers dazu, die Sicht zeigt das Wachstum, und solange eigene Reiter im Feld vor ihm stehen, beschwört er nicht. Ob er genug Gewicht hat, misst Paket 17. Vor Paket 17.
-4. **Verschoben (T70).** Welche Fähigkeiten haben die Legenden, und wie viele gibt es? Vorschlag: zuerst einer, mit einer Fähigkeit an der Regel des Durchbruchs, etwa: Er hält einen Durchbruch an seinem Ort zwei Tage auf. Weitere nach einem Spieltest. Vor Paket 19.
+3. **Offen vor T92 (Paket 17, verschoben in T70).** Wann tritt der Beschwörer auf und beginnt er schon bei leerem Aufmarsch? Wie groß ist der tägliche Zuwachs, worauf bezieht sich die Grenze und wann wird sie zurückgesetzt? Ändert die Beschwörung die Mischung und welches Gegenmittel wirkt?
+   - **Vorschlag** – Vor dem Beschuss täglich einen festen Stärkebetrag zum Aufmarsch addieren. Reguläres Sammeln, Beschuss und Nachschubeinsätze verändern denselben Wert. Es gilt `aufmarsch_max`, der Sturm leert den Aufmarsch. Der Schub bestimmt weiterhin die Mischung. Reiter im Feld an der aktiven Linie unterbinden den Zuwachs.
+4. **Offen vor T94 (Paket 19, verschoben in T70).** Wie viele Legenden gibt es, wie kämpfen sie und wann beginnt und endet ihre Fähigkeit? Bei einer Wirkung am Durchbruch ist das Zusammenspiel mit Reserve, Verschleppung, Schließung und Folgesturm zu klären.
+   - **Vorschlag** – Zunächst eine Legende mit fester Verteidigungsstärke ohne Platz, Haltung, Konter, Verschleiß oder Heilung. Sie kann neben einem Offizier stehen, dessen Bonus nur Trupps verstärkt. Als Fähigkeit könnte sie einen Durchbruch an ihrem Ort zwei Tage aufhalten. Weitere Legenden nach einem Spieltest prüfen.
 
 ## Prüfungen
 

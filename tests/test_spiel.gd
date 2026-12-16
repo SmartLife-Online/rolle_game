@@ -414,15 +414,21 @@ func _teste_csv_schreibfehler() -> void:
 			"Nach einem CSV-Schreibfehler lässt sich die nächste Welt spielen")
 
 
+## Die erste Linie fällt an Tag 1. Am nächsten Tag hält Seed 3 den Thron, Seed 2 verliert ihn.
+func _welt_vor_endkampf(seed_wert: int) -> Welt:
+	var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+	welt.front.abschnitte[0].zustand = 0.1
+	welt.beende_tag()
+	welt.front.abschnitte[0].zustand = 0.1
+	return welt
+
+
 func _teste_neustart_nach_endkampf() -> void:
-	# Seed 2 hält den Thron, Seed 3 verliert ihn.
 	for seed_wert: int in [2, 3]:
-		var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
-		welt._linien_fallen([welt.front.abschnitte[0]])
-		welt.front.abschnitte[0].zustand = 0.1
+		var welt: Welt = _welt_vor_endkampf(seed_wert)
 		var fehler: String = Spielstand.speichere(welt, _pfad, Option.new("energie", -1, 1))
 		var spiel: Spiel = await _neues_spiel(null, _kampf_werte)
-		var gehalten: bool = seed_wert == 2
+		var gehalten: bool = seed_wert == 3
 		var text: String = _text(spiel, "Meldung" if gehalten else "EndeText")
 		var erwartet: String = "zum Thron zurückgerufen" if gehalten else "Die Welt ist dabei zu Ende gegangen"
 		pruefe(fehler.is_empty() and spiel.welt != null and spiel.welt.held.tode == 0
@@ -432,13 +438,11 @@ func _teste_neustart_nach_endkampf() -> void:
 
 func _teste_csv_nach_endkampf() -> void:
 	for seed_wert: int in [2, 3]:
-		var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
-		welt._linien_fallen([welt.front.abschnitte[0]])
-		welt.front.abschnitte[0].zustand = 0.1
+		var welt: Welt = _welt_vor_endkampf(seed_wert)
 		var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 		_druecke(spiel, ENERGIE)
 		await _spiele(spiel, "erfolg")
-		var gehalten: bool = seed_wert == 2
+		var gehalten: bool = seed_wert == 3
 		pruefe(welt.statistik["endkaempfe"] == 1 and welt.ende.is_empty() == gehalten,
 				"Der Endkampf unterbricht den Hölleneinsatz bei Seed %d" % seed_wert)
 		if gehalten:
@@ -853,7 +857,7 @@ func _teste_kampfbericht_nach_neustart() -> void:
 	geladen.werte.durchbruch_chance = 0.0
 	geladen.werte.max_tage = 3
 	for abschnitt in geladen.front.abschnitte:
-		geladen.setze_mischung(abschnitt.nummer, {"fussvolk": 1.0 / 3.0, "schnelle": 1.0 / 3.0, "fernkampf": 1.0 / 3.0})
+		geladen.setze_mischung(abschnitt.nummer, {"fussvolk": 0.25, "schnelle": 0.25, "fernkampf": 0.25, "belagerung": 0.25})
 		abschnitt.aufmarsch = 0.0
 		abschnitt.durchbruch_tage = 0
 	_druecke(spiel, "TagBeenden")

@@ -34,9 +34,15 @@ func _ready() -> void:
 	if not fehler.is_empty():
 		_melde_fehlstart()
 		return
-	halte_mischung = welt.front.sicht(welt.front.abschnitte[option.ziel], true).anteile.duplicate()
+	# Erst die Ersatzarten zusammenfassen. Hinweis und Rest je Welle
+	# beziehen sich beide auf diese drei Summen.
+	var anteile: Dictionary[String, float] = welt.front.sicht(welt.front.abschnitte[option.ziel], true).anteile
+	for rolle in SimWerte.KERNROLLEN:
+		halte_mischung[rolle] = anteile[rolle]
+	if anteile.has("belagerung"):
+		halte_mischung["fussvolk"] += anteile["belagerung"]
 	var leit: String = Front.leitrolle(halte_mischung)
-	if halte_mischung[leit] * SimWerte.ROLLEN.size() > 1.0 + STUECK_TOLERANZ:
+	if halte_mischung[leit] * SimWerte.KERNROLLEN.size() > 1.0 + STUECK_TOLERANZ:
 		_verstaerkt = "Mehr %s als sonst" % StrategieTeil.DAEMONEN_NAMEN[leit]
 	_beginne_halten(werte.verteidigung_dauer)
 	zeige_meldung("Durchbruch in Abschnitt %d" % (option.ziel + 1), 1.5)
@@ -67,7 +73,7 @@ func _pruefe_auftrag() -> String:
 	var grund: String = _pruefe_angebot()
 	if not grund.is_empty():
 		return grund
-	grund = Front.pruefe_mischung(welt.front.abschnitte[option.ziel].mischung)
+	grund = welt.front.pruefe_mischung(welt.front.abschnitte[option.ziel].mischung)
 	if not grund.is_empty():
 		return "Das Heer am Durchbruch in Abschnitt %d hat keine gültige Mischung. %s" % [option.ziel + 1, grund]
 	return ""

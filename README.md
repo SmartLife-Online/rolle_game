@@ -113,9 +113,11 @@ godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile m
 - Je Welt schreibt der Lauf eine Zeile mit der Variante in der Spalte `front` nach `sim/ergebnisse/lauf.csv`: Komma als Trennzeichen, Punkt als Dezimalzeichen, erste Zeile mit Spaltennamen. Für Excel unter „Daten, Aus Text/CSV“ das Trennzeichen Komma wählen.
 - Alle Startwerte stehen in `sim/sim_werte.gd`. Die Schalter des Laufs stehen am Anfang von `sim/lauf.gd`.
 - `--ohne reisezeit` lässt Trupps sofort ankommen. `--setze bot_verlegt=false` schaltet das Verlegen vorhandener Trupps ab. Zusammen mit der Referenz nach T54 bilden beide Schalter die Referenz vor T54 einschließlich der früheren Abrechnung am Thron.
-- `--ohne konter` setzt die Faktoren der Rollen auf 1. `--ohne sicht` gibt Frontbefehlen und Prognose die genauen Werte. Die Referenz nach T54 ist `--ohne "befestigungen,konter,sicht" --setze "reiter_tempo=1,reiter_erz=0"`.
+- `--ohne konter` setzt die Faktoren der Rollen auf 1. `--ohne sicht` gibt Frontbefehlen und Prognose die genauen Werte. Die Referenz nach T54 ist `--ohne "befestigungen,konter,sicht,siedlungen,gefangene,geister,gesinnung,belagerung" --setze "reiter_tempo=1,reiter_erz=0"`.
+- Jede Referenz vor T71 braucht zusätzlich die alten Startwerte: `--setze "grunddruck=85,portal_druck=25,fuerst_budget_fest=0.5,taten_fuer_sieg=11,kraft_tod=0.020629638664440675,reserve_je_punkt=12,reserve_untergrenze=4"`.
 - `--ohne befestigungen` stellt die Befestigung mit Verfall und Bot-Regel aus T56 wieder her. Mit `--setze "mauer_kosten=10/15/20,brecher_schaden=0.1"` lassen sich die drei Erzpreise und der Schaden pro Druckpunkt der Brecher variieren.
-- Die letzten fünf CSV-Spalten nennen Ertrag ohne Startvorrat, Ausgaben für Bau, Reparatur und Reiter sowie Restbestand in Erz.
+- `erz_ertrag` enthält den Ertrag ohne Startvorrat. `erz_bau`, `erz_reparatur`, `erz_reiter`, `erz_werkstatt` und `erz_katapulte` nennen die Ausgaben für Bau, Reparatur, Reiterstarts, Werkstatt und Katapultstarts. `erz_rest` enthält den Restbestand.
+- Je Kirchensiedlung nennt `gewinntag_*` den ersten Gewinntag (0 für nie gewonnen) und `rueckhalt_*` den dafür tatsächlich gezahlten Rückhalt. `versorgung_kirchendorf` summiert die Versorgung aus dem Kirchendorf über die gesamte Welt.
 - Ergebnisse und Erklärung stehen in `docs/ergebnisse-zahlenmodell.md`.
 
 ## Strategie-Teil der Basis

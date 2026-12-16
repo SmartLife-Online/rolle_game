@@ -141,9 +141,9 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T68](T68.md) | Offiziere in der Hölle und auf der Karte | 4d | P2 | done |
 | [T69](T69.md) | Bilder für den Kern von Teil 4d aus Higgsfield | 4d | P2 | done |
 | [T70](T70.md) | Zwischenprüfung von Teil 4d | 4d | P1 | done |
-| [T71](T71.md) | Zielwerte nach der Zwischenprüfung neu eichen | 4d | P1 | review |
-| [T90](T90.md) | Siedlungen der Kirche mit Gesinnung | 4d | P1 | todo |
-| [T91](T91.md) | Katapulte, Geschützstellung und Belagerungsdämon | 4d | P1 | todo |
+| [T71](T71.md) | Zielwerte nach der Zwischenprüfung neu eichen | 4d | P1 | done |
+| [T90](T90.md) | Siedlungen der Kirche mit Gesinnung | 4d | P1 | done |
+| [T91](T91.md) | Katapulte, Geschützstellung und Belagerungsdämon | 4d | P1 | done |
 | [T92](T92.md) | Magier, Priester und Beschwörer | 4d | P1 | todo |
 | [T93](T93.md) | Greifenreiter, Turm, Flugdämon und Aufklärung | 4d | P1 | todo |
 | [T94](T94.md) | Legenden im Zahlenmodell | 4d | P2 | todo |
@@ -196,7 +196,7 @@ T59 + T64 ──► T66                 T66 + T68 ──► T69
 T60 + T64 ──► T67                 T62 + T69 ──► T70 ──► T71
 T61 + T65 + T67 ──► T68
 
-T70 + T71 ──► T90 ──► T91 ──► T92 ──► T93 ──► T94
+T71 ──► T90 ──► T91 ──► T92 ──► T93 ──► T94
 
 T90 ──► T95                       T92 + T95 ──► T97
 T91 ──► T96                       T93 + T95 ──► T98
@@ -218,7 +218,7 @@ In Teil 4d folgt T45 auf T44, weil die Energie aus der Verteidigung an den Helde
 T46 folgt auf T44, weil die Schilder seither die Währung nennen. T47 und T48 folgen auf T46, weil Erzfund und Verstärkung nicht mehr angekündigt werden.
 T49 folgt auf T48, weil Hexer auch in den Räumen der Hölle stehen und mit der Verstärkung kommen. T51 folgt auf T50, weil Clips an der Figur gemessen werden. T52 hängt nur an T49 und kann neben T50 laufen. T53 hängt ebenfalls nur an T49.
 In Stufe A von Teil 4d laufen T54 bis T61 nacheinander. T62 kann ab T55 parallel laufen. T63 wartet auf den Messpunkt in T58, weil eine einfachere Front die Befehle ändern würde. T64 und T65 bauen auf der Karte auf. T69 prüft die Bilder mit den Siedlungen aus T66 und dem Offizier aus T68. T70 beurteilt den gesamten Kern. Erst danach eicht T71 die Zielwerte. Die Tickets für Stufe B folgen der Entscheidung in T70.
-In Stufe B laufen T90 bis T94 nacheinander und messen jeweils am Vorgänger. T90 folgt auf T71, damit Stufe B an den geeichten Zielwerten misst. Die Ansicht eines Pakets im Spiel, T95 bis T99, folgt, sobald das Paket im Zahlenmodell steht. T97 und T98 brauchen dazu die Siedlungen der Kirche auf der Karte aus T95. T100 prüft die Bilder aller neuen Marken, T101 nimmt Teil 4d ab.
+In Stufe B folgen T90 bis T94 auf T71 und messen jeweils am Vorgänger. Vor T92 entscheidet der Inhaber über die Beschwörung, vor T94 über die Legenden ([Fragen 3 und 4](../docs/plan-teil-4d.md#offene-fragen)). T95 bis T99 bringen jeweils ein fertiges Modellpaket ins Spiel. T97 und T98 brauchen dazu die Siedlungen der Kirche aus T95. T100 prüft die Bilder aller neuen Marken, T101 nimmt Teil 4d ab.
 
 ## Prüfungen für Stufe A von Teil 4d
 
@@ -229,11 +229,14 @@ In Stufe B laufen T90 bis T94 nacheinander und messen jeweils am Vorgänger. T90
 
 ## Prüfungen für Stufe B von Teil 4d
 
-Für T90 bis T94 gelten die Prüfungen für Stufe A mit den folgenden Änderungen. Zahlen und Rechenregeln der Tickets sind Startwerte für den Paketvergleich (Plan 4d, Grundlage).
+Für T90 bis T94 gelten die Prüfungen für Stufe A mit den folgenden Änderungen. Zahlen und Rechenregeln der Tickets sind Startwerte für den Paketvergleich (Plan 4d, Grundlage). Die Hinweise zu Ansichten, Bildmarken und Abnahme gelten für T95 bis T101.
 
 - **Messläufe** – Voller Lauf und `--vergleich` wie in Stufe A, stets mit `--front "wie_heute,faul,kontert"`. Je Seed mit dem direkten Vorgänger vergleichen, Dauer und Siegquoten zusätzlich mit T71. Im Volllauf jedes Ziel aus Plan 1b als erreicht, verfehlt oder ungeprüft ausweisen. Verfehlte Ziele, Abweichungen der Dauer um mehr als einen Tag und gestiegene Siegquoten begründen.
 - **Regression** – Je Paket ein Schalter für `--ohne` und `--vergleich`, in Reihenfolge `gesinnung`, `belagerung`, `magie`, `flieger`, `legenden`. Ausgeschaltete Pakete verbrauchen keinen Zufall. Ohne das neue Paket sind im Kurzlauf und den drei Vollläufen die bisherigen CSV-Spalten bytegleich mit dem Vorgänger. T94 vergleicht zusätzlich ohne alle fünf Pakete `wie_heute` mit T71.
-- **Einzelabschaltungen** – `--vergleich` schaltet jeweils nur eine Regel ab. Ohne Siedlungen oder Gesinnung fehlen die Orte der Kirche, ohne Befestigungen die Plätze. Fehlende Voraussetzungen sperren die zugehörigen Angebote und Bot-Aufträge. Die Basis ersetzt keine fehlende Siedlung für Ausbauarten. Die übrigen Rollen bleiben spielbar. `geister` steuert die Offiziere unabhängig von `legenden`. Gekoppelte Auswirkungen im Vergleich benennen.
-- **Bot und Trupps** – „Wie heute“ produziert ausgewogen und verteilt nach Prognose. „Faul“ legt die Aufträge am ersten Tag für den eigenen Abschnitt fest. „Kontert“ reagiert auf die sichtbare Bedrohung. Alle wählen nur verfügbare Arten. T91 bis T93 nennen je Frontvariante die fertiggestellten Trupps jeder neuen Art und den dafür eingesetzten Erzaufpreis je Welt. `erz_reiter` bleibt den Reitern vorbehalten.
-- **Spielstand und Bericht** – Wie in Stufe A. T90 bis T94 erfassen die für T95 bis T99 benötigten Ereignisse mit Ort, Tag und tatsächlicher Wirkung. Auch nach Änderungen am Ort bleiben vergangene Ereignisse gültig. Laden und Fortsetzen mit Ereignis prüfen. Bis zur jeweiligen Ansicht bleibt das Spiel mit Namen oder Grundformen bedienbar.
-- **Ansichten** – T95 bis T99 zeigen die Werte der Welt. Den betreffenden Bericht oder Auftrag auch nach Laden prüfen. Ändert sich `sim/`, zusätzlich den Test des Zahlenmodells und die kurze Simulation ausführen.
+- **Einzelabschaltungen** – `--vergleich` schaltet jeweils nur eine Regel ab. Ohne `siedlungen` oder `gesinnung` fehlen die Orte der Kirche, ohne `befestigungen` die Plätze. Ohne `siedlungen` kommen die drei Kernarten aus der Basis. Die Basis ersetzt auch bei kombinierten Abschaltungen keinen fehlenden Spezialort. Katapulte brauchen die Werkstatt. Fehlende Voraussetzungen sperren die zugehörigen Angebote und Bot-Aufträge. Die übrigen Rollen bleiben aktiv. `geister` steuert die Offiziere unabhängig von `legenden`. Gekoppelte Auswirkungen im Vergleich benennen.
+- **Bot** – „Wie heute“ produziert ausgewogen und verteilt nach Prognose. „Faul“ legt die Aufträge am ersten Tag für den eigenen Abschnitt fest. „Kontert“ reagiert auf sichtbare Bedrohungen und gewinnbare Siedlungen. Bei gleicher Heldenaktion nutzen Anzeige, Prognose und Frontbefehle dieselbe Sicht. Der Bot wählt den Einsatz des Helden weiter nach der tatsächlichen Lage (T56).
+- **Produktion** – `Welt` bestimmt das Angebot für jede Wahl und jeden Start nach T90, auch bei mehreren Starts am Tag. Entfällt die gewählte Art, wechselt der Bot zu Reihum. Eine feste Spielerwahl pausiert. T91 bis T93 weisen je Frontvariante und neuer Art die fertigen Trupps und ihren Erzaufpreis je Welt aus (Anzahl × `SimWerte.erzkosten(art)`). In die Erzbilanz geht jede Abbuchung beim Start genau einmal ein, auch für abgebrochene und unfertige Aufträge. `erz_reiter` zählt nur Reiter.
+- **Spielstand und Bericht** – Wie in Stufe A. T90 bis T94 erfassen Ereignisse für T95 bis T99 mit Ort, Tag und tatsächlicher Wirkung. Der Bericht wahrt die Sicht am Ereignistag, die Messläufe erfassen die volle Wirkung. Spätere Änderungen von Ort oder Sicht ändern frühere Meldungen nicht. Laden und Fortsetzen mit Ereignis prüfen. Bis zur jeweiligen Ansicht bleibt das Spiel mit Namen oder Grundformen bedienbar.
+- **Ansichten** – T95 bis T99 zeigen Werte, Angebot und Meldungen der Welt. Den betreffenden Bericht oder Auftrag auch nach Laden prüfen. Ändert sich `sim/`, zusätzlich den Test des Zahlenmodells und die kurze Simulation ausführen.
+- **Bildmarken** – T95 bis T99 erweitern in `tests/test_strategie.gd` den gemeinsamen Test `_teste_marken()` um die neuen Marken und prüfen deren Einsatz in der jeweiligen Ansicht. Leere Pfade liefern Grundformen ohne Fehlermeldung. Fehlt eine eingetragene Datei, nennt die Meldung den Pfad und die Marke bleibt benutzbar. Karte und Tests laufen ohne lokale Assets. T100 prüft die Darstellung in `_teste_markenprobe()`.
+- **Abnahme** – T101 darf vollständig dokumentierte Messläufe aus T94 übernehmen, wenn der ausgeführte Simulationscode einschließlich der Zufallsfolge, die Werte, die Auswertung, die Aufrufparameter und die Godot-Version nachweislich unverändert sind. Dabei auch Änderungen in `sim/` aus T99 prüfen. Ein gleicher Kurzlauf genügt nicht. Bei Abweichung oder fehlendem Nachweis Voll- und Vergleichsläufe für alle drei Seeds und Frontvarianten wiederholen. Die Pflichtläufe nach `AGENTS.md` bleiben bestehen.

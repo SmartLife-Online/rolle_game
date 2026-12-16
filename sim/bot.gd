@@ -129,14 +129,17 @@ func verwalte(welt: Welt) -> void:
 		if frontvariante == KONTERT:
 			_kontere(welt)
 			haltung_setzen(welt)
-		elif werte.bot_verlegt:
-			_verlege(welt)
-	var erz: float = welt.erz - _erz_fuer_reiter(welt)
+		else:
+			_werkstatt(welt)
+			if werte.bot_verlegt:
+				_verlege(welt)
+	var erz: float = welt.erz - _aufpreis(welt)
 	if werte.befestigungen:
 		if frontvariante == FAUL:
 			bauauftrag(welt)
 		else:
-			_baue_mauer(welt, erz)
+			_stellungen(welt, erz)
+			_baue_mauer(welt, welt.erz - _aufpreis(welt))
 	elif erz > 0.0:
 		var ziel: Front.Abschnitt = zuweisung(welt)
 		if ziel != null:
@@ -197,19 +200,50 @@ func _baubar(welt: Welt, ort: String, erz: float) -> bool:
 ## Fester Bauauftrag für „faul“, auch an Tagen ohne Heldenentscheidung.
 func bauauftrag(welt: Welt) -> void:
 	var ort: String = welt.front.abschnitte[0].ort
-	if _werte.befestigungen and _baubar(welt, ort, welt.erz - _erz_fuer_reiter(welt)):
+	_werkstatt(welt)
+	_stellungen(welt, welt.erz - _aufpreis(welt))
+	if _werte.befestigungen and _baubar(welt, ort, welt.erz - _aufpreis(welt)):
 		_gilt(welt.baue_mauer(ort))
+
+
+func _werkstatt(welt: Welt) -> void:
+	if not _werte.belagerung or not _werte.befestigungen or not _werte.versorgung_aktiv or welt.werkstatt:
+		return
+	if _werte.siedlungen and not welt.front.gehalten(SimWerte.STADT):
+		return
+	if welt.erz >= _werte.werkstatt_erz - SimWerte.ERZ_TOLERANZ:
+		_gilt(welt.kaufe_werkstatt())
+
+
+## Platz am Ziel der vorhandenen und anrückenden Katapulte. Bei „faul“
+## gilt dieser feste Auftrag nur an der eigenen aktiven Linie.
+func _stellungen(welt: Welt, erz: float) -> void:
+	if not _werte.belagerung or not _werte.befestigungen or erz < _werte.mauer_kosten.min() - SimWerte.ERZ_TOLERANZ:
+		return
+	var bedarf: Dictionary[String, int] = {}
+	for trupp in welt.front.trupps:
+		if trupp.art == SimWerte.KATAPULTE:
+			var ziel: String = trupp.zielort()
+			bedarf[ziel] = bedarf.get(ziel, 0) + 1
+	for ort in bedarf:
+		if not welt.front.stellungen.has(ort) or (frontvariante == FAUL and ort != welt.front.abschnitte[0].ort):
+			continue
+		var bau: Front.Befestigung = welt.front.stellungen[ort]
+		if bau.bautage == 0 and bau.plaetze() < bedarf[ort] and bau.stufe < _werte.mauer_kosten.size() \
+				and erz >= _werte.mauer_kosten[bau.stufe] - SimWerte.ERZ_TOLERANZ:
+			_gilt(welt.baue_stellung(ort))
+			return
 
 
 ## Feste Aufträge gelten auch zwischen zwei Entscheidungen des Helden.
 func pruefe_auftrag(welt: Welt) -> void:
-	if not welt.hat_produktion():
-		return
 	if frontvariante == FAUL:
+		if not welt.hat_produktion():
+			return
 		var ort: String = welt.front.abschnitte[0].ort
 		if welt.produktion_sammelpunkt != ort or not welt.produktion_art.is_empty():
 			_gilt(welt.waehle_produktion("", ort))
-	elif frontvariante == KONTERT and not welt.produktion_art.is_empty() and not welt.bezahlbar(welt.produktion_art):
+	elif not welt.produktion_art.is_empty() and not welt.naechstes_angebot().sperrgrund.is_empty():
 		var ziel: String = welt.produktion_sammelpunkt
 		_gilt(welt.waehle_produktion("", ziel if welt.front.gehalten(ziel) else ""))
 
@@ -227,17 +261,17 @@ func haltung_setzen(welt: Welt) -> void:
 		if gefahr or welt.held.im_einsatz:
 			_gilt(welt.setze_haltung(ort, SimWerte.RESERVE))
 			if gefahr:
-				_tausche_konter(welt, ort, mauer, Front.gegenart(bild.leitrolle))
+				_tausche_konter(welt, ort, mauer, welt.front.gegenarten[bild.leitrolle])
 		elif abschnitt.durchbruch_tage == 0 and mauer.haltung != SimWerte.FELD:
 			_gilt(welt.setze_haltung(ort, SimWerte.FELD))
 
 
-func _tausche_konter(welt: Welt, ort: String, mauer: Front.Mauer, art: String) -> void:
+func _tausche_konter(welt: Welt, ort: String, mauer: Front.Mauer, passend: Array) -> void:
 	for platz in mauer.besatzung.size():
-		if mauer.besatzung[platz].art != art:
+		if mauer.besatzung[platz].art not in passend:
 			continue
 		for trupp in welt.front.trupps:
-			if trupp.art != art and trupp.art in SimWerte.MAUER_ARTEN and trupp.steht_in(ort) \
+			if trupp.art not in passend and trupp.art in SimWerte.MAUER_ARTEN and trupp.steht_in(ort) \
 					and trupp not in mauer.besatzung and trupp not in mauer.berechtigt:
 				_gilt(welt.tausche_platz(ort, platz, trupp))
 				break
@@ -265,22 +299,31 @@ func _kontere(welt: Welt) -> void:
 		for abschnitt in gefahr:
 			gefaehrdet.append(abschnitt.ort)
 		for abschnitt in gefahr:
-			_verstaerke(welt, abschnitt, Front.gegenart(welt.front.sicht(abschnitt).leitrolle),
+			_verstaerke(welt, abschnitt, welt.front.gegenarten[welt.front.sicht(abschnitt).leitrolle],
 					haltedauer[abschnitt.nummer], gefaehrdet)
 	var ziel: Front.Abschnitt = gefahr[0] if not gefahr.is_empty() else zuweisung(welt)
 	if ziel != null and _werte.versorgung_aktiv and welt.hat_produktion():
-		var art: String = Front.gegenart(welt.front.sicht(ziel).leitrolle)
-		_gilt(welt.waehle_produktion(art if welt.bezahlbar(art) else "", ziel.ort))
+		var passend: Array = welt.front.gegenarten[welt.front.sicht(ziel).leitrolle]
+		if SimWerte.KATAPULTE in passend:
+			_werkstatt(welt)
+		# Katapulte stehen in der Produktionsfolge hinter den Kernarten.
+		for i in range(passend.size() - 1, -1, -1):
+			var art: String = passend[i]
+			if welt.angebot(art, ziel.ort).sperrgrund.is_empty():
+				_gilt(welt.waehle_produktion(art, ziel.ort))
+				return
+		_gilt(welt.waehle_produktion("", ziel.ort))
 
 
 ## Je gefährdetem Ort eine passende Verstärkung. Der Marsch kommt vor
 ## der Schlacht, auch am geschätzten Falltag kann ein Trupp noch helfen.
 ## Trupps an anderen gefährdeten Orten bleiben dort.
-func _verstaerke(welt: Welt, ziel: Front.Abschnitt, art: String, tage: float, gefaehrdet: Array[String]) -> void:
+func _verstaerke(welt: Welt, ziel: Front.Abschnitt, passend: Array, tage: float, gefaehrdet: Array[String]) -> void:
+	var katapultplatz: bool = SimWerte.KATAPULTE in passend and _hat_katapultplatz(welt.front, ziel.ort, tage)
 	var bester: Trupp = null
 	var kuerzeste: float = INF
 	for trupp in welt.front.trupps:
-		if trupp.art != art:
+		if trupp.art not in passend or (trupp.art == SimWerte.KATAPULTE and not katapultplatz):
 			continue
 		if trupp.unterwegs():
 			if trupp.zielort() == ziel.ort and trupp.resttage(_werte) <= tage:
@@ -299,11 +342,37 @@ func _verstaerke(welt: Welt, ziel: Front.Abschnitt, art: String, tage: float, ge
 		_gilt(welt.ziehe([bester], ziel.ort))
 
 
-## Erz, das für die nächste geplante Produktion von Reitern in der Basis bleibt.
-func _erz_fuer_reiter(welt: Welt) -> float:
-	if not welt.werte.versorgung_aktiv or not welt.hat_produktion() or not welt.produktion_art in ["", SimWerte.REITER]:
+## Anwesende Katapulte beziehen die Plätze zuerst. Bleibt einer frei, genügt
+## das erste rechtzeitig anrückende Katapult bereits als Verstärkung.
+func _hat_katapultplatz(front: Front, ort: String, tage: float) -> bool:
+	if not _werte.befestigungen:
+		return false
+	var stellung: Front.Befestigung = front.stellungen[ort]
+	var plaetze: int = stellung.plaetze()
+	# Die Stellung wird nach der Schlacht fertig und wirkt erst am Folgetag.
+	if stellung.bautage > 0 and stellung.bautage + 1 <= tage:
+		plaetze = SimWerte.STELLUNG_PLAETZE[stellung.stufe + 1]
+	if plaetze == 0:
+		return false
+	for trupp in front.trupps:
+		if trupp.art == SimWerte.KATAPULTE and trupp.steht_in(ort):
+			plaetze -= 1
+			if plaetze == 0:
+				return false
+	return true
+
+
+## Bei Reihum bleibt der höchste verfügbare Aufpreis in der Basis.
+func _aufpreis(welt: Welt) -> float:
+	if not welt.werte.versorgung_aktiv or not welt.hat_produktion():
 		return 0.0
-	return welt.werte.erzkosten(SimWerte.REITER)
+	if not welt.produktion_art.is_empty():
+		return welt.naechstes_angebot().erz
+	var wahl: Welt.Angebot = welt.angebot(SimWerte.REITER, welt.produktion_sammelpunkt)
+	var erz: float = 0.0 if wahl.herkunft.is_empty() else wahl.erz
+	if welt.werkstatt:
+		erz = maxf(erz, welt.angebot(SimWerte.KATAPULTE, welt.produktion_sammelpunkt).erz)
+	return erz
 
 
 ## Anders als bei neuen Trupps zählen hier die Tage bis zum Fall ohne doppeltes Gewicht der letzten Linien.
@@ -340,6 +409,9 @@ func zuweisung(welt: Welt) -> Front.Abschnitt:
 		var tage: float = welt.front.tage_bis_fall(abschnitt, grunddruck, faktor)
 		if welt.front.letzte_linie(abschnitt):
 			tage *= 0.5
+		# Bei ähnlich knappen Linien lohnt ein Marsch zu noch gewinnbaren Orten.
+		if frontvariante == KONTERT and welt.front.gewinnbar(abschnitt):
+			tage -= SimWerte.BOT_GEWINN_VORSPRUNG
 		if tage < beste_tage:
 			beste_tage = tage
 			beste = abschnitt

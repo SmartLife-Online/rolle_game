@@ -11,7 +11,7 @@ const SEED: int = 3
 func _ready() -> void:
 	var welt := Welt.new(SimWerte.new(), SEED, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
 	# Vor jedem Abschnitt führt eine andere Rolle der Dämonen.
-	var rollen: Array[String] = SimWerte.ROLLEN
+	var rollen: Array[String] = welt.front.rollen
 	var rest: float = 0.4 / (rollen.size() - 1)
 	for nummer in welt.front.abschnitte.size():
 		var anteile: Dictionary[String, float] = {}
