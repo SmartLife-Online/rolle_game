@@ -1,8 +1,8 @@
 # Hellbound – Plan für Teil 4c: Höllenräume, Sicht und Aufklärung
 
-> **Status:** Konzeptentwurf vom 18. Dezember 2026, in der Ideenphase. Er klärt, wie die Hölle funktionieren soll. Alle Zahlen sind Platzhalter, Abstimmung und Zielkurve folgen deutlich später. Tickets entstehen erst nach der Ideenphase. Der Plan gehört zu Teil 4c des [Umsetzungsplans](umsetzungsplan.md), die Entscheidungen des Inhabers stehen auch im [Spielkonzept](spielkonzept.md), Abschnitte 4 und 6.
+> **Status:** Konzeptentwurf vom 18. Dezember 2026, in der Ideenphase. Er klärt, wie die Hölle funktionieren soll. Alle Zahlen sind einfache Platzhalter, Abstimmung und Zielkurve folgen deutlich später. Tickets entstehen erst nach der Ideenphase. Der Plan gehört zu Teil 4c des [Umsetzungsplans](umsetzungsplan.md), die Entscheidungen des Inhabers stehen auch im [Spielkonzept](spielkonzept.md), Abschnitte 4 und 6.
 
-**Ziel:** Der Weg durch die Hölle wird eine Entscheidung. Der Held sieht, was in den nächsten Räumen liegt, klärt weiter voraus auf und wählt damit, wohin er geht und wie viel er wagt. Die Hölle bleibt über eine Welt bestehen, hat Stockwerke und wird mit der Zeit stärker. Wie tief der Held kommt, ist das Maß seines Fortschritts über die Welten hinweg.
+**Ziel:** Der Weg durch die Hölle wird eine Entscheidung. Der Held sieht, was in den nächsten Räumen liegt, klärt weiter voraus auf und wählt damit, wohin er geht, wie viel er wagt und wann er tiefer steigt. Die Hölle bleibt über eine Welt bestehen, führt Stockwerk für Stockwerk nach unten und wird mit der Zeit stärker. Wie tief der Held kommt, ist das Maß seines Fortschritts über die Welten hinweg.
 
 ## Grundlage
 
@@ -10,18 +10,21 @@
 - Die Räume hinter den Ausgängen zeigen ihre Funde und grob die Stärke ihrer Gegner, nicht deren Mischung. Das ändert T46.
 - Weiter entfernte Räume zeigt die Aufklärung, und zwar nur Räume mit wichtigen Funden, etwa einer Legende, guter Ausrüstung oder vielen Gefangenen. Sie kommt aus zwei Quellen: aus der Höllensicht des Helden und aus Hinweisen der Befreiten.
 - Jedes Attribut wirkt im Kampf und in der Hölle: Stärke auf die Schläge und die Tragkraft, Zähigkeit auf das Leben und die Heilung nach jedem Raum und jeder Welle, Macht auf die Zauber und die Höllensicht.
-- Die Höllensicht wächst nicht linear mit der Macht und hängt an der Höllentiefe des Einsatzes.
-- Die Hölle bleibt je Welt bestehen. Sie ist größer als heute, aber begrenzt, damit die Wege kurz bleiben. Sie wird nicht beim Start der Welt berechnet. Eine gemeinsame Karte für alle Tiefen braucht es nicht.
-- Der Held steigt nur am Eingang oder an einem Portal ein, das er mit einem Rückkehr-Ritual geschaffen hat. Es gibt mehrere Portale. Je tiefer, desto schwerer ist ein Portal zu schaffen.
-- Durch geräumte Räume reist der Held über die Karte. Damit das nicht zu schnell geht, besetzt die Hölle geräumte Räume nach einiger Zeit neu. Sie bringen dann die gewöhnliche Beute, also Energie.
-- Wie schwer ein Raum ist, hängt nicht an seiner Reihe, sondern ist zufällig.
-- Alle Räume werden mit der Zeit fließend schwerer, auch die ersten, mit derselben Uhr wie die Front. Irgendwann sind sie zu schwer. Das ist gewollt: In der ersten Welt kommt der Held nicht weit, mit jeder neuen Welt kommt er weiter.
+- Die Höllensicht wächst nicht linear mit der Macht und hängt an der Höllentiefe.
+- Die Hölle bleibt je Welt bestehen. Sie ist größer als heute, aber begrenzt, damit die Wege kurz bleiben. Sie wird nicht beim Start der Welt berechnet.
+- Die Hölle hat Stockwerke. Jedes hat einen Abstieg ins nächste. Der Abstieg ist ein Tor, die Zeit macht die Hölle trotzdem fließend schwerer.
+- Zurück nach oben führt kein Weg. Der Held steigt am Eingang seines Stockwerks oder an seinem Portal ein. Er hat nur ein Portal.
+- Ein Portal öffnet sich nur in bestimmten Räumen.
+- Durch geräumte Räume reist der Held. Damit das nicht zu schnell geht, besetzt die Hölle geräumte Räume nach einiger Zeit neu. Sie bringen dann die gewöhnliche Beute, also Energie.
+- Wie schwer ein Raum ist, hängt nicht an seiner Lage, sondern ist zufällig.
+- Alle Räume werden mit der Zeit fließend schwerer, mit derselben Uhr wie die Front. Irgendwann sind sie zu schwer. Das ist gewollt: In der ersten Welt kommt der Held nicht weit, mit jeder neuen Welt kommt er weiter.
+- Das Spiel soll schwer sein. Falsche Entscheidungen dürfen eine Welt schneller verlieren lassen.
 - Gegnerstufen sind zuerst nur stärker und größer, wahlweise auch anders gefärbt, ohne neues Verhalten. Später kommen neue Gegner dazu.
 - Kommen Gefangene, Offizier oder Legende nach einem Tod nicht an, liegen sie wieder in Ketten in ihrem Raum, und der Raum wird neu bewacht.
 - Die Talente sind Beispiele und werden später deutlich ausgebaut.
-- Erst wird das Konzept geklärt. Werte, Balance und die Zielkurve der Fähigkeiten kommen deutlich später.
+- Erst wird das Konzept geklärt. Die Platzhalter sollen sinnvoll und einfach sein, Balance und Zielkurve kommen deutlich später.
 
-**Vorschlag des Inhabers zur Ausarbeitung:** Die Hölle hat Stockwerke (Paket 2).
+**Offen beim Inhaber:** ob der Held in Räume zurückgehen kann, die er schon geräumt hat (Frage 1).
 
 **Vorschläge:** alles Übrige, also die Rechenregeln, die Platzhalter, die Reihenfolge und die Vorschläge zu den offenen Fragen.
 
@@ -30,60 +33,61 @@
 Am Code geprüft:
 - Jeder Einsatz würfelt eine neue Raumkarte aus dem Seed der Welt und dem Tag: drei Spalten, Reihen ohne Ende. Ein Raum entsteht erst, wenn er gebraucht wird, allein aus Kartenseed und Platz (`spiel/raumkarte.gd`).
 - Ein Raum hat die Stärke 2, dazu 2 je Reihe und 0 oder 1 Zufall. Jeder Punkt Stärke ist ein Gegner oder ein Teil davon. Energie und Erz wachsen mit der Stärke, die Güte der Gegenstände mit Tiefe und Reihe.
-- Die drei Höllentiefen sind getrennte Karten. Die Tiefe ändert dort nur die Gegenstände, nicht die Gegner. Im Zahlenmodell kostet eine tiefere Tiefe mehr Tage und Energie und bringt mehr Beute (8 / 32 / 70). Der Bot wählt jede Tiefe, sobald er die Energie hat.
+- Der Held wählt vor jedem Einsatz eine der drei Höllentiefen. Die Tiefe ändert im Spiel nur die Gegenstände, nicht die Gegner. Im Zahlenmodell dauert ein Einsatz so viele Tage wie seine Tiefe, kostet ab Tiefe 2 Energie und bringt mehr Beute (8 / 32 / 70).
+- Taten für den Sieg hängen an der Tiefe: Tiefe 3 erreichen, Artefakte aus Tiefe 3. Der Fürst wartet in Tiefe 3. Ein Portal der Dämonen schließt der Held, indem er hindurchgeht, im Modell zu den Kosten von Tiefe 2.
 - Das Rückkehr-Ritual ist der einzige Heimweg. Es dauert umso länger, je mehr Beute der Held trägt.
 - Die Front wird in Schüben stärker: Ihr Grunddruck wächst alle 8 Spieltage um 12 %.
+- Eine Welt dauert im Modell 35 bis 40 Tage mit etwa 20 Einsätzen, davon etwa 11 in der Hölle mit je 6 bis 7 Räumen.
 - Offizier, Legende und Größe einer Gefangenengruppe legt der Einsatz erst beim Betreten fest. Alle Gruppen sind gleich groß.
-- Schilder und Karte zeigen nur „?“, „geräumt“ und den Raum des Helden, die Karte drei Reihen.
-- Eine Welt hat heute etwa 11 Einsätze in der Hölle mit je 6 bis 7 Räumen, zusammen rund 70 Räume.
-- Das Zahlenmodell würfelt Einsätze je Tiefe mit Quoten aus und kennt keine Räume.
+- Schilder und Karte zeigen nur „?“, „geräumt“ und den Raum des Helden.
 
 ## Inhalt
 
 ### Paket 1: Sicht auf die Nachbarräume
 
-- Schild und Kartenfeld eines Nachbarraums zeigen seine Funde: Erz, Gefangene (wenige oder viele), Offizier, Legende, Gegenstand mit Platz und Seltenheit und den Abstieg ins nächste Stockwerk.
+- Schild und Kartenfeld eines Nachbarraums zeigen seine Funde: Erz, Gefangene (wenige oder viele), Offizier, Legende, Gegenstand mit Platz und Seltenheit, Portalraum und Abstieg.
 - Dazu zeigen sie die Gefahr in drei Stufen: gering, mittel oder hoch, gemessen am Mittel des Stockwerks. Die Mischung der Gegner bleibt verborgen.
 - Weil die Schwierigkeit zufällig ist (Paket 3), sagt die Gefahr viel. So wird aus der Sicht eine Wahl zwischen Fund und Gefahr.
 - Gefangenengruppen gibt es in zwei Größen, wenige und viele, bei gleichem Mittel.
 
-### Paket 2: Stockwerke und Portale
+### Paket 2: Stockwerke, Abstieg und Portal
 
-- **Stockwerke:** Die Hölle ist ein Stapel von Stockwerken. Jedes ist eine kleine, begrenzte Karte. Platzhalter: 5 × 5 Räume. Die drei Höllentiefen sind Abschnitte des Stapels, jede mit eigenem Licht, Nebel und später eigenen Gegnern. Platzhalter: Stockwerke 1 bis 5 bilden Tiefe 1, 6 bis 10 Tiefe 2, ab 11 beginnt Tiefe 3, die kein Ende hat (Frage 1).
-- **Abstieg:** In jedem Stockwerk führt ein Abstieg ins nächste. Er liegt in einem zufälligen Raum und ist stärker bewacht. Wer ihn nimmt, kommt im Ankunftsraum des nächsten Stockwerks an. Ein Weg zurück nach oben ist nicht nötig, heim geht es über das Ritual.
-- **Tage und Energie:** Ein Einsatz kostet die Tage der tiefsten Tiefe, die der Held darin erreicht. Der Übergang in eine tiefere Tiefe kostet Energie am ersten Abstieg dorthin. So bringt kein Weg die Beute von Tiefe 3 zum Preis von Tiefe 1.
-- **Einstieg:** Der Held wählt am Thron den Eingang in Stockwerk 1 oder eines seiner Portale.
-- **Portal:** Nach einem gelungenen Rückkehr-Ritual kann der Held den Raum als Portal verankern. Das verlängert das Ritual um zusätzliche Wellen, umso mehr, je tiefer das Stockwerk. Der Heimweg allein bleibt so schwer wie heute (Frage 2). Es gibt mehrere Portale. Ihr Raum bleibt frei von Gegnern.
-- **Reisen:** Durch geräumte Räume reist der Held über die Karte, statt sie abzulaufen. Das kostet nur Zeit, die Aufmerksamkeit der Hölle steigt dabei weiter.
-- **Neu besetzt:** Ein geräumter Raum bleibt einige Spieltage frei, dann besetzt die Hölle ihn neu. Platzhalter: 8 Spieltage. Das schließt die Wege wieder, damit der Held nicht zu schnell reist. Neu besetzte Räume bringen nur Energie, keine neuen Funde. Die Funde eines Stockwerks gibt es also nur einmal, wer neue will, muss tiefer.
-- **Ende eines Einsatzes:** Räume gelten erst mit dem Ende des Einsatzes als geräumt, auch nach einem Tod. Bricht das Spiel mitten im Einsatz ab, bleibt die Karte wie davor.
-- **Tod:** Getragene Gefangene, Offizier oder Legende liegen wieder in Ketten in ihrem Raum, der Raum wird neu bewacht. Portale bleiben.
+- **Stockwerke:** Die Hölle ist ein Stapel von Stockwerken, jedes eine kleine, begrenzte Karte. Die drei Höllentiefen sind Abschnitte des Stapels, jede mit eigenem Licht, Nebel und später eigenen Gegnern. Tiefe 3 hat kein Ende.
+- **Abstieg:** In jedem Stockwerk führt ein Abstieg ins nächste. Er liegt in einem zufälligen Raum und ist stärker bewacht. Sein Schild zeigt, wie viel stärker das nächste Stockwerk ist. Der Abstieg ist endgültig: Danach ist das Stockwerk darüber verschlossen.
+- **Einstieg:** Der Held wählt am Thron den Eingang seines Stockwerks, also den Raum, in dem er dort angekommen ist, oder sein Portal.
+- **Portal:** In jedem Stockwerk gibt es einige Portalräume. Hält der Held dort sein Rückkehr-Ritual, kann er das Portal mit zusätzlichen Wellen öffnen, umso mehr, je tiefer. Das gewöhnliche Ritual bleibt so schwer wie heute. Ein neues Portal ersetzt das alte, mit dem Abstieg erlischt es.
+- **Reisen:** Durch geräumte Räume reist der Held im Stockwerk, statt sie abzulaufen. Das kostet nur Zeit, die Aufmerksamkeit der Hölle steigt dabei weiter.
+- **Neu besetzt:** Ein geräumter Raum bleibt einige Spieltage frei, dann besetzt die Hölle ihn neu und schließt so die Wege. Neu besetzte Räume bringen nur Energie, keine neuen Funde. Die Funde eines Stockwerks gibt es also nur einmal. Wer neue will, muss absteigen.
+- **Tage und Energie:** Ein Einsatz kostet wie heute Tage und Energie der Tiefe, in der das Stockwerk liegt. Steigt der Held im Einsatz in eine neue Tiefe ab, zahlt er die Energie am Abstieg, und der Einsatz kostet die Tage der neuen Tiefe.
+- **Ende eines Einsatzes:** Räume gelten erst mit dem Ende des Einsatzes als geräumt, auch nach einem Tod. Bricht das Spiel mitten im Einsatz ab, bleibt die Hölle wie davor.
+- **Tod:** Getragene Gefangene, Offizier oder Legende liegen wieder in Ketten in ihrem Raum, der Raum wird neu bewacht. Das Portal bleibt. Ein Abstieg zählt auch dann, wenn der Held danach stirbt (Frage 2).
+- **Wahl statt Tiefe:** Der Held wählt keine Tiefe mehr. Seine Wahl ist, welche Räume er nimmt und wann er absteigt.
 
 ### Paket 3: Zufällige Schwierigkeit und wachsender Druck
 
 - **Stärke eines Raums** = Grundstärke seines Stockwerks × Druck der Hölle am heutigen Tag × Zufallsfaktor des Raums.
-- **Stockwerk:** Jedes Stockwerk ist im Mittel schwerer als das darüber, der Schritt zwischen zwei Tiefen ist größer. Innerhalb eines Stockwerks spielt die Lage keine Rolle.
-- **Zufallsfaktor:** Er folgt aus Seed, Stockwerk, Platz und Belegung und ist begrenzt. Platzhalter: 0,5 bis 1,5. Räume mit Offizier, Legende, vielen Gefangenen oder dem Abstieg würfeln höher.
-- **Druck der Hölle:** Er wächst täglich und fließend, für alle Räume zugleich, im Mittel so schnell wie der Grunddruck der Front. Die Front behält ihre Schübe.
-- **Beute folgt der Gefahr:** Energie und Erz wachsen weiter mit der Stärke. Die Güte der Gegenstände richtet sich nach Stockwerk und Stärke statt nach der Reihe.
-- **Fortschritt über Welten:** Der Druck wächst in jeder Welt gleich, der Held beginnt mit der Account-Stufe stärker. So kommt er mit jeder Welt tiefer, gemessen am tiefsten Stockwerk.
+- **Stockwerk:** Jedes Stockwerk ist im Mittel schwerer als das darüber, der Schritt in eine neue Tiefe ist größer. Innerhalb eines Stockwerks spielt die Lage keine Rolle.
+- **Zufallsfaktor:** Er folgt aus Seed, Stockwerk und Platz. Räume mit wichtigem Fund, Portalräume und der Abstieg würfeln höher.
+- **Druck der Hölle:** Er wächst täglich und fließend für alle Räume zugleich, im Mittel so schnell wie der Grunddruck der Front.
+- **Beute folgt der Gefahr:** Energie und Erz wachsen weiter mit der Stärke. Die Güte der Gegenstände richtet sich nach Stockwerk und Stärke.
+- **Fortschritt über Welten:** Der Druck wächst in jeder Welt gleich, der Held beginnt mit der Account-Stufe stärker. So kommt er mit jeder Welt tiefer, gemessen am erreichten Stockwerk.
 
 ### Paket 4: Was in einem Raum liegt und wann es entsteht
 
-Die Hölle wird nicht beim Start der Welt berechnet. Ein Raum besteht aus drei Teilen:
+Die Hölle wird nicht beim Start der Welt berechnet. Weil kein Weg nach oben führt, zählt nur das Stockwerk, in dem der Held steht. Ein Raum besteht aus drei Teilen:
 
 | Teil | Inhalt | Entsteht | Gespeichert |
 |---|---|---|---|
-| Fester Teil | Maße, Säulen, Zufallsfaktor, Mischung der Gegner, Erz, Gegenstand, Gefangenengruppe mit Größe, Abstieg | aus Weltseed, Stockwerk, Platz und Belegung, sobald der Raum gebraucht wird | nie |
+| Fester Teil | Maße, Säulen, Zufallsfaktor, Mischung der Gegner, Erz, Gegenstand, Gefangenengruppe mit Größe, Portalraum, Abstieg | aus Weltseed, Stockwerk und Platz, sobald der Raum gebraucht wird | nie |
 | Lebender Teil | Verschleppte aus der Front, Offiziere und Legenden in Ketten | von der Welt bei Ereignissen platziert | ja |
-| Zustand | Belegung, geräumt seit, gesehen, Hinweis, Portal | durch den Helden und die Zeit | ja |
+| Zustand | Eingang, Portal, geräumt seit, gesehen, Hinweis | durch den Helden und die Zeit | ja |
 
-- Die absolute Stärke rechnet das Spiel aus dem Zufallsfaktor und dem Druck des Tages. Gespeichert wird sie nicht.
+- Gespeichert werden nur die Nummer des Stockwerks und der Zustand seiner Räume. Der Spielstand bleibt klein.
+- Die absolute Stärke rechnet das Spiel aus dem Zufallsfaktor und dem Druck des Tages.
 - Was die Karte zeigt, stimmt also immer. Wie viele Menschen eine Gruppe zählt, bestimmt weiter der Vorrat beim Betreten.
-- Offiziere und Legenden würfelt nicht jeder Raum. Die Welt legt sie in ein Stockwerk, sobald sie in Ketten kommen, nicht tiefer als das tiefste Portal und zwei Stockwerke.
-- Verschleppte kommen als neue Gruppe in ein Stockwerk von Tiefe 1. So wird die Regel „Wer an der Front viel verliert, findet unten mehr Gefangene“ auf der Karte sichtbar.
-- Gespeichert werden nur berührte Stockwerke. Der Spielstand bleibt klein. Ändern sich die Regeln des Würfelns, ändern sich bestehende Welten, das fängt die Versionsnummer des Spielstands ab.
-- Die Hölle hängt nicht mehr am Tag des Einsatzes. Zustand und lebender Teil gehören zur Welt in `sim/` und in den Spielstand. Den festen Teil würfelt weiter die Raumkarte.
+- Offiziere und Legenden legt die Welt ins Stockwerk des Helden oder in eines der beiden nächsten, sobald sie in Ketten kommen.
+- Verschleppte kommen als neue Gruppe ins Stockwerk des Helden. So bleibt die Regel „Wer an der Front viel verliert, findet unten mehr Gefangene“ sichtbar.
+- Ändern sich die Regeln des Würfelns, ändern sich bestehende Welten, das fängt die Versionsnummer des Spielstands ab.
 
 ### Paket 5: Zweite Wirkung der Attribute und Höllensicht
 
@@ -94,35 +98,59 @@ Die Hölle wird nicht beim Start der Welt berechnet. Ein Raum besteht aus drei T
 | Macht | Glut und Schaden der Zauber | Höllensicht |
 
 **Höllensicht**
-- Sie zeigt wichtige Funde in Räumen jenseits der Nachbarräume, ohne Gegner und Gefahr: Legende, Offizier, viele Gefangene, guten Gegenstand und den Abstieg.
-- Ihre Reichweite in Räumen steigt in Stufen, jede Stufe verlangt mehr Macht als die vorige. Platzhalter: 1 ab 3 Punkten, 2 ab 8, 3 ab 15.
-- Jede Höllentiefe nach der ersten kostet eine Stufe.
-- Boni der Ausrüstung zählen mit. Der Heldenbogen zeigt die Sicht je Tiefe und die nächste Schwelle.
+- Sie zeigt wichtige Funde in Räumen jenseits der Nachbarräume, ohne Gegner und Gefahr: Legende, Offizier, viele Gefangene, guten Gegenstand, Portalraum und Abstieg.
+- Ihre Reichweite in Räumen steigt in Stufen, jede Stufe verlangt mehr Macht als die vorige. Jede Höllentiefe nach der ersten kostet eine Stufe.
+- Boni der Ausrüstung zählen mit. Der Heldenbogen zeigt die Sicht und die nächste Schwelle.
 
 ### Paket 6: Gegnerstufen statt Überfüllung
 
-- **Obergrenze:** Ein Raum hat höchstens eine feste Zahl Gegner zugleich, auch mit Verstärkung. Platzhalter: 10 beim Betreten, 14 mit Verstärkung.
+- **Obergrenze:** Ein Raum hat höchstens eine feste Zahl Gegner zugleich, auch mit Verstärkung.
 - **Gegnerstufen:** Stärke über der Obergrenze steckt in höheren Stufen derselben Art. Eine Stufe zählt mehrfach, ist stärker und größer und wahlweise anders gefärbt. Neues Verhalten hat sie nicht. Dieselbe Regel gilt für die Verstärkung und die Wellen des Rituals.
 - Jede Stufe ist aus der Spielkamera zu unterscheiden.
-- Weil der Druck wächst, sieht der Spieler höhere Stufen mit der Zeit auch in den ersten Stockwerken. Daran merkt er, dass die Hölle stärker wird.
+- Weil der Druck wächst, sieht der Spieler höhere Stufen mit der Zeit auch im selben Stockwerk. Daran merkt er, dass die Hölle stärker wird.
 - Neue Gegnerarten je Tiefe und eigenes Verhalten je Stufe kommen mit den Teilen 4b und 4e.
 
 ### Paket 7: Hinweise aus Befreiten
 
-- Viele Gefangene, die am Thron ankommen, bringen einen Hinweis auf einen Raum mit wichtigem Fund oder einen Abstieg, den der Held noch nicht sieht. Ein befreiter Offizier bringt einen Hinweis auf eine Legende, falls eine in Ketten liegt. Wenige Gefangene bringen keinen, sonst wären Hinweise immer da.
-- Ein Hinweis markiert einen Raum auf der Karte und bleibt, bis der Raum geräumt ist. Platzhalter: höchstens drei offene Hinweise.
+- Viele Gefangene, die am Thron ankommen, bringen einen Hinweis auf einen Raum mit wichtigem Fund, einen Portalraum oder den Abstieg, den der Held noch nicht sieht. Ein befreiter Offizier bringt einen Hinweis auf eine Legende, falls eine in Ketten liegt. Wenige Gefangene bringen keinen, sonst wären Hinweise immer da.
+- Hinweise zeigen ins Stockwerk des Helden. Ein Hinweis auf eine Legende im nächsten Stockwerk zeigt sich erst nach dem Abstieg auf der Karte, wird aber vorher angekündigt.
+- Ein Hinweis bleibt, bis der Raum geräumt ist.
 - Später kommt das Lauschen am Thron als Quelle dazu (Teil 4e).
 
 ### Paket 8: Ansicht der Höllenkarte
 
-- **Am Thron:** die erreichten Stockwerke mit Portalen, Hinweisen, gesehenen Funden und Abstiegen. Dort wählt der Held seinen Einstieg.
-- **Im Einsatz:** das Stockwerk um den Helden, so weit er es kennt. Hier wählt er auch das Ziel einer Reise.
+- **Am Thron:** das Stockwerk des Helden mit Eingang, Portal, Hinweisen, gesehenen Funden und, falls bekannt, dem Abstieg. Dort wählt der Held seinen Einstieg.
+- **Im Einsatz:** dieselbe Karte mit dem Raum des Helden. Hier wählt er auch das Ziel einer Reise.
+
+## Platzhalter
+
+Einfache Startwerte für Spiel und Modell. Sie sollen nur die Größenordnung treffen.
+
+| Wert | Platzhalter | Grund |
+|---|---|---|
+| Größe eines Stockwerks | 6 × 6 Räume | Der Weg zum Abstieg sind im Mittel 4 bis 5 Räume, also etwa ein Einsatz. Ein ganzes Stockwerk braucht 5 bis 6 Einsätze, so lohnt das Portal. |
+| Stockwerke je Tiefe | 3: Tiefe 1 hat die Stockwerke 1 bis 3, Tiefe 2 die Stockwerke 4 bis 6, Tiefe 3 beginnt mit Stockwerk 7 | Mit 11 Einsätzen in der Hölle reicht eine Welt je nach Spielweise für 2 bis 10 Stockwerke. |
+| Grundstärke | Stockwerk 1 im Mittel 6, jedes weitere × 1,1, das erste einer neuen Tiefe zusätzlich × 1,3 | Stockwerk 1 entspricht den ersten drei Reihen von heute. Stockwerk 4 liegt bei 10, Stockwerk 7 bei 18. |
+| Zufallsfaktor | 0,5 bis 1,5. Räume mit wichtigem Fund 1,0 bis 1,5, Portalraum und Abstieg zusätzlich × 1,5 | Leichte Räume gibt es in jedem Stockwerk, wichtige Funde kosten etwas. |
+| Gefahr | gering unter 0,8 des Mittels, hoch über 1,2 | Drei klare Stufen |
+| Druck der Hölle | × 1,12 je 8 Tage, fließend, also etwa 1,4 % je Tag. Am Tag 40 sind es × 1,76. | dieselbe Uhr wie die Front |
+| Neu besetzt | nach 8 Spieltagen | etwa drei Einsätze |
+| Portalräume | 2 je Stockwerk. Das Öffnen kostet in Tiefe 1 eine Welle mehr, in Tiefe 2 zwei, in Tiefe 3 drei. | Der Ort ist eine Wahl. Je tiefer, desto teurer. |
+| Gefangene | in jedem vierten Raum wie heute. Drei von vier Gruppen sind klein (8 % des Vorrats), jede vierte ist groß (24 %). | Das Mittel bleibt bei 12 %. |
+| Gegenstand | in 8 % der Räume, etwa drei je Stockwerk | Funde gibt es nur einmal. |
+| Höllensicht | Reichweite 1 ab 3 Punkten Macht, 2 ab 8, 3 ab 15. Jede Tiefe nach der ersten kostet eine Stufe. | Die erste Stufe erreicht fast jeder, die dritte nur ein Held, der auf Macht setzt. |
+| Obergrenze | 10 Gegner beim Betreten, 14 mit Verstärkung. Stufe 2 zählt 2 Punkte Stärke, Stufe 3 zählt 4, je Stufe 20 % größer. | Hält Räume übersichtlich und die Bildrate stabil |
+| Hinweise | höchstens 3 offen | Hinweise bleiben besonders. |
+
+**Überschlag:** Ein mittlerer Held wird in der ersten Welt mit etwa 10 Stufen, Talenten und Ausrüstung grob zweieinhalbmal so stark. Der Druck wächst bis Tag 40 auf das 1,76-fache. Dem Helden bleibt ein Vorsprung von etwa × 1,4. Das reicht bis Stockwerk 3, knapp vor Tiefe 2. Jede Account-Stufe bringt im Modell zwei Heldenstufen, grob × 1,2, also etwa zwei Stockwerke mehr. Tiefe 3 erreicht ein mittlerer Held so ab Account-Stufe 4, mit Stufe 8 etwa Stockwerk 14. Die Stärke des Helden je Stufe ist geschätzt, das Modell prüft sie.
 
 ## Zahlenmodell
 
-- **Druck der Hölle:** Er ist die größte Änderung für das Modell. Heute hängen Erfolg und Tod eines Einsatzes nur an Tiefe und Heldenstufe. Künftig hängen sie am Abstand zwischen Heldenstufe einerseits und Stockwerk und Druck andererseits. Das Modell zeigt, ob die Hölle bis zum Ende einer Welt eine echte Wahl bleibt.
-- **Stockwerke:** Der Bot wählt keine Tiefe mehr, sondern ein Portal. Das Modell führt dafür je Welt das tiefste Portal. Tiefe 2 und 3 erreicht er erst über die Stockwerke davor. Die erreichte dritte Tiefe zählt weiter als Tat für den Sieg.
-- **Funde:** Höllensicht und Hinweise heben die Funde je Einsatz.
+- **Einfach halten:** Statt einer gewählten Tiefe führt das Modell je Welt das Stockwerk des Helden und ob er ein Portal hat. Die Tiefe folgt aus dem Stockwerk. Vor jedem Einsatz entscheidet der Bot nur: bleiben oder absteigen.
+- **Erfolg und Tod** hängen am Abstand zwischen der Kraft des Helden und der Grundstärke des Stockwerks mal Druck, nicht mehr an der Tiefe allein.
+- **Funde je Stockwerk:** Ein Stockwerk hat einen festen Vorrat an Funden. Neu besetzte Räume bringen nur Energie.
+- **Taten und Sieg:** Tiefe 3 und ihre Artefakte gibt es erst ab Stockwerk 7, den Fürsten ebenso. Die erste Welt ist damit kaum zu gewinnen, die Siegquoten aus Schritt 1b sind neu zu bewerten. Das Schließen eines Portals der Dämonen bleibt ein eigener Weg durch dieses Portal, außerhalb des Stapels.
+- **Störung des Nachschubs:** Ihre Wirkung folgt der Tiefe des Stockwerks.
 - **Kein Modell nötig:** Sicht auf die Nachbarräume, Gefahrstufe, Obergrenze, Gegnerstufen, Tragkraft und Heilung. Sie wirken nur im Kampf, und das Modell rechnet den Kampf über die Heldenstufe.
 - Alles davon kommt ins Modell, sobald es an die Werte geht, und vor dem Spiel.
 
@@ -130,7 +158,7 @@ Die Hölle wird nicht beim Start der Welt berechnet. Ein Raum besteht aus drei T
 
 Grob und erst nach der Ideenphase:
 1. Sicht auf die Nachbarräume mit zufälliger Schwierigkeit, zuerst auf der heutigen Karte. So zeigt sich früh, ob sich die Wahl gut anfühlt.
-2. Die bleibende Hölle mit Stockwerken, Abstiegen, Portalen, Reisen, neuer Besetzung, Ansicht und Spielstand.
+2. Stockwerke mit Abstieg, Eingang, Portal, Reisen, neuer Besetzung, Ansicht und Spielstand, dazu das Modell mit Stockwerk statt Tiefe.
 3. Druck der Hölle, zuerst im Modell. Sinnvoll erst mit der Account-Stufe (Teil 4e, Punkt 3), denn ohne sie bleibt der Fortschritt über Welten aus.
 4. Obergrenze und Gegnerstufen.
 5. Zweite Wirkung der Attribute und Höllensicht.
@@ -138,42 +166,44 @@ Grob und erst nach der Ideenphase:
 
 ## Nicht enthalten
 
-- Werte, Balance und die Zielkurve der Fähigkeiten.
+- Balance und die Zielkurve der Fähigkeiten.
 - Neue Gegnerarten und eigenes Verhalten je Stufe (Teile 4b und 4e).
 - Der Umbau der Talente.
 - Räume mit eigenen Aufgaben, sie bleiben Teil 4c und folgen später.
-- Wege zurück nach oben, Beute am Todesort, das Lauschen am Thron als Quelle der Aufklärung und der Fürst in Tiefe 3.
+- Beute am Todesort, das Lauschen am Thron als Quelle der Aufklärung und der Fürst in Tiefe 3.
 
 ## Abnahme
 
 Der Inhaber spielt mindestens eine Welt:
 - Er wählt Ausgänge wegen eines gesehenen Funds und wegen der Gefahr.
+- Er wägt ab, ob er ein Stockwerk weiter ausräumt oder absteigt.
 - Ein Held mit viel Macht plant seinen Weg anders als einer ohne.
 - Ein Hinweis führt mindestens einmal je Welt zu einem Offizier, einer Legende oder einem Abstieg.
-- Ein Portal in der Tiefe fühlt sich wie ein Erfolg an, für den er etwas gewagt hat.
-- Er merkt im Laufe der Welt, dass die Hölle stärker wird, und findet trotzdem bis spät Räume, die sich lohnen.
+- Ein Portal fühlt sich wie ein Erfolg an, für den er etwas gewagt hat.
+- Er merkt im Laufe der Welt, dass die Hölle stärker wird, und findet trotzdem lange Räume, die sich lohnen.
 - Wie tief er kommt, hängt an seinem Spiel und seiner Account-Stufe.
 - Auch bei hohem Druck bleibt die Zahl der Gegner unter der Obergrenze, und ihre Stufen sind zu unterscheiden.
 
 ## Risiken
 
-- **Zweite Uhr:** Front und Hölle werden mit der Zeit stärker. Holt der Held nicht mit, lohnt die Hölle spät in einer Welt nicht mehr, und die zentrale Wahl zwischen Verteidigen und Hölle kippt. Dagegen stehen der Zufall, der auch spät leichte Räume bringt, die Sicht, die sie findet, flache Stockwerke als Rückzug und ein Druck, der langsamer wächst, als ein mittlerer Held aufsteigt. Ob das trägt, zeigt das Modell.
-- **Spirale nach Toden:** Wer stirbt, verliert Tage, die Hölle wird in dieser Zeit stärker. Das ist härter als heute. Dagegen steht, dass jede Welt den Fortschritt über die Account-Stufe zählt und der Held sie aufgeben kann.
+- **Einbahnstraße:** Ohne Weg nach oben gibt es kein leichteres Stockwerk als Rückzug. Steigt der Held zu früh ab oder wächst der Druck schneller als er, bleibt der Hölle für den Rest der Welt nur Energie aus leichten Räumen, später gar nichts. Das ist gewollt hart. Dagegen stehen das Schild am Abstieg, der Zufall, der auch spät leichte Räume bringt, und ein Druck, der langsamer wächst, als ein mittlerer Held aufsteigt.
+- **Keine Wahl der Tiefe:** Bisher wählt jeder Spieler über die Tiefe seine Schwierigkeit selbst (Spielkonzept, Abschnitt 4). Diese Wahl schrumpft auf Räume und Abstieg.
+- **Zwei Arten Portal:** „Portal“ meint schon die Portale der Dämonen an der Front, und „Anker“ den Punkt, an dem der Held eines davon schließt. Ein eigener Name für das Portal des Helden vermeidet Verwechslungen (Frage 3).
+- **Wenig Nutzen des Portals:** In kleinen Stockwerken mit Reisen spart ein Portal wenig. Es lohnt erst, wenn die neue Besetzung den Weg vom Eingang wieder schließt. Deshalb sind die Stockwerke 6 × 6 groß.
+- **Zweite Uhr:** Front und Hölle werden mit der Zeit stärker. Holt der Held nicht mit, kippt spät in der Welt die Wahl zwischen Verteidigen und Hölle. Ob das trägt, zeigt das Modell.
+- **Spirale nach Toden:** Wer stirbt, verliert Tage, die Hölle wird in dieser Zeit stärker. Zählt ein Abstieg auch nach dem Tod, steht der Held danach in einem schwereren Stockwerk. Das ist gewollt hart, darf aber nicht schon die erste falsche Entscheidung zur verlorenen Welt machen.
 - **Ohne Account-Stufe nur Strafe:** Der Fortschritt über Welten braucht die Account-Stufe, die es noch nicht gibt. Bis dahin ist jede Welt gleich, und der wachsende Druck verkürzt nur die Zeit, in der die Hölle lohnt.
-- **Portal und Heimweg hängen zusammen:** Würde das Ritual selbst in der Tiefe schwerer, wäre nicht nur das Portal teurer, sondern auch jeder Heimweg. Tiefe Einsätze endeten dann öfter mit dem Tod. Deshalb ist das Verankern ein Zusatz zum Ritual, den der Held wählt.
-- **Viele Portale:** Flache Portale sind billig, aber kaum nützlich, tiefe sind teuer und wertvoll. In einer langen Welt sammeln sich trotzdem viele an, die Auswahl am Thron muss das tragen.
-- **Tore statt Fluss:** Abstiege sind Tore wie der verworfene Durchgang, nur kleiner. Der Druck bleibt fließend, die Tiefe kommt in Stufen. Wer an einem bewachten Abstieg scheitert, steckt fest, bis er stärker ist. Das ist gewollt, darf aber nicht die ganze Welt blockieren, daher ist der Abstieg nur stärker bewacht, nicht unüberwindbar.
-- **Funde nur einmal:** Neu besetzte Räume bringen nur Energie. Wer im Stockwerk bleibt, findet keine Gegenstände mehr. Das zieht nach unten und ist gewollt, macht flache Stockwerke spät aber zu reinen Energiequellen.
+- **Erste Welt ohne Sieg:** Mit den Platzhaltern erreicht ein mittlerer Held Tiefe 3 erst mit Account-Stufe 4. Das passt zum Ziel, ändert aber die Siegquoten und Zielwerte des Modells.
 - **Ungewissheit schwindet:** Mit Sicht, Höllensicht, Hinweisen und Gedächtnis kennt der Held viel. Dagegen stehen die verborgene Mischung, die Verstärkung nach Zeit, neue Besetzungen und jedes neue Stockwerk.
 - **Mehr Funde stärken die Front:** Offiziere, Legenden und Befreite verlängern Welten, und schon heute siegt das starke Profil zu oft ([Plan für Teil 4d](plan-teil-4d.md), Risiken).
 - **Ungleiche Attribute:** Zähigkeit wirkt doppelt aufs Überleben, Macht trägt drei Wirkungen. Werden die Talente ausgebaut, sind Bollwerk 2 und die Heilung durch Zähigkeit gemeinsam abzustimmen.
 - **Zähe Gegner:** Stufen mit nur mehr Leben und Schaden fühlen sich zäh an. Größe und Farbe machen sie erkennbar, eigenes Verhalten kommt später (Teil 4b).
-- **Umfang:** Die bleibende Hölle mit Stockwerken, Portalen, Besetzung, Reisen, Ansicht und Spielstand ist der größte Brocken des Plans.
+- **Umfang:** Stockwerke, Portal, Besetzung, Reisen, Ansicht und Spielstand bleiben der größte Brocken. Kleiner wird er dadurch, dass nur ein Stockwerk gespeichert wird.
 - **Leistung:** Die Obergrenze schützt auch die Bildrate, denn viele Figuren mit Skelett kosten Rechenzeit.
 
 ## Offene Fragen
 
 Entscheidung des Inhabers:
-1. **Ein Stapel durch alle drei Tiefen oder Stockwerke je Tiefe?** Vorschlag: ein Stapel, die Tiefen sind seine Abschnitte, Tage nach der tiefsten erreichten Tiefe. Dann gibt es nur eine Achse für „tief“, und Tiefe 3 ist ein Ziel, das man sich erarbeitet. Die Alternative, je Tiefe ein eigener Stapel mit eigenem Eingang, lässt Tiefe 2 und 3 wie heute sofort wählen und schont das Modell. Dann hätte „tief“ aber zwei Achsen, und das untere Stockwerk von Tiefe 1 müsste leichter bleiben als das erste von Tiefe 2.
-2. **Ist das Portal ein Zusatz zum Ritual?** Vorschlag: ja. Der Held hält nach dem Ritual zusätzliche Wellen, um das Portal zu verankern. Je tiefer, desto mehr.
-3. **Soll der Abstieg ein stärker bewachter Raum sein?** Vorschlag: ja, zufällig gelegen, von Höllensicht und Hinweisen gezeigt.
+1. **Kann der Held in Räume zurückgehen, die er schon geräumt hat?** Vorschlag: ja, innerhalb seines Stockwerks. Das ist das Reisen. Sonst stünde er am Eingang zwischen geräumten Räumen fest. Nach oben führt kein Weg.
+2. **Zählt ein Abstieg auch, wenn der Held danach stirbt?** Vorschlag: ja. Das ist einfach und hart, das Schild am Abstieg warnt vorher. Die Alternative: Das neue Stockwerk zählt erst nach einem gelungenen Ritual dort, ein Tod schickt den Helden ins alte zurück.
+3. **Wie heißt das Portal des Helden?** Vorschlag: „Pforte“, damit es nicht mit den Portalen der Dämonen verwechselt wird.
