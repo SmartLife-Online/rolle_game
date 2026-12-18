@@ -2,7 +2,7 @@
 
 > **Status:** Konzeptentwurf vom 18. Dezember 2026, in der Findungsphase des Projekts. Er klärt, wie die Hölle funktionieren soll. Alle Zahlen sind einfache Platzhalter, Abstimmung, Zielkurve und Zahlenmodell folgen deutlich später. Tickets entstehen erst, wenn das Konzept steht. Der Plan gehört zu Teil 4c des [Umsetzungsplans](umsetzungsplan.md), die Entscheidungen des Inhabers stehen auch im [Spielkonzept](spielkonzept.md), Abschnitte 2, 4, 5, 6 und 7.
 
-**Ziel:** Der Weg durch die Hölle wird eine Entscheidung. Der Held sieht, was in den nächsten Räumen liegt, klärt weiter voraus auf und wägt ab, ob er schnell absteigt oder ein Stockwerk länger ausräumt. Die Hölle bleibt über eine Welt bestehen, führt Stockwerk für Stockwerk nach unten bis zum Fürsten und wird schwerer, je tiefer der Held kommt und je länger er an einem Tag bleibt. Wie tief er kommt, ist das Maß seines Fortschritts über die Welten hinweg.
+**Ziel:** Der Weg durch die Hölle wird eine Entscheidung. Der Held sieht, was in den nächsten Räumen liegt, klärt weiter voraus auf und wägt ab, ob er schnell absteigt oder ein Stockwerk länger ausräumt. Die Hölle bleibt über eine Welt bestehen, führt Stockwerk für Stockwerk nach unten bis zum Fürsten und wird schwerer, je tiefer der Held kommt und je länger er an einem Tag bleibt. Wie tief er kommt und wie sehr er den Fürsten schwächt, ist das Maß seines Fortschritts über die Welten hinweg.
 
 ## Grundlage
 
@@ -20,13 +20,17 @@
 - Die Hölle hat Stockwerke, breiter als tief, etwa 12 × 8 Räume. Der Held kämpft sich von Süden nach Norden durch. Der Abstieg liegt am anderen Ende, die Karte zeigt ihn. Ein schneller Durchgang ist möglich.
 - Die zentrale Abwägung im Stockwerk: schnell absteigen oder länger bleiben. Wer zu lange bleibt, bringt zu langsam Ressourcen und Gefangene nach oben, und die Front fällt.
 - Jedes Stockwerk ist deutlich schwerer als das darüber.
-- Je länger der Held an einem Tag in der Hölle ist, gemessen an der Zeit im Einsatz, desto mehr Dämonen kommen zusätzlich durch Portale: Die Dämonen bemerken ihn und richten ihren Fokus auf das Gebiet. Mit dem neuen Tag beginnt der Fokus bei null, ebenso mit jedem Abstieg.
+- Unter dem letzten Stockwerk von Tiefe 3 wartet der Fürst. Die Hölle hat also ein Ende.
+- Je länger der Held an einem Tag in der Hölle ist, gemessen an der Zeit im Einsatz, desto mehr Dämonen kommen zusätzlich durch Portale: Die Dämonen bemerken ihn und richten ihren Fokus auf das Gebiet. Mit dem neuen Tag beginnt der Fokus bei null, ebenso mit jedem Abstieg. Ein Minimum, das mit jedem Tag im Stockwerk steigt, bleibt als Hebel in Reserve.
 - Die Front rechnet nur mit Tageswechseln, die Zeit im Einsatz zählt für sie nicht. Die Uhr der Front macht die Hölle nicht schwerer.
 - Zurück nach oben führt kein Weg. Ein Abstieg zählt sofort, auch wenn der Held danach stirbt.
-- Der Held steigt am Eingang seines Stockwerks ein oder an der Pforte, dem Raum, in dem ihm zuletzt die Rückkehr gelang. Die Pforte darf mitten in schweren Räumen liegen, denn der Eingang bleibt. Mit dem Abstieg schließt sich die Pforte. „Portal“ bleibt das Wort für die Portale der Dämonen.
+- Der Held steigt am Eingang seines Stockwerks ein oder an der Pforte, dem Raum, in dem ihm zuletzt die Rückkehr gelang. Die Pforte öffnet sich nur mit einer gelungenen Rückkehr. Ein Tod öffnet keine, sonst fände der Held beim Einstieg seine Beute direkt wieder. Die Pforte darf mitten in schweren Räumen liegen, denn der Eingang bleibt. Mit dem Abstieg schließt sie sich. „Portal“ bleibt das Wort für die Portale der Dämonen.
 - Der Held darf in Räume zurück, in denen er schon war. Dort drohen Überraschungsangriffe.
 - Geräumte Räume besetzt die Hölle nach einiger Zeit neu. Sie bringen dann die gewöhnliche Beute, also Energie.
 - Wie schwer ein Raum ist, hängt nicht an seiner Lage, sondern ist zufällig.
+- Ein Tor öffnet sich auch, wenn der Held eine Weile im Raum überlebt. Der Raum bleibt dann besetzt und bringt keine Beute.
+- In jedem Stockwerk lassen sich Siegel zerstören, so der Arbeitsname. Jedes schwächt den Fürsten im Endkampf und bremst schon vorher das Budget, aus dem er neue Portale öffnet.
+- Auch die übrigen Taten schwächen den Fürsten, statt als Mindestzahl den Weg zu ihm zu sperren. So ist ein Durchrushen möglich, aber nur für einen sehr guten Spieler, der den Fürsten auch als deutlich schwächerer Held besiegt.
 - Stirbt der Held, bleibt der Teil der Beute, den der Tod kostet, im Raum seines Todes liegen. Holt er ihn zurück, zählt er erst mit einer gelungenen Rückkehr. Stirbt der Held, bevor er ihn aufgehoben hat, ist er verloren.
 - Die freie Wahl der Tiefe entfällt. Abschnitt 4 des Spielkonzepts darf sich dafür ändern.
 - Gegnerstufen sind zuerst nur stärker und größer, wahlweise auch anders gefärbt, ohne neues Verhalten. Später kommen neue Gegner dazu.
@@ -34,9 +38,7 @@
 - Die Talente sind Beispiele und werden später deutlich ausgebaut.
 - Die Platzhalter sollen sinnvoll und einfach sein. Balance, Zielkurve und Zahlenmodell kommen deutlich später.
 
-**Vorschläge des Inhabers**
-- In jedem Stockwerk lassen sich bestimmte Dinge zerstören, die den Fürsten schwächen. So ist ein Durchrushen möglich, aber nur für einen sehr guten Spieler, der den Fürsten auch als deutlich schwächerer Held besiegt (Paket 9).
-- Statt jeden Tag bei null zu beginnen, könnte der Fokus mit jedem Tag ein höheres Minimum haben oder von Tag zu Tag nur langsam sinken (Frage 1).
+**Vorschlag des Inhabers**
 - Die Account-Erfahrung hängt an der Energie, die der Held sammelt, vielleicht zusammen mit den überlebten Tagen und den Geretteten. Das gehört zu Teil 4e.
 
 **Vorschläge:** alles Übrige, also die Rechenregeln, die Platzhalter, die Reihenfolge und die Vorschläge zu den offenen Fragen.
@@ -49,7 +51,7 @@ Am Code geprüft:
 - Tore versperren die Ausgänge eines Raums, bis er geräumt ist.
 - Dazu kommt Verstärkung (T48): Die Aufmerksamkeit der Hölle beginnt jeden Einsatz bei null und steigt jede Minute um 1. Solange in einem Raum gekämpft wird, erscheinen alle 15 Sekunden Gegner mit der Stärke der Aufmerksamkeit. Sie bringen keine Beute.
 - Ein Einsatz kostet seine Tage am Stück, in Tiefe 2 und 3 mehrere. Die Front rechnet diese Tage nach dem Einsatz einzeln.
-- Der Held wählt vor jedem Einsatz eine der drei Höllentiefen. Die Tiefe ändert im Spiel nur die Gegenstände, nicht die Gegner. Im Zahlenmodell kostet ein Einsatz ab Tiefe 2 Energie und bringt mehr Beute.
+- Das Spiel bietet bisher nur Einsätze um Energie in Tiefe 1 und die Verteidigung an. Das Zahlenmodell kennt in der Hölle dazu „Nachschub stören“ in jeder Tiefe, „Portal schließen“ in Tiefe 2 und den Kampf gegen den Fürsten. Dort wählt der Held vor jedem Einsatz die Tiefe, ab Tiefe 2 kostet ein Einsatz Energie und bringt mehr Beute.
 - Den Fürsten greift der Held im Zahlenmodell erst an, wenn er eine Mindestzahl an Taten hat, nämlich 9: geschlossene Portale, Tiefe 3 erreicht, Artefakte aus Tiefe 3. Der Fürst wartet in Tiefe 3. Neue Portale kosten den Fürsten ein Budget, das langsam nachwächst.
 - Das Rückkehr-Ritual ist der einzige Heimweg. Es dauert umso länger, je mehr Beute der Held trägt.
 - Wer stirbt, verliert im Zahlenmodell einen Teil seiner Beute. Beute, die am Todesort liegen bleibt, war bis nach Version 1 zurückgestellt, weil bleibende Orte fehlten (Spielkonzept, Abschnitt 2).
@@ -61,18 +63,19 @@ Am Code geprüft:
 
 ### Paket 1: Sicht auf die Nachbarräume
 
-- Schild und Kartenfeld eines Nachbarraums zeigen seine Funde: Erz, Gefangene (wenige oder viele), Offizier, Legende, Siegel und Gegenstand mit Platz und Seltenheit.
+- Schild und Kartenfeld eines Nachbarraums zeigen seine Funde: Erz, Gefangene (wenige oder viele), Offizier, Legende, Siegel, Ziel der Front und Gegenstand mit Platz und Seltenheit.
 - Dazu zeigen sie die Gefahr in drei Stufen: gering, mittel oder hoch, gemessen am Mittel des Stockwerks. Die Mischung der Gegner bleibt verborgen.
 - Weil die Schwierigkeit zufällig ist (Paket 3), sagt die Gefahr viel. So wird aus der Sicht eine Wahl zwischen Fund und Gefahr.
 - Gefangenengruppen gibt es in zwei Größen, wenige und viele, bei gleichem Mittel.
 
 ### Paket 2: Stockwerke, Abstieg und Pforte
 
-- **Stockwerke:** Die Hölle ist ein Stapel von Stockwerken. Die drei Höllentiefen sind Abschnitte des Stapels, jede mit eigenem Licht, Nebel und später eigenen Gegnern. Unter dem letzten Stockwerk von Tiefe 3 wartet der Fürst (Frage 3).
+- **Stockwerke:** Die Hölle ist ein Stapel von Stockwerken. Die drei Höllentiefen sind Abschnitte des Stapels, jede mit eigenem Licht, Nebel und später eigenen Gegnern. Unter dem letzten Stockwerk von Tiefe 3 wartet der Fürst (Paket 9).
 - **Form:** Der Eingang liegt am Südrand, der Abstieg am Nordrand. Die Karte zeigt den Abstieg von Anfang an. Der direkte Weg ist kurz, die Räume links und rechts davon sind das, was ein längerer Aufenthalt bringt.
-- **Abstieg:** Ihn bewacht ein Elitegegner, zuerst der große Feuerdämon aus T79. So wird jeder Abstieg ein Kampf, auf den der Held sich vorbereitet. Sein Schild zeigt, wie viel stärker das nächste Stockwerk ist. Der Abstieg ist endgültig und zählt sofort, auch wenn der Held danach stirbt. Die Aufmerksamkeit beginnt danach bei null. Das Stockwerk darüber ist verschlossen, mit seiner Pforte, seinen Siegeln und liegengebliebener Beute.
-- **Einstieg:** Vor jedem Einsatz wählt der Held den Eingang oder die Pforte. Gelingt das Rückkehr-Ritual, wird sein Raum die neue Pforte. Ein Tod schließt sie nicht, wie in einem Soulslike setzt der Held dort wieder an. Der Raum der Pforte bleibt frei von Gegnern.
+- **Abstieg:** Ihn bewacht ein Elitegegner, zuerst der große Feuerdämon aus T79. Den Wächter muss der Held besiegen, durchlaufen lässt sich dieser Raum nicht (Frage 3). So schließt jedes Stockwerk mit einem Kampf, auf den der Held sich vorbereitet und in dem Können zählt. Das Schild am Abstieg zeigt, wie viel stärker das nächste Stockwerk ist und was zurückbleibt: Siegel, Offiziere und Legenden, die der Held nicht geholt hat. Der Abstieg ist endgültig und zählt sofort, auch wenn der Held danach stirbt. Die Aufmerksamkeit beginnt danach bei null. Das Stockwerk darüber ist verschlossen, mit allem, was darin liegt.
+- **Einstieg:** Vor jedem Einsatz wählt der Held den Eingang oder die Pforte. Gelingt das Rückkehr-Ritual, wird sein Raum die neue Pforte. Ein Tod öffnet keine Pforte, schließt die alte aber auch nicht: Wie in einem Soulslike setzt der Held an der letzten Pforte wieder an. Der Raum der Pforte bleibt frei von Gegnern.
 - **Zurück:** Der Held darf in Räume zurück, in denen er schon war. Geräumte Räume durchquert er schnell. In jedem kann aber ein Überfall warten, umso eher, je höher die Aufmerksamkeit.
+- **Durchlaufen:** Ein Tor öffnet sich auch, wenn der Held eine Weile im Raum überlebt. Der Raum bleibt dann besetzt und bringt keine Beute. Wer zurückkommt, trifft dort wieder auf seine Gegner.
 - **Neu besetzt:** Ein geräumter Raum bleibt einige Spieltage frei, dann besetzt die Hölle ihn neu. Der Weg vom Eingang schließt sich so wieder, das macht die Pforte wertvoll. Neu besetzte Räume bringen nur Energie, keine neuen Funde.
 - **Schnell oder gründlich:** Wer bleibt, holt Funde und Siegel abseits des Wegs und wird stärker, während die Front Tag für Tag stärker wird. Wer absteigt, trifft auf ein deutlich schwereres Stockwerk.
 - **Tage und Energie:** Ein Einsatz kostet wie heute Tage und Energie der Tiefe, in der das Stockwerk liegt. Steigt der Held im Einsatz in eine neue Tiefe ab, zahlt er die Energie am Abstieg, und der Einsatz kostet die Tage der neuen Tiefe.
@@ -84,7 +87,7 @@ Am Code geprüft:
 - **Stärke eines Raums** = Grundstärke seines Stockwerks × Zufallsfaktor des Raums. Dazu kommt Verstärkung aus der Aufmerksamkeit.
 - **Stockwerk:** Jedes Stockwerk ist deutlich schwerer als das darüber. Innerhalb eines Stockwerks spielt die Lage keine Rolle.
 - **Zufallsfaktor:** Er folgt aus Seed, Stockwerk und Platz. Räume mit wichtigem Fund würfeln höher.
-- **Aufmerksamkeit:** Sie ist der Fokus der Dämonen und heißt im Spiel schon so (T48). Sie wächst mit der Zeit im Einsatz und bringt Verstärkung durch Portale, ohne Beute. Mit jedem neuen Tag, also jedem Einsatz, und mit jedem Abstieg beginnt sie bei null. Ein Einsatz in Tiefe 2 oder 3 dauert mehrere Tage am Stück, die Aufmerksamkeit fällt darin nicht zurück. Ob sie über Tage ein Minimum behält, ist Frage 1.
+- **Aufmerksamkeit:** Sie ist der Fokus der Dämonen und heißt im Spiel schon so (T48). Sie wächst mit der Zeit im Einsatz und bringt Verstärkung durch Portale, ohne Beute. Mit jedem neuen Tag, also jedem Einsatz, und mit jedem Abstieg beginnt sie bei null. Ein Einsatz in Tiefe 2 oder 3 dauert mehrere Tage am Stück, die Aufmerksamkeit fällt darin nicht zurück. Ein Minimum, das mit jedem Tag im Stockwerk steigt, bleibt als Hebel in Reserve.
 - **Front:** Sie rechnet nur mit Tageswechseln. Die Uhr der Front macht die Hölle nicht schwerer.
 - **Sichtbar:** Der Bildschirm zeigt die Aufmerksamkeit im Einsatz.
 - **Beute folgt der Gefahr:** Energie und Erz wachsen weiter mit der Stärke der Gegner eines Raums. Die Güte der Gegenstände richtet sich nach Stockwerk und Stärke.
@@ -97,7 +100,7 @@ Die Hölle wird nicht beim Start der Welt berechnet. Weil kein Weg nach oben fü
 | Teil | Inhalt | Entsteht | Gespeichert |
 |---|---|---|---|
 | Fester Teil | Maße, Säulen, Zufallsfaktor, Mischung der Gegner, Erz, Gegenstand, Gefangenengruppe mit Größe, Siegel, Abstieg | aus Weltseed, Stockwerk und Platz, sobald der Raum gebraucht wird | nie |
-| Lebender Teil | Verschleppte aus der Front, Offiziere und Legenden in Ketten | von der Welt bei Ereignissen platziert | ja |
+| Lebender Teil | Verschleppte aus der Front, Offiziere und Legenden in Ketten, Ziele der Front | von der Welt bei Ereignissen platziert | ja |
 | Zustand | Pforte, betreten, geräumt seit, gesehen, Hinweis, Siegel zerstört, Beute des letzten Todes | durch den Helden und die Zeit | ja |
 
 - Gespeichert werden die Nummer des Stockwerks und der Zustand seiner Räume. Der Spielstand bleibt klein.
@@ -115,7 +118,7 @@ Die Hölle wird nicht beim Start der Welt berechnet. Weil kein Weg nach oben fü
 | Macht | Glut und Schaden der Zauber | Höllensicht |
 
 **Höllensicht**
-- Sie zeigt wichtige Funde in Räumen jenseits der Nachbarräume, ohne Gegner und Gefahr: Legende, Offizier, viele Gefangene, Siegel und guten Gegenstand. Den Abstieg kennt der Held ohnehin.
+- Sie zeigt wichtige Funde in Räumen jenseits der Nachbarräume, ohne Gegner und Gefahr: Legende, Offizier, viele Gefangene, Siegel und guten Gegenstand. Den Abstieg und die Ziele der Front kennt der Held ohnehin.
 - Ihre Reichweite in Räumen steigt in Stufen, jede Stufe verlangt mehr Macht als die vorige. Jede Höllentiefe nach der ersten kostet eine Stufe.
 - Boni der Ausrüstung zählen mit. Der Heldenbogen zeigt die Sicht und die nächste Schwelle.
 
@@ -136,21 +139,31 @@ Die Hölle wird nicht beim Start der Welt berechnet. Weil kein Weg nach oben fü
 
 ### Paket 8: Ansicht der Höllenkarte
 
-- **Am Thron:** das Stockwerk des Helden mit Eingang, Pforte, Abstieg, Hinweisen, gesehenen Funden, der Beute des letzten Todes und der Zahl der Siegel, offen und zerstört. Dort wählt der Held seinen Einstieg.
+- **Am Thron:** das Stockwerk des Helden mit Eingang, Pforte, Abstieg, Hinweisen, gesehenen Funden, Zielen der Front, der Beute des letzten Todes und der Zahl der Siegel, offen und zerstört. Dort wählt der Held seinen Einstieg.
 - **Im Einsatz:** dieselbe Karte mit dem Raum des Helden. Hier wählt er auch das Ziel, wenn er durch bekannte Räume zurückgeht.
 - Ein Stockwerk passt nicht ganz auf den Bildschirm. Die Karte lässt sich verschieben und zeigt die Umgebung des Helden größer.
 
-### Paket 9: Siegel des Fürsten
+### Paket 9: Siegel und Fürst
 
-Ausgearbeitet aus dem Vorschlag des Inhabers. „Siegel“ ist ein Arbeitsname.
+„Siegel“ ist ein Arbeitsname.
 
 - **Lage:** In jedem Stockwerk liegen einige Siegel, bevorzugt abseits des direkten Wegs. Die Karte zeigt, wie viele es gibt. Wo sie liegen, zeigen Sicht, Höllensicht und Hinweise.
-- **Zerstören:** Ein Siegel steht in einem bewachten Raum. Es zu zerstören löst Alarm aus: Die Aufmerksamkeit steigt sprunghaft. So setzen Siegel die Aufgabe „Infrastruktur zerstören“ aus der Story um (Spielkonzept, Abschnitt 4), als erster Raum mit eigener Aufgabe. Anders als ein Artefakt muss der Held nichts heimtragen: Ein zerstörtes Siegel zählt sofort, auch wenn er danach stirbt.
+- **Zerstören:** Ein Siegel steht in einem bewachten Raum. Es zu zerstören löst Alarm aus: Die Aufmerksamkeit steigt sprunghaft. So setzen Siegel die Aufgabe „Infrastruktur zerstören“ aus der Story um (Spielkonzept, Abschnitt 4). Anders als ein Artefakt muss der Held nichts heimtragen: Ein zerstörtes Siegel zählt sofort, auch wenn er danach stirbt.
 - **Wirkung im Endkampf:** Jedes zerstörte Siegel schwächt den Fürsten.
-- **Wirkung vorher:** Jedes zerstörte Siegel senkt auch das Budget des Fürsten für neue Portale (Frage 2). So helfen Siegel schon in den vielen Welten, in denen der Held den Fürsten nie erreicht.
+- **Wirkung vorher:** Jedes zerstörte Siegel bremst das Budget des Fürsten für neue Portale. So helfen Siegel schon in den vielen Welten, in denen der Held den Fürsten nie erreicht.
 - **Verpasst:** Mit dem Abstieg sind die Siegel des Stockwerks darüber verloren.
-- **Taten:** Auch die übrigen Taten schwächen den Fürsten, etwa geschlossene Portale und geborgene Artefakte. Die Mindestzahl an Taten entfällt dafür (Frage 3).
-- **Durchrushen:** Wer die Siegel auslässt, spart Tage und trifft auf einen Fürsten fast in voller Stärke. Heute muss er dafür jeden Raum auf dem Weg räumen, denn erst dann öffnen sich die Tore. Vorschlag: Ein Tor öffnet sich auch, wenn der Held eine Weile im Raum überlebt. Der Raum bleibt dann besetzt und bringt keine Beute (Frage 4).
+- **Taten:** Auch die übrigen Taten schwächen den Fürsten, etwa geschlossene Portale und geborgene Artefakte. Die Mindestzahl an Taten entfällt.
+- **Fürst:** Er wartet unter dem letzten Stockwerk von Tiefe 3. Vorschlag: Der Weg zu ihm ist kein Abstieg, sondern eine Tür im Raum des letzten Abstiegs. Der Held greift den Fürsten von dort aus an, so oft er will, und bleibt dazwischen im letzten Stockwerk. Ein verlorener Kampf zählt wie ein Tod (Frage 1).
+- **Durchrushen:** Wer die Siegel auslässt, spart Tage und trifft auf einen Fürsten fast in voller Stärke. Unterwegs kann er Räume durchlaufen, statt sie zu räumen. Die Wächter am Abstieg und den Fürsten muss er besiegen. So zählt Können auf dem Weg und in jedem Kampf, auf den es ankommt.
+
+### Paket 10: Ziele der Front im Stockwerk
+
+Vorschlag (Frage 2):
+- Die Anker offener Portale und die Lager des Nachschubs der Dämonen liegen als Ziele in Räumen des Stockwerks, in dem der Held steht. Die Karte zeigt sie von Anfang an, denn die Lage an der Front ist bekannt.
+- Zerstört der Held einen Anker, schließt sich sein Portal. Zerstört er ein Lager, schwächt das den Aufmarsch seines Abschnitts. Beides löst Alarm aus wie ein Siegel.
+- Öffnet der Fürst ein neues Portal, erscheint sein Anker im Stockwerk des Helden. Mit dem Abstieg ziehen offene Anker und Lager ins neue Stockwerk mit. Wer tief steht, schließt Portale also schwerer: Jeder Abstieg wird auch eine Entscheidung über die Front.
+- Artefakte liegen als Fund in Räumen und zählen erst, wenn der Held sie heimbringt.
+- Damit liegen alle Aufgaben aus der Story im Stockwerk: Infrastruktur zerstören (Siegel), Nachschub stören (Lager), Dämonen ausschalten (Wächter), Artefakte bergen und Energie gewinnen. In der Hölle gibt es dann nur noch eine Art Einsatz, und der Held wählt sein Ziel auf der Karte. Das ersetzt die Kette mit Zeitlimit, die das Spielkonzept für das Schließen eines Portals vorschlägt (Abschnitt 4).
 
 ## Platzhalter
 
@@ -161,13 +174,14 @@ Einfache Startwerte, die nur die Größenordnung treffen sollen.
 | Größe eines Stockwerks | 12 Räume breit, 8 tief. Der Eingang liegt mitten am Südrand, der Abstieg in einem zufälligen Raum am Nordrand. | Der direkte Weg sind 7 bis 13 Räume, also ein bis zwei Einsätze. Wer bleibt, hat 96 Räume. |
 | Stockwerke je Tiefe | 2: Tiefe 1 hat die Stockwerke 1 und 2, Tiefe 2 die Stockwerke 3 und 4, Tiefe 3 die Stockwerke 5 und 6. Darunter wartet der Fürst. | |
 | Grundstärke | Stockwerk 1 im Mittel 6, jedes weitere × 1,5 | Stockwerk 1 entspricht den ersten drei Reihen von heute. Stockwerk 3 liegt bei 13 bis 14, Stockwerk 6 bei 46. |
-| Zufallsfaktor | 0,5 bis 1,5. Räume mit wichtigem Fund oder Siegel 1,0 bis 1,5 | Leichte Räume gibt es in jedem Stockwerk, wichtige Funde kosten etwas. |
+| Zufallsfaktor | 0,5 bis 1,5. Räume mit wichtigem Fund, Siegel oder Ziel der Front 1,0 bis 1,5 | Leichte Räume gibt es in jedem Stockwerk, wichtige Ziele kosten etwas. |
 | Gefahr | gering unter 0,8 des Mittels, hoch über 1,2 | Drei klare Stufen |
 | Aufmerksamkeit | wie heute: +1 je Minute im Einsatz, Verstärkung alle 15 Sekunden im Kampf. Null mit jedem Einsatz und jedem Abstieg. | besteht schon (T48) |
 | Neu besetzt | nach 8 Spieltagen | etwa drei Einsätze |
 | Überfall | 15 % je Raum, den der Held erneut betritt, mehr mit der Aufmerksamkeit. Ein Überfall ist eine Gruppe, halb so stark wie ein mittlerer Raum des Stockwerks, dazu die Aufmerksamkeit. | Zurückgehen ist möglich, aber nicht sicher. |
+| Durchlaufen | Das Tor öffnet sich nach 30 Sekunden im Raum, nicht am Abstieg. | Gegen Verstärkung so lange zu überleben verlangt Können. |
 | Siegel | 2 je Stockwerk, also 12 bis zum Fürsten. Jedes senkt Leben und Schaden des Fürsten um 5 % und den Zuwachs seines Budgets um 5 %. Zerstören hebt die Aufmerksamkeit um 5. | Alle zwölf senken beides um 60 %. Wer in den ersten Welten bis Stockwerk 2 oder 3 kommt und unterwegs alle Siegel zerstört, bremst neue Portale um 20 bis 30 %. |
-| Tor ohne Räumen | öffnet sich nach 30 Sekunden im Raum (Frage 4) | Gegen Verstärkung so lange zu überleben verlangt Können. |
+| Ziele der Front | ein Anker je offenem Portal, ein Lager je Abschnitt mit starkem Aufmarsch. Zerstören hebt die Aufmerksamkeit um 5. | Ein Ziel kostet etwa so viel wie ein Siegel. |
 | Gefangene | in jedem vierten Raum wie heute. Drei von vier Gruppen sind klein (8 % des Vorrats), jede vierte ist groß (24 %). | Das Mittel bleibt bei 12 %. |
 | Gegenstand | in 8 % der Räume | etwa so viele je Welt wie heute |
 | Höllensicht | Reichweite 2 ab 3 Punkten Macht, 3 ab 8, 4 ab 15. Jede Tiefe nach der ersten kostet eine Stufe. | Die erste Stufe erreicht fast jeder, die dritte nur ein Held, der auf Macht setzt. |
@@ -178,19 +192,20 @@ Einfache Startwerte, die nur die Größenordnung treffen sollen.
 
 ## Zahlenmodell
 
-Vorerst nachrangig, weil sich am Konzept noch viel ändert. Später braucht es drei Umbauten: das Stockwerk des Helden statt einer gewählten Tiefe, die Schwächung des Fürsten statt einer Mindestzahl an Taten und eine Folge von Welten, in der die Account-Erfahrung einer Welt die Stufe der nächsten hebt.
+Vorerst nachrangig, weil sich am Konzept noch viel ändert. Später braucht es vier Umbauten: das Stockwerk des Helden statt einer gewählten Tiefe, die Schwächung des Fürsten statt einer Mindestzahl an Taten, Ziele im Stockwerk statt Arten von Einsätzen (Frage 2) und eine Folge von Welten, in der die Account-Erfahrung einer Welt die Stufe der nächsten hebt.
 
 ## Reihenfolge
 
 Grob und erst, wenn das Konzept steht:
 1. Sicht auf die Nachbarräume mit zufälliger Schwierigkeit, zuerst auf der heutigen Karte. So zeigt sich früh, ob sich die Wahl gut anfühlt.
-2. Stockwerke mit Abstieg, Wächter, Eingang, Pforte, Rückweg, Überfällen, neuer Besetzung, Beute am Todesort, Ansicht und Spielstand.
-3. Siegel mit Alarm und Budget des Fürsten, dazu Tore, die sich nach einer Weile auch ohne Räumen öffnen. Die Wirkung im Endkampf folgt mit dem Fürsten.
-4. Obergrenze und Gegnerstufen.
-5. Zweite Wirkung der Attribute und Höllensicht.
-6. Hinweise aus Befreiten.
+2. Stockwerke mit Abstieg, Wächter, Eingang, Pforte, Rückweg, Durchlaufen, Überfällen, neuer Besetzung, Beute am Todesort, Ansicht und Spielstand.
+3. Siegel mit Alarm und Budget des Fürsten.
+4. Ziele der Front im Stockwerk.
+5. Obergrenze und Gegnerstufen.
+6. Zweite Wirkung der Attribute und Höllensicht.
+7. Hinweise aus Befreiten.
 
-Die Aufmerksamkeit besteht schon (T48). Der Fortschritt über Welten braucht die Account-Stufe (Teil 4e, Punkt 3), die Hölle selbst hängt nicht an ihr.
+Die Aufmerksamkeit besteht schon (T48). Die Tür zum Fürsten und seine Schwächung kommen mit dem Endkampf. Der Fortschritt über Welten braucht die Account-Stufe (Teil 4e, Punkt 3), die Hölle selbst hängt nicht an ihr.
 
 ## Nicht enthalten
 
@@ -205,11 +220,12 @@ Die Aufmerksamkeit besteht schon (T48). Der Fortschritt über Welten braucht die
 
 Der Inhaber spielt mindestens eine Welt:
 - Er wählt Ausgänge wegen eines gesehenen Funds und wegen der Gefahr.
-- Er wägt in jedem Stockwerk ab, ob er absteigt oder Funde und Siegel abseits des Wegs holt.
+- Er wägt in jedem Stockwerk ab, ob er absteigt oder Funde, Siegel und Ziele der Front abseits des Wegs holt.
 - Er spürt, wie die Aufmerksamkeit im Einsatz steigt, und plant seine Rückkehr danach.
 - Er wählt zwischen Eingang und Pforte bewusst.
 - Nach einem Tod holt er seine Beute zurück oder verliert sie beim Versuch.
 - Der Wächter am Abstieg fühlt sich wie ein Kampf an, auf den er sich vorbereitet.
+- Durchlaufen hilft einem guten Spieler mit schwachem Helden, ersetzt aber nicht das Räumen.
 - Ein Held mit viel Macht plant seinen Weg anders als einer ohne.
 - Ein Hinweis führt mindestens einmal je Welt zu einem Offizier, einer Legende oder einem Siegel.
 - Wie tief er kommt, hängt an seinem Spiel und seiner Account-Stufe.
@@ -217,27 +233,26 @@ Der Inhaber spielt mindestens eine Welt:
 
 ## Risiken
 
+- **Festgefahren vor dem Fürsten:** Wäre der Weg zum Fürsten ein Abstieg wie jeder andere, säße ein Held, der ihn zu früh angreift, für den Rest der Welt vor ihm fest: ohne Räume, Energie oder Gefangene (Frage 1).
+- **Durchlaufen als Normalfall:** Die Zeit, nach der sich ein Tor öffnet, muss länger sein, als ein Held zum Räumen braucht, der den Raum räumen kann. Sonst wird Durchlaufen der übliche Weg, und neu besetzte Räume und die Pforte verlieren ihren Wert.
 - **Flucht nach vorn:** Weil der Abstieg die Aufmerksamkeit auf null setzt, lohnt er sich gerade dann, wenn sie hoch ist. Dagegen steht der Wächter am Abstieg, gegen den der Held mit voller Aufmerksamkeit kämpft.
-- **Bleiben kostet nur Tage:** Beginnt die Aufmerksamkeit jeden Tag bei null, macht nur die Front das Bleiben teuer, dazu die Funde, die es nur einmal gibt. Das trägt, solange tiefere Stockwerke je Tag deutlich mehr bringen. Sonst hilft ein Minimum, das mit jedem Tag im Stockwerk steigt (Frage 1).
-- **Siegel ohne Nutzen in frühen Welten:** Wirken sie nur im Endkampf, lässt sie jeder aus, bis er den Fürsten erreichen kann, also viele Welten lang (Frage 2).
-- **Mindestzahl an Taten:** Sie sperrt heute den Zugang zum Fürsten. Bleibt sie, ist ein Durchrushen ausgeschlossen (Frage 3).
-- **Durchrushen nur für starke Helden:** Jedes Stockwerk ist anderthalbmal so stark, Stockwerk 6 also fast achtmal so stark wie Stockwerk 1, und jeden Raum auf dem Weg muss der Held räumen. Bis zum Fürsten käme also nur, wer stark genug für die Stockwerke ist, und Können zählte nur im Endkampf. Ein Tor, das sich nach einer Weile auch ohne Räumen öffnet, lässt Können auch den Weg abkürzen (Frage 4). Dann darf das Überleben nicht leichter sein als das Räumen, sonst läuft jeder Spieler durch.
-- **Rekord mit Ende:** Hat die Hölle ein Ende, wächst der Rekord „tiefstes Stockwerk“ nach einigen Welten nicht mehr. Danach zeigen die zerstörten Siegel und der Endkampf den Fortschritt (Frage 3).
+- **Bleiben kostet nur Tage:** Weil die Aufmerksamkeit jeden Tag bei null beginnt, macht nur die Front das Bleiben teuer, dazu die Funde, die es nur einmal gibt. Das trägt, solange tiefere Stockwerke je Tag deutlich mehr bringen. Sonst kommt das Minimum aus der Reserve.
+- **Tiefe kostet mehrfach:** Ein tieferes Stockwerk hat stärkere Räume, ab Tiefe 2 kostet jeder Einsatz mehr Tage und Energie, und mit Frage 2 werden auch die Ziele der Front schwerer. Ob tiefe Stockwerke das wieder einbringen, zeigt erst die Balance.
+- **Rekord mit Ende:** Weil die Hölle ein Ende hat, wächst der Rekord „tiefstes Stockwerk“ nach einigen Welten nicht mehr. Danach zeigen die zerstörten Siegel und der Endkampf den Fortschritt.
 - **Energie als Erfahrung:** Zählt sie, dann die gesammelte, nicht die übrige, denn der Held gibt sie für Stufen aus. Entschieden ist bisher, dass die Account-Erfahrung aus Meilensteinen entsteht (Spielkonzept, Abschnitt 7). Beides muss zusammenpassen (Teil 4e).
-- **Einbahnstraße:** Ohne Weg nach oben gibt es kein leichteres Stockwerk als Rückzug. Das ist gewollt hart. Dagegen stehen das Schild am Abstieg, der Eingang als Einstieg und der Zufall, der leichte Räume bringt.
+- **Einbahnstraße:** Ohne Weg nach oben gibt es kein leichteres Stockwerk als Rückzug, und mit dem Abstieg bleibt zurück, was der Held nicht geholt hat. Das ist gewollt hart. Dagegen stehen das Schild am Abstieg, der Eingang als Einstieg und der Zufall, der leichte Räume bringt.
 - **Spirale nach Toden:** Wer stirbt, verliert Tage, in denen die Front stärker wird, und ein Abstieg zählt trotzdem. Das ist gewollt hart.
 - **Ohne Account-Stufe kein Fortschritt:** Bis es sie gibt, ist jede Welt gleich, und der Held kommt immer gleich tief.
 - **Ungewissheit schwindet:** Mit Sicht, Höllensicht, Hinweisen, bekanntem Abstieg und Gedächtnis kennt der Held viel. Dagegen stehen die verborgene Mischung, Verstärkung, Überfälle, neue Besetzungen und jedes neue Stockwerk.
-- **Mehr Funde stärken die Front:** Offiziere, Legenden, Befreite und jetzt auch Siegel verlängern Welten, und schon heute siegt das starke Profil zu oft ([Plan für Teil 4d](plan-teil-4d.md), Risiken).
+- **Mehr Funde stärken die Front:** Offiziere, Legenden, Befreite, Siegel und Ziele der Front verlängern Welten, und schon heute siegt das starke Profil zu oft ([Plan für Teil 4d](plan-teil-4d.md), Risiken).
 - **Ungleiche Attribute:** Zähigkeit wirkt doppelt aufs Überleben, Macht trägt drei Wirkungen. Werden die Talente ausgebaut, sind Bollwerk 2 und die Heilung durch Zähigkeit gemeinsam abzustimmen.
 - **Zähe Gegner:** Stufen mit nur mehr Leben und Schaden fühlen sich zäh an. Größe und Farbe machen sie erkennbar, eigenes Verhalten kommt später (Teil 4b).
-- **Umfang:** Stockwerke, Wächter, Pforte, Rückweg, Überfälle, Besetzung, Beute am Todesort, Siegel, eine verschiebbare Karte und der Spielstand bleiben der größte Brocken. Kleiner wird er dadurch, dass nur ein Stockwerk gespeichert wird und die Aufmerksamkeit schon besteht.
+- **Umfang:** Stockwerke, Wächter, Pforte, Rückweg, Durchlaufen, Überfälle, Besetzung, Beute am Todesort, Siegel, Ziele der Front, eine verschiebbare Karte und der Spielstand bleiben der größte Brocken. Kleiner wird er dadurch, dass nur ein Stockwerk gespeichert wird, die Aufmerksamkeit schon besteht und mit Frage 2 die Arten von Einsätzen in der Hölle entfallen.
 - **Leistung:** Die Obergrenze schützt auch die Bildrate, denn viele Figuren mit Skelett kosten Rechenzeit.
 
 ## Offene Fragen
 
 Entscheidung des Inhabers:
-1. **Bleibt es dabei, dass die Aufmerksamkeit jeden Tag bei null beginnt?** Vorschlag: ja. So arbeitet sie heute schon, und die Hölle bleibt immer begehbar. Ein Minimum, das mit jedem Tag im Stockwerk steigt, ist der Hebel, falls Spieler zu lange in einem Stockwerk bleiben. Ein langsames Sinken von Tag zu Tag verbindet Front und Hölle, ist aber am aufwendigsten.
-2. **Wirken Siegel schon vor dem Endkampf, über das Budget des Fürsten für neue Portale?** Vorschlag: ja. Sonst bringen sie in den vielen Welten nichts, in denen der Held den Fürsten nie erreicht.
-3. **Wartet der Fürst unter dem letzten Stockwerk von Tiefe 3, und schwächen Taten ihn, statt den Zugang zu sperren?** Vorschlag: ja. Ein Durchrushen braucht ein festes Ziel und keine Mindestzahl an Taten, heute im Modell 9. Die Hölle hat dann sechs Stockwerke.
-4. **Öffnet sich ein Tor auch, wenn der Held eine Weile im Raum überlebt?** Vorschlag: ja, nach 30 Sekunden, ohne Beute, und der Raum bleibt besetzt. Sonst kann nur ein starker Held durchrushen, kein besonders guter.
+1. **Ist der Weg zum Fürsten eine Tür statt eines Abstiegs?** Vorschlag: ja. Der Held greift den Fürsten vom letzten Stockwerk aus an, so oft er will, und bleibt dazwischen dort. Sonst sitzt ein Held, der den Fürsten zu früh angreift, für den Rest der Welt vor ihm fest.
+2. **Liegen die Ziele der Front im Stockwerk des Helden, also die Anker der Portale und die Lager des Nachschubs?** Vorschlag: ja. Dann gibt es in der Hölle nur noch eine Art Einsatz, der Held wählt sein Ziel auf der Karte, und jeder Abstieg wird auch eine Entscheidung über die Front.
+3. **Muss der Held den Wächter am Abstieg besiegen, ohne ihn durchlaufen zu können?** Vorschlag: ja. So schließt jedes Stockwerk mit einem Kampf, in dem Können zählt.
