@@ -203,7 +203,7 @@ Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der P
 |---|---|---|
 | 4a | Heldenausbau: Stufen, Attribute, Talente und Ausrüstung | Tickets T32 bis T43 |
 | 4b | Kampfsystem | Umfang offen |
-| 4c | Höllenräume | [Plan für Teil 4c](plan-teil-4c.md) im Entwurf, Tickets folgen |
+| 4c | Höllenräume | Konzeptentwurf im [Plan für Teil 4c](plan-teil-4c.md), Tickets nach der Ideenphase |
 | 4d | Einheiten, Karte, Befestigungen und Ressourcensystem | Umfang festgelegt, Tickets T44, T45 und T47, weitere folgen |
 | 4e | Inhalte von Version 1 | Reihenfolge unten |
 
@@ -245,7 +245,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 
 - **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52. Aus Teil 4d folgen Figur, Animationen und Kampfverhalten von Flugdämon, Belagerungsdämon und Beschwörer, je Dämon wie T49 bis T52.
-- **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48). Am 18. Dezember 2026 legt der Inhaber Sicht auf die Nachbarräume, Aufklärung und eine zweite Wirkung je Attribut fest. Inhalt, Startwerte, Reihenfolge und offene Fragen stehen im [Plan für Teil 4c](plan-teil-4c.md).
+- **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48). Am 18. Dezember 2026 legt der Inhaber Sicht auf die Nachbarräume, Aufklärung, eine zweite Wirkung je Attribut und eine Hölle fest, die je Welt bestehen bleibt. Inhalt, Reihenfolge und offene Fragen stehen im [Plan für Teil 4c](plan-teil-4c.md), Werte und Balance folgen deutlich später.
 
 ### Teil 4d: Einheiten, Karte und Befestigungen
 
