@@ -221,7 +221,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 
 **Inhalt.** Zahlen und Namen sind Startwerte.
 - **Stufen:** Am Thron steigt der Held mit eigener Energie auf, mit steigenden Kosten. Stufen ersetzen die Verbesserungen und sind feiner: etwa acht bis zehn Stufen je Welt beim mittleren Profil, bei etwa gleicher Stärke je Energie wie bisher.
-- **Attribute:** Jede Stufe bringt zwei Punkte für drei Werte: Stärke (Schaden der Schläge), Zähigkeit (Leben) und Macht (Glut und Schaden der Zauber). Seit dem 18. Dezember 2026 hat jeder Wert eine zweite Wirkung ([Plan für Teil 4c](plan-teil-4c.md), Paket 3).
+- **Attribute:** Jede Stufe bringt zwei Punkte für drei Werte: Stärke (Schaden der Schläge), Zähigkeit (Leben) und Macht (Glut und Schaden der Zauber). Seit dem 18. Dezember 2026 hat jeder Wert eine zweite Wirkung ([Plan für Teil 4c](plan-teil-4c.md), Paket 5).
 - **Glut:** der Vorrat für Zauber im Kampf. Er füllt sich im Kampf wieder. Der dämonische Stoß ist der erste Zauber.
 - **Talente:** Jede Stufe bringt einen Talentpunkt. Drei Zweige mit je fünf Talenten: Klinge (Nahkampf), Bollwerk (Aushalten) und Höllenmacht (Zauber). Ein Talent setzt das davor im Zweig voraus. Vier Talente je Zweig ändern Werte, das letzte schaltet eine neue Fähigkeit frei. Eine Welt reicht nicht für alle Talente.
 - **Ausrüstung:** Gegenstände findet der Held in der Hölle. ~~Die Ausgänge zeigen vorher, welcher Raum einen bringt.~~ Geändert am 10. Dezember 2026: Die Räume verbergen ihren Inhalt (T46). Vier Plätze: Waffe, Rüstung, Helm und Amulett. Jeder Gegenstand hat eine Seltenheit und ein bis drei Boni, erzeugt mit Seed. Weiter hinten liegen bessere. Angelegt wird am Thron.
