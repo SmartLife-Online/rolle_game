@@ -255,7 +255,7 @@ Entscheidungen, Inhalt mit Startwerten, Reihenfolge, Abnahme und offene Fragen s
 
 Zwischenprüfung am 14. Dezember 2026 (Ticket T70): Konter, Verlegen, Gefangene, Zeitbudget und Messläufe sind erfüllt, die Urteile zu Mauer, Reserve, Erz und Offizieren verschiebt der Inhaber in die Abnahme nach Stufe B (T101). Entscheidung des Inhabers: Stufe B folgt wie geplant mit den Paketen 15 bis 19 des Plans, ihre Tickets sind T90 bis T101. T71 liefert die Vergleichswerte für Stufe B.
 
-Vor T92 entscheidet der Inhaber über die Beschwörung, vor T94 über Anzahl, Kampfbeitrag und Fähigkeiten der Legenden ([Fragen 3 und 4](plan-teil-4d.md#offene-fragen)). Für T101 gelten die [Prüfungen für Stufe B](../tickets/README.md#prüfungen-für-stufe-b-von-teil-4d).
+Die Beschwörung ist entschieden ([Frage 3](plan-teil-4d.md#offene-fragen)). Für die Legende gilt der zweitägige Schutz nach Frage 4. Für T101 gelten die [Prüfungen für Stufe B](../tickets/README.md#prüfungen-für-stufe-b-von-teil-4d).
 
 ### Abnahme der Schleife
 

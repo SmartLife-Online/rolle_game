@@ -25,6 +25,10 @@ func _lauf() -> void:
 	await _teste_gefangene_befreien()
 	await _teste_offizier_befreien()
 	await _teste_tod_mit_offizier()
+	await _teste_legende_befreien()
+	await _teste_legende_ohne_verfuegbare()
+	await _teste_legendenschalter()
+	await _teste_tod_mit_legende()
 	await _teste_gegner_stehen_im_raum()
 	await _teste_glutwaechter()
 	await _teste_gegner_umgehen_saeule()
@@ -56,8 +60,8 @@ func _lauf() -> void:
 
 
 ## Werte mit kurzen Wartezeiten und kurzem Ritual, ohne Räume mit Gegenstand,
-## ohne Gefangene und ohne Offizier. Mit Chance 0 für Gefangene und Offiziere
-## entstehen dieselben Räume wie vor T67. Die Tests der Funde setzen die Chancen
+## ohne Gefangene, Offizier und Legende. Mit Chance 0 für Gefangene, Offiziere und
+## Legenden entstehen dieselben Räume wie vor T67. Die Tests der Funde setzen die Chancen
 ## selbst. Alles andere gilt wie im Spiel.
 func _werte() -> KampfWerte:
 	var werte := KampfWerte.new()
@@ -70,6 +74,7 @@ func _werte() -> KampfWerte:
 	werte.hoelle_gegenstand_chance_je_reihe = 0.0
 	werte.hoelle_gefangene_chance = 0.0
 	werte.hoelle_offizier_chance = 0.0
+	werte.hoelle_legenden_chance = 0.0
 	return werte
 
 
@@ -583,6 +588,60 @@ func _teste_offizier_der_karte() -> void:
 	pruefe(absf(spiel - modell) < modell * 0.1,
 			"Ein Einsatz mit 6 bis 7 Räumen findet etwa so oft einen Offizier wie ein Einsatz der Tiefe 1 im Zahlenmodell (%.3f zu %.3f)" % [
 			spiel, modell])
+	# Die Legende würfelt die Karte nach dem Offizier. Mit Chance 0 bleiben Räume und Offiziere wie in T68.
+	var ohne_legende := KampfWerte.new()
+	ohne_legende.hoelle_legenden_chance = 0.0
+	var sichere := KampfWerte.new()
+	sichere.hoelle_legenden_chance = 1.0
+	var gesperrt_sim := SimWerte.new()
+	gesperrt_sim.schalte_ab("legenden")
+	gleich = true
+	raeume_gleich = true
+	keiner_zugeteilt = true
+	var gesperrt_ohne: bool = true
+	for karten_seed in 100:
+		var karte := Raumkarte.new(werte, sim, 1, karten_seed)
+		var zweite := Raumkarte.new(werte, sim, 1, karten_seed)
+		var ohne := Raumkarte.new(ohne_legende, sim, 1, karten_seed)
+		var alle := Raumkarte.new(sichere, sim, 1, karten_seed)
+		var gesperrt := Raumkarte.new(sichere, gesperrt_sim, 1, karten_seed)
+		for reihe in range(REIHEN - 1, -1, -1):
+			for spalte in range(werte.hoelle_spalten - 1, -1, -1):
+				zweite.raum(Vector2i(spalte, reihe))
+		for reihe in REIHEN:
+			for spalte in werte.hoelle_spalten:
+				var platz := Vector2i(spalte, reihe)
+				var raum: Raumkarte.Raum = karte.raum(platz)
+				gleich = gleich and raum.legenden_fund == zweite.raum(platz).legenden_fund
+				for andere: Raumkarte.Raum in [ohne.raum(platz), alle.raum(platz), gesperrt.raum(platz)]:
+					raeume_gleich = raeume_gleich and _abdruck(andere) == _abdruck(raum) and andere.gegenstand == raum.gegenstand \
+							and andere.gefangenen_fund == raum.gefangenen_fund and andere.offizier_fund == raum.offizier_fund
+					keiner_zugeteilt = keiner_zugeteilt and andere.legende.is_empty()
+				raeume_gleich = raeume_gleich and not ohne.raum(platz).legenden_fund and alle.raum(platz).legenden_fund
+				gesperrt_ohne = gesperrt_ohne and not gesperrt.raum(platz).legenden_fund
+				keiner_zugeteilt = keiner_zugeteilt and raum.legende.is_empty()
+	pruefe(gleich, "Derselbe Seed ergibt dieselben Legendenfunde, gleich in welcher Folge die Räume entstehen")
+	pruefe(raeume_gleich, "Mit Chance 0 und 1 für Legenden sind Räume, Gefangene und Offiziere der Karte gleich")
+	pruefe(gesperrt_ohne, "Ohne Legenden in der Welt würfelt die Karte auch bei Chance 1 keine")
+	pruefe(keiner_zugeteilt, "Die Karte allein teilt keinem Raum eine Legende zu, auch nicht in der Vorschau")
+	funde = 0
+	raeume = 0
+	for karten_seed in 300:
+		var karte := Raumkarte.new(werte, sim, 1, karten_seed)
+		for reihe in REIHEN:
+			for spalte in werte.hoelle_spalten:
+				raeume += 1
+				funde += 1 if karte.raum(Vector2i(spalte, reihe)).legenden_fund else 0
+	pruefe(absf(float(funde) / raeume - werte.hoelle_legenden_chance) < 0.001,
+			"Etwa jeder Raum mit der Chance aus den Werten hat eine Legende (%d von %d)" % [funde, raeume])
+	# Referenzeinsatz aus T67 mit verfügbarer Legende, verglichen mit der Chance je Einsatz aus T94.
+	spiel = 0.0
+	for anzahl: int in [6, 7]:
+		spiel += (1.0 - pow(1.0 - werte.hoelle_legenden_chance, anzahl)) / 2.0
+	modell = sim.legenden_chance[1]
+	pruefe(absf(spiel - modell) < modell * 0.1,
+			"Ein Einsatz mit 6 bis 7 Räumen findet etwa so oft eine Legende wie ein Einsatz der Tiefe 1 im Zahlenmodell (%.4f zu %.4f)" % [
+			spiel, modell])
 
 
 ## Happy Path: ein Raum ohne und einer mit Erzfund, dann zurück, das Ritual
@@ -928,6 +987,127 @@ func _teste_tod_mit_offizier() -> void:
 			and einsatz.ausgang.offizier_angekommen == 0 and gefesselt.in_ketten and welt.front.offiziere.size() == 1
 			and welt.held.tode == 1 and _hinweis(einsatz).contains("Der befreite Offizier bleibt in der Hölle in Ketten."),
 			"Nach dem Tod kommt der Offizier nicht an und liegt weiter in Ketten, das Ergebnis nennt ihn")
+
+
+## Happy Path und Wiederbesuch: Im Startraum liegen Offizier und Legende in Ketten.
+## Erst das Betreten zeigt die Legende, der Raum dahinter hat trotz Fund keine.
+## Jeder Geist verlängert das Ritual einmal, auch nach erneutem Betreten und
+## Räumen weiterer Räume. Nach dem Fall ihrer Linie bringt ein zweiter Einsatz
+## dieselbe Legende genau einmal an den Thron zurück.
+func _teste_legende_befreien() -> void:
+	var werte: KampfWerte = _werte()
+	werte.hoelle_offizier_chance = 1.0
+	werte.hoelle_legenden_chance = 1.0
+	var welt: Welt = _neue_welt()
+	var alva: String = SimWerte.LEGENDE
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var erster: Raumkarte.Raum = _raum(einsatz)
+	var zweiter: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[HINTEN])
+	var form: Node3D = einsatz._legende_im_raum
+	pruefe(erster.offizier and erster.legende == alva and zweiter.legenden_fund and zweiter.legende.is_empty()
+			and einsatz.legende.is_empty() and is_instance_valid(form) and form.is_inside_tree() and form.visible
+			and is_instance_valid(einsatz._offizier_im_raum) and einsatz._offizier_im_raum.visible,
+			"Beim Betreten zeigen sich Offizier und Alva im Startraum, der Raum dahinter hat noch keine Legende")
+	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+	pruefe(einsatz.legende == alva and einsatz.offiziere == 1 and not form.visible and einsatz._fund_text(erster).contains(alva)
+			and einsatz._meldung.text.contains(alva) and _hinweis(einsatz).contains("Alva befreit")
+			and _hinweis(einsatz).contains("Offizier befreit"),
+			"Geräumt nimmt der Held Offizier und Alva von selbst mit, Meldung und Hinweis nennen beide")
+	var mit_beiden: float = werte.ritual_grunddauer + werte.ritual_dauer_je_beute * einsatz.beute() + 2.0 * werte.ritual_dauer_je_fund
+	pruefe(is_equal_approx(einsatz.ritual_dauer_jetzt(), mit_beiden), "Offizier und Legende verlängern das Ritual je um einen Fund")
+	await _gehe_durch(einsatz, HINTEN)
+	pruefe(einsatz.platz == zweiter.platz and zweiter.legende.is_empty() and not einsatz._fund_text(zweiter).contains(alva),
+			"Je Einsatz zeigt sich höchstens eine Legende, auch bei Chance 1")
+	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+	await _gehe_durch(einsatz, VORN)
+	await process_frame
+	await process_frame
+	var ohne: float = werte.ritual_grunddauer + werte.ritual_dauer_je_beute * einsatz.beute()
+	pruefe(einsatz.platz == erster.platz and einsatz.phase == HoellenEinsatz.Phase.FREI and einsatz.legende == alva
+			and einsatz.offiziere == 1 and is_equal_approx(einsatz.ritual_dauer_jetzt(), ohne + 2.0 * werte.ritual_dauer_je_fund)
+			and einsatz._info.text.contains(alva),
+			"Nach Wiederbesuch und weiterem Raum verlängern Offizier und Legende das Ritual je einmal (%.1f s statt %.1f s)" % [
+			einsatz.ritual_dauer_jetzt(), ohne])
+	einsatz.held.position = Vector3.ZERO
+	await _klick("rueckkehr")
+	await _raeume(einsatz, HoellenEinsatz.Phase.RITUAL, einsatz.halte_dauer + 3.0)
+	var legende: Front.Legende = welt.front.legende
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.ausgang.legende == alva
+			and einsatz.ausgang.legende_angekommen == alva and legende.steht_in(SimWerte.BASIS) and welt.front.legendenfunde == 1
+			and _hinweis(einsatz).contains("Alva ist befreit und wartet am Thron auf ihren Befehl."),
+			"Zurück am Thron steht Alva dort, das Ergebnis nennt sie")
+	# Ihre Linie fällt, ein zweiter Einsatz befreit dieselbe Legende erneut.
+	pruefe(welt.sende_legende("A1L1").is_empty(), "Die befreite Legende lässt sich an die Linie schicken")
+	for i in 5:
+		if legende.steht_in("A1L1"):
+			break
+		welt.beende_tag()
+	welt.front.abschnitte[0].zustand = 0.01
+	welt.beende_tag()
+	pruefe(legende.ort.is_empty() and welt.verfuegbare_legende() == alva and welt.front.abschnitte[0].linie == 1,
+			"Nach dem Fall ihrer Linie liegt Alva wieder in Ketten")
+	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	pruefe(_raum(einsatz).legende == alva, "Der nächste Einsatz zeigt dieselbe Legende")
+	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+	einsatz.held.position = Vector3.ZERO
+	await _klick("rueckkehr")
+	await _raeume(einsatz, HoellenEinsatz.Phase.RITUAL, einsatz.halte_dauer + 3.0)
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.legende_angekommen == alva and legende == welt.front.legende
+			and legende.steht_in(SimWerte.BASIS) and welt.front.legendenfunde == 2 and welt.verfuegbare_legende().is_empty(),
+			"Nach erneuter Befreiung steht dieselbe Alva genau einmal am Thron")
+
+
+## Ist keine Legende verfügbar, entfallen Anzeige und Ritualverlängerung.
+func _teste_legende_ohne_verfuegbare() -> void:
+	var werte: KampfWerte = _werte()
+	werte.hoelle_legenden_chance = 1.0
+	var welt: Welt = _neue_welt()
+	welt.front.legende.ankommen(SimWerte.BASIS)
+	welt.front.legendenfunde = 1
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var erster: Raumkarte.Raum = _raum(einsatz)
+	pruefe(erster.legenden_fund and erster.legende.is_empty() and einsatz._legende_im_raum == null,
+			"Ohne verfügbare Legende zeigt sich trotz Fund keine")
+	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+	var ohne: float = werte.ritual_grunddauer + werte.ritual_dauer_je_beute * einsatz.beute()
+	pruefe(einsatz.legende.is_empty() and is_equal_approx(einsatz.ritual_dauer_jetzt(), ohne)
+			and not einsatz._meldung.text.contains(SimWerte.LEGENDE), "Ohne verfügbare Legende bleibt das Ritual unverändert")
+
+
+## Bei sicherer Fundchance zeigt sich die Legende auch ohne Offiziere und der Offizier auch ohne Legenden.
+func _teste_legendenschalter() -> void:
+	var werte: KampfWerte = _werte()
+	werte.hoelle_offizier_chance = 1.0
+	werte.hoelle_legenden_chance = 1.0
+	for aus: String in ["geister", "legenden"]:
+		var welt: Welt = _neue_welt()
+		welt.werte.schalte_ab(aus)
+		var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+		var raum: Raumkarte.Raum = _raum(einsatz)
+		await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+		if aus == "geister":
+			pruefe(einsatz.fehler.is_empty() and not raum.offizier and einsatz.offiziere == 0 and einsatz.legende == SimWerte.LEGENDE,
+					"Ohne Offiziere ist die Legende auffindbar")
+		else:
+			pruefe(einsatz.fehler.is_empty() and raum.offizier and einsatz.offiziere == 1 and not raum.legenden_fund
+					and einsatz.legende.is_empty(), "Ohne Legenden ist der Offizier auffindbar")
+
+
+## Stirbt der Held nach der Befreiung, bleibt die Legende für eine spätere Befreiung in Ketten.
+func _teste_tod_mit_legende() -> void:
+	var werte: KampfWerte = _werte()
+	werte.hoelle_legenden_chance = 1.0
+	var welt: Welt = _neue_welt()
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
+	await _gehe_durch(einsatz, HINTEN)
+	einsatz.held.nimm_schaden(1000.0, einsatz.held.position + Vector3.RIGHT, 0.0)
+	await warte(0.2)
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "tod" and einsatz.ausgang.legende == SimWerte.LEGENDE
+			and einsatz.ausgang.legende_angekommen.is_empty() and welt.front.legende.ort.is_empty() and welt.front.legendenfunde == 0
+			and welt.verfuegbare_legende() == SimWerte.LEGENDE and welt.held.tode == 1
+			and _hinweis(einsatz).contains("Alva bleibt in der Hölle in Ketten."),
+			"Nach dem Tod kommt Alva nicht an und bleibt verfügbar, das Ergebnis nennt ihren Verbleib")
 
 
 ## Die Gegner eines Raums stehen schon darin, wenn der Held ihn betritt, mit
@@ -1369,6 +1549,7 @@ func _teste_abbruch_durch_welt() -> void:
 		werte.hoelle_gegenstand_chance_je_reihe = 1.0
 		werte.hoelle_gefangene_chance = 1.0
 		werte.hoelle_offizier_chance = 1.0
+		werte.hoelle_legenden_chance = 1.0
 		var gefangene_vorher: float = welt.gefangene
 		var befreite_vorher: float = welt.befreite
 		var verschleppte_vorher: float = welt.verschleppte
@@ -1400,6 +1581,10 @@ func _teste_abbruch_durch_welt() -> void:
 		pruefe(einsatz.offiziere == 1 and einsatz.ausgang.offiziere == 1 and einsatz.ausgang.offizier_angekommen == 0
 				and welt.front.offiziere.is_empty() and _hinweis(einsatz).contains("Der befreite Offizier bleibt in der Hölle in Ketten."),
 				"Abbruch (%s): Der Offizier kommt nicht an" % grund)
+		pruefe(einsatz.legende == SimWerte.LEGENDE and einsatz.ausgang.legende_angekommen.is_empty()
+				and welt.front.legende.ort.is_empty() and welt.front.legendenfunde == 0
+				and _hinweis(einsatz).contains("Alva bleibt in der Hölle in Ketten."),
+				"Abbruch (%s): Alva bleibt für eine spätere Befreiung in Ketten" % grund)
 		var meldung: String = "Zum Thron zurückgerufen" if grund == "rueckruf" else "Die Welt ist beendet"
 		var ursache: String = "Die Front hat die Basis erreicht." if grund == "rueckruf" else (
 				"der Thron ist gefallen" if grund == "thron" else "das Zeitlimit ist erreicht")
@@ -1604,6 +1789,16 @@ func _teste_ungueltiger_auftrag() -> void:
 				and _hinweis(einsatz) == einsatz.fehler
 	pruefe(ungueltige_offiziere and welt.tag == 0 and welt.statistik["energie"] == 0 and welt.front.offiziere.is_empty(),
 			"Mit einer Chance auf Offiziere außerhalb von 0 bis 1 beginnt der Einsatz nicht und nennt den Wert")
+	var ungueltige_legenden: bool = true
+	for chance: float in [-0.1, 1.5, NAN]:
+		werte = _werte()
+		werte.hoelle_legenden_chance = chance
+		einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+		ungueltige_legenden = ungueltige_legenden and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.gegner.is_empty() \
+				and einsatz.fehler.contains("hoelle_legenden_chance") and einsatz.fehler.contains(str(chance)) \
+				and _hinweis(einsatz) == einsatz.fehler
+	pruefe(ungueltige_legenden and welt.tag == 0 and welt.statistik["energie"] == 0 and welt.front.legendenfunde == 0,
+			"Mit einer Chance auf Legenden außerhalb von 0 bis 1 beginnt der Einsatz nicht und nennt den Wert")
 	werte = _werte()
 	werte.hoelle_gefangene_anteil = 0.0
 	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)

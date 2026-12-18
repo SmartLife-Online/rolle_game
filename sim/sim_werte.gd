@@ -27,6 +27,16 @@ const KIRCHENSIEDLUNGEN: Array[String] = [KIRCHENDORF, KLOSTER, MAGIERSCHULE, GR
 const ERTRAG: Dictionary[String, float] = {
 	DORF: 4.0, STADT: 8.0, GESTUET: 0.0, KIRCHENDORF: 4.0, KLOSTER: 0.0, MAGIERSCHULE: 0.0, GREIFENHORST: 0.0,
 }
+## Ortslagen in Wegtagen. Der Flug folgt der Luftlinie, auch bei gesperrten Wegen.
+const LAGEN: Dictionary[String, Vector2] = {
+	"Portal1": Vector2(0, -3), "Portal2": Vector2(2, -3), "Portal3": Vector2(4, -3),
+	"Aufmarsch1": Vector2(0, -1), "Aufmarsch2": Vector2(2, -1), "Aufmarsch3": Vector2(4, -1),
+	"A1L1": Vector2(0, 0), "A2L1": Vector2(2, 0), "A3L1": Vector2(4, 0),
+	"A1L2": Vector2(0.5, 0.8), "A2L2": Vector2(2, 1), "A3L2": Vector2(3.5, 0.8),
+	DORF: Vector2(-0.6, 0.8), KIRCHENDORF: Vector2(1.4, 0.8), MAGIERSCHULE: Vector2(4.6, 0.8),
+	STADT: Vector2(0, 1.6), GESTUET: Vector2(0.7, 1.7), KLOSTER: Vector2(2, 2),
+	GREIFENHORST: Vector2(3.8, 1.7), BASIS: Vector2(2, 2.1),
+}
 ## Jeder Weg gilt in beiden Richtungen.
 const WEGE: Array = [
 	[DORF, SIEDLUNGEN[DORF], 1], [STADT, SIEDLUNGEN[STADT], 1], [GESTUET, SIEDLUNGEN[GESTUET], 1],
@@ -48,10 +58,14 @@ const KERNROLLEN: Array[String] = ["fussvolk", "schnelle", "fernkampf"]
 ## Feste Positionen im Lagebild, auch für noch inaktive Rollen.
 const ROLLEN: Array[String] = ["fussvolk", "schnelle", "fernkampf", "belagerung", "unterstuetzung", "flieger"]
 const KERNARTEN: Array[String] = ["soldaten", "bogenschuetzen", "reiter"]
+const MAGIER: String = "magier"
+const PRIESTER: String = "priester"
+const GREIFENREITER: String = "greifenreiter"
+const SPEZIALORTE: Dictionary[String, String] = {MAGIER: MAGIERSCHULE, PRIESTER: KLOSTER, GREIFENREITER: GREIFENHORST}
 const KATAPULTE: String = "katapulte"
 ## Eigene Arten mit ihrer Rolle, in der Reihenfolge der Produktion reihum.
 const ARTEN: Dictionary[String, String] = {"soldaten": "fussvolk", "bogenschuetzen": "fernkampf",
-		"reiter": "schnelle", KATAPULTE: "belagerung"}
+		"reiter": "schnelle", KATAPULTE: "belagerung", MAGIER: "fernkampf", PRIESTER: "unterstuetzung", GREIFENREITER: "flieger"}
 ## Flüchtlinge und Befreite sind Soldaten.
 const SOLDATEN: String = "soldaten"
 const REITER: String = "reiter"
@@ -71,7 +85,8 @@ const KONTER_BERICHT_MINIMUM: float = 0.05
 ## Ereignisse des Kampfberichts (Welt.bericht).
 ## "offizier" nennt als Wert die Nummer des Offiziers, der beim Fall wieder in Ketten kommt.
 const BERICHT_ARTEN: Array[String] = ["sturm", "durchbruch", "fall", "mauer", "konter", "siedlung", "verschleppt",
-		"offizier", "gesinnung", "gewinn", "beschuss", "schaden", "stellung"]
+		"offizier", "gesinnung", "gewinn", "beschuss", "schaden", "stellung",
+		"heilung", "magierverlust", "beschwoerung", "unterbunden", "turm", "flugschaden", "vorwarnung", "legendenschutz", "legendenfall"]
 var abschnitte: int = LINIEN.size()
 var linien_je_abschnitt: int = LINIEN[0].size()
 var nachbarn: Dictionary[String, Dictionary] = {}
@@ -93,11 +108,32 @@ const MAUER_PUNKTE: Array[float] = [0.0, 20.0, 35.0, 50.0]
 const MAUER_PLAETZE: Array[int] = [0, 2, 4, 6]
 const MAUER_FAKTOR: float = 1.5
 const REPARATUR_JE_ERZ: float = 5.0
-const MAUER_ARTEN: Array[String] = ["bogenschuetzen", SOLDATEN]
+const MAUER_ARTEN: Array[String] = ["bogenschuetzen", MAGIER, SOLDATEN, PRIESTER]
 ## Index der bisherigen Stufe, 0 für Neubau.
 var mauer_kosten: Array[int] = [10, 15, 20]
 ## Zustandspunkte je Druckpunkt der Brecher.
 var brecher_schaden: float = 0.1
+var flieger: bool = true
+var legenden: bool = true
+const LEGENDE: String = "Alva"
+const LEGENDEN_TEMPO: float = 2.0
+const SCHUTZTAGE: int = 2
+var legenden_staerke: float = 8.0
+var legenden_chance: Array[float] = [0.0, 0.01, 0.02, 0.03]
+var greifenreiter_erz: float = 5.0
+const GREIFENREITER_TEMPO: float = 3.0
+const TURM_ARTEN: Array[String] = [GREIFENREITER, "bogenschuetzen", MAGIER]
+const TURM_FAKTOR: float = 1.5
+## Zusätzlicher Anteil am normalen Tagesverschleiß bei reinem Flugdämonendruck.
+var flugverschleiss: float = 1.0
+var magie: bool = true
+var magier_erz: float = 5.0
+var priester_erz: float = 5.0
+const MAGIER_TEMPO: float = 2.0
+const MAGIER_VERLUST: float = 0.5
+const PRIESTER_FAKTOR: float = 0.5
+const HEILUNG: float = 1.0
+const BESCHWOERUNG: float = 0.2
 var belagerung: bool = true
 var belagerungsdaemon_schaden: float = 0.2
 var werkstatt_erz: float = 10.0
@@ -443,6 +479,10 @@ func _init() -> void:
 func tempo(art: String) -> float:
 	if art == KATAPULTE:
 		return KATAPULT_TEMPO
+	if art == GREIFENREITER:
+		return GREIFENREITER_TEMPO
+	if art == MAGIER:
+		return MAGIER_TEMPO
 	return reiter_tempo if art == REITER else TEMPO
 
 
@@ -450,6 +490,12 @@ func tempo(art: String) -> float:
 func erzkosten(art: String) -> float:
 	if art == KATAPULTE:
 		return katapult_erz
+	if art == MAGIER:
+		return magier_erz
+	if art == PRIESTER:
+		return priester_erz
+	if art == GREIFENREITER:
+		return greifenreiter_erz
 	return reiter_erz if art == REITER else 0.0
 
 
@@ -457,6 +503,10 @@ func aktive_rollen(aenderungen: Dictionary[String, Variant] = {}) -> Array[Strin
 	var rollen: Array[String] = KERNROLLEN.duplicate()
 	if aenderungen.get("belagerung", belagerung):
 		rollen.append("belagerung")
+	if aenderungen.get("magie", magie):
+		rollen.append("unterstuetzung")
+	if aenderungen.get("flieger", flieger):
+		rollen.append("flieger")
 	return rollen
 
 
@@ -587,9 +637,9 @@ func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]
 				return "%s braucht einen Faktor über 0, nicht %s." % [name_wert, text]
 			if name_wert == "reiter_tempo" and not gueltiges_tempo(zahl):
 				return "reiter_tempo braucht ein Tempo über 0, nicht %s." % text
-			if name_wert in ["reiter_erz", "brecher_schaden", "belagerungsdaemon_schaden", "beschuss"] and zahl < 0.0:
+			if name_wert in ["reiter_erz", "brecher_schaden", "belagerungsdaemon_schaden", "beschuss", "flugverschleiss"] and zahl < 0.0:
 				return "%s braucht eine Menge ab 0, nicht %s." % [name_wert, text]
-			if name_wert in ["werkstatt_erz", "katapult_erz"] and zahl <= ERZ_TOLERANZ:
+			if name_wert in ["werkstatt_erz", "katapult_erz", "magier_erz", "priester_erz", "greifenreiter_erz"] and zahl <= ERZ_TOLERANZ:
 				return "%s braucht einen positiven Erzpreis." % name_wert
 			aenderungen[name_wert] = zahl
 		TYPE_INT:
@@ -597,6 +647,10 @@ func _lies_zuweisung(zuweisung: String, aenderungen: Dictionary[String, Variant]
 				return "%s braucht eine ganze Zahl, nicht %s" % [name_wert, text]
 			if not _passt_in_int(text):
 				return "%s braucht eine ganze Zahl im 64-Bit-Bereich, nicht %s" % [name_wert, text]
+			if name_wert == "schub_intervall" and text.to_int() <= 0:
+				return "schub_intervall muss positiv sein."
+			if name_wert == "fuerst_verzoegerung" and text.to_int() < 0:
+				return "fuerst_verzoegerung darf nicht negativ sein."
 			aenderungen[name_wert] = text.to_int()
 		TYPE_BOOL:
 			if not text in ["true", "false"]:
@@ -662,7 +716,7 @@ func _pruefe_ausruestungswerte(aenderungen: Dictionary[String, Variant]) -> Stri
 
 
 func _pruefe_mischungswerte(aenderungen: Dictionary[String, Variant]) -> String:
-	if aenderungen.has("konter_stark") or aenderungen.has("konter_schwach") or aenderungen.has("belagerung"):
+	if aenderungen.has("konter_stark") or aenderungen.has("konter_schwach") or aenderungen.has("belagerung") or aenderungen.has("magie") or aenderungen.has("flieger"):
 		var stark: float = aenderungen.get("konter_stark", konter_stark)
 		var schwach: float = aenderungen.get("konter_schwach", konter_schwach)
 		if not is_finite(stark + schwach):
@@ -721,6 +775,12 @@ func pruefe_gesinnung(aenderungen: Dictionary[String, Variant] = {}) -> String:
 
 
 func _pruefe_geisterwerte(aenderungen: Dictionary[String, Variant]) -> String:
+	var staerke: float = aenderungen.get("legenden_staerke", legenden_staerke)
+	if not is_finite(staerke) or staerke <= 0.0:
+		return "legenden_staerke muss positiv und endlich sein."
+	for chance: float in aenderungen.get("legenden_chance", legenden_chance):
+		if not is_finite(chance) or chance < 0.0 or chance > 1.0:
+			return "legenden_chance braucht je Tiefe eine Chance von 0 bis 1."
 	for chance: float in aenderungen.get("offizier_chance", offizier_chance):
 		if chance < 0.0 or chance > 1.0:
 			return "offizier_chance braucht je Tiefe eine Chance von 0 bis 1."
@@ -737,6 +797,12 @@ func _pruefe_geisterwerte(aenderungen: Dictionary[String, Variant]) -> String:
 ## Liefert false bei unbekanntem Namen.
 func schalte_ab(name_regel: String) -> bool:
 	match name_regel:
+		"legenden":
+			legenden = false
+		"flieger":
+			flieger = false
+		"magie":
+			magie = false
 		"belagerung":
 			belagerung = false
 		"gesinnung":

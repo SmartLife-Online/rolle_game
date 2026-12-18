@@ -20,6 +20,15 @@ extends RefCounted
 class Sicht:
 	## Die Rolle mit dem größten Anteil am Druck.
 	var leitrolle: String
+	var heer_genau: bool = false
+	var portale_sichtbar: bool = false
+	## Nur bei feststehendem Lagebild und Aufklärung am Portal.
+	var schub_tag: int = 0
+	var schub_rolle: String = ""
+	var schub_grunddruck: float = 0.0
+	var beschwoerer: bool = false
+	var gegenmittel: String = ""
+	var unterbunden: bool = false
 	## Stärke des Heers im Aufmarschraum, grob auf SimWerte.SICHT_RUNDUNG gerundet.
 	var heer: float = 0.0
 	## Offene Portale. Grob bleiben sie verborgen und zählen als 0.
@@ -56,6 +65,11 @@ class Befestigung:
 			stufe += 1
 
 
+class Turm extends Befestigung:
+	func arten() -> Array[String]:
+		return SimWerte.TURM_ARTEN
+
+
 class Mauer extends Befestigung:
 	## Haltung und Reparatur bleiben auch beim Neubau Einstellungen des Orts.
 	var haltung: String = SimWerte.FELD
@@ -85,6 +99,13 @@ class Abschnitt:
 	var ort: String:
 		get:
 			return SimWerte.LINIEN[nummer][linie]
+	var portalort: String:
+		get:
+			return "Portal%d" % (nummer + 1)
+	var aufmarschraum: String:
+		get:
+			return "Aufmarsch%d" % (nummer + 1) if linie == 0 else SimWerte.LINIEN[nummer][linie - 1]
+	var gewarnter_schub: int = 0
 	var truppen_eigen: float:
 		set(_wert):
 			push_error("truppen_eigen wird aus front.trupps berechnet und kann nicht gesetzt werden.")
@@ -154,6 +175,8 @@ const MISCHUNG_TOLERANZ: float = 1e-9
 
 ## Feste Reihenfolge aus LINIEN, auch für die Reparatur.
 var mauern: Dictionary[String, Mauer] = {}
+var tuerme: Dictionary[String, Turm] = {}
+var schubvorschau: Callable
 var stellungen: Dictionary[String, Befestigung] = {}
 var rollen: Array[String]
 var arten: Array[String] = []
@@ -162,6 +185,10 @@ var gegenarten: Dictionary[String, Array] = {}
 var gegenrollen: Dictionary[String, Array] = {}
 var _eigene: Array[PackedFloat64Array] = []
 var _daemonen: Array[PackedFloat64Array] = []
+var flugschaden: float = 0.0
+var geheilt: float = 0.0
+var beschworen: float = 0.0
+var unterbunden: int = 0
 var beschuss: float = 0.0
 var abschnitte: Array[Abschnitt] = []
 ## Orte dieser Karte, auch nach dem Fall. Nur Kirchensiedlungen haben einen Gewinntag (0 bis zum Gewinn).
@@ -172,6 +199,20 @@ var verlusttag: Dictionary[String, int] = {}
 var trupps: Array[Trupp] = []
 ## Alle Offiziere der Welt in der Reihenfolge ihrer ersten Befreiung, auch die in Ketten.
 var offiziere: Array[Offizier] = []
+
+
+## Ein einziger gefallener Hellbound. Ohne Ort liegt Alva in Ketten.
+class Legende extends Reisender:
+	var name: String = SimWerte.LEGENDE
+	var schutztage: int = 0
+
+	func _init() -> void:
+		tempo = SimWerte.LEGENDEN_TEMPO
+
+
+var legende := Legende.new()
+var legendenfunde: int = 0
+var schutzeinsaetze: int = 0
 ## Alle Durchbrüche der Welt, auch die durch Stürme.
 var durchbrueche: int = 0
 ## Summen über alle Stürme und die Teilmenge mit passender Reserve.
@@ -192,7 +233,7 @@ func _init(werte: SimWerte) -> void:
 	var menschen: Array = SimWerte.ausgangsfaktoren(false)
 	var daemonen: Array = SimWerte.ausgangsfaktoren(true)
 	for art: String in SimWerte.ARTEN:
-		if SimWerte.ARTEN[art] in rollen:
+		if SimWerte.ARTEN[art] in rollen and (werte.magie or art != SimWerte.MAGIER):
 			arten.append(art)
 	for ziel in rollen:
 		var j: int = SimWerte.ROLLEN.find(ziel)
@@ -211,6 +252,7 @@ func _init(werte: SimWerte) -> void:
 		for ort: String in SimWerte.LINIEN[i]:
 			mauern[ort] = Mauer.new()
 			stellungen[ort] = Befestigung.new()
+			tuerme[ort] = Turm.new()
 		var abschnitt := Abschnitt.new(i, trupps, rollen)
 		if i == 0:
 			for j in SimWerte.START_TRUPPS:
@@ -243,9 +285,28 @@ func stelle_auf(ort: String, staerke: float, art: String, besetzen: bool = true)
 ## Bestehende Plätze bleiben erhalten, auch nach einem Tausch. Bei gleichzeitiger
 ## Ankunft gilt erst die Art, dann die Reihenfolge der Trupps.
 func besetze(ort: String) -> void:
+	if _werte.flieger:
+		_besetze(ort, tuerme[ort])
 	_besetze(ort, mauern[ort])
 	if _werte.belagerung:
 		_besetze(ort, stellungen[ort])
+
+
+func platz_von(trupp: Trupp) -> Befestigung:
+	if not mauern.has(trupp.ort):
+		return null
+	if trupp in mauern[trupp.ort].besatzung:
+		return mauern[trupp.ort]
+	if trupp in tuerme[trupp.ort].besatzung:
+		return tuerme[trupp.ort]
+	if trupp in stellungen[trupp.ort].besatzung:
+		return stellungen[trupp.ort]
+	return null
+
+
+func in_der_luft(trupp: Trupp) -> bool:
+	return trupp.art == SimWerte.GREIFENREITER and (trupp.unterwegs() or
+			(trupp.ort not in [SimWerte.BASIS, SimWerte.GREIFENHORST] and platz_von(trupp) == null))
 
 
 func _besetze(ort: String, bau: Befestigung) -> void:
@@ -253,7 +314,7 @@ func _besetze(ort: String, bau: Befestigung) -> void:
 		return
 	for art in bau.arten():
 		for trupp in trupps:
-			if trupp.art == art and trupp.steht_in(ort) and not trupp in bau.besatzung:
+			if trupp.art == art and trupp.steht_in(ort) and platz_von(trupp) == null:
 				mauern[ort].berechtigt.erase(trupp)
 				bau.besatzung.append(trupp)
 				if bau.besatzung.size() == bau.plaetze():
@@ -324,7 +385,38 @@ func weg(start: String, ziel: String) -> Array[String]:
 	return route
 
 
+## Auch das ehemalige Vorfeld ist ein gültiger Start- und Aufenthaltsort.
+func aufklaerungsort(ort: String, bisher: bool = false) -> bool:
+	for abschnitt in abschnitte:
+		if abschnitt.gefallen and not bisher:
+			continue
+		if ort == abschnitt.portalort or ort == abschnitt.aufmarschraum:
+			return true
+		if bisher and ort == "Aufmarsch%d" % (abschnitt.nummer + 1):
+			return true
+	return false
+
+
+func flugort(ort: String) -> bool:
+	return ort == SimWerte.BASIS or mauern.has(ort) or (ort == SimWerte.GREIFENHORST and jemals_eigen(ort)) \
+			or aufklaerungsort(ort, true)
+
+
+func route_fuer(trupp: Trupp, ziel: String) -> Array[String]:
+	if trupp.art != SimWerte.GREIFENREITER:
+		return weg(trupp.ort, ziel)
+	if not _werte.flieger or trupp.ort == ziel or not flugort(trupp.ort):
+		return []
+	if aufklaerungsort(ziel) or (gehalten(ziel) and flugort(ziel)):
+		return [ziel]
+	return []
+
+
 func marschiere() -> void:
+	if legende.unterwegs():
+		legende.marsch_tage += 1
+		if legende.resttage(_werte) <= 0:
+			legende.ankommen(legende.zielort())
 	var ankunft: Array[String] = []
 	for trupp in trupps:
 		if trupp.unterwegs():
@@ -345,9 +437,14 @@ func marschiere() -> void:
 ## Erst nach allen Rückzügen des Tages. Auf dem Hinweg entscheidet die
 ## erste Sperre vor dem Trupp, unabhängig von der Reihenfolge der Fälle.
 func sperre(gefallene: Array[String]) -> void:
+	if legende.unterwegs():
+		_halte(legende, gefallene)
 	for trupp in trupps:
 		if trupp.unterwegs():
-			_halte(trupp, gefallene)
+			if trupp.art == SimWerte.GREIFENREITER:
+				_flug_umkehren(trupp, gefallene)
+			else:
+				_halte(trupp, gefallene)
 	for offizier in offiziere:
 		if not offizier.unterwegs():
 			continue
@@ -358,6 +455,22 @@ func sperre(gefallene: Array[String]) -> void:
 			_zur_basis(offizier)
 	for ort in mauern:
 		besetze(ort)
+
+
+func _flug_umkehren(trupp: Trupp, gefallene: Array[String]) -> void:
+	if trupp.zielort() not in gefallene:
+		return
+	if trupp.rueckweg == 0.0:
+		trupp.flugziel_verloren = trupp.zielort()
+		trupp.weg.clear()
+		trupp.rueckweg = trupp.marsch_tage * trupp.tempo
+	else:
+		trupp.rueckweg -= trupp.marsch_tage * trupp.tempo
+	trupp.marsch_tage = 0
+	if not gehalten(trupp.ort) and not trupp.vom_vorfeld:
+		trupp.weg.append(SimWerte.BASIS)
+	if trupp.resttage(_werte) <= 0:
+		trupp.ankommen(trupp.zielort())
 
 
 func _halte(trupp: Reisender, gefallene: Array[String]) -> void:
@@ -485,18 +598,57 @@ func rueckzug(alt: String, neu: String) -> float:
 
 ## Jeder Trupp am Ort verliert diesen Anteil seiner Stärke, mit `faktoren` mal
 ## dem Faktor seiner Art. Aufgeriebene Trupps entfallen.
-func _verluste(ort: String, anteil: float, faktoren: Dictionary[String, float] = {}) -> void:
+func _verluste(ort: String, anteil: float, faktoren: Dictionary[String, float] = {},
+		fluganteil: float = 0.0) -> float:
+	var zusatz: float = 0.0
+	var magierverlust: float = 0.0
 	for i in range(trupps.size() - 1, -1, -1):
 		var trupp: Trupp = trupps[i]
 		if trupp.steht_in(ort):
 			if not faktoren.is_empty() and in_reserve(trupp):
 				continue
 			var faktor: float = 1.0 if faktoren.is_empty() else faktoren[trupp.art]
-			trupp.staerke *= maxf(0.0, 1.0 - anteil * faktor)
+			if fluganteil > 0.0 and ((SimWerte.ARTEN[trupp.art] == "fernkampf" and trupp not in tuerme[ort].besatzung)
+					or trupp in stellungen[ort].besatzung):
+				var normal: float = maxf(0.0, 1.0 - anteil * faktor)
+				faktor += fluganteil * _werte.flugverschleiss
+				zusatz += trupp.staerke * (normal - maxf(0.0, 1.0 - anteil * faktor))
+			if faktoren.is_empty() and trupp.art == SimWerte.MAGIER:
+				magierverlust += trupp.staerke * SimWerte.MAGIER_VERLUST
+				trupp.staerke *= 1.0 - SimWerte.MAGIER_VERLUST
+			else:
+				trupp.staerke *= maxf(0.0, 1.0 - anteil * faktor)
 			if trupp.staerke <= 0.0:
 				mauern[ort].besatzung.erase(trupp)
 				stellungen[ort].besatzung.erase(trupp)
+				tuerme[ort].besatzung.erase(trupp)
 				trupps.remove_at(i)
+	if zusatz > 0.0:
+		flugschaden += zusatz
+	if magierverlust > 0.0:
+		melde("magierverlust", ort, magierverlust)
+	return zusatz
+
+
+## Ein Budget je besetztem Ort nach dem Verschleiß aller Linien und vor allen Rückzügen.
+func _heile() -> void:
+	var budget: Dictionary[String, float] = {}
+	for trupp in trupps:
+		if trupp.art == SimWerte.PRIESTER and not trupp.unterwegs() and gehalten(trupp.ort):
+			budget[trupp.ort] = SimWerte.HEILUNG
+	if budget.is_empty():
+		return
+	for trupp in trupps:
+		if not budget.has(trupp.ort) or trupp.unterwegs() or trupp.staerke >= _werte.einheit_staerke:
+			continue
+		var heilung: float = minf(budget[trupp.ort], _werte.einheit_staerke - trupp.staerke)
+		trupp.staerke += heilung
+		budget[trupp.ort] -= heilung
+	for ort in budget:
+		var wirkung: float = SimWerte.HEILUNG - budget[ort]
+		if wirkung > 0.0:
+			geheilt += wirkung
+			melde("heilung", ort, wirkung)
 
 
 func in_reserve(trupp: Trupp) -> bool:
@@ -505,7 +657,7 @@ func in_reserve(trupp: Trupp) -> bool:
 	var mauer: Mauer = mauern[trupp.ort]
 	return _werte.haltung and _werte.befestigungen and mauer.haltung == SimWerte.RESERVE \
 			and mauer.stufe > 0 and not trupp.unterwegs() and trupp not in mauer.besatzung \
-			and trupp not in stellungen[trupp.ort].besatzung
+			and trupp not in stellungen[trupp.ort].besatzung and trupp not in tuerme[trupp.ort].besatzung
 
 
 func _reserve(ort: String) -> Array[Trupp]:
@@ -529,6 +681,8 @@ func messende(abschnitt: Abschnitt) -> void:
 
 
 func schliesse_durchbruch(abschnitt: Abschnitt) -> void:
+	if legende.steht_in(abschnitt.ort):
+		legende.schutztage = 0
 	if abschnitt.sturm_messung:
 		_zaehle(abschnitt, "sturm_geschlossen")
 	messende(abschnitt)
@@ -550,6 +704,9 @@ func oeffne_durchbruch(abschnitt: Abschnitt, sturm: bool = false) -> void:
 				break
 		_zaehle(abschnitt, "stuerme")
 	abschnitt.durchbruch_tage = _werte.durchbruch_dauer
+	if legende.steht_in(abschnitt.ort):
+		legende.schutztage = mini(SimWerte.SCHUTZTAGE, abschnitt.durchbruch_tage)
+		schutzeinsaetze += 1
 	durchbrueche += 1
 	if sturm:
 		melde("sturm", abschnitt.ort, abschnitt.sturm_druck)
@@ -573,7 +730,7 @@ func zusatzverlust(abschnitt: Abschnitt, anteile: Dictionary[String, float], neu
 		faktoren = _faktoren_je_art(anteile)
 	var summe: float = 0.0
 	for trupp in reserve:
-		summe += trupp.staerke if neutral else trupp.staerke * faktoren[trupp.art]
+		summe += _grundstaerke(trupp) if neutral else _grundstaerke(trupp) * faktoren[trupp.art]
 	return maxf(_werte.reserve_untergrenze, _werte.durchbruch_verlust - summe * fuehrung(abschnitt.ort) / _werte.reserve_je_punkt)
 
 
@@ -611,23 +768,69 @@ func pruefe_mischung(anteile: Dictionary) -> String:
 	return ""
 
 
-## Was die Menschen vor der Linie sehen: die Leitrolle und die Größe des Heers,
-## gerundet. Die Anteile sind aus Leitrolle und mittlerem Anteil geschätzt,
-## Portale bleiben verborgen. Genau gelten die tatsächlichen Werte: an dem
-## Durchbruch, den der Held verteidigt, und ohne die Regel überall.
+func aufgeklaert(ort: String) -> bool:
+	if _werte.flieger:
+		for trupp in trupps:
+			if trupp.art == SimWerte.GREIFENREITER and trupp.steht_in(ort):
+				return true
+	return false
+
+
+## Aufmarsch und Portal werden getrennt aufgeklärt. Nur das Portal
+## liefert eine Vorwarnung, auch bei null offenen Portalen.
 func sicht(abschnitt: Abschnitt, genau: bool = false) -> Sicht:
 	var bild := Sicht.new()
 	bild.leitrolle = leitrolle(abschnitt.mischung)
-	if genau or not _werte.sicht:
-		bild.heer = abschnitt.aufmarsch
+	bild.heer_genau = genau or not _werte.sicht or aufgeklaert(abschnitt.aufmarschraum)
+	var am_portal: bool = aufgeklaert(abschnitt.portalort)
+	bild.portale_sichtbar = genau or not _werte.sicht or am_portal
+	if bild.portale_sichtbar:
 		bild.portale = abschnitt.portale
-		bild.anteile = abschnitt.mischung
+	if am_portal and schubvorschau.is_valid():
+		schubvorschau.call(abschnitt, bild)
+	if _werte.magie and not abschnitt.gefallen:
+		bild.beschwoerer = (abschnitt.mischung["unterstuetzung"] > 0.0 if bild.heer_genau
+				else bild.leitrolle == "unterstuetzung")
+		if bild.beschwoerer:
+			bild.gegenmittel = SimWerte.REITER
+			bild.unterbunden = _reiter_im_feld(abschnitt.ort)
+	if bild.heer_genau:
+		bild.heer = abschnitt.aufmarsch
+		bild.anteile = abschnitt.mischung.duplicate()
 		return bild
 	bild.heer = roundf(abschnitt.aufmarsch / SimWerte.SICHT_RUNDUNG) * SimWerte.SICHT_RUNDUNG
 	var rest: float = (1.0 - _werte.leitrolle_anteil) / (rollen.size() - 1)
 	for rolle in rollen:
 		bild.anteile[rolle] = _werte.leitrolle_anteil if rolle == bild.leitrolle else rest
 	return bild
+
+
+func _reiter_im_feld(ort: String) -> bool:
+	for trupp in trupps:
+		if trupp.art == SimWerte.REITER and trupp.steht_in(ort) and not in_reserve(trupp):
+			return true
+	return false
+
+
+## Anteil am ursprünglichen Tagesdruck. Der Aufmarsch bleibt unberührt.
+func _imp_zuwachs(abschnitt: Abschnitt, anteile: Dictionary[String, float]) -> float:
+	if not _werte.magie or anteile["unterstuetzung"] == 0.0 or _reiter_im_feld(abschnitt.ort):
+		return 0.0
+	return anteile["unterstuetzung"] * SimWerte.BESCHWOERUNG
+
+
+func _kampfmischung(anteile: Dictionary[String, float], zuwachs: float) -> Dictionary[String, float]:
+	if zuwachs == 0.0:
+		return anteile
+	var kampf: Dictionary[String, float] = anteile.duplicate()
+	kampf["schnelle"] += zuwachs
+	for rolle in kampf:
+		kampf[rolle] /= 1.0 + zuwachs
+	return kampf
+
+
+static func _grundstaerke(trupp: Trupp) -> float:
+	return trupp.staerke * SimWerte.PRIESTER_FAKTOR if trupp.art == SimWerte.PRIESTER else trupp.staerke
 
 
 ## Faktor jeder eigenen Rolle gegen eine Mischung, gewichtet nach Druckanteilen.
@@ -673,7 +876,7 @@ func staerke_je_rolle(abschnitt: Abschnitt) -> Array[float]:
 	var ort: String = abschnitt.ort
 	for trupp in trupps:
 		if trupp.steht_in(ort):
-			staerken[SimWerte.ROLLEN.find(SimWerte.ARTEN[trupp.art])] += trupp.staerke
+			staerken[SimWerte.ROLLEN.find(SimWerte.ARTEN[trupp.art])] += _grundstaerke(trupp)
 	return staerken
 
 
@@ -724,11 +927,13 @@ func _verteidigung(abschnitt: Abschnitt, anteile: Dictionary[String, float], sch
 			# Die Faktoren braucht nur ein Ort mit eigenen Trupps.
 			if faktoren.is_empty():
 				faktoren = _faktoren_je_art(anteile)
-			eigene += trupp.staerke * faktoren[trupp.art] * _platzfaktor(trupp)
+			eigene += _grundstaerke(trupp) * faktoren[trupp.art] * _platzfaktor(trupp)
 	return _verteidigung_mit(abschnitt, eigene, schlachttag)
 
 
 func _platzfaktor(trupp: Trupp) -> float:
+	if _werte.befestigungen and trupp in tuerme[trupp.ort].besatzung and SimWerte.ARTEN[trupp.art] == "fernkampf":
+		return SimWerte.TURM_FAKTOR
 	return SimWerte.MAUER_FAKTOR if _werte.befestigungen and trupp in mauern[trupp.ort].besatzung else 1.0
 
 
@@ -737,10 +942,12 @@ func _ohne_konter(abschnitt: Abschnitt) -> float:
 	var ort: String = abschnitt.ort
 	for trupp in trupps:
 		if _verteidigt(trupp, ort):
-			eigene += trupp.staerke
+			eigene += _grundstaerke(trupp)
 	if _werte.befestigungen:
 		for trupp in mauern[abschnitt.ort].besatzung:
-			eigene += trupp.staerke * (SimWerte.MAUER_FAKTOR - 1.0)
+			eigene += _grundstaerke(trupp) * (SimWerte.MAUER_FAKTOR - 1.0)
+		for trupp in tuerme[ort].besatzung:
+			eigene += _grundstaerke(trupp) * (_platzfaktor(trupp) - 1.0)
 	return eigene
 
 
@@ -748,6 +955,8 @@ func _verteidigung_mit(abschnitt: Abschnitt, eigene: float, schlachttag: bool = 
 	var bau: float = mauern[abschnitt.ort].punkte() if _werte.befestigungen else abschnitt.befestigung
 	var truppen: float = eigene * fuehrung(abschnitt.ort)
 	var staerke: float = truppen + abschnitt.truppen_kirche + bau + abschnitt.held_heute
+	if legende.steht_in(abschnitt.ort):
+		staerke += _werte.legenden_staerke
 	if schlachttag:
 		abschnitt.schutz = truppen / staerke if staerke > 0.0 else 0.0
 	return maxf(staerke * _kurze_front(abschnitt), 1.0)
@@ -784,18 +993,38 @@ func tage_bis_fall_bei_sturm(abschnitt: Abschnitt, grunddruck: float, faktor: fl
 
 func _tage_bis_fall(abschnitt: Abschnitt, bild: Sicht, grunddruck: float, faktor: float,
 		sturm_tage: int, sturm_druck: float, durchbruch_tage: int, neuer_sturm: bool = false) -> float:
-	var zusatz: float = zusatzverlust(abschnitt, bild.anteile, neuer_sturm) if durchbruch_tage > 0 else 0.0
+	var zuwachs: float = _imp_zuwachs(abschnitt, bild.anteile) if bild.beschwoerer else 0.0
+	var kampf: Dictionary[String, float] = _kampfmischung(bild.anteile, zuwachs)
+	var zusatz: float = zusatzverlust(abschnitt, kampf, neuer_sturm) if durchbruch_tage > 0 else 0.0
 	var zustand: float = abschnitt.zustand
-	var staerke: float = _verteidigung(abschnitt, bild.anteile)
+	var staerke: float = _verteidigung(abschnitt, kampf)
+	var schutz: int = 0
+	if legende.steht_in(abschnitt.ort):
+		schutz = SimWerte.SCHUTZTAGE if neuer_sturm else legende.schutztage
 	var ohne_sturm: float = (grunddruck + bild.portale * _werte.portal_druck) * faktor
 	var tage: int = 0
 	while zustand > 0.0 and tage < PROGNOSE_HORIZONT:
 		var sturm: float = sturm_druck * faktor if tage < sturm_tage else 0.0
-		zustand -= verlust(ohne_sturm + sturm, staerke)
-		if tage < durchbruch_tage:
+		zustand -= verlust((ohne_sturm + sturm) * (1.0 + zuwachs), staerke)
+		if schutz <= tage and tage < durchbruch_tage:
 			zustand -= zusatz
 		tage += 1
 	return float(tage)
+
+
+class Tageskampf:
+	var zuwachs: float
+	var mischung: Dictionary[String, float]
+	var staerke: float
+
+
+## Tatsächliche Lage für Schlacht und Heldenwahl. Nur die Schlacht schreibt den Schutz.
+func tageskampf(abschnitt: Abschnitt, schlachttag: bool = false) -> Tageskampf:
+	var kampf := Tageskampf.new()
+	kampf.zuwachs = _imp_zuwachs(abschnitt, abschnitt.mischung)
+	kampf.mischung = _kampfmischung(abschnitt.mischung, kampf.zuwachs)
+	kampf.staerke = _verteidigung(abschnitt, kampf.mischung, schlachttag)
+	return kampf
 
 
 ## Berechnet die Schlacht eines Tages. Liefert die Abschnitte, deren aktive Linie heute fällt.
@@ -804,10 +1033,25 @@ func schlacht(grunddruck: float, grunddruck_anfang: float, faktor: float, rng: R
 	for abschnitt in abschnitte:
 		if abschnitt.gefallen:
 			continue
-		var staerke: float = _verteidigung(abschnitt, abschnitt.mischung, true)
+		var tag: Tageskampf = tageskampf(abschnitt, true)
+		var zuwachs: float = tag.zuwachs
+		var kampf: Dictionary[String, float] = tag.mischung
+		var staerke: float = tag.staerke
 		var sturm: float = abschnitt.sturm_druck if abschnitt.sturm_tage > 0 else 0.0
 		var portale: float = abschnitt.portale * _werte.portal_druck
 		var gesamt: float = druck(abschnitt, grunddruck, faktor)
+		if _werte.magie and abschnitt.mischung["unterstuetzung"] > 0.0 and gesamt > 0.0:
+			var staerke_imps: float = gesamt * zuwachs
+			var genau: bool = not _werte.sicht or abschnitt.held_heute > 0.0 or aufgeklaert(abschnitt.aufmarschraum)
+			if zuwachs > 0.0:
+				beschworen += staerke_imps
+			else:
+				unterbunden += 1
+			if genau or leitrolle(abschnitt.mischung) == "unterstuetzung":
+				melde("beschwoerung" if zuwachs > 0.0 else "unterbunden", abschnitt.ort, staerke_imps if genau else 0.0)
+				ereignisse[-1]["genau"] = genau
+		var grundlast: float = gesamt
+		gesamt *= 1.0 + zuwachs
 		var heute: float = verlust(gesamt, staerke)
 		var vorher: float = abschnitt.zustand
 		abschnitt.zustand -= heute
@@ -816,8 +1060,14 @@ func schlacht(grunddruck: float, grunddruck_anfang: float, faktor: float, rng: R
 		var reserve_eingespart: float = 0.0
 		var reserve_heute: Array[Trupp] = []
 		if abschnitt.durchbruch_tage > 0:
-			var zusatz: float = zusatzverlust(abschnitt, abschnitt.mischung)
-			reserve_eingespart = zusatzverlust(abschnitt, abschnitt.mischung, false, true) - zusatz
+			var zusatz: float = zusatzverlust(abschnitt, kampf)
+			if legende.schutztage > 0 and legende.steht_in(abschnitt.ort):
+				legende.schutztage -= 1
+				melde("legendenschutz", abschnitt.ort, minf(zusatz, maxf(0.0, abschnitt.zustand)))
+				ereignisse[-1]["name"] = legende.name
+				zusatz = 0.0
+			else:
+				reserve_eingespart = zusatzverlust(abschnitt, kampf, false, true) - zusatz
 			if absf(reserve_eingespart) > RECHEN_TOLERANZ:
 				reserve_heute = mauern[abschnitt.ort].berechtigt.duplicate()
 			abschnitt.zustand -= zusatz
@@ -834,9 +1084,9 @@ func schlacht(grunddruck: float, grunddruck_anfang: float, faktor: float, rng: R
 			oeffne_durchbruch(abschnitt)
 		# Ursachen: Mehrverlust gegenüber demselben Tag ohne die jeweilige Ursache.
 		var soll: float = _werte.start_truppen * _kurze_front(abschnitt)
-		abschnitt.ursachen["stuerme"] += heute - verlust(gesamt - sturm * faktor, staerke)
-		abschnitt.ursachen["portale"] += heute - verlust(gesamt - portale * faktor, staerke)
-		abschnitt.ursachen["schuebe"] += heute - verlust(gesamt - (grunddruck - grunddruck_anfang) * faktor, staerke)
+		abschnitt.ursachen["stuerme"] += heute - verlust(gesamt - sturm * faktor * (1.0 + zuwachs), staerke)
+		abschnitt.ursachen["portale"] += heute - verlust(gesamt - portale * faktor * (1.0 + zuwachs), staerke)
+		abschnitt.ursachen["schuebe"] += heute - verlust(gesamt - (grunddruck - grunddruck_anfang) * faktor * (1.0 + zuwachs), staerke)
 		abschnitt.ursachen["truppenmangel"] += heute - verlust(gesamt, maxf(staerke, soll))
 		if _werte.konter:
 			# Gegen eine ausgewogene Mischung zählt jeder Trupp einfach.
@@ -847,24 +1097,29 @@ func schlacht(grunddruck: float, grunddruck_anfang: float, faktor: float, rng: R
 			# Die Ursache „Konter“ bleibt ohne den Durchbruch, den zählt „durchbrueche“.
 			var eingespart: float = reserve_eingespart - mehr
 			if absf(eingespart) >= SimWerte.KONTER_BERICHT_MINIMUM:
-				_melde_konter(abschnitt, eingespart, reserve_heute)
+				_melde_konter(abschnitt, eingespart, reserve_heute, kampf)
 		var verschleiss: float = heute / 100.0 * _werte.verschleiss_truppen
-		_verluste(abschnitt.ort, verschleiss, _faktoren_je_art(abschnitt.mischung, true))
+		var flugverlust: float = _verluste(abschnitt.ort, verschleiss, _faktoren_je_art(kampf, true), kampf.get("flieger", 0.0))
+		if flugverlust > 0.0 and (not _werte.sicht or abschnitt.held_heute > 0.0 or aufgeklaert(abschnitt.aufmarschraum)
+				or leitrolle(abschnitt.mischung) == "flieger"):
+			melde("flugschaden", abschnitt.ort, flugverlust)
 		abschnitt.truppen_kirche *= maxf(0.0, 1.0 - verschleiss)
 		if _werte.befestigungen:
-			_belagerung(abschnitt, maxf(gesamt, 0.0))
+			_belagerung(abschnitt, maxf(grundlast, 0.0))
 		else:
 			abschnitt.befestigung *= 1.0 - _werte.befestigung_verfall_je_tag
 		if abschnitt.sturm_tage > 0:
 			abschnitt.sturm_tage -= 1
 		if abschnitt.zustand <= 0.0:
 			gefallene.append(abschnitt)
+	if _werte.magie:
+		_heile()
 	return gefallene
 
 
 func _belagerung(abschnitt: Abschnitt, druck_gesamt: float) -> void:
 	var ort: String = abschnitt.ort
-	if mauern[ort].stufe == 0 and stellungen[ort].stufe == 0:
+	if mauern[ort].stufe == 0 and stellungen[ort].stufe == 0 and tuerme[ort].stufe == 0:
 		return
 	var brecher: float = druck_gesamt * abschnitt.mischung["fussvolk"] * _werte.brecher_schaden
 	var daemon: float = 0.0
@@ -875,11 +1130,11 @@ func _belagerung(abschnitt: Abschnitt, druck_gesamt: float) -> void:
 		ursachen.append("fussvolk")
 	if daemon > 0.0:
 		ursachen.append("belagerung")
-	for bau: Befestigung in [mauern[ort], stellungen[ort]]:
+	for bau: Befestigung in [mauern[ort], stellungen[ort], tuerme[ort]]:
 		if bau.stufe == 0:
 			continue
 		var schaden: float = minf(bau.zustand, brecher + daemon)
-		var art: String = "mauer" if bau is Mauer else "stellung"
+		var art: String = "mauer" if bau is Mauer else ("turm" if bau is Turm else "stellung")
 		if schaden > 0.0:
 			bau.zustand -= schaden
 			melde("schaden", ort, schaden)
@@ -895,8 +1150,8 @@ func _belagerung(abschnitt: Abschnitt, druck_gesamt: float) -> void:
 ## Die eigenen Arten an der aktiven Linie und die der Reserve, die heute am
 ## Durchbruch kämpft, die gegen die Mischung mehr oder weniger als einfach
 ## zählen, mit der Differenz der Linienpunkte des Tages.
-func _melde_konter(abschnitt: Abschnitt, eingespart: float, reserve: Array[Trupp]) -> void:
-	var faktoren: Dictionary[String, float] = _faktoren_je_art(abschnitt.mischung)
+func _melde_konter(abschnitt: Abschnitt, eingespart: float, reserve: Array[Trupp], kampf: Dictionary[String, float]) -> void:
+	var faktoren: Dictionary[String, float] = _faktoren_je_art(kampf)
 	var vorteil: PackedStringArray = []
 	var nachteil: PackedStringArray = []
 	var beteiligt: Array[Trupp] = []

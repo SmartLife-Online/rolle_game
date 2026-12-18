@@ -6,7 +6,7 @@ extends RefCounted
 ## Raum mehrere Ausgänge, und jeder Weg führt zu anderen Gegnern und anderer
 ## Beute: Jeder Raum bringt Energie für den Helden. In manchen liegt als Fund
 ## Erz für die Basis, in manchen ein Gegenstand, weiter hinten häufiger und
-## bessere, in manchen Gefangene in Ketten, sehr selten ein Offizier in Ketten. Jede Reihe ist stärker als die davor, ohne Grenze. Ihre Stärke
+## bessere, in manchen Gefangene in Ketten, sehr selten ein Offizier oder eine Legende in Ketten. Jede Reihe ist stärker als die davor, ohne Grenze. Ihre Stärke
 ## teilt sich auf Imps, Brecher und Hexer auf (teile_auf()). Ein Paar
 ## Brecher wird im Raum zu einem Glutwächter gleicher Gesamtstärke.
 ##
@@ -68,6 +68,11 @@ class Raum:
 	var offizier_fund: bool = false
 	## Der Offizier, den der Einsatz beim Betreten zuteilt.
 	var offizier: bool = false
+	## Liegt eine Legende in Ketten im Raum? Welche, legt der Einsatz beim
+	## Betreten fest: je Einsatz höchstens eine, nur eine verfügbare der Welt.
+	var legenden_fund: bool = false
+	## Name der Legende, die der Einsatz beim Betreten zuteilt. Leer ohne.
+	var legende: String = ""
 	## Der Einsatz setzt das, sobald alle Gegner des Raums besiegt sind.
 	var geraeumt: bool = false
 
@@ -152,6 +157,9 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	# Der Offizier nach den Gefangenen, aus demselben Grund.
 	if _werte.hoelle_offizier_chance > 0.0:
 		neuer.offizier_fund = rng.randf() < _werte.hoelle_offizier_chance
+	# Die Legende zuletzt, nur mit Chance über 0 und Legenden in der Welt.
+	if _werte.hoelle_legenden_chance > 0.0 and _sim_werte.legenden:
+		neuer.legenden_fund = rng.randf() < _werte.hoelle_legenden_chance
 	return neuer
 
 

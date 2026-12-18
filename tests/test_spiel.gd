@@ -857,7 +857,8 @@ func _teste_kampfbericht_nach_neustart() -> void:
 	geladen.werte.durchbruch_chance = 0.0
 	geladen.werte.max_tage = 3
 	for abschnitt in geladen.front.abschnitte:
-		geladen.setze_mischung(abschnitt.nummer, {"fussvolk": 0.25, "schnelle": 0.25, "fernkampf": 0.25, "belagerung": 0.25})
+		for rolle in geladen.front.rollen:
+			abschnitt.mischung[rolle] = 1.0 / geladen.front.rollen.size()
 		abschnitt.aufmarsch = 0.0
 		abschnitt.durchbruch_tage = 0
 	_druecke(spiel, "TagBeenden")

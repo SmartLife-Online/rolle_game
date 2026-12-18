@@ -5,15 +5,15 @@ extends Einsatz
 ## geräumt ist, und der Held läuft frei hindurch: Je nach Weg trifft er andere
 ## Gegner und findet andere Beute. Jeder Raum bringt Energie für den Helden.
 ## In manchen liegt ein Fund: Erz für die Basis, ein Gegenstand oder Gefangene
-## in Ketten, die der Held als Befreite mitnimmt, sehr selten ein Offizier in
-## Ketten, höchstens einer je Einsatz. Was in
+## in Ketten, die der Held als Befreite mitnimmt, sehr selten ein Offizier oder
+## eine Legende in Ketten, je Einsatz höchstens einer und höchstens eine. Was in
 ## einem Raum wartet, sieht der Held erst darin: Schilder und Karte nennen nur
 ## geräumte Räume. Die Gegner eines Raums stehen schon darin, wenn der Held
 ## ihn betritt. Je länger er in der Hölle ist, desto aufmerksamer wird sie:
 ## Solange er in einem Raum kämpft, schickt sie Verstärkung nach. Nach hinten
 ## werden die Räume immer stärker, bis der Held fällt. In jedem geräumten Raum kann er vorher
 ## zurückkehren. Die Rückkehr ist ein Ritual: Der Held hält einen Kreis gegen
-## Wellen, umso länger, je mehr Beute, Funde, Befreite und Offiziere er trägt. Der Tod ist der
+## Wellen, umso länger, je mehr Beute, Funde, Befreite und Geister er trägt. Der Tod ist der
 ## Notrückruf.
 ##
 ## Die Anbindung an die Welt und das Halten des Kreises kommen aus einsatz.gd,
@@ -58,6 +58,8 @@ var befreite: int = 0
 var gruppen: int = 0
 ## Befreite Offiziere, die der Held trägt: 0 oder 1.
 var offiziere: int = 0
+## Name der befreiten Legende, die der Held trägt. Leer ohne.
+var legende: String = ""
 ## So oft hat die Hölle in diesem Einsatz Verstärkung geschickt.
 var verstaerkungen: int = 0
 ## Die Tore in den Ausgängen des Raums, Seite (KampfProbe.Seite) → Tor. Ein
@@ -77,6 +79,11 @@ var _offizier_moeglich: bool = false
 var _offizier_vergeben: bool = false
 ## Die Grundform des Offiziers im Raum, bis der Held ihn mitnimmt.
 var _offizier_im_raum: Node3D
+## Hat der erste Raum mit Legendenfund die verfügbare Legende schon bestimmt?
+## Dann zeigt sich keine mehr, auch wenn die Welt keine verfügbar hatte.
+var _legende_vergeben: bool = false
+## Die Grundform der Legende im Raum, bis der Held sie mitnimmt.
+var _legende_im_raum: Node3D
 
 
 func _ready() -> void:
@@ -107,10 +114,10 @@ func beute() -> float:
 	return energie + erz
 
 
-## Dauer des Rituals mit der Beute, den Funden, den Gruppen Befreiter und dem Offizier, die der Held jetzt trägt.
+## Dauer des Rituals mit der Beute, den Funden, den Gruppen Befreiter, dem Offizier und der Legende, die der Held jetzt trägt.
 func ritual_dauer_jetzt() -> float:
 	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * beute() \
-			+ werte.ritual_dauer_je_fund * (funde.size() + gruppen + offiziere)
+			+ werte.ritual_dauer_je_fund * (funde.size() + gruppen + offiziere + (0 if legende.is_empty() else 1))
 
 
 ## Wie aufmerksam die Hölle auf den Helden ist: 1 mehr je
@@ -160,6 +167,9 @@ func _pruefe_auftrag() -> String:
 	var offizier_chance: float = werte.hoelle_offizier_chance
 	if not (offizier_chance >= 0.0 and offizier_chance <= 1.0):
 		return "KampfWerte.hoelle_offizier_chance muss zwischen 0 und 1 liegen, nicht %s." % offizier_chance
+	var legenden_chance: float = werte.hoelle_legenden_chance
+	if not (legenden_chance >= 0.0 and legenden_chance <= 1.0):
+		return "KampfWerte.hoelle_legenden_chance muss zwischen 0 und 1 liegen, nicht %s." % legenden_chance
 	for name: String in ["hoelle_aufmerksamkeit_alle", "hoelle_verstaerkung_abstand"]:
 		var sekunden: float = werte.get(name)
 		if not sekunden > 0.0:
@@ -259,6 +269,7 @@ func _beginne_raum() -> void:
 		zeige_meldung(_gegner_text(raum.imps, raum.brecher, raum.hexer, raum.glutwaechter), 1.5)
 		_teile_gefangene_zu(raum)
 		_zeige_offizier(raum)
+		_zeige_legende(raum)
 	_aktualisiere_karte()
 
 
@@ -339,6 +350,48 @@ func _zeige_offizier(raum: Raumkarte.Raum) -> void:
 	_raum_teil(_offizier_im_raum)
 
 
+## Erst beim Betreten des ersten Raums mit Legendenfund bestimmt die Welt, welche
+## Legende verfügbar ist (Welt.verfuegbare_legende()). Ist keine verfügbar, zeigt
+## sich keine, auch nicht in späteren Räumen. Schilder und Karte zeigen keine.
+## Sie steht als Grundform an der hinteren Wand rechts neben dem Platz des
+## Offiziers, angekettet an einen Pfahl, mit einer leuchtenden Klinge.
+func _zeige_legende(raum: Raumkarte.Raum) -> void:
+	if not raum.legenden_fund or _legende_vergeben:
+		return
+	_legende_vergeben = true
+	raum.legende = welt.verfuegbare_legende()
+	if raum.legende.is_empty():
+		return
+	_legende_im_raum = Node3D.new()
+	_legende_im_raum.name = "Legende"
+	_legende_im_raum.position = Vector3(raum.breite * 0.25 + 2.0, 0.0, 1.2 - raum.tiefe * 0.5)
+	var pfahl := MeshInstance3D.new()
+	var pfahl_netz := CylinderMesh.new()
+	pfahl_netz.top_radius = 0.12
+	pfahl_netz.bottom_radius = 0.15
+	pfahl_netz.height = 2.2
+	pfahl.mesh = pfahl_netz
+	pfahl.material_override = leuchtmaterial(Color(0.25, 0.2, 0.18), 0.0)
+	pfahl.position.y = 1.1
+	_legende_im_raum.add_child(pfahl)
+	var koerper := MeshInstance3D.new()
+	var koerper_netz := CapsuleMesh.new()
+	koerper_netz.radius = 0.36
+	koerper_netz.height = 1.8
+	koerper.mesh = koerper_netz
+	koerper.material_override = leuchtmaterial(Color(0.78, 0.84, 1.0), 0.3)
+	koerper.position = Vector3(0.0, 0.9, 0.45)
+	_legende_im_raum.add_child(koerper)
+	var klinge := MeshInstance3D.new()
+	var klinge_netz := BoxMesh.new()
+	klinge_netz.size = Vector3(0.08, 1.3, 0.2)
+	klinge.mesh = klinge_netz
+	klinge.material_override = leuchtmaterial(Color(0.6, 0.85, 1.0), 2.0)
+	klinge.position = Vector3(0.5, 0.9, 0.55)
+	_legende_im_raum.add_child(klinge)
+	_raum_teil(_legende_im_raum)
+
+
 ## Solange im Raum gekämpft wird, schickt die Hölle im Abstand
 ## hoelle_verstaerkung_abstand Verstärkung mit der Stärke ihrer Aufmerksamkeit,
 ## aufgeteilt auf Imps, Brecher und Hexer wie die Gegner eines Raums
@@ -376,6 +429,11 @@ func _raum_geraeumt() -> void:
 		offiziere = 1
 		if is_instance_valid(_offizier_im_raum):
 			_offizier_im_raum.visible = false
+	# Ebenso die Legende.
+	if not raum.legende.is_empty():
+		legende = raum.legende
+		if is_instance_valid(_legende_im_raum):
+			_legende_im_raum.visible = false
 	var fund: String = _fund_text(raum)
 	if fund.is_empty():
 		zeige_meldung("Raum geräumt · Energie +%s" % _zahl(raum.energie), 1.5)
@@ -391,9 +449,9 @@ func _raum_geraeumt() -> void:
 func _gib_raum_frei() -> void:
 	phase = Phase.FREI
 	_setze_tore(true)
-	_zeige_hinweis("Getragene Beute: Energie %s · Erz %s%s%s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
+	_zeige_hinweis("Getragene Beute: Energie %s · Erz %s%s%s%s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
 			_zahl(energie), _zahl(erz), "" if befreite == 0 else " · Befreite: %d" % befreite,
-			"" if offiziere == 0 else " · Offizier befreit",
+			"" if offiziere == 0 else " · Offizier befreit", "" if legende.is_empty() else " · %s befreit" % legende,
 			"" if funde.is_empty() else " · Funde: %d" % funde.size(),
 			"" if tore.is_empty() else " · Die Ausgänge sind offen", ceili(ritual_dauer_jetzt())])
 
@@ -438,7 +496,7 @@ func _schliesse_ab(art: String) -> void:
 			"Gefallen im Ritual" if phase == Phase.RITUAL else "Gefallen im Kampf")
 	phase = Phase.ENDE
 	_beende_halten()
-	ausgang = Welt.Ausgang.new(art, energie, erz, funde, befreite, offiziere)
+	ausgang = Welt.Ausgang.new(art, energie, erz, funde, befreite, offiziere, legende)
 	var rucksack_vorher: int = welt.held.rucksack.size()
 	var zurueck: String = "Die Beute bleibt in der Hölle." if funde.is_empty() else "Beute und Funde bleiben in der Hölle."
 	var endkaempfe_vorher: int = welt.statistik["endkaempfe"]
@@ -473,6 +531,12 @@ func _schliesse_ab(art: String) -> void:
 			zeilen.append("Offizier %d ist befreit und wartet am Thron auf seinen Befehl." % ausgang.offizier_angekommen)
 		else:
 			zeilen.append("Der befreite Offizier bleibt in der Hölle in Ketten.")
+	# Ebenso die Legende.
+	if fehler.is_empty() and not legende.is_empty():
+		if ausgang.legende_angekommen.is_empty():
+			zeilen.append("%s bleibt in der Hölle in Ketten." % legende)
+		else:
+			zeilen.append("%s ist befreit und wartet am Thron auf ihren Befehl." % ausgang.legende_angekommen)
 	if _eigene_welt:
 		zeilen.append("R: neuer Einsatz")
 	zeige_meldung(meldung, INF)
@@ -500,7 +564,7 @@ func _raum_text(raum: Raumkarte.Raum) -> String:
 	return "Kampf" if raum.platz == platz else "?"
 
 
-## Die Funde eines Raums für die Meldung, etwa „Erz +1,5 · Befreite +600 · Offizier · Helm, selten“. Leer ohne Fund.
+## Die Funde eines Raums für die Meldung, etwa „Erz +1,5 · Befreite +600 · Offizier · Alva · Helm, selten“. Leer ohne Fund.
 func _fund_text(raum: Raumkarte.Raum) -> String:
 	var teile: PackedStringArray = []
 	if raum.erz > 0.0:
@@ -509,6 +573,8 @@ func _fund_text(raum: Raumkarte.Raum) -> String:
 		teile.append("Befreite +%d" % raum.gefangene)
 	if raum.offizier:
 		teile.append("Offizier")
+	if not raum.legende.is_empty():
+		teile.append(raum.legende)
 	if not raum.gegenstand.is_empty():
 		teile.append(gegenstand_text(raum.gegenstand))
 	return " · ".join(teile)
@@ -520,6 +586,8 @@ func _info_text() -> String:
 		text += "   Befreite %d" % befreite
 	if offiziere > 0:
 		text += "   Offizier"
+	if not legende.is_empty():
+		text += "   " + legende
 	if fehler.is_empty():
 		text += "   Aufmerksamkeit %d" % aufmerksamkeit()
 	return text + "   Zeit " + _zeit_text()

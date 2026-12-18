@@ -64,11 +64,14 @@ func bewerte(welt: Welt, option: Option) -> float:
 		return 0.0
 	if option.art == "verteidigen":
 		var abschnitt: Front.Abschnitt = welt.front.abschnitte[option.ziel]
-		var staerke: float = welt.front.verteidigung(abschnitt)
-		var druck: float = welt.front.druck(abschnitt, _grunddruck, _faktor)
+		var kampf: Front.Tageskampf = welt.front.tageskampf(abschnitt)
+		var staerke: float = kampf.staerke
+		var druck: float = welt.front.druck(abschnitt, _grunddruck, _faktor) * (1.0 + kampf.zuwachs)
 		var entlastung: float = welt.front.verlust(druck, staerke) - welt.front.verlust(druck, staerke + held.verteidigungsstaerke())
 		# Ein geschlossener Durchbruch erspart dessen restlichen Zusatzverlust.
-		var geschlossen: float = werte.verteidigung_reparatur + welt.front.zusatzverlust(abschnitt, abschnitt.mischung) * maxi(0, abschnitt.durchbruch_tage - 1)
+		var schutz: int = welt.front.legende.schutztage if welt.front.legende.steht_in(abschnitt.ort) else 0
+		var rest: int = maxi(0, abschnitt.durchbruch_tage - maxi(1, schutz))
+		var geschlossen: float = werte.verteidigung_reparatur + welt.front.zusatzverlust(abschnitt, kampf.mischung) * rest
 		# Dazu die erwartete Energie des Helden aus dem Einsatz.
 		var gewinn: float = (entlastung + _erfolg(held, 0) * geschlossen) * _wichtigkeit[option.ziel] \
 				+ werte.verteidigung_energie * _beuteanteil(held, 0) * _energiewert()
@@ -115,7 +118,18 @@ func verwalte(welt: Welt) -> void:
 	for trupp in welt.reserve_trupps():
 		var abschnitt: Front.Abschnitt = zuweisung(welt)
 		if abschnitt != null:
-			_gilt(welt.ziehe([trupp], abschnitt.ort))
+			var ziel: String = abschnitt.ort
+			if trupp.art == SimWerte.GREIFENREITER and frontvariante != FAUL:
+				ziel = abschnitt.portalort
+				for anderer in welt.front.trupps:
+					if anderer.zielort() == ziel:
+						ziel = abschnitt.aufmarschraum
+						break
+			_gilt(welt.ziehe([trupp], ziel))
+	if welt.front.legende.steht_in(SimWerte.BASIS):
+		var ziel: Front.Abschnitt = zuweisung(welt)
+		if ziel != null and not ziel.gefallen:
+			_gilt(welt.sende_legende(ziel.ort))
 	for offizier in welt.wartende_offiziere():
 		var ort: String = _offizier_ziel(welt)
 		if ort.is_empty():
@@ -139,6 +153,8 @@ func verwalte(welt: Welt) -> void:
 			bauauftrag(welt)
 		else:
 			_stellungen(welt, erz)
+			if werte.flieger:
+				_baue_turm(welt, welt.erz - _aufpreis(welt))
 			_baue_mauer(welt, welt.erz - _aufpreis(welt))
 	elif erz > 0.0:
 		var ziel: Front.Abschnitt = zuweisung(welt)
@@ -189,6 +205,21 @@ func _baue_mauer(welt: Welt, erz: float) -> void:
 			knappste = tage
 	if not ziel.is_empty():
 		_gilt(welt.baue_mauer(ziel))
+
+
+## Wo eine Mauer steht, schützt ein Turm die Fernkämpfer vor Flugdämonen.
+func _baue_turm(welt: Welt, erz: float) -> void:
+	if erz < _werte.mauer_kosten[0] - SimWerte.ERZ_TOLERANZ:
+		return
+	for abschnitt in welt.front.abschnitte:
+		var ort: String = abschnitt.ort
+		var turm: Front.Turm = welt.front.tuerme[ort]
+		if abschnitt.gefallen or welt.front.mauern[ort].stufe == 0 or turm.stufe > 0 or turm.bautage > 0:
+			continue
+		for trupp in welt.front.trupps:
+			if trupp.art in turm.arten() and trupp.zielort() == ort:
+				_gilt(welt.baue_turm(ort))
+				return
 
 
 func _baubar(welt: Welt, ort: String, erz: float) -> bool:
@@ -258,7 +289,9 @@ func haltung_setzen(welt: Welt) -> void:
 		var mauer: Front.Mauer = welt.front.mauern[ort]
 		var bild: Front.Sicht = welt.front.sicht(abschnitt)
 		var gefahr: bool = abschnitt.sturm_tage == 0 and bild.heer >= _werte.sturm_minimum
-		if gefahr or welt.held.im_einsatz:
+		if bild.beschwoerer and abschnitt.durchbruch_tage == 0 and _reiter_verfuegbar(welt.front, ort, 0.0):
+			_gilt(welt.setze_haltung(ort, SimWerte.FELD))
+		elif gefahr or welt.held.im_einsatz:
 			_gilt(welt.setze_haltung(ort, SimWerte.RESERVE))
 			if gefahr:
 				_tausche_konter(welt, ort, mauer, welt.front.gegenarten[bild.leitrolle])
@@ -272,7 +305,7 @@ func _tausche_konter(welt: Welt, ort: String, mauer: Front.Mauer, passend: Array
 			continue
 		for trupp in welt.front.trupps:
 			if trupp.art not in passend and trupp.art in SimWerte.MAUER_ARTEN and trupp.steht_in(ort) \
-					and trupp not in mauer.besatzung and trupp not in mauer.berechtigt:
+					and welt.front.platz_von(trupp) == null and trupp not in mauer.berechtigt:
 				_gilt(welt.tausche_platz(ort, platz, trupp))
 				break
 
@@ -284,9 +317,10 @@ func _kontere(welt: Welt) -> void:
 	var gefahr: Array[Front.Abschnitt] = []
 	var haltedauer: Dictionary[int, float] = {}
 	for abschnitt in welt.front.abschnitte:
-		if abschnitt.gefallen or abschnitt.sturm_tage > 0:
+		if abschnitt.gefallen:
 			continue
-		if welt.front.sicht(abschnitt).heer < _werte.sturm_minimum:
+		var bild: Front.Sicht = welt.front.sicht(abschnitt)
+		if bild.schub_rolle.is_empty() and not bild.beschwoerer and (abschnitt.sturm_tage > 0 or bild.heer < _werte.sturm_minimum):
 			continue
 		gefahr.append(abschnitt)
 		haltedauer[abschnitt.nummer] = welt.front.tage_bis_fall_bei_sturm(abschnitt, _grunddruck, _faktor)
@@ -299,13 +333,35 @@ func _kontere(welt: Welt) -> void:
 		for abschnitt in gefahr:
 			gefaehrdet.append(abschnitt.ort)
 		for abschnitt in gefahr:
-			_verstaerke(welt, abschnitt, welt.front.gegenarten[welt.front.sicht(abschnitt).leitrolle],
-					haltedauer[abschnitt.nummer], gefaehrdet)
+			var bild: Front.Sicht = welt.front.sicht(abschnitt)
+			var tage: float = haltedauer[abschnitt.nummer]
+			if not bild.schub_rolle.is_empty():
+				_verstaerke(welt, abschnitt, welt.front.gegenarten[bild.schub_rolle],
+						minf(tage, bild.schub_tag - welt.tag + 1), gefaehrdet, true)
+			else:
+				_verstaerke(welt, abschnitt, welt.front.gegenarten[bild.leitrolle], tage, gefaehrdet)
 	var ziel: Front.Abschnitt = gefahr[0] if not gefahr.is_empty() else zuweisung(welt)
 	if ziel != null and _werte.versorgung_aktiv and welt.hat_produktion():
-		var passend: Array = welt.front.gegenarten[welt.front.sicht(ziel).leitrolle]
-		if SimWerte.KATAPULTE in passend:
+		var sicht: Front.Sicht = welt.front.sicht(ziel)
+		if sicht.beschwoerer and not _reiter_verfuegbar(welt.front, ziel.ort, haltedauer[ziel.nummer]) \
+				and welt.angebot(sicht.gegenmittel, ziel.ort).sperrgrund.is_empty():
+			_gilt(welt.waehle_produktion(sicht.gegenmittel, ziel.ort))
+			return
+		if _werte.flieger and welt.greifenreiter_fertig == 0 and welt.angebot(SimWerte.GREIFENREITER).sperrgrund.is_empty():
+			var bestellt: bool = false
+			for auftrag in welt.laufende_produktion():
+				if auftrag["art"] == SimWerte.GREIFENREITER:
+					bestellt = true
+			if not bestellt:
+				_gilt(welt.waehle_produktion(SimWerte.GREIFENREITER))
+				return
+		var passend: Array = welt.front.gegenarten[sicht.leitrolle]
+		if _werte.magie and SimWerte.MAGIER in passend and SimWerte.GREIFENREITER not in passend:
+			passend = ["bogenschuetzen", SimWerte.MAGIER]
+		elif SimWerte.KATAPULTE in passend:
 			_werkstatt(welt)
+			passend = passend.duplicate()
+			passend.erase(SimWerte.GREIFENREITER)
 		# Katapulte stehen in der Produktionsfolge hinter den Kernarten.
 		for i in range(passend.size() - 1, -1, -1):
 			var art: String = passend[i]
@@ -315,10 +371,25 @@ func _kontere(welt: Welt) -> void:
 		_gilt(welt.waehle_produktion("", ziel.ort))
 
 
+## Bei null Tagen zählen nur Trupps vor Ort, sonst auch rechtzeitige Verstärkungen.
+func _reiter_verfuegbar(front: Front, ort: String, tage: float) -> bool:
+	for trupp in front.trupps:
+		if trupp.art == SimWerte.REITER and (trupp.steht_in(ort) or (tage > 0.0 and trupp.unterwegs()
+				and trupp.zielort() == ort and trupp.resttage(_werte) <= tage)):
+			return true
+	return false
+
+
 ## Je gefährdetem Ort eine passende Verstärkung. Der Marsch kommt vor
 ## der Schlacht, auch am geschätzten Falltag kann ein Trupp noch helfen.
 ## Trupps an anderen gefährdeten Orten bleiben dort.
-func _verstaerke(welt: Welt, ziel: Front.Abschnitt, passend: Array, tage: float, gefaehrdet: Array[String]) -> void:
+func _verstaerke(welt: Welt, ziel: Front.Abschnitt, passend: Array, tage: float, gefaehrdet: Array[String], vorwarnung: bool = false) -> void:
+	var bild: Front.Sicht = welt.front.sicht(ziel)
+	if bild.beschwoerer and not vorwarnung:
+		if not _reiter_verfuegbar(welt.front, ziel.ort, tage):
+			passend = [bild.gegenmittel]
+		elif bild.leitrolle == "unterstuetzung" or ziel.sturm_tage > 0 or bild.heer < _werte.sturm_minimum:
+			return
 	var katapultplatz: bool = SimWerte.KATAPULTE in passend and _hat_katapultplatz(welt.front, ziel.ort, tage)
 	var bester: Trupp = null
 	var kuerzeste: float = INF
@@ -329,12 +400,12 @@ func _verstaerke(welt: Welt, ziel: Front.Abschnitt, passend: Array, tage: float,
 			if trupp.zielort() == ziel.ort and trupp.resttage(_werte) <= tage:
 				return
 			continue
-		if trupp.ort in gefaehrdet:
+		if trupp.ort in gefaehrdet or (trupp.art == SimWerte.GREIFENREITER and welt.front.aufklaerungsort(trupp.ort, true)):
 			continue
-		var route: Array[String] = welt.front.weg(trupp.ort, ziel.ort)
+		var route: Array[String] = welt.front.route_fuer(trupp, ziel.ort)
 		if route.is_empty():
 			continue
-		var reise: int = Trupp.reisezeit(_werte, trupp.ort, route, trupp.tempo)
+		var reise: int = trupp.reisetage(_werte, route)
 		if reise <= tage and reise < kuerzeste:
 			bester = trupp
 			kuerzeste = reise
@@ -370,6 +441,11 @@ func _aufpreis(welt: Welt) -> float:
 		return welt.naechstes_angebot().erz
 	var wahl: Welt.Angebot = welt.angebot(SimWerte.REITER, welt.produktion_sammelpunkt)
 	var erz: float = 0.0 if wahl.herkunft.is_empty() else wahl.erz
+	if _werte.magie or _werte.flieger:
+		for art in SimWerte.SPEZIALORTE:
+			wahl = welt.angebot(art, welt.produktion_sammelpunkt)
+			if not wahl.herkunft.is_empty():
+				erz = maxf(erz, wahl.erz)
 	if welt.werkstatt:
 		erz = maxf(erz, welt.angebot(SimWerte.KATAPULTE, welt.produktion_sammelpunkt).erz)
 	return erz
@@ -386,11 +462,9 @@ func _verlege(welt: Welt) -> void:
 		var trupps: Array[Trupp] = welt.trupps_in(quelle.ort)
 		if trupps.is_empty():
 			continue
-		var route: Array[String] = welt.front.weg(quelle.ort, ziel)
-		if route.is_empty():
-			continue
 		for trupp in trupps:
-			if Trupp.reisezeit(_werte, quelle.ort, route, trupp.tempo) < _prognose[kurz]:
+			var route: Array[String] = welt.front.route_fuer(trupp, ziel)
+			if not route.is_empty() and trupp.reisetage(_werte, route) < _prognose[kurz]:
 				_gilt(welt.ziehe([trupp], ziel))
 				return
 
@@ -500,6 +574,7 @@ func _je_tag(welt: Welt, gewinn: float, dauer: int, index: int) -> float:
 
 
 func _verlust_je_druck(welt: Welt, abschnitt: Front.Abschnitt) -> float:
-	var staerke: float = welt.front.verteidigung(abschnitt)
+	var kampf: Front.Tageskampf = welt.front.tageskampf(abschnitt)
 	var druck: float = welt.front.druck(abschnitt, _grunddruck, _faktor)
-	return welt.front.verlust(druck + 1.0, staerke) - welt.front.verlust(druck, staerke)
+	var faktor: float = 1.0 + kampf.zuwachs
+	return welt.front.verlust((druck + 1.0) * faktor, kampf.staerke) - welt.front.verlust(druck * faktor, kampf.staerke)

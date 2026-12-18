@@ -44,7 +44,7 @@ func _werte() -> KampfWerte:
 ## die beiden anderen je 20 %.
 func _welt_mit_durchbruch(nummer: int, leit: String = "") -> Welt:
 	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
-	var anteile: Dictionary[String, float] = {"belagerung": 0.0}
+	var anteile: Dictionary[String, float] = {"belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0}
 	for rolle in SimWerte.KERNROLLEN:
 		anteile[rolle] = 1.0 / SimWerte.KERNROLLEN.size() if leit.is_empty() else 0.6 if rolle == leit else 0.2
 	var fehler: String = welt.setze_mischung(nummer, anteile)
@@ -150,11 +150,13 @@ func _teste_mischung_des_heers() -> void:
 		bisher.append(Vector3i(werte.verteidigung_imps_je_welle, 1 if nummer % werte.verteidigung_brecher_jede_welle == 0 else 0,
 				1 if nummer % werte.verteidigung_hexer_jede_welle == 0 else 0))
 	var welt: Welt = _welt_mit_durchbruch(1)
+	for rolle in welt.front.rollen:
+		welt.front.abschnitte[1].mischung[rolle] = 1.0 / 6.0
 	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
 	var ohne_hinweis: bool = einsatz.fehler.is_empty() and not _hinweis(einsatz).contains("Mehr ")
 	var ausgewogen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)
 	pruefe(ohne_hinweis and ausgewogen == bisher and _summe(bisher) == Vector3i(24, 3, 2),
-			"Bei gleichen Dritteln kommen in jeder der sechs Wellen Art und Zahl wie vor T62, ohne Hinweis auf eine Art (%s)" % [ausgewogen])
+			"Bei sechs gleichen Rollen kommen in jeder der sechs Wellen Art und Zahl wie vor T62, ohne Hinweis auf eine Art (%s)" % [ausgewogen])
 
 	# Stelle der Art in den gezählten Wellen und ihr Name im Hinweis.
 	var arten: Dictionary[String, int] = {"schnelle": 0, "fussvolk": 1, "fernkampf": 2}
@@ -175,23 +177,43 @@ func _teste_mischung_des_heers() -> void:
 
 	var folge: Array[Vector3i] = []
 	var meldung: String = ""
-	for ersatz: float in [0.0, 0.4]:
+	for ersatz: float in [0.0, 0.4, 0.15]:
 		welt = _welt_mit_durchbruch(1)
-		var fehler: String = welt.setze_mischung(1, {"schnelle": 0.29, "fussvolk": 0.51 - ersatz,
-				"fernkampf": 0.20, "belagerung": ersatz})
+		var fehler: String = welt.setze_mischung(1, {"schnelle": 0.29 if ersatz == 0.0 else 0.09, "flieger": 0.0 if ersatz == 0.0 else 0.2,
+				"fussvolk": 0.51 - ersatz,
+				"fernkampf": 0.05 if ersatz == 0.15 else 0.20, "belagerung": ersatz,
+				"unterstuetzung": 0.15 if ersatz == 0.15 else 0.0})
 		einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
 		var hinweis: String = _hinweis(einsatz)
 		var wellen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)
 		pruefe(fehler.is_empty() and einsatz.fehler.is_empty() and hinweis.ends_with("Mehr Brecher als sonst")
 				and (ersatz == 0.0 or (wellen == folge and hinweis == meldung)),
-				"Belagerungsdämonen zählen vor Hinweis, Rundung und Restübertrag als Brecher (%s)" % [wellen])
+				"Flugdämonen, Belagerungsdämonen und Beschwörer zählen vor Hinweis, Rundung und Restübertrag als Imps, Brecher und Hexer (%s)" % [wellen])
 		folge = wellen
 		meldung = hinweis
+
+	for paket: String in ["belagerung", "magie", "flieger"]:
+		var modell := SimWerte.new()
+		modell.schalte_ab(paket)
+		welt = Welt.new(modell, 3, "mittel", Welt.OHNE_BOT, 0)
+		var anteile: Dictionary[String, float] = {"schnelle": 0.29, "fussvolk": 0.51, "fernkampf": 0.20}
+		var ersatzarten: Dictionary[String, String] = {"flieger": "schnelle", "belagerung": "fussvolk", "unterstuetzung": "fernkampf"}
+		for rolle in ersatzarten:
+			if rolle in welt.front.rollen:
+				anteile[rolle] = 0.15
+				anteile[ersatzarten[rolle]] -= 0.15
+		var fehler: String = welt.setze_mischung(1, anteile)
+		welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+		einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+		var hinweis: String = _hinweis(einsatz)
+		var wellen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)
+		pruefe(fehler.is_empty() and einsatz.fehler.is_empty() and hinweis == meldung and wellen == folge,
+				"Ohne %s bleiben Hinweis und sechs Wellen bei gleichen Summen unverändert" % paket)
 
 	# Knapp unter einem Drittel rundet die Toleranz auf. Der Rest danach bleibt
 	# bei 0, statt negativ zu werden und einer Welle -1 Gegner zu geben.
 	welt = _welt_mit_durchbruch(1)
-	var knapp: Dictionary[String, float] = {"fussvolk": 0.333334, "schnelle": 0.333333, "fernkampf": 0.333333, "belagerung": 0.0}
+	var knapp: Dictionary[String, float] = {"fussvolk": 0.333334, "schnelle": 0.333333, "fernkampf": 0.333333, "belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0}
 	var abgelehnt: String = welt.setze_mischung(1, knapp)
 	einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
 	var knappe_wellen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)
@@ -219,10 +241,10 @@ func _teste_ungueltige_mischung() -> void:
 
 	welt = _welt_mit_durchbruch(1)
 	option = _verteidigen(welt, 1)
-	welt.front.abschnitte[1].mischung["flieger"] = 0.0
+	welt.front.abschnitte[1].mischung["fremd"] = 0.0
 	einsatz = await _neuer_einsatz(welt, option, _werte())
 	await _halte_durch(einsatz, func() -> bool: return false, 1.0)
-	pruefe(einsatz.fehler.contains("unbekannte Rolle flieger") and _hinweis(einsatz) == einsatz.fehler and _gesehen.is_empty()
+	pruefe(einsatz.fehler.contains("unbekannte Rolle fremd") and _hinweis(einsatz) == einsatz.fehler and _gesehen.is_empty()
 			and einsatz.ausgang == null and welt.tag == 0,
 			"Mit einer unbekannten Rolle in der Mischung beginnt der Einsatz nicht und nennt sie")
 

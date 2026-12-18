@@ -144,15 +144,15 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T71](T71.md) | Zielwerte nach der Zwischenprüfung neu eichen | 4d | P1 | done |
 | [T90](T90.md) | Siedlungen der Kirche mit Gesinnung | 4d | P1 | done |
 | [T91](T91.md) | Katapulte, Geschützstellung und Belagerungsdämon | 4d | P1 | done |
-| [T92](T92.md) | Magier, Priester und Beschwörer | 4d | P1 | todo |
-| [T93](T93.md) | Greifenreiter, Turm, Flugdämon und Aufklärung | 4d | P1 | todo |
-| [T94](T94.md) | Legenden im Zahlenmodell | 4d | P2 | todo |
-| [T95](T95.md) | Siedlungen der Kirche und Gesinnung im Spiel | 4d | P1 | todo |
-| [T96](T96.md) | Werkstatt, Katapulte und Geschützstellung im Spiel | 4d | P1 | todo |
-| [T97](T97.md) | Magier, Priester und Beschwörer im Spiel | 4d | P1 | todo |
-| [T98](T98.md) | Greifenreiter, Turm und Aufklärung im Spiel | 4d | P1 | todo |
-| [T99](T99.md) | Legenden in der Hölle und auf der Karte | 4d | P2 | todo |
-| [T100](T100.md) | Bilder für den Ausbau von Teil 4d aus Higgsfield | 4d | P2 | todo |
+| [T92](T92.md) | Magier, Priester und Beschwörer | 4d | P1 | done |
+| [T93](T93.md) | Greifenreiter, Turm, Flugdämon und Aufklärung | 4d | P1 | done |
+| [T94](T94.md) | Legenden im Zahlenmodell | 4d | P2 | done |
+| [T95](T95.md) | Siedlungen der Kirche und Gesinnung im Spiel | 4d | P1 | done |
+| [T96](T96.md) | Werkstatt, Katapulte und Geschützstellung im Spiel | 4d | P1 | done |
+| [T97](T97.md) | Magier, Priester und Beschwörer im Spiel | 4d | P1 | done |
+| [T98](T98.md) | Greifenreiter, Turm und Aufklärung im Spiel | 4d | P1 | done |
+| [T99](T99.md) | Legenden in der Hölle und auf der Karte | 4d | P2 | done |
+| [T100](T100.md) | Bilder für den Ausbau von Teil 4d aus Higgsfield | 4d | P2 | done |
 | [T101](T101.md) | Teil 4d abnehmen | 4d | P1 | todo |
 
 ## Reihenfolge
@@ -218,7 +218,7 @@ In Teil 4d folgt T45 auf T44, weil die Energie aus der Verteidigung an den Helde
 T46 folgt auf T44, weil die Schilder seither die Währung nennen. T47 und T48 folgen auf T46, weil Erzfund und Verstärkung nicht mehr angekündigt werden.
 T49 folgt auf T48, weil Hexer auch in den Räumen der Hölle stehen und mit der Verstärkung kommen. T51 folgt auf T50, weil Clips an der Figur gemessen werden. T52 hängt nur an T49 und kann neben T50 laufen. T53 hängt ebenfalls nur an T49.
 In Stufe A von Teil 4d laufen T54 bis T61 nacheinander. T62 kann ab T55 parallel laufen. T63 wartet auf den Messpunkt in T58, weil eine einfachere Front die Befehle ändern würde. T64 und T65 bauen auf der Karte auf. T69 prüft die Bilder mit den Siedlungen aus T66 und dem Offizier aus T68. T70 beurteilt den gesamten Kern. Erst danach eicht T71 die Zielwerte. Die Tickets für Stufe B folgen der Entscheidung in T70.
-In Stufe B folgen T90 bis T94 auf T71 und messen jeweils am Vorgänger. Vor T92 entscheidet der Inhaber über die Beschwörung, vor T94 über die Legenden ([Fragen 3 und 4](../docs/plan-teil-4d.md#offene-fragen)). T95 bis T99 bringen jeweils ein fertiges Modellpaket ins Spiel. T97 und T98 brauchen dazu die Siedlungen der Kirche aus T95. T100 prüft die Bilder aller neuen Marken, T101 nimmt Teil 4d ab.
+In Stufe B folgen T90 bis T94 auf T71 und messen jeweils am Vorgänger. Die Beschwörung ist entschieden ([Frage 3](../docs/plan-teil-4d.md#offene-fragen)). Für die Legende gilt der zweitägige Schutz nach Frage 4. T95 bis T99 bringen jeweils ein fertiges Modellpaket ins Spiel. T97 und T98 brauchen dazu die Siedlungen der Kirche aus T95. T100 prüft die Bilder aller neuen Marken, T101 nimmt Teil 4d ab.
 
 ## Prüfungen für Stufe A von Teil 4d
 

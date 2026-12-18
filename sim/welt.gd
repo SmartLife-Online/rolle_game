@@ -44,21 +44,28 @@ class Ausgang:
 	## Befreite Offiziere, die der Held mitbringt: 0 oder 1. Welcher es ist, legt
 	## die Welt bei der Ankunft fest (Front.befreie_offizier). Ein Verteidigungseinsatz bringt keinen.
 	var offiziere: int = 0
+	## Kennung der befreiten Legende, die der Held mitbringt, leer ohne. Die Welt
+	## nimmt nur eine verfügbare an (verfuegbare_legende()). Ein Verteidigungseinsatz bringt keine.
+	var legende: String = ""
 	## Was von der Beute am Thron angekommen ist. Die Welt trägt es ein, sobald sie den Ausgang verbucht.
 	var energie_angekommen: float = 0.0
 	var erz_angekommen: float = 0.0
 	var befreite_angekommen: int = 0
 	## Nummer des Offiziers, der am Thron angekommen ist, sonst 0.
 	var offizier_angekommen: int = 0
+	## Name der Legende, die am Thron angekommen ist, sonst leer.
+	var legende_angekommen: String = ""
 
 	func _init(ausgang_art: String, getragene_energie: float = 0.0, getragenes_erz: float = 0.0,
-			getragene_funde: Array[Dictionary] = [], getragene_befreite: int = 0, getragene_offiziere: int = 0) -> void:
+			getragene_funde: Array[Dictionary] = [], getragene_befreite: int = 0, getragene_offiziere: int = 0,
+			getragene_legende: String = "") -> void:
 		art = ausgang_art
 		energie = getragene_energie
 		erz = getragenes_erz
 		funde = getragene_funde
 		befreite = getragene_befreite
 		offiziere = getragene_offiziere
+		legende = getragene_legende
 
 
 var werte: SimWerte
@@ -85,6 +92,14 @@ var werkstatt: bool = false
 var erz_werkstatt: float = 0.0
 var erz_katapulte: float = 0.0
 var katapulte_fertig: int = 0
+var erz_magier: float = 0.0
+var erz_priester: float = 0.0
+var magier_fertig: int = 0
+var priester_fertig: int = 0
+var greifenreiter_fertig: int = 0
+var erz_greifenreiter: float = 0.0
+var vorwarnungen: int = 0
+var vorlauf_tage: int = 0
 ## In Basis und Siedlungen verfügbare Trupps. Der Bot weist neue Trupps sofort zu.
 var reserve_einheiten: int:
 	set(_wert):
@@ -154,6 +169,7 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	stufe = account_stufe
 	profil = werte.profile[profil_name]
 	front = Front.new(werte)
+	front.schubvorschau = _schubvorschau
 	for ort in front.gewinntag:
 		gewinnkosten[ort] = 0.0
 	held = SimHeld.new(werte, profil)
@@ -319,6 +335,8 @@ func tag_vergeht(erfolgreich_verteidigt: Front.Abschnitt = null) -> void:
 		ende = "zeitlimit"
 	if ende.is_empty() and schub() != schub_bisher:
 		fuerst.mische(self)
+	if ende.is_empty() and werte.flieger:
+		_warnungen_erfassen()
 	if not ende.is_empty():
 		for abschnitt in front.abschnitte:
 			front.messende(abschnitt)
@@ -338,7 +356,42 @@ func schub() -> int:
 
 
 func grunddruck() -> float:
-	return werte.grunddruck * (1.0 + werte.schub_wachstum * schub())
+	return _grunddruck(schub())
+
+
+func _grunddruck(nummer: int) -> float:
+	return werte.grunddruck * (1.0 + werte.schub_wachstum * nummer)
+
+
+func _schubvorschau(abschnitt: Front.Abschnitt, bild: Front.Sicht) -> void:
+	var nummer: int = schub() + 1
+	var wechsel: int = nummer * werte.schub_intervall
+	var vorlauf: int = wechsel - tag
+	if wechsel >= werte.max_tage or vorlauf > werte.fuerst_verzoegerung or not ende.is_empty() or abschnitt.gefallen:
+		return
+	bild.schub_tag = wechsel
+	bild.schub_rolle = Front.leitrolle(fuerst.mischung(self, abschnitt.nummer, nummer, vorlauf))
+	bild.schub_grunddruck = _grunddruck(nummer)
+
+
+## Nur der Tageswechsel oder ein sofortiger Flug kann neue Sicht schaffen.
+## Sichtabfragen selbst ändern weder Bericht noch Statistik.
+func _warnungen_erfassen() -> void:
+	var nummer: int = schub() + 1
+	var vorlauf: int = nummer * werte.schub_intervall - tag
+	if vorlauf > werte.fuerst_verzoegerung:
+		return
+	for abschnitt in front.abschnitte:
+		if abschnitt.gewarnter_schub == nummer or not front.aufgeklaert(abschnitt.portalort):
+			continue
+		var bild: Front.Sicht = front.sicht(abschnitt)
+		if bild.schub_rolle.is_empty():
+			continue
+		abschnitt.gewarnter_schub = nummer
+		vorwarnungen += 1
+		vorlauf_tage += vorlauf
+		bericht.append({"art": "vorwarnung", "ort": abschnitt.portalort, "tag": tag, "wert": bild.schub_grunddruck,
+				"rolle": bild.schub_rolle, "wechsel": bild.schub_tag, "vorteil": PackedStringArray(), "nachteil": PackedStringArray()})
 
 
 ## So viel wächst das Budget des Fürsten am nächsten Tag: zum festen Anteil und
@@ -405,13 +458,17 @@ func reserve_trupps() -> Array[Trupp]:
 
 
 func hat_produktion() -> bool:
-	return not werte.siedlungen or front.gehalten(SimWerte.STADT) or front.gehalten(SimWerte.KIRCHENDORF)
+	return not werte.siedlungen or front.gehalten(SimWerte.STADT) or front.gehalten(SimWerte.KIRCHENDORF) \
+			or (werte.flieger and front.gehalten(SimWerte.GREIFENHORST)) \
+			or (werte.magie and (front.gehalten(SimWerte.KLOSTER) or front.gehalten(SimWerte.MAGIERSCHULE)))
 
 
 ## Welche Art eine Herkunft grundsätzlich liefert, auch für eine inzwischen pausierte Wahl.
 func liefert(ort: String, art: String) -> bool:
 	if art not in front.arten:
 		return false
+	if art in SimWerte.SPEZIALORTE:
+		return ort == SimWerte.SPEZIALORTE[art] and front.siedlungen.has(ort)
 	if art == SimWerte.KATAPULTE:
 		return ort == SimWerte.BASIS
 	if not werte.siedlungen:
@@ -468,6 +525,10 @@ func angebot(art: String, sammelpunkt: String = "", herkunft: String = "") -> An
 		wahl.sperrgrund = "Unbekannte Art: %s." % art
 	elif art not in front.arten:
 		wahl.sperrgrund = "Die Art %s ist abgeschaltet." % art
+	elif art in SimWerte.SPEZIALORTE and (not is_finite(wahl.erz) or wahl.erz <= SimWerte.ERZ_TOLERANZ):
+		wahl.sperrgrund = "Ungültiger Erzaufpreis für %s." % art
+	elif art == SimWerte.GREIFENREITER and SimWerte.SIEDLUNGEN.has(sammelpunkt) and sammelpunkt != SimWerte.GREIFENHORST:
+		wahl.sperrgrund = "Greifenreiter warten nur am Horst oder in der Basis."
 	elif art == SimWerte.KATAPULTE and not werkstatt:
 		wahl.sperrgrund = "Mit der eigenen Stadt ist die Werkstatt verloren." if werte.siedlungen and not front.gehalten(SimWerte.STADT) \
 				else "Katapulte brauchen eine Werkstatt in der Basis."
@@ -482,6 +543,11 @@ func angebot(art: String, sammelpunkt: String = "", herkunft: String = "") -> An
 		if wahl.herkunft.is_empty():
 			wahl.sperrgrund = "Ohne Gestüt gibt es keine Reiter mehr." if art == SimWerte.REITER \
 					else "Keine geeignete Siedlung erreicht den Sammelpunkt."
+			if art == SimWerte.GREIFENREITER:
+				wahl.sperrgrund = "Greifenreiter brauchen einen gewonnenen Greifenhorst."
+			elif art in SimWerte.SPEZIALORTE:
+				wahl.sperrgrund = "Magier brauchen eine gewonnene Magierschule." if art == SimWerte.MAGIER \
+						else "Priester brauchen ein gewonnenes Kloster."
 		elif erz < wahl.erz - SimWerte.ERZ_TOLERANZ:
 			wahl.erz_fehlt = true
 			wahl.sperrgrund = "Ein Trupp dieser Art kostet %s Erz, die Basis hat nur %s." % [wahl.erz, erz]
@@ -493,6 +559,9 @@ func herkunft_fuer(art: String) -> String:
 
 
 func _automatische_herkunft(art: String, sammelpunkt: String) -> String:
+	if art in SimWerte.SPEZIALORTE:
+		var ort: String = SimWerte.SPEZIALORTE[art]
+		return ort if front.gehalten(ort) else ""
 	if art == SimWerte.KATAPULTE or not werte.siedlungen:
 		return SimWerte.BASIS
 	if art == SimWerte.REITER:
@@ -538,6 +607,8 @@ func waehle_produktion(art: String, sammelpunkt: String = "", herkunft: String =
 	if art.is_empty():
 		if not herkunft.is_empty():
 			return "Eine feste Herkunft braucht eine Art."
+	elif art == SimWerte.GREIFENREITER and SimWerte.SIEDLUNGEN.has(sammelpunkt) and sammelpunkt != SimWerte.GREIFENHORST:
+		return angebot(art, sammelpunkt, herkunft).sperrgrund
 	elif art != produktion_art or herkunft != produktion_herkunft:
 		var wahl: Angebot = angebot(art, sammelpunkt, herkunft)
 		if not wahl.sperrgrund.is_empty() and not pausiert and not (art == produktion_art and wahl.erz_fehlt):
@@ -611,30 +682,39 @@ func _pruefe_bauort(ort: String) -> String:
 
 
 func baue_mauer(ort: String) -> String:
-	return _baue(ort, false)
+	return _baue(ort, "Mauer")
 
 
 func baue_stellung(ort: String) -> String:
-	return _baue(ort, true)
+	return _baue(ort, "Geschützstellung")
 
 
-func _baue(ort: String, stellung: bool) -> String:
+func baue_turm(ort: String) -> String:
+	return _baue(ort, "Turm")
+
+
+func _baue(ort: String, name_bau: String) -> String:
 	var fehler: String = _pruefe_bauort(ort)
 	if not fehler.is_empty():
 		return fehler
-	if stellung and not werte.belagerung:
-		return "Belagerung ist abgeschaltet."
-	var bau: Front.Befestigung = front.stellungen[ort] if stellung else front.mauern[ort]
-	var name_bau: String = "Geschützstellung" if stellung else "Mauer"
+	var bau: Front.Befestigung = front.mauern[ort]
+	if name_bau == "Geschützstellung":
+		if not werte.belagerung:
+			return "Belagerung ist abgeschaltet."
+		bau = front.stellungen[ort]
+	elif name_bau == "Turm":
+		if not werte.flieger:
+			return "Flieger sind abgeschaltet."
+		bau = front.tuerme[ort]
 	if bau.bautage > 0:
-		return "Die %s wird bereits gebaut." % name_bau
+		return "%s wird bereits gebaut." % name_bau
 	if bau.stufe == werte.mauer_kosten.size():
-		return "Die %s hat schon die höchste Stufe." % name_bau
+		return "%s hat schon die höchste Stufe." % name_bau
 	var kosten: int = werte.mauer_kosten[bau.stufe]
 	if not is_finite(erz):
 		return "Ungültiger Erzvorrat der Basis."
 	if erz < kosten - SimWerte.ERZ_TOLERANZ:
-		return "Die %s kostet %d Erz, die Basis hat nur %s." % [name_bau, kosten, erz]
+		return "%s kostet %d Erz, die Basis hat nur %s." % [name_bau, kosten, erz]
 	erz = maxf(0.0, erz - kosten)
 	erz_bau += kosten
 	bau.bautage = SimWerte.MAUER_TAGE
@@ -665,22 +745,43 @@ func setze_reparatur(ort: String, aktiv: bool) -> String:
 	return ""
 
 
-func tausche_platz(ort: String, platz: int, trupp: Trupp, stellung: bool = false) -> String:
+func tausche_platz(ort: String, platz: int, trupp: Trupp, stellung: bool = false, turm: bool = false) -> String:
 	var fehler: String = _pruefe_bauort(ort)
 	if not fehler.is_empty():
 		return fehler
+	if stellung and turm:
+		return "Nur ein Zielgebäude wählen."
 	if stellung and not werte.belagerung:
 		return "Belagerung ist abgeschaltet."
+	if turm and not werte.flieger:
+		return "Flieger sind abgeschaltet."
 	var bau: Front.Befestigung = front.stellungen[ort] if stellung else front.mauern[ort]
-	if not trupp in front.trupps or not trupp.steht_in(ort) or not trupp.art in bau.arten():
+	if turm:
+		bau = front.tuerme[ort]
+	if trupp == null or trupp not in front.trupps or not trupp.steht_in(ort) or trupp.art not in bau.arten():
+		if turm:
+			return "Auf den Turm dürfen nur anwesende Fernkämpfer und Greifenreiter."
 		return "Auf die Geschützstellung dürfen nur anwesende Katapulte." if stellung \
-				else "Auf die Mauer dürfen nur anwesende Soldaten und Bogenschützen."
-	if platz < 0 or platz >= bau.besatzung.size():
-		return "Kein besetzter Platz mit Nummer %d." % platz
-	if trupp in bau.besatzung:
+				else "Auf die Mauer dürfen nur anwesende Soldaten, Bogenschützen, Magier und Priester."
+	if platz < 0 or platz >= bau.plaetze() or platz > bau.besatzung.size():
+		return "Kein Platz mit Nummer %d." % platz
+	var bisher: Front.Befestigung = front.platz_von(trupp)
+	if bisher == bau:
 		return "Dieser Trupp besetzt schon einen Platz."
+	var frei: bool = platz == bau.besatzung.size()
+	if bisher != null and not frei and bau.besatzung[platz].art not in bisher.arten():
+		return "Der andere Trupp darf den bisherigen Platz nicht beziehen."
+	if bisher != null:
+		if frei:
+			bisher.besatzung.erase(trupp)
+		else:
+			bisher.besatzung[bisher.besatzung.find(trupp)] = bau.besatzung[platz]
 	front.mauern[ort].berechtigt.erase(trupp)
-	bau.besatzung[platz] = trupp
+	if frei:
+		bau.besatzung.append(trupp)
+	else:
+		bau.besatzung[platz] = trupp
+	front.besetze(ort)
 	return ""
 
 
@@ -689,7 +790,8 @@ func tausche_platz(ort: String, platz: int, trupp: Trupp, stellung: bool = false
 func _mauern_am_abend() -> void:
 	for ort in front.mauern:
 		var mauer: Front.Mauer = front.mauern[ort]
-		for bau: Front.Befestigung in [mauer, front.stellungen[ort]]:
+		var fertig: bool = false
+		for bau: Front.Befestigung in [mauer, front.stellungen[ort], front.tuerme[ort]]:
 			if bau.stufe > 0 and mauer.reparatur:
 				var fehlend: float = 100.0 - bau.zustand
 				var kosten: float = minf(floorf(erz + SimWerte.ERZ_TOLERANZ), floorf(fehlend / SimWerte.REPARATUR_JE_ERZ))
@@ -699,7 +801,9 @@ func _mauern_am_abend() -> void:
 			if bau.bautage > 0:
 				bau.bautag()
 				if bau.bautage == 0:
-					front.besetze(ort)
+					fertig = true
+		if fertig:
+			front.besetze(ort)
 
 
 ## Nur für die Referenz mit --ohne befestigungen.
@@ -745,9 +849,9 @@ func ziehe(trupps: Array[Trupp], ziel: String) -> String:
 		return "Die Welt ist beendet."
 	if trupps.is_empty():
 		return "Es fehlt ein Trupp."
-	if not front.gehalten(ziel):
+	if not front.gehalten(ziel) and not (werte.flieger and front.aufklaerungsort(ziel)):
 		return "Das Ziel %s ist unbekannt oder gesperrt." % ziel
-	var geprueft: Array[Trupp] = []
+	var geprueft: Dictionary[Trupp, Array] = {}
 	for trupp in trupps:
 		if trupp == null or not trupp in front.trupps:
 			return "Dieser Trupp gehört nicht zur Welt."
@@ -755,27 +859,65 @@ func ziehe(trupps: Array[Trupp], ziel: String) -> String:
 			return "Dieser Trupp ist bereits unterwegs."
 		if trupp in geprueft or trupp.ort != trupps[0].ort:
 			return "Ein Zug braucht verschiedene Trupps am selben Ort."
-		if not trupp.gueltige_werte():
+		if not trupp.gueltige_werte() or trupp.art not in front.arten \
+				or (trupp.art == SimWerte.GREIFENREITER and trupp.tempo != werte.tempo(trupp.art)):
 			return "Art, Stärke oder Tempo des Trupps ist ungültig."
-		geprueft.append(trupp)
-	var route: Array[String] = front.weg(trupps[0].ort, ziel)
-	if route.is_empty():
-		return "Kein Weg von %s nach %s." % [trupps[0].ort, ziel]
+		var route: Array[String] = front.route_fuer(trupp, ziel)
+		if route.is_empty():
+			if not front.gehalten(ziel):
+				return "Das Ziel %s ist unbekannt oder gesperrt." % ziel
+			return "Kein Weg von %s nach %s." % [trupp.ort, ziel]
+		geprueft[trupp] = route
 	var start: String = trupps[0].ort
 	for trupp in trupps:
 		if front.mauern.has(start):
 			front.mauern[start].berechtigt.erase(trupp)
 			front.mauern[start].besatzung.erase(trupp)
 			front.stellungen[start].besatzung.erase(trupp)
-		if werte.reisezeit:
-			trupp.weg = route.duplicate()
+			front.tuerme[start].besatzung.erase(trupp)
+		if trupp.reisetage(werte, geprueft[trupp]) > 0:
+			trupp.weg = geprueft[trupp]
+			if trupp.art == SimWerte.GREIFENREITER:
+				trupp.vom_vorfeld = front.aufklaerungsort(start, true)
 		else:
 			trupp.ankommen(ziel)
 	if front.mauern.has(start):
 		front.besetze(start)
 	if not werte.reisezeit and front.mauern.has(ziel):
 		front.besetze(ziel)
+	if not werte.reisezeit and werte.flieger and front.aufklaerungsort(ziel):
+		_warnungen_erfassen()
 	return ""
+
+
+func sende_legende(ziel: String) -> String:
+	var legende: Front.Legende = front.legende
+	if not ende.is_empty():
+		return "Die Welt ist beendet."
+	if not werte.legenden or legende.ort.is_empty():
+		return "Keine Legende verfügbar."
+	if legende.unterwegs() or legende.ort == ziel:
+		return "%s ist bereits unterwegs oder am Ziel." % legende.name
+	if ziel != SimWerte.BASIS and not (front.mauern.has(ziel) and front.gehalten(ziel)):
+		return "Das Ziel %s ist weder eine gehaltene Linie noch die Basis." % ziel
+	var route: Array[String] = front.weg(legende.ort, ziel)
+	if route.is_empty():
+		return "Kein Weg von %s nach %s." % [legende.ort, ziel]
+	legende.schutztage = 0
+	if werte.reisezeit:
+		legende.weg = route
+	else:
+		legende.ankommen(ziel)
+	return ""
+
+
+## Die Legende, die ein Fund heute befreien kann, sonst leer. Es gibt eine
+## einzige Figur: Verfügbar ist sie mit Legenden in der Welt, solange sie in
+## Ketten liegt, ob unentdeckt oder erneut gefangen (Plan 4d, Geister).
+func verfuegbare_legende() -> String:
+	if not werte.legenden or not front.legende.ort.is_empty():
+		return ""
+	return front.legende.name
 
 
 ## Offiziere, die am Thron auf ihre Zuweisung warten.
@@ -934,6 +1076,15 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 		return "Ein Verteidigungseinsatz befreit keinen Offizier."
 	if gespielt.offiziere > 0 and not werte.geister:
 		return "Ohne Geister (SimWerte.geister) gibt es keine Offiziere."
+	if not gespielt.legende.is_empty():
+		if option.art == "verteidigen":
+			return "Ein Verteidigungseinsatz befreit keine Legende."
+		if not werte.legenden:
+			return "Ohne Legenden (SimWerte.legenden) lässt sich %s nicht befreien." % gespielt.legende
+		if gespielt.legende != SimWerte.LEGENDE:
+			return "Unbekannte Legende: %s." % gespielt.legende
+		if verfuegbare_legende() != gespielt.legende:
+			return "%s liegt nicht in Ketten und lässt sich nicht befreien." % gespielt.legende
 	for i in gespielt.funde.size():
 		var mangel: String = Gegenstand.pruefe(gespielt.funde[i])
 		if not mangel.is_empty():
@@ -978,7 +1129,7 @@ func _neuer_trupp(staerke: float, art: String = SimWerte.SOLDATEN, sammelpunkt: 
 		if abschnitt == null:
 			return
 		ziel = abschnitt.ort
-	elif sammelpunkt == herkunft or not front.gehalten(sammelpunkt):
+	elif sammelpunkt == herkunft or not front.gehalten(sammelpunkt) or (art == SimWerte.GREIFENREITER and not front.flugort(sammelpunkt)):
 		return
 	var fehler: String = ziehe([trupp], ziel)
 	if not fehler.is_empty():
@@ -1073,6 +1224,7 @@ func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
 	if gespielt != null:
 		_befreite_abliefern(gespielt.befreite, gespielt)
 		_offizier_abliefern(gespielt)
+		_legende_abliefern(gespielt)
 	if ausgang == "misserfolg":
 		return
 	# Funde und Befreite eines gespielten Einsatzes sind schon verbucht. Der Bot-Lauf würfelt sie aus.
@@ -1080,6 +1232,7 @@ func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
 		_befreie_gefangene(tiefe)
 		_finde_gegenstand(tiefe)
 		_finde_offizier(tiefe)
+		_finde_legende(tiefe)
 	if tiefe == 3 and not held.tiefe_drei_erreicht:
 		held.tiefe_drei_erreicht = true
 		held.taten += 1
@@ -1174,6 +1327,18 @@ func _offizier_abliefern(gespielt: Ausgang) -> void:
 	statistik["offiziere"] += 1
 
 
+## Die gemeldete Legende kommt am Thron an, wie ein Fund des Bot-Laufs
+## (_finde_legende). Geprüft hat sie die Welt vor dem Einsatz, die Identität
+## gilt auch nach einem Linienfall während der Einsatztage. Stirbt der Held
+## oder bricht der Einsatz ab, bleibt sie in Ketten.
+func _legende_abliefern(gespielt: Ausgang) -> void:
+	if gespielt.legende.is_empty():
+		return
+	front.legende.ankommen(SimWerte.BASIS)
+	front.legendenfunde += 1
+	gespielt.legende_angekommen = front.legende.name
+
+
 ## Befreite kommen als gewonnene Menschen in die Versorgung, ohne Versorgung
 ## wie der übrige Nachschub als Erz. Ohne das Gefangenenmodell (T59) ziehen sie
 ## als Trupp von der Basis zum dringendsten Abschnitt.
@@ -1231,6 +1396,17 @@ func _finde_offizier(tiefe: int) -> void:
 	statistik["offiziere"] += 1
 
 
+func _finde_legende(tiefe: int) -> void:
+	if verfuegbare_legende().is_empty() or werte.legenden_chance[tiefe] == 0.0:
+		return
+	var wurf := RandomNumberGenerator.new()
+	var einsatz: int = statistik["tiefe_1"] + statistik["tiefe_2"] + statistik["tiefe_3"]
+	wurf.seed = hash([seed_wert, einsatz, "legende"])
+	if wurf.randf() < werte.legenden_chance[tiefe]:
+		front.legende.ankommen(SimWerte.BASIS)
+		front.legendenfunde += 1
+
+
 func _linien_fallen(gefallene: Array[Front.Abschnitt], falltag: int = tag) -> void:
 	var orte: Array[String] = []
 	# Auch bei mehreren Fällen und einem vorzeitigen Ende am Thron gehen alle Mauern
@@ -1242,9 +1418,17 @@ func _linien_fallen(gefallene: Array[Front.Abschnitt], falltag: int = tag) -> vo
 		if front.stellungen[abschnitt.ort].stufe > 0:
 			front.melde("stellung", abschnitt.ort, front.stellungen[abschnitt.ort].stufe)
 		front.stellungen[abschnitt.ort].zerstoere()
+		if front.tuerme[abschnitt.ort].stufe > 0:
+			front.melde("turm", abschnitt.ort, front.tuerme[abschnitt.ort].stufe)
+		front.tuerme[abschnitt.ort].zerstoere()
 		front.messende(abschnitt)
 		front.mauern[abschnitt.ort].haltung = SimWerte.FELD
 		front.mauern[abschnitt.ort].zerstoere()
+		if front.legende.steht_in(abschnitt.ort):
+			front.legende.schutztage = 0
+			front.legende.ankommen("")
+			front.melde("legendenfall", abschnitt.ort)
+			front.ereignisse[-1]["name"] = front.legende.name
 		var gefesselt: Offizier = front.kette_offizier(abschnitt.ort)
 		if gefesselt != null:
 			front.melde("offizier", abschnitt.ort, gefesselt.nummer)
@@ -1259,7 +1443,8 @@ func _linien_fallen(gefallene: Array[Front.Abschnitt], falltag: int = tag) -> vo
 				orte.append(ort)
 				# Wartende teilen den Rückzug der Linie, auch am Thron.
 				for trupp in front.trupps:
-					if trupp.ort == ort and trupp.marsch_tage == 0 and trupp.rueckweg == 0.0:
+					if trupp.ort == ort and trupp.marsch_tage == 0 and trupp.rueckweg == 0.0 \
+							and (trupp.art != SimWerte.GREIFENREITER or not trupp.unterwegs()):
 						trupp.ankommen(abschnitt.ort)
 				_abbrechen(ort)
 				if ort == SimWerte.STADT and werkstatt:
@@ -1429,6 +1614,12 @@ func _versorgen_und_evakuieren(erfolg: Front.Abschnitt) -> void:
 				erz_reiter += wahl.erz
 			elif wahl.art == SimWerte.KATAPULTE:
 				erz_katapulte += wahl.erz
+			elif wahl.art == SimWerte.MAGIER:
+				erz_magier += wahl.erz
+			elif wahl.art == SimWerte.PRIESTER:
+				erz_priester += wahl.erz
+			elif wahl.art == SimWerte.GREIFENREITER:
+				erz_greifenreiter += wahl.erz
 			if produktion_art.is_empty():
 				_produktion_folge = (front.arten.find(wahl.art) + 1) % front.arten.size()
 			_produktion.append({"art": wahl.art, "herkunft": wahl.herkunft, "sammelpunkt": produktion_sammelpunkt, "tage": werte.produktion_tage})
@@ -1446,9 +1637,17 @@ func _versorgen_und_evakuieren(erfolg: Front.Abschnitt) -> void:
 			_produktion.remove_at(i)
 			if auftrag["art"] == SimWerte.KATAPULTE:
 				katapulte_fertig += 1
+			elif auftrag["art"] == SimWerte.MAGIER:
+				magier_fertig += 1
+			elif auftrag["art"] == SimWerte.PRIESTER:
+				priester_fertig += 1
+			elif auftrag["art"] == SimWerte.GREIFENREITER:
+				greifenreiter_fertig += 1
 			var sammelpunkt: String = auftrag["sammelpunkt"]
 			# Ohne Bot und ohne Sammelpunkt zieht der Trupp zur aktiven eigenen Linie.
-			if sammelpunkt.is_empty() and spieler == null:
+			if auftrag["art"] == SimWerte.GREIFENREITER and sammelpunkt.is_empty():
+				sammelpunkt = SimWerte.GREIFENHORST
+			elif sammelpunkt.is_empty() and spieler == null:
 				sammelpunkt = front.abschnitte[0].ort
 			_neuer_trupp(werte.einheit_staerke, auftrag["art"], sammelpunkt, auftrag["herkunft"])
 
@@ -1461,5 +1660,5 @@ func _lagebild_merken() -> void:
 		for staerke in front.staerke_je_rolle(abschnitt):
 			bild.append(staerke)
 	_lagebilder.append(bild)
-	if _lagebilder.size() > 10:
+	if _lagebilder.size() > maxi(10, werte.fuerst_verzoegerung + 1):
 		_lagebilder.pop_front()

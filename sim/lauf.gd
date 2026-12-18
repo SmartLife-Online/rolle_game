@@ -13,7 +13,10 @@ extends SceneTree
 ##   --strategien a,b   verteidigen, hoelle, gemischt (Standard: alle)
 ##   --front a,b        wie_heute, faul, kontert (Standard: wie_heute)
 ##   --stufen 0,4,8     Account-Stufen (Standard: 0,4,8)
-##   --ohne a,b         schaltet ab: kurze_front, fluechtlinge, rivalen, versorgung, befreite, ausruestung, reisezeit, konter, sicht, befestigungen, haltung, siedlungen, gefangene, geister, gesinnung, belagerung
+##   --ohne a,b         schaltet ab: kurze_front, fluechtlinge, rivalen, versorgung, befreite, ausruestung, reisezeit, konter, sicht, befestigungen, haltung, siedlungen, gefangene, geister, gesinnung, belagerung, magie, flieger, legenden
+##   Referenz T93: --ohne legenden (auch bei allen älteren Referenzen abschalten)
+##   Referenz T92: --ohne flieger (auch bei allen älteren Referenzen abschalten)
+##   Referenz T91: --ohne magie (auch bei allen älteren Referenzen abschalten)
 ##   Referenz T90: --ohne belagerung (auch bei allen älteren Referenzen abschalten)
 ##   Referenz T71: --ohne gesinnung (auch bei allen älteren Referenzen abschalten)
 ##   Jede Referenz vor T71 braucht zusätzlich die alten Startwerte:
@@ -42,9 +45,11 @@ const SPALTEN: Array[String] = [
 	"gewinntag_kirchendorf", "rueckhalt_kirchendorf", "gewinntag_kloster", "rueckhalt_kloster",
 	"gewinntag_magierschule", "rueckhalt_magierschule", "gewinntag_greifenhorst", "rueckhalt_greifenhorst",
 	"versorgung_kirchendorf", "beschuss", "erz_werkstatt", "katapulte_fertig", "erz_katapulte",
+	"magier_fertig", "erz_magier", "priester_fertig", "erz_priester", "geheilt", "beschworen", "unterbunden",
+	"greifenreiter_fertig", "erz_greifenreiter", "vorwarnungen", "vorlauf_tage", "flugschaden", "legendenfunde", "schutzeinsaetze",
 ]
 const ABSCHALTBAR: Array[String] = ["kurze_front", "fluechtlinge", "rivalen", "versorgung", "befreite", "ausruestung", "reisezeit",
-		"konter", "sicht", "befestigungen", "haltung", "siedlungen", "gefangene", "geister", "gesinnung", "belagerung"]
+		"konter", "sicht", "befestigungen", "haltung", "siedlungen", "gefangene", "geister", "gesinnung", "belagerung", "magie", "flieger", "legenden"]
 ## Die Aufholquote wird erst bewertet, wenn beim mittleren Profil (gemischt,
 ## Stufe 0) mindestens so viele Welten zur Halbzeit zurückliegen. Der volle Lauf
 ## hat rund 500, der Kurzlauf aus AGENTS.md rund 40. Darunter schwankt die Quote
@@ -198,6 +203,12 @@ func _zeile(welt: Welt) -> Dictionary:
 		"erz_werkstatt": welt.erz_werkstatt,
 		"katapulte_fertig": welt.katapulte_fertig,
 		"erz_katapulte": welt.erz_katapulte,
+		"magier_fertig": welt.magier_fertig, "erz_magier": welt.erz_magier,
+		"priester_fertig": welt.priester_fertig, "erz_priester": welt.erz_priester,
+		"geheilt": welt.front.geheilt, "beschworen": welt.front.beschworen, "unterbunden": welt.front.unterbunden,
+		"greifenreiter_fertig": welt.greifenreiter_fertig, "erz_greifenreiter": welt.erz_greifenreiter,
+		"vorwarnungen": welt.vorwarnungen, "vorlauf_tage": welt.vorlauf_tage, "flugschaden": welt.front.flugschaden,
+		"legendenfunde": welt.front.legendenfunde, "schutzeinsaetze": welt.front.schutzeinsaetze,
 	}
 	for ort in SimWerte.KIRCHENSIEDLUNGEN:
 		zeile["gewinntag_" + ort.to_lower()] = welt.front.gewinntag.get(ort, 0)

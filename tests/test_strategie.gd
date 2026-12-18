@@ -13,17 +13,36 @@ func _lauf() -> void:
 	await _teste_arten_und_sicht()
 	await _teste_karte()
 	await _teste_marken()
+	await _teste_fehlende_bilder()
 	await _teste_markenprobe()
 	await _teste_produktion()
 	await _teste_produktionswahl()
 	await _teste_siedlungen()
 	await _teste_kirchendorf()
+	await _teste_gesinnung_nach_laden()
+	await _teste_rettung_beim_folgesturm()
+	await _teste_herkunft_nach_endkampf()
 	await _teste_kampfbericht()
 	await _teste_aktionen()
 	await _teste_rueckmarsch()
 	await _teste_mauer()
+	await _teste_werkstatt()
+	await _teste_stellung()
+	await _teste_katapultabbruch()
+	await _teste_magieproduktion()
+	await _teste_heilung_der_wartenden()
+	await _teste_klosterverlust()
+	await _teste_magier_rueckzug()
+	await _teste_beschwoerung()
+	await _teste_turm()
+	await _teste_greifenreiter()
+	await _teste_gemeinsamen_zug()
+	await _teste_flugmarken()
+	await _teste_aufklaerung()
 	await _teste_ort()
 	await _teste_offiziere()
+	await _teste_legende()
+	await _teste_geister_am_thron()
 	await _teste_durchbruch_am_ort()
 	await _teste_fehler()
 	await _teste_heldenbogen()
@@ -97,6 +116,18 @@ func _lage(schirm: StrategieTeil, nummer: int) -> String:
 	return art.text + " · " + _text(schirm, "Lage%d" % nummer)
 
 
+## Der sichtbare Hinweis zum Gegenmittel im Aufmarschfeld des Abschnitts (1 bis 3), leer ohne.
+## Führen Beschwörer, steht er in einer eigenen Zeile, sonst in ihrer zusätzlichen Marke.
+func _gegenmittel_auf_karte(schirm: StrategieTeil, abschnitt: int) -> String:
+	var feld: Button = _knopf(schirm, "Ort_Aufmarsch%d" % abschnitt)
+	var hinweis := feld.find_child("Gegenmittel%d" % (abschnitt - 1), true, false) as Label
+	if hinweis == null:
+		hinweis = feld.find_child("Wert_unterstuetzung", true, false) as Label
+		if hinweis != null and not hinweis.text.begins_with("Beschwörer · "):
+			hinweis = null
+	return hinweis.text if hinweis != null and hinweis.is_visible_in_tree() else ""
+
+
 ## Die Beschriftungen der angebotenen Einsätze.
 func _einsaetze(schirm: StrategieTeil) -> PackedStringArray:
 	var texte: PackedStringArray = []
@@ -167,7 +198,7 @@ func _teste_anzeige() -> void:
 			and _text(schirm, "HeldStatus").contains("bereit"), "Ohne Durchbruch steht nur der Einsatz in der Hölle zur Wahl")
 	# Ein sichtbares Heer macht aus der Prognose eine Spanne.
 	var bedroht: Front.Abschnitt = welt.front.abschnitte[1]
-	welt.setze_mischung(1, {"fussvolk": 0.6, "schnelle": 0.2, "fernkampf": 0.2, "belagerung": 0.0})
+	welt.setze_mischung(1, {"fussvolk": 0.6, "schnelle": 0.2, "fernkampf": 0.2, "belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
 	bedroht.aufmarsch = 80.0
 	welt.front.abschnitte[2].zustand = 40.0
 	welt.front.abschnitte[2].linie = 1
@@ -195,6 +226,9 @@ func _teste_prognose_horizont() -> void:
 	var welt: Welt = _neue_welt()
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
 	abschnitt.truppen_kirche = 200.0
+	# Gleiche sichtbare und tatsächliche Mischung, ohne Beschwörung.
+	welt.setze_mischung(0, {"fussvolk": 0.6, "schnelle": 0.08, "fernkampf": 0.08,
+			"belagerung": 0.08, "unterstuetzung": 0.08, "flieger": 0.08})
 	var faktor: float = welt.fuerst.druckfaktor(welt)
 	var grunddruck: float = welt.grunddruck()
 	var tagesverlust: float = welt.front.verlust(welt.front.druck(abschnitt, grunddruck, faktor),
@@ -219,7 +253,7 @@ func _teste_prognose_horizont() -> void:
 func _teste_arten_und_sicht() -> void:
 	var welt: Welt = _neue_welt()
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
-	welt.setze_mischung(0, {"fussvolk": 0.6, "schnelle": 0.2, "fernkampf": 0.2, "belagerung": 0.0})
+	welt.setze_mischung(0, {"fussvolk": 0.6, "schnelle": 0.2, "fernkampf": 0.2, "belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
 	abschnitt.aufmarsch = 76.0
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	var namen: bool = true
@@ -242,19 +276,19 @@ func _teste_arten_und_sicht() -> void:
 	var genau: float = welt.front.tage_bis_fall(abschnitt, welt.grunddruck(), 1.0, true)
 	abschnitt.aufmarsch = 84.0
 	abschnitt.portale = 2
-	welt.setze_mischung(0, {"fussvolk": 0.9, "schnelle": 0.05, "fernkampf": 0.05, "belagerung": 0.0})
+	welt.setze_mischung(0, {"fussvolk": 0.9, "schnelle": 0.05, "fernkampf": 0.05, "belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
 	schirm.aktualisiere()
 	pruefe(_knopf(schirm, "Trupp_A1L1_reiter") == null and _lage(schirm, 0) == lage
 			and _text(schirm, "Prognose0") == prognose and _prognose_stimmt(schirm, 0) and not lage.contains("Portale")
 			and welt.front.tage_bis_fall(abschnitt, welt.grunddruck(), 1.0, true) < genau,
 			"Gleiche Sicht ergibt dieselbe Prognose und Anzeige, auch mit zwei Portalen und anderer genauer Mischung")
-	welt.setze_mischung(0, {"fussvolk": 0.2, "schnelle": 0.2, "fernkampf": 0.6, "belagerung": 0.0})
+	welt.setze_mischung(0, {"fussvolk": 0.2, "schnelle": 0.2, "fernkampf": 0.6, "belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
 	schirm.aktualisiere()
 	pruefe(_lage(schirm, 0) == "Vor allem Hexer · Heer etwa 80" and _prognose_stimmt(schirm, 0),
 			"Eine andere Leitrolle steht im Bild")
 	# Auch vor den Linien der Kirche: Leitrolle und auf zehn gerundete Größe, nie die genaue Mischung.
 	welt.front.abschnitte[2].aufmarsch = 57.0
-	welt.setze_mischung(2, {"fussvolk": 0.55, "schnelle": 0.25, "fernkampf": 0.2, "belagerung": 0.0})
+	welt.setze_mischung(2, {"fussvolk": 0.55, "schnelle": 0.25, "fernkampf": 0.2, "belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
 	schirm.aktualisiere()
 	var kirche: String = _lage(schirm, 2)
 	welt.front.abschnitte[2].zustand -= 10.0
@@ -345,13 +379,33 @@ func _teste_marken() -> void:
 		var knopf: Button = _knopf(schirm, "Ort_" + ort)
 		var marke := schirm._karte.find_child("Marke_" + ort, true, false) as TextureRect
 		var benannt: bool = _text(schirm, "Wert_" + ort) == ort
-		var mit_marke: bool = ort not in SimWerte.KIRCHENSIEDLUNGEN or ort == SimWerte.KIRCHENDORF
-		pruefe(knopf != null and benannt and (not mit_marke or (marke != null and marke.texture != null and knopf.is_ancestor_of(marke)))
+		var bild: String = SimWerte.DORF if ort == SimWerte.KIRCHENDORF else ort
+		pruefe(knopf != null and benannt and marke != null and marke.texture != null
+				and marke.texture == schirm._karte.bilder[bild] and knopf.is_ancestor_of(marke)
 				and knopf.position.y > _knopf(schirm, "Ort_" + SimWerte.SIEDLUNGEN[ort]).position.y
 				and schirm._karte.get_global_rect().encloses(knopf.get_global_rect()),
 				"%s steht hinter der zugehörigen Linie" % ort)
+		pruefe(_ort_passt(knopf), "Marke und Beschriftung passen in das sichtbare Feld von " + ort)
+		_druecke(schirm, "Ort_" + ort)
+		var stand: String = "Kirche · Gesinnung 35" if ort in SimWerte.KIRCHENSIEDLUNGEN else "Held · Gesinnung 100"
+		pruefe(_text(schirm, "OrtTitel") == "%s hinter %s" % [ort, SimWerte.SIEDLUNGEN[ort]]
+				and _text(schirm, "Besitz_" + ort) == stand and _text(schirm, "OrtSiedlung").begins_with(stand)
+				and _text(schirm, "OrtSiedlung").contains("Gewinnschwelle 50")
+				and not _knopf(schirm, "MauerBauen").is_visible_in_tree() and _text(schirm, "Meldung").is_empty(),
+				"%s öffnet die eigene Ortstafel mit Besitz, Gesinnung und Gewinnschwelle" % ort)
+	var arten: Dictionary[String, String] = {"Kloster": "Priester", "Magierschule": "Magier", "Greifenhorst": "Greifenreiter"}
+	for ort in arten:
+		_druecke(schirm, "Ort_" + ort)
+		pruefe(_text(schirm, "OrtSiedlung").contains("Nach Gewinn lieferbar: " + arten[ort])
+				and _text(schirm, "OrtSiedlung").contains("0 Versorgung/Tag"), "Angebot nach Gewinn von " + ort)
 	pruefe(_text(schirm, "Ertrag_Dorf") == "4 Versorgung/Tag" and _text(schirm, "Ertrag_Stadt") == "8 Versorgung/Tag"
 			and _text(schirm, "Ertrag_Gestüt") == "Reiter", "Die Karte nennt Tageserträge und Reiter")
+	welt.front.abschnitte[2].gesinnung = 49.99
+	schirm.aktualisiere()
+	await process_frame
+	await process_frame
+	pruefe(_ort_passt(_knopf(schirm, "Ort_Magierschule")) and _text(schirm, "Besitz_Magierschule") == "Kirche · Gesinnung <50",
+			"Die Anzeige rundet eine fast erreichte Gewinnschwelle nicht zum Gewinn auf")
 	_druecke(schirm, "Trupp_A1L1_soldaten")
 	_druecke(schirm, "Ort_Dorf")
 	_druecke(schirm, "Ziehen")
@@ -362,15 +416,162 @@ func _teste_marken() -> void:
 	schirm.aktualisiere()
 	pruefe(_text(schirm, "Ertrag_Dorf") == "2,8 Versorgung/Tag" and _text(schirm, "Ertrag_Stadt") == "5,6 Versorgung/Tag",
 			"Die Karte zeigt die Kürzung bei Misstrauen")
+	for art in welt.front.arten:
+		if art != SimWerte.GREIFENREITER:
+			welt.front.stelle_auf("Dorf", 100.0, art)
+	schirm.aktualisiere()
+	await process_frame
+	await process_frame
+	pruefe(_ort_passt(_knopf(schirm, "Ort_Dorf")) and _knopf(schirm, "Trupp_Dorf_reiter").tooltip_text.contains("Stärke"),
+			"Auch mit allen Bodenarten und dreistelliger Stärke bleiben die Dorfmarken im Feld")
 	var pfad: String = "res://assets/marken/fehlt_t63.png"
 	werte.marken["reiter"] = pfad
 	werte.marken["Stadt"] = "res://assets/marken/fehlt_t66.png"
+	for ort in arten:
+		werte.marken[ort] = "res://assets/marken/fehlt_t95_%s.png" % ort
 	schirm = await _neuer_schirm(welt, werte)
+	for ort in arten:
+		_druecke(schirm, "Ort_" + ort)
+		var marke := schirm._karte.find_child("Marke_" + ort, true, false) as TextureRect
+		pruefe(_text(schirm, "Meldung").contains(werte.marken[ort]) and marke.texture != null
+				and _text(schirm, "OrtTitel").begins_with(ort), "Fehlendes Bild mit Pfad und bedienbarer Grundform für " + ort)
 	_druecke(schirm, "TagBeenden")
 	pruefe(_text(schirm, "Meldung").contains(pfad) and _knopf(schirm, "Trupp_A1L1_reiter").icon != null
 			and _text(schirm, "Meldung").contains(werte.marken["Stadt"])
 			and (schirm.find_child("Marke_Stadt", true, false) as TextureRect).texture != null,
 			"Ein fehlendes Bild wird mit Pfad gemeldet, die Marke bleibt benutzbar")
+	welt = _welt_mit_mauer()
+	welt.setze_mischung(0, {"fussvolk": 0.3, "schnelle": 0.0, "fernkampf": 0.0,
+			"belagerung": 0.7, "unterstuetzung": 0.0, "flieger": 0.0})
+	welt.front.stellungen["A1L1"].stufe = 1
+	welt.front.stellungen["A1L1"].zustand = 90.0
+	welt.front.stelle_auf("A1L1", 12.0, SimWerte.KATAPULTE)
+	werte = _ohne_bilder()
+	for fehlt: bool in [false, true]:
+		var marken: Array[String] = [SimWerte.KATAPULTE, "stellung", "belagerung"]
+		if fehlt:
+			for art in marken:
+				werte.marken[art] = "res://assets/marken/fehlt_t96_%s.png" % art
+		schirm = await _neuer_schirm(welt, werte)
+		await process_frame
+		await process_frame
+		var linie: Button = _knopf(schirm, "Ort_A1L1")
+		var heer: Button = _knopf(schirm, "Ort_Aufmarsch1")
+		var stellung := linie.find_child("Marke_stellung", true, false) as TextureRect
+		var daemon := heer.find_child("Marke_belagerung", true, false) as TextureRect
+		var katapult: Button = _knopf(schirm, "Trupp_A1L1_katapulte")
+		var meldung: String = _text(schirm, "Meldung")
+		for art in marken:
+			pruefe(meldung.contains(werte.marken[art]) if fehlt else meldung.is_empty(),
+					"Grundform %s mit passender Meldung bei fehlendem Pfad" % art)
+		pruefe(stellung != null and stellung.texture == schirm._karte.bilder["stellung"]
+				and daemon != null and daemon.texture == schirm._karte.bilder["belagerung"]
+				and katapult.icon == schirm._karte.bilder[SimWerte.KATAPULTE]
+				and _knopf(schirm, "StellungPlatz0").icon == katapult.icon
+				and _text(schirm, "OrtHeer").contains("Belagerungsdämonen")
+				and (heer.find_child("Wert_belagerung", true, false) as Label).text.contains("Belagerungsdämonen"),
+				"Karte und Ortstafel zeigen Stellung, Katapult und führende Belagerungsdämonen")
+		for feld: Button in [linie, heer]:
+			pruefe(_ort_passt(feld), "Beschriftung und Marken passen in %s" % feld.name)
+		_druecke(schirm, "Trupp_A1L1_katapulte")
+		pruefe(_gewaehlt(schirm, "Auswahl").contains("Geschützstellung"), "Das Katapult auf der Stellung bleibt wählbar")
+	welt = _welt_mit_mauer()
+	welt.front.trupps.clear()
+	welt.front.mauern["A1L1"].besatzung.clear()
+	welt.front.stelle_auf("A1L1", 10.25, SimWerte.MAGIER)
+	welt.front.stelle_auf("A1L1", 11.5, SimWerte.PRIESTER)
+	welt.setze_mischung(0, {"fussvolk": 0.3, "schnelle": 0.0, "fernkampf": 0.0,
+			"belagerung": 0.0, "unterstuetzung": 0.7, "flieger": 0.0})
+	welt.front.oeffne_durchbruch(welt.front.abschnitte[0], true)
+	werte = _ohne_bilder()
+	for fehlt: bool in [false, true]:
+		var marken: Array[String] = [SimWerte.MAGIER, SimWerte.PRIESTER, "unterstuetzung"]
+		if fehlt:
+			for art in marken:
+				werte.marken[art] = "res://assets/marken/fehlt_t97_%s.png" % art
+		schirm = await _neuer_schirm(welt, werte)
+		await process_frame
+		await process_frame
+		var heer: Button = _knopf(schirm, "Ort_Aufmarsch1")
+		var daemon := heer.find_child("Marke_unterstuetzung", true, false) as TextureRect
+		pruefe(daemon != null and daemon.texture == schirm._karte.bilder["unterstuetzung"]
+				and _lage(schirm, 0).begins_with("Vor allem Beschwörer") and _ort_passt(heer)
+				and _ort_passt(_knopf(schirm, "Ort_A1L1")), "Beschwörer und Gegenmittel passen auch bei Durchbruch ins Feld")
+		pruefe(_gegenmittel_auf_karte(schirm, 1) == "Reiter ins Feld stellen",
+				"Ohne Reiter im Feld nennt die Karte bei führenden Beschwörern das Gegenmittel")
+		for art in marken:
+			var bild: Texture2D = schirm._karte.bilder[art]
+			var meldung: String = _text(schirm, "Meldung")
+			pruefe(bild != null and (meldung.contains(werte.marken[art]) if fehlt else meldung.is_empty()),
+					"Grundform und Meldung zum Bildpfad von " + art)
+			if art == "unterstuetzung":
+				continue
+			var knoten: String = "Trupp_A1L1_" + art
+			var platz: Button = _knopf(schirm, "Platz%d" % marken.find(art))
+			_druecke(schirm, knoten)
+			pruefe(_knopf(schirm, knoten).icon == bild and platz.icon == bild
+					and platz.text == ("10,25" if art == SimWerte.MAGIER else "11,5")
+					and _gewaehlt(schirm, "Auswahl").contains(StrategieTeil.ARTEN_NAMEN[art]),
+					"Karte und Mauer zeigen die wählbare Marke und die Stärke von " + art)
+	welt = _welt_mit_mauer()
+	welt.setze_mischung(0, {"fussvolk": 0.3, "schnelle": 0.0, "fernkampf": 0.0,
+			"belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.7})
+	welt.front.tuerme["A1L1"].stufe = 1
+	welt.front.tuerme["A1L1"].zustand = 100.0
+	welt.front.stelle_auf("A1L1", 12.0, SimWerte.GREIFENREITER)
+	werte = _ohne_bilder()
+	for fehlt: bool in [false, true]:
+		var marken: Array[String] = [SimWerte.GREIFENREITER, "turm", "flieger"]
+		if fehlt:
+			for art in marken:
+				werte.marken[art] = "res://assets/marken/fehlt_t98_%s.png" % art
+		schirm = await _neuer_schirm(welt, werte)
+		await process_frame
+		for art in marken:
+			var meldung: String = _text(schirm, "Meldung")
+			pruefe(schirm._karte.bilder[art] != null and (meldung.contains(werte.marken[art]) if fehlt else meldung.is_empty()),
+					"Grundform und Meldung zum Bildpfad von " + art)
+		var linie: Button = _knopf(schirm, "Ort_A1L1")
+		var heer: Button = _knopf(schirm, "Ort_Aufmarsch1")
+		var turm := linie.find_child("Marke_turm", true, false) as TextureRect
+		var daemon := heer.find_child("Marke_flieger", true, false) as TextureRect
+		var greif: Button = _knopf(schirm, "Trupp_A1L1_greifenreiter")
+		pruefe(turm.texture == schirm._karte.bilder["turm"] and _knopf(schirm, "TurmBauen").icon == turm.texture
+				and daemon.texture == schirm._karte.bilder["flieger"] and _lage(schirm, 0).begins_with("Vor allem Flugdämonen")
+				and greif.icon == schirm._karte.bilder[SimWerte.GREIFENREITER] and _knopf(schirm, "TurmPlatz0").icon == greif.icon
+				and _ort_passt(heer) and _ort_passt(linie), "Turm, Greifenreiter und Flugdämonen auf Karte und Tafel")
+		_druecke(schirm, "Trupp_A1L1_greifenreiter")
+		pruefe(_gewaehlt(schirm, "Auswahl").ends_with(" · Turm"), "Der Greifenreiter auf dem Turm bleibt wählbar")
+	welt = _welt_mit_mauer()
+	welt.front.legende.ankommen("A1L1")
+	welt.front.legendenfunde = 1
+	welt.front.befreie_offizier().ankommen("A1L1")
+	werte = _ohne_bilder()
+	for fehlt: bool in [false, true]:
+		if fehlt:
+			werte.marken["legende"] = "res://assets/marken/fehlt_t99_legende.png"
+		schirm = await _neuer_schirm(welt, werte)
+		await process_frame
+		await process_frame
+		var bild: Texture2D = schirm._karte.bilder["legende"]
+		var meldung: String = _text(schirm, "Meldung")
+		var marke: Button = _knopf(schirm, "Legende_Alva")
+		pruefe(bild != null and (meldung.contains(werte.marken["legende"]) if fehlt else meldung.is_empty()),
+				"Grundform und Meldung zum Bildpfad der Legende")
+		pruefe(marke != null and marke.icon == bild and marke.text == SimWerte.LEGENDE and _knopf(schirm, "Ort_A1L1").is_ancestor_of(marke)
+				and _knopf(schirm, "Offizier_1") != null and _ort_passt(_knopf(schirm, "Ort_A1L1"))
+				and _knopf(schirm, "Geist_Alva").icon == bild,
+				"Karte und Geisteransicht zeigen die Legende mit Name und Marke neben Mauer und Offizier")
+		_druecke(schirm, "Legende_Alva")
+		pruefe(_text(schirm, "Vorschau").begins_with("Alva · Start A1L1"), "Die Marke der Legende bleibt wählbar")
+	for bau: Front.Befestigung in [welt.front.stellungen["A1L1"], welt.front.tuerme["A1L1"]]:
+		bau.stufe = 1
+		bau.zustand = 100.0
+	schirm = await _neuer_schirm(welt, werte)
+	await process_frame
+	await process_frame
+	pruefe(_knopf(schirm, "Legende_Alva") != null and _knopf(schirm, "Legende_Alva").text == SimWerte.LEGENDE
+			and _ort_passt(_knopf(schirm, "Ort_A1L1")), "Auch mit allen Befestigungen und Offizier passt die Legende mit Namen ins Feld")
 	var ohne := SimWerte.new()
 	ohne.siedlungen = false
 	schirm = await _neuer_schirm(Welt.new(ohne, 3, "mittel", Welt.OHNE_BOT, 0))
@@ -378,8 +579,62 @@ func _teste_marken() -> void:
 			"Bei abgeschalteten Siedlungen entfallen die Marken und die Wahl der Herkunft")
 
 
-## Der Kartenstand aus T69 zeigt jede der elf Marken in Kartengröße, mit den Pfaden
-## aus den Werten. Eingetragene Bilder laden fehlerfrei, ein fehlendes steht mit Pfad im Bild.
+## Im Kopfmodus kann der sichtbare Bereich höher als die eingestellte Spielgröße sein.
+func _ort_passt(knopf: Button) -> bool:
+	var spielgroesse := Rect2(Vector2.ZERO, Vector2(root.content_scale_size))
+	var feld: Rect2 = knopf.get_global_rect()
+	if not knopf.is_visible_in_tree() or not spielgroesse.encloses(feld):
+		return false
+	for kind: Control in knopf.find_children("*", "Control", true, false):
+		if not feld.encloses(kind.get_global_rect()):
+			return false
+	return true
+
+
+## Fehlen alle eingetragenen Bilder, wie im Klon ohne Assets, bleibt die Karte in Spielgröße bedienbar.
+## Die Meldung behält die Höhe der Kopfzeile, alle Pfade bleiben über die Bildlaufleiste erreichbar.
+func _teste_fehlende_bilder() -> void:
+	var werte := StrategieWerte.new()
+	for art in werte.marken:
+		if not werte.marken[art].is_empty():
+			werte.marken[art] = "res://assets/marken/fehlt_%s.png" % art
+	var welt: Welt = _neue_welt()
+	var schirm: StrategieTeil = await _neuer_schirm(welt, werte)
+	await process_frame
+	await process_frame
+	var spielgroesse := Rect2(Vector2.ZERO, Vector2(root.content_scale_size))
+	var pfade: int = 0
+	for art in werte.marken:
+		if not werte.marken[art].is_empty() and _text(schirm, "Meldung").contains(werte.marken[art]):
+			pfade += 1
+	var bereich := schirm.find_child("Meldungen", true, false) as ScrollContainer
+	var leiste: VScrollBar = bereich.get_v_scroll_bar()
+	pruefe(pfade == 24 and spielgroesse.encloses(bereich.get_global_rect()) and leiste.visible
+			and leiste.max_value >= (schirm.find_child("Meldung", true, false) as Control).size.y,
+			"Alle 24 fehlenden Pfade stehen in der Meldung und bleiben über die Bildlaufleiste erreichbar")
+	var ausserhalb: PackedStringArray = []
+	for knopf: Button in schirm.find_children("Ort_*", "Button", true, false):
+		if not _ort_passt(knopf) or knopf.disabled:
+			ausserhalb.append(knopf.name)
+	pruefe(ausserhalb.is_empty(), "Ohne Bilder liegen alle Orte bedienbar im Spielbereich: %s" % ", ".join(ausserhalb))
+	for ort: String in [SimWerte.DORF, SimWerte.KIRCHENDORF]:
+		_druecke(schirm, "Ort_" + ort)
+		pruefe(_text(schirm, "OrtTitel") == "%s hinter %s" % [ort, SimWerte.SIEDLUNGEN[ort]],
+				"Ohne Bilder bleibt %s getrennt wählbar" % ort)
+	# Der Kopfmodus kann höher als die Spielgröße sein und schiebt untere Knöpfe nach unten.
+	# Passt die Mindestgröße des Bildschirms, liegt in Spielgröße alles im Bild.
+	await process_frame
+	await process_frame
+	var tag_beenden: Button = _knopf(schirm, "TagBeenden")
+	var tag: int = welt.tag
+	var bedienbar: bool = (tag_beenden.is_visible_in_tree() and not tag_beenden.disabled
+			and schirm.get_combined_minimum_size().y <= spielgroesse.size.y
+			and schirm.get_global_rect().encloses(tag_beenden.get_global_rect()))
+	_druecke(schirm, "TagBeenden")
+	pruefe(bedienbar and welt.tag == tag + 1, "Ohne Bilder passt der Bildschirm in die Spielgröße, „Tag beenden“ beendet den Tag")
+
+
+## Beide Lagen der Probe verwenden die echten Pfade, auch im Klon ohne Assets.
 func _teste_markenprobe() -> void:
 	if current_scene != null:
 		current_scene.queue_free()
@@ -387,18 +642,68 @@ func _teste_markenprobe() -> void:
 	var probe: Node = (load("res://spiel/marken_probe.tscn") as PackedScene).instantiate()
 	root.add_child(probe)
 	current_scene = probe
-	await process_frame
-	var schirm := probe.get_child(0) as StrategieTeil
-	var karte: Frontkarte = schirm._karte
-	var knoten: Dictionary[String, String] = {
-		"soldaten": "Trupp_A1L1_soldaten", "bogenschuetzen": "Trupp_A1L1_bogenschuetzen", "reiter": "Trupp_A1L1_reiter",
-		"fussvolk": "Marke_fussvolk", "schnelle": "Marke_schnelle", "fernkampf": "Marke_fernkampf",
-		"mauer": "Marke_mauer", "offizier": "Offizier_1",
-		SimWerte.DORF: "Marke_Dorf", SimWerte.STADT: "Marke_Stadt", SimWerte.GESTUET: "Marke_Gestüt",
-	}
+	var leitrollen: Array[String] = []
 	var fehlend: PackedStringArray = []
+	var gezeigt: Array[String] = []
+	for lage in 2:
+		await process_frame
+		await process_frame
+		var schirm := probe.get_child(0) as StrategieTeil
+		var knoten: Dictionary[String, String] = {
+			"soldaten": "Trupp_A1L1_soldaten", "bogenschuetzen": "Trupp_A1L1_bogenschuetzen", "reiter": "Trupp_A1L1_reiter",
+			SimWerte.KATAPULTE: "Trupp_A2L1_katapulte", SimWerte.PRIESTER: "Trupp_A2L1_priester",
+			SimWerte.GREIFENREITER: "Trupp_A3L1_greifenreiter", SimWerte.MAGIER: "Trupp_A3L1_magier",
+			"mauer": "Marke_mauer", "stellung": "Marke_stellung", "turm": "Marke_turm",
+			"offizier": "Offizier_1", "legende": "Legende_Alva",
+		}
+		for ort in SimWerte.SIEDLUNGEN:
+			if ort != SimWerte.KIRCHENDORF:
+				knoten[ort] = "Marke_" + ort
+		for abschnitt in schirm.welt.front.abschnitte:
+			var rolle: String = schirm.welt.front.sicht(abschnitt).leitrolle
+			leitrollen.append(rolle)
+			knoten[rolle] = "Marke_" + rolle
+			var heer: Button = _knopf(schirm, "Ort_" + abschnitt.aufmarschraum)
+			pruefe(_ort_passt(heer) and heer.find_child(knoten[rolle], true, false) != null
+					and _lage(schirm, abschnitt.nummer).begins_with("Vor allem " + StrategieTeil.DAEMONEN_NAMEN[rolle]),
+					"Lage %d zeigt %s als Leitrolle in %s" % [lage + 1, rolle, abschnitt.aufmarschraum])
+		_pruefe_kartenmarken(schirm, knoten, fehlend)
+		for art in knoten:
+			if art not in gezeigt:
+				gezeigt.append(art)
+		for ort: String in ["A1L1", "A2L1", "A3L1", SimWerte.BASIS]:
+			pruefe(_ort_passt(_knopf(schirm, "Ort_" + ort)), "Alle Marken passen ins Feld " + ort)
+		for ort: String in [SimWerte.DORF, SimWerte.KIRCHENDORF]:
+			var dorf: Button = _knopf(schirm, "Ort_" + ort)
+			var marke := dorf.find_child("Marke_" + ort, true, false) as TextureRect
+			_druecke(schirm, dorf.name)
+			pruefe(_ort_passt(dorf) and not dorf.disabled and marke.texture == schirm._karte.bilder[SimWerte.DORF]
+					and _text(schirm, "OrtTitel") == "%s hinter %s" % [ort, SimWerte.SIEDLUNGEN[ort]],
+					"%s hat die Dorfmarke und bleibt getrennt wählbar" % ort)
+		_druecke(schirm, "LageWechseln")
+	leitrollen.sort()
+	var erwartet: Array[String] = SimWerte.ROLLEN.duplicate()
+	erwartet.sort()
+	pruefe(leitrollen == erwartet, "Jede der sechs Dämonenarten führt genau einmal")
+	# Nur die Trupps der Kirche haben keine eigene Marke.
+	var marken: Array[String] = []
+	for art in StrategieWerte.new().marken:
+		if art != "kirche":
+			marken.append(art)
+	marken.sort()
+	gezeigt.sort()
+	pruefe(marken.size() == 24 and gezeigt == marken, "Beide Lagen zeigen zusammen alle 24 Markentypen")
+	await process_frame
+	pruefe(_lage(probe.get_child(0) as StrategieTeil, 0).begins_with("Vor allem Brecher"), "Zurück zu Lage 1")
+	if not fehlend.is_empty():
+		print("  --      %d Bilder der Marken fehlen (%s), ihr Laden ist nur mit Assets prüfbar" % [
+				fehlend.size(), ", ".join(fehlend)])
+
+
+func _pruefe_kartenmarken(schirm: StrategieTeil, knoten: Dictionary[String, String], fehlend: PackedStringArray) -> void:
+	var karte: Frontkarte = schirm._karte
 	for art in knoten:
-		var marke: Node = karte.find_child(knoten[art], true, false)
+		var marke := karte.find_child(knoten[art], true, false) as Control
 		var bild: Texture2D
 		var breite: float = 0.0
 		if marke is Button:
@@ -407,21 +712,23 @@ func _teste_markenprobe() -> void:
 		elif marke is TextureRect:
 			bild = (marke as TextureRect).texture
 			breite = (marke as TextureRect).custom_minimum_size.x
-		pruefe(bild != null and bild == karte.bilder[art] and breite == 22.0
-				and karte.get_global_rect().encloses((marke as Control).get_global_rect()),
+		# Der Gegenhinweis unter den Beschwörern löst die kompakte Darstellung im Vorfeld aus.
+		var sollbreite: float = 16.0 if art == "unterstuetzung" else 22.0
+		pruefe(bild != null and bild == karte.bilder[art] and breite == sollbreite
+				and marke.is_visible_in_tree() and karte.get_global_rect().encloses(marke.get_global_rect())
+				and Rect2(Vector2.ZERO, Vector2(root.content_scale_size)).encloses(marke.get_global_rect()),
 				"Der Kartenstand zeigt die Marke %s in Kartengröße" % art)
 		var pfad: String = schirm.werte.marken[art]
 		if pfad.is_empty():
 			continue
-		if ResourceLoader.exists(pfad, "Texture2D"):
+		if FileAccess.file_exists(pfad) or ResourceLoader.exists(pfad, "Texture2D"):
 			pruefe(bild != null and bild.resource_path == pfad and not _text(schirm, "Meldung").contains(pfad),
 					"Das Bild der Marke %s lädt fehlerfrei" % art)
 		else:
-			fehlend.append(pfad)
-			pruefe(_text(schirm, "Meldung").contains(pfad), "Das fehlende Bild der Marke %s steht mit Pfad im Bild" % art)
-	if not fehlend.is_empty():
-		print("  --      %d Bilder der Marken fehlen (%s), ihr Laden ist nur mit Assets prüfbar" % [
-				fehlend.size(), ", ".join(fehlend)])
+			if pfad not in fehlend:
+				fehlend.append(pfad)
+			pruefe(bild != null and bild.resource_path.is_empty() and _text(schirm, "Meldung").contains(pfad),
+					"Bei fehlendem Bild für %s erscheinen Grundform und Pfad" % art)
 
 
 ## Die Wahl, die nächste Art der Produktion, ihr Preis, laufende Produktionen und der Abmarsch ohne Zuweisung.
@@ -650,8 +957,12 @@ func _teste_kirchendorf() -> void:
 	_waehle(schirm, "ProduktionArt", "Soldaten")
 	var liste := schirm.find_child("Herkunft", true, false) as OptionButton
 	var index: int = schirm._herkuenfte.find("Kirchendorf")
-	pruefe(index > 0 and liste.is_item_disabled(index) and _text(schirm, "Ertrag_Kirchendorf") == "Kirche",
+	pruefe(index > 0 and liste.is_item_disabled(index) and _text(schirm, "Besitz_Kirchendorf") == "Kirche · Gesinnung 49"
+			and _text(schirm, "Ertrag_Kirchendorf") == "0 Versorgung/Tag" and not liste.is_item_disabled(schirm._herkuenfte.find("Dorf")),
 			"Das Kirchendorf ist vor dem Gewinn keine wählbare Herkunft")
+	_waehle(schirm, "Herkunft", "Kirchendorf · Kirche")
+	pruefe(welt.produktion_herkunft.is_empty() and _text(schirm, "Meldung") == "Kirchendorf gehört der Kirche.",
+			"Eine erzwungene Wahl vor dem Gewinn zeigt den Sperrgrund und behält die Automatik")
 	_druecke(schirm, "TagBeenden")
 	await process_frame
 	var getrennt: bool = true
@@ -665,16 +976,24 @@ func _teste_kirchendorf() -> void:
 		var linie: String = SimWerte.SIEDLUNGEN[ort]
 		pruefe(karte._orte[ort].tooltip_text.contains("hinter " + linie), "Die Karte nennt die Linie von " + ort)
 		if ort in [SimWerte.KIRCHENDORF, SimWerte.MAGIERSCHULE]:
-			var oben: float = karte._orte["A1L2"].get_rect().end.y
-			var unten: float = karte._orte[ort].position.y
 			var mitte: Vector2 = karte._wegmitte(ort, linie)
-			var sichtbar: bool = mitte.y - 14 > oben and mitte.y + 14 < unten
-			for von: String in [ort, linie]:
-				var nach: String = ort if von == linie else linie
-				karte._marschmarke(von, nach, Trupp.new(von, 10.0), 1)
-				var marke := karte.get_child(-1) as TextureButton
-				sichtbar = sichtbar and marke.position.y > oben and marke.get_rect().end.y < unten
-			pruefe(sichtbar, "Wegzahl und Marschmarken liegen zwischen Linie 2 und " + ort)
+			pruefe(mitte.y - 14 > karte._orte["A1L2"].get_rect().end.y and mitte.y + 14 < karte._orte[ort].position.y,
+					"Die Wegzahl liegt zwischen Linie 2 und " + ort)
+		# Je Richtung höchstens eine Marke je Art, auf Platz 1 bis zur Zahl der Arten.
+		var marken: Array[Rect2] = []
+		var frei_von_orten: bool = true
+		for von: String in [ort, linie]:
+			var nach: String = ort if von == linie else linie
+			for platz in range(1, SimWerte.ARTEN.size() + 1):
+				karte._marschmarke(von, nach, Trupp.new(von, 10.0), platz)
+				var marke: Rect2 = (karte.get_child(-1) as TextureButton).get_rect()
+				frei_von_orten = frei_von_orten and Rect2(Vector2.ZERO, StrategieWerte.GROESSE).encloses(marke)
+				for anderer: Button in karte._orte.values():
+					frei_von_orten = frei_von_orten and not marke.intersects(anderer.get_rect())
+				for vorige in marken:
+					frei_von_orten = frei_von_orten and not marke.intersects(vorige)
+				marken.append(marke)
+		pruefe(frei_von_orten, "Marschmarken beider Richtungen zwischen %s und %s überdecken weder Orte noch einander" % [linie, ort])
 		var feld: Rect2 = _knopf(schirm, "Ort_" + ort).get_global_rect()
 		for anderer in schirm._karte._orte:
 			if ort != anderer:
@@ -694,20 +1013,159 @@ func _teste_kirchendorf() -> void:
 	_druecke(schirm, "Ort_Dorf")
 	var eigenes: String = _text(schirm, "Vorschau")
 	_druecke(schirm, "Ort_Kirchendorf")
-	pruefe(eigenes.contains("Dorf") and _text(schirm, "Vorschau").contains("Kirchendorf"),
+	pruefe(eigenes.contains("Dorf") and _text(schirm, "Vorschau").contains("Kirchendorf")
+			and _text(schirm, "OrtTitel") == "Kirchendorf hinter A2L1",
 			"Die Karte unterscheidet beide Marschziele")
 	welt.front.abschnitte[1].zustand = 0.01
 	_druecke(schirm, "TagBeenden")
 	pruefe(_text(schirm, "Kampfbericht").contains("Tag 4 · Kirchendorf: Siedlung hinter A2L1 verloren")
 			and _text(schirm, "Produktion").contains("abgebrochen, weil Kirchendorf verloren")
+			and _text(schirm, "OrtSiedlung").contains("Endgültig verloren")
 			and welt.abbrueche == ["Kirchendorf"] and welt.front.trupps[-1].ort == "Dorf" and liste.is_item_disabled(index),
 			"Das eigene Dorf liefert weiter, Verlust und Abbruch nennen nur das Kirchendorf")
+
+
+## Gleiche Verteidigung an jedem ruhigen Tag, ohne weitere Meldungen.
+func _welt_mit_kirchendorf() -> Welt:
+	var werte := SimWerte.new()
+	werte.konter = false
+	werte.aufmarsch_je_tag = 0.0
+	werte.kirche_schritt = 0.0
+	werte.verschleiss_truppen = 0.0
+	werte.durchbruch_chance = 0.0
+	var welt := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
+	for abschnitt in welt.front.abschnitte:
+		abschnitt.bevoelkerung = 0.0
+	welt.front.abschnitte[1].gesinnung = 49.0
+	welt.front.stelle_auf("A2L1", 20.0, SimWerte.SOLDATEN)
+	return welt
+
+
+func _lade_siedlungen(welt: Welt) -> Welt:
+	var pfad: String = "user://test_siedlungen_%d.spielstand" % OS.get_process_id()
+	var fehler: String = Spielstand.speichere(welt, pfad)
+	var stand: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+	for datei: String in [pfad, pfad + ".neu"]:
+		if FileAccess.file_exists(datei):
+			DirAccess.remove_absolute(datei)
+	pruefe(fehler.is_empty() and stand.fehler.is_empty() and stand.welt != null,
+			"Siedlungen gespeichert und geladen " + fehler + stand.fehler)
+	return stand.welt
+
+
+func _teste_gesinnung_nach_laden() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	welt.rueckhalt = 7.0
+	welt.beende_tag()
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var bericht: String = _text(schirm, "Kampfbericht")
+	pruefe(bericht.count("Siedlung gewonnen") == 2 and bericht.contains("Tag 1 · Kirchendorf: Siedlung gewonnen für 5,0 Rückhalt")
+			and bericht.contains("Tag 1 · Kloster: Siedlung gewonnen für 2,0 Rückhalt"),
+			"Jeder Gewinn nennt nach Laden einmal den tatsächlich gezahlten Rückhalt")
+	_waehle(schirm, "ProduktionArt", "Soldaten")
+	_waehle(schirm, "Herkunft", "Kirchendorf")
+	welt.versorgung = welt.werte.einheit_kosten
+	welt.trupps_in("A2L1")[0].staerke = 200.0
+	welt.werte.durchbruch_chance = 100.0
+	_druecke(schirm, "TagBeenden")
+	welt.werte.durchbruch_chance = 0.0
+	welt.trupps_in("A2L1")[0].staerke = 20.0
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	schirm = await _neuer_schirm(welt)
+	_druecke(schirm, "Ort_Kirchendorf")
+	pruefe(_text(schirm, "Besitz_Kirchendorf") == "Held · Gesinnung 49"
+			and _text(schirm, "Besitz_Kloster") == "Held · Gesinnung 49"
+			and _text(schirm, "Ertrag_Kirchendorf") == "1,37 Versorgung/Tag"
+			and _text(schirm, "Versorgung").contains("Kirchendorf 1,37")
+			and _text(schirm, "OrtSiedlung").contains("Lieferbar: Soldaten, Bogenschützen")
+			and _gewaehlt(schirm, "Herkunft") == "Kirchendorf" and _text(schirm, "Produktion").contains("Soldaten (Kirchendorf")
+			and _text(schirm, "Kampfbericht").contains("Kirchendorf, Kloster · Schutz +4,0 · 0 Menschen zusätzlich gerettet (+0,0) · 1 neuer Durchbruch (-5,0) · Tagesbilanz -1,0"),
+			"Bei 49 bleiben Besitz und Auftrag nach Laden, der Ertrag enthält die Kürzung der Kirche")
+	_druecke(schirm, "TagBeenden")
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	schirm = await _neuer_schirm(welt)
+	_druecke(schirm, "Ort_Kirchendorf")
+	pruefe(welt.bericht.is_empty() and _text(schirm, "Kampfbericht").begins_with("Keine neuen Ereignisse")
+			and _text(schirm, "Besitz_Kirchendorf") == "Held · Gesinnung 50"
+			and _text(schirm, "OrtSiedlung").begins_with("Held · Gesinnung 50 · 1,4 Versorgung/Tag")
+			and _text(schirm, "Ertrag_Kirchendorf") == "1,4 Versorgung/Tag" and _gewaehlt(schirm, "Herkunft") == "Kirchendorf",
+			"Der ruhige Tag und Laden zeigen den aktuellen Ertrag ohne zweiten Gewinn")
+	welt.erz = 100.0
+	_waehle(schirm, "ProduktionArt", "Priester")
+	_waehle(schirm, "Herkunft", "Kloster")
+	pruefe(welt.produktion_herkunft == "Kloster" and welt.naechstes_angebot().art == SimWerte.PRIESTER,
+			"Das gewonnene Kloster ist für Priester wählbar")
+	welt = _welt_mit_kirchendorf()
+	welt.rueckhalt = 0.02
+	welt.beende_tag()
+	schirm = await _neuer_schirm(welt)
+	bericht = _text(schirm, "Kampfbericht")
+	pruefe(bericht.contains("Kirchendorf: Siedlung gewonnen für unter 0,1 Rückhalt")
+			and bericht.contains("Kloster: Siedlung gewonnen für 0,0 Rückhalt"),
+			"Der Bericht unterscheidet den letzten Rest Rückhalt vom kostenlosen Gewinn")
+
+
+func _teste_rettung_beim_folgesturm() -> void:
+	var welt: Welt = _neue_welt()
+	var linie: Front.Abschnitt = welt.front.abschnitte[1]
+	linie.gesinnung = 0.5
+	linie.bevoelkerung = 1000.0 / (1.0 - welt.werte.durchbruch_verschleppt)
+	linie.aufmarsch = welt.werte.aufmarsch_max
+	welt.front.oeffne_durchbruch(linie, true)
+	var fehler: String = welt.fuehre_aus(Option.new("verteidigen", 1), Welt.Ausgang.new("erfolg"))
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var bericht: String = _text(schirm, "Kampfbericht")
+	pruefe(fehler.is_empty() and bericht.contains("Tag 1 · A2L1: Sturm") and bericht.contains(
+			"Tag 1 · A2L1: Gesinnung · Kirchendorf, Kloster · Schutz +0,0 · 80 Menschen zusätzlich gerettet (+4,0) · 1 neuer Durchbruch (-5,0) · Tagesbilanz -0,5"),
+			"Verteidigung und Folgesturm zeigen nach Laden beide Ursachen und die begrenzte Bilanz")
+
+
+func _teste_herkunft_nach_endkampf() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	welt.werte.profile["mittel"].endkampf = 1.0
+	welt.front.abschnitte[0].zustand = 0.01
+	welt.beende_tag()
+	welt.erz = 10.0
+	welt.versorgung = welt.werte.einheit_kosten
+	welt.waehle_produktion("reiter", "A1L2", "Gestüt")
+	welt.beende_tag()
+	welt.front.abschnitte[0].zustand = 0.01
+	welt.beende_tag()
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_druecke(schirm, "Ort_Gestüt")
+	pruefe(welt.front.abschnitte[0].wiederhergestellt and _text(schirm, "OrtSiedlung").contains("Endgültig verloren")
+			and _gewaehlt(schirm, "Herkunft") == "Gestüt · verloren" and _gewaehlt(schirm, "ProduktionArt") == "Reiter"
+			and _text(schirm, "Produktion").contains("Produktion abgebrochen, weil Gestüt verloren ist.")
+			and _text(schirm, "Produktion").contains("pausiert. Gestüt ist verloren.")
+			and _text(schirm, "Kampfbericht").contains("Gestüt: Siedlung hinter A1L2 verloren"),
+			"Nach Endkampf und Laden sind Abbruch und Pause des Reiterauftrags sichtbar")
+	_waehle(schirm, "ProduktionArt", "Soldaten")
+	var liste := schirm.find_child("Herkunft", true, false) as OptionButton
+	var frei: bool = not liste.disabled and not liste.is_item_disabled(schirm._herkuenfte.find("Kirchendorf"))
+	_waehle(schirm, "Herkunft", "Kirchendorf")
+	pruefe(frei and welt.produktion_herkunft == "Kirchendorf" and _text(schirm, "Produktion").contains("Nächste Produktion: Soldaten"),
+			"Nach dem Endkampf kann das gehaltene Kirchendorf weiter produzieren")
 
 
 ## Der Kampfbericht nennt Konter mit der Differenz der Welt und leert sich an einem ruhigen Tag.
 func _teste_kampfbericht() -> void:
 	var kern := SimWerte.new()
 	kern.schalte_ab("belagerung")
+	kern.schalte_ab("magie")
+	kern.schalte_ab("flieger")
 	var welt := Welt.new(kern, 3, "mittel", Welt.OHNE_BOT, 0)
 	welt.werte.durchbruch_chance = 0.0
 	for trupp in welt.trupps_in("A1L1"):
@@ -715,6 +1173,11 @@ func _teste_kampfbericht() -> void:
 			welt.front.trupps.erase(trupp)
 	welt.setze_mischung(0, {"fussvolk": 0.6, "schnelle": 0.2, "fernkampf": 0.2})
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	pruefe(not _knopf(schirm, "WerkstattKaufen").is_visible_in_tree()
+			and not (schirm.find_child("KatapultAngebot", true, false) as Label).is_visible_in_tree(),
+			"Ohne Belagerung entfallen Werkstatt und Katapultangebot")
+	pruefe(not _label(schirm, "MagierAngebot").is_visible_in_tree() and not _label(schirm, "PriesterAngebot").is_visible_in_tree(),
+			"Ohne Magie entfallen die Angebote für Magier und Priester")
 	_druecke(schirm, "TagBeenden")
 	var vorteil: float = welt.bericht[0]["wert"] if not welt.bericht.is_empty() else 0.0
 	pruefe(welt.bericht.size() == 1 and vorteil > 0.0 and _text(schirm, "Kampfbericht")
@@ -736,7 +1199,9 @@ func _teste_kampfbericht() -> void:
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[2])
 	_druecke(schirm, "TagBeenden")
 	var verschleppt: String = _verschleppt_text(welt)
-	pruefe(_text(schirm, "Kampfbericht") == "Tag 4 · A2L1: Linie gefallen\nTag 4 · A2L1: Mauer der Stufe 2 zerstört\n"
+	pruefe(welt.bericht[0].get("bau") == "mauer" and _text(schirm, "Kampfbericht")
+			== "Tag 4 · A2L1: Mauer verliert vor Reparatur %s Zustandspunkte durch Brecher\n" % _zahl(welt.bericht[0]["wert"])
+			+ "Tag 4 · A2L1: Linie gefallen\nTag 4 · A2L1: Mauer der Stufe 2 zerstört\n"
 			+ "Tag 4 · Kirchendorf: Siedlung hinter A2L1 verloren\n%s" % verschleppt
 			and verschleppt.begins_with("Tag 4 · A3L1: ") and verschleppt.contains("\nTag 4 · A2L1: ") and verschleppt.ends_with("Menschen verschleppt"),
 			"Ein Fall nennt die verlorene Mauer, ein schon offener Durchbruch erscheint nicht erneut, am Ende stehen die Verschleppten je Linie")
@@ -885,13 +1350,739 @@ func _teste_rueckmarsch() -> void:
 			"Nach der Rückkehr entfallen Ankunftsanzeige und Marke am Halt")
 
 
+func _teste_werkstatt() -> void:
+	var welt: Welt = _neue_welt()
+	welt.erz = welt.werte.werkstatt_erz - 2.5
+	welt.versorgung = welt.werte.einheit_kosten
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var kauf: Button = _knopf(schirm, "WerkstattKaufen")
+	var arten := _knopf(schirm, "ProduktionArt") as OptionButton
+	var index: int = SimWerte.ARTEN.keys().find(SimWerte.KATAPULTE) + 1
+	var angebot: Welt.Angebot = welt.angebot(SimWerte.KATAPULTE)
+	pruefe(kauf.disabled and kauf.text.contains("10,0 Erz") and kauf.text.contains("Es fehlen 2,5 Erz")
+			and arten.is_item_disabled(index) and not angebot.sperrgrund.is_empty()
+			and _text(schirm, "KatapultAngebot").contains(angebot.sperrgrund)
+			and _text(schirm, "KatapultAngebot").contains("40,0 Versorgung · 5,0 Erz · 3 Tage"),
+			"Ohne Werkstatt sind Katapulte gesperrt, die Ansicht nennt Kosten, Fehlbetrag, Dauer und Sperrgrund")
+	for fall: Array in [[10.0 / 3.0, "6,7"], [welt.werte.werkstatt_erz - 0.02, "0,1"]]:
+		welt.erz = fall[0]
+		schirm.aktualisiere()
+		pruefe(kauf.disabled and kauf.text.ends_with("Es fehlen %s Erz" % fall[1]),
+				"Der Fehlbetrag steht aufgerundet mit einer Nachkommastelle: " + kauf.text)
+	welt.erz = welt.werte.werkstatt_erz
+	schirm.aktualisiere()
+	pruefe(not kauf.disabled, "Genau genug Erz gibt den Kauf frei")
+	_druecke(schirm, "WerkstattKaufen")
+	pruefe(welt.werkstatt and kauf.disabled and welt.erz == 0.0 and arten.is_item_disabled(index)
+			and _text(schirm, "KatapultAngebot").contains(welt.angebot(SimWerte.KATAPULTE).sperrgrund),
+			"Nach dem Kauf fehlt noch der Erzaufpreis")
+	welt.erz = 100.0
+	schirm.aktualisiere()
+	_druecke(schirm, "WerkstattKaufen")
+	pruefe(welt.erz == 100.0 and _text(schirm, "Meldung") == "Die Basis hat schon eine Werkstatt."
+			and not arten.is_item_disabled(index), "Kein zweiter Kauf, Katapulte sind wählbar")
+	_waehle(schirm, "ProduktionArt", "Katapulte")
+	_waehle(schirm, "Herkunft", "Basis")
+	_druecke(schirm, "StellungBauen")
+	_druecke(schirm, "TagBeenden")
+	pruefe(welt.produktion_herkunft == SimWerte.BASIS and _text(schirm, "Produktion").contains("Katapulte (Basis → A1L1)")
+			and welt.erz_katapulte == angebot.erz, "In der Werkstatt entsteht ein Katapult für die aktive Linie")
+	_waehle(schirm, "ProduktionArt", "Soldaten")
+	for tag in 8:
+		_druecke(schirm, "TagBeenden")
+	var stellung: Front.Befestigung = welt.front.stellungen["A1L1"]
+	pruefe(stellung.besatzung.size() == 1 and stellung.besatzung[0].art == SimWerte.KATAPULTE
+			and _text(schirm, "OrtStellung").contains("Plätze 1/1"), "Das produzierte Katapult bezieht nach dem Marsch die Stellung")
+	var a: Front.Abschnitt = welt.front.abschnitte[0]
+	a.aufmarsch = 150.0
+	var mauer: Front.Mauer = welt.front.mauern[a.ort]
+	mauer.stufe = 1
+	mauer.zustand = 0.02
+	welt.front.besetze(a.ort)
+	welt.setze_mischung(0, {"fussvolk": 0.3, "schnelle": 0.0, "fernkampf": 0.0,
+			"belagerung": 0.7, "unterstuetzung": 0.0, "flieger": 0.0})
+	_druecke(schirm, "TagBeenden")
+	var bericht: String = _text(schirm, "Kampfbericht")
+	var abzug: float = 0.0
+	var schaden: float = 0.0
+	for ereignis in welt.bericht:
+		if ereignis["ort"] == "A1L1" and ereignis["art"] == "beschuss":
+			abzug = ereignis["wert"]
+		if ereignis["ort"] == "A1L1" and ereignis.get("bau") == "stellung":
+			schaden = ereignis["wert"]
+	var beschuss: int = bericht.find("Tag 10 · A1L1: Beschuss senkt den Aufmarsch um " + _zahl(abzug))
+	pruefe(abzug > 0.0 and beschuss >= 0 and bericht.find("Tag 10 · A1L1: Sturm mit Druck") > beschuss,
+			"Der tatsächliche Beschuss steht vor dem Sturm")
+	pruefe(schaden > 0.0 and bericht.contains("Geschützstellung verliert vor Reparatur %s Zustandspunkte durch Brecher und Belagerungsdämonen" % _zahl(schaden))
+			and bericht.contains("Mauer verliert vor Reparatur unter 0,1 Zustandspunkte durch Brecher und Belagerungsdämonen")
+			and bericht.contains("Mauer der Stufe 1 zerstört"), "Jedes Gebäude nennt seinen Verlust und beide Ursachen")
+	welt.setze_mischung(0, {"fussvolk": 0.0, "schnelle": 1.0, "fernkampf": 0.0,
+			"belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
+	welt = _lade_siedlungen(welt)
+	if welt != null:
+		schirm = await _neuer_schirm(welt)
+		pruefe(_text(schirm, "Kampfbericht") == bericht and _knopf(schirm, "WerkstattKaufen").disabled,
+				"Nach Laden bleiben Bericht und Werkstatt erhalten")
+
+
+func _teste_stellung() -> void:
+	var welt: Welt = _welt_mit_mauer()
+	welt.front.abschnitte[0].aufmarsch = 0.0
+	welt.setze_mischung(0, {"fussvolk": 0.0, "schnelle": 1.0, "fernkampf": 0.0,
+			"belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	pruefe(_text(schirm, "OrtStellung").contains("Bau Stufe 1: 10 Erz, 2 Tage"), "Baukosten und Dauer vor dem Bau")
+	_druecke(schirm, "StellungBauen")
+	var vorher: Dictionary = Spielstand._daten(welt, null).duplicate(true)
+	_druecke(schirm, "StellungBauen")
+	pruefe(_text(schirm, "Meldung") == "Geschützstellung wird bereits gebaut."
+			and _text(schirm, "OrtStellung").contains("fertig in 2 Tagen") and Spielstand._daten(welt, null) == vorher,
+			"Abgelehnter Bau lässt Erz, Bau und Besatzung unverändert")
+	_druecke(schirm, "TagBeenden")
+	_druecke(schirm, "TagBeenden")
+	welt.front.stelle_auf("A1L1", 12.0, SimWerte.KATAPULTE)
+	welt.front.stelle_auf("A1L1", 9.0, SimWerte.KATAPULTE)
+	welt.front.mauern["A1L1"].zustand = 95.0
+	welt.front.stellungen["A1L1"].zustand = 85.0
+	welt.erz = 1.0
+	_druecke(schirm, "TagBeenden")
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	schirm = await _neuer_schirm(welt)
+	var mauer: Front.Mauer = welt.front.mauern["A1L1"]
+	var stellung: Front.Befestigung = welt.front.stellungen["A1L1"]
+	pruefe(welt.erz == 0.0 and mauer.zustand == 100.0 and stellung.zustand == 85.0
+			and _text(schirm, "OrtMauer").contains("Zustand 100,0") and _text(schirm, "OrtStellung").contains("Zustand 85,0")
+			and _knopf(schirm, "Reparatur").button_pressed, "Ein Erz repariert zuerst die Mauer, die Stellung bleibt nach Laden beschädigt")
+	vorher = Spielstand._daten(welt, null).duplicate(true)
+	for art: String in [SimWerte.REITER, SimWerte.SOLDATEN]:
+		_druecke(schirm, "Platz0")
+		_druecke(schirm, "StellungPlatz0")
+		_druecke(schirm, _ohne_platz_knopf(welt, art))
+		pruefe(_text(schirm, "Meldung") == "Auf die Geschützstellung dürfen nur anwesende Katapulte."
+				and Spielstand._daten(welt, null) == vorher, "Unveränderte Plätze und Meldung bei " + art)
+	var tausch: Trupp
+	for trupp in _ohne_platz(welt):
+		if trupp.art == SimWerte.KATAPULTE:
+			tausch = trupp
+	_druecke(schirm, "StellungPlatz0")
+	_druecke(schirm, _ohne_platz_knopf(welt, SimWerte.KATAPULTE))
+	_druecke(schirm, "Platz0")
+	_druecke(schirm, _ohne_platz_knopf(welt, SimWerte.SOLDATEN))
+	_druecke(schirm, "Reparatur")
+	_druecke(schirm, "HaltungReserve")
+	pruefe(stellung.besatzung == [tausch] and mauer.besatzung[0].art == SimWerte.SOLDATEN
+			and not mauer.reparatur and mauer.haltung == SimWerte.RESERVE, "Beide Plätze, Reparatur und Haltung sind nach Laden bedienbar")
+	welt.erz = 50.0
+	_druecke(schirm, "StellungBauen")
+	_druecke(schirm, "MauerBauen")
+	_druecke(schirm, "TagBeenden")
+	_druecke(schirm, "TagBeenden")
+	pruefe(stellung.stufe == 2 and mauer.stufe == 2 and stellung.zustand == 85.0
+			and _text(schirm, "OrtStellung").contains("Plätze 2/2"), "Beide Ausbauten laufen bei abgeschalteter Reparatur am selben Ort")
+	await _teste_volle_tafel_im_bild()
+	await _teste_beschwoerer_tafel_im_bild()
+
+
+## Im Kopfmodus ist das Fenster höher als die Spielgröße. Hier gilt das Fenster des Spiels.
+func _teste_volle_tafel_im_bild() -> void:
+	var fenster: Vector2i = root.size
+	root.size = Vector2i(root.content_scale_size)
+	var welt: Welt = _welt_mit_mauer()
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
+	welt.setze_mischung(0, {"fussvolk": 0.1, "schnelle": 0.0, "fernkampf": 0.0,
+			"belagerung": 0.7, "unterstuetzung": 0.1, "flieger": 0.1})
+	welt.setze_haltung("A1L1", SimWerte.RESERVE)
+	welt.front.oeffne_durchbruch(abschnitt, true)
+	abschnitt.sturm_tage = 3
+	abschnitt.sturm_druck = 120.0
+	welt.front.befreie_offizier().ankommen("A1L1")
+	welt.front.stellungen["A1L1"].stufe = 1
+	welt.front.stellungen["A1L1"].zustand = 90.0
+	welt.front.stelle_auf("A1L1", 12.0, SimWerte.KATAPULTE)
+	welt.front.tuerme["A1L1"].stufe = 2
+	welt.front.tuerme["A1L1"].zustand = 100.0
+	welt.front.stelle_auf("A1L1", 12.0, SimWerte.GREIFENREITER)
+	welt.front.stelle_auf(abschnitt.aufmarschraum, 12.0, SimWerte.GREIFENREITER)
+	welt.front.stelle_auf("A1L1", 12.0, SimWerte.MAGIER)
+	welt.front.stelle_auf("A1L1", 12.0, SimWerte.PRIESTER)
+	abschnitt.truppen_kirche = 100.0
+	welt.front.besetze("A1L1")
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_druecke(schirm, "StellungBauen")
+	_druecke(schirm, "StellungBauen")
+	await process_frame
+	await process_frame
+	var bild := Rect2(Vector2.ZERO, Vector2(root.content_scale_size))
+	pruefe(_text(schirm, "Meldung") == "Geschützstellung wird bereits gebaut."
+			and _text(schirm, "OrtHeer").contains("Sturm") and _text(schirm, "OrtHeer").contains("Durchbruch")
+			and _text(schirm, "OrtOffizier").begins_with("Offizier 1 führt")
+			and _ort_passt(_knopf(schirm, "Ort_A1L1")) and _ort_passt(_knopf(schirm, "Ort_Aufmarsch1"))
+			and bild.encloses(schirm.get_global_rect()),
+			"Mit Sturm, Durchbruch, Offizier und drei Gebäuden passt der Schirm in die Spielgröße")
+	for knoten: String in ["Kopf", "Meldung", "Ansicht", "OrtHeer", "OrtOffizier", "OrtMauer", "OrtStellung",
+			"MauerBauen", "StellungBauen", "OrtTurm", "TurmBauen", "Reparatur", "HaltungReserve", "Legende", "TagBeenden"]:
+		var feld := schirm.find_child(knoten, true, false) as Control
+		pruefe(feld.is_visible_in_tree() and bild.encloses(feld.get_global_rect()), "%s steht vollständig im Bild" % knoten)
+	root.size = fenster
+
+
+## Der Hinweis auf Beschwörung und Gegenmittel verlängert die Zeile zum Heer. Auch dann
+## passt die volle Ortstafel mit allen Angaben ins Fenster des Spiels.
+func _teste_beschwoerer_tafel_im_bild() -> void:
+	var fenster: Vector2i = root.size
+	root.size = Vector2i(root.content_scale_size)
+	var welt: Welt = _welt_mit_mauer()
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
+	welt.setze_mischung(0, {"fussvolk": 0.3, "schnelle": 0.0, "fernkampf": 0.0,
+			"belagerung": 0.0, "unterstuetzung": 0.7, "flieger": 0.0})
+	# Die Reiter stehen in Reserve, also droht die Beschwörung.
+	welt.setze_haltung("A1L1", SimWerte.RESERVE)
+	welt.front.oeffne_durchbruch(abschnitt, true)
+	abschnitt.sturm_tage = 3
+	abschnitt.sturm_druck = 120.0
+	welt.front.befreie_offizier().ankommen("A1L1")
+	for bau: Front.Befestigung in [welt.front.stellungen["A1L1"], welt.front.tuerme["A1L1"]]:
+		bau.stufe = 1
+		bau.zustand = 90.0
+	for art: String in [SimWerte.KATAPULTE, SimWerte.MAGIER, SimWerte.PRIESTER]:
+		welt.front.stelle_auf("A1L1", 12.0, art)
+	welt.front.besetze("A1L1")
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	await process_frame
+	await process_frame
+	var bild := Rect2(Vector2.ZERO, Vector2(root.content_scale_size))
+	var heer: String = _text(schirm, "OrtHeer")
+	pruefe(heer.contains("Beschwörung droht · Reiter ins Feld stellen") and heer.contains("Sturm") and heer.contains("Durchbruch")
+			and _text(schirm, "OrtOffizier").begins_with("Offizier 1 führt") and bild.encloses(schirm.get_global_rect()),
+			"Mit Beschwörern, Sturm, Durchbruch, Offizier und drei Gebäuden passt der Schirm in die Spielgröße")
+	for knoten: String in ["OrtHeer", "OrtOffizier", "OrtMauer", "OrtStellung", "OrtTurm", "HaltungReserve", "Legende", "TagBeenden"]:
+		var feld := schirm.find_child(knoten, true, false) as Control
+		pruefe(feld.is_visible_in_tree() and bild.encloses(feld.get_global_rect()),
+				"%s steht auch mit Beschwörern vollständig im Bild" % knoten)
+	root.size = fenster
+
+
+func _teste_katapultabbruch() -> void:
+	var welt: Welt = _neue_welt()
+	welt.werte.profile["mittel"].endkampf = 1.0
+	welt.erz = 50.0
+	welt.versorgung = welt.werte.einheit_kosten
+	welt.kaufe_werkstatt()
+	welt.waehle_produktion(SimWerte.KATAPULTE)
+	welt.beende_tag()
+	var a: Front.Abschnitt = welt.front.abschnitte[0]
+	welt._linien_fallen([a])
+	welt.beende_tag()
+	welt._linien_fallen([a])
+	welt = _lade_siedlungen(welt)
+	if welt != null:
+		var schirm: StrategieTeil = await _neuer_schirm(welt)
+		pruefe(_knopf(schirm, "WerkstattKaufen").disabled and not welt.werkstatt
+				and _text(schirm, "Produktion").contains("Katapultauftrag abgebrochen, weil mit der Stadt die Werkstatt verloren ist."),
+				"Nach Stadtverlust und Laden erklärt die Produktion den abgebrochenen Katapultauftrag")
+
+
+func _teste_magieproduktion() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	welt.front.abschnitte[2].gesinnung = 50.0
+	welt.erz = 20.0
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var arten := _knopf(schirm, "ProduktionArt") as OptionButton
+	var herkunft := _knopf(schirm, "Herkunft") as OptionButton
+	for art: String in [SimWerte.MAGIER, SimWerte.PRIESTER]:
+		var name_art: String = StrategieTeil.ARTEN_NAMEN[art]
+		var index: int = SimWerte.ARTEN.keys().find(art) + 1
+		var grund: String = welt.angebot(art).sperrgrund
+		pruefe(arten.is_item_disabled(index) and grund.contains(SimWerte.SPEZIALORTE[art])
+				and _label(schirm, name_art + "Angebot").is_visible_in_tree()
+				and _text(schirm, name_art + "Angebot").contains(grund)
+				and _abgelehnt(schirm, _waehle.bind(schirm, "ProduktionArt", name_art))
+				and _text(schirm, "Meldung") == grund and _gewaehlt(schirm, "ProduktionArt") == StrategieTeil.REIHUM,
+				"Vor dem Gewinn bleibt %s gesperrt, auch eine erzwungene Wahl meldet den Grund" % name_art)
+	welt.erz = 0.0
+	_druecke(schirm, "TagBeenden")
+	for art: String in [SimWerte.MAGIER, SimWerte.PRIESTER]:
+		var angebot: Welt.Angebot = welt.angebot(art)
+		pruefe(angebot.erz_fehlt and arten.is_item_disabled(SimWerte.ARTEN.keys().find(art) + 1)
+				and _text(schirm, StrategieTeil.ARTEN_NAMEN[art] + "Angebot").contains(angebot.sperrgrund),
+				"Nach dem Gewinn fehlt noch der Erzaufpreis für " + art)
+	welt.erz = welt.werte.priester_erz
+	schirm.aktualisiere()
+	var orte: Dictionary[String, Array] = {"Soldaten": ["Dorf", "Stadt", "Kirchendorf"],
+			"Bogenschützen": ["Dorf", "Stadt", "Kirchendorf"], "Reiter": ["Gestüt"],
+			"Magier": ["Magierschule"], "Priester": ["Kloster"]}
+	for art in orte:
+		_waehle(schirm, "ProduktionArt", art)
+		var frei: Array[String] = []
+		for i in range(1, herkunft.item_count):
+			if not herkunft.is_item_disabled(i):
+				frei.append(herkunft.get_item_text(i))
+		pruefe(not arten.is_item_disabled(arten.selected) and _gewaehlt(schirm, "ProduktionArt") == art
+				and frei == orte[art], "Nur die passenden Herkünfte für %s sind wählbar" % art)
+	_waehle(schirm, "Herkunft", "Kloster")
+	_waehle(schirm, "Sammelpunkt", "A2L1")
+	var trupp: Trupp = welt.front.stelle_auf("A2L1", 10.75, SimWerte.SOLDATEN)
+	welt.versorgung = welt.werte.einheit_kosten
+	_druecke(schirm, "TagBeenden")
+	pruefe(_text(schirm, "Produktion").contains("Priester (Kloster → A2L1)") and welt.erz == 0.0
+			and welt.erz_priester == welt.werte.priester_erz, "Der Priesterauftrag startet im Kloster zum gewählten Sammelpunkt")
+	for tag in welt.werte.produktion_tage - 1:
+		_druecke(schirm, "TagBeenden")
+	var priester: Trupp = welt.front.trupps[-1]
+	pruefe(priester.art == SimWerte.PRIESTER and priester.zielort() == "A2L1" and priester.unterwegs()
+			and schirm.find_child("Unterwegs_Kloster_A2L2_priester", true, false) != null, "Die Priestermarke zieht vom Kloster los")
+	_druecke(schirm, "Ort_A2L1")
+	for tag in priester.resttage(welt.werte):
+		_druecke(schirm, "TagBeenden")
+	pruefe(priester.steht_in("A2L1") and trupp.staerke == 11.75 and _knopf(schirm, "OhnePlatz1").text == "11,75"
+			and _text(schirm, "Kampfbericht").contains("Tag 6 · A2L1: Priester stellen 1,0 Stärke wieder her"),
+			"Ab Ankunft stimmen tatsächliche Heilung und Einzelstärke am Ort")
+	welt.tag_vergeht()
+	welt = _lade_siedlungen(welt)
+	if welt != null:
+		schirm = await _neuer_schirm(welt)
+		_druecke(schirm, "Ort_A2L1")
+		var bericht: String = _text(schirm, "Kampfbericht")
+		pruefe(bericht.contains("Tag 6 · A2L1: Priester stellen 1,0 Stärke wieder her")
+				and bericht.contains("Tag 7 · A2L1: Priester stellen 0,25 Stärke wieder her")
+				and welt.front.geheilt == 1.25 and _knopf(schirm, "OhnePlatz1").text == "12,0",
+				"Nach Laden zeigt jeder Tag seine Heilung bis zur vollen Stärke")
+
+
+func _teste_heilung_der_wartenden() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	welt.front.stelle_auf("Dorf", 11.6, SimWerte.SOLDATEN)
+	welt.front.stelle_auf("Basis", 7.5, SimWerte.MAGIER)
+	for ort: String in ["Dorf", "Basis"]:
+		welt.front.stelle_auf(ort, 12.0, SimWerte.PRIESTER)
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_druecke(schirm, "Ort_Basis")
+	_druecke(schirm, "TagBeenden")
+	pruefe(_label(schirm, "OrtStaerken").is_visible_in_tree() and _text(schirm, "OrtStaerken").contains("Magier 8,5")
+			and _text(schirm, "Kampfbericht").contains("Tag 1 · Basis: Priester stellen 1,0 Stärke wieder her"),
+			"Wartende Magier zeigen die neue Stärke an der Basis")
+	_druecke(schirm, "Ort_Dorf")
+	pruefe(_label(schirm, "OrtStaerken").is_visible_in_tree() and _text(schirm, "OrtStaerken").contains("Soldaten 12,0")
+			and _text(schirm, "Kampfbericht").contains("Tag 1 · Dorf: Priester stellen 0,4 Stärke wieder her"),
+			"Die Ortstafel des Dorfs zeigt die Heilung am selben Tag getrennt von der Basis")
+
+
+func _teste_klosterverlust() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	welt.werte.profile["mittel"].endkampf = 1.0
+	welt.beende_tag()
+	welt.erz = welt.werte.priester_erz
+	welt.versorgung = welt.werte.einheit_kosten
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_waehle(schirm, "ProduktionArt", "Priester")
+	_waehle(schirm, "Herkunft", "Kloster")
+	_druecke(schirm, "TagBeenden")
+	for i in 2:
+		welt.front.abschnitte[1].zustand = 0.01
+		_druecke(schirm, "TagBeenden")
+	welt = _lade_siedlungen(welt)
+	if welt != null:
+		schirm = await _neuer_schirm(welt)
+		pruefe(welt.abbrueche == ["Kloster"] and welt.priester_fertig == 0 and welt.erz == 0.0
+				and _text(schirm, "Produktion").contains("Wahl: Priester")
+				and _text(schirm, "Produktion").contains("Produktion abgebrochen, weil Kloster verloren ist.")
+				and _text(schirm, "Kampfbericht").contains("Tag 4 · Kloster: Siedlung hinter A2L2 verloren"),
+				"Nach Laden erklärt der Klosterverlust den Abbruch des Priesterauftrags ohne Erstattung")
+
+
+func _teste_magier_rueckzug() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	welt.werte.profile["mittel"].endkampf = 1.0
+	var linie: Front.Abschnitt = welt.front.abschnitte[2]
+	linie.gesinnung = 50.0
+	welt.beende_tag()
+	welt.erz = welt.werte.magier_erz
+	welt.versorgung = welt.werte.einheit_kosten
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_waehle(schirm, "ProduktionArt", "Magier")
+	_waehle(schirm, "Sammelpunkt", "A3L1")
+	_druecke(schirm, "Ort_A3L1")
+	for tag in welt.werte.produktion_tage + 1:
+		_druecke(schirm, "TagBeenden")
+	pruefe(welt.magier_fertig == 1 and _knopf(schirm, "Trupp_A3L1_magier") != null
+			and _knopf(schirm, "OhnePlatz0").text == "12,0", "Die gewonnene Schule liefert Magier an die Linie")
+	linie.zustand = 0.01
+	_druecke(schirm, "TagBeenden")
+	pruefe(_text(schirm, "Kampfbericht").contains("Tag 6 · A3L1: Magier verlieren beim Rückzug 6,0 Stärke")
+			and _text(schirm, "OrtTitel").begins_with("A3L2") and _knopf(schirm, "OhnePlatz0").text == "6,0",
+			"Der Bericht nennt den halben Verlust am alten Ort, die Tafel die verbliebene Stärke am neuen")
+	linie.zustand = 0.01
+	_druecke(schirm, "TagBeenden")
+	pruefe(linie.wiederhergestellt and not _text(schirm, "Kampfbericht").contains("Rückzug")
+			and _knopf(schirm, "OhnePlatz0").text == "6,0", "Ein gewonnener Endkampf meldet keinen Rückzugsverlust")
+
+
+func _teste_beschwoerung() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	for i in 3:
+		var anteil: float = 0.2 if i == 2 else 0.8
+		welt.setze_mischung(i, {"fussvolk": 1.0 - anteil, "schnelle": 0.0, "fernkampf": 0.0,
+				"belagerung": 0.0, "unterstuetzung": anteil, "flieger": 0.0})
+	var mauer: Front.Mauer = welt.front.mauern["A1L1"]
+	mauer.stufe = 1
+	mauer.zustand = 100.0
+	welt.front.besetze("A1L1")
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_druecke(schirm, "Ort_A3L1")
+	pruefe(not _text(schirm, "OrtHeer").contains("Beschwör")
+			and _knopf(schirm, "Ort_Aufmarsch3").find_child("Marke_unterstuetzung", true, false) == null,
+			"Verborgene Beschwörer verraten sich weder durch Marke noch Gegenmittel")
+	_druecke(schirm, "TagBeenden")
+	var grob: String = _text(schirm, "Kampfbericht")
+	pruefe(grob.contains("Tag 1 · A1L1: Reiter im Feld haben die Beschwörung unterbunden")
+			and "Tag 1 · A2L1: Beschwörer rufen Imps herbei" in grob.split("\n") and grob.count("Beschwör") == 2,
+			"Grob erscheinen nur sichtbare Rufe und ihre Unterbindung, ohne Stärke")
+	_druecke(schirm, "Ort_A1L1")
+	pruefe(_text(schirm, "OrtHeer").contains("Beschwörung unterbunden") and _text(schirm, "OrtHeer").contains("Reiter im Feld"),
+			"An der aktiven Linie zeigt die Sicht das wirksame Gegenmittel")
+	pruefe(_gegenmittel_auf_karte(schirm, 1) == "Reiter im Feld aktiv", "Auch die Karte nennt das wirksame Gegenmittel")
+	_druecke(schirm, "HaltungReserve")
+	welt.front.stelle_auf("Aufmarsch3", 12.0, SimWerte.GREIFENREITER)
+	welt.front.oeffne_durchbruch(welt.front.abschnitte[2])
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	schirm = await _neuer_schirm(welt)
+	pruefe(_text(schirm, "OrtHeer").contains("Beschwörung droht") and _text(schirm, "OrtHeer").contains("Reiter ins Feld stellen")
+			and _text(schirm, "Kampfbericht") == grob, "Reiter in Reserve ändern die aktuelle Gefahr, die frühere Unterbindung bleibt")
+	pruefe(_gegenmittel_auf_karte(schirm, 1) == "Reiter ins Feld stellen", "Nach Laden nennt die Karte das fehlende Gegenmittel")
+	_druecke(schirm, "Ort_A3L1")
+	await process_frame
+	await process_frame
+	var heer: Button = _knopf(schirm, "Ort_Aufmarsch3")
+	pruefe(heer.find_child("Marke_unterstuetzung", true, false) != null and _text(schirm, "OrtHeer").contains("Reiter ins Feld stellen")
+			and _gegenmittel_auf_karte(schirm, 3) == "Beschwörer · Reiter ins Feld stellen",
+			"Aufklärung zeigt auch nicht führende Beschwörer und das Gegenmittel")
+	pruefe(_ort_passt(heer), "Auch die zusätzliche Marke passt bei offenem Durchbruch ins Feld")
+	var kundschafter: Trupp = welt.front.trupps[-1]
+	pruefe(welt.ziehe([kundschafter], "Aufmarsch2").is_empty(), "Der Aufklärer wechselt den Abschnitt")
+	welt.tag_vergeht()
+	schirm.aktualisiere()
+	var bericht: String = _text(schirm, "Kampfbericht")
+	var staerke: float = 0.0
+	for ereignis in welt.bericht:
+		if ereignis["tag"] == 2 and ereignis["ort"] == "A2L1" and ereignis["art"] == "beschwoerung":
+			staerke = ereignis["wert"]
+	pruefe(staerke > 0.0 and bericht.begins_with(grob + "\n") and bericht.contains(
+			"Tag 2 · A2L1: Beschwörer rufen Imps herbei · Stärke " + StrategieTeil.staerke_text(staerke))
+			and "Tag 2 · A1L1: Beschwörer rufen Imps herbei" in bericht.split("\n"),
+			"Nur der genau beobachtete Ruf am zweiten Tag nennt die tatsächliche Stärke")
+	pruefe(welt.ziehe([kundschafter], "Basis").is_empty(), "Der Aufklärer zieht ab")
+	welt = _lade_siedlungen(welt)
+	if welt != null:
+		schirm = await _neuer_schirm(welt)
+		pruefe(not welt.front.sicht(welt.front.abschnitte[1]).heer_genau and _text(schirm, "Kampfbericht") == bericht,
+				"Abzug und Laden lassen den Bericht beider Tage unverändert")
+
+
+func _teste_turm() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	var ort: String = "A1L1"
+	welt.front.trupps.clear()
+	welt.front.stelle_auf(ort, 10.0, "bogenschuetzen")
+	welt.front.stelle_auf(ort, 11.0, SimWerte.MAGIER)
+	welt.front.stelle_auf(ort, 12.0, SimWerte.SOLDATEN)
+	welt.front.mauern[ort].stufe = 1
+	welt.front.mauern[ort].zustand = 100.0
+	welt.front.besetze(ort)
+	welt.erz = 0.0
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var vorher: Dictionary = Spielstand._daten(welt, null).duplicate(true)
+	_druecke(schirm, "TurmBauen")
+	pruefe(_text(schirm, "OrtTurm").contains("Bau Stufe 1: 10 Erz, 2 Tage")
+			and _text(schirm, "Meldung") == welt.baue_turm(ort) and _text(schirm, "Meldung").contains("10 Erz")
+			and Spielstand._daten(welt, null) == vorher, "Ohne Erz zeigt die Tafel Kosten, Dauer und Ablehnung der Welt")
+	welt.erz = 50.0
+	_druecke(schirm, "TurmBauen")
+	vorher = Spielstand._daten(welt, null).duplicate(true)
+	_druecke(schirm, "TurmBauen")
+	pruefe(_text(schirm, "Meldung") == "Turm wird bereits gebaut." and _text(schirm, "OrtTurm").contains("fertig in 2 Tagen")
+			and welt.erz == 40.0 and Spielstand._daten(welt, null) == vorher, "Doppelter Turmbau kostet kein weiteres Erz")
+	for tag in SimWerte.MAUER_TAGE:
+		_druecke(schirm, "TagBeenden")
+	pruefe(_knopf(schirm, "TurmPlatz0").text == "Frei" and _text(schirm, "OrtTurm").contains("Zustand 100,0 · Plätze 0/1")
+			and _text(schirm, "OrtTurm").contains("Bau Stufe 2: 15 Erz, 2 Tage"), "Freier Turmplatz und Kosten des Ausbaus")
+	vorher = Spielstand._daten(welt, null).duplicate(true)
+	_druecke(schirm, "TurmPlatz0")
+	_druecke(schirm, _ohne_platz_knopf(welt, SimWerte.SOLDATEN))
+	pruefe(_text(schirm, "Meldung") == "Auf den Turm dürfen nur anwesende Fernkämpfer und Greifenreiter."
+			and Spielstand._daten(welt, null) == vorher, "Soldaten auf dem Turm ändern weder Bau noch Plätze noch Erz")
+	_druecke(schirm, "TurmPlatz0")
+	_druecke(schirm, "Platz0")
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	schirm = await _neuer_schirm(welt)
+	pruefe(_knopf(schirm, "TurmPlatz0").tooltip_text.contains("Bogenschützen")
+			and _knopf(schirm, "Platz0").tooltip_text.contains("Magier") and _knopf(schirm, "Platz1").tooltip_text.contains("Soldaten")
+			and _text(schirm, "OrtTurm").contains("Plätze 1/1"), "Wechsel zum freien Turmplatz und nachbesetzte Mauer nach Laden")
+	vorher = Spielstand._daten(welt, null).duplicate(true)
+	_druecke(schirm, "Platz1")
+	_druecke(schirm, "TurmPlatz0")
+	pruefe(_text(schirm, "Meldung") == "Der andere Trupp darf den bisherigen Platz nicht beziehen."
+			and Spielstand._daten(welt, null) == vorher, "Unzulässiger Gegentausch lässt beide Belegungen unverändert")
+	_druecke(schirm, "Platz0")
+	_druecke(schirm, "TurmPlatz0")
+	_druecke(schirm, "TurmBauen")
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	schirm = await _neuer_schirm(welt)
+	var turm: Front.Turm = welt.front.tuerme[ort]
+	pruefe(turm.besatzung == [welt.front.trupps[1]] and welt.front.mauern[ort].besatzung == [welt.front.trupps[0], welt.front.trupps[2]]
+			and _knopf(schirm, "TurmPlatz0").tooltip_text.contains("Magier") and _knopf(schirm, "Platz0").tooltip_text.contains("Bogenschützen")
+			and turm.bautage == 2, "Nach Tausch und Laden gehört jeder Trupp genau einem Platz, der Ausbau läuft")
+	for tag in SimWerte.MAUER_TAGE:
+		_druecke(schirm, "TagBeenden")
+	pruefe(turm.stufe == 2 and _text(schirm, "OrtTurm").contains("Turm Stufe 2") and _knopf(schirm, "TurmPlatz1").text == "Frei",
+			"Der Ausbau erhält die Besatzung und bringt einen weiteren Platz")
+	welt.front.stelle_auf(ort, 12.0, SimWerte.GREIFENREITER)
+	var abloesung: Trupp = welt.front.stelle_auf(ort, 9.0, SimWerte.GREIFENREITER)
+	schirm.aktualisiere()
+	_druecke(schirm, "TurmPlatz1")
+	_druecke(schirm, _ohne_platz_knopf(welt, SimWerte.GREIFENREITER))
+	pruefe(turm.besatzung[1] == abloesung and _knopf(schirm, "TurmPlatz1").text == "9,0"
+			and _text(schirm, "Meldung").is_empty(), "Ein Greifenreiter ohne Platz löst die Besatzung auf dem Turm ab")
+	welt.werte.verschleiss_truppen = 0.15
+	turm.zustand = 1.0
+	welt.setze_mischung(0, {"fussvolk": 0.3, "schnelle": 0.0, "fernkampf": 0.0,
+			"belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.7})
+	_druecke(schirm, "TagBeenden")
+	var bericht: String = _text(schirm, "Kampfbericht")
+	pruefe(bericht.contains("Turm der Stufe 2 zerstört") and _knopf(schirm, "TurmPlatz0") == null
+			and welt.front.flugschaden > 0.0 and bericht.contains("Flugdämonen kosten zusätzlich %s Stärke" % StrategieTeil.staerke_text(welt.front.flugschaden)),
+			"Der Bericht nennt den zerstörten Turm und den sichtbaren Zusatzverlust durch Flugdämonen")
+	welt = _lade_siedlungen(welt)
+	if welt != null:
+		schirm = await _neuer_schirm(welt)
+		pruefe(_text(schirm, "Kampfbericht") == bericht, "Turmverlust und Flugschaden bleiben im geladenen Bericht")
+
+
+func _teste_greifenreiter() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	var art: String = SimWerte.GREIFENREITER
+	var index: int = SimWerte.ARTEN.keys().find(art) + 1
+	welt.front.abschnitte[2].gesinnung = 50.0
+	welt.erz = welt.werte.erzkosten(art)
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var liste := _knopf(schirm, "ProduktionArt") as OptionButton
+	var grund: String = welt.angebot(art).sperrgrund
+	pruefe(liste.is_item_disabled(index) and grund.contains("Greifenhorst") and _text(schirm, "GreifenreiterAngebot").contains(grund)
+			and _abgelehnt(schirm, _waehle.bind(schirm, "ProduktionArt", "Greifenreiter")) and _text(schirm, "Meldung") == grund,
+			"Ohne gewonnenen Horst sind Greifenreiter mit dem Grund der Welt gesperrt")
+	_druecke(schirm, "TagBeenden")
+	_waehle(schirm, "ProduktionArt", "Greifenreiter")
+	_waehle(schirm, "Herkunft", "Greifenhorst")
+	pruefe(not liste.is_item_disabled(index) and _gewaehlt(schirm, "Sammelpunkt") == SimWerte.GREIFENHORST
+			and _text(schirm, "GreifenreiterAngebot").contains("40,0 Versorgung · 5,0 Erz · 3 Tage"),
+			"Der gewonnene Horst bietet Greifenreiter mit Kosten, Dauer und Warteort an")
+	welt.versorgung = welt.werte.einheit_kosten
+	_druecke(schirm, "TagBeenden")
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	schirm = await _neuer_schirm(welt)
+	pruefe(_text(schirm, "Produktion").contains("Greifenreiter (Greifenhorst → Greifenhorst)") and welt.erz == 0.0
+			and _text(schirm, "GreifenreiterAngebot").contains(welt.angebot(art).sperrgrund),
+			"Auftrag und fehlender Erzaufpreis der Wiederholung nach Laden")
+	for tag in welt.werte.produktion_tage - 1:
+		_druecke(schirm, "TagBeenden")
+	pruefe(welt.greifenreiter_fertig == 1 and _knopf(schirm, "Trupp_Greifenhorst_greifenreiter") != null,
+			"Ohne festen Sammelpunkt wartet der fertige Greifenreiter am Horst")
+
+
+func _teste_gemeinsamen_zug() -> void:
+	var welt: Welt = _neue_welt()
+	welt._linien_fallen([welt.front.abschnitte[1]])
+	welt.front.trupps.resize(1)
+	var soldat: Trupp = welt.front.trupps[0]
+	var greif: Trupp = welt.front.stelle_auf("A1L1", 12.0, SimWerte.GREIFENREITER)
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var vorher: Dictionary = Spielstand._daten(welt, null).duplicate(true)
+	_druecke(schirm, "Ort_A1L1")
+	_druecke(schirm, "Ort_Portal2")
+	pruefe(_text(schirm, "Meldung") == "Das Ziel Portal2 ist unbekannt oder gesperrt." and Spielstand._daten(welt, null) == vorher,
+			"Ein gemeinsamer Zug zum Portal bleibt für alle gesperrt")
+	_druecke(schirm, "Ort_A1L1")
+	_druecke(schirm, "Ort_A3L1")
+	var weg: Array[String] = welt.front.route_fuer(soldat, "A3L1")
+	var flug: Array[String] = welt.front.route_fuer(greif, "A3L1")
+	var vorschau: String = _text(schirm, "Vorschau")
+	pruefe(weg.size() > 1 and schirm._karte._vorschau == ["A1L1"] + weg and schirm._karte._flug == ["A1L1"] + flug
+			and vorschau.contains("A1L1 → " + " → ".join(weg)) and vorschau.contains("Flug · A1L1 → A3L1 · 4,0 Wegtage")
+			and vorschau.contains("Ankunft Tag %d" % soldat.reisetage(welt.werte, weg))
+			and vorschau.contains("Ankunft Tag %d" % greif.reisetage(welt.werte, flug)) and Spielstand._daten(welt, null) == vorher,
+			"Die Karte zeigt gleichzeitig den Umweg am Boden und die Luftlinie mit beiden Ankunftstagen")
+	_druecke(schirm, "Ziehen")
+	pruefe(greif.weg == flug and soldat.weg == weg and _knopf(schirm, "Marsch0").text.ends_with("Ankunft Tag 6")
+			and _knopf(schirm, "Marsch1").text.ends_with("Ankunft Tag 2") and _knopf(schirm, "Marsch1").text.contains("4,0 Wegtage"),
+			"Beim gemeinsamen Zug behalten beide Trupps ihren Weg und Ankunftstag")
+	_druecke(schirm, "TagBeenden")
+	_druecke(schirm, "TagBeenden")
+	pruefe(greif.steht_in("A3L1") and soldat.unterwegs() and _knopf(schirm, "Trupp_A3L1_greifenreiter") != null,
+			"Der Greifenreiter ist vor dem Soldaten da")
+
+
+## Flugstrecke über den Feldern, eigene Marken für Flug und Boden, Rückflug zum Portal.
+func _teste_flugmarken() -> void:
+	var welt: Welt = _neue_welt()
+	welt.front.trupps.clear()
+	welt.front.stelle_auf("A1L1", 12.0, SimWerte.GREIFENREITER)
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	_druecke(schirm, "Ort_A1L1")
+	_druecke(schirm, "Ort_Portal1")
+	var karte: Frontkarte = schirm._karte
+	var strecken := karte.find_child("Flugstrecken", false, false) as Node2D
+	var oben: bool = strecken != null
+	for feld: Button in karte.find_children("Ort_*", "Button", false, false):
+		oben = oben and strecken.get_index() > feld.get_index()
+	pruefe(oben and karte._flug == ["A1L1", "Portal1"], "Die Flugstrecke liegt über den Ortsfeldern und lässt Klicks durch")
+	welt = _neue_welt()
+	welt.front.trupps.clear()
+	var greif: Trupp = welt.front.stelle_auf("A1L1", 12.0, SimWerte.GREIFENREITER)
+	var soldat: Trupp = welt.front.stelle_auf("A1L1", 12.0, SimWerte.SOLDATEN)
+	pruefe(welt.ziehe([greif, soldat], "A1L2").is_empty(), "Gemeinsamer Zug zum Nachbarort")
+	schirm = await _neuer_schirm(welt)
+	karte = schirm._karte
+	pruefe(karte.find_children("*", "Polygon2D", false, false).size() == 1
+			and karte.find_child("Unterwegs_A1L1_A1L2_soldaten", false, false) != null
+			and karte.find_child("Unterwegs_A1L1_A1L2_greifenreiter", false, false) != null,
+			"Flug und Bodenmarsch auf demselben Teilstück: Die Bodenmarke behält ihren Pfeil")
+	welt = _neue_welt()
+	greif = welt.front.stelle_auf("Portal1", 12.0, SimWerte.GREIFENREITER)
+	pruefe(welt.ziehe([greif], "A3L1").is_empty() and greif.resttage(welt.werte) == 2, "Zweitägiger Flug vom Portalort zur Linie")
+	welt.front.abschnitte[2].zustand = 0.1
+	welt.beende_tag()
+	pruefe(greif.flugziel_verloren == "A3L1" and greif.zielort() == "Portal1", "Nach dem Fall des Ziels fliegt er zum Portalort zurück")
+	for geladen: bool in [false, true]:
+		if geladen:
+			welt = _lade_siedlungen(welt)
+			if welt == null:
+				return
+		schirm = await _neuer_schirm(welt)
+		var marke := schirm._karte.find_child("Rueckweg_Portal1_greifenreiter", false, false) as TextureButton
+		var flieger: Trupp = welt.front.trupps.filter(func(t: Trupp) -> bool: return t.art == SimWerte.GREIFENREITER)[0]
+		var rest: int = flieger.resttage(welt.werte)
+		pruefe(marke != null and Rect2(Vector2.ZERO, schirm._karte.size).encloses(marke.get_rect())
+				and _knopf(schirm, "Ort_Portal1").get_global_rect().encloses(marke.get_global_rect())
+				and marke.tooltip_text == "Greifenreiter · Rückweg → Portal1 · noch %s · Ankunft Tag %d" % [
+				"1 Tag" if rest == 1 else "%d Tage" % rest, welt.tag + rest],
+				"Der Rückflug zum Portalort steht im Portalfeld auf der Karte" + (" nach Laden" if geladen else ""))
+
+
+func _teste_aufklaerung() -> void:
+	var welt: Welt = _welt_mit_kirchendorf()
+	for tag in 3:
+		welt.beende_tag()
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
+	abschnitt.portale = 0
+	abschnitt.aufmarsch = 13.25
+	welt.setze_mischung(0, {"fussvolk": 0.6, "schnelle": 0.2, "fernkampf": 0.05, "belagerung": 0.04,
+			"unterstuetzung": 0.01, "flieger": 0.1})
+	var greif: Trupp = welt.front.stelle_auf(SimWerte.BASIS, 12.0, SimWerte.GREIFENREITER)
+	var index: int = welt.front.trupps.find(greif)
+	welt.front.stelle_auf(SimWerte.BASIS, 12.0, SimWerte.GREIFENREITER)
+	welt.front.stelle_auf("A1L1", 12.0, SimWerte.GREIFENREITER)
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	for a in welt.front.abschnitte:
+		pruefe(_knopf(schirm, "Ort_" + a.aufmarschraum) != null and _text(schirm, "Sicht_" + a.portalort) == "Portalort %d" % (a.nummer + 1),
+				"Beide Ziele ohne Portalzahl in Abschnitt %d" % (a.nummer + 1))
+	_druecke(schirm, "Ort_Basis")
+	_druecke(schirm, "Ort_Portal1")
+	var tage: int = greif.reisetage(welt.werte, welt.front.route_fuer(greif, abschnitt.portalort))
+	var strecke: String = StrategieTeil.staerke_text(greif.flugstrecke(abschnitt.portalort)) + " Wegtage"
+	var ankunft: String = "Ankunft Tag %d" % (welt.tag + tage)
+	var vorschau: String = _text(schirm, "Vorschau")
+	pruefe(tage == 2 and vorschau.contains("Flug · Basis → Portal1 · " + strecke) and vorschau.ends_with(ankunft)
+			and not _label(schirm, "Aufklaerung").visible and _text(schirm, "Sicht_Portal1") == "Portalort 1",
+			"Auch null Portale erlauben das Ziel und verraten vor dem Flug keine Zahl")
+	abschnitt.portale = 2
+	schirm.aktualisiere()
+	_druecke(schirm, "Ort_Basis")
+	_druecke(schirm, "Ort_Portal1")
+	pruefe(_text(schirm, "Vorschau") == vorschau and _text(schirm, "Sicht_Portal1") == "Portalort 1",
+			"Gleiche Zielwahl und Vorschau bei zwei offenen Portalen")
+	_druecke(schirm, "Ziehen")
+	_druecke(schirm, "Trupp_A1L1_greifenreiter")
+	_druecke(schirm, "Ort_Aufmarsch1")
+	_druecke(schirm, "Ziehen")
+	pruefe(_lage(schirm, 0).contains("etwa 10") and schirm._karte.find_child("Marke_flieger", true, false) == null
+			and not _label(schirm, "Aufklaerung").visible, "Vor Ankunft bleiben die Mischung und nicht führende Flugdämonen verborgen")
+	_druecke(schirm, "TagBeenden")
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	schirm = await _neuer_schirm(welt)
+	abschnitt = welt.front.abschnitte[0]
+	var marsch: Button = _knopf(schirm, "Marsch%d" % index)
+	var marke := schirm._karte.find_child("Unterwegs_Basis_Portal1_greifenreiter", true, false) as TextureButton
+	pruefe(marsch.text.contains("Basis → Portal1 · " + strecke) and marsch.text.ends_with("noch 1 Tag · " + ankunft)
+			and marke.texture_normal == marsch.icon and marke.tooltip_text.contains(ankunft)
+			and _text(schirm, "Sicht_Portal1") == "Portalort 1" and not _text(schirm, "Aufklaerung").contains("Portal"),
+			"Geladener Flug mit Luftlinie, Ziel und Restzeit ohne vorzeitige Portalsicht")
+	var sicht: Front.Sicht = welt.front.sicht(abschnitt)
+	var genau: String = _text(schirm, "Aufklaerung")
+	pruefe(sicht.heer_genau and genau.contains("Heer 13,25") and _text(schirm, "OrtHeer").contains("13,25")
+			and _lage(schirm, 0).contains("Heer 13,25") and _knopf(schirm, "Ort_Aufmarsch1").find_child("Marke_flieger", true, false) != null,
+			"Der erste Aufklärer sieht bereits das genaue Heer und die Flugdämonen")
+	for rolle in sicht.anteile:
+		pruefe(genau.contains(StrategieTeil.DAEMONEN_NAMEN[rolle] + " " + StrategieTeil.staerke_text(sicht.anteile[rolle] * 100.0) + " %"),
+				"Anteil im Heer nach der Sicht für " + rolle)
+	_druecke(schirm, "TagBeenden")
+	sicht = welt.front.sicht(abschnitt)
+	pruefe(sicht.portale_sichtbar and sicht.schub_rolle.is_empty() and _text(schirm, "Aufklaerung").contains("Offene Portale: %d" % sicht.portale)
+			and not _text(schirm, "Aufklaerung").contains("Schub") and welt.trupps_in("Portal1").size() == 2,
+			"Am Ankunftstag steht nur die sichtbare Portalzahl im Bild")
+	_druecke(schirm, "TagBeenden")
+	sicht = welt.front.sicht(abschnitt)
+	var schub: String = "Schub an Tag %d · %s · Grunddruck %s" % [sicht.schub_tag, StrategieTeil.DAEMONEN_NAMEN[sicht.schub_rolle],
+			StrategieTeil.staerke_text(sicht.schub_grunddruck)]
+	var bericht: String = _text(schirm, "Kampfbericht")
+	pruefe(_text(schirm, "Aufklaerung").contains(schub) and bericht.contains("Tag 6 · Portal1: Vorwarnung · " + schub),
+			"Sobald verfügbar stehen Tag, Leitrolle und Grunddruck in der Sicht und im Bericht")
+	_druecke(schirm, "Trupp_Portal1_greifenreiter")
+	_druecke(schirm, "Ort_Basis")
+	_druecke(schirm, "Ziehen")
+	welt = _lade_siedlungen(welt)
+	if welt == null:
+		return
+	schirm = await _neuer_schirm(welt)
+	await process_frame
+	abschnitt = welt.front.abschnitte[0]
+	pruefe(welt.trupps_in("Portal1").size() == 1 and _text(schirm, "Aufklaerung").contains(schub)
+			and _ort_passt(_knopf(schirm, "Ort_Portal1")), "Ein verbliebener Aufklärer hält die Warnung auch nach Laden sichtbar")
+	_druecke(schirm, "Ort_Portal1")
+	_druecke(schirm, "Ort_Basis")
+	_druecke(schirm, "Ziehen")
+	pruefe(not welt.front.sicht(abschnitt).portale_sichtbar and _text(schirm, "Sicht_Portal1") == "Portalort 1"
+			and _text(schirm, "Aufklaerung") == genau and _text(schirm, "Kampfbericht") == bericht,
+			"Der letzte Abzug nimmt sofort nur die Portalsicht, das genaue Heer und der frühere Bericht bleiben")
+	abschnitt.zustand = 0.01
+	_druecke(schirm, "TagBeenden")
+	pruefe(abschnitt.aufmarschraum == "A1L1" and not _label(schirm, "Aufklaerung").visible
+			and _text(schirm, "Lage0").contains("etwa"), "Der vorgerückte Aufmarsch ist wieder nur grob zu sehen")
+	_druecke(schirm, "Trupp_Aufmarsch1_greifenreiter")
+	_druecke(schirm, "Ort_A1L1")
+	_druecke(schirm, "Ziehen")
+	_druecke(schirm, "TagBeenden")
+	pruefe(_text(schirm, "Aufklaerung").contains("A1L1 · Heer") and _knopf(schirm, "Trupp_A1L1_greifenreiter") != null,
+			"Der Aufklärer lässt sich vom alten zum neuen Aufmarsch ziehen")
+
+
 func _teste_mauer() -> void:
 	var welt: Welt = _neue_welt()
 	welt.erz = 5.0
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	pruefe(schirm.find_child("AnteilBefestigung", true, false) == null
 			and schirm.find_child("MauerBauen0", true, false) == null
-			and _text(schirm, "OrtMauer").contains("10 Erz · Bauzeit 2 Tage")
+			and _text(schirm, "OrtMauer").contains("Bau Stufe 1: 10 Erz, 2 Tage")
 			and _abgelehnt(schirm, _druecke.bind(schirm, "MauerBauen"))
 			and _text(schirm, "Meldung").contains("10 Erz") and welt.erz == 5.0,
 			"Der Bau zeigt Preis und Dauer, bei fünf Erz bleibt der Vorrat erhalten")
@@ -929,17 +2120,17 @@ func _welt_mit_mauer() -> Welt:
 	mauer.stufe = 1
 	mauer.zustand = 100.0
 	welt.front.besetze("A1L1")
-	welt.setze_mischung(0, {"fussvolk": 0.2, "schnelle": 0.2, "fernkampf": 0.6, "belagerung": 0.0})
+	welt.setze_mischung(0, {"fussvolk": 0.2, "schnelle": 0.2, "fernkampf": 0.6, "belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
 	welt.front.abschnitte[0].aufmarsch = 80.0
 	welt.erz = 30.0
 	return welt
 
 
-## Die Trupps an A1L1 ohne Mauerplatz, in der Reihenfolge der Tafel.
+## Die Trupps an A1L1 ohne Platz, in der Reihenfolge der Tafel.
 func _ohne_platz(welt: Welt) -> Array[Trupp]:
 	var ohne: Array[Trupp] = []
 	for trupp in welt.trupps_in("A1L1"):
-		if trupp not in welt.front.mauern["A1L1"].besatzung:
+		if welt.front.platz_von(trupp) == null:
 			ohne.append(trupp)
 	return ohne
 
@@ -974,8 +2165,8 @@ func _teste_ort() -> void:
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	var text: String = _text(schirm, "OrtMauer")
 	pruefe(_text(schirm, "OrtTitel") == "A1L1 · Abschnitt 1 · Linie 1 · aktive Linie"
-			and text.contains("Mauer Stufe 1 · Zustand 100,0 von 100") and text.contains("Verteidigung 20,0 · Plätze 2/2")
-			and text.contains("Stufe 2 kostet 15 Erz · Bauzeit 2 Tage")
+			and text.contains("Mauer Stufe 1 · Zustand 100,0") and text.contains("Verteidigung 20,0 · Plätze 2/2")
+			and text.contains("Bau Stufe 2: 15 Erz, 2 Tage")
 			and _text(schirm, "OrtHeer") == "Heer davor: etwa 80, vor allem Hexer" and _text(schirm, "OrtOhnePlatz") == "Im Feld:"
 			and _knopf(schirm, "Platz1") != null and _knopf(schirm, "OhnePlatz2") != null and _knopf(schirm, "OhnePlatz3") == null
 			and (schirm.find_child("Reparatur", true, false) as BaseButton).button_pressed
@@ -1015,7 +2206,7 @@ func _teste_ort() -> void:
 	pruefe(_text(schirm, "OrtOhnePlatz") == "Tausch mit:" and _knopf(schirm, "Platz0").button_pressed
 			and not _knopf(schirm, "OhnePlatz0").disabled, "Ein gewählter Platz gibt die Trupps ohne Platz zum Tausch frei")
 	_druecke(schirm, _ohne_platz_knopf(welt, "reiter"))
-	pruefe(_text(schirm, "Meldung") == "Auf die Mauer dürfen nur anwesende Soldaten und Bogenschützen."
+	pruefe(_text(schirm, "Meldung") == "Auf die Mauer dürfen nur anwesende Soldaten, Bogenschützen, Magier und Priester."
 			and Spielstand._daten(welt, null) == vorher, "Ein Reiter auf einem Mauerplatz zeigt die Meldung der Welt, die Welt bleibt")
 	var soldat: Trupp = _ohne_platz(welt)[0]
 	_druecke(schirm, "Platz0")
@@ -1030,7 +2221,7 @@ func _teste_ort() -> void:
 	_druecke(schirm, "Ort_A1L2")
 	text = _text(schirm, "OrtMauer")
 	pruefe(_text(schirm, "OrtTitel") == "A1L2 · Abschnitt 1 · Linie 2 · dahinter" and _text(schirm, "Meldung").is_empty()
-			and text.contains("Keine Mauer, keine Plätze") and text.contains("Stufe 1 kostet 10 Erz")
+			and text.contains("Keine Mauer, keine Plätze") and text.contains("Bau Stufe 1: 10 Erz")
 			and _knopf(schirm, "Platz0") == null and _knopf(schirm, "MauerBauen").text == "Mauer bauen"
 			and _text(schirm, "OrtHeer").begins_with("Kein Heer davor") and _text(schirm, "WirkungFeld").is_empty()
 			and Spielstand._daten(welt, null) == Spielstand._daten(direkt, null),
@@ -1052,7 +2243,7 @@ func _teste_ort() -> void:
 	schirm.aktualisiere()
 	text = _text(schirm, "OrtMauer")
 	pruefe(welt.front.mauern["A1L1"].haltung == SimWerte.RESERVE and text.contains("Keine Mauer, keine Plätze")
-			and text.contains("Feldwirkung") and text.contains("Stufe 1 kostet 10 Erz") and _knopf(schirm, "Platz0") == null
+			and text.contains("Feldwirkung") and text.contains("Bau Stufe 1: 10 Erz") and _knopf(schirm, "Platz0") == null
 			and _knopf(schirm, "OhnePlatz4") != null and _text(schirm, "OrtOhnePlatz") == "Im Feld:"
 			and _text(schirm, "WirkungReserve") == _text(schirm, "WirkungFeld") and _text(schirm, "WirkungFeld") == _wirkung(schirm)
 			and _text(schirm, "WirkungFeld").contains("Zusatzverlust %s " % _zahl(welt.werte.durchbruch_verlust)),
@@ -1146,6 +2337,144 @@ func _teste_offiziere() -> void:
 	schirm.aktualisiere()
 	pruefe(_knopf(schirm, "Offizier_1") != null and _knopf(schirm, "Ort_Basis").is_ancestor_of(_knopf(schirm, "Offizier_1")),
 			"Zurückgekehrt steht seine Marke wieder am Thron")
+
+
+## Eine gespielte Befreiung bringt die Legende an den Thron. Karte, Geisteransicht
+## und Ortstafel zeigen sie, der Spieler verlegt sie wie einen Offizier. Fällt ihre
+## Linie, nennen Bericht und Geisteransicht sie auch nach Laden in Ketten.
+func _teste_legende() -> void:
+	var welt: Welt = _neue_welt()
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	pruefe(_text(schirm, "GeisterLeer").begins_with("Noch kein Geist befreit") and _knopf(schirm, "Legende_Alva") == null,
+			"Vor dem ersten Fund nennt die Geisteransicht keinen Geist")
+	var keine: Array[Dictionary] = []
+	pruefe(welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 1, SimWerte.LEGENDE)).is_empty(),
+			"Der gespielte Einsatz bringt Offizier und Legende")
+	schirm.aktualisiere()
+	var marke: Button = _knopf(schirm, "Legende_Alva")
+	pruefe(marke != null and _knopf(schirm, "Ort_Basis").is_ancestor_of(marke) and marke.text == "Alva"
+			and marke.tooltip_text.contains("wartet am Thron") and _knopf(schirm, "Geist_Alva").text == "Alva · Legende · wartet am Thron"
+			and _knopf(schirm, "Geist_Offizier1").text == "Offizier 1 · wartet am Thron" and schirm.find_child("GeisterLeer", true, false) == null,
+			"Am Thron zeigen Karte und Geisteransicht Alva und den Offizier")
+	# Happy Path: Alva zieht mit Tempo 2 an die aktive Linie.
+	var route: Array[String] = welt.front.weg(SimWerte.BASIS, "A1L1")
+	var tage: int = Reisender.reisezeit(welt.werte, SimWerte.BASIS, route, 2.0)
+	var ankunft: int = welt.tag + tage
+	var vorher: Dictionary = Spielstand._daten(welt, null).duplicate(true)
+	_druecke(schirm, "Legende_Alva")
+	_druecke(schirm, "Ort_A1L1")
+	var vorschau: String = _text(schirm, "Vorschau")
+	pruefe(vorschau.begins_with("Alva · Basis → ") and vorschau.ends_with("Tempo 2 · %s · Ankunft Tag %d" % [
+			"1 Tag" if tage == 1 else "%d Tage" % tage, ankunft]) and Spielstand._daten(welt, null) == vorher,
+			"Die Vorschau zeigt Weg und Ankunft der Legende, ohne die Welt zu ändern: %s" % vorschau.replace("\n", " / "))
+	_druecke(schirm, "Ziehen")
+	var legende: Front.Legende = welt.front.legende
+	pruefe(_text(schirm, "Meldung").is_empty() and legende.zielort() == "A1L1" and legende.unterwegs()
+			and _knopf(schirm, "Legendenmarsch").text.ends_with("Ankunft Tag %d" % ankunft)
+			and schirm.find_children("Unterwegs_*_legende", "TextureButton", true, false).size() == 1
+			and _knopf(schirm, "Geist_Alva").text == "Alva · Legende · unterwegs nach A1L1, Ankunft Tag %d" % ankunft
+			and _text(schirm, "OrtLegende").begins_with("Alva zieht hierher, Ankunft Tag %d" % ankunft),
+			"Alva zieht los, Marsch, Marke am Weg, Geisteransicht und Ortstafel nennen sie")
+	vorher = Spielstand._daten(welt, null).duplicate(true)
+	_druecke(schirm, "Legendenmarsch")
+	pruefe(_text(schirm, "Meldung") == "Alva ist bereits unterwegs oder am Ziel." and Spielstand._daten(welt, null) == vorher,
+			"Ein Befehl an die reisende Legende zeigt die Meldung der Welt")
+	for i in tage:
+		_druecke(schirm, "TagBeenden")
+	marke = _knopf(schirm, "Legende_Alva")
+	pruefe(legende.steht_in("A1L1") and marke != null and _knopf(schirm, "Ort_A1L1").is_ancestor_of(marke)
+			and _knopf(schirm, "Geist_Alva").text == "Alva · Legende · in A1L1" and _knopf(schirm, "Legendenmarsch") == null
+			and _text(schirm, "OrtLegende").contains("kämpft hier mit 8 Stärke")
+			and _text(schirm, "OrtLegende").contains("ersten 2 Schadenstagen Zusatzverlust und Verschleppung")
+			and _ort_passt(_knopf(schirm, "Ort_A1L1")),
+			"An der Linie zeigen Karte und Ortstafel Alva mit Fähigkeit und Wirkung")
+	pruefe(_text(schirm, "WirkungFeld").ends_with("Zusatzverlust 0,0 für 2 Tage (Alva), danach %s je Durchbruchstag" % _zusatz(welt)),
+			"Vor dem Durchbruch nennt die Tafel den Zusatzverlust mit Alvas Schutz: %s" % _text(schirm, "WirkungFeld").replace("\n", " / "))
+	# Ihre Fähigkeit im Bericht und an der Linie.
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
+	welt.front.oeffne_durchbruch(abschnitt, true)
+	_druecke(schirm, "TagBeenden")
+	pruefe(_text(schirm, "Kampfbericht").contains("A1L1: Legende Alva hält den Durchbruch auf")
+			and _text(schirm, "OrtLegende").ends_with("Sie hält den offenen Durchbruch noch 1 Tag auf."),
+			"Bericht und Ortstafel nennen den Schutz: %s" % _text(schirm, "Kampfbericht").replace("\n", " / "))
+	pruefe(legende.schutztage == 1
+			and _text(schirm, "WirkungFeld").ends_with("Zusatzverlust 0,0 für 1 Tag (Alva), danach %s je Durchbruchstag" % _zusatz(welt)),
+			"Am offenen Durchbruch gilt der Schutz für die verbleibenden Tage: %s" % _text(schirm, "WirkungFeld").replace("\n", " / "))
+	_druecke(schirm, "TagBeenden")
+	pruefe(legende.schutztage == 0 and legende.steht_in("A1L1") and abschnitt.durchbruch_tage > 0
+			and _text(schirm, "WirkungFeld").ends_with("\nZusatzverlust %s je Durchbruchstag" % _zusatz(welt)),
+			"Nach den Schutztagen nennt die Tafel wieder den regulären Zusatzverlust: %s" % _text(schirm, "WirkungFeld").replace("\n", " / "))
+	# Fällt ihre Linie, liegt sie in Ketten, auch nach Laden.
+	abschnitt.zustand = 0.01
+	_druecke(schirm, "TagBeenden")
+	var geist: Button = _knopf(schirm, "Geist_Alva")
+	pruefe(legende.ort.is_empty() and _knopf(schirm, "Legende_Alva") == null and geist.text == "Alva · Legende · in Ketten"
+			and geist.disabled and _text(schirm, "Kampfbericht").contains("A1L1: Legende Alva wieder in Ketten"),
+			"Nach dem Fall ihrer Linie nennen Bericht und Geisteransicht Alva in Ketten")
+	var geladen: Welt = _lade_geister(welt)
+	if geladen == null:
+		return
+	schirm = await _neuer_schirm(geladen)
+	pruefe(_knopf(schirm, "Geist_Alva").text == "Alva · Legende · in Ketten"
+			and _text(schirm, "Kampfbericht").contains("A1L1: Legende Alva wieder in Ketten") and _knopf(schirm, "Legende_Alva") == null,
+			"Auch nach Laden nennen Bericht und Geisteransicht Alva in Ketten")
+
+
+## Zusatzverlust je Durchbruchstag an der ersten Linie ohne den Schutz der Legende, wie ihn die Tafel nennt.
+func _zusatz(welt: Welt) -> String:
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
+	return _zahl(welt.front.zusatzverlust(abschnitt, welt.front.sicht(abschnitt).anteile, abschnitt.durchbruch_tage == 0))
+
+
+## Am Thron bleiben Alva und wartende Offiziere im Ortsfeld, einzeln und mit
+## gemeinsamer Marke. Eine Siedlung als Ziel lehnt die Welt ab, ohne dass die
+## Vorschau eine Ankunft nennt.
+func _teste_geister_am_thron() -> void:
+	for anzahl: int in [1, 3, 5]:
+		var welt: Welt = _neue_welt()
+		for i in anzahl:
+			welt.front.befreie_offizier()
+		welt.front.legende.ankommen(SimWerte.BASIS)
+		welt.front.legendenfunde = 1
+		var schirm: StrategieTeil = await _neuer_schirm(welt)
+		await process_frame
+		var einzeln: int = schirm.find_children("Offizier_*", "Button", true, false).size()
+		var alle: Button = _knopf(schirm, "Offiziere_Basis")
+		var marke: Button = _knopf(schirm, "Legende_Alva")
+		pruefe(marke != null and marke.text == "Alva" and marke.icon != null and _ort_passt(_knopf(schirm, "Ort_Basis"))
+				and ((einzeln == anzahl and alle == null) if anzahl <= Frontkarte.THRON_MARKEN
+				else (einzeln == 0 and alle != null and alle.text == "×%d" % anzahl))
+				and schirm.find_children("Geist_Offizier*", "Button", true, false).size() == anzahl,
+				"Alva und %d wartende Offiziere bleiben im Feld des Throns, wählbar unter Geister" % anzahl)
+	var welt: Welt = _neue_welt()
+	welt.front.befreie_offizier()
+	welt.front.legende.ankommen(SimWerte.BASIS)
+	welt.front.legendenfunde = 1
+	var siedlung: String = ""
+	for ort: String in welt.front.siedlungen:
+		if welt.front.gehalten(ort) and not welt.front.weg(SimWerte.BASIS, ort).is_empty():
+			siedlung = ort
+			break
+	var schirm: StrategieTeil = await _neuer_schirm(welt)
+	var vorher: Dictionary = Spielstand._daten(welt, null).duplicate(true)
+	var abgelehnt: bool = not siedlung.is_empty()
+	for marke: String in ["Legende_Alva", "Offizier_1"]:
+		_druecke(schirm, marke)
+		_druecke(schirm, "Ort_" + siedlung)
+		abgelehnt = abgelehnt and _text(schirm, "Meldung") == "Das Ziel %s ist weder eine gehaltene Linie noch die Basis." % siedlung \
+				and not _text(schirm, "Vorschau").contains("Ankunft") and Spielstand._daten(welt, null) == vorher
+	pruefe(abgelehnt, "Eine gehaltene Siedlung als Ziel eines Geists zeigt die Meldung der Welt statt einer Ankunft (%s)" % siedlung)
+
+
+func _lade_geister(welt: Welt) -> Welt:
+	var pfad: String = "user://test_geister_%d.spielstand" % OS.get_process_id()
+	var fehler: String = Spielstand.speichere(welt, pfad)
+	var stand: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+	for datei: String in [pfad, pfad + ".neu"]:
+		if FileAccess.file_exists(datei):
+			DirAccess.remove_absolute(datei)
+	pruefe(fehler.is_empty() and stand.fehler.is_empty() and stand.welt != null, "Geister gespeichert und geladen " + fehler + stand.fehler)
+	return stand.welt
 
 
 ## Am offenen Durchbruch sind die berechtigten Trupps markiert. Ein später Wechsel mindert ihn nicht.
@@ -1701,7 +3030,7 @@ func _teste_ende() -> void:
 	pruefe(_text(schirm, "HeldStatus") == "Die Welt ist beendet: der Thron ist gefallen." and _einsaetze(schirm).is_empty()
 			and _text(schirm, "Kopf").contains("Ende nach"), "Das Ende der Welt steht im Bild")
 	var gesperrt: bool = true
-	for knoten: String in ["TagBeenden", "MauerBauen", "Reparatur", "HaltungReserve", "Aufsteigen", "Verteilen_macht",
+	for knoten: String in ["TagBeenden", "MauerBauen", "TurmBauen", "Reparatur", "HaltungReserve", "Aufsteigen", "Verteilen_macht",
 			"Waehlen_klinge", "Anlegen_0"]:
 		gesperrt = gesperrt and _abgelehnt(schirm, _druecke.bind(schirm, knoten)) and _text(schirm, "Meldung") == "Die Welt ist beendet."
 	gesperrt = gesperrt and _abgelehnt(schirm, schirm.waehle_produktion.bind("soldaten", "")) and _text(schirm, "Meldung") == "Die Welt ist beendet."

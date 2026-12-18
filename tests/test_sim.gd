@@ -17,6 +17,8 @@ func _lauf() -> void:
 	_teste_gefangene()
 	_teste_gefangene_befreien()
 	_teste_offiziere()
+	_teste_legenden()
+	_teste_legendenschutz()
 	_teste_offiziere_halt()
 	_teste_offiziere_ketten()
 	_teste_offiziere_bot()
@@ -38,6 +40,19 @@ func _lauf() -> void:
 	_teste_beschuss()
 	_teste_belagerung_laden()
 	_teste_belagerung_bot()
+	_teste_magie()
+	_teste_magie_produktion()
+	_teste_beschwoerung()
+	_teste_beschwoerer_bot()
+	_teste_greifenhorst()
+	_teste_flug()
+	_teste_flug_am_thron()
+	_teste_turm()
+	_teste_flugschaden()
+	_teste_aufklaerung()
+	_teste_vorwarnung()
+	_teste_vorwarnung_am_zeitlimit()
+	_teste_flieger_bot()
 	_teste_sicht()
 	_teste_produktion()
 	_teste_siedlungen()
@@ -75,6 +90,7 @@ func _lauf() -> void:
 	_teste_funde_von_aussen()
 	_teste_befreite_von_aussen()
 	_teste_offizier_von_aussen()
+	_teste_legende_von_aussen()
 	_teste_gegenstaende_im_bot_lauf()
 	_teste_fehler_von_aussen()
 	_teste_prognose_spanne()
@@ -200,6 +216,169 @@ func _teste_offiziere() -> void:
 			"Erfolg des Bots findet bei Chance 1 einen Offizier (%d von 10), Misserfolg, Tod und ein gespielter Einsatz keinen" % erfolge)
 
 
+func _teste_legenden() -> void:
+	var werte := SimWerte.new()
+	for i in range(1, 4):
+		pruefe(werte.legenden_chance[i] > 0.0 and werte.legenden_chance[i] < werte.offizier_chance[i],
+				"Die Legende ist in Tiefe %d seltener als ein Offizier" % i)
+	for wert: String in ["legenden_chance=0/-1/0/0", "legenden_chance=0/0/0/2", "legenden_staerke=0"]:
+		pruefe(not werte.setze(wert).is_empty(), "Ungültiger Startwert abgelehnt: " + wert)
+	var energie := Option.new("energie", -1, 1)
+	var stand: int = 0
+	for aus: String in ["", "legenden", "geister"]:
+		werte = SimWerte.new()
+		if not aus.is_empty():
+			werte.schalte_ab(aus)
+		werte.offizier_chance.fill(1.0)
+		werte.legenden_chance.fill(1.0)
+		_test_profil(werte, 0.0, 1.0)
+		var welt := Welt.new(werte, 1, "test", "hoelle", 0)
+		welt.fuehre_aus(energie)
+		var front: Front = welt.front
+		if aus.is_empty():
+			stand = welt.rng.state
+		pruefe(front.legende.steht_in(SimWerte.BASIS) == werte.legenden and front.legende.tempo == 2.0
+				and front.offiziere.size() == int(werte.geister) and (aus == "geister" or stand == welt.rng.state),
+				"Unabhängige Funde am Thron ohne Verschieben der Weltwürfe, abgeschaltet: " + aus)
+		welt._finde_legende(1)
+		pruefe(front.legendenfunde == int(werte.legenden), "Keine doppelte Legende")
+		if werte.legenden:
+			pruefe(welt.sende_legende("A2L1").is_empty(), "Legende zieht zur Kirche")
+			welt._finde_legende(1)
+			pruefe(front.legendenfunde == 1 and front.legende.unterwegs(), "Unterwegs bleibt Alva einmalig")
+	for fall: Array in [[0.0, 0.0], [1.0, 1.0], [0.0, 1.0]]:
+		werte = SimWerte.new()
+		werte.legenden_chance.fill(1.0)
+		_test_profil(werte, fall[0], fall[1])
+		var welt := Welt.new(werte, 1, "test", "hoelle", 0)
+		var gespielt: Welt.Ausgang = Welt.Ausgang.new("erfolg") if fall == [0.0, 1.0] else null
+		pruefe(welt.fuehre_aus(energie, gespielt).is_empty() and welt.front.legendenfunde == 0,
+				"Kein Fund bei Misserfolg, Tod oder gespieltem Einsatz: %s" % [fall])
+	var pfad: String = _spielstand_pfad("legende")
+	for aus: String in Lauf.ABSCHALTBAR:
+		for variante: String in Bot.FRONTEN:
+			werte = SimWerte.new()
+			werte.schalte_ab(aus)
+			werte.legenden_chance.fill(1.0)
+			var welt := Welt.new(werte, 91, "mittel", "gemischt", 0, variante)
+			welt.front.abschnitte[1].zustand = 1.0
+			welt._finde_legende(1)
+			if werte.geister:
+				welt.front.befreie_offizier().ankommen("A2L1")
+			welt.spieler.verwalte(welt)
+			var ziel: String = "A1L1" if variante == Bot.FAUL else "A2L1"
+			var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+			pruefe(geladen != null and _abdruck(welt) == _abdruck(geladen)
+					and welt.front.legende.zielort() == (ziel if werte.legenden else ""),
+					"Auftrag und Spielstand mit %s ohne %s" % [variante, aus])
+	_entferne(pfad)
+
+
+func _teste_legendenschutz() -> void:
+	var pfad: String = _spielstand_pfad("legendenschutz")
+	var welt: Welt = _reservewelt(4.0)
+	var front: Front = welt.front
+	var a: Front.Abschnitt = front.abschnitte[0]
+	welt.werte.legenden_chance.fill(1.0)
+	welt.werte.durchbruch_chance = 0.0
+	welt._finde_legende(1)
+	var l: Front.Legende = front.legende
+	front.befreie_offizier().ankommen(a.ort)
+	var vorher: float = front.verteidigung(a)
+	pruefe(_abgelehnt(welt, welt.sende_legende.bind("Portal1")) and welt.sende_legende(a.ort).is_empty()
+			and _abgelehnt(welt, welt.sende_legende.bind("A2L1")) and front.verteidigung(a) == vorher,
+			"Kein Beitrag auf Reisen, keine ungültige Reise")
+	welt.beende_tag()
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(l.unterwegs() and geladen != null and _abdruck(welt) == _abdruck(geladen), "Laden während der Reise")
+	front.oeffne_durchbruch(a)
+	welt.beende_tag()
+	pruefe(l.steht_in(a.ort) and l.schutztage == 0 and a.ursachen["durchbrueche"] > 0.0,
+			"Ankunft nach dem Öffnen schützt nicht rückwirkend")
+	front.schliesse_durchbruch(a)
+	var vergleich: Welt = _reservewelt(4.0)
+	var b: Front.Abschnitt = vergleich.front.abschnitte[0]
+	vergleich.front.befreie_offizier().ankommen(b.ort)
+	var mit: Welt = _reservewelt(4.0)
+	mit.werte.legenden_chance.fill(1.0)
+	mit._finde_legende(1)
+	mit.front.legende.ankommen(b.ort)
+	mit.front.befreie_offizier().ankommen(b.ort)
+	var c: Front.Abschnitt = mit.front.abschnitte[0]
+	vergleich.front.oeffne_durchbruch(b, true)
+	mit.front.oeffne_durchbruch(c, true)
+	pruefe(is_equal_approx(mit.front.verteidigung(c) - vergleich.front.verteidigung(b), mit.werte.legenden_staerke)
+			and mit.front.tage_bis_fall(c, 100.0, 1.0) > vergleich.front.tage_bis_fall(b, 100.0, 1.0),
+			"Die Stärke bleibt neben dem Offizier fest und die Prognose länger")
+	var rest: float = mit.front.zusatzverlust(c, c.mischung)
+	var bedroht: Welt = _gesichert_und_geladen(mit, pfad)
+	var allein: Welt = _gesichert_und_geladen(vergleich, pfad)
+	mit.beende_tag()
+	vergleich.beende_tag()
+	pruefe(c.zustand > b.zustand and c.durchbruch_tage == 4 and c.ursachen["durchbrueche"] == 0.0
+			and mit.verschleppte_heute == 0.0 and vergleich.verschleppte_heute > 0.0 and rest < mit.werte.durchbruch_verlust,
+			"Beim gleichen Sturm weniger Linienverlust, kein Durchbruchsschaden und keine Verschleppung")
+	if bedroht != null and allein != null:
+		var grenze: float = 100.0 - (b.zustand + c.zustand) / 2.0
+		for probe: Welt in [bedroht, allein]:
+			probe.front.abschnitte[0].zustand = grenze
+			probe.beende_tag()
+	pruefe(allein != null and allein.front.abschnitte[0].linie == 1 and bedroht != null and bedroht.front.abschnitte[0].linie == 0,
+			"Beim selben Sturm fällt die bedrohte Linie nur ohne Legende")
+	geladen = _gesichert_und_geladen(mit, pfad)
+	var meldung: Dictionary = {}
+	for ereignis in mit.bericht:
+		if ereignis["art"] == "legendenschutz":
+			meldung = ereignis
+	var gleich: bool = geladen != null and geladen.bericht == mit.bericht and meldung.get("name") == SimWerte.LEGENDE \
+			and meldung.get("wert") == rest and meldung.get("ort") == c.ort and meldung.get("tag") == 1
+	for tag in range(2, 6):
+		mit.beende_tag()
+		if geladen != null:
+			geladen.beende_tag()
+			gleich = gleich and _abdruck(mit) == _abdruck(geladen) and mit.bericht == geladen.bericht
+		gleich = gleich and is_equal_approx(c.ursachen["durchbrueche"], (tag - 2) * rest)
+	pruefe(gleich and c.durchbruch_tage == 0 and mit.front.schutzeinsaetze == 1,
+			"Nach Laden noch ein Schutztag, danach drei Tage Reserve, ein Einsatz")
+	front.oeffne_durchbruch(a, true)
+	welt.beende_tag()
+	front.oeffne_durchbruch(a, true)
+	pruefe(l.schutztage == 2 and front.schutzeinsaetze == 2, "Folgesturm ersetzt den Schutz")
+	front.schliesse_durchbruch(a)
+	pruefe(l.schutztage == 0, "Schließung beendet den Schutz")
+	front.oeffne_durchbruch(a)
+	pruefe(welt.sende_legende(SimWerte.BASIS).is_empty() and l.schutztage == 0, "Abzug beendet den Schutz")
+	l.name = "Unbekannt"
+	_pruefe_ungueltigen_stand(welt, pfad, "Legende")
+	l.name = SimWerte.LEGENDE
+	l.ankommen("Dorf")
+	_pruefe_ungueltigen_stand(welt, pfad, "Legende")
+	l.ankommen(a.ort)
+	l.schutztage = 3
+	_pruefe_ungueltigen_stand(welt, pfad, "Legende")
+	l.schutztage = 2
+	a.zustand = 0.01
+	welt.beende_tag()
+	geladen = _gesichert_und_geladen(welt, pfad)
+	var fall: Dictionary = {}
+	for ereignis in welt.bericht:
+		if ereignis["art"] == "legendenfall":
+			fall = ereignis
+	pruefe(geladen != null and geladen.bericht == welt.bericht and geladen.front.legende.ort.is_empty()
+			and fall.get("name") == SimWerte.LEGENDE and fall.get("ort") == "A1L1" and fall.get("tag") == welt.tag,
+			"Die Meldung nennt auch nach Laden die Legende am verlorenen Ort")
+	if geladen != null:
+		geladen._finde_legende(1)
+		pruefe(geladen.front.legende.steht_in(SimWerte.BASIS) and geladen.front.legendenfunde == 2,
+				"Erneuter Fund nach Laden der gefangenen Legende")
+	l.rueckweg = -1.0
+	_pruefe_ungueltigen_stand(welt, pfad, "Legende: In Ketten")
+	l.rueckweg = 0.0
+	fall["name"] = "Unbekannt"
+	_pruefe_ungueltigen_stand(welt, pfad, "Legende")
+	_entferne(pfad)
+
+
 ## Ein erzwungener Halt an einem besetzten oder reservierten Ort führt den Offizier zur Basis zurück.
 func _teste_offiziere_halt() -> void:
 	var ruhig := SimWerte.new()
@@ -282,7 +461,19 @@ func _teste_offiziere_ketten() -> void:
 	abschnitt.linie = 1
 	var letzter: Offizier = thron.front.befreie_offizier()
 	letzter.ankommen("A1L2")
+	werte.legenden_chance.fill(1.0)
+	thron._finde_legende(1)
+	var legende: Front.Legende = thron.front.legende
+	legende.ankommen("A1L2")
+	thron.front.oeffne_durchbruch(abschnitt)
 	thron._linien_fallen([abschnitt])
+	var fall: bool = false
+	for ereignis in thron.front.ereignisse:
+		if ereignis["art"] == "legendenfall":
+			fall = ereignis["ort"] == "A1L2" and ereignis["name"] == legende.name
+	pruefe(fall and legende.ort.is_empty() and legende.schutztage == 0, "Legende fällt mit Namen auch beim gewonnenen Endkampf")
+	thron._finde_legende(1)
+	pruefe(legende.steht_in(SimWerte.BASIS) and thron.front.legendenfunde == 2, "Dieselbe Legende lässt sich wieder befreien")
 	var im_bericht: bool = false
 	for ereignis in thron.front.ereignisse:
 		im_bericht = im_bericht or (ereignis["art"] == "offizier" and ereignis["ort"] == "A1L2" and ereignis["wert"] == 1.0)
@@ -633,7 +824,8 @@ func _teste_rueckzug() -> void:
 	klein.front.trupps.append(rest)
 	var abschnitt: Front.Abschnitt = klein.front.abschnitte[0]
 	abschnitt.truppen_kirche = 2.0
-	klein.setze_mischung(0, {"fussvolk": 0.25, "schnelle": 0.25, "fernkampf": 0.25, "belagerung": 0.25})
+	for rolle in klein.front.rollen:
+		abschnitt.mischung[rolle] = 1.0 / klein.front.rollen.size()
 	klein.front.schlacht(85.0, 85.0, 1.0, klein.rng)
 	klein._linien_fallen([abschnitt])
 	pruefe(rest.staerke == 0.0 and not rest in klein.front.trupps and abschnitt.truppen_kirche == 0.0
@@ -746,8 +938,7 @@ func _teste_marsch_laden() -> void:
 
 func _teste_ausbaurollen() -> void:
 	var werte := SimWerte.new()
-	# Auch die Ausgangstabelle für die späteren Pakete prüfen, ohne ihre
-	# Rollen in der Welt zu aktivieren.
+	# Alle acht Kombinationen der drei Ausbaurollen.
 	for maske in 8:
 		var rollen: Array[String] = SimWerte.KERNROLLEN.duplicate()
 		for i in 3:
@@ -772,15 +963,20 @@ func _teste_ausbaurollen() -> void:
 			pruefe(korrekt, "Paarungen, neutrale Zeilen und Spalten für %s, Dämonen %s" % [rollen, daemonen])
 
 	var pfad: String = _spielstand_pfad("rollen")
-	for aus: String in ["", "belagerung", "gesinnung", "siedlungen", "befestigungen", "konter", "sicht"]:
+	for aus: String in ["", "belagerung", "magie", "flieger", "belagerung,magie", "belagerung,flieger", "magie,flieger", "kern", "gesinnung", "siedlungen", "befestigungen", "konter", "sicht"]:
 		werte = SimWerte.new()
-		if not aus.is_empty():
-			werte.schalte_ab(aus)
+		if aus == "kern":
+			werte.schalte_ab("magie")
+			werte.schalte_ab("belagerung")
+			werte.schalte_ab("flieger")
+		elif not aus.is_empty():
+			for paket in aus.split(","):
+				werte.schalte_ab(paket)
 		var welt := Welt.new(werte, 91, "mittel", Welt.OHNE_BOT, 0)
 		var front: Front = welt.front
 		var rollen: Array[String] = front.rollen
 		var leitrollen: Array[String] = []
-		var korrekt: bool = rollen.size() == (3 if aus == "belagerung" else 4)
+		var korrekt: bool = rollen.size() == 3 + int(werte.belagerung) + int(werte.magie) + int(werte.flieger)
 		var stand: int = welt.rng.state
 		for i in 50:
 			welt.tag = i * werte.schub_intervall
@@ -802,14 +998,19 @@ func _teste_ausbaurollen() -> void:
 		welt.tag = 0
 		if werte.belagerung:
 			front.stelle_auf("A2L1", 12.0, SimWerte.KATAPULTE)
+		if werte.magie:
+			front.stelle_auf("A2L1", 12.0, SimWerte.PRIESTER)
+		if werte.flieger:
+			front.stelle_auf("A2L1", 12.0, SimWerte.GREIFENREITER)
 		welt._lagebild_merken()
 		var geladen: Welt = _gesichert_und_geladen(welt, pfad)
 		var bild: PackedFloat32Array = welt.lagebild_vor(0)
 		var index: int = Welt.LAGEBILD_WERTE + Welt.LAGEBILD_ROLLEN
 		pruefe(geladen != null and geladen.lagebild_vor(0) == bild and bild.size() == 24
-				and bild[index + 3] == (12.0 if werte.belagerung else 0.0) and bild[index + 4] == 0.0 and bild[index + 5] == 0.0,
+				and bild[index + 3] == (12.0 if werte.belagerung else 0.0) and bild[index + 4] == (6.0 if werte.magie else 0.0) \
+				and bild[index + 5] == (12.0 if werte.flieger else 0.0),
 				"Sechs feste Rollenpositionen je Abschnitt auch nach Laden, Abschaltung '%s'" % aus)
-		if aus == "belagerung":
+		if aus == "kern":
 			var kern: Dictionary[String, float] = front.rollenfaktoren(_mischung(0.6, 0.3, 0.1))
 			pruefe(kern["fernkampf"] == (0.6 * 2.0 + 0.3 * 0.5 + 0.1) / (7.0 / 6.0)
 					and _abgelehnt(welt, welt.kaufe_werkstatt) and _abgelehnt(welt, welt.baue_stellung.bind("A1L1"))
@@ -932,7 +1133,7 @@ func _belagerungswelt(seed_wert: int = 91) -> Welt:
 	welt._mauern_am_abend()
 	welt._mauern_am_abend()
 	welt.front.stelle_auf("A1L1", 12.0, SimWerte.KATAPULTE)
-	welt.setze_mischung(0, {"fussvolk": 0.5, "schnelle": 0.0, "fernkampf": 0.0, "belagerung": 0.5})
+	welt.setze_mischung(0, {"fussvolk": 0.5, "schnelle": 0.0, "fernkampf": 0.0, "belagerung": 0.5, "unterstuetzung": 0.0, "flieger": 0.0})
 	return welt
 
 
@@ -1041,7 +1242,7 @@ func _teste_belagerung_laden() -> void:
 			"Beide Ursachen und tatsächlicher Verlust je Gebäude vor Reparatur, höchstens der Restzustand")
 	var pfad: String = _spielstand_pfad("belagerung")
 	var vorher: Array[Dictionary] = welt.bericht.duplicate(true)
-	welt.setze_mischung(0, {"fussvolk": 0.0, "schnelle": 1.0, "fernkampf": 0.0, "belagerung": 0.0})
+	welt.setze_mischung(0, {"fussvolk": 0.0, "schnelle": 1.0, "fernkampf": 0.0, "belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
 	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
 	pruefe(geladen != null and geladen.bericht == vorher and _abdruck(welt) == _abdruck(geladen),
 			"Beschuss, Ursachen und laufender Ausbau bleiben nach Sichtwechsel und Laden erhalten")
@@ -1060,7 +1261,9 @@ func _teste_belagerung_laden() -> void:
 	_pruefe_ungueltigen_stand(welt, pfad, "Besatzung")
 	front.stellungen[a.ort].zustand = INF
 	_pruefe_ungueltigen_stand(welt, pfad, "zustand")
-	welt = _belagerungswelt()
+	var ohne_flug := SimWerte.new()
+	ohne_flug.schalte_ab("flieger")
+	welt = Welt.new(ohne_flug, 91, "mittel", Welt.OHNE_BOT, 0)
 	welt._lagebilder[0][Welt.LAGEBILD_ROLLEN + 5] = 1.0
 	_pruefe_ungueltigen_stand(welt, pfad, "Inaktive Rolle")
 	welt = _belagerungswelt()
@@ -1080,9 +1283,699 @@ func _teste_belagerung_laden() -> void:
 	_entferne(pfad)
 
 
+func _teste_greifenhorst() -> void:
+	var welt: Welt = _kirchenwelt()
+	var art: String = SimWerte.GREIFENREITER
+	var horst: String = SimWerte.GREIFENHORST
+	welt.front.abschnitte[2].gesinnung = 50.0
+	welt.beende_tag()
+	welt.erz = welt.werte.erzkosten(art)
+	welt.versorgung = 2.0 * welt.werte.einheit_kosten
+	pruefe(_abgelehnt(welt, welt.waehle_produktion.bind(art, "", SimWerte.BASIS))
+			and welt.waehle_produktion(art).is_empty() and welt.naechstes_angebot().herkunft == horst
+			and _abgelehnt(welt, welt.waehle_produktion.bind(art, SimWerte.STADT)), "Nur der gewonnene Horst liefert Greifenreiter")
+	welt.beende_tag()
+	pruefe(_arten_in_arbeit(welt) == [art] and welt.erz == 0.0 and welt.erz_reiter == 0.0
+			and welt.erz_greifenreiter == welt.werte.erzkosten(art), "Nur der erste Start ist bezahlbar")
+	var pfad: String = _spielstand_pfad("horst")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	if geladen != null:
+		for i in welt.werte.produktion_tage - 1:
+			welt.beende_tag()
+			geladen.beende_tag()
+		pruefe(welt.greifenreiter_fertig == 1 and welt.trupps_in(horst).size() == 1
+				and welt.trupps_in(horst)[0].tempo == 3.0 and _abdruck(welt) == _abdruck(geladen),
+				"Der fertige Greifenreiter wartet am Horst, auch nach Laden")
+	else:
+		pruefe(false, "Laufender Auftrag am Horst ist ladbar")
+	welt.erz_greifenreiter += 0.5
+	_pruefe_ungueltigen_stand(welt, pfad, "Auftragsbilanz")
+	_entferne(pfad)
+
+
+func _teste_flug() -> void:
+	# Dreiecksungleichung: Passt jede Kante, passt auch jeder kürzeste Weg, einschließlich Vorfeld.
+	for kante: Array in SimWerte.WEGE:
+		var luftlinie: float = SimWerte.LAGEN[kante[0]].distance_to(SimWerte.LAGEN[kante[1]])
+		pruefe(luftlinie <= kante[2], "Luftlinie %s–%s höchstens %d Wegtage" % kante)
+	var welt: Welt = _kirchenwelt()
+	var front: Front = welt.front
+	var start: String = "A1L1"
+	var ziel: String = "A2L1"
+	# Eine gesperrte Direktverbindung zwingt den Bodenweg über die hinteren Linien.
+	welt.werte.nachbarn[start].erase(ziel)
+	welt.werte.nachbarn[ziel].erase(start)
+	var reiter: Trupp = front.stelle_auf(start, 12.0, SimWerte.GREIFENREITER)
+	var soldat: Trupp = front.trupps[0]
+	soldat.tempo = reiter.tempo
+	var gruppe: Array[Trupp] = [reiter, soldat]
+	reiter.tempo = 4.0
+	pruefe(_abgelehnt(welt, welt.ziehe.bind(gruppe, ziel)), "Falsches Flugtempo sperrt den ganzen Zug")
+	reiter.tempo = SimWerte.GREIFENREITER_TEMPO
+	front.mauern[start].stufe = 2
+	front.mauern[start].zustand = 100.0
+	front.tuerme[start].stufe = 1
+	front.tuerme[start].zustand = 100.0
+	front.besetze(start)
+	pruefe(_abgelehnt(welt, welt.ziehe.bind(gruppe, "Portal1")) and _abgelehnt(welt, welt.ziehe.bind(gruppe, "Aufmarsch1"))
+			and _abgelehnt(welt, welt.ziehe.bind(gruppe, "Portal4")) and front.platz_von(reiter) != null
+			and front.platz_von(soldat) != null, "Ein ungültiger gemeinsamer Zug lässt beide Plätze unverändert")
+	pruefe(reiter.reisetage(welt.werte, front.route_fuer(reiter, ziel)) == 1
+			and soldat.reisetage(welt.werte, front.route_fuer(soldat, ziel)) == 2 and welt.ziehe(gruppe, ziel).is_empty()
+			and reiter.weg == [ziel] and soldat.weg == ["A1L2", "A2L2", ziel]
+			and reiter.resttage(welt.werte) == 1 and soldat.resttage(welt.werte) == 2, "Gemeinsamer Zug mit Tempo drei, ein Flugtag und zwei Marschtage")
+	welt.beende_tag()
+	pruefe(reiter.steht_in(ziel) and front.in_der_luft(reiter) and soldat.unterwegs(), "Flug vor dem Umweg beendet")
+	welt.beende_tag()
+	pruefe(soldat.steht_in(ziel), "Der Soldat kommt nach dem Umweg an")
+	var pfad: String = _spielstand_pfad("rueckflug")
+	for start_faellt: bool in [true, false]:
+		welt = _kirchenwelt()
+		front = welt.front
+		reiter = front.stelle_auf(start, 12.0, SimWerte.GREIFENREITER)
+		welt.ziehe([reiter], "A3L1")
+		if start_faellt:
+			front.abschnitte[0].zustand = 0.01
+		welt.beende_tag()
+		var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+		pruefe(geladen != null and reiter.resttage(welt.werte) == 1, "Hinflug nach einem Tag ladbar")
+		if geladen == null:
+			continue
+		for stand: Welt in [welt, geladen]:
+			stand._linien_fallen([stand.front.abschnitte[2]])
+		var halt: String = SimWerte.BASIS if start_faellt else start
+		var rueckflug: Welt = _gesichert_und_geladen(geladen, pfad)
+		pruefe(rueckflug != null and reiter.zielort() == halt and reiter.unterwegs()
+				and _abdruck(welt) == _abdruck(rueckflug), "Verlorenes Flugziel führt zum Rückflug nach %s" % halt)
+		if rueckflug != null:
+			for tag in reiter.resttage(welt.werte):
+				welt.beende_tag()
+				rueckflug.beende_tag()
+			pruefe(reiter.steht_in(halt) and _abdruck(welt) == _abdruck(rueckflug), "Rückkehr nach %s auch nach Laden" % halt)
+	_entferne(pfad)
+
+
+func _teste_flug_am_thron() -> void:
+	var welt: Welt = _kirchenwelt()
+	welt.werte.profile["mittel"].endkampf = 0.0
+	var front: Front = welt.front
+	front.abschnitte[0].zustand = 0.01
+	welt.beende_tag()
+	var greif: Trupp = front.stelle_auf("Portal1", 12.0, SimWerte.GREIFENREITER)
+	var pfad: String = _spielstand_pfad("flug_am_thron")
+	greif.rueckweg = -1.0
+	_pruefe_ungueltigen_stand(welt, pfad, "Aufenthalt")
+	greif.rueckweg = greif.tempo
+	greif.vom_vorfeld = true
+	greif.flugziel_verloren = "A3L1"
+	_pruefe_ungueltigen_stand(welt, pfad, "Umkehrpunkt")
+	greif.flugziel_verloren = ""
+	greif.vom_vorfeld = false
+	greif.rueckweg = 0.0
+	pruefe(front.abschnitte[0].ort == "A1L2" and welt.ziehe([greif], "A3L1").is_empty(), "Flug vor dem Endkampf")
+	front.abschnitte[0].zustand = 0.01
+	front.abschnitte[2].zustand = 0.01
+	welt.beende_tag()
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(welt.ende == "thron" and greif.flugziel_verloren == "A3L1" and front.gehalten("A3L1")
+			and geladen != null and _abdruck(geladen) == _abdruck(welt), "Rückflug beim gleichzeitigen Fall am Thron ladbar")
+	_entferne(pfad)
+
+
+func _teste_turm() -> void:
+	var welt: Welt = _kirchenwelt()
+	var front: Front = welt.front
+	var ort: String = "A1L1"
+	var mauer: Front.Mauer = front.mauern[ort]
+	var turm: Front.Turm = front.tuerme[ort]
+	front.trupps.clear()
+	var bogen: Trupp = front.stelle_auf(ort, 12.0, "bogenschuetzen")
+	var soldat: Trupp = front.stelle_auf(ort, 12.0, SimWerte.SOLDATEN)
+	welt.erz = 100.0
+	welt.baue_mauer(ort)
+	welt._mauern_am_abend()
+	welt.baue_turm(ort)
+	welt._mauern_am_abend()
+	welt._mauern_am_abend()
+	pruefe(mauer.besatzung == [bogen, soldat] and turm.plaetze() == 1 and turm.besatzung.is_empty()
+			and welt.erz == 80.0, "Der spätere Turmbau lässt die Mauer besetzt")
+	pruefe(_abgelehnt(welt, welt.tausche_platz.bind(ort, 0, soldat, false, true))
+			and welt.tausche_platz(ort, 0, bogen, false, true).is_empty() and mauer.besatzung == [soldat]
+			and turm.besatzung == [bogen], "Nur der Schütze wechselt auf den freien Turmplatz")
+	var magier: Trupp = front.stelle_auf(ort, 12.0, SimWerte.MAGIER)
+	pruefe(welt.tausche_platz(ort, 0, magier, false, true).is_empty() and turm.besatzung == [magier]
+			and mauer.besatzung == [soldat, bogen] and _abgelehnt(welt, welt.tausche_platz.bind(ort, 0, magier)),
+			"Tausch zwischen Mauer und Turm prüft und ändert beide Plätze gemeinsam")
+	var pfad: String = _spielstand_pfad("turm")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and _abdruck(welt) == _abdruck(geladen), "Der Tausch bleibt beim Laden erhalten")
+	turm.besatzung[0] = bogen
+	_pruefe_ungueltigen_stand(welt, pfad, "doppelte Besatzung")
+	turm.besatzung[0] = magier
+	welt.tausche_platz(ort, 0, bogen, false, true)
+	welt.ziehe([soldat], SimWerte.BASIS)
+	turm.zustand = 1.0
+	front.abschnitte[0].truppen_kirche = 100.0
+	front.abschnitte[0].mischung["fussvolk"] = 1.0
+	front._belagerung(front.abschnitte[0], 50.0)
+	pruefe(turm.stufe == 0 and bogen in mauer.besatzung, "Nach Turmverlust bezieht der Bogenschütze einen freien Mauerplatz")
+	welt.setze_haltung(ort, SimWerte.RESERVE)
+	var greif: Trupp = front.stelle_auf(ort, 12.0, SimWerte.GREIFENREITER)
+	front.oeffne_durchbruch(front.abschnitte[0])
+	pruefe(greif in mauer.berechtigt and front.in_der_luft(greif), "Ohne Platz gilt die Reserve hinter der Mauer")
+	turm.stufe = 1
+	turm.zustand = 100.0
+	front.besetze(ort)
+	pruefe(turm.besatzung == [greif] and not front.in_der_luft(greif) and greif not in mauer.berechtigt
+			and front._platzfaktor(greif) == 1.0, "Landung auf dem Turm beendet die Reserve, ohne Verstärkung")
+	turm.zerstoere()
+	pruefe(front.in_der_luft(greif) and front.in_reserve(greif) and greif not in mauer.berechtigt,
+			"Turmverlust gibt keinen Wiedereintritt in den laufenden Durchbruch")
+	mauer.zerstoere()
+	pruefe(not front.in_reserve(greif), "Die wirksame Reserve braucht die Mauer")
+	_entferne(pfad)
+
+
+func _teste_flugschaden() -> void:
+	for reserve: bool in [false, true]:
+		var welt: Welt = _kirchenwelt()
+		var front: Front = welt.front
+		var ort: String = "A1L1"
+		front.trupps.clear()
+		welt.werte.verschleiss_truppen = 0.15
+		for bau: Front.Befestigung in [front.mauern[ort], front.tuerme[ort], front.stellungen[ort]]:
+			bau.stufe = 1
+			bau.zustand = 100.0
+		for art: String in ["bogenschuetzen", SimWerte.MAGIER, SimWerte.SOLDATEN, "bogenschuetzen", SimWerte.KATAPULTE]:
+			front.stelle_auf(ort, 12.0, art)
+		var a: Front.Abschnitt = front.abschnitte[0]
+		for rolle in front.rollen:
+			a.mischung[rolle] = 1.0 if rolle == "flieger" else 0.0
+		if reserve:
+			welt.setze_haltung(ort, SimWerte.RESERVE)
+		var anteil: float = front.verlust(78.0, front.verteidigung(a)) * welt.werte.verschleiss_truppen / 100.0
+		front.schlacht(78.0, 78.0, 1.0, welt.rng)
+		var soll: Array[float] = [1.0, 2.0, 1.0, 0.0 if reserve else 2.0, 2.0]
+		for i in soll.size():
+			pruefe(is_equal_approx(front.trupps[i].staerke, 12.0 * (1.0 - anteil * soll[i])),
+					"Tagesverschleiß je Trupp auf Turm, Mauer, im Feld und auf Stellung, Trupp %d, Reserve %s" % [i, reserve])
+		pruefe(is_equal_approx(front.flugschaden, 12.0 * anteil * (2 if reserve else 3)), "Nur tatsächlicher Zusatzverlust zählt")
+
+
+func _teste_aufklaerung() -> void:
+	var welt: Welt = _kirchenwelt()
+	var front: Front = welt.front
+	var a: Front.Abschnitt = front.abschnitte[0]
+	var alt: String = a.aufmarschraum
+	var trupp: Trupp = front.stelle_auf(a.ort, 12.0, SimWerte.GREIFENREITER)
+	var zweiter: Trupp = front.stelle_auf(a.ort, 12.0, SimWerte.GREIFENREITER)
+	a.aufmarsch = 13.0
+	a.portale = 1
+	pruefe(welt.ziehe([trupp, zweiter], alt).is_empty() and front.sicht(a).heer == 10.0, "Auf dem Hinflug bleibt das Heer grob sichtbar")
+	welt.beende_tag()
+	pruefe(front.sicht(a).heer == 13.0 and front.sicht(a).anteile == a.mischung and not front.sicht(a).portale_sichtbar
+			and welt.ziehe([zweiter], a.portalort).is_empty() and front.sicht(a).heer_genau, "Der letzte Aufklärer hält die genaue Sicht auf das Heer")
+	a.zustand = 0.01
+	welt.beende_tag()
+	pruefe(a.aufmarschraum == "A1L1" and trupp.steht_in(alt) and not front.sicht(a).heer_genau
+			and front.sicht(a).portale == a.portale and front.sicht(a).portale_sichtbar,
+			"Nach Linienfall bleibt der alte Aufklärer zurück, das Portal bleibt sichtbar")
+	var pfad: String = _spielstand_pfad("vorfeld")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and welt.ziehe([trupp], a.aufmarschraum).is_empty() and not front.sicht(a).heer_genau,
+			"Das alte Vorfeld bleibt ladbar und der neue Aufmarsch braucht einen Flug")
+	welt.beende_tag()
+	pruefe(front.sicht(a).heer_genau and welt.ziehe([zweiter], SimWerte.BASIS).is_empty()
+			and not front.sicht(a).portale_sichtbar and front.sicht(a).heer_genau,
+			"Der letzte Abzug am Portal beendet nur die Portalsicht")
+	_entferne(pfad)
+
+
+func _teste_vorwarnung_am_zeitlimit() -> void:
+	for limit: int in [7, 8, 9]:
+		var welt: Welt = _kirchenwelt()
+		welt.werte.max_tage = limit
+		var a: Front.Abschnitt = welt.front.abschnitte[0]
+		welt.front.stelle_auf(a.portalort, 12.0, SimWerte.GREIFENREITER)
+		for tag in range(1, 8):
+			welt.beende_tag()
+			if tag < 6:
+				continue
+			var bild: Front.Sicht = welt.front.sicht(a)
+			var meldung: Dictionary = _meldung(welt, "vorwarnung", a.portalort)
+			if limit <= 8:
+				pruefe(bild.schub_tag == 0 and bild.schub_rolle.is_empty() and bild.schub_grunddruck == 0.0
+						and welt.vorwarnungen == 0 and welt.vorlauf_tage == 0 and meldung.is_empty(),
+						"Tag %d: kein Schub am oder nach dem Zeitlimit %d" % [tag, limit])
+			else:
+				pruefe(bild.schub_tag == 8 and not bild.schub_rolle.is_empty() and bild.schub_grunddruck > 0.0
+						and welt.vorwarnungen == 1 and welt.vorlauf_tage == 2
+						and (meldung.get("wechsel") == 8 if tag == 6 else meldung.is_empty()),
+						"Tag %d: einmalige Warnung vor dem letzten Schub" % tag)
+
+
+func _teste_vorwarnung() -> void:
+	var welt: Welt = _kirchenwelt()
+	welt.fuerst = Fuerst.new(welt.rng, welt.werte, "listig")
+	welt.werte.fuerst_neigung[1] = 1.0
+	var a: Front.Abschnitt = welt.front.abschnitte[0]
+	var index: int = welt.front.trupps.size()
+	welt.front.stelle_auf(a.ort, 50.0, SimWerte.REITER)
+	for i in 3:
+		welt.beende_tag()
+	var greif: Trupp = welt.front.stelle_auf(SimWerte.BASIS, 12.0, SimWerte.GREIFENREITER)
+	a.portale = 0
+	pruefe(welt.ziehe([greif], a.portalort).is_empty() and greif.resttage(welt.werte) == 2,
+			"Auch ohne offenes Portal ist der Portalort ein festes Flugziel")
+	welt.beende_tag()
+	var pfad: String = _spielstand_pfad("vorwarnung")
+	var ohne_abfrage: Welt = _gesichert_und_geladen(welt, pfad)
+	greif.weg.append("Portal2")
+	_pruefe_ungueltigen_stand(welt, pfad, "Umweg")
+	greif.weg.pop_back()
+	greif.marsch_tage = 2
+	_pruefe_ungueltigen_stand(welt, pfad, "beendet")
+	greif.marsch_tage = 1
+	pruefe(ohne_abfrage != null and ohne_abfrage.front.trupps[-1].resttage(welt.werte) == 1, "Restzeit des Flugs nach Laden")
+	if ohne_abfrage == null:
+		return
+	pruefe(not welt.front.sicht(a).portale_sichtbar and welt.front.sicht(a).schub_rolle.is_empty(),
+			"Vor Ankunft keine Sicht oder Ankündigung")
+	welt.beende_tag()
+	ohne_abfrage.beende_tag()
+	pruefe(welt.front.sicht(a).portale_sichtbar and welt.front.sicht(a).schub_rolle.is_empty(),
+			"Bei Ankunft an Tag fünf sind nur die Portale sichtbar")
+	welt.beende_tag()
+	ohne_abfrage.beende_tag()
+	var bild: Front.Sicht = welt.front.sicht(a)
+	var meldung: Dictionary = _meldung(welt, "vorwarnung", a.portalort)
+	pruefe(bild.portale_sichtbar and not bild.heer_genau and bild.schub_tag == 8 and bild.schub_rolle == "fussvolk"
+			and bild.schub_grunddruck > welt.grunddruck() and meldung.get("rolle") == bild.schub_rolle
+			and meldung.get("tag") == 6 and welt.vorwarnungen == 1 and welt.vorlauf_tage == 2,
+			"Erste Warnung zwei Tage vor dem Schub mit der Gegenrolle zur stärksten Rolle")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.bericht == welt.bericht and geladen.front.sicht(geladen.front.abschnitte[0]).schub_rolle == bild.schub_rolle,
+			"Das Lagebild und das Ereignis sind nach Laden erhalten")
+	if geladen == null:
+		return
+	var abzug: Welt = _gesichert_und_geladen(welt, pfad)
+	if abzug != null:
+		var aufklaerer: Trupp = abzug.trupps_in(a.portalort)[0]
+		abzug.ziehe([aufklaerer], SimWerte.BASIS)
+		var danach: Front.Sicht = abzug.front.sicht(abzug.front.abschnitte[0])
+		pruefe(danach.schub_rolle.is_empty() and danach.schub_tag == 0 and danach.schub_grunddruck == 0.0
+				and not danach.portale_sichtbar and abzug.bericht == welt.bericht,
+				"Abzug beendet die Vorschau, die bereits gemeldete Warnung bleibt erhalten")
+		_meldung(abzug, "vorwarnung", a.portalort)["wechsel"] = 9
+		_pruefe_ungueltigen_stand(abzug, pfad, "Vorwarnung")
+	for stand: Welt in [welt, geladen, ohne_abfrage]:
+		var verlegen: Trupp = stand.front.trupps[index]
+		pruefe(verlegen.art == SimWerte.REITER and stand.ziehe([verlegen], "A2L1").is_empty(), "Die stärkste Rolle verlegt nach der Warnung")
+	for i in 2:
+		var gleich: bool = true
+		for abfrage in 10:
+			gleich = gleich and welt.front.sicht(a).schub_rolle == bild.schub_rolle
+		pruefe(gleich and welt.vorwarnungen == 1, "Verlegung ändert weder Warnung noch Zählung")
+		for stand: Welt in [welt, geladen, ohne_abfrage]:
+			stand.beende_tag()
+	pruefe(welt.tag == bild.schub_tag and Front.leitrolle(a.mischung) == bild.schub_rolle and welt.grunddruck() == bild.schub_grunddruck
+			and welt.front.sicht(a).schub_rolle.is_empty() and welt.vorwarnungen == 1 and welt.vorlauf_tage == 2,
+			"Der Schub folgt der Vorschau, die nächste Wahl ist noch verborgen")
+	for i in 3:
+		for stand: Welt in [welt, geladen, ohne_abfrage]:
+			stand.beende_tag()
+	pruefe(Spielstand._daten(welt, null) == Spielstand._daten(ohne_abfrage, null)
+			and Spielstand._daten(welt, null) == Spielstand._daten(geladen, null),
+			"Gleiche Fürstenentscheidungen und Zufallsfolge mit und ohne Abfragen und nach Laden")
+	welt.vorlauf_tage = 3
+	_pruefe_ungueltigen_stand(welt, pfad, "Bilanz")
+	_entferne(pfad)
+
+
+func _teste_flieger_bot() -> void:
+	for variante: String in [Bot.WIE_HEUTE, Bot.KONTERT]:
+		var welt := Welt.new(SimWerte.new(), 93, "mittel", "gemischt", 0, variante)
+		welt.erz = 100.0
+		welt.front.abschnitte[2].gesinnung = 50.0
+		welt.beende_tag()
+		welt.front.mauern["A1L1"].stufe = 1
+		welt.front.mauern["A1L1"].zustand = 100.0
+		welt.front.besetze("A1L1")
+		welt.spieler.verwalte(welt)
+		pruefe(welt.front.tuerme["A1L1"].bautage == 2, "%s baut einen Turm für die Fernkämpfer" % variante)
+		if variante == Bot.WIE_HEUTE:
+			welt._produktion_folge = welt.front.arten.find(SimWerte.GREIFENREITER)
+		pruefe(welt.naechste_art() == SimWerte.GREIFENREITER, "%s wählt Greifenreiter am gewonnenen Horst" % variante)
+		var greif: Trupp = welt.front.stelle_auf(SimWerte.GREIFENHORST, 12.0, SimWerte.GREIFENREITER)
+		welt.spieler.verwalte(welt)
+		pruefe(greif.unterwegs() and welt.front.aufklaerungsort(greif.zielort()), "%s schickt den Greifenreiter zur Aufklärung" % variante)
+
+	# Keine aktuelle Sturmgefahr. Nur die Warnung veranlasst eine Verstärkung.
+	for aufklaeren: bool in [true, false]:
+		var welt: Welt = _kirchenwelt()
+		var front: Front = welt.front
+		welt.fuerst = Fuerst.new(welt.rng, welt.werte, "aggressiv")
+		welt.werte.fuerst_neigung[0] = 1.0
+		for i in 6:
+			welt.beende_tag()
+		var ziel: Front.Abschnitt = front.abschnitte[1]
+		for a in front.abschnitte:
+			for rolle in front.rollen:
+				a.mischung[rolle] = 1.0 if rolle == "schnelle" else 0.0
+		if aufklaeren:
+			front.stelle_auf(ziel.portalort, 12.0, SimWerte.GREIFENREITER)
+		var bot := Bot.new(welt.rng, welt.werte, "gemischt", Bot.KONTERT)
+		bot.verwalte(welt)
+		var verlegt: bool = false
+		for trupp in front.trupps:
+			if trupp.art == "bogenschuetzen" and trupp.zielort() == ziel.ort:
+				verlegt = true
+		pruefe(verlegt == aufklaeren, "Kontert verlegt vor dem Schub nur mit sichtbarer Vorwarnung")
+
+
+func _teste_magie() -> void:
+	var welt: Welt = _kirchenwelt()
+	var front: Front = welt.front
+	var ort: String = "A1L1"
+	front.trupps.clear()
+	welt.werte.haltetage_bei_gleichstand = 1000.0
+	var voll: Trupp = front.stelle_auf(ort, 12.0, SimWerte.SOLDATEN)
+	var halb: Trupp = front.stelle_auf(ort, 6.0, SimWerte.MAGIER)
+	var priester: Trupp = front.stelle_auf(ort, 12.0, SimWerte.PRIESTER)
+	front.stelle_auf(ort, 12.0, SimWerte.PRIESTER)
+	var marsch: Trupp = front.stelle_auf(ort, 5.0, SimWerte.SOLDATEN)
+	welt.ziehe([marsch], "A3L1")
+	welt.beende_tag()
+	pruefe(voll.staerke == 12.0 and halb.staerke == 7.0 and marsch.staerke == 5.0
+			and _meldung(welt, "heilung", ort).get("wert") == 1.0, "Zwei Priester teilen sich eine Heilung, Marsch und volle Stärke bleiben gleich")
+	for tag in 5:
+		welt.beende_tag()
+	pruefe(halb.staerke == 12.0 and front.geheilt == 6.0, "Nach sechs Tagen ist der Magier voll geheilt")
+	halb.staerke = 11.75
+	priester.staerke = 8.0
+	welt.beende_tag()
+	pruefe(halb.staerke == 12.0 and priester.staerke == 8.75, "Übriges Budget in Truppreihenfolge")
+	var hinten: Trupp = front.stelle_auf(SimWerte.BASIS, 8.0, SimWerte.SOLDATEN)
+	front.stelle_auf(SimWerte.BASIS, 12.0, SimWerte.PRIESTER)
+	welt.beende_tag()
+	pruefe(hinten.staerke == 9.0 and priester.staerke == 9.75, "Ein eigenes Tagesbudget je Ort, auch an der Basis")
+	var pfad: String = _spielstand_pfad("magie")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.front.geheilt == 9.0 and geladen.bericht == welt.bericht, "Heilung nach Laden")
+	_meldung(welt, "heilung", ort)["wert"] = 1.1
+	_pruefe_ungueltigen_stand(welt, pfad, "Heilung")
+	_entferne(pfad)
+
+	welt = _kirchenwelt()
+	front = welt.front
+	front.trupps.clear()
+	var magier: Trupp = front.stelle_auf(ort, 12.0, SimWerte.MAGIER)
+	var bogen: Trupp = front.stelle_auf(ort, 12.0, "bogenschuetzen")
+	var vorher: float = welt.gefangene
+	var linie: Front.Abschnitt = front.abschnitte[0]
+	linie.zustand = 0.01
+	welt.beende_tag()
+	pruefe(_meldung(welt, "magierverlust", ort).get("wert") == 6.0 and _meldung(welt, "magierverlust", ort).get("tag") == 1,
+			"Der Bericht nennt den tatsächlichen Magierverlust am alten Ort")
+	geladen = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.bericht == welt.bericht, "Magierverlust bleibt im Spielstand")
+	_entferne(pfad)
+	pruefe(magier.staerke == 6.0 and bogen.staerke == 9.0 and welt.gefangene - vorher == 45.0,
+			"Neun Stärke Rückzugsverlust ergeben 45 Gefangene")
+	magier.staerke = 12.0
+	bogen.staerke = 12.0
+	welt.werte.profile["mittel"].endkampf = 1.0
+	linie.bevoelkerung = 0.0
+	linie.zustand = 0.01
+	welt.beende_tag()
+	pruefe(_meldung(welt, "magierverlust", linie.ort).is_empty() and linie.wiederhergestellt and magier.staerke == 12.0 and bogen.staerke == 12.0
+			and welt.gefangene - vorher == 45.0, "Kein Rückzug nach gewonnenem Endkampf")
+
+	front = Front.new(SimWerte.new())
+	front.trupps.clear()
+	priester = front.stelle_auf(ort, 12.0, SimWerte.PRIESTER)
+	pruefe(is_equal_approx(front.verteidigung(front.abschnitte[0]), 6.0), "Priester zählt ausgewogen halb")
+	front.mauern[ort].stufe = 1
+	front.mauern[ort].zustand = 100.0
+	magier = front.stelle_auf(ort, 12.0, SimWerte.MAGIER)
+	pruefe(magier.tempo == 2.0 and priester.tempo == 1.0 and magier in front.mauern[ort].besatzung
+			and priester in front.mauern[ort].besatzung, "Tempo und Mauerplätze der beiden neuen Arten")
+	front.mauern[ort].haltung = SimWerte.RESERVE
+	front.stelle_auf(ort, 12.0, SimWerte.MAGIER)
+	front.oeffne_durchbruch(front.abschnitte[0], true)
+	pruefe(front.abschnitte[0].vorbereitet, "Magierreserve bereitet gegen Brecher vor")
+
+
+func _teste_magie_produktion() -> void:
+	for aus: String in ["", "magie", "gesinnung", "siedlungen"]:
+		var werte := SimWerte.new()
+		if not aus.is_empty():
+			werte.schalte_ab(aus)
+		var probe := Welt.new(werte, 92, "mittel", Welt.OHNE_BOT, 0)
+		probe.erz = 100.0
+		probe.versorgung = 100.0
+		for art in SimWerte.SPEZIALORTE:
+			pruefe(_abgelehnt(probe, probe.waehle_produktion.bind(art)) and _abgelehnt(probe,
+					probe.waehle_produktion.bind(art, "", SimWerte.BASIS)), "Ohne gewonnenen Ort kein Auftrag für %s (%s)" % [art, aus])
+	var welt: Welt = _kirchenwelt()
+	welt.werte.profile["mittel"].endkampf = 1.0
+	welt.front.abschnitte[2].gesinnung = 50.0
+	welt.beende_tag()
+	welt.erz = 10.0
+	welt.versorgung = 2 * welt.werte.einheit_kosten
+	welt._produktion_folge = welt.front.arten.find(SimWerte.MAGIER)
+	welt.beende_tag()
+	pruefe(_arten_in_arbeit(welt) == ["magier", "priester"] and welt.erz == 0.0 and welt.erz_magier == 5.0
+			and welt.erz_priester == 5.0 and welt.erz_reiter == 0.0, "Reihum startet an Schule und Kloster und bezahlt einmal")
+	var pfad: String = _spielstand_pfad("kloster")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and _abdruck(geladen) == _abdruck(welt), "Beide Aufträge nach Laden")
+	var linie: Front.Abschnitt = welt.front.abschnitte[1]
+	linie.zustand = 0.01
+	welt.beende_tag()
+	linie.zustand = 0.01
+	welt.beende_tag()
+	geladen = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.erz == 0.0 and geladen.priester_fertig == 0 and geladen.magier_fertig == 1
+			and SimWerte.KLOSTER in geladen.abbrueche and geladen.produktion_meldung().contains("Kloster"),
+			"Verlust des Klosters beendet nur den Priesterauftrag ohne Erstattung")
+	welt.erz_magier = 4.0
+	_pruefe_ungueltigen_stand(welt, pfad, "Auftragsbilanz")
+	_entferne(pfad)
+	for gewonnen: bool in [true, false]:
+		var bot := Welt.new(SimWerte.new(), 92, "mittel", "gemischt", 0, Bot.KONTERT)
+		bot.erz = 20.0
+		if gewonnen:
+			bot.front.gewinntag[SimWerte.MAGIERSCHULE] = 1
+		for abschnitt in bot.front.abschnitte:
+			for rolle in bot.front.rollen:
+				abschnitt.mischung[rolle] = 1.0 if rolle == "fussvolk" else 0.0
+		bot.front.abschnitte[0].aufmarsch = 50.0
+		bot.spieler.verwalte(bot)
+		pruefe(bot.produktion_art == (SimWerte.MAGIER if gewonnen else "bogenschuetzen"), "Gegen Brecher Magier vor Bogenschützen")
+
+
+func _teste_beschwoerer_bot() -> void:
+	var welt := Welt.new(SimWerte.new(), 92, "mittel", "gemischt", 0, Bot.KONTERT)
+	welt.werte.sicht = false
+	welt.erz = 20.0
+	var front: Front = welt.front
+	var ziel: Front.Abschnitt = front.abschnitte[1]
+	var mauer: Front.Mauer = front.mauern[ziel.ort]
+	mauer.stufe = 1
+	mauer.zustand = 100.0
+	front.trupps.clear()
+	for a in front.abschnitte:
+		for rolle in front.rollen:
+			a.mischung[rolle] = 1.0 if rolle == "fussvolk" else 0.0
+	ziel.mischung["fussvolk"] = 0.8
+	ziel.mischung["unterstuetzung"] = 0.2
+	ziel.aufmarsch = 50.0
+	welt.spieler.verwalte(welt)
+	pruefe(mauer.haltung == SimWerte.RESERVE, "Ohne Reiter bleibt bei Sturmgefahr die Reserve bereit")
+	pruefe(welt.produktion_art == SimWerte.REITER and welt.produktion_sammelpunkt == ziel.ort,
+			"Bei genauer Sicht bestellt kontert Reiter auch gegen Beschwörer hinter Brechern")
+	var reiter := Trupp.new(front.abschnitte[0].ort, 6.0, SimWerte.REITER)
+	front.trupps.append(reiter)
+	welt.spieler.verwalte(welt)
+	pruefe(reiter.unterwegs() and reiter.zielort() == ziel.ort and welt.produktion_art == "bogenschuetzen",
+			"Mit rechtzeitig anrückendem Reiter bestellt kontert wieder gegen Brecher")
+	for tag in reiter.resttage(welt.werte):
+		front.marschiere()
+	var bogen := Trupp.new(front.abschnitte[0].ort, 12.0, "bogenschuetzen")
+	front.trupps.append(bogen)
+	welt.spieler.verwalte(welt)
+	pruefe(bogen.zielort() == ziel.ort and mauer.haltung == SimWerte.FELD,
+			"Bei Reitern im Feld verstärkt kontert gegen führende Brecher mit freien Bogenschützen")
+	welt.setze_haltung(ziel.ort, SimWerte.RESERVE)
+	front.oeffne_durchbruch(ziel)
+	ziel.mischung["fussvolk"] = 0.2
+	ziel.mischung["unterstuetzung"] = 0.8
+	welt.spieler.haltung_setzen(welt)
+	pruefe(mauer.haltung == SimWerte.RESERVE and reiter in mauer.berechtigt,
+			"Übernehmen Beschwörer am offenen Durchbruch die Führung, kämpft die Reserve weiter")
+
+	# Mauer und Reserve wirken gegen dieselbe um die Imps ergänzte Mischung.
+	var soldat := Trupp.new(ziel.ort, 12.0)
+	front.trupps.append(soldat)
+	mauer.besatzung.append(soldat)
+	var bot: Bot = welt.spieler
+	bot._lage_erfassen(welt, true)
+	var zuwachs: float = 0.8 * SimWerte.BESCHWOERUNG
+	var druck: float = front.druck(ziel, bot._grunddruck, bot._faktor) * (1.0 + zuwachs)
+	var anteile: Dictionary[String, float] = ziel.mischung.duplicate()
+	anteile["schnelle"] += zuwachs
+	for rolle in anteile:
+		anteile[rolle] /= 1.0 + zuwachs
+	var staerke: float = front._verteidigung(ziel, anteile)
+	var verlust: float = front.verlust(druck, staerke)
+	var mehr: float = front.verlust(druck + 1.0 + zuwachs, staerke) - verlust
+	pruefe(is_equal_approx(bot._verlust_je_druck(welt, ziel), mehr), "Ein weiterer Druckpunkt verstärkt auch die Imps")
+	var entlastung: float = verlust - front.verlust(druck, staerke + welt.held.verteidigungsstaerke())
+	var geschlossen: float = welt.werte.verteidigung_reparatur + front.zusatzverlust(ziel, anteile) * (ziel.durchbruch_tage - 1)
+	welt.werte.verteidigung_energie = 0.0
+	var gewinn: float = (entlastung + bot._erfolg(welt.held, 0) * geschlossen) * bot._wichtigkeit[ziel.nummer]
+	pruefe(is_equal_approx(bot.bewerte(welt, Option.new("verteidigen", ziel.nummer)), bot._je_tag(welt, gewinn, 1, 0)),
+			"Die Heldenwahl berücksichtigt Impdruck und Kampfmischung für Mauer und Reserve")
+
+
+func _teste_beschwoerung() -> void:
+	var bot := Welt.new(SimWerte.new(), 92, "mittel", "gemischt", 0, Bot.KONTERT)
+	bot.werte.sicht = false
+	var linie: Front.Abschnitt = bot.front.abschnitte[1]
+	for a in bot.front.abschnitte:
+		bot.setze_mischung(a.nummer, {"fussvolk": 0.0, "schnelle": 1.0, "fernkampf": 0.0,
+				"belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})
+	linie.mischung["schnelle"] = 0.8
+	linie.mischung["unterstuetzung"] = 0.2
+	bot.spieler.verwalte(bot)
+	var reitet: bool = false
+	for trupp in bot.front.trupps:
+		if trupp.art == SimWerte.REITER and trupp.zielort() == linie.ort:
+			reitet = true
+	pruefe(reitet, "Bei genauer Sicht schickt kontert auch gegen nicht führende Beschwörer Reiter")
+	var mauer: Front.Mauer = bot.front.mauern[linie.ort]
+	mauer.stufe = 1
+	mauer.zustand = 100.0
+	bot.front.marschiere()
+	bot.setze_haltung(linie.ort, SimWerte.RESERVE)
+	pruefe(not bot.front.sicht(linie).unterbunden, "Reiter in Reserve verhindern keine Beschwörung")
+	bot.spieler.haltung_setzen(bot)
+	pruefe(bot.front.sicht(linie).unterbunden, "Kontert stellt die Reiter ins Feld")
+	for variante in Bot.FRONTEN:
+		var ergebnisse: Array[Array] = []
+		for anteil: float in [0.0, 0.3]:
+			var probe := Welt.new(SimWerte.new(), 92, "mittel", "gemischt", 0, variante)
+			var ziel: Front.Abschnitt = probe.front.abschnitte[1]
+			probe.erz = 20.0
+			ziel.aufmarsch = 50.0
+			probe.setze_mischung(1, {"fussvolk": 0.6, "schnelle": 0.4 - anteil, "fernkampf": 0.0,
+					"belagerung": 0.0, "unterstuetzung": anteil, "flieger": 0.0})
+			var sicht: Front.Sicht = probe.front.sicht(ziel)
+			pruefe(not sicht.beschwoerer and sicht.gegenmittel.is_empty(), "Grobe Sicht gibt verborgene Beschwörer nicht preis")
+			probe.spieler.verwalte(probe)
+			var stand: Array = [probe.produktion_art, probe.produktion_sammelpunkt, probe.erz, probe.spieler._prognose.duplicate()]
+			for ort in probe.front.mauern:
+				stand.append([probe.front.mauern[ort].haltung, probe.front.mauern[ort].bautage])
+			for trupp in probe.front.trupps:
+				stand.append(trupp.zielort())
+			ergebnisse.append(stand)
+			probe.beende_tag()
+			pruefe(_meldung(probe, "beschwoerung", ziel.ort).is_empty() and _meldung(probe, "unterbunden", ziel.ort).is_empty(),
+					"Kein Bericht über verborgene Beschwörer")
+		pruefe(ergebnisse[0] == ergebnisse[1], "Gleiche Prognose und Frontbefehle trotz verborgener Beschwörer bei %s" % variante)
+	_teste_tageskampf()
+	_teste_magie_sturm()
+
+
+func _teste_tageskampf() -> void:
+	var pfad: String = _spielstand_pfad("beschwoerung")
+	for genau: bool in [false, true]:
+		var welt: Welt = _kirchenwelt()
+		welt.werte.sicht = not genau
+		var front: Front = welt.front
+		for a in front.abschnitte:
+			for rolle in front.rollen:
+				a.mischung[rolle] = 1.0 if rolle == "unterstuetzung" and a.nummer != 2 or rolle == "schnelle" and a.nummer == 2 else 0.0
+		var linie: Front.Abschnitt = front.abschnitte[1]
+		var bild: Front.Sicht = front.sicht(front.abschnitte[0])
+		pruefe(bild.beschwoerer and bild.gegenmittel == SimWerte.REITER and bild.unterbunden, "Reiter im Feld verhindern sichtbare Beschwörung")
+		var imps: float = front.druck(linie, welt.grunddruck(), welt.fuerst.druckfaktor(welt)) * 0.2
+		welt.beende_tag()
+		var meldung: Dictionary = _meldung(welt, "beschwoerung", linie.ort)
+		pruefe(is_equal_approx(linie.zustand, 100.0 - front.verlust(imps * 6.0, 120.0)), "Imps kämpfen sofort mit")
+		pruefe(linie.aufmarsch == 0.0 and front.unterbunden == 1 and is_equal_approx(front.beschworen, imps)
+				and meldung.get("genau") == genau and meldung.get("wert") == (imps if genau else 0.0)
+				and _meldung(welt, "unterbunden", "A1L1").get("tag") == 1, "Tageskampf ab null, Bericht nach damaliger Sicht")
+		meldung["genau"] = not genau
+		_pruefe_ungueltigen_stand(welt, pfad, "Sicht")
+		meldung["genau"] = genau
+		linie.mischung["unterstuetzung"] = 0.0
+		linie.mischung["schnelle"] = 1.0
+		welt.werte.sicht = genau
+		var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+		pruefe(geladen != null and geladen.bericht == welt.bericht and not front.sicht(linie).beschwoerer, "Beschwörung bleibt nach Sichtwechsel und Laden im Bericht")
+		if geladen != null:
+			for i in 9:
+				welt.beende_tag()
+				geladen.beende_tag()
+				pruefe(_abdruck(geladen) == _abdruck(welt) and geladen.bericht == welt.bericht, "Gleicher Verlauf über den Schubwechsel")
+	_entferne(pfad)
+
+
+func _teste_magie_sturm() -> void:
+	var pfad: String = _spielstand_pfad("magie_sturm")
+	var welt := Welt.new(SimWerte.new(), 92, "mittel", "gemischt", 0)
+	welt.werte.sicht = false
+	welt.werte.aufmarsch_je_tag = 0.0
+	welt.werte.durchbruch_chance = 0.0
+	var front: Front = welt.front
+	var a: Front.Abschnitt = front.abschnitte[0]
+	welt.erz = 100.0
+	welt.kaufe_werkstatt()
+	welt.baue_stellung(a.ort)
+	welt._mauern_am_abend()
+	welt._mauern_am_abend()
+	front.stelle_auf(a.ort, 12.0, SimWerte.KATAPULTE)
+	for trupp in front.trupps:
+		if trupp.art == SimWerte.REITER:
+			trupp.ort = "A1L2"
+	for abschnitt in front.abschnitte:
+		welt.setze_mischung(abschnitt.nummer, {"fussvolk": 0.0, "schnelle": 0.6, "fernkampf": 0.0,
+				"belagerung": 0.0, "unterstuetzung": 0.4, "flieger": 0.0})
+	a.aufmarsch = welt.werte.sturm_minimum
+	var vorher: Dictionary = a.mischung.duplicate()
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	if geladen == null:
+		pruefe(false, "Spielstand vor Nachschubeinsatz")
+		return
+	for stand: Welt in [welt, geladen]:
+		var fehler: String = stand.fuehre_aus(Option.new("nachschub", 0, 1), Welt.Ausgang.new("erfolg"))
+		pruefe(fehler.is_empty(), "Nachschubeinsatz mit Beschwörern möglich")
+	var rest: float = (welt.werte.sturm_minimum - front.beschuss) * (1.0 - welt.werte.nachschub_wirkung[1])
+	pruefe(front.beschuss > 0.0 and a.sturm_tage == 0 and is_equal_approx(a.aufmarsch, rest)
+			and a.mischung == vorher and _meldung(welt, "beschwoerung", a.ort).get("wert", 0.0) > 0.0
+			and _abdruck(welt) == _abdruck(geladen), "Beschuss und Nachschub mindern nur den Aufmarsch, auch bei nicht führenden Beschwörern")
+	var sturm: bool = false
+	for i in 12:
+		a.aufmarsch = welt.werte.aufmarsch_max
+		geladen.front.abschnitte[0].aufmarsch = a.aufmarsch
+		welt.beende_tag()
+		geladen.beende_tag()
+		if a.sturm_tage > 0:
+			sturm = true
+			break
+	pruefe(sturm and a.aufmarsch == 0.0 and _abdruck(welt) == _abdruck(geladen)
+			and welt.bericht == geladen.bericht and _meldung(welt, "beschwoerung", a.ort).get("wert", 0.0) > 0.0,
+			"Sturm leert vollen Aufmarsch, die Imps verstärken auch den Sturmtag nach Laden")
+	_entferne(pfad)
+
+
 func _teste_belagerung_bot() -> void:
 	for leit: String in ["belagerung", "fussvolk"]:
-		var welt := Welt.new(SimWerte.new(), 91, "mittel", "gemischt", 0, Bot.KONTERT)
+		var ohne := SimWerte.new()
+		ohne.schalte_ab("magie")
+		var welt := Welt.new(ohne, 91, "mittel", "gemischt", 0, Bot.KONTERT)
 		var a: Front.Abschnitt = welt.front.abschnitte[0]
 		a.aufmarsch = 60.0
 		for rolle in welt.front.rollen:
@@ -1096,6 +1989,8 @@ func _teste_belagerung_bot() -> void:
 		var verlegung := Welt.new(SimWerte.new(), 91, "mittel", "gemischt", 0, Bot.KONTERT)
 		var front: Front = verlegung.front
 		var ziel: Front.Abschnitt = front.abschnitte[0]
+		for rolle in front.rollen:
+			ziel.mischung[rolle] = 1.0 if rolle == "belagerung" else 0.0
 		verlegung.erz = 10.0
 		pruefe(verlegung.baue_stellung(ziel.ort).is_empty(), "Geschützstellung für die Verstärkung begonnen")
 		var anrueckend: Trupp = front.stelle_auf("A1L2", 12.0, SimWerte.KATAPULTE)
@@ -1133,7 +2028,7 @@ func _teste_belagerung_bot() -> void:
 	front.mauern[a.ort].zustand = 100.0
 	welt.setze_haltung(a.ort, SimWerte.RESERVE)
 	var katapult: Trupp = front.stelle_auf(a.ort, 12.0, SimWerte.KATAPULTE)
-	welt.setze_mischung(0, {"fussvolk": 0.0, "schnelle": 0.0, "fernkampf": 0.0, "belagerung": 1.0})
+	welt.setze_mischung(0, {"fussvolk": 0.0, "schnelle": 0.0, "fernkampf": 0.0, "belagerung": 1.0, "unterstuetzung": 0.0, "flieger": 0.0})
 	front.oeffne_durchbruch(a, true)
 	pruefe(front.in_reserve(katapult) and not a.vorbereitet and front.mauern[a.ort].berechtigt.is_empty()
 			and front.zusatzverlust(a, a.mischung) == 8.0 and front.zusatzverlust(a, a.mischung, true) == 8.0,
@@ -1173,6 +2068,8 @@ func _teste_belagerung_bot() -> void:
 func _kernwerte() -> SimWerte:
 	var werte := SimWerte.new()
 	werte.schalte_ab("belagerung")
+	werte.schalte_ab("magie")
+	werte.schalte_ab("flieger")
 	return werte
 
 
@@ -1683,7 +2580,7 @@ func _teste_siedlungen() -> void:
 		geladen.beende_tag()
 		pruefe(geladen.versorgung == werte.einheit_kosten and geladen.laufende_produktion().is_empty(),
 				"Kein Ertrag und kein Produktionsstart trotz Vorrat")
-	var ohne_auftrag: Welt = _kirchenwelt()
+	var ohne_auftrag: Welt = _kirchenwelt(false)
 	ohne_auftrag.werte.profile["mittel"].endkampf = 1.0
 	ohne_auftrag.front.abschnitte[0].zustand = 0.01
 	ohne_auftrag.beende_tag()
@@ -1694,7 +2591,7 @@ func _teste_siedlungen() -> void:
 			and ohne_auftrag.produktion_meldung().contains("Kirchendorf ist verloren."),
 			"Auch ohne Abbruch nennt die Meldung den Verlust der letzten fest gewählten Herkunft")
 	# Beide Aufträge laufen schon, wenn die Stadt fällt. Die feste Wahl bleibt auf dem Gestüt.
-	var krieg: Welt = _kirchenwelt()
+	var krieg: Welt = _kirchenwelt(false)
 	krieg.werte.profile["mittel"].endkampf = 1.0
 	krieg.front.abschnitte[0].zustand = 0.01
 	krieg.beende_tag()
@@ -1725,8 +2622,9 @@ func _teste_siedlungen() -> void:
 
 
 ## Ohne Schübe durch Stürme oder Kirchenverstärkung entsprechen 20 eigene von 120 genau einem Punkt.
-func _kirchenwelt() -> Welt:
+func _kirchenwelt(magie: bool = true) -> Welt:
 	var werte := SimWerte.new()
+	werte.magie = magie
 	werte.konter = false
 	werte.aufmarsch_je_tag = 0.0
 	werte.kirche_schritt = 0.0
@@ -4002,6 +4900,88 @@ func _teste_offizier_von_aussen() -> void:
 			and bot.front.offiziere.is_empty(), "Ein gespielter Erfolg bringt auch mit Bot und Chance 1 nur den gemeldeten Offizier")
 
 
+## Ein gespielter Einsatz meldet über ihre Kennung höchstens eine Legende. Die Welt
+## prüft Quelle, Kennung und Verfügbarkeit vor dem Tagesfortschritt und würfelt
+## keinen zweiten Fund. Bei lebender Rückkehr steht dieselbe Legende am Thron,
+## bei Tod, Rückruf oder Weltende bleibt sie in Ketten.
+func _teste_legende_von_aussen() -> void:
+	var energie := Option.new("energie", -1, 1)
+	var keine: Array[Dictionary] = []
+	var alva: String = SimWerte.LEGENDE
+	# Happy Path: Die Linie fällt während der Abrechnung, die Legende kommt trotzdem an.
+	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var zwilling := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	pruefe(welt.verfuegbare_legende() == alva and zwilling.verfuegbare_legende() == alva,
+			"Vor dem ersten Fund ist die einzige Legende verfügbar")
+	for probe: Welt in [welt, zwilling]:
+		probe.front.abschnitte[0].zustand = 0.01
+	var ausgang := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alva)
+	pruefe(welt.fuehre_aus(energie, ausgang).is_empty() and zwilling.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 1.0, 0.0)).is_empty()
+			and welt.front.abschnitte[0].linie == 1 and ausgang.legende_angekommen == alva
+			and welt.front.legende.steht_in(SimWerte.BASIS) and welt.front.legende.tempo == 2.0 and welt.front.legendenfunde == 1
+			and zwilling.front.legendenfunde == 0 and welt.rng.state == zwilling.rng.state and welt.verfuegbare_legende().is_empty(),
+			"Nach einem Linienfall während der Abrechnung steht Alva am Thron, ohne weiteren Wurf der Welt")
+	pruefe(welt.sende_legende("A1L2").is_empty() and welt.front.legende.zielort() == "A1L2",
+			"Die befreite Legende lässt sich zuweisen")
+	# Fehlerfälle: Die Welt lehnt vor dem Tagesfortschritt mit Meldung ab.
+	var pruef := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var unbekannt := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, "Unbekannt")
+	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(energie, unbekannt)) and pruef.tag == 0
+			and pruef.fuehre_aus(energie, unbekannt) == "Unbekannte Legende: Unbekannt.", "Eine unbekannte Legende lehnt die Welt ab")
+	pruef.front.oeffne_durchbruch(pruef.front.abschnitte[1])
+	var aus_verteidigung := Welt.Ausgang.new("erfolg", 0.0, 0.0, keine, 0, 0, alva)
+	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(Option.new("verteidigen", 1), aus_verteidigung))
+			and pruef.fuehre_aus(Option.new("verteidigen", 1), aus_verteidigung) == "Ein Verteidigungseinsatz befreit keine Legende.",
+			"Eine Legende aus einem Verteidigungseinsatz lehnt die Welt ab")
+	var gesperrt_werte := SimWerte.new()
+	gesperrt_werte.schalte_ab("legenden")
+	var gesperrt := Welt.new(gesperrt_werte, 3, "mittel", Welt.OHNE_BOT, 0)
+	var gemeldet := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alva)
+	pruefe(gesperrt.verfuegbare_legende().is_empty() and _abgelehnt(gesperrt, gesperrt.fuehre_aus.bind(energie, gemeldet))
+			and gesperrt.fuehre_aus(energie, gemeldet).contains("Ohne Legenden"), "Mit gesperrten Legenden lehnt die Welt eine gemeldete ab")
+	var doppelt := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alva)
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, doppelt))
+			and welt.fuehre_aus(energie, doppelt) == "Alva liegt nicht in Ketten und lässt sich nicht befreien."
+			and welt.front.legendenfunde == 1, "Eine nicht verfügbare Legende lehnt die Welt ab, auch auf dem Weg")
+	# Ein Misserfolg bringt sie wie den Offizier heim.
+	var misserfolg := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var zurueck := Welt.Ausgang.new("misserfolg", 0.0, 0.0, keine, 0, 1, alva)
+	pruefe(misserfolg.fuehre_aus(energie, zurueck).is_empty() and zurueck.legende_angekommen == alva
+			and zurueck.offizier_angekommen == 1 and misserfolg.front.legende.steht_in(SimWerte.BASIS),
+			"Auch nach einem Misserfolg kommen Offizier und Legende zusammen an")
+	# Tod, Rückruf und Weltende: Sie bleibt in Ketten und lässt sich später befreien.
+	var gestorben := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var tot := Welt.Ausgang.new("tod", 0.0, 0.0, keine, 0, 0, alva)
+	pruefe(gestorben.fuehre_aus(energie, tot).is_empty() and gestorben.held.tode == 1 and tot.legende_angekommen.is_empty()
+			and gestorben.front.legende.ort.is_empty() and gestorben.front.legendenfunde == 0 and gestorben.verfuegbare_legende() == alva,
+			"Stirbt der Held, bleibt Alva in Ketten und verfügbar")
+	var abbruch_gilt: bool = true
+	for grund: String in ["zeitlimit", "rueckruf"]:
+		var abgebrochen := Welt.new(SimWerte.new(), 4, "mittel", Welt.OHNE_BOT, 0)
+		if grund == "zeitlimit":
+			abgebrochen.werte.max_tage = 1
+		else:
+			var abschnitt: Front.Abschnitt = abgebrochen.front.abschnitte[0]
+			abgebrochen._linien_fallen([abschnitt])
+			abschnitt.zustand = 0.01
+			abgebrochen.profil.endkampf = 1.0
+		var getragen := Welt.Ausgang.new("erfolg", 1.0, 1.0, keine, 0, 0, alva)
+		abbruch_gilt = abbruch_gilt and abgebrochen.fuehre_aus(energie, getragen).is_empty() and getragen.legende_angekommen.is_empty() \
+				and abgebrochen.front.legende.ort.is_empty() and abgebrochen.front.legendenfunde == 0 \
+				and (abgebrochen.ende == "zeitlimit" if grund == "zeitlimit" else abgebrochen.statistik["endkaempfe"] == 1)
+	pruefe(abbruch_gilt, "Bricht ein Endkampf oder das Weltende den Einsatz ab, bleibt Alva in Ketten")
+	# Mit Bot und sicherem Fund: nur die gemeldete Legende, kein zweiter Wurf.
+	var sicher := SimWerte.new()
+	sicher.legenden_chance.fill(1.0)
+	var bot := Welt.new(sicher, 3, "mittel", "gemischt", 0)
+	var bot_option: Option = null
+	for option in bot.optionen_held():
+		if option.art == "energie" and option.tiefe == 1:
+			bot_option = option
+	pruefe(bot_option != null and bot.fuehre_aus(bot_option, Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alva)).is_empty()
+			and bot.front.legendenfunde == 1, "Mit Bot und Chance 1 zählt nur die gemeldete Legende")
+
+
 ## Zahlenmodell: Der Bot findet Gegenstände nur bei einem gewürfelten Erfolg in der
 ## Hölle und legt den mit höherem Wert an. Abgeschaltet entsteht keiner.
 func _teste_gegenstaende_im_bot_lauf() -> void:
@@ -4173,14 +5153,19 @@ func _abdruck(welt: Welt) -> Array:
 			welt.kirche.reserve, welt.fuerst.budget, welt.front.durchbrueche]
 	bild.append_array([welt.erz_ertrag, welt.erz_bau, welt.erz_reparatur, welt.erz_reiter])
 	bild.append(welt.front.stuerme.duplicate())
+	bild.append_array([welt.front.legendenfunde, welt.front.schutzeinsaetze, Spielstand._felder(welt.front.legende, Spielstand.FELDER_LEGENDE)])
 	bild.append_array([welt.front.gewinntag.duplicate(), welt.front.verlusttag.duplicate(), welt.gewinnkosten.duplicate(), welt.versorgung_kirchendorf])
 	bild.append_array([welt.werkstatt, welt.erz_werkstatt, welt.erz_katapulte, welt.katapulte_fertig, welt.front.beschuss])
+	bild.append_array([welt.magier_fertig, welt.priester_fertig, welt.erz_magier, welt.erz_priester,
+			welt.front.geheilt, welt.front.beschworen, welt.front.unterbunden])
 	var front: Dictionary = Spielstand._daten(welt, null)["front"]
-	bild.append_array([front["mauern"], front["stellungen"]])
+	bild.append_array([front["mauern"], front["stellungen"], front["tuerme"], welt.greifenreiter_fertig,
+			welt.erz_greifenreiter, welt.vorwarnungen, welt.vorlauf_tage, welt.front.flugschaden])
 	bild.append_array([welt.produktion_art, welt.produktion_sammelpunkt, welt.produktion_herkunft, welt.abbrueche.duplicate(), welt._produktion_folge, welt.laufende_produktion(),
 			welt._lagebilder.duplicate()])
 	for trupp in welt.front.trupps:
-		bild.append([trupp.ort, trupp.staerke, trupp.art, trupp.tempo, trupp.weg.duplicate(), trupp.marsch_tage, trupp.rueckweg])
+		bild.append([trupp.ort, trupp.staerke, trupp.art, trupp.tempo, trupp.weg.duplicate(), trupp.marsch_tage, trupp.rueckweg,
+				trupp.flugziel_verloren, trupp.vom_vorfeld])
 	for offizier in welt.front.offiziere:
 		bild.append([offizier.nummer, offizier.in_ketten, offizier.ort, offizier.tempo, offizier.weg.duplicate(),
 				offizier.marsch_tage, offizier.rueckweg])
@@ -4188,7 +5173,7 @@ func _abdruck(welt: Welt) -> Array:
 		bild.append_array([abschnitt.linie, abschnitt.zustand, abschnitt.truppen_eigen, abschnitt.truppen_kirche,
 				abschnitt.befestigung, abschnitt.mischung.duplicate(), abschnitt.aufmarsch, abschnitt.sturm_tage, abschnitt.portale,
 				abschnitt.bevoelkerung, abschnitt.gefallen, abschnitt.durchbruch_tage, abschnitt.abzug_in,
-				abschnitt.wiederhergestellt, abschnitt.sturm_messung, abschnitt.vorbereitet, abschnitt.gesinnung])
+				abschnitt.wiederhergestellt, abschnitt.sturm_messung, abschnitt.vorbereitet, abschnitt.gesinnung, abschnitt.gewarnter_schub])
 	return bild
 
 
@@ -4296,7 +5281,7 @@ func _teste_setze() -> void:
 	var neutral := SimWerte.new()
 	pruefe(neutral.setze("konter_stark=1,konter_schwach=1").is_empty()
 			and Front.new(neutral).gegenarten == Front.new(werte).gegenarten, "Geänderte Kontergewichte erhalten die Paarungen")
-	for falsch: String in ["werkstatt_erz=0", "katapult_erz=-1", "beschuss=-0.1", "belagerungsdaemon_schaden=-1", "beschuss=1e400"]:
+	for falsch: String in ["greifenreiter_erz=0", "flugverschleiss=-1", "fuerst_verzoegerung=-1", "schub_intervall=0", "magier_erz=0", "priester_erz=-1", "werkstatt_erz=0", "katapult_erz=-1", "beschuss=-0.1", "belagerungsdaemon_schaden=-1", "beschuss=1e400"]:
 		pruefe(not werte.setze(falsch).is_empty(), "--setze lehnt ungültigen Belagerungswert ab: " + falsch)
 	pruefe(werte.setze("grunddruck=90").is_empty() and werte.grunddruck == 90.0, "--setze ändert eine Zahl")
 	pruefe(werte.setze("sturm_dauer=4").is_empty() and werte.sturm_dauer == 4, "--setze ändert eine ganze Zahl")
@@ -4385,7 +5370,9 @@ func _teste_aufruf() -> void:
 			and ",vorbereitet_sturm_geschlossen,gefangene,verschleppte,befreite_staerke,portal_tage,offiziere," in zeilen[0]
 			and zeilen[0].ends_with("gewinntag_kirchendorf,rueckhalt_kirchendorf,gewinntag_kloster,rueckhalt_kloster,"
 					+ "gewinntag_magierschule,rueckhalt_magierschule,gewinntag_greifenhorst,rueckhalt_greifenhorst,versorgung_kirchendorf,"
-					+ "beschuss,erz_werkstatt,katapulte_fertig,erz_katapulte"),
+					+ "beschuss,erz_werkstatt,katapulte_fertig,erz_katapulte,"
+					+ "magier_fertig,erz_magier,priester_fertig,erz_priester,geheilt,beschworen,unterbunden,"
+					+ "greifenreiter_fertig,erz_greifenreiter,vorwarnungen,vorlauf_tage,flugschaden,legendenfunde,schutzeinsaetze"),
 			"Die CSV enthält je Welt die Siedlungsgewinne, Beschuss, fertige Katapulte und Erzbilanz")
 	datei.close()
 	_teste_front_aufruf(csv)
@@ -4402,7 +5389,7 @@ func _teste_aufruf() -> void:
 			["--setze", "reiter_tempo=0"], ["--setze", "reiter_erz=-1"], ["--setze", "mauer_kosten=1/0/3"],
 			["--setze", "mauer_kosten=1/2"], ["--setze", "brecher_schaden=-1"], ["--setze", "brecher_schaden=1e400"],
 			["--setze", "offizier_chance=0/2/0/0"], ["--setze", "gesinnung_kirche=50"], ["--setze", "rueckhalt_gewinn=-1"],
-			["--setze", "konter_stark=30"]]:
+			["--ohne", "magie,flieger", "--setze", "konter_stark=30"], ["--setze", "konter_stark=3000"]]:
 		# Bei einer Regression nur eine Welt spielen und die CSV des Tests verwenden.
 		var argumente: Array = ["--welten", "1", "--profile", "mittel", "--strategien", "gemischt", "--stufen", "0", "--csv", csv]
 		argumente.append_array(falsch)
@@ -4446,8 +5433,8 @@ func _teste_front_aufruf(csv: String) -> void:
 	ausgabe.clear()
 	code = OS.execute(OS.get_executable_path(), _aufruf(zusammen + ["--vergleich"]), ausgabe, true)
 	var text: String = "".join(ausgabe)
-	pruefe(code == 0 and text.count("alle Regeln") == 3 and text.count("ohne belagerung") == 3
-			and text.count("ohne haltung") == 3 and text.count("ohne sicht") == 3 and text.count("ohne befestigungen") == 3
+	pruefe(code == 0 and text.count("alle Regeln") == 3 and text.count("ohne belagerung") == 3 and text.count("ohne magie") == 3
+			and text.count("ohne legenden") == 3 and text.count("ohne flieger") == 3 and text.count("ohne haltung") == 3 and text.count("ohne sicht") == 3 and text.count("ohne befestigungen") == 3
 			and "Front: wie_heute" in text and "Front: faul" in text and "Front: kontert" in text,
 			"Der Regelvergleich trennt die drei Frontvarianten")
 	ausgabe.clear()
@@ -4457,18 +5444,18 @@ func _teste_front_aufruf(csv: String) -> void:
 			"Unbekannte Frontvariante mit Meldung und Code 2, die CSV bleibt erhalten")
 
 
-## konter_stark=30 lässt sich nur mit den drei Kernrollen allein normieren.
+## konter_stark=30 scheitert mit Belagerung allein, gilt aber mit den drei Kernrollen.
 func _teste_ohne_vor_setze(csv: String) -> void:
 	var argumente: Array = ["--welten", "3", "--profile", "mittel", "--strategien", "gemischt", "--stufen", "0", "--csv", csv]
 	var daten: PackedStringArray = []
 	var gestartet: bool = true
-	for schalter: Array in [["--setze", "belagerung=false,konter_stark=30"], ["--ohne", "belagerung", "--setze", "konter_stark=30"],
-			["--ohne", "belagerung"], ["--ohne", "belagerung", "--setze", "belagerung=true"]]:
+	for schalter: Array in [["--setze", "flieger=false,magie=false,belagerung=false,konter_stark=30"], ["--ohne", "belagerung,magie,flieger", "--setze", "konter_stark=30"],
+			["--ohne", "belagerung,magie,flieger"], ["--ohne", "belagerung,magie,flieger", "--setze", "belagerung=true,magie=true"]]:
 		DirAccess.remove_absolute(csv)
 		gestartet = OS.execute(OS.get_executable_path(), _aufruf(argumente + schalter), [], true) == 0 and gestartet
 		daten.append(FileAccess.get_file_as_string(csv))
 	pruefe(gestartet and not daten[0].is_empty() and daten[0] == daten[1] and daten[1] != daten[2],
-			"Mit --ohne belagerung gilt --setze konter_stark=30 für die drei Kernrollen")
+			"Mit --ohne belagerung,magie gilt --setze konter_stark=30 für die drei Kernrollen")
 	pruefe(not daten[2].is_empty() and daten[2] == daten[3], "--ohne hat Vorrang vor --setze")
 
 
@@ -4579,6 +5566,7 @@ func _teste_spielstand_vollstaendig() -> void:
 		"Front.Befestigung": [welt.front.stellungen["A1L1"], Spielstand.FELDER_STELLUNG],
 		"Front.Abschnitt": [welt.front.abschnitte[0], Spielstand.FELDER_ABSCHNITT],
 		"Trupp": [welt.front.trupps[0], Spielstand.FELDER_TRUPP],
+		"Front.Legende": [welt.front.legende, Spielstand.FELDER_LEGENDE],
 		"Offizier": [welt.front.befreie_offizier(), Spielstand.FELDER_OFFIZIER],
 		"SimHeld": [welt.held, Spielstand.FELDER_HELD],
 		"Fuerst": [welt.fuerst, Spielstand.FELDER_FUERST], "Kirche": [welt.kirche, Spielstand.FELDER_KIRCHE],
@@ -4757,7 +5745,7 @@ func _teste_spielstand_fehler() -> void:
 	endlose_mischung["front"]["abschnitte"][2]["mischung"]["fernkampf"] = NAN
 	var fremde_rolle: Dictionary = daten.duplicate(true)
 	var rollen: Dictionary = fremde_rolle["front"]["abschnitte"][0]["mischung"]
-	rollen["flieger"] = rollen["schnelle"]
+	rollen["fremd"] = rollen["schnelle"]
 	rollen.erase("schnelle")
 	var kurzes_lagebild: Dictionary = daten.duplicate(true)
 	kurzes_lagebild["welt"]["_lagebilder"][0] = PackedFloat32Array([100.0, 100.0, 100.0, 100.0, 100.0, 100.0])

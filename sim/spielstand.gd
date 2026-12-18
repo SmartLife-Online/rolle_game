@@ -15,7 +15,7 @@ extends RefCounted
 ## die Welt vor dem Einsatz. Beim Laden wird der Einsatz als Tod ohne getragene
 ## Beute gemeldet. Die Welt verarbeitet ihn nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 17
+const VERSION: int = 20
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
 const PFAD: String = "user://welt.spielstand"
@@ -23,17 +23,21 @@ const PFAD: String = "user://welt.spielstand"
 ## Was je Objekt in den Spielstand kommt, Feld für Feld mit seinem Typ.
 const FELDER_WELT: Array[String] = ["seed_wert", "stufe", "tag", "erz", "erz_ertrag", "erz_bau",
 		"erz_reparatur", "erz_reiter", "werkstatt", "erz_werkstatt", "erz_katapulte", "katapulte_fertig",
+		"erz_magier", "magier_fertig", "erz_priester", "priester_fertig",
+		"erz_greifenreiter", "greifenreiter_fertig", "vorwarnungen", "vorlauf_tage",
 		"versorgung", "produktion_art", "produktion_sammelpunkt", "produktion_herkunft", "abbrueche", "rueckhalt", "gerettete", "verlorene", "gefangene",
 		"verschleppte", "verschleppte_heute", "befreite", "ende", "ursache", "ursachen", "statistik", "verlauf_linien", "_produktion", "_produktion_folge",
 		"_lagebilder", "_linien_gefallen", "bericht", "gewinnkosten", "versorgung_kirchendorf"]
-const FELDER_FRONT: Array[String] = ["durchbrueche", "stuerme", "gewinntag", "verlusttag", "beschuss"]
+const FELDER_FRONT: Array[String] = ["durchbrueche", "stuerme", "gewinntag", "verlusttag", "beschuss",
+		"geheilt", "beschworen", "unterbunden", "flugschaden", "legendenfunde", "schutzeinsaetze"]
 const FELDER_STELLUNG: Array[String] = ["stufe", "zustand", "bautage"]
 const FELDER_MAUER: Array[String] = ["stufe", "zustand", "bautage", "reparatur", "haltung"]
-const FELDER_TRUPP: Array[String] = ["ort", "staerke", "art", "tempo", "weg", "marsch_tage", "rueckweg"]
+const FELDER_TRUPP: Array[String] = ["ort", "staerke", "art", "tempo", "weg", "marsch_tage", "rueckweg", "flugziel_verloren", "vom_vorfeld"]
+const FELDER_LEGENDE: Array[String] = ["name", "schutztage", "ort", "weg", "marsch_tage", "rueckweg"]
 const FELDER_OFFIZIER: Array[String] = ["nummer", "in_ketten", "ort", "weg", "marsch_tage", "rueckweg"]
 const FELDER_ABSCHNITT: Array[String] = ["nummer", "linie", "zustand", "wiederhergestellt", "truppen_kirche", "befestigung",
 		"mischung", "aufmarsch", "sturm_tage", "sturm_druck", "portale", "bevoelkerung", "gefallen", "held_heute",
-		"durchbruch_tage", "sturm_messung", "vorbereitet", "abzug_in", "ursachen", "gesinnung"]
+		"durchbruch_tage", "sturm_messung", "vorbereitet", "abzug_in", "ursachen", "gesinnung", "gewarnter_schub"]
 const FELDER_HELD: Array[String] = ["kraft", "attribute", "talente", "rucksack", "plaetze", "energie", "regeneration",
 		"im_einsatz", "verteidigt", "tode", "taten", "artefakte", "tiefe_drei_erreicht"]
 const FELDER_FUERST: Array[String] = ["persoenlichkeit", "budget", "letztes_ziel"]
@@ -55,6 +59,10 @@ const NICHT_GESICHERT: Dictionary[String, String] = {
 	"Front.abschnitte": "Eigener Teil des Spielstands.",
 	"Front.siedlungen": "Zuordnung der Orte zur festen Karte aus SimWerte.",
 	"Front.Abschnitt.schutz": "Nur während des Schlachttags, danach in der Gesinnung verrechnet.",
+	"Front.schubvorschau": "Abfrage der Welt mit dem gespeicherten Lagebild.",
+	"Front.Abschnitt.aufmarschraum": "Folgt aus Nummer und aktiver Linie.",
+	"Front.Abschnitt.portalort": "Folgt aus der Abschnittsnummer.",
+	"Front.tuerme": "Je Ort ein eigener Teil des Spielstands.",
 	"Front.stellungen": "Je Ort ein eigener Teil des Spielstands.",
 	"Front.Befestigung.besatzung": "Indizes in der gesicherten Truppliste.",
 	"Front.rollen": "Aktive Rollen aus SimWerte.",
@@ -67,6 +75,8 @@ const NICHT_GESICHERT: Dictionary[String, String] = {
 	"Front.Mauer.berechtigt": "Indizes in der gesicherten Truppliste.",
 	"Front.Mauer.besatzung": "Indizes in der gesicherten Truppliste.",
 	"Front.trupps": "Eigener Teil des Spielstands.",
+	"Front.legende": "Eigener Teil des Spielstands.",
+	"Front.Legende.tempo": "Kommt aus sim_werte.gd.",
 	"Front.offiziere": "Eigener Teil des Spielstands.",
 	"Offizier.tempo": "Kommt aus sim_werte.gd.",
 	"Front.Abschnitt.ort": "Folgt aus Nummer und aktiver Linie.",
@@ -243,11 +253,14 @@ static func _daten(welt: Welt, einsatz: Option) -> Dictionary:
 	for offizier in welt.front.offiziere:
 		offiziere.append(_felder(offizier, FELDER_OFFIZIER))
 	front["offiziere"] = offiziere
+	front["legende"] = _felder(welt.front.legende, FELDER_LEGENDE)
 	var mauern: Dictionary = {}
 	var stellungen: Dictionary = {}
+	var tuerme: Dictionary = {}
 	for ort in welt.front.mauern:
 		var mauer: Front.Mauer = welt.front.mauern[ort]
 		var teil: Dictionary = _bau_daten(welt.front, mauer, FELDER_MAUER)
+		tuerme[ort] = _bau_daten(welt.front, welt.front.tuerme[ort], FELDER_STELLUNG)
 		stellungen[ort] = _bau_daten(welt.front, welt.front.stellungen[ort], FELDER_STELLUNG)
 		var berechtigt: Array[int] = []
 		for trupp in mauer.berechtigt:
@@ -256,6 +269,7 @@ static func _daten(welt: Welt, einsatz: Option) -> Dictionary:
 		mauern[ort] = teil
 	front["mauern"] = mauern
 	front["stellungen"] = stellungen
+	front["tuerme"] = tuerme
 	var teil_welt: Dictionary = _felder(welt, FELDER_WELT)
 	teil_welt["profil"] = welt.profil.name
 	teil_welt["strategie"] = welt.spieler.strategie if welt.spieler != null else Welt.OHNE_BOT
@@ -376,6 +390,12 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 	if leser.fehler.is_empty():
 		_lade_offiziere(welt, teil_front, leser)
 	if leser.fehler.is_empty():
+		var legende: Dictionary = leser.teil(teil_front, "legende")
+		leser.uebernimm(welt.front.legende, legende, FELDER_LEGENDE, "Legende")
+		if leser.fehler.is_empty():
+			var mangel: String = _pruefe_legende(welt)
+			leser.pruefe(mangel.is_empty(), "Legende: " + mangel)
+	if leser.fehler.is_empty():
 		var mangel: String = _pruefe_produktion(welt)
 		leser.pruefe(mangel.is_empty(), mangel)
 	if leser.fehler.is_empty():
@@ -453,6 +473,34 @@ static func _lade_trupps(welt: Welt, daten: Dictionary, leser: _Leser) -> void:
 		welt.front.trupps.append(trupp)
 
 
+static func _pruefe_legende(welt: Welt) -> String:
+	var front: Front = welt.front
+	var l: Front.Legende = front.legende
+	if l.name != SimWerte.LEGENDE:
+		return "Unbekannter Name %s." % l.name
+	if front.legendenfunde < 0 or front.schutzeinsaetze < 0 or front.schutzeinsaetze > front.durchbrueche \
+			or (not welt.werte.legenden and front.legendenfunde > 0) \
+			or (front.legendenfunde == 0 and (front.schutzeinsaetze > 0 or not l.ort.is_empty())):
+		return "Ungültige Zahl der Funde oder Einsätze."
+	if l.ort.is_empty():
+		var frei: bool = l.weg.is_empty() and l.rueckweg == 0.0 and l.marsch_tage == 0 and l.schutztage == 0
+		return "" if frei else "In Ketten ohne Weg und Schutz erwartet."
+	for ort: String in [l.ort] + l.weg:
+		if ort != SimWerte.BASIS and not front.mauern.has(ort):
+			return "Ungültiger Ort %s." % ort
+	if not front.gehalten(l.zielort()):
+		return "Verlorenes Ziel %s." % l.zielort()
+	if l.schutztage != 0:
+		var moeglich: int = 0
+		for a in front.abschnitte:
+			if not a.gefallen and l.steht_in(a.ort) and a.durchbruch_tage > 0:
+				var vergangen: int = welt.werte.durchbruch_dauer - a.durchbruch_tage
+				moeglich = mini(SimWerte.SCHUTZTAGE, welt.werte.durchbruch_dauer) - vergangen
+		if l.schutztage < 0 or front.schutzeinsaetze == 0 or l.schutztage != moeglich:
+			return "Ungültige Schutzdauer."
+	return _pruefe_route(welt, l, false)
+
+
 static func _lade_offiziere(welt: Welt, daten: Dictionary, leser: _Leser) -> void:
 	var offiziere: Array = leser.wert(daten, "offiziere", TYPE_ARRAY)
 	leser.pruefe(welt.werte.geister or offiziere.is_empty(), "Offiziere ohne die Regel der Geister.")
@@ -509,7 +557,8 @@ static func _lade_bau(welt: Welt, ort: String, bau: Front.Befestigung, teil: Dic
 	leser.uebernimm(bau, teil, FELDER_MAUER if mauer else FELDER_STELLUNG, ort)
 	var plaetze: Array = leser.wert(teil, "besatzung", TYPE_ARRAY)
 	var maximum: int = welt.werte.mauer_kosten.size()
-	var erlaubt: bool = welt.werte.befestigungen and front.gehalten(ort) and (mauer or welt.werte.belagerung)
+	var erlaubt: bool = welt.werte.befestigungen and front.gehalten(ort) \
+			and (mauer or (welt.werte.flieger if bau is Front.Turm else welt.werte.belagerung))
 	leser.pruefe(bau.stufe >= 0 and bau.stufe <= maximum, "Ungültige Baustufe in %s." % ort)
 	leser.pruefe(bau.zustand >= 0.0 and bau.zustand <= 100.0 and (bau.stufe == 0) == (bau.zustand == 0.0),
 			"Ungültiger Zustand der Befestigung in %s." % ort)
@@ -526,20 +575,18 @@ static func _lade_bau(welt: Welt, ort: String, bau: Front.Befestigung, teil: Dic
 			leser.pruefe(false, "Unbekannter Trupp in der Besatzung in %s." % ort)
 			return
 		var trupp: Trupp = front.trupps[index]
-		if not trupp.steht_in(ort) or trupp.art not in bau.arten() or trupp in bau.besatzung:
+		if not trupp.steht_in(ort) or trupp.art not in bau.arten() or front.platz_von(trupp) != null:
 			leser.pruefe(false, "Ungültige oder doppelte Besatzung in %s." % ort)
 			return
 		bau.besatzung.append(trupp)
-	if bau.besatzung.size() < bau.plaetze():
-		for trupp in front.trupps:
-			if trupp.steht_in(ort) and trupp.art in bau.arten() and trupp not in bau.besatzung:
-				leser.pruefe(false, "Unvollständige Besatzung in %s." % ort)
-				return
 
 
 static func _lade_befestigungen(welt: Welt, daten: Dictionary, leser: _Leser) -> void:
 	var mauern: Dictionary = leser.teil(daten, "mauern")
 	var stellungen: Dictionary = leser.teil(daten, "stellungen")
+	var tuerme: Dictionary = leser.teil(daten, "tuerme")
+	leser.pruefe(tuerme.size() == welt.front.tuerme.size() and tuerme.has_all(welt.front.tuerme.keys()),
+			"Die Türme passen nicht zur Karte.")
 	leser.pruefe(stellungen.size() == welt.front.stellungen.size() and stellungen.has_all(welt.front.stellungen.keys()),
 			"Die Geschützstellungen passen nicht zur Karte.")
 	var front: Front = welt.front
@@ -550,6 +597,17 @@ static func _lade_befestigungen(welt: Welt, daten: Dictionary, leser: _Leser) ->
 		var mauer: Front.Mauer = front.mauern[ort]
 		_lade_bau(welt, ort, mauer, teil, leser)
 		_lade_bau(welt, ort, front.stellungen[ort], leser.teil(stellungen, ort), leser)
+		_lade_bau(welt, ort, front.tuerme[ort], leser.teil(tuerme, ort), leser)
+		if not leser.fehler.is_empty():
+			return
+		# Ein freier Platz ist nur dann widersprüchlich, wenn der geeignete
+		# Trupp auch auf keinem anderen Gebäude steht.
+		for bau: Front.Befestigung in [mauer, front.stellungen[ort], front.tuerme[ort]]:
+			if bau.besatzung.size() < bau.plaetze():
+				for trupp in front.trupps:
+					if trupp.steht_in(ort) and trupp.art in bau.arten() and front.platz_von(trupp) == null:
+						leser.pruefe(false, "Unvollständige Besatzung in %s." % ort)
+						return
 		leser.pruefe(mauer.haltung == SimWerte.FELD or (mauer.haltung == SimWerte.RESERVE
 				and welt.werte.haltung and front.gehalten(ort)), "Ungültige Haltung in %s." % ort)
 		if not leser.fehler.is_empty():
@@ -617,8 +675,15 @@ static func _pruefe_produktion(welt: Welt) -> String:
 		return "Ungültiger Werkstattkauf oder Werkstatt nach Stadtverlust."
 	if welt.front.beschuss < 0.0 or (welt.front.beschuss > 0.0 and (not werte.belagerung or not werte.befestigungen)):
 		return "Ungültiger Beschuss."
+	var front: Front = welt.front
+	if front.geheilt < 0.0 or front.beschworen < 0.0 or front.unterbunden < 0 \
+			or front.unterbunden > welt.tag * werte.abschnitte or front.geheilt > welt.tag * (front.mauern.size() + front.siedlungen.size() + 1) * SimWerte.HEILUNG \
+			or (not werte.magie and (front.geheilt > 0.0 or front.beschworen > 0.0 or front.unterbunden > 0)):
+		return "Ungültige Bilanz der Heilung oder Beschwörung."
 	if not welt.produktion_art.is_empty() and welt.produktion_art not in welt.front.arten:
 		return "Die Produktion nennt die unbekannte Art %s." % welt.produktion_art
+	if welt.produktion_art in SimWerte.SPEZIALORTE and not front.jemals_eigen(SimWerte.SPEZIALORTE[welt.produktion_art]):
+		return "Produktionswahl ohne gewonnenen Ort."
 	if welt.produktion_art == SimWerte.KATAPULTE and not gekauft:
 		return "Katapultwahl ohne Werkstatt."
 	if not welt.produktion_herkunft.is_empty() and (welt.produktion_art.is_empty() \
@@ -628,11 +693,12 @@ static func _pruefe_produktion(welt: Welt) -> String:
 	var gesehen: Array[String] = []
 	for ort in welt.abbrueche:
 		var abbruch: bool = gekauft and verloren if ort == SimWerte.BASIS else (welt.front.jemals_eigen(ort) \
-				and not welt.front.gehalten(ort) and (welt.liefert(ort, SimWerte.SOLDATEN) or welt.liefert(ort, SimWerte.REITER)))
+				and not welt.front.gehalten(ort) and (welt.liefert(ort, SimWerte.SOLDATEN) or welt.liefert(ort, SimWerte.REITER) \
+				or (ort in SimWerte.SPEZIALORTE.values() and SimWerte.SPEZIALORTE.find_key(ort) in front.arten)))
 		if not abbruch or ort in gesehen:
 			return "Ungültiger Produktionsabbruch in %s." % ort
 		gesehen.append(ort)
-	if not _ist_sammelpunkt(welt, welt.produktion_sammelpunkt):
+	if not _ist_sammelpunkt(welt, welt.produktion_sammelpunkt, welt.produktion_art):
 		return "Die Produktion nennt den unbekannten Sammelpunkt %s." % welt.produktion_sammelpunkt
 	if welt._produktion_folge < 0 or welt._produktion_folge >= welt.front.arten.size():
 		return "Die Produktion reihum steht an der ungültigen Stelle %d." % welt._produktion_folge
@@ -650,7 +716,7 @@ static func _pruefe_produktion(welt: Welt) -> String:
 			laufend += 1
 		if not welt.liefert(auftrag["herkunft"], auftrag["art"]) or not welt.front.gehalten(auftrag["herkunft"]):
 			return "Die laufende Produktion %d hat eine ungültige Herkunft." % i
-		if not _ist_sammelpunkt(welt, auftrag["sammelpunkt"]):
+		if not _ist_sammelpunkt(welt, auftrag["sammelpunkt"], auftrag["art"]):
 			return "Die laufende Produktion %d nennt den unbekannten Sammelpunkt %s." % [i, auftrag["sammelpunkt"]]
 		if auftrag["tage"] < 1 or auftrag["tage"] > welt.werte.produktion_tage:
 			return "Die laufende Produktion %d hat %d Resttage, möglich sind 1 bis %d." % [
@@ -661,13 +727,50 @@ static func _pruefe_produktion(welt: Welt) -> String:
 			or welt.erz_katapulte < 0.0 or (starts > 0.0 and not gekauft) or abgebrochen < 0.0 \
 			or (abgebrochen > 0.0) != (SimWerte.BASIS in welt.abbrueche):
 		return "Ungültige Bilanz der Katapultaufträge."
+	for art in SimWerte.SPEZIALORTE:
+		var ort: String = SimWerte.SPEZIALORTE[art]
+		var fertig: int = welt.get(art + "_fertig")
+		var erz: float = welt.get("erz_" + art)
+		var kosten: float = werte.erzkosten(art)
+		if not is_finite(kosten) or kosten <= SimWerte.ERZ_TOLERANZ:
+			return "Ungültiger Erzaufpreis für %s." % art
+		starts = erz / kosten
+		laufend = 0
+		for auftrag in welt._produktion:
+			if auftrag["art"] == art:
+				laufend += 1
+		abgebrochen = roundf(starts) - fertig - laufend
+		if not is_finite(starts) or erz < 0.0 or fertig < 0 or absf(starts - roundf(starts)) > SimWerte.ERZ_TOLERANZ \
+				or (starts > 0.0 and (art not in front.arten or not front.jemals_eigen(ort))) or abgebrochen < 0.0 \
+				or (abgebrochen > 0.0) != (ort in welt.abbrueche):
+			return "Ungültige Auftragsbilanz für %s." % art
 	return ""
 
 
 ## Leer, wenn jedes Ereignis des Kampfberichts gilt: passende Linie oder verlorene Siedlung, ein
 ## vergangener Tag in aufsteigender Folge, eine endliche Zahl und eigene Arten nur bei Kontern.
 static func _pruefe_bericht(welt: Welt) -> String:
-	var bisher: int = 1
+	var bisher: int = 0
+	var warnungen: int = 0
+	var vorlauf: int = 0
+	var hoechstens: int = 0
+	var mindestens: int = 0
+	var flugschaden: float = 0.0
+	for abschnitt in welt.front.abschnitte:
+		var nummer: int = abschnitt.gewarnter_schub
+		if nummer < 0 or nummer > welt.schub() + 1 or (nummer > 0 and
+				(nummer * welt.werte.schub_intervall - welt.tag > welt.werte.fuerst_verzoegerung or not welt.werte.flieger)):
+			return "Ungültiger angekündigter Schub."
+		hoechstens += nummer
+		mindestens += int(nummer > 0)
+	if welt.vorwarnungen < mindestens or welt.vorwarnungen > hoechstens or welt.vorlauf_tage < welt.vorwarnungen \
+			or welt.vorlauf_tage > welt.vorwarnungen * mini(welt.werte.schub_intervall, welt.werte.fuerst_verzoegerung) \
+			or welt.front.flugschaden < 0.0 or (not welt.werte.flieger and welt.front.flugschaden > 0.0):
+		return "Ungültige Bilanz der Warnungen oder Flugschäden."
+	var gemeldet: Dictionary[String, bool] = {}
+	var heilung: float = 0.0
+	var beschworen: float = 0.0
+	var unterbunden: int = 0
 	for i in welt.bericht.size():
 		var ereignis: Dictionary = welt.bericht[i]
 		var typen: Dictionary[String, Variant.Type] = {"tag": TYPE_INT, "art": TYPE_STRING, "ort": TYPE_STRING,
@@ -677,13 +780,19 @@ static func _pruefe_bericht(welt: Welt) -> String:
 					"zusaetzlich": TYPE_FLOAT, "durchbrueche": TYPE_INT, "abzug": TYPE_FLOAT})
 		elif typeof(ereignis.get("art")) == TYPE_STRING and ereignis["art"] == "schaden":
 			typen.merge({"bau": TYPE_STRING, "ursachen": TYPE_PACKED_STRING_ARRAY})
+		elif typeof(ereignis.get("art")) == TYPE_STRING and ereignis["art"] in ["beschwoerung", "unterbunden"]:
+			typen["genau"] = TYPE_BOOL
+		elif typeof(ereignis.get("art")) == TYPE_STRING and ereignis["art"] == "vorwarnung":
+			typen.merge({"wechsel": TYPE_INT, "rolle": TYPE_STRING})
+		elif typeof(ereignis.get("art")) == TYPE_STRING and ereignis["art"] in ["legendenschutz", "legendenfall"]:
+			typen["name"] = TYPE_STRING
 		var vollstaendig: bool = ereignis.size() == typen.size()
 		for feld in typen:
 			vollstaendig = vollstaendig and typeof(ereignis.get(feld)) == typen[feld]
 		if not vollstaendig:
 			return "Dem Ereignis %d des Kampfberichts fehlt ein Feld, oder eines hat den falschen Typ." % (i + 1)
 		var tag: int = ereignis["tag"]
-		if tag < bisher or tag > welt.tag:
+		if tag < bisher or tag > welt.tag or (tag == 0 and ereignis["art"] != "vorwarnung"):
 			return "Das Ereignis %d des Kampfberichts nennt den ungültigen Tag %d." % [i + 1, tag]
 		bisher = tag
 		if ereignis["art"] not in SimWerte.BERICHT_ARTEN:
@@ -699,7 +808,22 @@ static func _pruefe_bericht(welt: Welt) -> String:
 			var ort: String = ereignis["ort"]
 			if welt.front.gewinntag.get(ort) != tag or welt.gewinnkosten.get(ort) != ereignis["wert"]:
 				return "Ungültiger Gewinn im Kampfbericht für %s." % ort
-		elif not linie:
+		elif ereignis["art"] == "vorwarnung":
+			var wechsel: int = ereignis["wechsel"]
+			var nummer: int = floori(float(tag) / welt.werte.schub_intervall) + 1
+			var schluessel: String = "%s/%d" % [ereignis["ort"], nummer]
+			var gueltig: bool = false
+			for abschnitt in welt.front.abschnitte:
+				if abschnitt.portalort == ereignis["ort"] and abschnitt.gewarnter_schub >= nummer:
+					gueltig = true
+			warnungen += 1
+			vorlauf += wechsel - tag
+			if not gueltig or wechsel != nummer * welt.werte.schub_intervall or wechsel - tag > welt.werte.fuerst_verzoegerung \
+					or ereignis["rolle"] not in welt.front.rollen or ereignis["wert"] != welt._grunddruck(nummer) \
+					or gemeldet.has(schluessel) or warnungen > welt.vorwarnungen or vorlauf > welt.vorlauf_tage:
+				return "Ungültige Vorwarnung im Kampfbericht."
+			gemeldet[schluessel] = true
+		elif not linie and not (ereignis["art"] == "heilung" and ereignis["ort"] != "" and _ist_sammelpunkt(welt, ereignis["ort"])):
 			return "Das Ereignis %d des Kampfberichts nennt den unbekannten Ort %s." % [i + 1, ereignis["ort"]]
 		elif ereignis["art"] == "gesinnung":
 			var mangel: String = _pruefe_bilanz(welt, ereignis)
@@ -710,18 +834,58 @@ static func _pruefe_bericht(welt: Welt) -> String:
 		if ereignis["art"] == "verschleppt" and not ereignis["wert"] > 0.0:
 			return "Das Ereignis %d des Kampfberichts nennt keine Verschleppten." % (i + 1)
 		var nummer: float = ereignis["wert"]
+		if ereignis["art"] in ["heilung", "magierverlust", "beschwoerung", "unterbunden"]:
+			var art: String = ereignis["art"]
+			var gruppe: String = "beschwoerung" if art == "unterbunden" else art
+			var schluessel: String = "%d/%s/%s" % [tag, ereignis["ort"], gruppe]
+			if not welt.werte.magie or gemeldet.has(schluessel):
+				return "Unzulässiges oder doppeltes Magieereignis."
+			gemeldet[schluessel] = true
 		match ereignis["art"]:
-			"stellung":
-				if not welt.werte.belagerung or not welt.werte.befestigungen or nummer != floorf(nummer) \
+			"legendenschutz", "legendenfall":
+				var id: String = "%d/%s" % [tag, ereignis["art"]]
+				var schutz: bool = ereignis["art"] == "legendenschutz"
+				if ereignis["name"] != SimWerte.LEGENDE or welt.front.legendenfunde == 0 or gemeldet.has(id) \
+						or (schutz and (welt.front.schutzeinsaetze == 0 or nummer < 0.0 or nummer > welt.werte.durchbruch_verlust)) \
+						or (not schutz and nummer != 0.0):
+					return "Ungültige Legende oder Wirkung im Kampfbericht."
+				gemeldet[id] = true
+			"heilung":
+				heilung += nummer
+				if nummer <= 0.0 or nummer > SimWerte.HEILUNG or heilung > welt.front.geheilt + Front.RECHEN_TOLERANZ:
+					return "Ungültige Heilung im Kampfbericht."
+			"magierverlust":
+				if nummer <= 0.0 or Front.rueckzugslinie(ereignis["ort"]) == SimWerte.BASIS:
+					return "Ungültiger Rückzugsverlust der Magier."
+			"beschwoerung", "unterbunden":
+				if ereignis["art"] == "unterbunden":
+					unterbunden += 1
+					if nummer != 0.0 or unterbunden > welt.front.unterbunden:
+						return "Ungültige unterbundene Beschwörung."
+				else:
+					beschworen += nummer
+					if nummer < 0.0 or (nummer > 0.0) != ereignis["genau"] or welt.front.beschworen <= 0.0 \
+							or beschworen > welt.front.beschworen + Front.RECHEN_TOLERANZ:
+						return "Ungültige Stärke oder Sicht der Beschwörung."
+			"flugschaden":
+				flugschaden += nummer
+				var schluessel: String = "%d/%s/flugschaden" % [tag, ereignis["ort"]]
+				if gemeldet.has(schluessel) or nummer <= 0.0 or flugschaden > welt.front.flugschaden + Front.RECHEN_TOLERANZ:
+					return "Ungültiger Flugschaden im Kampfbericht."
+				gemeldet[schluessel] = true
+			"stellung", "turm":
+				var aktiv: bool = welt.werte.flieger if ereignis["art"] == "turm" else welt.werte.belagerung
+				if not aktiv or not welt.werte.befestigungen or nummer != floorf(nummer) \
 						or nummer < 1.0 or nummer > welt.werte.mauer_kosten.size():
-					return "Ungültige Geschützstellung im Kampfbericht."
+					return "Ungültiger Gebäudeverlust im Kampfbericht."
 			"beschuss":
 				if not welt.werte.belagerung or not welt.werte.befestigungen or nummer <= 0.0 or nummer > welt.front.beschuss:
 					return "Ungültiger Beschuss im Kampfbericht."
 			"schaden":
 				var ursachen: PackedStringArray = ereignis["ursachen"]
 				if not welt.werte.befestigungen or nummer <= 0.0 or nummer > 100.0 or ursachen.is_empty() \
-						or ereignis["bau"] not in ["mauer", "stellung"] or (ereignis["bau"] == "stellung" and not welt.werte.belagerung):
+						or ereignis["bau"] not in ["mauer", "stellung", "turm"] or (ereignis["bau"] == "turm" and not welt.werte.flieger) \
+						or (ereignis["bau"] == "stellung" and not welt.werte.belagerung):
 					return "Ungültiger Gebäudeschaden im Kampfbericht."
 				for rolle in ursachen:
 					if rolle not in ["fussvolk", "belagerung"] or rolle not in welt.front.rollen or ursachen.count(rolle) != 1:
@@ -762,7 +926,9 @@ static func _pruefe_bilanz(welt: Welt, eintrag: Dictionary) -> String:
 
 
 ## Auch ein inzwischen verlorener Sammelpunkt bleibt gültig.
-static func _ist_sammelpunkt(welt: Welt, ort: String) -> bool:
+static func _ist_sammelpunkt(welt: Welt, ort: String, art: String = "") -> bool:
+	if art == SimWerte.GREIFENREITER and SimWerte.SIEDLUNGEN.has(ort) and ort != SimWerte.GREIFENHORST:
+		return false
 	if SimWerte.SIEDLUNGEN.has(ort):
 		return welt.front.jemals_eigen(ort)
 	if ort.is_empty() or ort == SimWerte.BASIS:
@@ -776,11 +942,59 @@ static func _ist_sammelpunkt(welt: Welt, ort: String) -> bool:
 static func _pruefe_trupp(welt: Welt, trupp: Trupp) -> String:
 	if trupp.art not in welt.front.arten:
 		return "Unbekannte Art %s." % trupp.art
-	if trupp.art == SimWerte.KATAPULTE and trupp.tempo != welt.werte.tempo(trupp.art):
-		return "Ungültiges Tempo der Katapulte."
+	if trupp.art in [SimWerte.KATAPULTE, SimWerte.MAGIER, SimWerte.PRIESTER, SimWerte.GREIFENREITER] and trupp.tempo != welt.werte.tempo(trupp.art):
+		return "Ungültiges Tempo für %s." % trupp.art
 	if not trupp.gueltige_werte():
 		return "Stärke oder Tempo ist ungültig."
+	if trupp.art == SimWerte.GREIFENREITER:
+		return _pruefe_flug(welt, trupp)
+	if not trupp.flugziel_verloren.is_empty() or trupp.vom_vorfeld:
+		return "Bodentrupp mit Flugauftrag."
 	return _pruefe_route(welt, trupp, false)
+
+
+static func _pruefe_flug(welt: Welt, trupp: Trupp) -> String:
+	var front: Front = welt.front
+	var start: String = trupp.ort
+	var ziel: String = trupp.zielort()
+	if not front.flugort(start) or not front.flugort(ziel) or trupp.weg.size() > 1:
+		return "Unbekannter Flugort oder Umweg von %s nach %s." % [start, ziel]
+	if trupp.marsch_tage < 0 or trupp.marsch_tage > welt.tag:
+		return "Ungültige Flugdauer."
+	var vorfeld: bool = front.aufklaerungsort(start, true)
+	if not trupp.unterwegs():
+		if trupp.rueckweg != 0.0 or trupp.marsch_tage != 0 or trupp.vom_vorfeld or not trupp.flugziel_verloren.is_empty() \
+				or not (front.gehalten(start) or vorfeld or (welt.ende == "thron" and front.mauern.has(start))):
+			return "Ungültiger Aufenthalt in %s." % start
+		return ""
+	var start_verloren: bool = not trupp.vom_vorfeld and not front.gehalten(start)
+	if trupp.vom_vorfeld and not vorfeld:
+		return "Ungültiges Vorfeld."
+	if start_verloren and ((trupp.marsch_tage == 0 and trupp.rueckweg == 0.0)
+			or not (front.mauern.has(start) or start == SimWerte.GREIFENHORST)):
+		return "Ungültiger Flugstart."
+	if trupp.rueckweg == 0.0:
+		if not trupp.flugziel_verloren.is_empty() or start == ziel or not (front.gehalten(ziel) or front.aufklaerungsort(ziel, true)):
+			return "Ungültiges Flugziel."
+	else:
+		var alt: String = trupp.flugziel_verloren
+		# Am Thron sperrt die Front auch gleichzeitig gefallene, noch nicht verbuchte Linien.
+		if not (front.mauern.has(alt) or (alt == SimWerte.GREIFENHORST and front.jemals_eigen(alt))) \
+				or alt == start or (front.gehalten(alt) and welt.ende != "thron" and not _wiederhergestellt(front, alt)) \
+				or trupp.weg.size() != int(start_verloren) or (start_verloren and ziel != SimWerte.BASIS) \
+				or trupp.rueckweg <= 0.0 or trupp.rueckweg >= SimWerte.LAGEN[start].distance_to(SimWerte.LAGEN[alt]) \
+				or fmod(trupp.rueckweg, trupp.tempo) != 0.0 or trupp.rueckweg / trupp.tempo > welt.tag - trupp.marsch_tage:
+			return "Ungültiger Umkehrpunkt des Rückflugs."
+	if trupp.resttage(welt.werte) <= 0:
+		return "Der Flug ist bereits beendet."
+	return ""
+
+
+static func _wiederhergestellt(front: Front, ort: String) -> bool:
+	for abschnitt in front.abschnitte:
+		if abschnitt.ort == ort:
+			return abschnitt.wiederhergestellt
+	return false
 
 
 ## Leer, wenn Marschdauer und Route des Reisenden gelten. Ein Offizier darf von

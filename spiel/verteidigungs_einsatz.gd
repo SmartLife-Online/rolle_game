@@ -41,6 +41,10 @@ func _ready() -> void:
 		halte_mischung[rolle] = anteile[rolle]
 	if anteile.has("belagerung"):
 		halte_mischung["fussvolk"] += anteile["belagerung"]
+	if anteile.has("unterstuetzung"):
+		halte_mischung["fernkampf"] += anteile["unterstuetzung"]
+	if anteile.has("flieger"):
+		halte_mischung["schnelle"] += anteile["flieger"]
 	var leit: String = Front.leitrolle(halte_mischung)
 	if halte_mischung[leit] * SimWerte.KERNROLLEN.size() > 1.0 + STUECK_TOLERANZ:
 		_verstaerkt = "Mehr %s als sonst" % StrategieTeil.DAEMONEN_NAMEN[leit]

@@ -97,10 +97,10 @@ func schwaeche(welt: Welt, nummer: int) -> float:
 ## Die Leitrolle, zu der der Fürst vor diesem Abschnitt neigt. Der listige
 ## kontert die stärkste Rolle der Menschen dort, wie er sie aus seinem
 ## verzögerten Lagebild kennt. Leer bei Gleichstand und ohne eigene Trupps.
-func neigung(welt: Welt, nummer: int, zufall: RandomNumberGenerator = null) -> String:
+func neigung(welt: Welt, nummer: int, zufall: RandomNumberGenerator = null, vorlauf: int = 0) -> String:
 	if NEIGUNGEN.has(persoenlichkeit):
 		return NEIGUNGEN[persoenlichkeit]
-	var bild: PackedFloat32Array = welt.lagebild_vor(welt.werte.fuerst_verzoegerung)
+	var bild: PackedFloat32Array = welt.lagebild_vor(welt.werte.fuerst_verzoegerung - vorlauf)
 	var rollen: Array[String] = SimWerte.ROLLEN
 	var staerkste: int = -1
 	var hoechste: float = 0.0
@@ -130,23 +130,30 @@ func neigung(welt: Welt, nummer: int, zufall: RandomNumberGenerator = null) -> S
 ## Leitrolle gleichverteilt. Der Zufall kommt je Schub und Abschnitt aus einem
 ## eigenen Seed, damit die Zufallsfolge der Welt davon unberührt bleibt.
 func mische(welt: Welt) -> void:
-	var werte: SimWerte = welt.werte
-	var rollen: Array[String] = welt.front.rollen
-	var folgt: float = werte.fuerst_neigung[PERSOENLICHKEITEN.keys().find(persoenlichkeit)]
 	for abschnitt in welt.front.abschnitte:
-		var zufall := RandomNumberGenerator.new()
-		zufall.seed = ("%d Mischung %d %d" % [welt.seed_wert, welt.schub(), abschnitt.nummer]).hash()
-		var leit: int = rollen.find(neigung(welt, abschnitt.nummer, zufall))
-		if leit < 0 or zufall.randf() >= folgt:
-			leit = zufall.randi_range(0, rollen.size() - 1)
-		var anteil: float = werte.leitrolle_anteil + zufall.randf_range(-werte.leitrolle_streuung, werte.leitrolle_streuung)
-		var zweite: float = (1.0 - anteil) * zufall.randf_range(SimWerte.REST_MIN, SimWerte.REST_MAX)
-		var anteile: Dictionary[String, float] = {rollen[leit]: anteil, rollen[(leit + 1) % rollen.size()]: zweite}
-		for i in range(2, rollen.size()):
-			anteile[rollen[(leit + i) % rollen.size()]] = (1.0 - anteil - zweite) / (rollen.size() - 2)
+		var anteile: Dictionary[String, float] = mischung(welt, abschnitt.nummer, welt.schub(), 0)
 		var fehler: String = welt.setze_mischung(abschnitt.nummer, anteile)
 		if not fehler.is_empty():
 			push_error("Schub %d, Abschnitt %d: %s Die bisherige Mischung bleibt." % [welt.schub(), abschnitt.nummer, fehler])
+
+
+## Gleiche Wahl für Vorschau und Schubwechsel. Das Lagebild des Schubtags
+## liegt heute um den Vorlauf weniger weit zurück.
+func mischung(welt: Welt, nummer: int, schub: int, vorlauf: int) -> Dictionary[String, float]:
+	var werte: SimWerte = welt.werte
+	var rollen: Array[String] = welt.front.rollen
+	var folgt: float = werte.fuerst_neigung[PERSOENLICHKEITEN.keys().find(persoenlichkeit)]
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = ("%d Mischung %d %d" % [welt.seed_wert, schub, nummer]).hash()
+	var leit: int = rollen.find(neigung(welt, nummer, zufall, vorlauf))
+	if leit < 0 or zufall.randf() >= folgt:
+		leit = zufall.randi_range(0, rollen.size() - 1)
+	var anteil: float = werte.leitrolle_anteil + zufall.randf_range(-werte.leitrolle_streuung, werte.leitrolle_streuung)
+	var zweite: float = (1.0 - anteil) * zufall.randf_range(SimWerte.REST_MIN, SimWerte.REST_MAX)
+	var anteile: Dictionary[String, float] = {rollen[leit]: anteil, rollen[(leit + 1) % rollen.size()]: zweite}
+	for i in range(2, rollen.size()):
+		anteile[rollen[(leit + i) % rollen.size()]] = (1.0 - anteil - zweite) / (rollen.size() - 2)
+	return anteile
 
 
 ## Bremsende Regel: Führt der Fürst deutlich, zieht er Kräfte gegen seine Rivalen ab.

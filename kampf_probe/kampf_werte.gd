@@ -485,6 +485,12 @@ var hoelle_gefangene_anteil: float = 0.12
 ## in 10 % der erfolgreichen Einsätze (offizier_chance in sim_werte.gd).
 ## Ohne Geister (SimWerte.geister) zeigt sich keiner.
 var hoelle_offizier_chance: float = 0.015
+## Eine Legende in Ketten ist noch seltener: Mit dieser Chance liegt eine in
+## einem Raum, je Einsatz zeigt sich höchstens eine und nur, solange die Welt
+## eine verfügbar hat. Ein Einsatz mit 6 bis 7 Räumen findet damit in etwa 1 %
+## eine, wie das Zahlenmodell in Tiefe 1 (legenden_chance in sim_werte.gd).
+## Ohne Legenden (SimWerte.legenden) würfelt die Karte keine.
+var hoelle_legenden_chance: float = 0.0015
 var hoelle_heilung_nach_raum: float = 15.0
 ## Chance eines Raums auf einen Gegenstand: in Reihe 0 diese, in jeder Reihe
 ## dahinter diese mehr, höchstens 1. Die Räume der ersten drei Reihen bringen
@@ -502,7 +508,7 @@ var ritual_radius: float = 4.5
 ## Dauer ohne Beute und Funde, dazu ritual_dauer_je_beute je Einheit getragener Beute, Energie wie Erz.
 var ritual_grunddauer: float = 20.0
 var ritual_dauer_je_beute: float = 4.0
-## Dazu je getragenem Fund, je Gruppe Befreiter und je befreitem Offizier, so viel wie 2 Einheiten Beute.
+## Dazu je getragenem Fund, je Gruppe Befreiter, je befreitem Offizier und je befreiter Legende, so viel wie 2 Einheiten Beute.
 var ritual_dauer_je_fund: float = 8.0
 var ritual_wellen_abstand: float = 8.0
 var ritual_imps_je_welle: int = 3

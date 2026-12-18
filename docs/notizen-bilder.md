@@ -105,3 +105,11 @@ Erfahrungen:
 - **Bei 22 Pixeln trägt nur die Fläche.** Befund der KI am Kartenstand (`spiel/marken_probe.tscn`): Reiter, Brecher, Mauer, Stadt, Gestüt und Offizier sind klar zu erkennen. Der Bogen besteht aus dünnen Linien und wirkt blass, der Schild der Soldaten ist als Umriss dünn, Imp und Hexer sind nur an der Form des Flecks zu unterscheiden, die Hütte des Dorfs verliert ihre Einzelheiten. Freund und Feind trennt die Farbe sicher.
 
 Urteil des Inhabers: Alle elf Marken sind in Spielgröße lesbar, Freund und Feind sind klar zu unterscheiden, abgenommen.
+
+## 18. Dezember 2026, Bildmarken für den Ausbau (T100)
+
+Alle 13 Aufträge mit der Vorlage aus T69 gelangen mit Qwen in 2K, 1:1 und Seed 168406 beim ersten Versuch. Für Turm und Geschützstellung passt das Steinbeige der Mauer, für Alvas geflügeltes Schwert das Blauweiß der Offizierskrone. Der schwarze Grund ließ sich bei allen Motiven über die Helligkeit entfernen.
+
+Die Karte zeigt den Beschwörer wegen des Hinweises zum Gegenmittel mit 16 statt 22 Pixeln. In dieser Größe verschmelzen die Finger der Hand mit der Flamme. Beim Greifenhorst bleibt vom Nest vor allem die breite Fläche unter dem Ei.
+
+Der Inhaber erkennt alle 13 neuen Marken in Spielgröße, kann die Karte gut lesen und Freund und Feind klar unterscheiden.

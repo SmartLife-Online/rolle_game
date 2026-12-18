@@ -1,6 +1,6 @@
 class_name Reisender
 extends RefCounted
-## Was über die Karte zieht: ein Trupp oder ein Offizier.
+## Was über die Karte zieht: ein Trupp, ein Offizier oder eine Legende.
 ## Beim Hinmarsch ist ort der Start, beim Rückmarsch der Ort, zu dem der
 ## Reisende umkehrt. Der Weg enthält die danach noch zu besuchenden Orte.
 
