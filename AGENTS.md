@@ -19,6 +19,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 - Nie einen API-Schlüssel ins Repo. Schlüssel liegen außerhalb, etwa in einer Umgebungsvariable.
 - Für Higgsfield die API über `werkzeuge/bild.py` nutzen. Das Skript liest `HF_API_KEY_ID`, `HF_API_KEY_SECRET` und die Kostengrenze `MAX_USD_PER_RUN` aus der lokalen `.env` im Projektordner. Gesetzte Umgebungsvariablen haben Vorrang. Die `.env` bleibt aus Git.
 - Entscheidungen, die das Konzept betreffen, gehören in `docs/spielkonzept.md`.
+- Das Projekt ist in der Findungsphase: Das Spielkonzept entsteht Schritt für Schritt, auch tiefgreifende Änderungen sind möglich. Hinterfrage Entscheidungen kritisch und schlage grundlegende Änderungen vor, wenn sie das Spiel besser machen. Entscheiden tut der Inhaber.
 - Die Diablo-Spiele sind Ideengeber für das Kampfsystem, keine Vorlage zum Nachbauen. Übernommen werden Grundsätze, keine Namen, Figuren, Grafik, Klänge oder Abläufe (Konzept 4).
 - Berichte am Ende knapp, was geändert und geprüft wurde und was offenbleibt. Offen ist nur, was noch Arbeit oder eine Entscheidung verlangt.
 
