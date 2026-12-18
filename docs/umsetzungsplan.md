@@ -203,7 +203,7 @@ Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der P
 |---|---|---|
 | 4a | Heldenausbau: Stufen, Attribute, Talente und Ausrüstung | Tickets T32 bis T43 |
 | 4b | Kampfsystem | Umfang offen |
-| 4c | Höllenräume | Umfang offen |
+| 4c | Höllenräume | [Plan für Teil 4c](plan-teil-4c.md) im Entwurf, Tickets folgen |
 | 4d | Einheiten, Karte, Befestigungen und Ressourcensystem | Umfang festgelegt, Tickets T44, T45 und T47, weitere folgen |
 | 4e | Inhalte von Version 1 | Reihenfolge unten |
 
@@ -221,7 +221,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 
 **Inhalt.** Zahlen und Namen sind Startwerte.
 - **Stufen:** Am Thron steigt der Held mit eigener Energie auf, mit steigenden Kosten. Stufen ersetzen die Verbesserungen und sind feiner: etwa acht bis zehn Stufen je Welt beim mittleren Profil, bei etwa gleicher Stärke je Energie wie bisher.
-- **Attribute:** Jede Stufe bringt zwei Punkte für drei Werte: Stärke (Schaden der Schläge), Zähigkeit (Leben) und Macht (Glut und Schaden der Zauber).
+- **Attribute:** Jede Stufe bringt zwei Punkte für drei Werte: Stärke (Schaden der Schläge), Zähigkeit (Leben) und Macht (Glut und Schaden der Zauber). Seit dem 18. Dezember 2026 hat jeder Wert eine zweite Wirkung ([Plan für Teil 4c](plan-teil-4c.md), Paket 3).
 - **Glut:** der Vorrat für Zauber im Kampf. Er füllt sich im Kampf wieder. Der dämonische Stoß ist der erste Zauber.
 - **Talente:** Jede Stufe bringt einen Talentpunkt. Drei Zweige mit je fünf Talenten: Klinge (Nahkampf), Bollwerk (Aushalten) und Höllenmacht (Zauber). Ein Talent setzt das davor im Zweig voraus. Vier Talente je Zweig ändern Werte, das letzte schaltet eine neue Fähigkeit frei. Eine Welt reicht nicht für alle Talente.
 - **Ausrüstung:** Gegenstände findet der Held in der Hölle. ~~Die Ausgänge zeigen vorher, welcher Raum einen bringt.~~ Geändert am 10. Dezember 2026: Die Räume verbergen ihren Inhalt (T46). Vier Plätze: Waffe, Rüstung, Helm und Amulett. Jeder Gegenstand hat eine Seltenheit und ein bis drei Boni, erzeugt mit Seed. Weiter hinten liegen bessere. Angelegt wird am Thron.
@@ -245,7 +245,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 
 - **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52. Aus Teil 4d folgen Figur, Animationen und Kampfverhalten von Flugdämon, Belagerungsdämon und Beschwörer, je Dämon wie T49 bis T52.
-- **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48).
+- **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48). Am 18. Dezember 2026 legt der Inhaber Sicht auf die Nachbarräume, Aufklärung und eine zweite Wirkung je Attribut fest. Inhalt, Startwerte, Reihenfolge und offene Fragen stehen im [Plan für Teil 4c](plan-teil-4c.md).
 
 ### Teil 4d: Einheiten, Karte und Befestigungen
 
