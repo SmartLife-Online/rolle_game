@@ -16,6 +16,8 @@ Eine mächtige Kirche bzw. religiöse Institution ist zu einer der wichtigsten g
 
 Die Hellbound sind eine Eliteeinheit bzw. ein Orden von Menschen, die durch Portale direkt in die Hölle eindringen.
 
+*Ergänzt am 19. Dezember 2026:* Ihre Elite der Elite ist die Nachhut, die Einheit des Helden. Sie macht kurze Spezialeinsätze in der Hölle und kehrt zurück, mit hoher Ausfallquote, weil die Einsätze so gefährlich und schwer sind (Abschnitt 4).
+
 Mögliche Aufgaben:
 - dämonische Infrastruktur hinter den Frontlinien zerstören
 - Nachschub und Verstärkungen stören
@@ -69,6 +71,8 @@ Seine Kameraden bleiben tot. Damit ist seine Wiederbelebung von Anfang an mit Ve
 *Geändert am selben Tag:* Die Seelen der Nachhut liegen in Ketten, wie am 7. Dezember 2026 gedacht. Die Legenden sind die Kameraden des Helden: Er kann sie befreien, und sie kämpfen als Geister an der Front. Ins Leben kehren sie nicht zurück ([Spielkonzept](spielkonzept.md), Abschnitt 4). Der Vorschlag, der Thron habe ihre Seelen verschlungen, entfällt.
 
 *Entschieden am selben Tag:* Die benannten Geister heißen Kameraden. Es sind drei, wie die drei Marken am Gürtel. In jeder Welt befreit der Held sie aufs Neue, und nur er erinnert sich an die früheren Male. Die Einheit heißt Nachhut, weil sie in der Hölle zurückbleibt und den Rückzug der übrigen Hellbound deckt. Offen ist, wie sie ohne Thron hinabstieg. Vorschlag: durch ein Dämonenportal, wie es die Hellbound tun (Abschnitt 2). Jeder Durchgang kostet einige das Leben ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
+
+*Geändert am selben Tag:* Die Nachhut war eine Spezialeinheit der Hellbound, die Elite der Elite. Sie stieg für kurze Spezialeinsätze in die Hölle hinab und kehrte zurück, mit hoher Ausfallquote, weil die Einsätze so gefährlich und schwer waren. Der Vorschlag, jeder Durchgang koste einige das Leben, entfällt. Vorschläge: Seit dem Thron geht nur noch der Held hinab, denn er kehrt auch aus dem Tod zurück, und an der Front zählt jeder Kämpfer. Mit dem Rückkehr-Ritual kam die Nachhut von ihren Einsätzen zurück. Wer es hält, geht als Letzter, daher ihr Name. Im Prolog hält sie vor dem Thron ein solches Ritual, bis die übrigen Hellbound und die Befreiten zurück sind, und fällt dabei. So bleibt der Kern der ersten Fassung erhalten: Ihr Opfer lässt andere entkommen ([Plan für Teil 4c](plan-teil-4c.md), Fragen 1 und 2).
 
 ## 5. Das dämonische Artefakt: der Thron
 
@@ -262,6 +266,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Wie reisen sie in die Hölle: körperlich, geistig oder als Mischform?
   *Teilweise geklärt:* Der Zugang führt über den Thron, und nur der Held kann hindurch. Für andere Menschen ist der Weg durch ein Dämonenportal fast immer tödlich ([Spielkonzept](spielkonzept.md), Abschnitt 6). Ob körperlich oder geistig, ist offen.
   *Offen seit dem 19. Dezember 2026:* Im Prolog steigt die Einheit des Helden ohne Thron hinab (Abschnitt 4). Vorschlag: Die Hellbound gehen durch Dämonenportale, wie in Abschnitt 2. Jeder Durchgang kostet einige das Leben, für andere Menschen ist er fast immer tödlich. Seit dem Thron schickt der Orden keine Einheit mehr hinab, der Held geht allein ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
+  *Geändert am selben Tag:* Die Nachhut stieg als Spezialeinheit für kurze Einsätze hinab und kam zurück, mit hoher Ausfallquote (Abschnitt 4). Warum seit dem Thron nur noch der Held geht, ist offen ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
 - Warum bindet sich der Thron ausgerechnet an den Protagonisten?
   *Teilweise geklärt am 19. Dezember 2026:* Er ist der Letzte seiner Einheit und besteigt den Thron im letzten Augenblick (Abschnitt 4). Warum der Thron ihn annimmt, ist offen.
 - Wem gehörte der Thron ursprünglich?
