@@ -22,6 +22,8 @@ Die Hellbound sind eine Eliteeinheit bzw. ein Orden von Menschen, die durch Port
 
 *Ergänzt am selben Tag:* Innerhalb der Hellbound gibt es noch einmal eine Eliteeinheit, wie SEAL Team 6 bei den SEALs. Wie sie heißt, ist offen. Vorschlag: Der Held und seine drei Kameraden gehören zu ihr ([Plan für Teil 4c](plan-teil-4c.md), Frage 3). Offiziere und Unteroffiziere sind die Besten der Hellbound: Sie steigen auf, weil sie gute Kämpfer und Führer sind.
 
+*Entschieden am selben Tag:* Der Held und seine drei Kameraden gehören zur Eliteeinheit. Im Spiel bleibt Offizier der einzige Rang, Unteroffiziere erscheinen nur in Namen und Texten.
+
 Mögliche Aufgaben:
 - dämonische Infrastruktur hinter den Frontlinien zerstören
 - Nachschub und Verstärkungen stören
@@ -93,6 +95,10 @@ Der Protagonist wird auf noch ungeklärte Weise an ihn gebunden.
 *Vorschlag vom selben Tag:* Der Thron ist das Ziel des großen Angriffs im Prolog und zugleich der Köder der Falle (Abschnitt 4). So gelingt der Raub doch, aber um den Preis aller Hellbound. *Entschieden am selben Tag.* Die Hellbound wissen nicht, was der Thron ist oder bewirkt, nur dass dort ein mächtiges Artefakt liegt, das den Krieg wenden kann.
 
 *Vorschlag vom selben Tag:* Die Kunde vom Artefakt kommt von den Dämonen selbst, etwa über einen Hexer, der sich fangen lässt. Als Köder halten die Dämonen den Thron für sicher, denn er tötet jeden Menschen, der ihn besteigt. Der sterbende Held ist der erste, den er annimmt. Warum, bleibt offen (Abschnitt 16). So verlieren die Dämonen ihren Thron durch die eigene Falle ([Plan für Teil 4c](plan-teil-4c.md), Frage 2).
+
+*Geändert am selben Tag:* Den Thron hat ein anderer Dämonenfürst dort hingestellt, ein Feind des Fürsten, gegen den der Held kämpft. Um sich zu rächen, zieht er mit dem Thron den Helden an (Abschnitt 9). Der Thron ruft den Helden, auch im Trailer. Lange weiß der Held nicht, wer zu ihm spricht und was er tun soll. Er hält die Stimme für den Thron selbst. Dass der Thron jeden anderen Menschen tötet und nur den Helden annimmt, gilt weiter. Die genaue Story entsteht später.
+
+*Vorschläge vom selben Tag:* Die Kunde vom Thron kommt nicht über einen Hexer, sondern aus dem Ruf, den der Held schon vor dem Angriff hört. Der Rivale verrät den Angriff an den Fürsten, denn er braucht den Helden allein am Thron. Der Held hält die Falle für die des Fürsten und gibt sich die Schuld, weil er dem Ruf gefolgt ist. Der Fürst will den Thron an sich bringen, weil der Thron den Helden hält, die Waffe seines Rivalen. Erobert er ihn, kehrt sich die Bindung vielleicht um, wie unter „Der Preis“ beschrieben ([Plan für Teil 4c](plan-teil-4c.md), Frage 2).
 
 ### Funktion
 
@@ -168,6 +174,8 @@ Der Thron könnte zusätzlich eine Verbindung zur Hölle herstellen.
 
 Mögliche Angebote: neue Fähigkeiten, Wissen über Rivalen, Zugang zu verbotenen Gebieten, stärkere Energie oder Rettung in aussichtslosen Situationen. Jede Hilfe verfolgt eigene Ziele.
 
+*Geändert am 19. Dezember 2026:* Die Verbindung besteht von Anfang an. Der Rivale des Fürsten ruft den Helden über den Thron, und der Held hält die Stimme für den Thron selbst (Abschnitt 5). *Vorschlag:* Phase 2 wird zur Enthüllung, wer spricht. Die Stimme zeigt dem Helden Siegel, und mit jeder Welt fließt mehr ihrer Macht durch den Thron. Das ist in der Story die Account-Stufe ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
+
 ## 9. Die Hölle ist keine geeinte Fraktion
 
 Für die Menschheit sind die Dämonen nahezu übermächtig. Innerhalb der Hölle ist der Krieg gegen die Menschheit jedoch möglicherweise nur **ein Schauplatz unter vielen**.
@@ -179,6 +187,8 @@ Der Dämonenfürst, der große Teile der Erde erobert hat, ist nur einer von meh
 Ein Dämonenfürst könnte den Protagonisten sogar retten oder unterstützen, weil dessen Erfolge einem Rivalen schaden. Der Held wird dadurch zur Schachfigur eines innerdämonischen Konflikts.
 
 Langfristig könnte er lernen, diese Rivalitäten selbst auszunutzen.
+
+*Ergänzt am 19. Dezember 2026:* Die Dämonenfürsten sind nicht die höchsten Mächte. Jeder ist nur einer von vielen Generälen und herrscht über mehrere hundert Welten. Der Fürst, gegen den der Held kämpft, hat einen anderen auf derselben Ebene betrogen und ihm seine Macht genommen. Der Betrogene spricht durch den Thron (Abschnitt 5). *Vorschlag:* Die Welten des Helden sind die des Fürsten, und in jeder steht der Thron. Der Fürst ist in allen derselbe, ein Sieg über ihn trifft ihn ganz. Danach nimmt der Rivale seinen Platz ein, und der Held erkennt, wem er gedient hat. Erweiterungen führen weiter nach oben ([Plan für Teil 4c](plan-teil-4c.md), Frage 3).
 
 ## 10. Die Kirche
 
@@ -283,8 +293,11 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Warum bindet sich der Thron ausgerechnet an den Protagonisten?
   *Teilweise geklärt am 19. Dezember 2026:* Er ist der Letzte seiner Einheit und besteigt den Thron im letzten Augenblick (Abschnitt 4). Warum der Thron ihn annimmt, ist offen.
   *Vorschlag vom selben Tag:* Der Thron tötet jeden Menschen, der ihn besteigt. Der sterbende Held ist der erste, den er annimmt (Abschnitt 5).
+  *Teilweise geklärt am selben Tag:* Der Rivale des Fürsten hat ihn gerufen, und der Thron tötet jeden anderen Menschen (Abschnitt 5). Warum der Rivale gerade ihn wählt, ist offen.
 - Wem gehörte der Thron ursprünglich?
+  *Teilweise geklärt am 19. Dezember 2026:* Ein anderer Dämonenfürst hat ihn dort hingestellt, ein Feind des Fürsten (Abschnitt 5).
 - Ist dessen ursprünglicher Besitzer tot, gefangen oder weiterhin aktiv?
+  *Teilweise geklärt am 19. Dezember 2026:* Wer den Thron dort hingestellt hat, ist aktiv. Er spricht durch den Thron und will seinen Platz zurück (Abschnitte 5 und 9).
 - Warum konnten die Hellbound ein derart wichtiges Artefakt überhaupt stehlen?
   *Vorschlag vom 19. Dezember 2026:* Gestohlen haben sie es nicht: Die Bindung reißt den Thron mit dem Helden aus der Hölle (Abschnitt 5). *Entschieden am selben Tag.*
 - Welche konkreten Kosten hat jede Wiederbelebung?
@@ -293,6 +306,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Wie stark verändert Dämonenenergie Körper und Persönlichkeit?
 - Kann der Held tatsächlich korrumpiert werden?
 - Wie viele Dämonenfürsten gibt es und wie unterscheiden sie sich?
+  *Teilweise geklärt am 19. Dezember 2026:* viele. Jeder ist nur einer von vielen Generälen und herrscht über mehrere hundert Welten (Abschnitt 9).
 - Welche militärische/politische Rolle besitzt die Kirche gegenüber weltlichen Mächten?
 - Wie öffentlich sind die Hellbound?
 - Wann erfährt die Menschheit von seiner Wiederbelebung?
