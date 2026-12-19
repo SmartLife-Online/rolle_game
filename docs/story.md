@@ -198,6 +198,8 @@ Mögliche Angebote: neue Fähigkeiten, Wissen über Rivalen, Zugang zu verbotene
 
 *Entschieden am selben Tag:* Die Stimme erklärt dem Helden am Anfang des Spiels seine neue Kraft und zu Beginn jeder neuen Welt die Lage dort. *Vorschlag des Inhabers:* Später hilft sie ihm vielleicht, Gegenstände und Orte zu finden, die für den Kampf gegen den Fürsten wichtig sind. *Vorschlag:* Dann zeigt sie nur, was dem Rivalen dient, Siegel und Artefakte, nie Gefangene oder Kameraden. Was sie über die Regeln sagt, stimmt immer ([Spielkonzept](spielkonzept.md), Abschnitt 4).
 
+*Entschieden am selben Tag:* Am Anfang erklärt die Stimme nur, was der Held sofort braucht, alles Weitere in der ersten Welt, wenn er es zum ersten Mal braucht. Zu Beginn jeder neuen Welt nennt sie kurz die Unterschiede zur vorigen, den letzten Rekord und neue Freischaltungen, und der Spieler kann sie überspringen. Was sie über die Regeln sagt, stimmt immer. Hilft sie beim Finden, zeigt sie nur Siegel und Artefakte, nie Gefangene oder Kameraden.
+
 ## 9. Die Hölle ist keine geeinte Fraktion
 
 Für die Menschheit sind die Dämonen nahezu übermächtig. Innerhalb der Hölle ist der Krieg gegen die Menschheit jedoch möglicherweise nur **ein Schauplatz unter vielen**.
