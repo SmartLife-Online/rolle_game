@@ -27,6 +27,7 @@
 - Ein durchschnittlicher Spieler ist nach etwa der Hälfte eines Stockwerks bereit für das nächste. Wer schwächer spielt, räumt mehr, wer gut spielt, steigt früher ab.
 - Die Stärke des Helden soll stark steigen, damit er auch mehr Einfluss auf die Welt der Menschen bekommen kann.
 - Den Wächter am Abstieg muss der Held besiegen, durchlaufen lässt er sich nicht. Am Ende jeder Tiefe bewacht ein Tiefenwächter den Abstieg, deutlich stärker als die übrigen Wächter. Jede Tiefe hat ihren eigenen Wächter und bringt eine neue Dämonenart, die erste schon ab Stockwerk 4. In einem Einsatz kann der Held mehrmals absteigen. Der Rekord der Tiefe zählt Stockwerk und Reihe.
+- Was sofort zählt, speichert das Spiel sofort: einen Abstieg, ein zerstörtes Siegel und einen zerstörten Anker. Das übersteht auch einen Absturz.
 - Der Fürst wartet in der letzten Tiefe. Sie hat sonst Räume wie alle anderen, die Hölle hat also ein Ende. Version 1 hat drei Tiefen mit je sieben Stockwerken, zusammen 21, und der Fürst wartet im letzten. Das fertige Spiel hat deutlich mehr Tiefen, und den Fürsten zu erreichen ist fast unmöglich.
 - Je länger der Held an einem Tag in der Hölle ist, gemessen an der Zeit im Einsatz, desto mehr Dämonen kommen zusätzlich durch Portale: Die Dämonen bemerken ihn und richten ihren Fokus auf das Gebiet. Mit dem neuen Tag beginnt der Fokus bei null, ebenso mit jedem Abstieg. Ein Minimum, das mit jedem Einsatz im Stockwerk steigt, bleibt als Hebel in Reserve.
 - Die Front rechnet nur mit Tageswechseln, die Zeit im Einsatz zählt für sie nicht. Die Uhr der Front macht die Hölle nicht schwerer.
@@ -114,7 +115,7 @@ Am Code geprüft:
   - In einem oberen Stockwerk steigt er am Eingang ein oder im Raum des Abstiegs.
   - Es gibt nur eine Pforte. Wechselt der Held das Stockwerk, schließt sie sich, beim Abstieg wie auf dem Weg zurück.
   - Neue Anker, Lager und Gefangene richten sich nach dem tiefsten Stockwerk, das der Held erreicht hat, sonst holte er sie sich ins leichtere.
-- **Ende eines Einsatzes:** Räume gelten erst mit dem Ende des Einsatzes als geräumt, auch nach einem Tod. Endet das Spiel mitten im Einsatz, zählt das wie bisher als Tod ohne getragene Beute (Spielkonzept, Abschnitt 7). Die Räume bleiben dann wie vor dem Einsatz, und liegengebliebene Beute ist verloren. So ist Beenden auch hier kein Ausweg. Vorschlag: Was sofort zählt, speichert das Spiel sofort, also einen Abstieg, ein zerstörtes Siegel und einen zerstörten Anker (Frage 1). Das bleibt auch nach einem Absturz.
+- **Ende eines Einsatzes:** Räume gelten erst mit dem Ende des Einsatzes als geräumt, auch nach einem Tod. Endet das Spiel mitten im Einsatz, zählt das wie bisher als Tod ohne getragene Beute (Spielkonzept, Abschnitt 7). Die Räume bleiben dann wie vor dem Einsatz, und liegengebliebene Beute ist verloren. So ist Beenden auch hier kein Ausweg. Was sofort zählt, speichert das Spiel sofort, also einen Abstieg, ein zerstörtes Siegel und einen zerstörten Anker. Das bleibt auch nach einem Absturz.
 - **Tod:** Was der Tod an Gefangenen, Offizier oder Kamerad kostet, liegt wieder in Ketten in seinem Raum, der Raum wird neu bewacht. Von der übrigen Beute bleibt der Teil, den der Tod kostet, im Raum des Todes liegen, die Karte zeigt ihn. Liegengebliebene Beute gibt es immer nur vom letzten Tod. Mehr kostet der Tod nicht, weder eigene Energie am Thron noch Tage zur Regeneration. Wie in einem Soulslike verliert der Held, was er trägt, und holt es zurück.
 
 ### Paket 3: Schwierigkeit, Ertrag und Maßstab
@@ -259,7 +260,7 @@ Das Zahlenmodell ist vorerst nachrangig, weil sich am Konzept noch viel ändert.
 Ein kleiner spielbarer Kern entsteht, bevor das Konzept ganz steht. Viele Entscheidungen lassen sich erst im Spiel beurteilen, etwa ob die Abwägung zwischen Absteigen und Bleiben trägt, wie groß ein Stockwerk sein soll und wie stark die Aufmerksamkeit drückt. Was der Kern zeigt, fließt ins Konzept zurück. Seine Tickets entstehen nach der Prüfung dieses Plans, und ein großer Schub arbeitet sie ab. Das Spielkonzept ist dafür bereinigt. Sobald das Konzept steht, prüft vor Schritt 2 eine kleine Überschlagsrechnung die Verhältnisse von Stockwerk, Ertrag, Thronkraft, Account-Stufe und Front. Wechselwirkungen wie die zwischen dem Preis der Tiefe und dem Ertrag zeigen sich erst in Zahlen, das volle Zahlenmodell braucht es dafür nicht. Danach grob:
 1. Kern in fünf Tickets, nach jedem spielbar. Seine Regeln kommen hinter einen Schalter.
    - Sicht auf die Nachbarräume mit zufälliger Schwierigkeit und zwei Größen von Gefangenengruppen, auf der heutigen Karte. Dort multipliziert der Zufallsfaktor die heutige Stärke der Reihe, und die Gefahr misst sich am Mittel der Reihe.
-   - Stockwerke mit Eingang, Abstieg und Wächter, auch mehrmals in einem Einsatz, dazu der Maßstab je Stockwerk und ein Tag je Einsatz. Der feste Teil eines Raums folgt aus dem Seed, ein Stockwerk sieht also bei jedem Einsatz gleich aus. Ein Tod kostet dann schon nur noch die halbe getragene Beute, ohne eigene Energie und ohne Tage. Die Beute am Todesort folgt mit Schritt 2. Ein Schalter für Tests startet eine Welt in einem gewählten Stockwerk mit einem Helden auf Augenhöhe. Vorschlag: Abstieg, Siegel und Anker speichert das Spiel sofort (Frage 1).
+   - Stockwerke mit Eingang, Abstieg und Wächter, auch mehrmals in einem Einsatz, dazu der Maßstab je Stockwerk und ein Tag je Einsatz. Der feste Teil eines Raums folgt aus dem Seed, ein Stockwerk sieht also bei jedem Einsatz gleich aus. Ein Tod kostet dann schon nur noch die halbe getragene Beute, ohne eigene Energie und ohne Tage. Die Beute am Todesort folgt mit Schritt 2. Ein Schalter für Tests startet eine Welt in einem gewählten Stockwerk mit einem Helden auf Augenhöhe. Den Abstieg speichert das Spiel sofort.
    - Zustand der Räume im Spielstand: Geräumte Räume bleiben geräumt, Funde gibt es nur einmal, und Offiziere liegen fest. Alva, bisher die einzige Kameradin, liegt fest in einem Raum der Stockwerke 1 bis 3.
    - Pforte: Einstieg am Eingang oder dort, wo zuletzt die Rückkehr gelang.
    - Ansicht der Höllenkarte am Thron und im Einsatz.
@@ -291,7 +292,15 @@ Die Aufmerksamkeit besteht schon (T48), ihr Wachstum je Stockwerk kommt mit den 
 
 ## Abnahme
 
-Der Inhaber spielt mindestens eine Welt:
+Vorschlag: Nach dem Kern prüft der Inhaber zuerst nur, was der Kern schon kann (Frage 1):
+- Er wählt Ausgänge wegen eines gesehenen Funds und wegen der Gefahr.
+- Er wägt ab, ob er absteigt oder die Funde abseits des Wegs holt, und spürt, ob er zu früh oder zu spät abgestiegen ist.
+- Er wählt zwischen Eingang und Pforte bewusst.
+- Der Wächter am Abstieg fühlt sich wie ein Kampf an, auf den er sich vorbereitet.
+- Ein Tod kostet spürbar, obwohl er nur die getragene Beute kostet.
+- Mit dem Schalter für Tests spielt sich ein Stockwerk auf Augenhöhe wie jedes andere, nur mit größeren Zahlen.
+
+Nach allen Schritten spielt der Inhaber mindestens eine Welt:
 - Er wählt Ausgänge wegen eines gesehenen Funds und wegen der Gefahr.
 - Er wägt in jedem Stockwerk ab, ob er absteigt oder Funde, Siegel und Ziele der Front abseits des Wegs holt.
 - Er entscheidet bewusst, ob er für offene Anker bleibt oder sie zurücklässt.
@@ -347,7 +356,7 @@ Der Inhaber spielt mindestens eine Welt:
 ## Offene Fragen
 
 Entscheidung des Inhabers:
-1. **Speichert das Spiel sofort, was sofort zählt?** Ein Abstieg zählt sofort, auch wenn der Held danach stirbt, ebenso ein zerstörtes Siegel. Endet das Spiel mitten im Einsatz, bleiben die Räume aber wie vor dem Einsatz. Ob dann auch der Abstieg verfällt, regelt der Plan nicht. Verfällt er, verliert der Spieler bei einem Absturz einen gewonnenen Kampf gegen einen Tiefenwächter. Vorschlag: Abstieg, zerstörte Siegel und zerstörte Anker speichert das Spiel in dem Augenblick, in dem sie zählen. Alles andere bleibt wie bisher, Beenden zählt als Tod ohne getragene Beute. Der Abstieg gehört zum zweiten Ticket des Kerns.
+1. **Bekommt der Kern eine eigene, kleinere Abnahme?** Die Abnahme unten prüft den ganzen Plan. Der Kern hat aber weder Siegel noch Ziele der Front, Thronkraft, Höllensicht, Hinweise oder den Weg zurück. Nach dem ersten Schub ließen sich die meisten Punkte also gar nicht prüfen, und unklar bliebe, wann der Kern trägt. Vorschlag: ja, mit den sechs Punkten oben in der Abnahme.
 
 Offen sind außerdem Fragen der Story, etwa die Namen und ob die Stimme beim Finden hilft. Sie stehen in der [Story](story.md) und im [Spielkonzept](spielkonzept.md), Abschnitt 12, und ändern an diesem Plan nichts.
 
