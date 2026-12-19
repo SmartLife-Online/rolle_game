@@ -64,15 +64,21 @@ Seine Kameraden bleiben tot. Damit ist seine Wiederbelebung von Anfang an mit Ve
 
 *Ergänzt am 7. Dezember 2026:* Ihre Seelen liegen in der Hölle in Ketten. Sehr selten findet der Held einen von ihnen und kann ihn befreien. Er kehrt als Offizier an die Front zurück ([Spielkonzept](spielkonzept.md), Abschnitt 4). Für alle anderen bleibt der Verlust.
 
+*Geändert am 19. Dezember 2026:* Der erste Tod findet in der Hölle statt, nicht beim Dorf. Die Einheit des Helden ist hinabgestiegen, und damals war jeder, der dort starb, wirklich tot. Als alle seine Kameraden gefallen sind, besteigt der Held im letzten Augenblick einen Thron, den er dort gefunden hat. Seitdem steht er aus der Hölle immer wieder auf ([Spielkonzept](spielkonzept.md), Abschnitt 4). Die Nachhut bleibt tot, wie am 11. Dezember 2026 entschieden (Abschnitt 12). Vorschlag: Der Thron hat bei der Bindung ihre Seelen verschlungen.
+
 ## 5. Das dämonische Artefakt: der Thron
 
 Vor diesem Ereignis haben die Hellbound auf einer Mission ein außergewöhnlich wichtiges, den Dämonen heiliges Artefakt geborgen: einen uralten **Thron**.
 
 Der Protagonist wird auf noch ungeklärte Weise an ihn gebunden.
 
+*Geändert am 19. Dezember 2026:* Der Held findet den Thron im Prolog in der Hölle und besteigt ihn im letzten Augenblick, als alle seine Kameraden gefallen sind. So wird er an ihn gebunden (Abschnitt 4). Vorschlag: Die Bindung reißt den Thron mit dem Helden aus der Hölle in die Basis der Hellbound. Das ist der Raub des Throns ([Spielkonzept](spielkonzept.md), Abschnitt 4).
+
 ### Funktion
 
 Wenn der Protagonist stirbt, kann der Thron ihn in der Welt der Lebenden wiederherstellen.
+
+*Präzisiert am 19. Dezember 2026:* Das gilt nur für einen Tod in der Hölle. Stirbt er in der Menschenwelt, endet die Welt für ihn, und er erwacht in einer neuen ([Spielkonzept](spielkonzept.md), Abschnitte 6 und 7).
 
 Offene Varianten:
 - Sein Körper wird vollständig neu aufgebaut.
@@ -97,6 +103,8 @@ Der Thron ist gleichzeitig Stärke, Lebensversicherung, Fluch und existenzielle 
 Der Protagonist sammelt in der Hölle dämonische Energie. Sie hilft der Menschheit und macht ihn selbst immer mächtiger.
 
 > **Hölle betreten → kämpfen → Energie gewinnen → zurückkehren → stärker werden → tiefer in die Hölle eindringen.**
+
+*Ergänzt am 19. Dezember 2026:* Die Macht des Helden ist unbegrenzt, aber extrem schwer zu erreichen. Erweiterungen sollen die Story später fortführen und ihn noch mächtiger machen ([Spielkonzept](spielkonzept.md), Abschnitt 7).
 
 Mögliche Konsequenzen wachsender Macht:
 - körperliche Veränderungen
@@ -250,9 +258,11 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Wie reisen sie in die Hölle: körperlich, geistig oder als Mischform?
   *Teilweise geklärt:* Der Zugang führt über den Thron, und nur der Held kann hindurch. Für andere Menschen ist der Weg durch ein Dämonenportal fast immer tödlich ([Spielkonzept](spielkonzept.md), Abschnitt 6). Ob körperlich oder geistig, ist offen.
 - Warum bindet sich der Thron ausgerechnet an den Protagonisten?
+  *Teilweise geklärt am 19. Dezember 2026:* Er ist der Letzte seiner Einheit und besteigt den Thron im letzten Augenblick (Abschnitt 4). Warum der Thron ihn annimmt, ist offen.
 - Wem gehörte der Thron ursprünglich?
 - Ist dessen ursprünglicher Besitzer tot, gefangen oder weiterhin aktiv?
 - Warum konnten die Hellbound ein derart wichtiges Artefakt überhaupt stehlen?
+  *Vorschlag vom 19. Dezember 2026:* Gestohlen haben sie es nicht: Die Bindung reißt den Thron mit dem Helden aus der Hölle (Abschnitt 5).
 - Welche konkreten Kosten hat jede Wiederbelebung?
   *Geklärt:* Sie kostet den Helden eigene Energie, Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht, und einen Teil der Beute, die er bei sich trägt ([Spielkonzept](spielkonzept.md), Abschnitt 6).
   *Geändert am 18. Dezember 2026:* Sie kostet nur noch einen Teil der Beute, die er bei sich trägt. Der Teil bleibt am Ort des Todes liegen, und der Held kann ihn zurückholen.
@@ -267,9 +277,12 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Kann der Thron zerstört werden?
 - Was geschieht endgültig mit seiner Seele, wenn der Thron fällt?
   *Teilweise geklärt:* Im Spiel erwacht der Held nach einer verlorenen Welt in einer neuen, sehr ähnlichen Parallelwelt ([Spielkonzept](spielkonzept.md), Abschnitt 7). Wie er dorthin gelangt, ist offen.
+  *Vorschlag vom 19. Dezember 2026:* Er erwacht dort in dem Augenblick, in dem sein Gegenstück den Thron besteigt. Dasselbe geschieht, wenn er in der Menschenwelt stirbt ([Spielkonzept](spielkonzept.md), Abschnitt 7).
 - Welche Enden bzw. langfristigen Storypfade ermöglichen Spielerentscheidungen?
   *Teilweise geklärt:* Der vollständige Sieg ist der Sieg über den Dämonenfürsten; danach verfallen die Dämonen ins Chaos ([Spielkonzept](spielkonzept.md), Abschnitt 5).
 
 ## 17. Kurz-Pitch
 
 > Die Menschheit verliert einen Krieg gegen die Hölle. Während eine mächtige Kirche die letzten Verteidigungslinien zusammenhält, wagt ein geächteter Orden namens **Hellbound** das Undenkbare: Er dringt selbst in die Hölle ein und stiehlt die Macht des Feindes. Nach einer aussichtslosen Schlacht stirbt eine gesamte Hellbound-Einheit, damit Zivilisten entkommen können. Doch einer ihrer Soldaten erwacht erneut – gebunden an einen gestohlenen dämonischen Thron. Mit jedem Tod kehrt er zurück, mit jeder Expedition wird er stärker. Für die Menschheit wird er zugleich Retter und Ketzer. Für die Hölle beginnt er als Ärgernis. Doch irgendwann geben die Dämonen dem Menschen, der nicht tot bleibt, einen Namen: **The Revenant**.
+
+*Geändert am 19. Dezember 2026:* Die Einheit fällt in der Hölle. Im letzten Augenblick besteigt der Soldat dort einen dämonischen Thron und erwacht an ihn gebunden (Abschnitt 4).

@@ -245,7 +245,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 
 - **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52. Aus Teil 4d folgen Figur, Animationen und Kampfverhalten von Flugdämon, Belagerungsdämon und Beschwörer, je Dämon wie T49 bis T52.
-- **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48). Am 18. Dezember 2026 legt der Inhaber Sicht auf die Nachbarräume, Aufklärung, eine zweite Wirkung je Attribut und eine Hölle fest, die je Welt bestehen bleibt und mit jedem Stockwerk und dem Aufenthalt des Helden stärker wird. In ihrer letzten Tiefe wartet der Fürst, Siegel in den Stockwerken schwächen ihn, und die Ziele der Front liegen im Stockwerk des Helden. Die Tiefe kostet keinen Eintritt, sie regelt sich über den Ertrag, und tief unten geht der Held seltener hinunter. Seit dem 19. Dezember 2026 kommt er gegen Tage in Stockwerke zurück, die er schon erreicht hat. Gegner, Energie und Gegenstände wachsen mit einem Faktor je Stockwerk, was der Front hilft, nur leicht. Ein Tod kostet nur, was der Held trägt. Inhalt, Reihenfolge und offene Fragen stehen im [Plan für Teil 4c](plan-teil-4c.md), Werte und Balance folgen deutlich später.
+- **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48). Am 18. Dezember 2026 legt der Inhaber Sicht auf die Nachbarräume, Aufklärung, eine zweite Wirkung je Attribut und eine Hölle fest, die je Welt bestehen bleibt und mit jedem Stockwerk und dem Aufenthalt des Helden stärker wird. In ihrer letzten Tiefe wartet der Fürst, Siegel in den Stockwerken schwächen ihn, und die Ziele der Front liegen im Stockwerk des Helden. Die Tiefe kostet keinen Eintritt, sie regelt sich über den Ertrag, und tief unten geht der Held seltener hinunter. Seit dem 19. Dezember 2026 kommt er gegen Tage in Stockwerke zurück, die er schon erreicht hat, und der Thron sammelt für jeden Einsatz Kraft, die tief unten nicht jeden Tag reicht. Gegner, Energie und Gegenstände wachsen mit einem Faktor je Stockwerk, was der Front hilft, nur leicht. Ein Tod kostet nur, was der Held trägt. Inhalt, Reihenfolge und offene Fragen stehen im [Plan für Teil 4c](plan-teil-4c.md), Werte und Balance folgen deutlich später.
 
 ### Teil 4d: Einheiten, Karte und Befestigungen
 
@@ -267,10 +267,10 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 
 1. Portale schließen und das Portal-Budget des Fürsten.
 2. Die Kirche: Rückhalt, Bitten und Absichten in der Prognose.
-3. Account-Stufe mit den ersten drei Freischaltungen, dazu das Aufgeben.
+3. Account-Stufe ohne Obergrenze mit den ersten drei Freischaltungen, dazu das Aufgeben und das Ende der Welt durch einen Tod in der Menschenwelt.
 4. Story-Phasen I bis V mit dem Lauschen am Thron, mit vorab geschriebenen Texten.
 5. Weitere Tiefen, Gegnertypen und Elitegegner.
-6. Prolog, Endkampf um den Thron und Kampf gegen den Fürsten.
+6. Prolog in der Hölle, Endkampf um den Thron und Kampf gegen den Fürsten.
 7. Körperveränderungen, Kameraden und die übrigen Freischaltungen.
 8. ~~Befreiung Gefallener in der Hölle und der seltene Offizier der Nachhut (Spielkonzept, Abschnitt 4). Ins Zahlenmodell kommt sie schon vorher mit Ticket T12, ins Spiel erst hier.~~ Geändert am 11. Dezember 2026: Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 7, 12 und 19).
 
