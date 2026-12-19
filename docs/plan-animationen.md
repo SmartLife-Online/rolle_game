@@ -15,7 +15,12 @@
 - Die Vorgaben unten gelten für jede Datei aus Astra. Nach der Probe werden sie angepasst.
 - Auf der Karte stehen vorerst Bilder aus dem Meistermodell. Karte und Basis in 3D kommen erst später, zuerst kommt die Mauer.
 - Der Inhaber erzeugt KI-Videos für den Trailer. Dafür lohnt es sich, Modelle grob zu bauen.
-- Neue Dämonen beginnen mit Flugdämon, Belagerungsdämon und Beschwörer aus Plan 4d. In der Hölle bekommt jeder eine eigene Aufgabe: Der Flugdämon stößt von oben herab, der Belagerungsdämon beschießt den Helden aus der Ferne, und der Beschwörer ruft Verstärkung, solange er lebt. Ihr Verhalten in der Hölle gehört zu Teil 4b. Weitere Dämonen kommen erst mit einer Rolle, die keiner der bisherigen abdeckt.
+- Neue Dämonen beginnen mit Flugdämon, Belagerungsdämon und Beschwörer aus Plan 4d. In der Hölle bekommt jeder eine eigene Aufgabe und hebt sich klar von den bisherigen ab:
+  - Der Flugdämon stößt von oben herab. Vor dem Sturz wirft er einen Schatten auf den Boden, damit der Spieler sieht, wo er landet.
+  - Der Belagerungsdämon schießt langsam auf eine Fläche. Eine Marke am Boden zeigt vorher, wo der Schuss einschlägt, denn er ist ein großer Angriff, dem der Held ausweicht. Der Hexer zielt weiter direkt auf den Helden.
+  - Der Beschwörer ruft Verstärkung, solange er lebt. Er ist eine Quelle, die der Held im Raum ausschalten kann, und was er ruft, zählt zur Obergrenze der Gegner im Raum ([Plan für Teil 4c](plan-teil-4c.md), Paket 6).
+
+  Ihr Verhalten in der Hölle gehört zu Teil 4b. Weitere Dämonen kommen erst mit einer Rolle, die keiner der bisherigen abdeckt.
 - Der Trailer zeigt große Schlachten als Prolog und sonst nur Figuren, die es im Spiel gibt oder bald gibt. Der Fürst erscheint nur als Schatten, der Rivale nur als Stimme, die nicht verrät, wem sie gehört.
 
 **Vorschläge des Inhabers**
@@ -88,6 +93,7 @@ Auf der Karte stehen vorerst Bilder aus dem Meistermodell statt 3D-Figuren. Sie 
 - Der Trailer entsteht als KI-Video. Für Figuren, die nur der Trailer braucht, reicht ein grobes Modell. Kommt die Figur später ins Spiel, wird es zum Meistermodell ausgebaut.
 - Aus jedem Modell entstehen Bilder aus festen Blickwinkeln. Das Video-Werkzeug bekommt in jeder Szene dieselben Bilder, so sieht eine Figur in allen Szenen gleich aus, wie mit den Charakterblättern aus Higgsfield.
 - Was der Trailer zeigt, legt das Aussehen fest, und der Spieler erwartet es im Spiel. Deshalb zeigt er nur Figuren, die es im Spiel gibt oder bald gibt, den Fürsten nur als Schatten und den Rivalen nur als Stimme.
+- Gespielt werden der Held in der Hölle und am Durchbruch, die großen Schlachten nur als Karte und Kampfbericht. Deshalb zeigt der Trailer die Schlachten nur als Prolog. Er entsteht spät, wenn Held und Dämonen fertig aussehen, mit dem Charakterblatt des Helden als Vorlage.
 - Videos und die Bilder dafür kommen nie ins Git. Werkzeug, Tarif und Bedingungen des Video-Werkzeugs kommen in `assets/QUELLEN.md`.
 
 ## Reihenfolge
@@ -121,15 +127,11 @@ Der Inhaber spielt einen Einsatz in der Hölle und einen am Durchbruch:
 - **Unbekanntes Format:** Wie Astra Animationen liefert, zeigt erst die Probe. Heißen die Knochen anders, braucht der Import eine eigene Knochentabelle.
 - **Stilbruch:** Clips aus der Bibliothek und aus Astra können verschieden wirken. Dagegen hilft, dass jede Figur ihre Clips möglichst auf einmal aus einer Quelle bekommt.
 - **Kein Ende:** Animationen lassen sich endlos verbessern. Der Plan begrenzt sie auf die Rollen, die der Code abspielt.
-- **Neue Dämonen ohne Platz:** Ein neuer Dämon braucht mehr als Modell und Animationen: Verhalten im Kampf, Werte, eine Rolle an der Front und im Zahlenmodell. Ohne Rolle bleibt er ein Modell auf Vorrat. Deshalb beginnen neue Dämonen mit den drei Arten, die Plan 4d schon vorsieht. Gleicht ein neuer Dämon einem bisherigen, merkt der Spieler den Unterschied kaum (Frage 1).
+- **Neue Dämonen ohne Platz:** Ein neuer Dämon braucht mehr als Modell und Animationen: Verhalten im Kampf, Werte, eine Rolle an der Front und im Zahlenmodell. Ohne Rolle bleibt er ein Modell auf Vorrat. Deshalb beginnen neue Dämonen mit den drei Arten, die Plan 4d schon vorsieht. Gleicht ein neuer Dämon einem bisherigen, merkt der Spieler den Unterschied kaum, deshalb hebt sich jeder in der Hölle klar ab (Grundlage).
 - **Rechenzeit:** Viele Figuren mit Skelett, etwa auf der Mauer, in einer Basis oder auf einer Karte in 3D, senken die Bildrate. Ihre Zahl bleibt deshalb klein, wie die der Gegner in der Hölle mit ihrer Obergrenze ([Plan für Teil 4c](plan-teil-4c.md), Paket 6).
 - **Lizenz:** Ohne gelesene Bedingungen von Astra und vom Video-Werkzeug ist offen, ob Modelle, Animationen und Videos kommerziell nutzbar sind. Das klärt der erste Eintrag in `assets/QUELLEN.md`.
 - **Herkunft der Nacharbeit:** `assets/QUELLEN.md` nennt die bisherige Nacharbeit „Modellarbeit mit KI-Unterstützung“, ohne Werkzeug. Wo es Astra war, gehört der Name dazu.
 
 ## Offene Fragen
 
-Entscheidung des Inhabers:
-1. **Wie unterscheiden sich die neuen Dämonen in der Hölle von den bisherigen?** Der Belagerungsdämon schießt aus der Ferne wie der Hexer, der Beschwörer bringt Verstärkung wie die Aufmerksamkeit, und ein Flieger ist aus der schrägen Kamera schwer zu lesen. Vorschlag:
-   - Der Belagerungsdämon schießt langsam auf eine Fläche. Eine Marke am Boden zeigt, wo der Schuss einschlägt, denn er ist ein großer Angriff, dem der Held ausweicht. Der Hexer zielt weiter direkt auf den Helden.
-   - Der Flugdämon wirft vor dem Sturz einen Schatten auf den Boden, damit der Spieler sieht, wo er landet.
-   - Der Beschwörer ist eine Quelle der Verstärkung, die der Held im Raum ausschalten kann. Was er ruft, zählt zur Obergrenze der Gegner im Raum ([Plan für Teil 4c](plan-teil-4c.md), Platzhalter).
+Keine.
