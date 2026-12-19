@@ -252,7 +252,7 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 - Konter und Kampfbericht: Urteil entfällt. Im Modell bringen die Rollenfaktoren „kontert“ weiter keinen Vorsprung (−0,2 / −0,2 / +0,1 Tage).
 - Verlegen: Urteil entfällt.
 - Mauer und Bauort: Urteil entfällt. Ohne Befestigungen hält „kontert“ 6,8 / 7,7 / 7,7 Tage länger.
-- Reserve vor einem Einsatz in der Hölle: Urteil entfällt. Es hätte einen neuen Durchbruch verlangt an einer besetzten Mauer während eines Einsatzes in der Hölle. Im Modell kostet die Reserve „kontert“ 2,0 / 1,9 / 1,8 Tage.
+- Reserve vor einem Einsatz in der Hölle: Urteil entfällt. Es hätte einen neuen Durchbruch an einer besetzten Mauer während eines Einsatzes in der Hölle verlangt. Im Modell kostet die Reserve „kontert“ 2,0 / 1,9 / 1,8 Tage.
 - Erz, Gefangene und Offiziere: für Gefangene erfüllt (T70), für Erz und Offiziere Urteil entfällt.
 - Zeitbudget: Urteil entfällt. Es hätte die Tageszeilen einer vollständigen Welt verlangt.
 - Messläufe: erfüllt. 16 von 27 Zielprüfungen sind erfüllt, gleich wie in T94, die verfehlten stehen in den Ergebnissen.
