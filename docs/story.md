@@ -20,6 +20,8 @@ Die Hellbound sind eine Eliteeinheit bzw. ein Orden von Menschen, die durch Port
 
 *Geändert am selben Tag:* Nicht die Nachhut, die Hellbound selbst sind die Eliteeinheit. Sie waren nie groß: mehr als ein Trupp, aber nur einige hundert Soldaten. Mit dem Rückkehr-Ritual kamen sie von ihren kurzen Einsätzen zurück. Ob nur der Held Hellbound heißt, ist offen ([Spielkonzept](spielkonzept.md), Abschnitt 4).
 
+*Ergänzt am selben Tag:* Innerhalb der Hellbound gibt es noch einmal eine Eliteeinheit, wie SEAL Team 6 bei den SEALs. Wie sie heißt, ist offen. Vorschlag: Der Held und seine drei Kameraden gehören zu ihr ([Plan für Teil 4c](plan-teil-4c.md), Frage 3). Offiziere und Unteroffiziere sind die Besten der Hellbound: Sie steigen auf, weil sie gute Kämpfer und Führer sind.
+
 Mögliche Aufgaben:
 - dämonische Infrastruktur hinter den Frontlinien zerstören
 - Nachschub und Verstärkungen stören
@@ -78,6 +80,8 @@ Seine Kameraden bleiben tot. Damit ist seine Wiederbelebung von Anfang an mit Ve
 
 *Geändert am selben Tag:* Die Hellbound selbst sind die Eliteeinheit, einige hundert Soldaten. Im Prolog wagen sie einen großen Angriff, weil die Menschheit am Ende steht. Sie geraten in eine Falle, das Rückkehr-Ritual, mit dem sie sonst schnell zurückkehren, scheitert, und alle außer dem Helden fallen. Seitdem ist er allein. Die Vorschläge, die Nachhut decke mit dem Ritual die Flucht der anderen und habe davon ihren Namen, entfallen. Ob die Einheit Nachhut, Vorhut oder anders heißt, ist offen. Vorschläge: Ziel des Angriffs ist der Thron, und die Dämonen nutzen ihn als Köder. Spielbar ist nur das Ende, der Held mit seinen drei Kameraden vor dem Thron ([Plan für Teil 4c](plan-teil-4c.md), Fragen 1 und 2).
 
+*Entschieden am selben Tag:* Ziel des Angriffs ist der Thron, die Dämonen nutzen ihn als Köder (Abschnitt 5). Standbilder erzählen den Angriff, spielbar ist nur das Ende mit den drei Kameraden. Ein Trailer soll später als KI-Video auch größere Schlachten zeigen.
+
 ## 5. Das dämonische Artefakt: der Thron
 
 Vor diesem Ereignis haben die Hellbound auf einer Mission ein außergewöhnlich wichtiges, den Dämonen heiliges Artefakt geborgen: einen uralten **Thron**.
@@ -86,7 +90,9 @@ Der Protagonist wird auf noch ungeklärte Weise an ihn gebunden.
 
 *Geändert am 19. Dezember 2026:* Der Held findet den Thron im Prolog in der Hölle und besteigt ihn im letzten Augenblick, als alle seine Kameraden gefallen sind. So wird er an ihn gebunden (Abschnitt 4). Vorschlag: Die Bindung reißt den Thron mit dem Helden aus der Hölle in die Basis der Hellbound. Das ist der Raub des Throns ([Spielkonzept](spielkonzept.md), Abschnitt 4). *Entschieden am selben Tag.*
 
-*Vorschlag vom selben Tag:* Der Thron ist das Ziel des großen Angriffs im Prolog und zugleich der Köder der Falle (Abschnitt 4). So gelingt der Raub doch, aber um den Preis aller Hellbound.
+*Vorschlag vom selben Tag:* Der Thron ist das Ziel des großen Angriffs im Prolog und zugleich der Köder der Falle (Abschnitt 4). So gelingt der Raub doch, aber um den Preis aller Hellbound. *Entschieden am selben Tag.* Die Hellbound wissen nicht, was der Thron ist oder bewirkt, nur dass dort ein mächtiges Artefakt liegt, das den Krieg wenden kann.
+
+*Vorschlag vom selben Tag:* Die Kunde vom Artefakt kommt von den Dämonen selbst, etwa über einen Hexer, der sich fangen lässt. Als Köder halten die Dämonen den Thron für sicher, denn er tötet jeden Menschen, der ihn besteigt. Der sterbende Held ist der erste, den er annimmt. Warum, bleibt offen (Abschnitt 16). So verlieren die Dämonen ihren Thron durch die eigene Falle ([Plan für Teil 4c](plan-teil-4c.md), Frage 2).
 
 ### Funktion
 
@@ -276,6 +282,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
   *Geändert am selben Tag:* Die Hellbound selbst stiegen für kurze Einsätze hinab und kamen mit dem Rückkehr-Ritual zurück. Seit dem Prolog geht nur noch der Held, denn alle anderen sind gefallen (Abschnitt 4).
 - Warum bindet sich der Thron ausgerechnet an den Protagonisten?
   *Teilweise geklärt am 19. Dezember 2026:* Er ist der Letzte seiner Einheit und besteigt den Thron im letzten Augenblick (Abschnitt 4). Warum der Thron ihn annimmt, ist offen.
+  *Vorschlag vom selben Tag:* Der Thron tötet jeden Menschen, der ihn besteigt. Der sterbende Held ist der erste, den er annimmt (Abschnitt 5).
 - Wem gehörte der Thron ursprünglich?
 - Ist dessen ursprünglicher Besitzer tot, gefangen oder weiterhin aktiv?
 - Warum konnten die Hellbound ein derart wichtiges Artefakt überhaupt stehlen?
