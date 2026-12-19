@@ -171,6 +171,7 @@ Die Hölle wird nicht beim Start der Welt berechnet. Es zählen nur die Stockwer
 - Hinweise zeigen ins Stockwerk des Helden. Ein Hinweis auf einen Kameraden in einem tieferen Stockwerk erscheint erst nach dem Abstieg auf der Karte, wird aber vorher angekündigt.
 - Ein Hinweis bleibt, bis der Raum geräumt ist.
 - Später kommt das Lauschen am Thron als Quelle dazu (Teil 4e).
+- Vorschlag: Hilft später auch die Stimme beim Finden, zeigt sie nur Siegel und Artefakte, also was ihrem Herrn gegen den Fürsten dient, nie Gefangene oder Kameraden (Spielkonzept, Abschnitt 4). Ihre Hinweise zählen zu den höchstens drei offenen.
 
 ### Paket 8: Ansicht der Höllenkarte
 
@@ -336,7 +337,7 @@ Der Inhaber spielt mindestens eine Welt:
 
 ## Offene Fragen
 
-Keine. Offen sind nur Fragen der Story, etwa die Aufgabe der Stimme und die Namen. Sie stehen in der [Story](story.md) und im [Spielkonzept](spielkonzept.md), Abschnitt 12, und ändern an diesem Plan nichts.
+Keine. Offen sind nur Fragen der Story, etwa die Namen und ob die Stimme beim Finden hilft. Sie stehen in der [Story](story.md) und im [Spielkonzept](spielkonzept.md), Abschnitt 12, und ändern an diesem Plan nichts.
 
 ## Prüfungen
 

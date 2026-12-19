@@ -109,6 +109,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Den Thron hat ein anderer Dämonenfürst dort hingestellt, ein Feind des Fürsten, gegen den der Held kämpft. Beide stehen auf derselben Ebene, der Fürst hat den anderen betrogen und ihm seine Macht genommen. Um sich zu rächen, zieht der Rivale mit dem Thron den Helden an, damit er den Fürsten schwächt, und will irgendwann dessen Platz.
 - Die Dämonenfürsten sind nicht die höchsten Mächte. Jeder ist einer von vielen Generälen mit mehreren hundert Welten.
 - Der Thron ruft den Helden, und lange weiß der Held nicht, wer zu ihm spricht und was er tun soll. Er hält die Stimme für den Thron selbst. Wer spricht, erfährt er erst im Abspann des Siegs über den Fürsten (Abschnitt 5). Die genaue Story entsteht später.
+- Die Stimme erklärt dem Helden am Anfang des Spiels seine neue Kraft und zu Beginn jeder neuen Welt die Lage dort. Später hilft sie ihm vielleicht, Gegenstände und Orte zu finden, die für den Kampf gegen den Fürsten wichtig sind.
 
 *Gefangene und Kameraden*
 - Die Dämonen nehmen lebende Menschen gefangen und halten sie in der Hölle in Ketten, um ihnen die Lebensenergie abzusaugen. Die Gefangenen altern und sterben dabei nicht und liefern den Dämonen ständig Energie, mit der sie Portale öffnen und offen halten. Verschleppt werden Menschen, die beim Fall einer Linie nicht evakuiert sind, Menschen hinter einem offenen Durchbruch und ein Teil der Truppen, die beim Fall einer Linie verloren gehen (entschieden am 11. Dezember 2026).
@@ -159,7 +160,12 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
   - Energie gewinnen: Mehr Beute verlängert das Rückkehr-Ritual.
 - Energie aus der Verteidigung: Sie wächst mit der gehaltenen Zeit, ein ganz gehaltener Durchbruch bringt 2 Energie. Bei einem erfolgreichen Energieeinsatz in Tiefe 1 erhält der Held im Zahlenmodell im Mittel 3,2 Energie aus 8 Beute. Die 2 Energie für die Verteidigung entsprechen 62,5 % davon. Erz und Gegenstände bringt nur die Hölle. Das Zahlenmodell trägt den Wert: Kein Zielwert kippt, die drei schon verfehlten liegen etwas weiter vom Ziel ([Ergebnisse](ergebnisse-zahlenmodell.md), 10. Dezember 2026).
 - Ein einziger Spielmodus „Halten gegen Wellen“ trägt Prolog, Verteidigung, Rückkehr-Ritual und den Endkampf um den Thron.
-- **Stimme:** Ihre Aufgabe ist offen ([Story](story.md), Abschnitt 16). Der Inhaber denkt an einen Erklärer, vor allem am Anfang, als Tutorial. Vorschlag: Sie zeigt dem Helden außerdem Siegel, denn der Rivale will den Fürsten geschwächt sehen. Mit jeder Welt fließt mehr ihrer Macht durch den Thron, das ist in der Story die Account-Stufe.
+- **Stimme** (Aufgabe oben unter *Thron und Rivale*):
+  - Am Anfang erklärt sie nur, was der Held sofort braucht: dass er am Thron wieder aufsteht, das Rückkehr-Ritual und die Energie. Alles Weitere erklärt sie einmal, wenn der Spieler es zum ersten Mal braucht, etwa beim ersten Abstieg, beim ersten Gefangenen und beim ersten Durchbruch. Das gilt in der ersten Welt, zusätzlich als Text auf dem Bildschirm.
+  - Zu Beginn einer neuen Welt sagt sie in zwei bis drei Sätzen, was diese Welt von der vorigen unterscheidet und wie weit der Held zuletzt kam. Jede neue Freischaltung erklärt sie beim ersten Mal. Der Spieler kann sie überspringen. Die Sätze entstehen aus Textbausteinen und den Daten der Welt.
+  - Was sie über die Regeln sagt, stimmt immer. Ihre eigenen Ziele zeigen sich nur darin, worauf sie zeigt.
+  - Hilft sie beim Finden, zeigt sie nur, was dem Rivalen dient: Siegel und Artefakte gegen den Fürsten, nie Gefangene oder Kameraden. Den Menschen helfen die Hinweise der Befreiten. Aufmerksamen Spielern fällt so auf, dass ihr die Menschen gleich sind, und die Enthüllung im Abspann ist vorbereitet.
+  - Mit jeder Welt fließt mehr ihrer Macht durch den Thron, das ist in der Story die Account-Stufe.
 - Erreicht die Front die Basis, kämpft der Held um den Thron selbst. Dieser Endkampf spiegelt den Prolog und findet immer statt.
 - Der Kampf gegen den Fürsten entsteht aus vorhandenen Elitegegnern. Er wäre sonst der teuerste Einzelinhalt, und nur wenige Spieler sehen ihn.
 
@@ -484,4 +490,4 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - Erzählen die Welten in Version 1 dieselbe feste Story oder je eine eigene? Vorschlag: dieselbe, denn jede eigene Story vervielfacht den Inhalt.
 - Name und Vergangenheit des Helden. Das Aussehen ist vorgegeben (Abschnitt 6).
 - Senken Geister den Rückhalt der Kirche? Entschieden wird das mit dem Ausbau der Kirche (Umsetzungsplan, Teil 4e, Punkt 2).
-- Offene Story-Fragen, darunter die Aufgabe der Stimme und die Namen von Orden und Eliteeinheit: siehe [story.md](story.md), Abschnitt 16.
+- Offene Story-Fragen, darunter die Namen von Orden und Eliteeinheit und ob die Stimme beim Finden hilft: siehe [story.md](story.md), Abschnitt 16.

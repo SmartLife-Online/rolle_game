@@ -196,6 +196,8 @@ Mögliche Angebote: neue Fähigkeiten, Wissen über Rivalen, Zugang zu verbotene
 
 *Ergänzt am selben Tag:* Die offene Frage nach der Aufgabe der Stimme steht in Abschnitt 16.
 
+*Entschieden am selben Tag:* Die Stimme erklärt dem Helden am Anfang des Spiels seine neue Kraft und zu Beginn jeder neuen Welt die Lage dort. *Vorschlag des Inhabers:* Später hilft sie ihm vielleicht, Gegenstände und Orte zu finden, die für den Kampf gegen den Fürsten wichtig sind. *Vorschlag:* Dann zeigt sie nur, was dem Rivalen dient, Siegel und Artefakte, nie Gefangene oder Kameraden. Was sie über die Regeln sagt, stimmt immer ([Spielkonzept](spielkonzept.md), Abschnitt 4).
+
 ## 9. Die Hölle ist keine geeinte Fraktion
 
 Für die Menschheit sind die Dämonen nahezu übermächtig. Innerhalb der Hölle ist der Krieg gegen die Menschheit jedoch möglicherweise nur **ein Schauplatz unter vielen**.
@@ -354,6 +356,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
   *Teilweise geklärt am 19. Dezember 2026:* Nach dem ersten Sieg zeigt der Abspann die Enthüllung, und der Rivale nimmt den Platz des Fürsten ein. Wer weiterspielt, kämpft gegen ihn als neuen Fürsten (Abschnitt 9).
 - Welche Aufgabe hat die Stimme im Spiel?
   *Offen seit dem 19. Dezember 2026:* Der Inhaber überlegt sich das noch, etwa als Erklärer am Anfang, als Tutorial (Abschnitt 8). *Vorschlag:* Sie erklärt jede Sache einmal, wenn der Spieler sie zum ersten Mal braucht, etwa beim ersten Abstieg, beim ersten Gefangenen und beim ersten Durchbruch. Das geschieht nur in der ersten Welt, zusätzlich als Text auf dem Bildschirm. Danach schweigt sie dazu, denn der Held erinnert sich. Später zeigt sie Siegel, denn der Rivale will den Fürsten geschwächt sehen. Spräche sie nur in Texten und im Trailer, merkte der Spieler nichts von ihr. Weil er ihr von Anfang an vertraut, trifft ihn die Enthüllung im Abspann umso stärker. Ob ihre Macht der Grund für die Account-Stufe ist, bleibt offen.
+  *Teilweise geklärt am selben Tag:* Sie erklärt am Anfang des Spiels die neue Kraft und zu Beginn jeder Welt die Lage dort (Abschnitt 8). Offen ist, ob sie beim Finden hilft.
 - Wie heißen der Orden und die Eliteeinheit des Helden?
   *Offen seit dem 19. Dezember 2026:* Die Namen sind Arbeitsnamen. Vielleicht heißt nur der Held Hellbound, und statt Nachhut passt vielleicht Vorhut ([Spielkonzept](spielkonzept.md), Abschnitt 4). Das eilt nicht, gebraucht wird es erst für die Texte des Prologs und der Oberfläche. *Vorschlag:* Der Orden heißt Hellbound, die Eliteeinheit in ihm Vorhut, denn sie geht den Hellbound voran. Der Name Hellbound meint „die in die Hölle gehen“ und „an die Hölle gebunden“ (Abschnitt 7), ganz trifft er nur auf den Helden zu. Im Code bleiben die alten Namen intern, wie bei „legende“, etwa die Montur `held_nachhut`.
 
