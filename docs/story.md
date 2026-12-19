@@ -255,6 +255,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Warum konnten die Hellbound ein derart wichtiges Artefakt überhaupt stehlen?
 - Welche konkreten Kosten hat jede Wiederbelebung?
   *Geklärt:* Sie kostet den Helden eigene Energie, Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht, und einen Teil der Beute, die er bei sich trägt ([Spielkonzept](spielkonzept.md), Abschnitt 6).
+  *Geändert am 18. Dezember 2026:* Sie kostet nur noch einen Teil der Beute, die er bei sich trägt. Der Teil bleibt am Ort des Todes liegen, und der Held kann ihn zurückholen.
 - Wie stark verändert Dämonenenergie Körper und Persönlichkeit?
 - Kann der Held tatsächlich korrumpiert werden?
 - Wie viele Dämonenfürsten gibt es und wie unterscheiden sie sich?
