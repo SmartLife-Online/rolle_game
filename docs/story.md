@@ -100,6 +100,8 @@ Der Protagonist wird auf noch ungeklärte Weise an ihn gebunden.
 
 *Vorschläge vom selben Tag:* Die Kunde vom Thron kommt nicht über einen Hexer, sondern aus dem Ruf, den der Held schon vor dem Angriff hört. Der Rivale verrät den Angriff an den Fürsten, denn er braucht den Helden allein am Thron. Der Held hält die Falle für die des Fürsten und gibt sich die Schuld, weil er dem Ruf gefolgt ist. Der Fürst will den Thron an sich bringen, weil der Thron den Helden hält, die Waffe seines Rivalen. Erobert er ihn, kehrt sich die Bindung vielleicht um, wie unter „Der Preis“ beschrieben ([Plan für Teil 4c](plan-teil-4c.md), Frage 2).
 
+*Entschieden am selben Tag:* Die Kunde kommt aus dem Ruf, der Rivale verrät den Angriff an den Fürsten, und der Held gibt sich die Schuld. Die Dämonen wollen den Thron aber nicht an sich bringen. Sie merken, wie stark er ist, und wollen ihn zerstören.
+
 ### Funktion
 
 Wenn der Protagonist stirbt, kann der Thron ihn in der Welt der Lebenden wiederherstellen.
@@ -123,6 +125,8 @@ Mögliche Folgen:
 - Wiederauferstehung als **Champion der Dämonen** gegen die Menschheit
 
 Der Thron ist gleichzeitig Stärke, Lebensversicherung, Fluch und existenzielle Schwachstelle.
+
+*Ergänzt am 19. Dezember 2026:* Die Dämonen des Fürsten wollen den Thron zerstören, weil sie merken, wie stark er ist. Fällt er, erwacht der Held am Thron der nächsten Welt (Abschnitt 16).
 
 ## 6. Dämonische Energie und Progression
 
@@ -176,6 +180,8 @@ Mögliche Angebote: neue Fähigkeiten, Wissen über Rivalen, Zugang zu verbotene
 
 *Geändert am 19. Dezember 2026:* Die Verbindung besteht von Anfang an. Der Rivale des Fürsten ruft den Helden über den Thron, und der Held hält die Stimme für den Thron selbst (Abschnitt 5). *Vorschlag:* Phase 2 wird zur Enthüllung, wer spricht. Die Stimme zeigt dem Helden Siegel, und mit jeder Welt fließt mehr ihrer Macht durch den Thron. Das ist in der Story die Account-Stufe ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
 
+*Vorschlag des Inhabers vom selben Tag:* Die Stimme erklärt am Anfang, was zu tun ist, als Tutorial für den Spieler. Ihre Aufgabe ist noch offen. *Vorschlag:* Wer spricht, erfährt der Held erst mit dem Sieg über den Fürsten, nicht schon in Phase 2 (Abschnitt 9). Weil der Spieler der Stimme von Anfang an vertraut, trifft ihn die Enthüllung umso stärker ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
+
 ## 9. Die Hölle ist keine geeinte Fraktion
 
 Für die Menschheit sind die Dämonen nahezu übermächtig. Innerhalb der Hölle ist der Krieg gegen die Menschheit jedoch möglicherweise nur **ein Schauplatz unter vielen**.
@@ -189,6 +195,8 @@ Ein Dämonenfürst könnte den Protagonisten sogar retten oder unterstützen, we
 Langfristig könnte er lernen, diese Rivalitäten selbst auszunutzen.
 
 *Ergänzt am 19. Dezember 2026:* Die Dämonenfürsten sind nicht die höchsten Mächte. Jeder ist nur einer von vielen Generälen und herrscht über mehrere hundert Welten. Der Fürst, gegen den der Held kämpft, hat einen anderen auf derselben Ebene betrogen und ihm seine Macht genommen. Der Betrogene spricht durch den Thron (Abschnitt 5). *Vorschlag:* Die Welten des Helden sind die des Fürsten, und in jeder steht der Thron. Der Fürst ist in allen derselbe, ein Sieg über ihn trifft ihn ganz. Danach nimmt der Rivale seinen Platz ein, und der Held erkennt, wem er gedient hat. Erweiterungen führen weiter nach oben ([Plan für Teil 4c](plan-teil-4c.md), Frage 3).
+
+*Entschieden am selben Tag.* Offen ist, was nach dem ersten Sieg geschieht und ob der Fürst weiß, dass derselbe Held von Welt zu Welt geht ([Plan für Teil 4c](plan-teil-4c.md), Fragen 2 und 3).
 
 ## 10. Die Kirche
 
@@ -313,6 +321,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Wann hört er erstmals den Namen **The Revenant**?
   *Teilweise geklärt:* beim Lauschen am Thron, als Höhepunkt der Story-Phasen I bis V ([Spielkonzept](spielkonzept.md), Abschnitte 2 und 6).
 - Kann der Thron zerstört werden?
+  *Teilweise geklärt am 19. Dezember 2026:* In einer Welt ja. Die Dämonen des Fürsten wollen ihn zerstören, und fällt er, ist die Welt verloren. Weil in jeder Welt ein Thron steht, erwacht der Held am Thron der nächsten (Abschnitt 9).
 - Was geschieht endgültig mit seiner Seele, wenn der Thron fällt?
   *Teilweise geklärt:* Im Spiel erwacht der Held nach einer verlorenen Welt in einer neuen, sehr ähnlichen Parallelwelt ([Spielkonzept](spielkonzept.md), Abschnitt 7). Wie er dorthin gelangt, ist offen.
   *Vorschlag vom 19. Dezember 2026:* Er erwacht dort in dem Augenblick, in dem sein Gegenstück den Thron besteigt. Dasselbe geschieht, wenn er in der Menschenwelt stirbt ([Spielkonzept](spielkonzept.md), Abschnitt 7). *Entschieden am selben Tag.*

@@ -207,7 +207,7 @@ Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der P
 | 4d | Einheiten, Karte, Befestigungen und Ressourcensystem | Umfang festgelegt, Tickets T44, T45 und T47, weitere folgen |
 | 4e | Inhalte von Version 1 | Reihenfolge unten |
 
-Die Reihenfolge der Teile 4b bis 4d ist ein Vorschlag.
+Die Reihenfolge der Teile 4b bis 4d ist ein Vorschlag. Figuren und Animationen entstehen neben den Teilen, nach dem [Plan für Animationen und Figuren](plan-animationen.md).
 
 Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden ändert, kommt zuerst ins Zahlenmodell, dann ins Spiel. Nach jedem wird geprüft, ob die Schleife noch trägt und die Zielwerte noch stimmen.
 
