@@ -13,7 +13,8 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 - Spielwerte stehen zentral: der Kampf in `kampf_probe/kampf_werte.gd`, die Weltsimulation in `sim/sim_werte.gd`.
 - Arbeite in kleinen Schritten. Jeder Stand lässt sich starten.
 - Lege Fehler offen, statt sie durch stille Ersatzwerte zu kaschieren.
-- Vor jedem Commit, der Code, Szenen oder Werte ändert: alle Skripte prüfen, das Projekt im Kopfmodus laden, die Tests ausführen und die Simulation kurz laufen lassen (Befehle unten). Skriptfehler werden behoben, nicht übergangen.
+- Das Spiel ist in der Ideenphase und ändert sich noch stark. Prüfe deshalb knapp: Vor jedem Commit, der Code oder Szenen ändert, alle Skripte prüfen und das Projekt im Kopfmodus laden (Befehle unten). Ändern sich Regeln oder Werte in `sim/` oder im Kampf, zusätzlich die betroffenen Tests und die Simulation kurz. Skriptfehler werden behoben, nicht übergangen.
+- Neue Tests nur, wenn der Inhaber sie verlangt oder ein Ticket sie fordert. Proben, Prototypen und Werkzeuge bekommen keine eigenen Tests.
 - Assets kommen nur mit geklärter Lizenz ins Projekt. Herkunft und Lizenz jeder Datei stehen in `assets/QUELLEN.md`. Eine Zeile je Paketordner deckt alle unveränderten Dateien eines Pakets ab. Eine Datei, die verändert, kopiert oder aus einer anderen Quelle ergänzt wird, bekommt eine eigene Zeile.
 - Bilder, Grafiken, Videos, Audio und 3D-Modelle kommen nie ins Git, auch nicht außerhalb von `assets/`. Das Repo ist öffentlich, die Dateien werden zu groß, und viele Lizenzen erlauben keine Weitergabe. `.gitignore` schließt sie aus. Umgehe das nie, etwa mit `git add -f`. Gesichert sind die Dateien nur über die Datensicherung des Ordners.
 - Nie einen API-Schlüssel ins Repo. Schlüssel liegen außerhalb, etwa in einer Umgebungsvariable.
@@ -45,6 +46,7 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 | Test des Import-Skripts für Figuren | `godot --headless --path . --script res://tests/test_figuren_einrichten.gd` | etwa 1 Sekunde |
 | Import von Figuren und Animationen einrichten, braucht die Assets, danach `--import` (README) | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd` | etwa 1 Sekunde |
 | Eingerichteten Import prüfen, nach `--import` | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd -- --pruefen` | etwa 1 Sekunde |
+| Spielstände mit und ohne Legende für T101 anlegen oder zurücksetzen, spielen mit `--path . --script res://werkzeuge/legenden_probe.gd -- --spielen mit` oder `ohne` (README) | `godot --headless --path . --script res://werkzeuge/legenden_probe.gd` | etwa 1 Sekunde |
 | Simulation kurz | `godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile mittel --stufen 0` | wenige Sekunden |
 | Simulation voll | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000` | etwa 2 Minuten |
 | Wirkung der bremsenden Regeln | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --vergleich` | knapp 1 Minute |
@@ -55,9 +57,9 @@ Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript w
 ## Zahlenmodell
 
 - Die Zielwerte stehen im Umsetzungsplan unter Schritt 1b. `sim/lauf.gd` prüft sie nach jedem Lauf und markiert sie mit ✓ oder ✗.
-- Nach jeder Änderung an Regeln oder Werten: voller Lauf und `--vergleich`. Die Ergebnisse kommen nach `docs/ergebnisse-zahlenmodell.md`, mit Datum und Grund der Änderung.
+- Voller Lauf, `--vergleich` und mehrere Seeds nur, wenn der Inhaber oder ein Ticket sie verlangt. Die Ergebnisse kommen dann nach `docs/ergebnisse-zahlenmodell.md`, mit Datum und Grund der Änderung.
 - Werte lassen sich für einen Lauf ausprobieren, ohne die Datei zu ändern: `--setze "grunddruck=90,beute=0/8/32/70"`. Die Anführungszeichen braucht PowerShell, sonst trennt sie am Komma.
-- Die Zielwerte gelten nur knapp (siehe Ergebnisse). Wer Werte ändert, prüft mit mehreren Seeds (`--seed 1`, `--seed 7001`, `--seed 20001`).
+- Die Zielwerte gelten nur knapp (siehe Ergebnisse). Werden mehrere Seeds verlangt, dann diese: `--seed 1`, `--seed 7001`, `--seed 20001`.
 
 ## Skriptfehler
 

@@ -52,6 +52,24 @@ Starten mit F5 im Editor oder mit `godot --path .`. Die Hauptszene `spiel/spiel.
 - Je besuchtem Strategietag steht dazu eine Zeile `tag` mit der Basiszeit des Tags in `strategie_s`, dem Spieltag und der Tagesart: `sturm_oder_durchbruch` für den Tag, an dem der Spieler erstmals auf einen neuen Sturm oder Durchbruch reagieren kann, sonst `gewoehnlich`. Ein schon offener Durchbruch allein macht einen Tag nicht dazu. Alle Handlungen und Neustarts eines Tags zählen in eine Zeile, Pausen zählen nicht, Tage ohne Besuch der Basis fehlen. Zusammen ergeben die Tageszeilen die Strategiezeit der Weltzeile.
 - Im Kopfmodus, etwa mit `godot --headless --path . --quit-after 300`, startet die Hauptszene jedes Mal eine neue Welt und sichert sie in `user://kopfmodus.spielstand`.
 
+### Probe zur Legende (T101)
+
+Zwei vorbereitete Stände zeigen denselben bedrohten Ort mit und ohne Alva. Beide beginnen am selben Abend, vor einer Linie sammelt sich ein Heer, und mit „Tag beenden“ kommt in beiden derselbe Sturm. Im Stand „mit“ steht Alva an dieser Linie, im Stand „ohne“ am Thron, sonst sind die Stände gleich.
+
+```bash
+godot --headless --path . --script res://werkzeuge/legenden_probe.gd
+```
+
+```bash
+godot --path . --script res://werkzeuge/legenden_probe.gd -- --spielen mit
+```
+
+```bash
+godot --path . --script res://werkzeuge/legenden_probe.gd -- --spielen ohne
+```
+
+Der erste Befehl legt beide Stände an und nennt Ort, Spieltag und Pfade. Ein erneuter Aufruf setzt beide zurück. Die Probe spielt in `legenden_probe_mit.spielstand` und `legenden_probe_ohne.spielstand` im Datenordner von Godot, ihre Weltberichte kommen in den Unterordner `spielzeiten_legenden_probe\`. Der reguläre Spielstand und seine Spielzeiten bleiben unberührt.
+
 ## Kampf-Probe (Schritt 1a)
 
 Starten mit `godot --path . res://kampf_probe/kampf_probe.tscn`, im Editor die Szene öffnen und F6 drücken.

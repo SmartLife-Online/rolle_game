@@ -1672,3 +1672,43 @@ Alle Aufrufe verwenden `godot --headless --path . --script res://sim/lauf.gd --`
 | ohne `legenden` | 36,2 / 36,7 / 36,7 | 31,0 / 30,9 / 31,0 | 34,7 / 34,4 / 34,2 |
 
 Ohne `geister` fehlen nur Offiziere, ohne `legenden` nur Alva. Ohne Reisezeit wirken beide sofort am Ziel. Ohne Haltung fällt die Reserve aus, Alvas Schutz bleibt. Alvas Stärke zählt wie die des Helden zur täglichen Verteidigung. An ihrer Linie senkt sie so den Anteil eigener Trupps und damit den Zuwachs der Gesinnung. Ohne Befestigungen fehlen alle Plätze und die Bots sparen die Werkstatt. Ohne Siedlungen oder Gesinnung fehlen die Orte der Kirche, ohne Siedlungen entstehen nur die drei Kernarten in der Basis. Fehlende Spezialorte sperren die zugehörigen Trupps, die Dämonen bleiben. Die Pakete Belagerung, Magie und Flieger schalten jeweils auch die zugehörige Dämonenrolle ab.
+
+## 18. Dezember 2026 – Abnahme von Teil 4d (T101)
+
+**Grund.** Messläufe für die Abnahme nach Stufe B. Die Läufe aus T94 ließen sich nicht übernehmen: Seit T99 hat sich `sim/welt.gd` geändert, der SHA-256 der Dateien `sim/*.gd`, gebildet wie in T94, ist `4c0528523ac49e099bfe98d1d8ce49cc2bb54aa216fd37ffe3899b5de8643d6a`. Deshalb sind Voll- und Vergleichsläufe für die Seeds 1 / 7001 / 20001 neu gemessen, mit `--front "wie_heute,faul,kontert"`, sonst wie in T94, mit Godot 4.7.2.stable.official.ed1daf0bf.
+
+**Übereinstimmung mit T94.** Alle Werte der Tabellen zu T94 sind gleich: Funde und Schutz je Welt, Dauer und Siege auf drei Stellen, die 27 Zielprüfungen und alle 60 Zellen des Regelvergleichs. Die Änderung aus T99 betrifft nur gespielte Ausgänge.
+
+**Dauer und Siege gegenüber T71.** Tage bei mittel/gemischt auf Stufe 0, Siege bei stark/gemischt, je Seed 1 / 7001 / 20001.
+
+| Front | Tage | Änderung gegenüber T71 | Sieg Stufe 0 in % | Sieg Stufe 8 in % |
+|---|---|---|---|---|
+| wie heute | 36,392 / 36,855 / 36,823 | −2,739 / −2,199 / −1,562 | 0,3 / 0,6 / 0,1 (T71 0,6 / 0,7 / 0,4) | 3,2 / 2,5 / 3,1 (T71 8,4 / 9,0 / 9,5) |
+| faul | 31,006 / 30,931 / 31,014 | −0,573 / −0,232 / −0,448 | 0 / 0 / 0 | 0 / 0 / 0 (T71 0 / 0 / 0,1) |
+| kontert | 34,742 / 34,463 / 34,339 | −0,896 / −0,842 / −1,007 | 0,1 / 0 / 0,1 (T71 0,5 / 0,7 / 0,2) | 1,9 / 2,7 / 2,6 (T71 6,6 / 7,3 / 7,0) |
+
+- Keine Siegquote ist gegenüber T71 gestiegen.
+- „Wie heute“ verliert mehr als einen Tag, vor allem durch das Paket Belagerung: Ohne es hält er 1,4 / 1,5 / 1,1 Tage länger. „Kontert“ liegt nur bei Seed 20001 knapp mehr als einen Tag unter T71.
+
+**Ziele aus Plan 1b.** 16 von 27 Prüfungen sind erfüllt, keine ist ungeprüft. Erfüllt sind bei allen drei Seeds Dauer, Siegquote auf Stufe 0 und beide Frontziele, dazu der Abstand von 30 % bei Seed 20001, die Todeszahl bei Seed 1 und die Aufholquote bei Seed 1 und 7001. Verfehlt sind:
+- der Vorsprung von 20 % vor reiner Verteidigung bei allen Seeds (16 / 17 / 18 %),
+- der Abstand von 30 % bei Seed 1 und 7001 (je 29 %),
+- 4 bis 6 Tode bei Seed 7001 und 20001 (3,932 / 3,985),
+- die Aufholquote bei Seed 20001 (44 %),
+- die Siegquote des starken Profils auf Stufe 8 bei allen Seeds (3,2 / 2,5 / 3,1 % statt 7 bis 13 %).
+
+Die Gründe stehen bei T94. Eine Eichung braucht ein eigenes Ticket.
+
+**Nutzung des Ausbaus im Modell.** Mittel, gemischt, Stufe 0, Spannen über die drei Seeds. Je Welt fertige Trupps, in Klammern der Anteil der Welten mit mindestens einem.
+
+| Front | Katapulte | Magier | Priester | Greifenreiter | Welten mit Vorwarnung | Welten mit Schutz durch Alva |
+|---|---|---|---|---|---|---|
+| wie heute | 1,38–1,43 (87–88 %) | 0,01 (1 %) | 0,29–0,31 (27–30 %) | 0,17–0,18 (16–18 %) | 10–12 % | 6–8 % |
+| faul | 1,35–1,40 (86 %) | 0 (0 %) | 0,01 (1 %) | 0–0,01 (0–1 %) | 0 % | 4 % |
+| kontert | 0,36–0,39 (19–20 %) | 0,01–0,02 (1–2 %) | 0,07–0,09 (7–8 %) | 0,47–0,51 (40–44 %) | 26–28 % | 5–6 % |
+
+Magier entstehen bei keinem Bot nennenswert, Aufklärung bringt in höchstens 28 % der Welten eine Vorwarnung.
+
+**Haltung und Konter gegenüber dem Spielurteil.** Aus dem Regelvergleich bei T94, Tage für die Seeds 1 / 7001 / 20001:
+- Konter: Ohne Rollenfaktoren hält „kontert“ −0,2 / −0,2 / +0,1 Tage länger, die Faktoren bringen ihm weiter keinen Vorsprung. Der Inhaber hat Konter und Kampfbericht in T70 im Spiel als erfüllt beurteilt.
+- Haltung: Ohne Reserve hält „kontert“ 2,0 / 1,9 / 1,8 Tage länger, in T70 waren es 4,1 bis 4,5. Das Urteil des Inhabers zur Reserve steht aus.
