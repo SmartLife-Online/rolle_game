@@ -52,7 +52,7 @@ Die Schritte 1 bis 3 sind der Prototyp und seit dem 9. Dezember 2026 abgeschloss
 
 **Abnahme**
 - Du willst den Raum zwanzigmal hintereinander spielen.
-- ~~Ein Freund spielt 15 Minuten ohne Erklärung.~~ Entfällt seit dem 7. Dezember 2026: Bis Schritt 3 urteilt der Inhaber allein (Spielkonzept, Abschnitt 1).
+- Bis Schritt 3 urteilt der Inhaber allein, ohne Testspieler (Spielkonzept, Abschnitt 1).
 - Beide Gegnertypen sind nach wenigen Versuchen an ihrer Ankündigung zu erkennen, und ihren Angriffen lässt sich ausweichen.
 
 **Vorgehen**
@@ -187,7 +187,7 @@ Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lize
 
 **Abnahme**
 - Eine Welt lässt sich von Anfang bis Ende spielen.
-- Mal ist Verteidigen richtig, mal ein Einsatz in der Hölle, und ~~Testspieler~~ der Inhaber kann erklären, warum. Geändert am 8. Dezember 2026: Schritt 3 prüft der Inhaber allein, ohne Testspieler (Spielkonzept, Abschnitt 1).
+- Mal ist Verteidigen richtig, mal ein Einsatz in der Hölle, und der Inhaber kann erklären, warum. Er prüft Schritt 3 allein, ohne Testspieler (Spielkonzept, Abschnitt 1).
 - Nach einer Niederlage kann der Spieler sagen, was er anders machen würde.
 - Mit den gemessenen Werten ist die gesamte aktive Spielzeit der ersten Welt neu beurteilt, gegen das Ziel von zwei bis vier Stunden (Spielkonzept, Abschnitt 7). Dabei ist die Annahme aus Plan 1b geprüft, dass Einsätze etwa 80 % der Spielzeit ausmachen und der Rest auf den Strategie-Teil entfällt.
 
@@ -224,7 +224,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 - **Attribute:** Jede Stufe bringt zwei Punkte für drei Werte: Stärke (Schaden der Schläge), Zähigkeit (Leben) und Macht (Glut und Schaden der Zauber). Seit dem 18. Dezember 2026 hat jeder Wert eine zweite Wirkung ([Plan für Teil 4c](plan-teil-4c.md), Paket 5).
 - **Glut:** der Vorrat für Zauber im Kampf. Er füllt sich im Kampf wieder. Der dämonische Stoß ist der erste Zauber.
 - **Talente:** Jede Stufe bringt einen Talentpunkt. Drei Zweige mit je fünf Talenten: Klinge (Nahkampf), Bollwerk (Aushalten) und Höllenmacht (Zauber). Ein Talent setzt das davor im Zweig voraus. Vier Talente je Zweig ändern Werte, das letzte schaltet eine neue Fähigkeit frei. Eine Welt reicht nicht für alle Talente.
-- **Ausrüstung:** Gegenstände findet der Held in der Hölle. ~~Die Ausgänge zeigen vorher, welcher Raum einen bringt.~~ Geändert am 10. Dezember 2026: Die Räume verbergen ihren Inhalt (T46). Vier Plätze: Waffe, Rüstung, Helm und Amulett. Jeder Gegenstand hat eine Seltenheit und ein bis drei Boni, erzeugt mit Seed. Weiter hinten liegen bessere. Angelegt wird am Thron.
+- **Ausrüstung:** Gegenstände findet der Held in der Hölle. Vier Plätze: Waffe, Rüstung, Helm und Amulett. Jeder Gegenstand hat eine Seltenheit und ein bis drei Boni, erzeugt mit Seed. Weiter hinten liegen bessere. Angelegt wird am Thron.
 - **Tod:** Gefundene Gegenstände zählen als getragene Beute, beim Tod geht ein Teil verloren. Stufen, Talente und angelegte Ausrüstung bleiben.
 - **Heldenbogen:** eine Ansicht in der Basis für Stufe, Punkte, Talente und Ausrüstung.
 - Stufen, Talente und Ausrüstung gelten für eine Welt (Spielkonzept, Abschnitt 7).
@@ -236,8 +236,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 **Abnahme.** Der Inhaber spielt mindestens eine Welt:
 - Der Held steigt in einer Welt mehrmals auf, und jede Stufe ist im Kampf zu spüren.
 - Zwei Helden mit verschiedenen Talenten spielen sich verschieden.
-- Ein angelegter Gegenstand ändert die Werte des Helden sichtbar ~~und die Aussicht auf Gegenstände beeinflusst den Weg durch die Räume~~. Geändert am 10. Dezember 2026: Die Räume verbergen ihren Inhalt (T46).
-- ~~Erz für die Front oder Energie für den Helden bleibt eine echte Wahl (getrennte Währungen seit T44).~~ Gestrichen am 10. Dezember 2026: Erz ist ein Fund in manchen Räumen (T47), die Räume verbergen ihren Inhalt (T46). Eine Wahl zwischen beiden gibt es im Einsatz nicht mehr.
+- Ein angelegter Gegenstand ändert die Werte des Helden sichtbar.
 - Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
 
 ### Teile 4b und 4c
@@ -271,8 +270,8 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 4. Story-Phasen I bis V mit dem Lauschen am Thron, mit vorab geschriebenen Texten.
 5. Weitere Tiefen, Gegnertypen und Elitegegner.
 6. Prolog in der Hölle, Endkampf um den Thron und Kampf gegen den Fürsten.
-7. Körperveränderungen, ~~Kameraden~~ die Kameraden neben Alva (geändert am 19. Dezember 2026, Spielkonzept, Abschnitt 3) und die übrigen Freischaltungen.
-8. ~~Befreiung Gefallener in der Hölle und der seltene Offizier der Nachhut (Spielkonzept, Abschnitt 4). Ins Zahlenmodell kommt sie schon vorher mit Ticket T12, ins Spiel erst hier.~~ Geändert am 11. Dezember 2026: Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 7, 12 und 19).
+7. Körperveränderungen, die Kameraden neben Alva (Spielkonzept, Abschnitt 3) und die übrigen Freischaltungen.
+8. Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 7, 12 und 19).
 
 ## Arbeitsweise mit KI
 

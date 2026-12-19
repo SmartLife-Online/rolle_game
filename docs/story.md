@@ -172,6 +172,8 @@ Der Spieler könnte den Namen zunächst heimlich mithören, bevor der Held verst
 
 *Entschieden am selben Tag:* Über die Welten durchläuft der Fürst drei Stufen, nur in Worten. Sie hängen an Rekorden, die über alle Welten zählen. Als **Mensch von vielen** erwähnt er den Helden beim Lauschen nicht, nur die Dämonen der Welt spotten über ihn. Erreicht der Held zum ersten Mal Tiefe 2, wird er zum **Ärgernis**, und der Fürst spottet selbst über ihn. Erreicht er zum ersten Mal Tiefe 3, wird aus dem Spott Unruhe, der Held ist eine **Bedrohung**. Die Tiefen sind Platzhalter. Jeder neue Rekord bringt ein Stück Story, das nur einmal kommt, etwa eine Erinnerung an einen Kameraden bei seiner ersten Befreiung oder einen Hinweis der Stimme. Die Stufen von Spott bis Furcht laufen in jeder Welt weiter, mit wenigen, kurzen Texten. *Vorschlag:* Die Schwellen hängen am Weg zum Fürsten statt an festen Tiefen, das Ärgernis beginnt nach einem Drittel, die Bedrohung nach zwei Dritteln ([Spielkonzept](spielkonzept.md), Abschnitt 7).
 
+*Entschieden am selben Tag:* Die Schwellen hängen am Weg zum Fürsten. Das Ärgernis beginnt nach einem Drittel, die Bedrohung nach zwei Dritteln ([Spielkonzept](spielkonzept.md), Abschnitt 7). *Vorschlag:* Eine erreichte Stufe fällt nie zurück, auch wenn Erweiterungen neue Tiefen bringen ([Plan für Teil 4c](plan-teil-4c.md), Frage 3).
+
 ## 8. Der Thron als Kommunikationskanal
 
 Der Thron könnte zusätzlich eine Verbindung zur Hölle herstellen.
@@ -213,6 +215,8 @@ Langfristig könnte er lernen, diese Rivalitäten selbst auszunutzen.
 *Entschieden am selben Tag:* Im Endkampf beginnt der Fürst aus Hochmut nicht mit voller Kraft. Die Phase endet an einer festen Schwelle seines Lebens, als Platzhalter bei der Hälfte, und in ihr kann er nicht fallen ([Spielkonzept](spielkonzept.md), Abschnitt 5).
 
 *Entschieden am selben Tag:* Die Hölle ist weltenübergreifend, aber riesig groß. *Vorschlag:* Unter jeder Welt des Fürsten liegt ein eigenes Gebiet der Hölle. Nach unten laufen die Gebiete zusammen wie in einem Trichter, und ganz unten wartet der Fürst, in allen Welten derselbe. In jeder neuen Welt steigt der Held in ein neues Gebiet hinab. Die Größe erklärt, warum er dort nie auf seine alten Wege trifft, und stützt, dass ihn die Dämonen dort nicht kennen. Ein Siegel bindet die Macht des Fürsten an eine Welt. Fällt die Welt, gehört sie wieder ihm, deshalb zählen ihre Siegel in der nächsten nicht ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
+
+*Entschieden am selben Tag:* Die Schwelle des Hochmuts gilt für das Leben, das dem Fürsten nach den Siegeln bleibt, und der Wechsel ist deutlich zu sehen und zu hören. Jede Welt beginnt in einem neuen Gebiet bei Stockwerk 1, und ein zerstörtes Siegel zählt nur in seiner Welt. Über die Welten zählen nur Rekorde, die Account-Stufe und die Stufe, die der Held für den Fürsten erreicht hat ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 5).
 
 ## 10. Die Kirche
 
