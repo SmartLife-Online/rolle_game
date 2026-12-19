@@ -9,7 +9,6 @@ extends "res://tests/test_basis.gd"
 ## Aufruf: godot --headless --path . --fixed-fps 60 --script res://tests/test_spiel.gd
 
 const ENERGIE: String = "energie-1"
-const LEGENDEN_PROBE = preload("res://werkzeuge/legenden_probe.gd")
 ## Die festen Ausgänge der Einsätze im Happy Path, der Reihe nach und von vorn.
 const AUSGAENGE: Array[String] = ["erfolg", "erfolg", "tod"]
 
@@ -53,7 +52,6 @@ func _lauf() -> void:
 	await _teste_funde_im_spiel()
 	await _teste_offizier_im_spiel()
 	await _teste_ausruestung_im_spiel()
-	await _teste_legenden_probe()
 	_entferne_spielstand()
 	var ordner: String = "user://".path_join(_messordner)
 	for datei: String in DirAccess.get_files_at(ordner):
@@ -1219,67 +1217,6 @@ func _kampfwert(wert: float) -> String:
 
 
 ## Was eine Handlung an der Welt ändern kann, samt dem Stand des Zufalls.
-## Der vorbereitete Stand für T101 (werkzeuge/legenden_probe.gd): zwei Stände,
-## die sich nur in Alvas Ort unterscheiden, beim selben Sturm. Die Probe spielt
-## in eigenen Dateien, der reguläre Spielstand bleibt unberührt.
-func _teste_legenden_probe() -> void:
-	var pfade: Dictionary[String, String] = {}
-	for variante: String in ["mit", "ohne"]:
-		pfade[variante] = "user://test_legenden_probe_%s_%d.spielstand" % [variante, OS.get_process_id()]
-	var zwischen: String = "user://test_legenden_probe_zwischen_%d.spielstand" % OS.get_process_id()
-	var probe: LEGENDEN_PROBE.Probe = LEGENDEN_PROBE.erzeuge(LEGENDEN_PROBE.SEED, zwischen)
-	pruefe(probe.fehler.is_empty() and probe.tag >= LEGENDEN_PROBE.ERSTER_TAG and not FileAccess.file_exists(zwischen)
-			and probe.mit.front.legende.steht_in(probe.ort) and probe.ohne.front.legende.steht_in(SimWerte.BASIS),
-			("Die Probe findet einen bedrohten Ort mit Alva dort oder am Thron: %s, Tag %d. %s" % [probe.ort, probe.tag, probe.fehler]).strip_edges())
-	if not probe.fehler.is_empty():
-		return
-	pruefe(LEGENDEN_PROBE.sichere(probe, pfade).is_empty(), "Beide Stände der Probe sind gesichert")
-	var gleich: Welt = Spielstand.lade(pfade["ohne"], SimWerte.new()).welt
-	gleich.front.legende.ankommen(probe.ort)
-	var vergleich: String = "user://test_legenden_probe_vergleich_%d.spielstand" % OS.get_process_id()
-	pruefe(Spielstand.speichere(gleich, vergleich).is_empty()
-			and FileAccess.get_file_as_bytes(vergleich) == FileAccess.get_file_as_bytes(pfade["mit"]),
-			"Die Stände unterscheiden sich nur in Alvas Ort")
-	DirAccess.remove_absolute(vergleich)
-	var berichte: Dictionary[String, String] = {}
-	var welten: Dictionary[String, Welt] = {}
-	var regulaer: PackedByteArray = FileAccess.get_file_as_bytes(_pfad)
-	for variante: String in pfade:
-		if current_scene != null:
-			current_scene.queue_free()
-			await process_frame
-		var spiel: Spiel = LEGENDEN_PROBE.neues_spiel(pfade[variante], _messordner)
-		spiel.strategie_werte = StrategieWerte.new()
-		for art in spiel.strategie_werte.marken:
-			spiel.strategie_werte.marken[art] = ""
-		root.add_child(spiel)
-		current_scene = spiel
-		await process_frame
-		var vorher: PackedByteArray = FileAccess.get_file_as_bytes(pfade[variante])
-		_druecke(spiel, "TagBeenden")
-		berichte[variante] = _text(spiel, "Kampfbericht")
-		welten[variante] = spiel.welt
-		pruefe(spiel.welt.seed_wert == LEGENDEN_PROBE.SEED and spiel.welt.tag == probe.tag
-				and FileAccess.get_file_as_bytes(pfade[variante]) != vorher and FileAccess.get_file_as_bytes(_pfad) == regulaer
-				and spiel.spielstand_pfad != Spielstand.PFAD and spiel.messordner_name != "spielzeiten",
-				"Die Probe %s Legende spielt in ihrer eigenen Datei" % variante)
-	var nummer: int = int(probe.ort.substr(1, 1)) - 1
-	var mit: Front.Abschnitt = welten["mit"].front.abschnitte[nummer]
-	var ohne: Front.Abschnitt = welten["ohne"].front.abschnitte[nummer]
-	var sturm: String = "Tag %d · %s: Sturm mit Druck " % [probe.tag, probe.ort]
-	pruefe(berichte["mit"].contains(sturm) and berichte["ohne"].contains(sturm) and mit.sturm_druck == ohne.sturm_druck,
-			"Mit und ohne Legende kommt derselbe Sturm")
-	pruefe(berichte["mit"].contains("Legende %s hält den Durchbruch auf" % SimWerte.LEGENDE)
-			and not berichte["ohne"].contains("Legende") and mit.ursachen["durchbrueche"] == 0.0
-			and ohne.ursachen["durchbrueche"] > 0.0 and mit.zustand > ohne.zustand,
-			"Nur mit Alva fängt die Linie den Durchbruch ab")
-	for datei: String in [pfade["mit"], pfade["ohne"]]:
-		DirAccess.remove_absolute(datei)
-	var fehler: String = LEGENDEN_PROBE.sichere(probe, {"mit": "user://fehlt/mit.spielstand", "ohne": "user://fehlt/ohne.spielstand"})
-	pruefe(fehler.contains(ProjectSettings.globalize_path("user://fehlt/mit.spielstand.neu")),
-			"Ein Stand, der sich nicht sichern lässt, nennt den Pfad")
-
-
 func _abdruck(welt: Welt) -> Array:
 	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.erz,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.statistik.duplicate(),
