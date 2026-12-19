@@ -248,20 +248,20 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 - Aufklärung lohnt sich mindestens einmal je Welt.
 - Wo eine Legende steht, ändert den Ausgang.
 
-**Stand der Abnahme, 18. Dezember 2026 (T101).** Die Messläufe sind gelaufen, die Urteile des Inhabers aus einer vollständigen Welt stehen aus. Modellbefunde nach den [Ergebnissen](ergebnisse-zahlenmodell.md#18-dezember-2026--abnahme-von-teil-4d-t101), Tage für die Seeds 1 / 7001 / 20001:
-- Konter und Kampfbericht: Urteil offen. Im Modell bringen die Rollenfaktoren „kontert“ weiter keinen Vorsprung (−0,2 / −0,2 / +0,1 Tage).
-- Verlegen: Urteil offen.
-- Mauer und Bauort: Urteil offen. Ohne Befestigungen hält „kontert“ 6,8 / 7,7 / 7,7 Tage länger.
-- Reserve vor einem Einsatz in der Hölle: Urteil offen, verlangt einen neuen Durchbruch an einer besetzten Mauer während eines Einsatzes in der Hölle. Im Modell kostet die Reserve „kontert“ 2,0 / 1,9 / 1,8 Tage.
-- Erz, Gefangene und Offiziere: für Gefangene erfüllt (T70), für Erz und Offiziere Urteil offen.
-- Zeitbudget: Urteil offen, verlangt die Tageszeilen einer vollständigen Welt.
+**Stand der Abnahme, 19. Dezember 2026 (T101).** Die Messläufe sind gelaufen. Entscheidung des Inhabers: Teil 4d ist abgenommen, die offenen Spielurteile entfallen, weil sich das Spiel in der Ideenphase noch stark ändert. Modellbefunde nach den [Ergebnissen](ergebnisse-zahlenmodell.md#18-dezember-2026--abnahme-von-teil-4d-t101), Tage für die Seeds 1 / 7001 / 20001:
+- Konter und Kampfbericht: Urteil entfällt. Im Modell bringen die Rollenfaktoren „kontert“ weiter keinen Vorsprung (−0,2 / −0,2 / +0,1 Tage).
+- Verlegen: Urteil entfällt.
+- Mauer und Bauort: Urteil entfällt. Ohne Befestigungen hält „kontert“ 6,8 / 7,7 / 7,7 Tage länger.
+- Reserve vor einem Einsatz in der Hölle: Urteil entfällt. Es hätte einen neuen Durchbruch verlangt an einer besetzten Mauer während eines Einsatzes in der Hölle. Im Modell kostet die Reserve „kontert“ 2,0 / 1,9 / 1,8 Tage.
+- Erz, Gefangene und Offiziere: für Gefangene erfüllt (T70), für Erz und Offiziere Urteil entfällt.
+- Zeitbudget: Urteil entfällt. Es hätte die Tageszeilen einer vollständigen Welt verlangt.
 - Messläufe: erfüllt. 16 von 27 Zielprüfungen sind erfüllt, gleich wie in T94, die verfehlten stehen in den Ergebnissen.
-- Siedlung halten oder gewinnen: Urteil offen.
-- Jede Art des Ausbaus wird gebaut: Urteil offen. Im Modell entstehen Magier bei keinem Bot nennenswert.
-- Turm und Geschützstellung: Urteil offen.
-- Aufklärung lohnt sich: Urteil offen. Im Modell bringt sie in höchstens 28 % der Welten eine Vorwarnung.
-- Legende: Urteil offen. Im Modell schützt Alva in 4 bis 8 % der Welten einen Durchbruch. Zwei vorbereitete Stände zeigen denselben Sturm mit und ohne Alva an der Linie (`werkzeuge/legenden_probe.gd`, README).
-- Verteidigungseinsatz: Seit T70 fassen die Wellen die Ersatzarten neuer Dämonen zusammen, ein Urteil des Inhabers mit der endgültigen Mischung steht aus.
+- Siedlung halten oder gewinnen: Urteil entfällt.
+- Jede Art des Ausbaus wird gebaut: Urteil entfällt. Im Modell entstehen Magier bei keinem Bot nennenswert.
+- Turm und Geschützstellung: Urteil entfällt.
+- Aufklärung lohnt sich: Urteil entfällt. Im Modell bringt sie in höchstens 28 % der Welten eine Vorwarnung.
+- Legende: Urteil entfällt. Im Modell schützt Alva in 4 bis 8 % der Welten einen Durchbruch. Zwei vorbereitete Stände zeigen denselben Sturm mit und ohne Alva an der Linie (`werkzeuge/legenden_probe.gd`, README).
+- Verteidigungseinsatz: Seit T70 fassen die Wellen die Ersatzarten neuer Dämonen zusammen. Urteil entfällt.
 
 ## Risiken
 

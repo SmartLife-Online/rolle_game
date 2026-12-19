@@ -257,6 +257,8 @@ Zwischenprüfung am 14. Dezember 2026 (Ticket T70): Konter, Verlegen, Gefangene,
 
 Die Beschwörung ist entschieden ([Frage 3](plan-teil-4d.md#offene-fragen)). Für die Legende gilt der zweitägige Schutz nach Frage 4. Für T101 gelten die [Prüfungen für Stufe B](../tickets/README.md#prüfungen-für-stufe-b-von-teil-4d).
 
+Abnahme am 19. Dezember 2026 (Ticket T101): Die Messläufe sind erfüllt. Entscheidung des Inhabers: Teil 4d ist abgenommen, die offenen Spielurteile entfallen, weil sich das Spiel in der Ideenphase noch stark ändert. Welcher Teil von Schritt 4 folgt, legt der Inhaber in der Ideenphase fest.
+
 ### Abnahme der Schleife
 
 Die vier Kriterien aus Schritt 3 gelten weiter. Der Inhaber beurteilt sie nach den Teilen 4a bis 4d, mit den Messwerten aus abgeschlossenen Welten (Ticket T28).

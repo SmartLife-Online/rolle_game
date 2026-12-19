@@ -153,7 +153,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T98](T98.md) | Greifenreiter, Turm und Aufklärung im Spiel | 4d | P1 | done |
 | [T99](T99.md) | Legenden in der Hölle und auf der Karte | 4d | P2 | done |
 | [T100](T100.md) | Bilder für den Ausbau von Teil 4d aus Higgsfield | 4d | P2 | done |
-| [T101](T101.md) | Teil 4d abnehmen | 4d | P1 | in_progress |
+| [T101](T101.md) | Teil 4d abnehmen | 4d | P1 | done |
 
 ## Reihenfolge
 
