@@ -260,7 +260,7 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 - Jede Art des Ausbaus wird gebaut: Urteil offen. Im Modell entstehen Magier bei keinem Bot nennenswert.
 - Turm und Geschützstellung: Urteil offen.
 - Aufklärung lohnt sich: Urteil offen. Im Modell bringt sie in höchstens 28 % der Welten eine Vorwarnung.
-- Legende: Urteil offen. Im Modell schützt Alva in 4 bis 8 % der Welten einen Durchbruch.
+- Legende: Urteil offen. Im Modell schützt Alva in 4 bis 8 % der Welten einen Durchbruch. Zwei vorbereitete Stände zeigen denselben Sturm mit und ohne Alva an der Linie (`werkzeuge/legenden_probe.gd`, README).
 - Verteidigungseinsatz: Seit T70 fassen die Wellen die Ersatzarten neuer Dämonen zusammen, ein Urteil des Inhabers mit der endgültigen Mischung steht aus.
 
 ## Risiken
