@@ -53,7 +53,7 @@
 - Das Spielkonzept ist vor dem ersten Schub bereinigt, ohne gestrichene Sätze und Vermerke über Änderungen. Eine geänderte Entscheidung ersetzt dort die alte direkt, mit Datum. Der Verlauf steht in Git.
 - Der Kern bekommt einen Schalter für Tests, der eine Welt in einem gewählten Stockwerk mit einem Helden auf Augenhöhe startet.
 - Die Regeln des Kerns kommen hinter einen Schalter. Das Spiel schaltet ihn ein, das Zahlenmodell rechnet mit den alten Regeln weiter, bis die Überschlagsrechnung steht. Mit dem Schalter entscheidet auch die Front schneller.
-- Tickets entstehen nach der Prüfung dieses Plans. Dann arbeitet ein großer Schub mehrere Tickets ab. Der erste umfasst die fünf Tickets des Kerns, danach spielt der Inhaber eine Welt. Weitere Tickets ergänzt der Inhaber, etwa für Assets.
+- Tickets entstehen nach der Prüfung dieses Plans. Dann arbeitet ein großer Schub mehrere Tickets ab. Der erste umfasst die fünf Tickets des Kerns mit einer eigenen, kleineren Abnahme, danach spielt der Inhaber eine Welt. Weitere Tickets ergänzt der Inhaber, etwa für Assets.
 - Die freie Wahl der Tiefe entfällt. Abschnitt 4 des Spielkonzepts darf sich dafür ändern.
 - Gegnerstufen sind zuerst nur stärker und größer, wahlweise auch anders gefärbt, ohne neues Verhalten. Später kommen neue Gegner dazu.
 - Kommen Gefangene, Offizier oder Kamerad nach einem Tod nicht an, liegen sie wieder in Ketten in ihrem Raum, und der Raum wird neu bewacht.
@@ -292,7 +292,7 @@ Die Aufmerksamkeit besteht schon (T48), ihr Wachstum je Stockwerk kommt mit den 
 
 ## Abnahme
 
-Vorschlag: Nach dem Kern prüft der Inhaber zuerst nur, was der Kern schon kann (Frage 1):
+Nach dem Kern prüft der Inhaber zuerst nur, was der Kern schon kann:
 - Er wählt Ausgänge wegen eines gesehenen Funds und wegen der Gefahr.
 - Er wägt ab, ob er absteigt oder die Funde abseits des Wegs holt, und spürt, ob er zu früh oder zu spät abgestiegen ist.
 - Er wählt zwischen Eingang und Pforte bewusst.
@@ -355,10 +355,7 @@ Nach allen Schritten spielt der Inhaber mindestens eine Welt:
 
 ## Offene Fragen
 
-Entscheidung des Inhabers:
-1. **Bekommt der Kern eine eigene, kleinere Abnahme?** Die Abnahme unten prüft den ganzen Plan. Der Kern hat aber weder Siegel noch Ziele der Front, Thronkraft, Höllensicht, Hinweise oder den Weg zurück. Nach dem ersten Schub ließen sich die meisten Punkte also gar nicht prüfen, und unklar bliebe, wann der Kern trägt. Vorschlag: ja, mit den sechs Punkten oben in der Abnahme.
-
-Offen sind außerdem Fragen der Story, etwa die Namen und ob die Stimme beim Finden hilft. Sie stehen in der [Story](story.md) und im [Spielkonzept](spielkonzept.md), Abschnitt 12, und ändern an diesem Plan nichts.
+Keine. Offen sind nur Fragen der Story, etwa die Namen und ob die Stimme beim Finden hilft. Sie stehen in der [Story](story.md) und im [Spielkonzept](spielkonzept.md), Abschnitt 12, und ändern an diesem Plan nichts.
 
 ## Prüfungen
 
