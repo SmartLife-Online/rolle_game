@@ -52,7 +52,7 @@ Die Schritte 1 bis 3 sind der Prototyp und seit dem 9. Dezember 2026 abgeschloss
 
 **Abnahme**
 - Du willst den Raum zwanzigmal hintereinander spielen.
-- ~~Ein Freund spielt 15 Minuten ohne Erklärung.~~ Entfällt seit dem 7. Dezember 2026: Bis Schritt 3 urteilt der Inhaber allein (Spielkonzept, Abschnitt 1).
+- Bis Schritt 3 urteilt der Inhaber allein, ohne Testspieler (Spielkonzept, Abschnitt 1).
 - Beide Gegnertypen sind nach wenigen Versuchen an ihrer Ankündigung zu erkennen, und ihren Angriffen lässt sich ausweichen.
 
 **Vorgehen**
@@ -187,7 +187,7 @@ Bausatz, Geräusche und gekaufte Dateien kommen nicht ins Git. Herkunft und Lize
 
 **Abnahme**
 - Eine Welt lässt sich von Anfang bis Ende spielen.
-- Mal ist Verteidigen richtig, mal ein Einsatz in der Hölle, und ~~Testspieler~~ der Inhaber kann erklären, warum. Geändert am 8. Dezember 2026: Schritt 3 prüft der Inhaber allein, ohne Testspieler (Spielkonzept, Abschnitt 1).
+- Mal ist Verteidigen richtig, mal ein Einsatz in der Hölle, und der Inhaber kann erklären, warum. Er prüft Schritt 3 allein, ohne Testspieler (Spielkonzept, Abschnitt 1).
 - Nach einer Niederlage kann der Spieler sagen, was er anders machen würde.
 - Mit den gemessenen Werten ist die gesamte aktive Spielzeit der ersten Welt neu beurteilt, gegen das Ziel von zwei bis vier Stunden (Spielkonzept, Abschnitt 7). Dabei ist die Annahme aus Plan 1b geprüft, dass Einsätze etwa 80 % der Spielzeit ausmachen und der Rest auf den Strategie-Teil entfällt.
 
@@ -203,11 +203,11 @@ Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der P
 |---|---|---|
 | 4a | Heldenausbau: Stufen, Attribute, Talente und Ausrüstung | Tickets T32 bis T43 |
 | 4b | Kampfsystem | Umfang offen |
-| 4c | Höllenräume | Umfang offen |
+| 4c | Höllenräume | Konzeptentwurf im [Plan für Teil 4c](plan-teil-4c.md), zur Prüfung freigegeben, Tickets danach |
 | 4d | Einheiten, Karte, Befestigungen und Ressourcensystem | Umfang festgelegt, Tickets T44, T45 und T47, weitere folgen |
 | 4e | Inhalte von Version 1 | Reihenfolge unten |
 
-Die Reihenfolge der Teile 4b bis 4d ist ein Vorschlag.
+Die Reihenfolge der Teile 4b bis 4d ist ein Vorschlag. Figuren und Animationen entstehen neben den Teilen, nach dem [Plan für Animationen und Figuren](plan-animationen.md).
 
 Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden ändert, kommt zuerst ins Zahlenmodell, dann ins Spiel. Nach jedem wird geprüft, ob die Schleife noch trägt und die Zielwerte noch stimmen.
 
@@ -221,10 +221,10 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 
 **Inhalt.** Zahlen und Namen sind Startwerte.
 - **Stufen:** Am Thron steigt der Held mit eigener Energie auf, mit steigenden Kosten. Stufen ersetzen die Verbesserungen und sind feiner: etwa acht bis zehn Stufen je Welt beim mittleren Profil, bei etwa gleicher Stärke je Energie wie bisher.
-- **Attribute:** Jede Stufe bringt zwei Punkte für drei Werte: Stärke (Schaden der Schläge), Zähigkeit (Leben) und Macht (Glut und Schaden der Zauber).
+- **Attribute:** Jede Stufe bringt zwei Punkte für drei Werte: Stärke (Schaden der Schläge), Zähigkeit (Leben) und Macht (Glut und Schaden der Zauber). Seit dem 18. Dezember 2026 hat jeder Wert eine zweite Wirkung ([Plan für Teil 4c](plan-teil-4c.md), Paket 5).
 - **Glut:** der Vorrat für Zauber im Kampf. Er füllt sich im Kampf wieder. Der dämonische Stoß ist der erste Zauber.
 - **Talente:** Jede Stufe bringt einen Talentpunkt. Drei Zweige mit je fünf Talenten: Klinge (Nahkampf), Bollwerk (Aushalten) und Höllenmacht (Zauber). Ein Talent setzt das davor im Zweig voraus. Vier Talente je Zweig ändern Werte, das letzte schaltet eine neue Fähigkeit frei. Eine Welt reicht nicht für alle Talente.
-- **Ausrüstung:** Gegenstände findet der Held in der Hölle. ~~Die Ausgänge zeigen vorher, welcher Raum einen bringt.~~ Geändert am 10. Dezember 2026: Die Räume verbergen ihren Inhalt (T46). Vier Plätze: Waffe, Rüstung, Helm und Amulett. Jeder Gegenstand hat eine Seltenheit und ein bis drei Boni, erzeugt mit Seed. Weiter hinten liegen bessere. Angelegt wird am Thron.
+- **Ausrüstung:** Gegenstände findet der Held in der Hölle. Vier Plätze: Waffe, Rüstung, Helm und Amulett. Jeder Gegenstand hat eine Seltenheit und ein bis drei Boni, erzeugt mit Seed. Weiter hinten liegen bessere. Angelegt wird am Thron.
 - **Tod:** Gefundene Gegenstände zählen als getragene Beute, beim Tod geht ein Teil verloren. Stufen, Talente und angelegte Ausrüstung bleiben.
 - **Heldenbogen:** eine Ansicht in der Basis für Stufe, Punkte, Talente und Ausrüstung.
 - Stufen, Talente und Ausrüstung gelten für eine Welt (Spielkonzept, Abschnitt 7).
@@ -236,8 +236,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 **Abnahme.** Der Inhaber spielt mindestens eine Welt:
 - Der Held steigt in einer Welt mehrmals auf, und jede Stufe ist im Kampf zu spüren.
 - Zwei Helden mit verschiedenen Talenten spielen sich verschieden.
-- Ein angelegter Gegenstand ändert die Werte des Helden sichtbar ~~und die Aussicht auf Gegenstände beeinflusst den Weg durch die Räume~~. Geändert am 10. Dezember 2026: Die Räume verbergen ihren Inhalt (T46).
-- ~~Erz für die Front oder Energie für den Helden bleibt eine echte Wahl (getrennte Währungen seit T44).~~ Gestrichen am 10. Dezember 2026: Erz ist ein Fund in manchen Räumen (T47), die Räume verbergen ihren Inhalt (T46). Eine Wahl zwischen beiden gibt es im Einsatz nicht mehr.
+- Ein angelegter Gegenstand ändert die Werte des Helden sichtbar.
 - Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
 
 ### Teile 4b und 4c
@@ -245,7 +244,7 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
 
 - **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52. Aus Teil 4d folgen Figur, Animationen und Kampfverhalten von Flugdämon, Belagerungsdämon und Beschwörer, je Dämon wie T49 bis T52.
-- **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48).
+- **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48). Am 18. Dezember 2026 legt der Inhaber Sicht auf die Nachbarräume, Aufklärung, eine zweite Wirkung je Attribut und eine Hölle fest, die je Welt bestehen bleibt und mit jedem Stockwerk und dem Aufenthalt des Helden stärker wird. In ihrer letzten Tiefe wartet der Fürst, Siegel in den Stockwerken schwächen ihn, und die Ziele der Front liegen im Stockwerk des Helden. Die Tiefe kostet keinen Eintritt, sie regelt sich über den Ertrag, und tief unten geht der Held seltener hinunter. Seit dem 19. Dezember 2026 kommt er gegen Tage in Stockwerke zurück, die er schon erreicht hat, und der Thron sammelt für jeden Einsatz Kraft, die tief unten nicht jeden Tag reicht. Gegner, Energie und Gegenstände wachsen mit einem Faktor je Stockwerk, was der Front hilft, nur leicht. Ein Tod kostet nur, was der Held trägt. Ein kleiner spielbarer Kern entsteht, bevor das Konzept ganz steht (entschieden am 19. Dezember 2026). Seine Regeln kommen hinter einen Schalter, sodass das Zahlenmodell bis zur Überschlagsrechnung mit den alten rechnet. Version 1 hat drei Tiefen mit je sieben Stockwerken. Der Plan ist zur Prüfung freigegeben, danach entstehen die Tickets. Ein großer Schub arbeitet dann die fünf Tickets des Kerns ab, dazu Tickets des Inhabers für Assets, danach spielt der Inhaber eine Welt. Inhalt und Reihenfolge stehen im [Plan für Teil 4c](plan-teil-4c.md), Werte und Balance folgen deutlich später.
 
 ### Teil 4d: Einheiten, Karte und Befestigungen
 
@@ -269,12 +268,12 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 
 1. Portale schließen und das Portal-Budget des Fürsten.
 2. Die Kirche: Rückhalt, Bitten und Absichten in der Prognose.
-3. Account-Stufe mit den ersten drei Freischaltungen, dazu das Aufgeben.
+3. Account-Stufe ohne Obergrenze mit den ersten drei Freischaltungen, dazu das Aufgeben und das Ende der Welt durch einen Tod in der Menschenwelt.
 4. Story-Phasen I bis V mit dem Lauschen am Thron, mit vorab geschriebenen Texten.
 5. Weitere Tiefen, Gegnertypen und Elitegegner.
-6. Prolog, Endkampf um den Thron und Kampf gegen den Fürsten.
-7. Körperveränderungen, Kameraden und die übrigen Freischaltungen.
-8. ~~Befreiung Gefallener in der Hölle und der seltene Offizier der Nachhut (Spielkonzept, Abschnitt 4). Ins Zahlenmodell kommt sie schon vorher mit Ticket T12, ins Spiel erst hier.~~ Geändert am 11. Dezember 2026: Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 7, 12 und 19).
+6. Prolog in der Hölle, Endkampf um den Thron und Kampf gegen den Fürsten.
+7. Körperveränderungen, die Kameraden neben Alva (Spielkonzept, Abschnitt 3) und die übrigen Freischaltungen.
+8. Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 7, 12 und 19).
 
 ## Arbeitsweise mit KI
 

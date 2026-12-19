@@ -22,7 +22,7 @@
 - Gewonnene Siedlungen ersetzen die Gebäude der Basis: Dörfer und Städte liefern Soldaten und Bogenschützen, Gestüte Reiter, Klöster Priester, Magierschulen Magier und Greifenhorste Greifenreiter. Nur Katapulte baut eine Werkstatt der Basis mit Erz.
 - Die Versorgung bleibt eine einzige Größe. Sie kommt nur aus gewonnenen Siedlungen hinter gehaltenen Linien, je nach Gesinnung mehr oder weniger. Jede Einheit kostet Versorgung, besondere Arten zusätzlich Erz.
 - Der Held darf auch Siedlungen in Abschnitten der Kirche gewinnen. Weil er ihr die Menschen abwirbt, kostet das einmal je Kirchensiedlung und Welt Rückhalt.
-- Geister sind nur besondere Einheiten: Offiziere, die einen Ort führen, und sehr selten benannte Legenden mit eigener Fähigkeit. Beide sind Hellbound, die in der Hölle gefallen sind, die Nachhut aus dem Prolog bleibt tot. Der Held befreit sie aus Ketten in der Hölle. Fällt ein Geist, ziehen ihn die Dämonen zurück in Ketten, und der Held kann ihn erneut befreien.
+- Geister sind nur besondere Einheiten: Offiziere, die einen Ort führen, und sehr selten benannte Legenden mit eigener Fähigkeit. Beide sind Hellbound, die in der Hölle gefallen sind. Die Legenden sind die Kameraden des Helden aus der Nachhut, die im Prolog in der Hölle fällt (geändert am 19. Dezember 2026, Spielkonzept, Abschnitt 4). Sie heißen seitdem Kameraden. Die Einheit des Helden sind die Hellbound selbst, ihr Name ist offen. Der Held befreit sie aus Ketten in der Hölle. Fällt ein Geist, ziehen ihn die Dämonen zurück in Ketten, und der Held kann ihn erneut befreien.
 - Die Dämonen nehmen Menschen gefangen und halten sie in der Hölle, um sie auszusaugen. Die Gefangenen altern und sterben dabei nicht und liefern den Dämonen ständig Energie, mit der sie Portale öffnen und offen halten. Das Budget des Fürsten für neue Portale wächst deshalb mit der Zahl der Gefangenen.
 - Verschleppt werden Menschen, die beim Fall einer Linie nicht evakuiert sind, Menschen hinter einem offenen Durchbruch und ein Teil der Truppen, die beim Fall einer Linie verloren gehen.
 - Gewöhnliche Gefangene kehren lebend zurück und zählen als gewonnene Menschen. Wer an der Front viel verliert, findet unten mehr Gefangene (Spielkonzept, Abschnitt 4).
@@ -97,7 +97,7 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
   - Priester eines Orts heilen nach dem Verschleiß zusammen bis zu 1 Stärke je Tag, höchstens bis zur vollen Truppstärke von 12.
   - Katapulte verteidigen und beschießen den Aufmarsch vor der Sturmwahl nur von einer Geschützstellung an der aktiven Linie aus. Ohne Platz gilt der Verschleiß der Haltung. Am Durchbruch tragen sie als Reserve nichts bei.
   - Greifenreiter klären auf (unten unter „Sicht“).
-- **Dämonen.** Flugdämon und Belagerungsdämon sind Arbeitsnamen.
+- **Dämonen.** Flugdämon und Belagerungsdämon sind Arbeitsnamen. Ihre Figuren und ihre Aufgaben in der Hölle plant der [Plan für Animationen und Figuren](plan-animationen.md).
 
   | Art | Rolle | Besonderheit | Im Verteidigungseinsatz | Stufe |
   |---|---|---|---|---|
@@ -273,6 +273,10 @@ Der Held auf der Karte, Dämonen, die über die Karte ziehen, Arten und Befestig
 - **Spirale nach verlorenen Linien:** Wer Linien verliert, gibt dem Fürsten mehr Gefangene und damit mehr Portale. Das ist hinnehmbar, weil ein Sieg ohnehin extrem schwer sein soll. Die Aufholquote bleibt aber Zielwert, damit eine Welt nicht schon früh entschieden ist. Paket 7 prüft sie.
 - **Wenige Trupps:** Je Welt entstehen nur etwa 9 neue Trupps. Im Ausbau teilen sich sieben Arten diese Zahl, eine besondere Art kommt dann je Welt nur ein- bis dreimal vor. Ob das reicht, zeigt die Zwischenprüfung.
 - **Viele Stellschrauben:** Spielt der Bot sie schlecht, sagen die Zielwerte wenig. Deshalb kommt jede Regel einzeln und mit Schalter.
+- **Sinnlose Angriffe:** Ein Angriff in der Menschenwelt ist erlaubt, aber lange sinnlos. Ohne Warnung opfert ein neuer Spieler Truppen, ohne es zu ahnen. Dagegen steht die Vorschau der voraussichtlichen Verluste (Spielkonzept, Abschnitt 5).
+- **Ein Fehler beendet die Welt:** Stirbt der Held in der Menschenwelt, endet die Welt (Spielkonzept, Abschnitt 6). Ein Verteidigungseinsatz dauert etwa 5 Minuten, eine Welt Stunden. Das passt zu einem Roguelike, verlangt aber einen Rückzug, der immer möglich ist, und eine klare Warnung vor dem ersten Verteidigungseinsatz. Platzhalter für den Rückzug: 3 Sekunden, in denen der Held sich bewegt, aber nicht angreift. Das ist lang genug, dass er nicht erst im letzten Augenblick geht, und kurz genug, dass ein rechtzeitiger Rückzug gelingt.
+- **Verteidigung wird gemieden:** Weil ein Tod dort die Welt beendet, verteidigt ein vorsichtiger Spieler vielleicht kaum noch oder zieht sich sofort zurück. Das Halten muss sich dann lohnen, etwa mit mehr Energie für einen ganz gehaltenen Durchbruch.
+- **Beenden als Ausweg:** Beenden mitten in der Verteidigung zählt als Rückzug ohne Energie. So entkommt ein Spieler kurz vor dem Tod mit einem Klick. Das ist seine eigene Entscheidung, er nimmt sich damit die Spannung. Der Nachteil ist klein: Er verliert die Energie, und der Durchbruch bleibt offen. Ein härterer träfe vor allem Spieler, deren Spiel abstürzt.
 - **Flugdämon:** Er passt nicht auf das gemeinsame menschenähnliche Skelett und braucht eigene Animationen (Spielkonzept, Abschnitt 9).
 
 ## Offene Fragen
@@ -318,4 +322,4 @@ Nicht übernommen:
 - Plätze auf der Mauer weglassen: Der Inhaber will Plätze. Sie bekommen mit dem Zählbonus eine Wirkung.
 - Priester, Magier, Katapult, Turm und Aufklärung streichen: Der Inhaber hat sie gewählt. Jede Art bekommt eine eigene Aufgabe, und Stufe B beginnt erst nach der Zwischenprüfung.
 - Den Beschwörer durch mehr Imps im Verteidigungseinsatz ersetzen: Der Inhaber will einen Beschwörer an der Front.
-- Geister kehren in Ketten zurück, Kameraden sterben: Das ist gewollt, denn Geister sind schon tot.
+- Geister kehren in Ketten zurück, Kameraden sterben: Das war gewollt, denn Geister sind schon tot. Seit dem 19. Dezember 2026 sind die Kameraden selbst Geister und kehren ebenso in Ketten zurück (Spielkonzept, Abschnitt 3).
