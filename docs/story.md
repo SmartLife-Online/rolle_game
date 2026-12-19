@@ -18,6 +18,8 @@ Die Hellbound sind eine Eliteeinheit bzw. ein Orden von Menschen, die durch Port
 
 *Ergänzt am 19. Dezember 2026:* Ihre Elite der Elite ist die Nachhut, die Einheit des Helden. Sie macht kurze Spezialeinsätze in der Hölle und kehrt zurück, mit hoher Ausfallquote, weil die Einsätze so gefährlich und schwer sind (Abschnitt 4).
 
+*Geändert am selben Tag:* Nicht die Nachhut, die Hellbound selbst sind die Eliteeinheit. Sie waren nie groß: mehr als ein Trupp, aber nur einige hundert Soldaten. Mit dem Rückkehr-Ritual kamen sie von ihren kurzen Einsätzen zurück. Ob nur der Held Hellbound heißt, ist offen ([Spielkonzept](spielkonzept.md), Abschnitt 4).
+
 Mögliche Aufgaben:
 - dämonische Infrastruktur hinter den Frontlinien zerstören
 - Nachschub und Verstärkungen stören
@@ -74,6 +76,8 @@ Seine Kameraden bleiben tot. Damit ist seine Wiederbelebung von Anfang an mit Ve
 
 *Geändert am selben Tag:* Die Nachhut war eine Spezialeinheit der Hellbound, die Elite der Elite. Sie stieg für kurze Spezialeinsätze in die Hölle hinab und kehrte zurück, mit hoher Ausfallquote, weil die Einsätze so gefährlich und schwer waren. Der Vorschlag, jeder Durchgang koste einige das Leben, entfällt. Vorschläge: Seit dem Thron geht nur noch der Held hinab, denn er kehrt auch aus dem Tod zurück, und an der Front zählt jeder Kämpfer. Mit dem Rückkehr-Ritual kam die Nachhut von ihren Einsätzen zurück. Wer es hält, geht als Letzter, daher ihr Name. Im Prolog hält sie vor dem Thron ein solches Ritual, bis die übrigen Hellbound und die Befreiten zurück sind, und fällt dabei. So bleibt der Kern der ersten Fassung erhalten: Ihr Opfer lässt andere entkommen ([Plan für Teil 4c](plan-teil-4c.md), Fragen 1 und 2).
 
+*Geändert am selben Tag:* Die Hellbound selbst sind die Eliteeinheit, einige hundert Soldaten. Im Prolog wagen sie einen großen Angriff, weil die Menschheit am Ende steht. Sie geraten in eine Falle, das Rückkehr-Ritual, mit dem sie sonst schnell zurückkehren, scheitert, und alle außer dem Helden fallen. Seitdem ist er allein. Die Vorschläge, die Nachhut decke mit dem Ritual die Flucht der anderen und habe davon ihren Namen, entfallen. Ob die Einheit Nachhut, Vorhut oder anders heißt, ist offen. Vorschläge: Ziel des Angriffs ist der Thron, und die Dämonen nutzen ihn als Köder. Spielbar ist nur das Ende, der Held mit seinen drei Kameraden vor dem Thron ([Plan für Teil 4c](plan-teil-4c.md), Fragen 1 und 2).
+
 ## 5. Das dämonische Artefakt: der Thron
 
 Vor diesem Ereignis haben die Hellbound auf einer Mission ein außergewöhnlich wichtiges, den Dämonen heiliges Artefakt geborgen: einen uralten **Thron**.
@@ -81,6 +85,8 @@ Vor diesem Ereignis haben die Hellbound auf einer Mission ein außergewöhnlich 
 Der Protagonist wird auf noch ungeklärte Weise an ihn gebunden.
 
 *Geändert am 19. Dezember 2026:* Der Held findet den Thron im Prolog in der Hölle und besteigt ihn im letzten Augenblick, als alle seine Kameraden gefallen sind. So wird er an ihn gebunden (Abschnitt 4). Vorschlag: Die Bindung reißt den Thron mit dem Helden aus der Hölle in die Basis der Hellbound. Das ist der Raub des Throns ([Spielkonzept](spielkonzept.md), Abschnitt 4). *Entschieden am selben Tag.*
+
+*Vorschlag vom selben Tag:* Der Thron ist das Ziel des großen Angriffs im Prolog und zugleich der Köder der Falle (Abschnitt 4). So gelingt der Raub doch, aber um den Preis aller Hellbound.
 
 ### Funktion
 
@@ -267,6 +273,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
   *Teilweise geklärt:* Der Zugang führt über den Thron, und nur der Held kann hindurch. Für andere Menschen ist der Weg durch ein Dämonenportal fast immer tödlich ([Spielkonzept](spielkonzept.md), Abschnitt 6). Ob körperlich oder geistig, ist offen.
   *Offen seit dem 19. Dezember 2026:* Im Prolog steigt die Einheit des Helden ohne Thron hinab (Abschnitt 4). Vorschlag: Die Hellbound gehen durch Dämonenportale, wie in Abschnitt 2. Jeder Durchgang kostet einige das Leben, für andere Menschen ist er fast immer tödlich. Seit dem Thron schickt der Orden keine Einheit mehr hinab, der Held geht allein ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
   *Geändert am selben Tag:* Die Nachhut stieg als Spezialeinheit für kurze Einsätze hinab und kam zurück, mit hoher Ausfallquote (Abschnitt 4). Warum seit dem Thron nur noch der Held geht, ist offen ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
+  *Geändert am selben Tag:* Die Hellbound selbst stiegen für kurze Einsätze hinab und kamen mit dem Rückkehr-Ritual zurück. Seit dem Prolog geht nur noch der Held, denn alle anderen sind gefallen (Abschnitt 4).
 - Warum bindet sich der Thron ausgerechnet an den Protagonisten?
   *Teilweise geklärt am 19. Dezember 2026:* Er ist der Letzte seiner Einheit und besteigt den Thron im letzten Augenblick (Abschnitt 4). Warum der Thron ihn annimmt, ist offen.
 - Wem gehörte der Thron ursprünglich?
