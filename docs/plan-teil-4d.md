@@ -97,7 +97,7 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
   - Priester eines Orts heilen nach dem Verschleiß zusammen bis zu 1 Stärke je Tag, höchstens bis zur vollen Truppstärke von 12.
   - Katapulte verteidigen und beschießen den Aufmarsch vor der Sturmwahl nur von einer Geschützstellung an der aktiven Linie aus. Ohne Platz gilt der Verschleiß der Haltung. Am Durchbruch tragen sie als Reserve nichts bei.
   - Greifenreiter klären auf (unten unter „Sicht“).
-- **Dämonen.** Flugdämon und Belagerungsdämon sind Arbeitsnamen.
+- **Dämonen.** Flugdämon und Belagerungsdämon sind Arbeitsnamen. Ihre Figuren und ihre Aufgaben in der Hölle plant der [Plan für Animationen und Figuren](plan-animationen.md).
 
   | Art | Rolle | Besonderheit | Im Verteidigungseinsatz | Stufe |
   |---|---|---|---|---|

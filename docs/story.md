@@ -168,6 +168,8 @@ Der Spieler könnte den Namen zunächst heimlich mithören, bevor der Held verst
 
 *Ergänzt am 19. Dezember 2026:* Der Fürst erkennt den Helden aus allen Welten wieder. Weil er über mehrere hundert Welten herrscht, ist der Held für ihn lange nur ein Ärgernis. Erst wenn der Held sehr weit kommt, wird er zur Bedrohung. Die Dämonenfürsten sind eitel und überheblich und glauben nicht, dass Menschen oder der Held ihnen gefährlich werden. *Vorschlag:* Die Dämonen einer neuen Welt kennen ihn nicht, weil der Fürst sie aus Hochmut nicht warnt. So durchlaufen sie in jeder Welt die Stufen von Spott bis Furcht neu. Beim Fürsten selbst wird aus Spott erst spät Unruhe, mit dem Rekord des Helden über alle Welten ([Plan für Teil 4c](plan-teil-4c.md), Fragen 2 und 3).
 
+*Entschieden am selben Tag:* Die Dämonen einer neuen Welt kennen den Helden nicht, weil der Fürst sie aus Hochmut nicht warnt. Die Wende zur Bedrohung zeigt sich in Worten und im Endkampf. *Ergänzt am selben Tag:* Für den Fürsten ist der Held lange nur ein Mensch von vielen. *Vorschlag:* Über die Welten wird er für den Fürsten in drei Stufen zum Ärgernis und zur Bedrohung, ausgelöst durch Rekorde. Jeder neue Rekord bringt ein Stück Story, das nur einmal kommt ([Plan für Teil 4c](plan-teil-4c.md), Frage 2).
+
 ## 8. Der Thron als Kommunikationskanal
 
 Der Thron könnte zusätzlich eine Verbindung zur Hölle herstellen.
@@ -202,7 +204,7 @@ Langfristig könnte er lernen, diese Rivalitäten selbst auszunutzen.
 
 *Entschieden am selben Tag.* Offen ist, was nach dem ersten Sieg geschieht und ob der Fürst weiß, dass derselbe Held von Welt zu Welt geht ([Plan für Teil 4c](plan-teil-4c.md), Fragen 2 und 3).
 
-*Entschieden am selben Tag:* Nach dem ersten Sieg zeigt der Abspann die Enthüllung. Wer weiterspielt, kämpft in den folgenden Welten gegen den Rivalen als neuen Fürsten, bis eine Erweiterung mehr daraus macht. Der Fürst erkennt den Helden wieder, hält ihn aber lange nur für ein Ärgernis, denn die Fürsten sind eitel und überheblich (Abschnitt 7).
+*Entschieden am selben Tag:* Nach dem ersten Sieg zeigt der Abspann die Enthüllung. Wer weiterspielt, kämpft in den folgenden Welten gegen den Rivalen als neuen Fürsten, bis eine Erweiterung mehr daraus macht. Der Fürst erkennt den Helden wieder, hält ihn aber lange nur für ein Ärgernis, denn die Fürsten sind eitel und überheblich (Abschnitt 7). *Ergänzt am selben Tag:* Lange ist der Held für ihn nur ein Mensch von vielen (Abschnitt 7).
 
 ## 10. Die Kirche
 
