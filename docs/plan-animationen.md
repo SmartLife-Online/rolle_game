@@ -1,6 +1,6 @@
 # Hellbound – Plan für Animationen und Figuren
 
-> **Status:** Entwurf vom 19. Dezember 2026, in der Findungsphase des Projekts. Der Inhaber erzeugt bald Modelle mit GPT 6.3 Astra, vielleicht auch Animationen. Der Plan legt fest, was gebraucht wird, in welcher Reihenfolge und welche Vorgaben jede Datei erfüllt, damit sie ohne Nacharbeit ins Spiel passt. Die Tickets ergänzt der Inhaber. Entscheidungen stehen auch im [Spielkonzept](spielkonzept.md), Abschnitte 4 und 9.
+> **Status:** Entwurf vom 19. Dezember 2026, in der Findungsphase des Projekts. Der Inhaber erzeugt bald Modelle und Animationen mit GPT 6.3 Astra. Der Plan legt fest, was gebraucht wird, in welcher Reihenfolge und welche Vorgaben jede Datei erfüllt, damit sie ohne Nacharbeit ins Spiel passt. Die Tickets ergänzt der Inhaber. Entscheidungen stehen auch im [Spielkonzept](spielkonzept.md), Abschnitte 4 und 9.
 
 **Ziel:** Jede Figur bewegt sich so, wie sie gebaut ist: Dämonen wie Dämonen, nicht mit den Bewegungen eines Menschen. Neue Figuren bekommen die Animationen, die ihr Platz im Spiel verlangt. Jede Datei passt beim ersten Import.
 
@@ -11,16 +11,21 @@
 - Zuerst entstehen die Modelle der Menschen in Ketten: Gefangene, Offiziere und Kameraden. Danach folgen Soldaten und Bogenschützen für die Mauer.
 - Einheiten der Menschenwelt erscheinen im Verteidigungseinsatz als wenige gescriptete Figuren am Durchbruch. Bogenschützen schießen von der Mauer in festen Salven.
 - Zuerst geht ein Modell durch den ganzen Ablauf, erst dann entstehen weitere.
+- Die bestehenden Modelle bekommen neue Animationen. Astra setzt zuerst bei den Dämonen an, wo die Bibliothek nicht passt, die Probe ist der Bodenschlag des Brechers. Menschen nutzen zuerst die Bibliothek.
+- Die Vorgaben unten gelten für jede Datei aus Astra. Nach der Probe werden sie angepasst.
+- Auf der Karte stehen vorerst Bilder aus dem Meistermodell. Karte und Basis in 3D kommen erst später, zuerst kommt die Mauer.
+- Der Inhaber erzeugt KI-Videos für den Trailer. Dafür lohnt es sich, Modelle grob zu bauen.
 
 **Vorschläge des Inhabers**
-- Auch Animationen entstehen mit Astra. Die Bewegungen aus Tripo und den Bibliotheken passen nicht zu allem, was Einheiten tun sollen, gerade bei den Dämonen.
-- Einheiten, die es in der Hölle nicht gibt, sind vielleicht in der Basis, auf den Mauern und beim Heranzoomen auf der Karte zu sehen. Dafür entsteht zuerst ein hochwertiges Modell, aus dem kleinere Fassungen entstehen.
+- Vielleicht entstehen auch neue Dämonen. Sie können dann auch in der Hölle vorkommen.
+- Einheiten, die es in der Hölle nicht gibt, sind später vielleicht in der Basis, auf den Mauern und beim Heranzoomen auf der Karte zu sehen. Dafür entsteht zuerst ein hochwertiges Modell, aus dem kleinere Fassungen entstehen.
 
 **Vorschläge:** alles Übrige.
 
 ## Ausgangslage
 
 - **Figuren:** Held, Imp, Brecher, Hexer und Glutwächter. Alle beruhen auf Modellen aus Tripo und sind lokal überarbeitet ([Quellen](../assets/QUELLEN.md)). Gefangene, Offiziere und Kameraden stehen in den Räumen der Hölle als Grundformen in Ketten.
+- **Geplante Dämonen:** Der [Plan für Teil 4d](plan-teil-4d.md) sieht an der Front Flugdämon, Belagerungsdämon und Beschwörer vor, so die Arbeitsnamen. Bis sie eigene Figuren haben, zeigt der Verteidigungseinsatz sie mit den Figuren von Imp, Brecher und Hexer.
 - **Bewegungen:** aus der Universal Animation Library 1 und 2 von Quaternius (CC0), ein Clip aus Mixamo und eigene Zusammenstellungen aus der Bibliothek wie die Clips des Imps aus T83. Bodenschlag und Sprungangriff als Bewegung aus Text in Tripo sind verworfen (T18).
 - **Einbau:** `werkzeuge/figuren_einrichten.gd` richtet jede Datei für das Humanoid-Profil von Godot ein. So läuft jeder Clip auf jeder menschenähnlichen Figur. `kampf_probe/kampf_werte.gd` legt je Figur fest, welcher Clip welche Rolle spielt, etwa stehen, laufen, ankündigen, hieb, treffer und tod. Die Clips spielen auf der Stelle, die Bewegung kommt aus dem Code. Ein Abspieltempo je Clip legt den Treffer auf die Zeit aus den Kampfwerten.
 - **Was nicht passt:**
@@ -56,33 +61,49 @@
 | Stufe | Figur | Rollen | Warum |
 |---|---|---|---|
 | 1, Probe | Brecher | Bodenschlag (ankündigen) | Strengste Zeit, ersetzt den Clip aus Mixamo, gilt auch für den Glutwächter |
-| 2 | Imp, Brecher, Hexer | tod, hieb, treffer | Sieht der Spieler in jedem Raum, heute bei allen gleich |
-| 2 | Brecher, Hexer, Imp | laufen, bei Brecher und Hexer auch stehen | Heute Clips eines Menschen |
+| 2 | Brecher mit Glutwächter, dann Imp, dann Hexer | tod, hieb, treffer, laufen, bei Brecher und Hexer auch stehen | Sieht der Spieler in jedem Raum, heute Clips eines Menschen und bei allen gleich |
 | 3 | Gefangene | stehen oder knien in Ketten, als Schleife | Ersetzt die Grundform, mit dem Modell zusammen |
 | 3 | Offizier, Kameraden | stehen in Ketten, als Schleife | Wie oben, als Geist |
 | 4 | Soldaten | stehen, abwehren als Schleife | Figuren am Durchbruch |
 | 4 | Bogenschützen | stehen, spannen und schießen | Salven von der Mauer |
+| 5 | Flugdämon, Belagerungsdämon, Beschwörer | Modell und alle Rollen | An der Front geplant, heute mit fremden Figuren (Frage 1) |
 | später | Held | Rückkehr-Ritual, Befreien, Besteigen des Throns | Prolog und Hölle |
 | später | Kameraden | kämpfen, fallen | Ende des Prologs |
+| nebenbei | Figuren des Trailers | grobes Modell, Haltungen für Bilder | Vorlage für die KI-Videos |
 
-Menschen nutzen zuerst, was die Bibliothek für Menschen schon hat. Astra füllt nur die Lücken, etwa den Bogen, falls die Bibliothek keinen hat. Jedes Modell auf Vorrat bekommt mindestens eine Haltung zum Stehen, sonst lässt es sich nicht aufstellen.
+Jeder Dämon bekommt seine Rollen möglichst auf einmal und aus einer Quelle, damit er wie aus einem Guss wirkt. Der Brecher kommt zuerst, denn der Glutwächter teilt seine Clips. Menschen nutzen zuerst, was die Bibliothek für Menschen schon hat. Astra füllt nur die Lücken, etwa den Bogen, falls die Bibliothek keinen hat. Jedes Modell auf Vorrat bekommt mindestens eine Haltung zum Stehen, sonst lässt es sich nicht aufstellen.
 
 ## Figuren und Detailstufen
 
-Vorschlag zur Idee des Inhabers, je Einheit drei Fassungen:
+Zur Idee des Inhabers entstehen je Einheit drei Fassungen:
 1. **Meistermodell:** hochwertig, für Bilder, für die Marken der Karte und als Vorlage für den Trailer, damit Einheiten dort gleich aussehen. Es kommt so nicht ins Spiel.
 2. **Spielmodell:** aus dem Meistermodell auf die Größe der heutigen Figuren reduziert, wie beim Glutwächter von rund 5 Millionen auf 75.000 Dreiecke, mit Skelett.
 3. **Detailstufen:** Godot kann sie beim Import erzeugen. Ob das bei jeder Figur trägt, zeigt der Probelauf.
 
-Auf der Karte stehen vorerst Bilder aus dem Meistermodell statt 3D-Figuren. Sie passen zum Stil der Figuren und können die Marken aus Higgsfield ersetzen. 3D-Figuren auf der Karte verlangen eine Karte in 3D, also einen Umbau des Strategie-Teils. Eine Basis in 3D wäre eine neue Szene. Zuerst kommt die Mauer (Frage 1). Je Trupp stehen nur wenige Figuren, denn Figuren mit Skelett kosten Rechenzeit.
+Auf der Karte stehen vorerst Bilder aus dem Meistermodell statt 3D-Figuren. Sie passen zum Stil der Figuren und ersetzen die Marken aus Higgsfield. 3D-Figuren auf der Karte verlangen eine Karte in 3D, also einen Umbau des Strategie-Teils. Eine Basis in 3D wäre eine neue Szene. Die erste Stelle in 3D ist deshalb die Mauer am Durchbruch, denn der Verteidigungseinsatz ist schon eine Szene in 3D. Je Trupp stehen dort nur wenige Figuren, denn Figuren mit Skelett kosten Rechenzeit.
+
+## Trailer
+
+- Der Trailer entsteht als KI-Video. Für Figuren, die nur der Trailer braucht, reicht ein grobes Modell. Kommt die Figur später ins Spiel, wird es zum Meistermodell ausgebaut.
+- Aus jedem Modell entstehen Bilder aus festen Blickwinkeln. Das Video-Werkzeug bekommt in jeder Szene dieselben Bilder, so sieht eine Figur in allen Szenen gleich aus, wie mit den Charakterblättern aus Higgsfield.
+- Was der Trailer zeigt, legt das Aussehen fest, und der Spieler erwartet es im Spiel. Vorschlag: Der Trailer zeigt nur Figuren, die es im Spiel gibt oder bald gibt. Der Fürst erscheint nur als Schatten, der Rivale nur als Stimme (Frage 2).
+- Videos und die Bilder dafür kommen nie ins Git. Werkzeug, Tarif und Bedingungen des Video-Werkzeugs kommen in `assets/QUELLEN.md`.
 
 ## Reihenfolge
 
-1. Probe: der Bodenschlag des Brechers durch den ganzen Ablauf. Gelingt sie, gelten die Vorgaben, sonst werden sie angepasst.
-2. Tod, Hieb, Treffer, Stehen und Laufen der Dämonen.
-3. Menschen in Ketten, Modell und Haltung zusammen.
+Modelle und Animationen entstehen nebeneinander. Bei beiden geht zuerst eine Datei durch den ganzen Ablauf.
+
+**Animationen**
+1. Probe: der Bodenschlag des Brechers. Gelingt sie, gelten die Vorgaben, sonst werden sie angepasst.
+2. Alle Rollen des Brechers, mit ihm der Glutwächter, danach Imp und Hexer.
+3. Haltungen der Menschen in Ketten, zusammen mit ihren Modellen.
 4. Soldaten und Bogenschützen, zusammen mit den Figuren am Durchbruch.
-5. Weitere Modelle auf Vorrat.
+
+**Modelle**
+1. Menschen in Ketten: Gefangene, Offiziere und Kameraden.
+2. Soldaten und Bogenschützen.
+3. Neue Dämonen, zuerst die drei aus Plan 4d (Frage 1).
+4. Weitere Modelle auf Vorrat und grobe Modelle für den Trailer.
 
 ## Abnahme
 
@@ -97,15 +118,15 @@ Der Inhaber spielt einen Einsatz in der Hölle und einen am Durchbruch:
 ## Risiken
 
 - **Unbekanntes Format:** Wie Astra Animationen liefert, zeigt erst die Probe. Heißen die Knochen anders, braucht der Import eine eigene Knochentabelle.
-- **Stilbruch:** Clips aus der Bibliothek und aus Astra können verschieden wirken. Dagegen hilft, dass jede Figur ihre Clips möglichst aus einer Quelle bekommt.
+- **Stilbruch:** Clips aus der Bibliothek und aus Astra können verschieden wirken. Dagegen hilft, dass jede Figur ihre Clips möglichst auf einmal aus einer Quelle bekommt.
 - **Kein Ende:** Animationen lassen sich endlos verbessern. Der Plan begrenzt sie auf die Rollen, die der Code abspielt.
+- **Neue Dämonen ohne Platz:** Ein neuer Dämon braucht mehr als Modell und Animationen: Verhalten im Kampf, Werte, eine Rolle an der Front und im Zahlenmodell. Ohne Rolle bleibt er ein Modell auf Vorrat. Deshalb beginnen neue Dämonen mit den drei Arten, die Plan 4d schon vorsieht (Frage 1).
 - **Rechenzeit:** Viele Figuren mit Skelett, etwa auf der Mauer, in einer Basis oder auf einer Karte in 3D, senken die Bildrate. Ihre Zahl bleibt deshalb klein, wie die der Gegner in der Hölle mit ihrer Obergrenze ([Plan für Teil 4c](plan-teil-4c.md), Paket 6).
-- **Lizenz:** Ohne gelesene Bedingungen von Astra ist offen, ob Modelle und Animationen kommerziell nutzbar sind. Das klärt der erste Eintrag in `assets/QUELLEN.md`.
+- **Lizenz:** Ohne gelesene Bedingungen von Astra und vom Video-Werkzeug ist offen, ob Modelle, Animationen und Videos kommerziell nutzbar sind. Das klärt der erste Eintrag in `assets/QUELLEN.md`.
 - **Herkunft der Nacharbeit:** `assets/QUELLEN.md` nennt die bisherige Nacharbeit „Modellarbeit mit KI-Unterstützung“, ohne Werkzeug. Wo es Astra war, gehört der Name dazu.
 
 ## Offene Fragen
 
 Entscheidung des Inhabers:
-1. **Karte und Basis:** Stehen auf der Karte vorerst Bilder aus dem Meistermodell, und kommen Karte und Basis in 3D erst später? Vorschlag: ja. Zuerst kommt die Mauer.
-2. **Rangfolge:** Setzt Astra zuerst dort an, wo die Bibliothek nicht passt, also bei den Dämonen, mit dem Bodenschlag als Probe? Vorschlag: ja. Menschen nutzen zuerst die Bibliothek.
-3. **Vorgaben:** Gelten die Vorgaben oben für jede Datei aus Astra? Vorschlag: ja, nach der Probe angepasst.
+1. **Mit welchen neuen Dämonen beginnt es?** Vorschlag: mit Flugdämon, Belagerungsdämon und Beschwörer aus Plan 4d. An der Front haben sie schon eine Rolle, im Verteidigungseinsatz fehlt ihnen nur die eigene Figur. In der Hölle bekommt jeder eine eigene Aufgabe: Der Flugdämon stößt von oben herab, der Belagerungsdämon beschießt den Helden aus der Ferne, und der Beschwörer ruft Verstärkung, solange er lebt. Ihr Verhalten in der Hölle gehört zu Teil 4b. Modelle und Animationen können vorher auf Vorrat entstehen. Weitere Dämonen kommen erst mit einer Rolle, die keiner der bisherigen abdeckt.
+2. **Was zeigt der Trailer?** Vorschlag: nur Figuren, die es im Spiel gibt oder bald gibt, dazu große Schlachten als Prolog. Der Fürst erscheint nur als Schatten, der Rivale nur als Stimme, die nicht verrät, wem sie gehört. So nimmt der Trailer weder das Aussehen des Fürsten noch die Enthüllung vorweg.

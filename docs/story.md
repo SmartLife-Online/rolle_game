@@ -166,6 +166,8 @@ Mögliche Konsequenzen wachsender Macht:
 
 Der Spieler könnte den Namen zunächst heimlich mithören, bevor der Held versteht, dass die Dämonen von ihm sprechen.
 
+*Ergänzt am 19. Dezember 2026:* Der Fürst erkennt den Helden aus allen Welten wieder. Weil er über mehrere hundert Welten herrscht, ist der Held für ihn lange nur ein Ärgernis. Erst wenn der Held sehr weit kommt, wird er zur Bedrohung. Die Dämonenfürsten sind eitel und überheblich und glauben nicht, dass Menschen oder der Held ihnen gefährlich werden. *Vorschlag:* Die Dämonen einer neuen Welt kennen ihn nicht, weil der Fürst sie aus Hochmut nicht warnt. So durchlaufen sie in jeder Welt die Stufen von Spott bis Furcht neu. Beim Fürsten selbst wird aus Spott erst spät Unruhe, mit dem Rekord des Helden über alle Welten ([Plan für Teil 4c](plan-teil-4c.md), Fragen 2 und 3).
+
 ## 8. Der Thron als Kommunikationskanal
 
 Der Thron könnte zusätzlich eine Verbindung zur Hölle herstellen.
@@ -182,6 +184,8 @@ Mögliche Angebote: neue Fähigkeiten, Wissen über Rivalen, Zugang zu verbotene
 
 *Vorschlag des Inhabers vom selben Tag:* Die Stimme erklärt am Anfang, was zu tun ist, als Tutorial für den Spieler. Ihre Aufgabe ist noch offen. *Vorschlag:* Wer spricht, erfährt der Held erst mit dem Sieg über den Fürsten, nicht schon in Phase 2 (Abschnitt 9). Weil der Spieler der Stimme von Anfang an vertraut, trifft ihn die Enthüllung umso stärker ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
 
+*Entschieden am selben Tag:* Wer spricht, erfährt der Held erst im Abspann des Siegs über den Fürsten. Die Aufgabe der Stimme bleibt offen.
+
 ## 9. Die Hölle ist keine geeinte Fraktion
 
 Für die Menschheit sind die Dämonen nahezu übermächtig. Innerhalb der Hölle ist der Krieg gegen die Menschheit jedoch möglicherweise nur **ein Schauplatz unter vielen**.
@@ -197,6 +201,8 @@ Langfristig könnte er lernen, diese Rivalitäten selbst auszunutzen.
 *Ergänzt am 19. Dezember 2026:* Die Dämonenfürsten sind nicht die höchsten Mächte. Jeder ist nur einer von vielen Generälen und herrscht über mehrere hundert Welten. Der Fürst, gegen den der Held kämpft, hat einen anderen auf derselben Ebene betrogen und ihm seine Macht genommen. Der Betrogene spricht durch den Thron (Abschnitt 5). *Vorschlag:* Die Welten des Helden sind die des Fürsten, und in jeder steht der Thron. Der Fürst ist in allen derselbe, ein Sieg über ihn trifft ihn ganz. Danach nimmt der Rivale seinen Platz ein, und der Held erkennt, wem er gedient hat. Erweiterungen führen weiter nach oben ([Plan für Teil 4c](plan-teil-4c.md), Frage 3).
 
 *Entschieden am selben Tag.* Offen ist, was nach dem ersten Sieg geschieht und ob der Fürst weiß, dass derselbe Held von Welt zu Welt geht ([Plan für Teil 4c](plan-teil-4c.md), Fragen 2 und 3).
+
+*Entschieden am selben Tag:* Nach dem ersten Sieg zeigt der Abspann die Enthüllung. Wer weiterspielt, kämpft in den folgenden Welten gegen den Rivalen als neuen Fürsten, bis eine Erweiterung mehr daraus macht. Der Fürst erkennt den Helden wieder, hält ihn aber lange nur für ein Ärgernis, denn die Fürsten sind eitel und überheblich (Abschnitt 7).
 
 ## 10. Die Kirche
 
@@ -277,6 +283,8 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 
 **Phase VIII – Schachfigur:** Er erkennt, wie stark er in dämonische Machtkämpfe eingebunden wurde.
 
+*Ergänzt am 19. Dezember 2026:* Wer durch den Thron spricht, erfährt der Held schon im Abspann des Siegs über den Fürsten in Version 1. Die Phase mit eigenem Inhalt bleibt nach Version 1.
+
 **Langfristig – Emanzipation:** Er versucht, die Macht des Thrones und der Hölle zu beherrschen, ohne selbst beherrscht zu werden. Ob dies gelingt, könnte von Spielerentscheidungen abhängen.
 
 ## 15. Denkbare Entscheidungsachsen
@@ -327,6 +335,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
   *Vorschlag vom 19. Dezember 2026:* Er erwacht dort in dem Augenblick, in dem sein Gegenstück den Thron besteigt. Dasselbe geschieht, wenn er in der Menschenwelt stirbt ([Spielkonzept](spielkonzept.md), Abschnitt 7). *Entschieden am selben Tag.*
 - Welche Enden bzw. langfristigen Storypfade ermöglichen Spielerentscheidungen?
   *Teilweise geklärt:* Der vollständige Sieg ist der Sieg über den Dämonenfürsten; danach verfallen die Dämonen ins Chaos ([Spielkonzept](spielkonzept.md), Abschnitt 5).
+  *Teilweise geklärt am 19. Dezember 2026:* Nach dem ersten Sieg zeigt der Abspann die Enthüllung, und der Rivale nimmt den Platz des Fürsten ein. Wer weiterspielt, kämpft gegen ihn als neuen Fürsten (Abschnitt 9).
 
 ## 17. Kurz-Pitch
 
