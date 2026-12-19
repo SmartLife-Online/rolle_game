@@ -66,6 +66,8 @@ Seine Kameraden bleiben tot. Damit ist seine Wiederbelebung von Anfang an mit Ve
 
 *Geändert am 19. Dezember 2026:* Der erste Tod findet in der Hölle statt, nicht beim Dorf. Die Einheit des Helden ist hinabgestiegen, und damals war jeder, der dort starb, wirklich tot. Als alle seine Kameraden gefallen sind, besteigt der Held im letzten Augenblick einen Thron, den er dort gefunden hat. Seitdem steht er aus der Hölle immer wieder auf ([Spielkonzept](spielkonzept.md), Abschnitt 4). Die Nachhut bleibt tot, wie am 11. Dezember 2026 entschieden (Abschnitt 12). Vorschlag: Der Thron hat bei der Bindung ihre Seelen verschlungen.
 
+*Geändert am selben Tag:* Die Seelen der Nachhut liegen in Ketten, wie am 7. Dezember 2026 gedacht. Die Legenden sind die Kameraden des Helden: Er kann sie befreien, und sie kämpfen als Geister an der Front. Ins Leben kehren sie nicht zurück ([Spielkonzept](spielkonzept.md), Abschnitt 4). Der Vorschlag, der Thron habe ihre Seelen verschlungen, entfällt.
+
 ## 5. Das dämonische Artefakt: der Thron
 
 Vor diesem Ereignis haben die Hellbound auf einer Mission ein außergewöhnlich wichtiges, den Dämonen heiliges Artefakt geborgen: einen uralten **Thron**.
@@ -206,7 +208,7 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 - **Glaube gegen Überleben.**
 - **Institutionen in der Apokalypse:** Machtpolitik verschwindet auch am Weltende nicht.
 - **Die Last des Überlebenden:** Er kehrt zurück, seine Kameraden nicht.
-  *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10).
+  *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10). *Geändert am 19. Dezember 2026:* Auch die Seelen der Nachhut liegen in Ketten, ihre benannten Helden sind die Legenden ([Spielkonzept](spielkonzept.md), Abschnitt 4). Ins Leben kehrt nur der Held zurück, die Kameraden kann er nur befreien. Vorschlag: In jeder Welt befreit er sie aufs Neue, und nur er erinnert sich an die früheren Male.
 - **Hoffnung durch Verdammnis:** Die Macht der Hölle wird zur Hoffnung gegen die Hölle.
 - **Vom Werkzeug zum eigenen Akteur:** Langfristig könnte er Kontrolle über Macht und Schicksal gewinnen.
 
@@ -217,7 +219,7 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 3. **Hoffnung existiert, ist aber teuer.** Grimdark, aber nicht bedeutungslos.
 4. **The Revenant muss sich seinen Mythos verdienen.**
 5. **Tod muss trotz Wiederbelebung Bedeutung behalten.** Andere bleiben tot.
-   *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10).
+   *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10). *Geändert am 19. Dezember 2026:* Auch die Seelen der Nachhut liegen in Ketten, ihre benannten Helden sind die Legenden ([Spielkonzept](spielkonzept.md), Abschnitt 4). Tot bleiben sie trotzdem: Ins Leben kehrt nur der Held zurück, die anderen kämpfen befreit als Geister.
 6. **Die Dämonen sind mächtig, aber nicht allwissend.** Arroganz und Rivalitäten schaffen Chancen.
 7. **Keine Seite sollte zu simpel sein.** Die Kirche ist nicht nur böse; die Hellbound haben nicht automatisch recht; dämonische Hilfe ist nie kostenlos.
 
