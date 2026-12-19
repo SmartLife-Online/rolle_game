@@ -68,13 +68,15 @@ Seine Kameraden bleiben tot. Damit ist seine Wiederbelebung von Anfang an mit Ve
 
 *Geändert am selben Tag:* Die Seelen der Nachhut liegen in Ketten, wie am 7. Dezember 2026 gedacht. Die Legenden sind die Kameraden des Helden: Er kann sie befreien, und sie kämpfen als Geister an der Front. Ins Leben kehren sie nicht zurück ([Spielkonzept](spielkonzept.md), Abschnitt 4). Der Vorschlag, der Thron habe ihre Seelen verschlungen, entfällt.
 
+*Entschieden am selben Tag:* Die benannten Geister heißen Kameraden. Es sind drei, wie die drei Marken am Gürtel. In jeder Welt befreit der Held sie aufs Neue, und nur er erinnert sich an die früheren Male. Die Einheit heißt Nachhut, weil sie in der Hölle zurückbleibt und den Rückzug der übrigen Hellbound deckt. Offen ist, wie sie ohne Thron hinabstieg. Vorschlag: durch ein Dämonenportal, wie es die Hellbound tun (Abschnitt 2). Jeder Durchgang kostet einige das Leben ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
+
 ## 5. Das dämonische Artefakt: der Thron
 
 Vor diesem Ereignis haben die Hellbound auf einer Mission ein außergewöhnlich wichtiges, den Dämonen heiliges Artefakt geborgen: einen uralten **Thron**.
 
 Der Protagonist wird auf noch ungeklärte Weise an ihn gebunden.
 
-*Geändert am 19. Dezember 2026:* Der Held findet den Thron im Prolog in der Hölle und besteigt ihn im letzten Augenblick, als alle seine Kameraden gefallen sind. So wird er an ihn gebunden (Abschnitt 4). Vorschlag: Die Bindung reißt den Thron mit dem Helden aus der Hölle in die Basis der Hellbound. Das ist der Raub des Throns ([Spielkonzept](spielkonzept.md), Abschnitt 4).
+*Geändert am 19. Dezember 2026:* Der Held findet den Thron im Prolog in der Hölle und besteigt ihn im letzten Augenblick, als alle seine Kameraden gefallen sind. So wird er an ihn gebunden (Abschnitt 4). Vorschlag: Die Bindung reißt den Thron mit dem Helden aus der Hölle in die Basis der Hellbound. Das ist der Raub des Throns ([Spielkonzept](spielkonzept.md), Abschnitt 4). *Entschieden am selben Tag.*
 
 ### Funktion
 
@@ -208,7 +210,7 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 - **Glaube gegen Überleben.**
 - **Institutionen in der Apokalypse:** Machtpolitik verschwindet auch am Weltende nicht.
 - **Die Last des Überlebenden:** Er kehrt zurück, seine Kameraden nicht.
-  *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10). *Geändert am 19. Dezember 2026:* Auch die Seelen der Nachhut liegen in Ketten, ihre benannten Helden sind die Legenden ([Spielkonzept](spielkonzept.md), Abschnitt 4). Ins Leben kehrt nur der Held zurück, die Kameraden kann er nur befreien. Vorschlag: In jeder Welt befreit er sie aufs Neue, und nur er erinnert sich an die früheren Male.
+  *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10). *Geändert am 19. Dezember 2026:* Auch die Seelen der Nachhut liegen in Ketten, ihre benannten Helden sind die Legenden ([Spielkonzept](spielkonzept.md), Abschnitt 4). Ins Leben kehrt nur der Held zurück, die Kameraden kann er nur befreien. Vorschlag: In jeder Welt befreit er sie aufs Neue, und nur er erinnert sich an die früheren Male. *Entschieden am selben Tag:* So ist es, und die benannten Geister heißen Kameraden.
 - **Hoffnung durch Verdammnis:** Die Macht der Hölle wird zur Hoffnung gegen die Hölle.
 - **Vom Werkzeug zum eigenen Akteur:** Langfristig könnte er Kontrolle über Macht und Schicksal gewinnen.
 
@@ -219,7 +221,7 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 3. **Hoffnung existiert, ist aber teuer.** Grimdark, aber nicht bedeutungslos.
 4. **The Revenant muss sich seinen Mythos verdienen.**
 5. **Tod muss trotz Wiederbelebung Bedeutung behalten.** Andere bleiben tot.
-   *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10). *Geändert am 19. Dezember 2026:* Auch die Seelen der Nachhut liegen in Ketten, ihre benannten Helden sind die Legenden ([Spielkonzept](spielkonzept.md), Abschnitt 4). Tot bleiben sie trotzdem: Ins Leben kehrt nur der Held zurück, die anderen kämpfen befreit als Geister.
+   *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10). *Geändert am 19. Dezember 2026:* Auch die Seelen der Nachhut liegen in Ketten, ihre benannten Helden sind die Legenden ([Spielkonzept](spielkonzept.md), Abschnitt 4). Tot bleiben sie trotzdem: Ins Leben kehrt nur der Held zurück, die anderen kämpfen befreit als Geister. *Entschieden am selben Tag:* Die benannten Geister heißen Kameraden.
 6. **Die Dämonen sind mächtig, aber nicht allwissend.** Arroganz und Rivalitäten schaffen Chancen.
 7. **Keine Seite sollte zu simpel sein.** Die Kirche ist nicht nur böse; die Hellbound haben nicht automatisch recht; dämonische Hilfe ist nie kostenlos.
 
@@ -259,12 +261,13 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Sind die Hellbound kirchlich, unabhängig oder ursprünglich kirchlich und später abgespalten?
 - Wie reisen sie in die Hölle: körperlich, geistig oder als Mischform?
   *Teilweise geklärt:* Der Zugang führt über den Thron, und nur der Held kann hindurch. Für andere Menschen ist der Weg durch ein Dämonenportal fast immer tödlich ([Spielkonzept](spielkonzept.md), Abschnitt 6). Ob körperlich oder geistig, ist offen.
+  *Offen seit dem 19. Dezember 2026:* Im Prolog steigt die Einheit des Helden ohne Thron hinab (Abschnitt 4). Vorschlag: Die Hellbound gehen durch Dämonenportale, wie in Abschnitt 2. Jeder Durchgang kostet einige das Leben, für andere Menschen ist er fast immer tödlich. Seit dem Thron schickt der Orden keine Einheit mehr hinab, der Held geht allein ([Plan für Teil 4c](plan-teil-4c.md), Frage 1).
 - Warum bindet sich der Thron ausgerechnet an den Protagonisten?
   *Teilweise geklärt am 19. Dezember 2026:* Er ist der Letzte seiner Einheit und besteigt den Thron im letzten Augenblick (Abschnitt 4). Warum der Thron ihn annimmt, ist offen.
 - Wem gehörte der Thron ursprünglich?
 - Ist dessen ursprünglicher Besitzer tot, gefangen oder weiterhin aktiv?
 - Warum konnten die Hellbound ein derart wichtiges Artefakt überhaupt stehlen?
-  *Vorschlag vom 19. Dezember 2026:* Gestohlen haben sie es nicht: Die Bindung reißt den Thron mit dem Helden aus der Hölle (Abschnitt 5).
+  *Vorschlag vom 19. Dezember 2026:* Gestohlen haben sie es nicht: Die Bindung reißt den Thron mit dem Helden aus der Hölle (Abschnitt 5). *Entschieden am selben Tag.*
 - Welche konkreten Kosten hat jede Wiederbelebung?
   *Geklärt:* Sie kostet den Helden eigene Energie, Zeit zur Regeneration, in der der Krieg ohne ihn weitergeht, und einen Teil der Beute, die er bei sich trägt ([Spielkonzept](spielkonzept.md), Abschnitt 6).
   *Geändert am 18. Dezember 2026:* Sie kostet nur noch einen Teil der Beute, die er bei sich trägt. Der Teil bleibt am Ort des Todes liegen, und der Held kann ihn zurückholen.
@@ -279,7 +282,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 - Kann der Thron zerstört werden?
 - Was geschieht endgültig mit seiner Seele, wenn der Thron fällt?
   *Teilweise geklärt:* Im Spiel erwacht der Held nach einer verlorenen Welt in einer neuen, sehr ähnlichen Parallelwelt ([Spielkonzept](spielkonzept.md), Abschnitt 7). Wie er dorthin gelangt, ist offen.
-  *Vorschlag vom 19. Dezember 2026:* Er erwacht dort in dem Augenblick, in dem sein Gegenstück den Thron besteigt. Dasselbe geschieht, wenn er in der Menschenwelt stirbt ([Spielkonzept](spielkonzept.md), Abschnitt 7).
+  *Vorschlag vom 19. Dezember 2026:* Er erwacht dort in dem Augenblick, in dem sein Gegenstück den Thron besteigt. Dasselbe geschieht, wenn er in der Menschenwelt stirbt ([Spielkonzept](spielkonzept.md), Abschnitt 7). *Entschieden am selben Tag.*
 - Welche Enden bzw. langfristigen Storypfade ermöglichen Spielerentscheidungen?
   *Teilweise geklärt:* Der vollständige Sieg ist der Sieg über den Dämonenfürsten; danach verfallen die Dämonen ins Chaos ([Spielkonzept](spielkonzept.md), Abschnitt 5).
 

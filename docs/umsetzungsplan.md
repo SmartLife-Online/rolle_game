@@ -271,7 +271,7 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 4. Story-Phasen I bis V mit dem Lauschen am Thron, mit vorab geschriebenen Texten.
 5. Weitere Tiefen, Gegnertypen und Elitegegner.
 6. Prolog in der Hölle, Endkampf um den Thron und Kampf gegen den Fürsten.
-7. Körperveränderungen, Kameraden und die übrigen Freischaltungen.
+7. Körperveränderungen, ~~Kameraden~~ die Kameraden neben Alva (geändert am 19. Dezember 2026, Spielkonzept, Abschnitt 3) und die übrigen Freischaltungen.
 8. ~~Befreiung Gefallener in der Hölle und der seltene Offizier der Nachhut (Spielkonzept, Abschnitt 4). Ins Zahlenmodell kommt sie schon vorher mit Ticket T12, ins Spiel erst hier.~~ Geändert am 11. Dezember 2026: Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 7, 12 und 19).
 
 ## Arbeitsweise mit KI
