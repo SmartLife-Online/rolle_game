@@ -30,7 +30,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 ## 2. Umfang von Version 1
 
 **Entschieden**
-- Ein Held und ein Dämonenfürst, dessen Reich drei Höllentiefen hat. Das fertige Spiel hat deutlich mehr (Abschnitt 4).
+- Ein Held und ein Dämonenfürst, dessen Reich drei Höllentiefen mit je sieben Stockwerken hat. Das fertige Spiel hat deutlich mehr Tiefen (Abschnitt 4).
 - Drei bis vier Gegnertypen mit Varianten. Elitegegner sind in der Regel größere, umgefärbte Fassungen bestehender Gegner. Ausnahme ist der Glutwächter in der Hölle mit eigenem Modell (Ticket T79).
 - Die erste Welt hat drei Frontabschnitte mit je zwei Linien. Spätere Welten werden vor allem über zusätzliche Linien länger (Abschnitt 7).
 - Rund acht Freischaltungen für die Account-Stufe, umgesetzt als Regel- und Zahlenänderungen statt als neue Modelle.
@@ -135,7 +135,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - **Funde:** Funde gibt es je Stockwerk nur einmal. Wer zu lange bleibt, befreit keine neuen Gefangenen und findet keine neuen Kameraden, und der Oberwelt fehlt Verstärkung. Ein durchschnittlicher Spieler ist nach etwa der Hälfte eines Stockwerks bereit für das nächste. Wer schwächer spielt, räumt mehr, wer gut spielt, steigt früher ab. Was neu in Ketten kommt, landet unter dem Helden: Verschleppte im nächsten Stockwerk, gefallene Offiziere und Kameraden in einem der beiden nächsten.
 - **Kosten der Tiefe:** Die Höllentiefen kosten keinen Eintritt und keine zusätzlichen Tage. Ein Einsatz in der Hölle kostet in jeder Tiefe einen Spieltag. Die Tiefe regelt sich über den Ertrag: Wer zu lange in einem Stockwerk bleibt, holt zu wenig heraus. Wer zu früh absteigt, schafft gegen zu starke Gegner zu wenige Räume und holt weniger heraus, als wenn er geblieben wäre. Die Stärke des Helden soll stark steigen, damit er auch mehr Einfluss auf die Welt der Menschen bekommen kann. Wie viel stärker jedes Stockwerk ist und wie viel mehr es bringt, klärt die Balance.
 - **Thronkraft:** Tief unten geht der Held seltener hinunter. Der Thron sammelt jeden Tag Kraft, so der Arbeitsname. Jeder Einsatz verbraucht davon, umso mehr, je tiefer der Held einsteigt, nie weniger als die Kraft eines Tages. Weil sich die Kraft sammelt, wirken auch Bruchteile. Das Gegengewicht sind Stufen des Throns, die der Held mit eigener Energie kauft. Seine Energie steckt er so in eigene Stärke oder in mehr Einsätze in der Hölle. Mehr als einen Einsatz am Tag gibt es nie. An Tagen ohne Einsatz in der Hölle verteidigt der Held, oder der Tag endet.
-- **Ende der Hölle:** Der Fürst wartet in der letzten Tiefe, die sonst Räume hat wie alle anderen. Die Hölle hat also ein Ende. Das fertige Spiel hat deutlich mehr als drei Tiefen, und den Fürsten zu erreichen ist fast unmöglich. Dass die Räume irgendwann zu schwer werden, ist gewollt: In der ersten Welt kommt der Held nicht weit, mit jeder neuen Welt kommt er weiter.
+- **Ende der Hölle:** Der Fürst wartet in der letzten Tiefe, die sonst Räume hat wie alle anderen. Die Hölle hat also ein Ende. Version 1 hat drei Tiefen mit je sieben Stockwerken, der Fürst wartet in Stockwerk 21 (entschieden am 19. Dezember 2026). Das fertige Spiel hat deutlich mehr Tiefen, und den Fürsten zu erreichen ist fast unmöglich. Dass die Räume irgendwann zu schwer werden, ist gewollt: In der ersten Welt kommt der Held nicht weit, mit jeder neuen Welt kommt er weiter.
 - **Siegel:** In jedem Stockwerk lassen sich Siegel zerstören, so der Arbeitsname. Jedes schwächt den Fürsten im Endkampf und bremst schon vorher das Budget, aus dem er neue Portale öffnet (Abschnitt 5). Auch die übrigen Taten schwächen den Fürsten, statt als Mindestzahl den Weg zu ihm zu sperren. So ist ein Durchrushen möglich, aber nur für einen sehr guten Spieler, der den Fürsten auch als deutlich schwächerer Held besiegt. Dazu öffnet sich ein Tor auch, wenn der Held eine Weile im Raum überlebt. Der Raum bleibt dann besetzt und bringt keine Beute.
 - **Ziele der Front:** Die Anker offener Portale und die Lager des Nachschubs der Dämonen liegen im Stockwerk des Helden. Zerstört der Held einen Anker, schließt sich sein Portal, ein zerstörtes Lager schwächt den Aufmarsch seines Abschnitts. In der Hölle gibt es nur noch eine Art Einsatz, der Held wählt sein Ziel auf der Karte. Alle Aufgaben aus der Story liegen so im Stockwerk. Anker ziehen beim Abstieg nicht mit: Wer zu früh absteigt, lässt offene Portale zurück und hat dadurch Nachteile in der Oberwelt. Das lässt sich nur teuer rückgängig machen, über den Weg zurück oder spät durch ein starkes Heer, das ein solches Portal von der Menschenwelt aus zerstört (Abschnitt 5). Ein Lager besteht nur, solange sein Aufmarsch besteht.
 
@@ -143,7 +143,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Der Glutwächter ersetzt pro Raum höchstens ein Paar Brecher. Er kämpft am Boden mit Hieb und Bodenschlag. Die Schwingen dienen der Erkennbarkeit. Raumstärke und Beute bleiben gleich.
 - Einsätze in der Hölle bestehen in Version 1 aus Räumen aus Bausteinen. Nach jedem Raum entscheidet man: weitergehen oder zurückkehren.
 - Platzhalter für die Hölle ([Plan für Teil 4c](plan-teil-4c.md), Platzhalter):
-  - Ein Stockwerk ist 12 Räume breit und 8 tief, jede Tiefe hat zwei Stockwerke.
+  - Ein Stockwerk ist 12 Räume breit und 8 tief.
   - Der Eingang liegt mitten am Südrand, der Abstieg in einem zufälligen Raum am Nordrand, bewacht von einem Elitegegner.
   - Offiziere und Kameraden liegen bevorzugt abseits des direkten Wegs.
   - Ein Tod schließt die Pforte nicht.
@@ -285,7 +285,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
   2. Hat der Held zum ersten Mal ein Drittel des Wegs zum Fürsten geschafft, wird er für ihn zum Ärgernis.
   3. Nach zwei Dritteln wird aus dem Spott Unruhe, und der Held ist eine Bedrohung.
 
-  Mit drei Tiefen liegen die Schwellen am Anfang von Tiefe 2 und 3, mit mehr Tiefen wandern sie mit.
+  In Version 1 liegen die Schwellen am Anfang von Tiefe 2 und 3, bei Stockwerk 8 und 15. Eine erreichte Stufe fällt nie zurück. Bringt eine Erweiterung neue Tiefen, wandert nur die nächste Schwelle nach unten.
 - Jeder neue Rekord bringt ein Stück Story, das nur einmal kommt, etwa eine Erinnerung an einen Kameraden bei seiner ersten Befreiung. Die Story-Phasen einer Welt laufen weiter, mit wenigen, kurzen Texten ([Story](story.md), Abschnitt 7).
 
 *Account*
@@ -294,7 +294,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Die Account-Stufe hat keine Obergrenze (entschieden am 19. Dezember 2026). Das ist ein Kern des Spiels: Die Macht des Helden ist unbegrenzt, aber extrem schwer zu erreichen. Erweiterungen sollen die Story später fortführen und den Helden noch mächtiger machen.
   - Den Bonus auf die Energie bringt jede Stufe, eine Freischaltung nur manche, vorerst jede vierte.
   - Der Zuschlag flacht ab, fällt aber nie unter einen Mindestwert, sonst hätte die Macht eine Grenze. Jede Stufe kostet gleich viel Account-Erfahrung, abflachen soll nur der Zuschlag.
-  - Platzhalter: Stufe 1 bringt 30 % mehr Energie, jede weitere 97 % des vorigen Zuschlags, nie weniger als 2 %. Damit reicht die Account-Stufe nach rund 50 Welten für den Fürsten, danach kommt der Held langsamer, aber ohne Ende weiter.
+  - Platzhalter: Stufe 1 bringt 30 % mehr Energie, jede weitere 97 % des vorigen Zuschlags, nie weniger als 2 %. Damit reicht die Account-Stufe nach rund 55 Welten für den Fürsten in Stockwerk 21, danach kommt der Held langsamer, aber ohne Ende weiter.
 - Die Account-Erfahrung entsteht aus Meilensteinen, etwa gehaltenen Linien, geschlossenen Portalen, erreichten Story-Phasen und befreiten Kameraden. Überlebte Tage und Gerettete zählen mit. Aus der Energie entsteht sie nicht, sonst nährte der Bonus der Account-Stufe auf die Energie sich selbst (entschieden am 18. und 19. Dezember 2026).
 
 *Zeit*

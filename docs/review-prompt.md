@@ -109,3 +109,53 @@ Antworte auf Deutsch in dieser Form:
 4. Vorschläge zu Umfang und Reihenfolge
 5. Was gut ist und unbedingt bleiben sollte
 ```
+
+## Prompt: Plan für Teil 4c
+
+Prüft den [Plan für Teil 4c](plan-teil-4c.md) zur Hölle, bevor daraus Tickets entstehen. Solange der Plan nur auf dem Zweig `claude/great-feynman-u0nz0d` liegt, in den Links `HEAD` durch diesen Namen ersetzen.
+
+```text
+Du bist ein erfahrener Game Designer für Action-Rollenspiele, Roguelikes und Soulslikes und technischer Berater für kleine Indie-Projekte. Prüfe einen Plan für den nächsten Ausbau eines Spiels, bevor daraus Arbeitspakete entstehen. Lies dafür:
+
+- Plan für Teil 4c: Höllenräume, Sicht und Aufklärung (Gegenstand der Prüfung):
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/plan-teil-4c.md
+- Spielkonzept, vor allem die Abschnitte 4, 5, 6 und 7:
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/spielkonzept.md
+- Umsetzungsplan, vor allem Schritt 1b mit den Zielwerten des Zahlenmodells und Teil 4c:
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/umsetzungsplan.md
+- Die heutige Raumkarte, der heutige Einsatz in der Hölle und die Werte der Weltsimulation im Code (GDScript):
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/spiel/raumkarte.gd
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/spiel/hoellen_einsatz.gd
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/sim/sim_werte.gd
+
+Sind Dateien angehängt, nutze die Anhänge. Kannst du eine Datei weder öffnen noch lesen, sag das, statt ihren Inhalt zu erraten.
+
+Rahmen: Eine einzelne Person entwickelt das Spiel mithilfe von KI-Werkzeugen in Godot 4.7 mit GDScript. Es ist ein Einzelspieler-Spiel aus zwei Teilen: Im Action-Teil kämpft der Held in 3D durch die Räume der Hölle, im Strategie-Teil verteidigt die Menschheit eine Front. Spielzeit vergeht in Spieltagen durch Handlungen, nicht in echter Zeit. Die Welt ist ein Roguelike, das man fast nie gewinnt, die Hölle eher ein Soulslike. Das Projekt ist in der Findungsphase, auch grundlegende Änderungen sind möglich. Alle Zahlen im Plan sind Platzhalter, Balance und Zahlenmodell kommen deutlich später. Story, Prolog, Stimme und Namen gehören nicht zum Plan.
+
+Am Ende des Plans steht unter „Prüfungen“, was frühere Prüfungen geändert haben und was verworfen wurde. Bewerte vor allem, ob die Änderungen tragen. Einen verworfenen Befund bringe nur mit neuen Gründen wieder vor.
+
+Der Plan trennt im Abschnitt „Grundlage“ die Entscheidungen des Entwicklers von Vorschlägen. Stelle Entscheidungen nur mit gewichtigen Gründen infrage und kennzeichne solche Befunde ausdrücklich. Die Vorschläge, also Rechenregeln, Platzhalter, Richtwerte und die Reihenfolge nach dem Kern, darfst du frei bewerten.
+
+Prüfe:
+1. Stimmigkeit: Passen Stockwerke, Abstieg und Wächter, Pforte, Weg zurück, Aufmerksamkeit, Thronkraft, Funde, Siegel und Ziele der Front zusammen? Wo widerspricht sich der Plan, wo widerspricht er dem Spielkonzept?
+2. Entscheidungen im Spiel: Bleibt die Wahl zwischen schnellem Abstieg und längerem Bleiben in jedem Stockwerk offen? Suche dominante Strategien, etwa immer sofort absteigen, nie zurückgehen, Durchlaufen statt Räumen, nur Verteidigen oder die Thronkraft ansparen, und Schleifen, die sich selbst verstärken. Spiele dafür zwei oder drei Lagen in Gedanken durch, etwa einen schwachen Spieler in der ersten Welt, einen guten Spieler, der durchrushen will, und einen späten Helden mit hoher Account-Stufe.
+3. Maßstab und Zahlen: Trägt der eine Faktor je Stockwerk für Gegner, Energie und Gegenstände, während Erz, Gefangene und Verstärkung nur leicht wachsen? Passen Thronkraft, Siegel und Account-Stufe zu 21 Stockwerken und zum Ziel, dass der erste Sieg mehrere Dutzend Welten braucht?
+4. Kern: Ist der Kern aus fünf Tickets klein genug, nach jedem Ticket spielbar und auf den heutigen Code zu setzen? Zeigt er schon, ob die Abwägung zwischen Absteigen und Bleiben trägt? Was fehlt ihm dafür?
+5. Risiken und Lücken: Welche Risiken im Plan wiegen am schwersten, welche fehlen? Was muss vor dem ersten Ticket geklärt sein?
+6. Umfang und Reihenfolge: Ist ein Schritt zu groß für einen Durchgang aus Umsetzung und Prüfung? Stimmt die Reihenfolge nach dem Kern? Was ließe sich streichen oder verschieben, ohne das Ziel zu verfehlen?
+
+Regeln:
+- Nenne zu jedem Befund ein konkretes Szenario: Was passiert beim Spielen oder in der Entwicklung, wenn das Problem bleibt?
+- Höchstens 15 Befunde, die wichtigsten zuerst.
+- Wo du mit Zahlen aus dem Plan oder dem Code argumentierst, zeige die Rechnung kurz.
+- Nenne Annahmen, die du triffst.
+- Vergleiche mit bekannten Spielen sind als Beispiele für Mechaniken willkommen.
+- Schreibe den Plan nicht neu, sondern prüfe ihn.
+
+Antworte auf Deutsch in dieser Form:
+1. Gesamteindruck in drei bis fünf Sätzen
+2. Befunde als Liste, jeweils mit Priorität (kritisch / wichtig / gering), Stelle im Plan, Befund, Szenario und Vorschlag
+3. Fragen, die vor dem ersten Ticket geklärt sein müssen, jeweils mit deiner Empfehlung
+4. Vorschläge zu Kern, Umfang und Reihenfolge
+5. Was gut ist und unbedingt bleiben sollte
+```

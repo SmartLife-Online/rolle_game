@@ -174,6 +174,8 @@ Der Spieler könnte den Namen zunächst heimlich mithören, bevor der Held verst
 
 *Entschieden am selben Tag:* Die Schwellen hängen am Weg zum Fürsten. Das Ärgernis beginnt nach einem Drittel, die Bedrohung nach zwei Dritteln ([Spielkonzept](spielkonzept.md), Abschnitt 7). *Vorschlag:* Eine erreichte Stufe fällt nie zurück, auch wenn Erweiterungen neue Tiefen bringen ([Plan für Teil 4c](plan-teil-4c.md), Frage 3).
 
+*Entschieden am selben Tag:* Eine erreichte Stufe fällt nie zurück. Version 1 hat drei Tiefen mit je sieben Stockwerken, die Schwellen liegen am Anfang von Tiefe 2 und 3, bei Stockwerk 8 und 15.
+
 ## 8. Der Thron als Kommunikationskanal
 
 Der Thron könnte zusätzlich eine Verbindung zur Hölle herstellen.
