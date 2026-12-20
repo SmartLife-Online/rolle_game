@@ -112,21 +112,22 @@ Antworte auf Deutsch in dieser Form:
 
 ## Prompt: Plan für Teil 4c
 
-Prüft den [Plan für Teil 4c](plan-teil-4c.md) zur Hölle, bevor daraus Tickets entstehen. Solange der Plan nur auf dem Zweig `claude/great-feynman-u0nz0d` liegt, in den Links `HEAD` durch diesen Namen ersetzen.
+Prüft den [Plan für Teil 4c](plan-teil-4c.md) zur Hölle, bevor daraus Tickets entstehen. Die Links zeigen auf `main`, den Zweig, auf dem gearbeitet wird. Für eine weitere Prüfung bleibt der Prompt gleich, was frühere Prüfungen ergeben haben, steht im Plan.
 
 ```text
 Du bist ein erfahrener Game Designer für Action-Rollenspiele, Roguelikes und Soulslikes und technischer Berater für kleine Indie-Projekte. Prüfe einen Plan für den nächsten Ausbau eines Spiels, bevor daraus Arbeitspakete entstehen. Lies dafür:
 
 - Plan für Teil 4c: Höllenräume, Sicht und Aufklärung (Gegenstand der Prüfung):
-  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/plan-teil-4c.md
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/main/docs/plan-teil-4c.md
 - Spielkonzept, vor allem die Abschnitte 4, 5, 6 und 7:
-  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/spielkonzept.md
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/main/docs/spielkonzept.md
 - Umsetzungsplan, vor allem Schritt 1b mit den Zielwerten des Zahlenmodells und Teil 4c:
-  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/docs/umsetzungsplan.md
-- Die heutige Raumkarte, der heutige Einsatz in der Hölle und die Werte der Weltsimulation im Code (GDScript):
-  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/spiel/raumkarte.gd
-  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/spiel/hoellen_einsatz.gd
-  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/HEAD/sim/sim_werte.gd
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/main/docs/umsetzungsplan.md
+- Die heutige Raumkarte, der heutige Einsatz in der Hölle, die Werte der Weltsimulation und der Held im Strategie-Teil im Code (GDScript):
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/main/spiel/raumkarte.gd
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/main/spiel/hoellen_einsatz.gd
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/main/sim/sim_werte.gd
+  https://raw.githubusercontent.com/SmartLife-Online/rolle_game/main/sim/sim_held.gd
 
 Sind Dateien angehängt, nutze die Anhänge. Kannst du eine Datei weder öffnen noch lesen, sag das, statt ihren Inhalt zu erraten.
 
