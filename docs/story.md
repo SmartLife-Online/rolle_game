@@ -24,6 +24,8 @@ Die Hellbound sind eine Eliteeinheit bzw. ein Orden von Menschen, die durch Port
 
 *Entschieden am selben Tag:* Der Held und seine drei Kameraden gehören zur Eliteeinheit. Im Spiel bleibt Offizier der einzige Rang, Unteroffiziere erscheinen nur in Namen und Texten.
 
+*Entschieden am 20. Dezember 2026:* Der Orden heißt Hellbound, die Eliteeinheit Tiefgänger. Hellbound war ursprünglich ein Schimpfname der Kirche, den der Orden trotzig übernommen hat (Abschnitt 16).
+
 Mögliche Aufgaben:
 - dämonische Infrastruktur hinter den Frontlinien zerstören
 - Nachschub und Verstärkungen stören
@@ -42,6 +44,8 @@ Diese Energie kann zum Betrieb mächtiger Rüstungen, Waffen oder Verteidigungsa
 **B – unabhängige/abtrünnige Fraktion:** Die Kirche verbietet dämonische Energie. Aus militärischer Verzweiflung entstehen trotzdem die Hellbound. Sie gelten als Ketzer, werden aber praktisch unverzichtbar.
 
 Aktuell wirkt **Variante B besonders interessant**.
+
+*Vorschlag vom 20. Dezember 2026:* Der Name entscheidet die Herkunft fast schon, denn einen Schimpfnamen gibt die Kirche Ketzern, nicht ihrem eigenen Orden. Möglich ist ein Weg von A nach B: Die Kirche schuf den Orden, verstieß ihn, als er die Kräfte der Hölle zu nutzen begann, und nannte ihn erst dann Hellbound. Das erklärt Ränge und Drill wie in einem Heer, und die Kirche trägt eine Schuld, die sie verschweigt. Sie braucht die Hellbound weiter und verachtet sie zugleich, wie später den Helden (Abschnitt 10). *Vorschlag:* der Weg von A nach B.
 
 ## 3. Der Protagonist
 
@@ -360,7 +364,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
   *Offen seit dem 19. Dezember 2026:* Der Inhaber überlegt sich das noch, etwa als Erklärer am Anfang, als Tutorial (Abschnitt 8). *Vorschlag:* Sie erklärt jede Sache einmal, wenn der Spieler sie zum ersten Mal braucht, etwa beim ersten Abstieg, beim ersten Gefangenen und beim ersten Durchbruch. Das geschieht nur in der ersten Welt, zusätzlich als Text auf dem Bildschirm. Danach schweigt sie dazu, denn der Held erinnert sich. Später zeigt sie Siegel, denn der Rivale will den Fürsten geschwächt sehen. Spräche sie nur in Texten und im Trailer, merkte der Spieler nichts von ihr. Weil er ihr von Anfang an vertraut, trifft ihn die Enthüllung im Abspann umso stärker. Ob ihre Macht der Grund für die Account-Stufe ist, bleibt offen.
   *Teilweise geklärt am selben Tag:* Sie erklärt am Anfang des Spiels die neue Kraft und zu Beginn jeder Welt die Lage dort (Abschnitt 8). Offen ist, ob sie beim Finden hilft.
 - Wie heißen der Orden und die Eliteeinheit des Helden?
-  *Offen seit dem 19. Dezember 2026:* Die Namen sind Arbeitsnamen. Vielleicht heißt nur der Held Hellbound, und statt Nachhut passt vielleicht Vorhut ([Spielkonzept](spielkonzept.md), Abschnitt 4). Das eilt nicht, gebraucht wird es erst für die Texte des Prologs und der Oberfläche. *Vorschlag:* Der Orden heißt Hellbound, die Eliteeinheit in ihm Vorhut, denn sie geht den Hellbound voran. Der Name Hellbound meint „die in die Hölle gehen“ und „an die Hölle gebunden“ (Abschnitt 7), ganz trifft er nur auf den Helden zu. Im Code bleiben die alten Namen intern, wie bei „legende“, etwa die Montur `held_nachhut`. *Beispiele vom 20. Dezember 2026:* für den Orden Hellbound, ursprünglich ein Schimpfname der Kirche, den der Orden trotzig übernommen hat, dazu Die Verfemten, Schwellengänger und Die Gezeichneten, nach den Narben, die die Hölle hinterlässt. Für die Eliteeinheit Tiefgänger, Vorhut, Speerspitze und Rotband, nach dem roten Tuch, das zuerst ihr Zeichen war und heute an die Gefallenen erinnert. *Vorschlag:* Hellbound und Tiefgänger.
+  *Offen seit dem 19. Dezember 2026:* Die Namen sind Arbeitsnamen. Vielleicht heißt nur der Held Hellbound, und statt Nachhut passt vielleicht Vorhut ([Spielkonzept](spielkonzept.md), Abschnitt 4). Das eilt nicht, gebraucht wird es erst für die Texte des Prologs und der Oberfläche. *Vorschlag:* Der Orden heißt Hellbound, die Eliteeinheit in ihm Vorhut, denn sie geht den Hellbound voran. Der Name Hellbound meint „die in die Hölle gehen“ und „an die Hölle gebunden“ (Abschnitt 7), ganz trifft er nur auf den Helden zu. Im Code bleiben die alten Namen intern, wie bei „legende“, etwa die Montur `held_nachhut`. *Beispiele vom 20. Dezember 2026:* für den Orden Hellbound, ursprünglich ein Schimpfname der Kirche, den der Orden trotzig übernommen hat, dazu Die Verfemten, Schwellengänger und Die Gezeichneten, nach den Narben, die die Hölle hinterlässt. Für die Eliteeinheit Tiefgänger, Vorhut, Speerspitze und Rotband, nach dem roten Tuch, das zuerst ihr Zeichen war und heute an die Gefallenen erinnert. *Vorschlag:* Hellbound und Tiefgänger. *Entschieden am selben Tag:* Hellbound und Tiefgänger. Im Code bleiben die alten Namen intern.
 
 ## 17. Kurz-Pitch
 
