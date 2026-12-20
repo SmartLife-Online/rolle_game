@@ -114,7 +114,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
   - Am Anfang des Spiels erklärt sie dem Helden seine neue Kraft, aber nur, was er sofort braucht: dass er am Thron wieder aufsteht, das Rückkehr-Ritual und die Energie. Alles Weitere erklärt sie in der ersten Welt einmal, wenn der Spieler es zum ersten Mal braucht, etwa beim ersten Abstieg, beim ersten Gefangenen und beim ersten Durchbruch, zusätzlich als Text auf dem Bildschirm.
   - Zu Beginn jeder neuen Welt erklärt sie die Lage dort, in zwei bis drei Sätzen: was diese Welt von der vorigen unterscheidet und wie weit der Held zuletzt kam. Jede neue Freischaltung erklärt sie beim ersten Mal. Der Spieler kann sie überspringen.
   - Was sie über die Regeln sagt, stimmt immer. Ihre eigenen Ziele zeigen sich nur darin, worauf sie zeigt.
-  - Später hilft sie dem Helden vielleicht, Gegenstände und Orte zu finden, die für den Kampf gegen den Fürsten wichtig sind. Dann zeigt sie nur, was dem Rivalen dient: Siegel und Artefakte, nie Gefangene oder Kameraden. Den Menschen helfen die Hinweise der Befreiten.
+  - Später hilft sie dem Helden, große Dinge zu finden, die für den Kampf gegen den Fürsten wichtig sind, also was dem Rivalen dient, etwa Siegel und Artefakte. Gewöhnliche Gegenstände und frühere Soldaten, also Gefangene, Kameraden und Offiziere, zeigt sie nie (entschieden am 20. Dezember 2026). Den Menschen helfen die Hinweise der Befreiten.
 
 *Gefangene und Kameraden*
 - Die Dämonen nehmen lebende Menschen gefangen und halten sie in der Hölle in Ketten, um ihnen die Lebensenergie abzusaugen. Die Gefangenen altern und sterben dabei nicht und liefern den Dämonen ständig Energie, mit der sie Portale öffnen und offen halten. Verschleppt werden Menschen, die beim Fall einer Linie nicht evakuiert sind, Menschen hinter einem offenen Durchbruch und ein Teil der Truppen, die beim Fall einer Linie verloren gehen (entschieden am 11. Dezember 2026).
@@ -496,4 +496,3 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - Erzählen die Welten in Version 1 dieselbe feste Story oder je eine eigene? Vorschlag: dieselbe, denn jede eigene Story vervielfacht den Inhalt.
 - Name und Vergangenheit des Helden. Das Aussehen ist vorgegeben (Abschnitt 6).
 - Senken Geister den Rückhalt der Kirche? Entschieden wird das mit dem Ausbau der Kirche (Umsetzungsplan, Teil 4e, Punkt 2).
-- Offene Story-Frage: ob die Stimme beim Finden hilft, siehe [story.md](story.md), Abschnitt 16.

@@ -12,7 +12,7 @@
 - Das Spiel ist sehr schwer. Entscheidungen dürfen schwer wiegen, bis zur verlorenen Welt. Der Spieler lernt mit jeder Welt, welche Taktik trägt.
 - Mit jeder Welt kommt der Held tiefer, vor allem durch die Account-Stufe. Sie hat keine Obergrenze, macht ihn zu Beginn einer Welt nur wenig stärker und lässt ihn je Stufe einen Anteil mehr Energie sammeln. Dieser Zuschlag wird mit jeder Stufe kleiner, fällt aber nie unter einen Mindestwert. Die Zuschläge addieren sich, denn weil sich jedes Stockwerk gleich spielt, wirkt der Zuschlag als Tempo und vervielfacht die Stockwerke je Welt. Jede Stufe kostet gleich viel Account-Erfahrung, und die entsteht aus Meilensteinen, nicht aus der Energie ([Spielkonzept](spielkonzept.md), Abschnitt 7).
 - Die Räume hinter den Ausgängen zeigen ihre Funde und grob die Stärke ihrer Gegner, nicht deren Mischung. Die Stärke zeigen sie als Gefahr, gemessen an der Augenhöhe des Helden, ebenso das Schild am Abstieg. Das ändert T46.
-- Weiter entfernte Räume zeigt die Aufklärung, und zwar nur Räume mit wichtigen Funden, etwa einem Kameraden, guter Ausrüstung oder vielen Gefangenen. Sie kommt aus zwei Quellen: aus der Höllensicht des Helden und aus Hinweisen der Befreiten. Hilft später auch die Stimme beim Finden, zeigt sie nur Siegel und Artefakte, nie Gefangene oder Kameraden.
+- Weiter entfernte Räume zeigt die Aufklärung, und zwar nur Räume mit wichtigen Funden, etwa einem Kameraden, guter Ausrüstung oder vielen Gefangenen. Sie kommt aus zwei Quellen: aus der Höllensicht des Helden und aus Hinweisen der Befreiten. Später hilft auch die Stimme beim Finden, aber nur bei großen Dingen gegen den Fürsten wie Siegeln und Artefakten, nie bei gewöhnlichen Gegenständen, Gefangenen oder Kameraden.
 - Jedes Attribut wirkt im Kampf und in der Hölle: Stärke auf die Schläge und die Tragkraft, Zähigkeit auf das Leben und die Heilung nach jedem Raum und jeder Welle, Macht auf die Zauber und die Höllensicht.
 - Die Höllensicht wächst nicht linear mit der Macht und hängt am Stockwerk: Ihre Schwellen sind Anteile der Punkte, die ein Held auf Augenhöhe dort hat.
 - Die Hölle ist weltenübergreifend, aber riesig groß. Unter jeder Welt liegt ein eigenes Gebiet, nach unten laufen die Gebiete zusammen, und ganz unten wartet der Fürst. Jede Welt beginnt in einem neuen Gebiet bei Stockwerk 1. Innerhalb einer Welt bleibt ihr Gebiet bestehen, in die nächste nimmt der Held nichts davon mit: Ein zerstörtes Siegel zählt nur in seiner Welt. Über die Welten zählen nur Rekorde, die Account-Stufe und die Stufe, die der Held für den Fürsten erreicht hat. Die Hölle wird nicht beim Start der Welt berechnet.
@@ -188,7 +188,7 @@ Die Hölle wird nicht beim Start der Welt berechnet. Es zählen nur die Stockwer
 - Hinweise zeigen ins Stockwerk des Helden. Ein Hinweis auf einen Kameraden in einem tieferen Stockwerk erscheint erst nach dem Abstieg auf der Karte, wird aber vorher angekündigt.
 - Ein Hinweis bleibt, bis der Raum geräumt ist.
 - Später kommt das Lauschen am Thron als Quelle dazu (Teil 4e).
-- Hilft später auch die Stimme beim Finden, zeigt sie nur Siegel und Artefakte, also was ihrem Herrn gegen den Fürsten dient, nie Gefangene oder Kameraden (Spielkonzept, Abschnitt 4). Vorschlag: Ihre Hinweise zählen zu den höchstens drei offenen.
+- Später hilft auch die Stimme beim Finden, aber nur bei großen Dingen, die ihrem Herrn gegen den Fürsten dienen, etwa Siegeln und Artefakten, nie bei gewöhnlichen Gegenständen, Gefangenen oder Kameraden (Spielkonzept, Abschnitt 4). Vorschlag: Ihre Hinweise zählen zu den höchstens drei offenen.
 
 ### Paket 8: Ansicht der Höllenkarte
 
@@ -377,7 +377,7 @@ Nach allen Schritten spielt der Inhaber mindestens eine Welt:
 
 ## Offene Fragen
 
-Keine. Offen ist nur eine Frage der Story: ob die Stimme beim Finden hilft. Sie steht in der [Story](story.md) und im [Spielkonzept](spielkonzept.md), Abschnitt 12, und ändert an diesem Plan nichts.
+Keine.
 
 ## Prüfungen
 
