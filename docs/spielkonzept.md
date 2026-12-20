@@ -302,7 +302,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Die Account-Stufe hat keine Obergrenze (entschieden am 19. Dezember 2026). Das ist ein Kern des Spiels: Die Macht des Helden ist unbegrenzt, aber extrem schwer zu erreichen. Erweiterungen sollen die Story später fortführen und den Helden noch mächtiger machen.
   - Den Bonus auf die Energie bringt jede Stufe, eine Freischaltung nur manche, vorerst jede vierte.
   - Der Zuschlag flacht ab, fällt aber nie unter einen Mindestwert, sonst hätte die Macht eine Grenze. Jede Stufe kostet gleich viel Account-Erfahrung, abflachen soll nur der Zuschlag.
-  - Platzhalter: Stufe 1 bringt 30 % mehr Energie, jede weitere 97 % des vorigen Zuschlags, nie weniger als 2 %. Damit reicht die Account-Stufe nach rund 55 Welten für den Fürsten in Stockwerk 21, danach kommt der Held langsamer, aber ohne Ende weiter.
+  - Platzhalter: Stufe 1 bringt 30 % mehr Energie, jede weitere 97 % des vorigen Zuschlags, nie weniger als 2 %. Weil sich jedes Stockwerk gleich spielt, wirkt der Zuschlag als Tempo und vervielfacht die Stockwerke je Welt. Offen ist, ob sich die Zuschläge addieren oder aufeinander aufbauen ([Plan für Teil 4c](plan-teil-4c.md), Frage 1). Addiert reicht die Account-Stufe nach rund 75 Welten für den Fürsten in Stockwerk 21, danach kommt der Held langsamer, aber ohne Ende weiter. Aufbauend reichte sie schon nach rund 11 Welten.
 - Die Account-Erfahrung entsteht aus Meilensteinen, etwa gehaltenen Linien, geschlossenen Portalen, erreichten Story-Phasen und befreiten Kameraden. Überlebte Tage und Gerettete zählen mit. Aus der Energie entsteht sie nicht, sonst nährte der Bonus der Account-Stufe auf die Energie sich selbst (entschieden am 18. und 19. Dezember 2026).
 
 *Zeit*
