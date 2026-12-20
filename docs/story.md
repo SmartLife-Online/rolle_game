@@ -37,7 +37,7 @@ Diese Energie kann zum Betrieb mächtiger Rüstungen, Waffen oder Verteidigungsa
 
 > **Grundidee: Die Waffen der Hölle gegen die Hölle selbst richten.**
 
-### Offene Herkunft
+### Herkunft
 
 **A – kirchlicher Orden:** ursprünglich von der Kirche geschaffen; der Konflikt entsteht durch den zunehmenden Einsatz dämonischer Kräfte.
 
@@ -45,7 +45,7 @@ Diese Energie kann zum Betrieb mächtiger Rüstungen, Waffen oder Verteidigungsa
 
 Aktuell wirkt **Variante B besonders interessant**.
 
-*Vorschlag vom 20. Dezember 2026:* Der Name entscheidet die Herkunft fast schon, denn einen Schimpfnamen gibt die Kirche Ketzern, nicht ihrem eigenen Orden. Möglich ist ein Weg von A nach B: Die Kirche schuf den Orden, verstieß ihn, als er die Kräfte der Hölle zu nutzen begann, und nannte ihn erst dann Hellbound. Das erklärt Ränge und Drill wie in einem Heer, und die Kirche trägt eine Schuld, die sie verschweigt. Sie braucht die Hellbound weiter und verachtet sie zugleich, wie später den Helden (Abschnitt 10). *Vorschlag:* der Weg von A nach B.
+*Vorschlag vom 20. Dezember 2026:* Der Name entscheidet die Herkunft fast schon, denn einen Schimpfnamen gibt die Kirche Ketzern, nicht ihrem eigenen Orden. Möglich ist ein Weg von A nach B: Die Kirche schuf den Orden, verstieß ihn, als er die Kräfte der Hölle zu nutzen begann, und nannte ihn erst dann Hellbound. Das erklärt Ränge und Drill wie in einem Heer, und die Kirche trägt eine Schuld, die sie verschweigt. Sie braucht die Hellbound weiter und verachtet sie zugleich, wie später den Helden (Abschnitt 10). *Vorschlag:* der Weg von A nach B. *Entschieden am selben Tag:* der Weg von A nach B.
 
 ## 3. Der Protagonist
 
