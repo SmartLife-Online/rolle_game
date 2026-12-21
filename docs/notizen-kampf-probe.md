@@ -527,3 +527,13 @@ Der Inhaber hat die Todesanimation mit feiner Glut aus B2 freigegeben. Der kurze
 ## 21. Dezember 2026, Zusammenspiel der Dämonen
 
 Die Sprungbahn des Imps hebt sich von beiden Druckwellen ab, die Ladefront und der Strahl des Hexers bleiben an der Kreuzung durchgehend sichtbar. Beim Ritual ist der blasse Teil der Ziellinie kurz schwer zu sehen, wenn er genau auf der Sprungbahn liegt. Die Kampfwerte blieben gleich.
+
+## 21. Dezember 2026, Sprungwarnung des Imps
+
+Die roten Bahnränder und die helle Spitze bleiben beim Rundumschlag zwischen zwei Hexerlinien erkennbar. Ein Brecher verdeckt kurz einen Abschnitt, die Sprungrichtung bleibt lesbar. Warnzeit, Treffer und Kampfwerte sind unverändert.
+
+## 22. Dezember 2026, Abnahme der Kampfeffekte
+
+Der Inhaber hat alle 13 Kampfeffekte des Helden und die verbesserte Sprungwarnung des Imps abgenommen.
+
+Bei sieben Gegnern stieg die GPU-Zeit je Bild mit den neuen Heldeneffekten auf der Radeon RX 5500 XT im Median von 3,54 auf 3,63 ms und im 95. Perzentil von 7,27 auf 7,67 ms. Gemessen wurden je 420 Bilder ohne Filmaufnahme. Bei der Impwarnung blieb der Kampfablauf in allen 2.198 Bildern gleich. Nur die 392 Bilder mit aktiver Warnung änderten sich. Der Ton blieb bytegleich.

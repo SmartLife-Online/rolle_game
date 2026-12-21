@@ -41,27 +41,29 @@ void fragment() {
 		// In -Z: zwei Schrammen begrenzen die ganze Bahn ab dem ersten Bild.
 		float weg = 1.0 - UV.y;
 		float x = abs(p.x);
-		float bahn = x - 0.889 + 0.063 * (n - 0.5);
-		float rand = linie(bahn, 0.089);
+		float bahn = x - 0.848 + 0.063 * (n - 0.5);
+		float rand = linie(bahn, 0.092);
 		float strom = rauschen(vec2(p.x * 17.0, weg * 5.0 - 5.7 * t));
 		float spur = smoothstep(0.37, 0.88, strom) * (0.25 + 0.75 * x);
 		float pfeil = weg + x * 0.085;
 		float spitze = linie(pfeil - 0.986, 0.019) + linie(pfeil - 0.929, 0.011);
-		float front = linie(pfeil - mix(0.085, 0.987, t), 0.042);
+		float abstand = pfeil - mix(0.085, 0.987, t);
+		float front = linie(abstand, 0.042);
 		float voll = 1.0 - smoothstep(t - 0.09, t + 0.01, weg);
 		float zug = linie(fract(3.0 * pfeil - t * 1.4) - 0.55, 0.14);
-		float kraft = rand * (0.56 + 0.55 * voll) + spur * (0.19 + voll) + spitze * 0.81 + front + zug * 0.24;
-		licht = schwarz + vec3(1.37, 0.034, 0.004) * kraft + kern * (front + spitze * t + rand * pow(t, 3.0)) * 0.74;
-		a = (0.37 + kraft * 0.78) * smoothstep(0.0, 0.03, weg) * (1.0 - smoothstep(0.95, 1.0, x));
-		if (kontrast > 0.0) {
-			// Die noch aktive Spur bekommt einen dunklen Saum auf der Feuerwelle.
-			float russ = linie(bahn, 0.35) + linie(pfeil - mix(0.085, 0.987, t), 0.084);
-			float kante = clamp(russ - rand - front, 0.0, 1.0);
-			licht = mix(licht, schwarz, kante * 0.91 * kontrast);
-			licht += vec3(0.78, 0.08, 0.009) * (rand + front) * kontrast;
-			float deckung = max(0.79 + 0.12 * n, 0.98 * russ);
-			a = max(a, kontrast * deckung * smoothstep(0.0, 0.03, weg) * (1.0 - smoothstep(0.95, 1.0, x)));
-		}
+		// Ein schmaler Kohlesaum trennt die Glut vom hellen Rundumschlag.
+		// Nur über einer Bodenwelle verdichtet sich auch die offene Mitte.
+		float saum = max(1.0 - smoothstep(0.118, 0.19, abs(bahn)),
+				1.0 - smoothstep(0.053, 0.074, abs(abstand)));
+		float faser = spur * (0.19 + voll) + zug * 0.24;
+		vec3 rot = vec3(1.65, 0.019, 0.014);
+		licht = (schwarz + rot * faser) * (1.0 - 0.92 * saum);
+		licht += rot * (rand * (0.68 + 0.64 * voll) + spitze * 0.78 + front);
+		licht += kern * (spitze * t + rand * pow(t, 3.0) * 0.21);
+		// Der helle Grat läuft in der roten Spitze, der Rand bleibt dunkel.
+		licht += vec3(2.2, 1.05, 0.49) * linie(abstand, 0.022);
+		a = max(0.37 + 0.78 * (faser + spitze), max(saum, kontrast * (0.79 + 0.12 * n)));
+		a *= smoothstep(0.0, 0.03, weg) * (1.0 - smoothstep(0.96, 1.0, x));
 	} else if (form == 5 || form == 6) {
 		// Eine schmale Verwerfung öffnet sich. Die violette Naht folgt dem Ritualkreis.
 		bool ritual = form == 6;
