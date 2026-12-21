@@ -7,7 +7,7 @@ Teile, etwa 4a. Phase 0 sammelt Arbeitsweise und Werkzeuge.
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
 für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
-aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T49 für den Hexer entstand am 10. Dezember 2026 auf Wunsch des Inhabers, ebenso T50 bis T52 für seine Figur, seine Animationen und den Effekt seines Zaubers. T53 entstand am 10. Dezember 2026 aus dem Urteil des Inhabers in T51. T54 bis T71 für Stufe A von Teil 4d entstanden am 11. Dezember 2026 aus dem [Plan für Teil 4d](../docs/plan-teil-4d.md). T90 bis T101 für Stufe B entstanden am 14. Dezember 2026 nach der Entscheidung in T70.
+aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T49 für den Hexer entstand am 10. Dezember 2026 auf Wunsch des Inhabers, ebenso T50 bis T52 für seine Figur, seine Animationen und den Effekt seines Zaubers. T53 entstand am 10. Dezember 2026 aus dem Urteil des Inhabers in T51. T54 bis T71 für Stufe A von Teil 4d entstanden am 11. Dezember 2026 aus dem [Plan für Teil 4d](../docs/plan-teil-4d.md). T90 bis T101 für Stufe B entstanden am 14. Dezember 2026 nach der Entscheidung in T70. T102 bis T112 für den Kern von Teil 4c entstanden am 21. Dezember 2026 aus dem [Plan für Teil 4c](../docs/plan-teil-4c.md).
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -116,6 +116,17 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 |---|---|---|---|---|
 | [T46](T46.md) | Räume der Hölle verbergen ihren Inhalt | 4c | P1 | done |
 | [T48](T48.md) | Verstärkung nach Zeit in der Hölle | 4c | P1 | done |
+| [T102](T102.md) | Ein Tag je Einsatz und offener Tag am Thron | 4c | P1 | todo |
+| [T103](T103.md) | Stockwerke mit Wächter und Abstieg | 4c | P1 | todo |
+| [T104](T104.md) | Maßstab des Helden und Schalter für Tests | 4c | P1 | todo |
+| [T105](T105.md) | Verteidigung und Strategie-Teil im Maßstab | 4c | P1 | todo |
+| [T106](T106.md) | Sicht auf die Nachbarräume und Ritual im Maßstab | 4c | P1 | todo |
+| [T107](T107.md) | Bleibender Zustand der Räume | 4c | P1 | todo |
+| [T108](T108.md) | Pforte als zweiter Einstieg | 4c | P1 | todo |
+| [T109](T109.md) | Höllenkarte und Messwerte des Kerns | 4c | P1 | todo |
+| [T110](T110.md) | Front für den Kern einstellen | 4c | P1 | todo |
+| [T111](T111.md) | Kern von Teil 4c abnehmen | 4c | P1 | todo |
+| [T112](T112.md) | Überschlagsrechnung für Teil 4c | 4c | P1 | todo |
 
 ## Übersicht Phase 4d: Einheiten, Karte und Befestigungen
 
@@ -202,6 +213,11 @@ T90 ──► T95                       T92 + T95 ──► T97
 T91 ──► T96                       T93 + T95 ──► T98
 T94 ──► T99                       T95 + T96 + T97 + T98 + T99 ──► T100 ──► T101
 
+T102 ──► T103 ──► T104 ──┬──► T105
+                         └──► T106 ──► T107 ──► T108 ──► T109
+
+T105 + T107 ──► T110              T109 + T110 ──► T111 ──► T112
+
 T03
 T13
 T04 ──► T12 ──► T05
@@ -219,6 +235,7 @@ T46 folgt auf T44, weil die Schilder seither die Währung nennen. T47 und T48 fo
 T49 folgt auf T48, weil Hexer auch in den Räumen der Hölle stehen und mit der Verstärkung kommen. T51 folgt auf T50, weil Clips an der Figur gemessen werden. T52 hängt nur an T49 und kann neben T50 laufen. T53 hängt ebenfalls nur an T49.
 In Stufe A von Teil 4d laufen T54 bis T61 nacheinander. T62 kann ab T55 parallel laufen. T63 wartet auf den Messpunkt in T58, weil eine einfachere Front die Befehle ändern würde. T64 und T65 bauen auf der Karte auf. T69 prüft die Bilder mit den Siedlungen aus T66 und dem Offizier aus T68. T70 beurteilt den gesamten Kern. Erst danach eicht T71 die Zielwerte. Die Tickets für Stufe B folgen der Entscheidung in T70.
 In Stufe B folgen T90 bis T94 auf T71 und messen jeweils am Vorgänger. Die Beschwörung ist entschieden ([Frage 3](../docs/plan-teil-4d.md#offene-fragen)). Für die Legende gilt der zweitägige Schutz nach Frage 4. T95 bis T99 bringen jeweils ein fertiges Modellpaket ins Spiel. T97 und T98 brauchen dazu die Siedlungen der Kirche aus T95. T100 prüft die Bilder aller neuen Marken, T101 nimmt Teil 4d ab.
+Im Kern von Teil 4c laufen T102 bis T104 nacheinander, denn der Tagesablauf, die Stockwerke und der Maßstab des Helden tragen alles Weitere. T105 und T106 bauen auf dem Maßstab auf und können nebeneinander laufen. T107 bis T109 folgen auf T106 nacheinander. T110 stellt die Front ein, wenn Verteidigung und Gefangene im neuen Maßstab stehen. Der Inhaber spielt erst in T111, deshalb zählt die Reihenfolge davor nur für die Arbeit. T112 rechnet mit den Messwerten aus T111. Die Tickets für die Schritte nach dem Kern folgen der Entscheidung in T111.
 
 ## Prüfungen für Stufe A von Teil 4d
 
@@ -240,3 +257,15 @@ Für T90 bis T94 gelten die Prüfungen für Stufe A mit den folgenden Änderunge
 - **Ansichten** – T95 bis T99 zeigen Werte, Angebot und Meldungen der Welt. Den betreffenden Bericht oder Auftrag auch nach Laden prüfen. Ändert sich `sim/`, zusätzlich den Test des Zahlenmodells und die kurze Simulation ausführen.
 - **Bildmarken** – T95 bis T99 erweitern in `tests/test_strategie.gd` den gemeinsamen Test `_teste_marken()` um die neuen Marken und prüfen deren Einsatz in der jeweiligen Ansicht. Leere Pfade liefern Grundformen ohne Fehlermeldung. Fehlt eine eingetragene Datei, nennt die Meldung den Pfad und die Marke bleibt benutzbar. Karte und Tests laufen ohne lokale Assets. T100 prüft die Darstellung in `_teste_markenprobe()`.
 - **Abnahme** – T101 darf vollständig dokumentierte Messläufe aus T94 übernehmen, wenn der ausgeführte Simulationscode einschließlich der Zufallsfolge, die Werte, die Auswertung, die Aufrufparameter und die Godot-Version nachweislich unverändert sind. Dabei auch Änderungen in `sim/` aus T99 prüfen. Ein gleicher Kurzlauf genügt nicht. Bei Abweichung oder fehlendem Nachweis Voll- und Vergleichsläufe für alle drei Seeds und Frontvarianten wiederholen. Die Pflichtläufe nach `AGENTS.md` bleiben bestehen.
+
+## Prüfungen für den Kern von Teil 4c
+
+Gelten für T102 bis T110 (Plan 4c, Reihenfolge).
+
+- **Schalter** – Die Regeln des Kerns stehen hinter einem Wert in `sim/sim_werte.gd`. Das Spiel und seine Tests laufen mit ihm, `tests/test_sim.gd` und `sim/lauf.gd` ohne ihn, ein Lauf mit ihm über `--setze`. Die alten Regeln bekommen nichts Neues. Jedes Ticket nennt unter „Umsetzungshinweise“, was es hinter den Schalter stellt und welche Tests mit welcher Stellung laufen. Das Zahlenmodell bildet die Hölle des Kerns noch nicht nach (Plan 4c, Balance und Zahlenmodell). Ein Lauf mit Schalter muss durchlaufen, aussagekräftig ist er nur ohne Helden, mit der Strategie „untätig“ (T110).
+- **Regression** – Ohne Schalter bleibt die Ausgabe der Simulation kurz bytegleich mit dem Vorgänger. Prüfungen, die nur ohne Schalter gelten, laufen ohne ihn weiter.
+- **Spielstand** – Ein Ticket, das den Spielstand erweitert, hebt seine Version. Einen Stand mit anderer Version lehnt das Spiel mit Meldung ab, kein Ticket zieht alte Stände um. Ein geladener Stand entwickelt sich wie ein durchgehend gespielter. Ungültige Werte oder Verweise lehnt das Spiel mit Meldung ab.
+- **Werte** – Neue Spielwerte stehen zentral in `sim/sim_werte.gd` oder `kampf_probe/kampf_werte.gd` und werden mit Meldung samt Wert geprüft. Die Platzhalter aus Plan 4c sind Startwerte.
+- **Grenzen im Code** – Prüfungen, die heute Grenzen setzen, ändert das Ticket mit seiner Regel, etwa höchstens einen Offizier je Einsatz, acht Güten der Gegenstände, einen Imp in jedem Raum der ersten Reihe und eine Karte mit Reihen ohne Ende.
+- **Assets** – Das Spiel läuft auch ohne Assets, wie bisher mit Grundformen.
+- **Prüfung** – Vor jedem Commit Skriptprüfung und `--quit-after 300`, dazu die Tests, die das Ticket nennt. Ändern sich Regeln oder Werte in `sim/`, zusätzlich der Test des Zahlenmodells und die Simulation kurz. Der Inhaber spielt erst in T111, die Tickets davor brauchen kein Spiel des Inhabers.
