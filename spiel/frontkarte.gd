@@ -334,7 +334,7 @@ func _geister_in(ort: String) -> int:
 	return anzahl
 
 
-## Die Legende, die hier steht, als Marke mit ihrem Namen. Am Thron wartet sie auf ihren Befehl.
+## Marke des Kameraden am Standort. Am Thron wartet er auf seinen Befehl.
 func _legendenmarke(stand: HBoxContainer, ort: String) -> void:
 	var legende: Front.Legende = _welt.front.legende
 	if not _welt.werte.legenden or not legende.steht_in(ort):
@@ -345,7 +345,7 @@ func _legendenmarke(stand: HBoxContainer, ort: String) -> void:
 	knopf.text = legende.name
 	knopf.add_theme_constant_override("icon_max_width", 22)
 	knopf.add_theme_font_size_override("font_size", 16)
-	knopf.tooltip_text = "%s · Legende · %s" % [legende.name, "wartet am Thron auf ihren Befehl" if ort == SimWerte.BASIS
+	knopf.tooltip_text = "%s · Legende · %s" % [legende.name, "wartet am Thron auf seinen Befehl" if ort == SimWerte.BASIS
 			else "kämpft in %s mit %s Stärke und hält hier einen Durchbruch %d Tage auf" % [
 			ort, String.num(_welt.werte.legenden_staerke).trim_suffix(".0").replace(".", ","), SimWerte.SCHUTZTAGE]]
 	knopf.pressed.connect(legende_gewaehlt.emit.bind(legende))

@@ -15,7 +15,7 @@ var _spieler: Array[AudioStreamPlayer] = []
 var _naechster: int = 0
 var _werte: KampfWerte
 var _rng: RandomNumberGenerator
-var _hexer_rng := RandomNumberGenerator.new()
+var _klang_rng := RandomNumberGenerator.new()
 var _naechste_stimme: int = 0
 var _klang_schritt: int = -1
 var _spieler_im_schritt: Dictionary[String, AudioStreamPlayer] = {}
@@ -24,8 +24,8 @@ var _spieler_im_schritt: Dictionary[String, AudioStreamPlayer] = {}
 func _init(werte: KampfWerte, rng: RandomNumberGenerator) -> void:
 	_werte = werte
 	_rng = rng
-	_hexer_rng.seed = rng.seed
-	_naechste_stimme = _hexer_rng.randi_range(0, WIRKEN.size() - 1)
+	_klang_rng.seed = rng.seed
+	_naechste_stimme = _klang_rng.randi_range(0, WIRKEN.size() - 1)
 	name = "Geraeusche"
 
 
@@ -36,6 +36,7 @@ func _ready() -> void:
 		"schlag": _erzeuge_schlag(),
 		"treffer": _erzeuge_treffer(),
 		"schwer": _erzeuge_schwer(),
+		"schild": _erzeuge_schild(),
 		"ausweichen": _erzeuge_ausweichen(),
 		"ankuendigung": _erzeuge_ankuendigung(),
 		"zauber_entladen": _erzeuge_zauber_entladen(),
@@ -44,6 +45,9 @@ func _ready() -> void:
 	var wirken := _erzeuge_zauber_wirken(maxf(0.1, _werte.hexer_wirkzeit) * Gegner.WIRKEN_TON_BIS)
 	for stimme: String in WIRKEN:
 		proben[stimme] = wirken
+	proben["zauber_einschlag"] = proben["schwer"]
+	proben["imp_hieb"] = proben["schlag"]
+	proben["imp_tod"] = proben["schwer"]
 	proben["hexer_abprall"] = proben["treffer"]
 	proben["hexer_hieb"] = proben["schlag"]
 	proben["hexer_schmerz"] = proben["ankuendigung"]
@@ -74,8 +78,8 @@ func spiele(name_klang: String, tonhoehe: float = 1.0, lauter_db: float = 0.0) -
 		push_error("Unbekanntes Geräusch: %s" % name_klang)
 		return
 	# Neue Akzente dürfen die Würfe für Gegner und Wellen nicht verschieben.
-	var zusatz: bool = name_klang.begins_with("hexer_")
-	var zufall: RandomNumberGenerator = _hexer_rng if zusatz else _rng
+	var zusatz: bool = name_klang.begins_with("hexer_") or name_klang.begins_with("imp_")
+	var zufall: RandomNumberGenerator = _klang_rng if zusatz or name_klang == "schild" else _rng
 	var tempo: float = tonhoehe * zufall.randf_range(0.94, 1.06)
 	var pegel: float = _werte.lautstaerke_db + lauter_db
 	var spieler: AudioStreamPlayer = _spieler[_naechster]
@@ -132,6 +136,18 @@ func _rauschen(anzahl: int, seed_wert: int) -> PackedFloat32Array:
 	proben.resize(anzahl)
 	for i in anzahl:
 		proben[i] = zufall.randf_range(-1.0, 1.0)
+	return proben
+
+
+## Kurzer Anschlag und unterschiedlich schnell ausklingende Teiltöne der Platte.
+func _erzeuge_schild() -> PackedFloat32Array:
+	var proben := _rauschen(roundi(ABTASTRATE * 0.46), 168406)
+	for i: int in proben.size():
+		var t: float = float(i) / ABTASTRATE
+		var anschlag: float = (0.32 * proben[i] + 0.38 * sin(TAU * 205.0 * t)) * exp(-95.0 * t)
+		var klang: float = 0.29 * sin(TAU * 864.0 * t) + 0.17 * sin(TAU * 1397.0 * t)
+		var rand: float = 0.19 * sin(TAU * 2461.0 * t) + 0.12 * sin(TAU * 3679.0 * t)
+		proben[i] = anschlag + klang * exp(-12.0 * t) + rand * exp(-24.0 * t)
 	return proben
 
 

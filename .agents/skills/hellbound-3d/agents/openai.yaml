@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hellbound 3D"
+  short_description: "3D-Modelle erstellen, kritisch prüfen und nachbessern"
+  default_prompt: "Nutze $hellbound-3d für das beschriebene Modell. Lass einen unabhängigen Reviewer die Ansichten prüfen, bessere es selbstständig nach und zeige mir die beste geprüfte Fassung."

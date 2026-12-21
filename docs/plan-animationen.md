@@ -30,16 +30,21 @@
 
 ## Ausgangslage
 
-- **Figuren:** Held, Imp, Brecher, Hexer und Glutwächter. Alle beruhen auf Modellen aus Tripo und sind lokal überarbeitet ([Quellen](../assets/QUELLEN.md)). Gefangene, Offiziere und Kameraden stehen in den Räumen der Hölle als Grundformen in Ketten.
+- **Figuren:** Held, Imp, Brecher, Hexer, Glutwächter, Gefangener, Offizier, Alvar, Soldat und Bogenschütze. Alle beruhen auf Modellen aus Tripo und sind lokal überarbeitet ([Quellen](../assets/QUELLEN.md)). Im Hölleneinsatz kniet ein Gefangener pro Gruppe in Ketten und atmet mit `InKetten_loop`. Der Geisteroffizier hebt und senkt den Kopf und bewegt den Mantel mit `Geisterwacht_loop`. Alvar steht am gegabelten Kettenpfahl neben seinem Flügelschwert. Bei `Seelenwacht_loop` hebt und senkt er den Kopf, sein Geistermantel bewegt sich mit. Alle drei Schleifen dauern vier Sekunden und laufen bis zur Befreiung.
+- Im Verteidigungseinsatz steht je Soldatentrupp vor Ort ein Paar auf den Seitenmauern, höchstens vier Soldaten. Von der Reserve zählen nur die beim Durchbruch berechtigten Trupps. Die Wachen wechseln zeitversetzt zwischen Stand und Schildabwehr und haben keine eigene Trefferprüfung.
+- Die Bogenschützen stehen ebenfalls paarweise auf den Seitenmauern, höchstens vier Figuren. Sobald Gegner aktiv sind, wechseln sie im festen Fünfsekundentakt von `Wache` zu `Salve`. Sie heben den Bogen leicht versetzt, ziehen bis zur Wange und lösen gemeinsam. Nach dem Öffnen der Finger schwingt der Zugarm zurück. Jeder Schütze legt in seinem eigenen Tempo aus dem Rückenköcher nach. Der Marker `Schuss` übergibt den Pfeil an den Kampf. Die Flugbahn bleibt nach dem Lösen fest. Säulen fangen Pfeile ab, der Held bleibt verschont.
 - **Geplante Dämonen:** Der [Plan für Teil 4d](plan-teil-4d.md) sieht an der Front Flugdämon, Belagerungsdämon und Beschwörer vor, so die Arbeitsnamen. Bis sie eigene Figuren haben, zeigt der Verteidigungseinsatz sie mit den Figuren von Imp, Brecher und Hexer.
 - **Bewegungen:** aus der Universal Animation Library 1 und 2 von Quaternius (CC0), ein Clip aus Mixamo und eigene Zusammenstellungen aus der Bibliothek wie die Clips des Imps aus T83. Bodenschlag und Sprungangriff als Bewegung aus Text in Tripo sind verworfen (T18).
 - **Einbau:** `werkzeuge/figuren_einrichten.gd` richtet jede Datei für das Humanoid-Profil von Godot ein. So läuft jeder Clip auf jeder menschenähnlichen Figur. `kampf_probe/kampf_werte.gd` legt je Figur fest, welcher Clip welche Rolle spielt, etwa stehen, laufen, ankündigen, hieb, treffer und tod. Die Clips spielen auf der Stelle, die Bewegung kommt aus dem Code. Ein Abspieltempo je Clip legt den Treffer auf die Zeit aus den Kampfwerten.
+- **Held:** Die Nachhut hat 16 Rollen. Zu den 14 bisherigen Bewegungen aus den beiden Bibliotheken von Quaternius kommen Blocken und Konter auf Grundlage von `Idle`. `HeldAnimation` passt das Lauftempo des Clips an den Weg an, hält die Deckung beim Laden und stimmt die Schwertbewegungen auf die Trefferzeiten ab. Die linke Faust hält den Griff von „Glutwacht“. Schulter und Ellbogen führen den Schild beim Laufen mit den Schritten, beim Rückhandschwung aus der Schwertbahn und beim Rollen seitlich am Knie vorbei. Im Schildstand setzt der Held auch seitlich und rückwärts um. Beim Block gibt die Schulter nach, bei der Parade lenkt die Kante den Angriff nach außen. Der Konter ist ein kurzer Schwertstoß mit einem Ausfallschritt.
+- **Imp:** `ImpAnimation` verbindet die vier Clips aus T83 mit einem tiefen Lauf auf Basis von `Sprint` und zwei Klauenhieben auf Basis von `Zombie_Scratch`. Der Imp richtet den Ausfallschritt beim Ausholen auf den Knieschutz des Helden aus. Die linke Klaue schwingt mit, die Füße setzen beim Abbremsen und Landen versetzt auf.
+- **Brecher:** Der Steingolem hat eigene Clips für Atmung, Lauf, Hieb, Folgehieb, Deckung und Aufrichten. Die Übergänge steuert `BrecherAnimation`.
+- **Hexer:** `HexerAnimation` verbindet die Schritte mit der Zaubergeste. Die linke Hand hält den Strahl bis zum Verblassen. Nach dem Gegenhieb setzt der Hexer mit Blick zum Helden zurück.
+- **Glutwächter:** `GlutwaechterAnimation` richtet die Füße schon beim Aufstellen für den ersten Schritt aus. Beim Gehen verlagert er das Gewicht von Fuß zu Fuß. Die Schultern drehen gegen das Becken, die Schwingen federn nach. Den Bodenschlag fängt er auf beiden Klauen ab und drückt sich über die rechte hoch. Beim Hieb leitet die Schulter den Schlag ein. Zwischen den Hieben setzt er mit kürzeren Schritten nach. Beim Tod geben die Beine nach und der Panzer zerfällt entlang glühender Risse. Trifft ihn der tödliche Schlag direkt nach dem Bodenschlag, bleiben beide Klauen am Boden und die Brust sinkt zwischen die Arme.
 - **Was nicht passt:**
-  - Brecher und Hexer stehen und laufen mit den Clips eines Menschen, der Imp läuft mit `Sprint`.
   - Imp, Brecher und Hexer sterben alle mit `Hit_Knockback`, fast dreimal so schnell abgespielt.
-  - Alle Dämonen schlagen mit `Zombie_Scratch` und reagieren auf Treffer mit `Hit_Chest`.
+  - Hexer und Glutwächter schlagen mit `Zombie_Scratch`. Alle vier Dämonen reagieren auf Treffer mit `Hit_Chest`.
   - Der Bodenschlag des Brechers ist ein Zauber aus Mixamo. Dateien aus Mixamo dürfen nicht weitergegeben werden.
-  - Der Glutwächter nutzt die Clips des Brechers, dazu eine eigene Bewegung seiner Schwingen.
 - **Karte und Basis:** Die Karte der Front ist zweidimensional, mit Bildern als Marken und ohne Zoom. Eine Basis in 3D gibt es nicht.
 
 ## Vorgaben für jede Animation
@@ -67,17 +72,16 @@
 | Stufe | Figur | Rollen | Warum |
 |---|---|---|---|
 | 1, Probe | Brecher | Bodenschlag (ankündigen) | Strengste Zeit, ersetzt den Clip aus Mixamo, gilt auch für den Glutwächter |
-| 2 | Brecher mit Glutwächter, dann Imp, dann Hexer | tod, hieb, treffer, laufen, bei Brecher und Hexer auch stehen | Sieht der Spieler in jedem Raum, heute Clips eines Menschen und bei allen gleich |
-| 3 | Gefangene | stehen oder knien in Ketten, als Schleife | Ersetzt die Grundform, mit dem Modell zusammen |
-| 3 | Offizier, Kameraden | stehen in Ketten, als Schleife | Wie oben, als Geist |
-| 4 | Soldaten | stehen, abwehren als Schleife | Figuren am Durchbruch |
+| 2 | Brecher mit Glutwächter, dann Imp, dann Hexer | tod und treffer, bei Glutwächter und Hexer auch hieb, laufen und stehen | Sieht der Spieler in jedem Raum |
+| 3 | Die beiden weiteren Kameraden | stehen in Ketten, als Schleife | Eigene Haltung und Bewegung für jeden der beiden Geister |
+| 4 | Soldaten | Stand und Abwehr in `Soldat_Wache_Abwehr` | Am Durchbruch eingebaut |
 | 4 | Bogenschützen | stehen, spannen und schießen | Salven von der Mauer |
 | 5 | Flugdämon, Belagerungsdämon, Beschwörer | Modell und alle Rollen | An der Front geplant, heute mit fremden Figuren |
 | später | Held | Rückkehr-Ritual, Befreien, Besteigen des Throns | Prolog und Hölle |
 | später | Kameraden | kämpfen, fallen | Ende des Prologs |
 | nebenbei | Figuren des Trailers | grobes Modell, Haltungen für Bilder | Vorlage für die KI-Videos |
 
-Jeder Dämon bekommt seine Rollen möglichst auf einmal und aus einer Quelle, damit er wie aus einem Guss wirkt. Der Brecher kommt zuerst, denn der Glutwächter teilt seine Clips. Menschen nutzen zuerst, was die Bibliothek für Menschen schon hat. Astra füllt nur die Lücken, etwa den Bogen, falls die Bibliothek keinen hat. Jedes Modell auf Vorrat bekommt mindestens eine Haltung zum Stehen, sonst lässt es sich nicht aufstellen.
+Jeder Dämon bekommt seine Rollen möglichst auf einmal und aus einer Quelle, damit er wie aus einem Guss wirkt. Der Brecher kommt zuerst, denn der Glutwächter teilt seinen Bodenschlag. Menschen nutzen zuerst, was die Bibliothek für Menschen schon hat. Astra füllt nur die Lücken, etwa den Bogen, falls die Bibliothek keinen hat. Jedes Modell auf Vorrat bekommt mindestens eine Haltung zum Stehen, sonst lässt es sich nicht aufstellen.
 
 ## Figuren und Detailstufen
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hellbound Animationen"
+  short_description: "Dämonen natürlicher animieren und unabhängig prüfen"
+  default_prompt: "Nutze $hellbound-animationen für die beschriebene Bewegung, lass sie unabhängig im Spiel prüfen und bessere sie bis zur Vorlage nach."

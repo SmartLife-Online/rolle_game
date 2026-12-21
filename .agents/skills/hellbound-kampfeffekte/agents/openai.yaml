@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hellbound Kampfeffekte"
+  short_description: "Kampfeffekte einzeln und im Zusammenspiel prüfen und verbessern"
+  default_prompt: "Nutze $hellbound-kampfeffekte, animiere die gewünschten Effekte in Godot und lass jeden einzeln und danach ihr Zusammenspiel unabhängig prüfen und bis zur Vorlage nachbessern."

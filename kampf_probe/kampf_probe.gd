@@ -9,7 +9,7 @@ extends Node3D
 ## Teile des Raums, die ein Bausatzteil aus KampfWerte.raum_teile ersetzen kann.
 const RAUM_TEILE: Array[String] = ["boden", "wand", "saeule"]
 ## Die Steuerung des Helden für die Hilfezeile.
-const HILFE_KAMPF: String = "WASD bewegen · Maus zielen · Linke Maustaste: Schlagfolge · Rechte Maustaste halten: schwerer Schlag · Q: dämonischer Stoß · Leertaste: ausweichen"
+const HILFE_KAMPF: String = "WASD bewegen · Maus zielen · Linksklick schlagen · Rechts halten für schweren Schlag · E blocken · Q Stoß · Leertaste ausweichen"
 
 ## Die vier Wände des Raums, in der Reihenfolge, in der sie entstehen. Hinten
 ## ist von der Kamera aus die ferne Wand, bei -z.
@@ -23,6 +23,7 @@ const TASTEN_FAEHIGKEITEN: Dictionary[String, Key] = {"rundumschlag": KEY_1, "gl
 
 ## Gruppen der Effekte eines Zaubers. Tests erkennen sie daran.
 const GRUPPE_STRAHL: StringName = &"effekt_strahl"
+const STRAHL_DAUER: float = 0.22
 const GRUPPE_EINSCHLAG: StringName = &"effekt_einschlag"
 const GRUPPE_ABPRALL: StringName = &"effekt_abprall"
 const GRUPPE_VERPUFFEN: StringName = &"effekt_verpuffen"
@@ -81,6 +82,7 @@ var _glut_fehlt_kosten: float = 0.0
 ## Held.faehigkeiten.
 var _faehigkeit_texte: Array[Label] = []
 var _info: Label
+var _schild_text: Label
 var _meldung: Label
 var _meldung_rest: float = 0.0
 var _schaden_blende: ColorRect
@@ -394,11 +396,10 @@ func zeige_ring(mitte: Vector3, radius: float, farbe: Color) -> void:
 ## Kurz aufleuchtender Strahl von `von` nach `nach`, etwa der Zauber des
 ## Hexers: ein heller Kern in einer breiteren, leuchtenden Hülle.
 func zeige_strahl(von: Vector3, nach: Vector3, farbe: Color) -> void:
-	const DAUER: float = 0.22
 	var laenge: float = von.distance_to(nach)
 	if laenge <= 0.01:
 		return
-	var kern := _strahl_teil(von, nach, 0.035, flaechenmaterial(farbe.lightened(0.75)), DAUER)
+	var kern := _strahl_teil(von, nach, 0.035, flaechenmaterial(farbe.lightened(0.75)), STRAHL_DAUER)
 	kern.add_to_group(GRUPPE_STRAHL)
 	var saum := MeshInstance3D.new()
 	var netz := QuadMesh.new()
@@ -410,7 +411,7 @@ func zeige_strahl(von: Vector3, nach: Vector3, farbe: Color) -> void:
 	feuer.shader = preload("res://kampf_probe/feuerstrahl.gdshader")
 	saum.material_override = feuer
 	kern.add_child(saum)
-	saum.create_tween().tween_method(func(t: float) -> void: feuer.set_shader_parameter(&"vergehen", t), 0.0, 1.0, DAUER)
+	saum.create_tween().tween_method(func(t: float) -> void: feuer.set_shader_parameter(&"vergehen", t), 0.0, 1.0, STRAHL_DAUER)
 	# Beim Entladen lösen sich kleine Glutpartikel vom Strahl.
 	var funken := _teilchen(farbe, 3.0, 0.03, ceili(laenge * 5.0), 0.33)
 	funken.use_fixed_seed = true
@@ -482,6 +483,21 @@ func zeige_verpuffen(ort: Vector3, farbe: Color) -> void:
 	funken.initial_velocity_min = 0.8
 	funken.initial_velocity_max = 2.2
 	funken.gravity = Vector3(0.0, -5.0, 0.0)
+	_wirf(funken, ort)
+
+
+func zeige_schildtreffer(ort: Vector3, blick: Vector3, parade: bool) -> void:
+	var farbe := Color(1.0, 0.59, 0.12) if parade else Color(0.78, 0.86, 1.0)
+	var funken := _teilchen(farbe, 3.5, 0.026 if parade else 0.021, 18 if parade else 6, 0.26)
+	funken.particle_flag_align_y = true
+	(funken.mesh as BoxMesh).size.y *= 2.4
+	funken.use_fixed_seed = true
+	funken.seed = hash(ort)
+	funken.direction = (blick + Vector3.UP).normalized()
+	funken.spread = 70.0
+	funken.initial_velocity_min = 1.5
+	funken.initial_velocity_max = 5.5 if parade else 2.8
+	funken.gravity = Vector3.DOWN * 13.0
 	_wirf(funken, ort)
 
 
@@ -666,6 +682,13 @@ func _anzeige_aktualisieren(echt: float) -> void:
 	_glut_anzeigen(echt)
 	_faehigkeiten_anzeigen()
 	_info.text = _info_text()
+	_schild_text.visible = held.zustand == Held.Zustand.BLOCKEN or held.kann_kontern()
+	if held.kann_kontern():
+		_schild_text.text = "Parade!   Linksklick zum Kontern"
+		_schild_text.modulate = Color(1.0, 0.78, 0.28)
+	elif _schild_text.visible:
+		_schild_text.text = "Schild bereit zur Parade" if held.kann_parieren() else "Deckung"
+		_schild_text.modulate = Color(0.75, 0.89, 1.0)
 	_meldung_rest -= echt
 	_meldung.visible = _meldung_rest > 0.0
 	_schaden_blende.color.a = maxf(0.0, _schaden_blende.color.a - echt * 1.5)
@@ -745,6 +768,7 @@ func _eingaben_anlegen() -> void:
 		"links": [KEY_A, KEY_LEFT],
 		"rechts": [KEY_D, KEY_RIGHT],
 		"ausweichen": [KEY_SPACE, KEY_SHIFT],
+		"blocken": [KEY_E],
 		"stoss": [KEY_Q],
 		"neustart": [KEY_R],
 		"beenden": [KEY_ESCAPE],
@@ -1002,6 +1026,14 @@ func _baue_anzeige() -> void:
 	_meldung.offset_top = 120.0
 	_meldung.visible = false
 	ebene.add_child(_meldung)
+
+	_schild_text = _text(19, Color.WHITE)
+	_schild_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_schild_text.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_schild_text.offset_top = -84.0
+	_schild_text.offset_bottom = -54.0
+	_schild_text.visible = false
+	ebene.add_child(_schild_text)
 
 	var hilfe := _text(15, Color(0.85, 0.8, 0.75, 0.75))
 	hilfe.text = _hilfe_text()

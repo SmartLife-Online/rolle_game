@@ -245,7 +245,7 @@ func _teste_legenden() -> void:
 		if werte.legenden:
 			pruefe(welt.sende_legende("A2L1").is_empty(), "Legende zieht zur Kirche")
 			welt._finde_legende(1)
-			pruefe(front.legendenfunde == 1 and front.legende.unterwegs(), "Unterwegs bleibt Alva einmalig")
+			pruefe(front.legendenfunde == 1 and front.legende.unterwegs(), "Unterwegs bleibt Alvar einmalig")
 	for fall: Array in [[0.0, 0.0], [1.0, 1.0], [0.0, 1.0]]:
 		werte = SimWerte.new()
 		werte.legenden_chance.fill(1.0)
@@ -4907,20 +4907,20 @@ func _teste_offizier_von_aussen() -> void:
 func _teste_legende_von_aussen() -> void:
 	var energie := Option.new("energie", -1, 1)
 	var keine: Array[Dictionary] = []
-	var alva: String = SimWerte.LEGENDE
+	var alvar: String = SimWerte.LEGENDE
 	# Happy Path: Die Linie fällt während der Abrechnung, die Legende kommt trotzdem an.
 	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
 	var zwilling := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
-	pruefe(welt.verfuegbare_legende() == alva and zwilling.verfuegbare_legende() == alva,
+	pruefe(welt.verfuegbare_legende() == alvar and zwilling.verfuegbare_legende() == alvar,
 			"Vor dem ersten Fund ist die einzige Legende verfügbar")
 	for probe: Welt in [welt, zwilling]:
 		probe.front.abschnitte[0].zustand = 0.01
-	var ausgang := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alva)
+	var ausgang := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alvar)
 	pruefe(welt.fuehre_aus(energie, ausgang).is_empty() and zwilling.fuehre_aus(energie, Welt.Ausgang.new("erfolg", 1.0, 0.0)).is_empty()
-			and welt.front.abschnitte[0].linie == 1 and ausgang.legende_angekommen == alva
+			and welt.front.abschnitte[0].linie == 1 and ausgang.legende_angekommen == alvar
 			and welt.front.legende.steht_in(SimWerte.BASIS) and welt.front.legende.tempo == 2.0 and welt.front.legendenfunde == 1
 			and zwilling.front.legendenfunde == 0 and welt.rng.state == zwilling.rng.state and welt.verfuegbare_legende().is_empty(),
-			"Nach einem Linienfall während der Abrechnung steht Alva am Thron, ohne weiteren Wurf der Welt")
+			"Nach einem Linienfall während der Abrechnung steht Alvar am Thron, ohne weiteren Wurf der Welt")
 	pruefe(welt.sende_legende("A1L2").is_empty() and welt.front.legende.zielort() == "A1L2",
 			"Die befreite Legende lässt sich zuweisen")
 	# Fehlerfälle: Die Welt lehnt vor dem Tagesfortschritt mit Meldung ab.
@@ -4929,32 +4929,32 @@ func _teste_legende_von_aussen() -> void:
 	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(energie, unbekannt)) and pruef.tag == 0
 			and pruef.fuehre_aus(energie, unbekannt) == "Unbekannte Legende: Unbekannt.", "Eine unbekannte Legende lehnt die Welt ab")
 	pruef.front.oeffne_durchbruch(pruef.front.abschnitte[1])
-	var aus_verteidigung := Welt.Ausgang.new("erfolg", 0.0, 0.0, keine, 0, 0, alva)
+	var aus_verteidigung := Welt.Ausgang.new("erfolg", 0.0, 0.0, keine, 0, 0, alvar)
 	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(Option.new("verteidigen", 1), aus_verteidigung))
 			and pruef.fuehre_aus(Option.new("verteidigen", 1), aus_verteidigung) == "Ein Verteidigungseinsatz befreit keine Legende.",
 			"Eine Legende aus einem Verteidigungseinsatz lehnt die Welt ab")
 	var gesperrt_werte := SimWerte.new()
 	gesperrt_werte.schalte_ab("legenden")
 	var gesperrt := Welt.new(gesperrt_werte, 3, "mittel", Welt.OHNE_BOT, 0)
-	var gemeldet := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alva)
+	var gemeldet := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alvar)
 	pruefe(gesperrt.verfuegbare_legende().is_empty() and _abgelehnt(gesperrt, gesperrt.fuehre_aus.bind(energie, gemeldet))
 			and gesperrt.fuehre_aus(energie, gemeldet).contains("Ohne Legenden"), "Mit gesperrten Legenden lehnt die Welt eine gemeldete ab")
-	var doppelt := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alva)
+	var doppelt := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alvar)
 	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, doppelt))
-			and welt.fuehre_aus(energie, doppelt) == "Alva liegt nicht in Ketten und lässt sich nicht befreien."
+			and welt.fuehre_aus(energie, doppelt) == "Alvar liegt nicht in Ketten und lässt sich nicht befreien."
 			and welt.front.legendenfunde == 1, "Eine nicht verfügbare Legende lehnt die Welt ab, auch auf dem Weg")
 	# Ein Misserfolg bringt sie wie den Offizier heim.
 	var misserfolg := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
-	var zurueck := Welt.Ausgang.new("misserfolg", 0.0, 0.0, keine, 0, 1, alva)
-	pruefe(misserfolg.fuehre_aus(energie, zurueck).is_empty() and zurueck.legende_angekommen == alva
+	var zurueck := Welt.Ausgang.new("misserfolg", 0.0, 0.0, keine, 0, 1, alvar)
+	pruefe(misserfolg.fuehre_aus(energie, zurueck).is_empty() and zurueck.legende_angekommen == alvar
 			and zurueck.offizier_angekommen == 1 and misserfolg.front.legende.steht_in(SimWerte.BASIS),
 			"Auch nach einem Misserfolg kommen Offizier und Legende zusammen an")
 	# Tod, Rückruf und Weltende: Sie bleibt in Ketten und lässt sich später befreien.
 	var gestorben := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
-	var tot := Welt.Ausgang.new("tod", 0.0, 0.0, keine, 0, 0, alva)
+	var tot := Welt.Ausgang.new("tod", 0.0, 0.0, keine, 0, 0, alvar)
 	pruefe(gestorben.fuehre_aus(energie, tot).is_empty() and gestorben.held.tode == 1 and tot.legende_angekommen.is_empty()
-			and gestorben.front.legende.ort.is_empty() and gestorben.front.legendenfunde == 0 and gestorben.verfuegbare_legende() == alva,
-			"Stirbt der Held, bleibt Alva in Ketten und verfügbar")
+			and gestorben.front.legende.ort.is_empty() and gestorben.front.legendenfunde == 0 and gestorben.verfuegbare_legende() == alvar,
+			"Stirbt der Held, bleibt Alvar in Ketten und verfügbar")
 	var abbruch_gilt: bool = true
 	for grund: String in ["zeitlimit", "rueckruf"]:
 		var abgebrochen := Welt.new(SimWerte.new(), 4, "mittel", Welt.OHNE_BOT, 0)
@@ -4965,11 +4965,11 @@ func _teste_legende_von_aussen() -> void:
 			abgebrochen._linien_fallen([abschnitt])
 			abschnitt.zustand = 0.01
 			abgebrochen.profil.endkampf = 1.0
-		var getragen := Welt.Ausgang.new("erfolg", 1.0, 1.0, keine, 0, 0, alva)
+		var getragen := Welt.Ausgang.new("erfolg", 1.0, 1.0, keine, 0, 0, alvar)
 		abbruch_gilt = abbruch_gilt and abgebrochen.fuehre_aus(energie, getragen).is_empty() and getragen.legende_angekommen.is_empty() \
 				and abgebrochen.front.legende.ort.is_empty() and abgebrochen.front.legendenfunde == 0 \
 				and (abgebrochen.ende == "zeitlimit" if grund == "zeitlimit" else abgebrochen.statistik["endkaempfe"] == 1)
-	pruefe(abbruch_gilt, "Bricht ein Endkampf oder das Weltende den Einsatz ab, bleibt Alva in Ketten")
+	pruefe(abbruch_gilt, "Bricht ein Endkampf oder das Weltende den Einsatz ab, bleibt Alvar in Ketten")
 	# Mit Bot und sicherem Fund: nur die gemeldete Legende, kein zweiter Wurf.
 	var sicher := SimWerte.new()
 	sicher.legenden_chance.fill(1.0)
@@ -4978,7 +4978,7 @@ func _teste_legende_von_aussen() -> void:
 	for option in bot.optionen_held():
 		if option.art == "energie" and option.tiefe == 1:
 			bot_option = option
-	pruefe(bot_option != null and bot.fuehre_aus(bot_option, Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alva)).is_empty()
+	pruefe(bot_option != null and bot.fuehre_aus(bot_option, Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alvar)).is_empty()
 			and bot.front.legendenfunde == 1, "Mit Bot und Chance 1 zählt nur die gemeldete Legende")
 
 

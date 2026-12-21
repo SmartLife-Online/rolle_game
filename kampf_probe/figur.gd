@@ -123,9 +123,9 @@ func _kennt_clip(clip: String) -> bool:
 
 ## Baut ein Exemplar: die Figur im Maßstab `groesse` in einer Hülle ohne
 ## Maßstab, mit Färbung über allen Netzen und einem AnimationPlayer, an dem
-## jede Bibliothek unter ihrem Namen hängt.
-func erzeuge() -> Exemplar:
-	var exemplar := Exemplar.new()
+## jede Bibliothek unter ihrem Namen hängt. Für eigene Übergänge kann die
+## Figur eine Spezialisierung von Exemplar mitbringen.
+func erzeuge(exemplar: Exemplar = Exemplar.new()) -> Exemplar:
 	exemplar._figur = self
 	exemplar.knoten = Node3D.new()
 	exemplar.knoten.name = "Figur"

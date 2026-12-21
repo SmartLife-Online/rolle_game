@@ -22,6 +22,20 @@ var held_unverwundbar_nach_treffer: float = 0.5
 ## Die Werte der Gegner bleiben dabei unverändert. Ein Talent senkt ihn.
 var held_hieb_schaden_faktor: float = 1.0
 
+# Glutwacht. Der Winkel ist die gesamte Breite vor dem Helden.
+var block_winkel: float = 120.0
+var block_tempo_faktor: float = 0.5
+var block_schaden_faktor: float = 0.3
+var parade_fenster: float = 0.18
+## Ab dem Heben. Erneutes Drücken in der Sperre gibt nur normale Deckung.
+var parade_sperre: float = 0.5
+var parade_glut: float = 10.0
+var konter_fenster: float = 0.65
+var konter_schaden_faktor: float = 1.5
+var konter_ausholen: float = 0.11
+var konter_nachlauf: float = 0.24
+var trefferstopp_parade: float = 0.075
+
 # Schlagfolge aus drei Treffern, je Feld ein Wert pro Treffer.
 var schlag_schaden: Array[float] = [10.0, 10.0, 18.0]
 var schlag_reichweite: Array[float] = [2.2, 2.2, 2.6]
@@ -282,6 +296,8 @@ var imp_taumeln: float = 0.4
 # Hieb: der normale Angriff aus der Nähe, ohne Marke am Boden.
 ## Zeit vom Beginn des Hiebs bis zum Treffermoment.
 var imp_hieb_ausholen: float = 0.3
+## So viele Sekunden vor dem Treffermoment setzt das Fauchen ein.
+var imp_fauchen_vorlauf: float = 0.067
 ## Zeit nach dem Treffermoment, bis der Imp wieder jagt.
 var imp_hieb_nachlauf: float = 0.3
 ## Vom Mittelpunkt des Imps, dazu kommt held_radius.
@@ -479,18 +495,27 @@ var hoelle_erz_je_staerke: float = 0.5
 ## die Größe der Gruppe legt der Einsatz fest (spiel/hoellen_einsatz.gd).
 var hoelle_gefangene_chance: float = 0.25
 var hoelle_gefangene_anteil: float = 0.12
+## Eine Figur für die ganze Gruppe. Die Szene enthält Ketten, Pfeiler und
+## die automatisch laufende Atemschleife. Ein leerer Pfad lässt die Grundformen.
+var hoelle_gefangene_figur: String = "res://assets/figuren/gefangener/gefangener.scn"
 ## Ein Offizier in Ketten ist ein sehr seltener Fund: Mit dieser Chance liegt
 ## einer in einem Raum, je Einsatz zeigt sich höchstens einer. Ein Einsatz der
 ## Tiefe 1 mit 6 bis 7 Räumen findet damit in etwa 9 bis 10 % einen, das Zahlenmodell
 ## in 10 % der erfolgreichen Einsätze (offizier_chance in sim_werte.gd).
 ## Ohne Geister (SimWerte.geister) zeigt sich keiner.
 var hoelle_offizier_chance: float = 0.015
+## Der Geisteroffizier mit Ketten, Pfeilern und automatisch laufender
+## Geisterwacht. Ein leerer Pfad lässt die Grundform mit goldenem Reif.
+var hoelle_offizier_figur: String = "res://assets/figuren/offizier_tripo/offizier.scn"
 ## Eine Legende in Ketten ist noch seltener: Mit dieser Chance liegt eine in
 ## einem Raum, je Einsatz zeigt sich höchstens eine und nur, solange die Welt
 ## eine verfügbar hat. Ein Einsatz mit 6 bis 7 Räumen findet damit in etwa 1 %
 ## eine, wie das Zahlenmodell in Tiefe 1 (legenden_chance in sim_werte.gd).
 ## Ohne Legenden (SimWerte.legenden) würfelt die Karte keine.
 var hoelle_legenden_chance: float = 0.0015
+## Alvar in Ketten mit Flügelschwert und automatisch laufender Seelenwacht.
+## Ein leerer Pfad lässt die Grundform mit leuchtender Klinge.
+var hoelle_legende_figur: String = "res://assets/figuren/alvar_tripo/alvar.scn"
 var hoelle_heilung_nach_raum: float = 15.0
 ## Chance eines Raums auf einen Gegenstand: in Reihe 0 diese, in jeder Reihe
 ## dahinter diese mehr, höchstens 1. Die Räume der ersten drei Reihen bringen
@@ -525,6 +550,20 @@ var ritual_hexer_jede_welle: int = 3
 # jede Art mit dem Anteil ihrer Rolle am Heer des Durchbruchs mal 3: Bei 60 %
 # Brechern kommen 1,8-mal so viele Brecher (Einsatz._halte()).
 
+## Soldat mit Wach- und Abwehrbewegung auf der Mauer. Leer lässt die Mauer frei.
+var verteidigung_soldat_figur: String = "res://assets/figuren/soldat_mauer/einsatz/soldat.scn"
+## Am Durchbruch schießen alle anwesenden Bogenschützentrupps gemeinsam.
+var verteidigung_bogenschuetze_figur: String = "res://assets/figuren/bogenschuetze_mauer/einsatz/bogenschuetze.scn"
+var verteidigung_salven_abstand: float = 5.0
+## Nach dem Erscheinen der ersten Gegner beginnt der Auszug.
+var verteidigung_salven_vorlauf: float = 0.15
+## Schussfeld zur Kreismitte. Nahe Gegner kann die Gegenseite treffen.
+var verteidigung_pfeil_mindestabstand: float = 3.0
+var verteidigung_pfeil_halbwinkel: float = 0.8
+## Gesamtschaden einer Salve je Punkt Truppstärke, verteilt auf die Pfeile.
+var verteidigung_salven_schaden: float = 0.6
+## Waagerechte Geschwindigkeit in m/s.
+var verteidigung_pfeil_tempo: float = 27.0
 ## Wie ritual_radius.
 var verteidigung_radius: float = 4.5
 ## So lange hält der Held den Kreis. Mit den Schritten aus dem Kreis soll ein
@@ -550,16 +589,19 @@ var geraeusch_dateien: Dictionary[String, String] = {
 	"schwer": "res://assets/geraeusche/impactPunch_heavy_000.ogg",
 	"ausweichen": "res://assets/geraeusche/dropLeather.ogg",
 	"ankuendigung": "res://assets/geraeusche/lowFrequency_explosion_001.ogg",
+	"imp_hieb": "res://assets/geraeusche/imp/fauchen.wav",
+	"imp_tod": "res://assets/geraeusche/imp/raubkatze.wav",
 	# Die drei Beschwörungen wechseln sich bei jedem Zauberbeginn ab.
-	"zauber_wirken": "res://assets/geraeusche/glutkrone/wirken1.wav",
-	"zauber_wirken_2": "res://assets/geraeusche/glutkrone/wirken2.wav",
-	"zauber_wirken_3": "res://assets/geraeusche/glutkrone/wirken3.wav",
-	"zauber_entladen": "res://assets/geraeusche/glutkrone/feuerstrahl.wav",
-	"zauber_abbruch": "res://assets/geraeusche/glutkrone/abbruch.wav",
-	"hexer_abprall": "res://assets/geraeusche/glutkrone/abprall.wav",
-	"hexer_hieb": "res://assets/geraeusche/hexer/hieb.wav",
-	"hexer_schmerz": "res://assets/geraeusche/hexer/schmerz.wav",
-	"hexer_tod": "res://assets/geraeusche/hexer/tod.wav",
+	"zauber_wirken": "res://assets/geraeusche/glutkrone/seelensog1.wav",
+	"zauber_wirken_2": "res://assets/geraeusche/glutkrone/seelensog2.wav",
+	"zauber_wirken_3": "res://assets/geraeusche/glutkrone/seelensog3.wav",
+	"zauber_entladen": "res://assets/geraeusche/glutkrone/feuerstrahl_mirelo.wav",
+	"zauber_einschlag": "res://assets/geraeusche/glutkrone/stahlpanzer.wav",
+	"zauber_abbruch": "res://assets/geraeusche/glutkrone/seelenbruch.wav",
+	"hexer_abprall": "res://assets/geraeusche/glutkrone/felsbruch.wav",
+	"hexer_hieb": "res://assets/geraeusche/hexer/glutklaue.wav",
+	"hexer_schmerz": "res://assets/geraeusche/hexer/aufschrei.wav",
+	"hexer_tod": "res://assets/geraeusche/hexer/seelenklage.wav",
 }
 var lautstaerke_db: float = -4.0
 
@@ -576,6 +618,9 @@ var held_figur: String = HELD_NACHHUT
 ## Eigenes Netz mit Ursprung im Griff und Spitze auf +X. Ein leerer Pfad
 ## lässt die einfache Klinge an der Hand.
 var held_schwert: String = "res://assets/waffen/letzte_wacht/letzte_wacht.res"
+## Glutwacht der Nachhut, Ursprung im Griff, Vorderseite nach +Z.
+## Mit leerem Pfad trägt der Held nur das Schwert.
+var held_schild: String = "res://assets/waffen/glutwacht/glutwacht.res"
 ## Maßstab der Figur gegenüber der Datei. Die Figuren aus Tripo sind in der
 ## Datei etwa 1 Einheit hoch, der Wert ist dann ihre Höhe in Metern.
 var held_figur_groesse: float = 1.8
@@ -591,6 +636,8 @@ var held_bibliotheken: Dictionary[String, String] = {
 var held_clips: Dictionary[String, String] = {
 	"stehen": "ual1/Idle",
 	"laufen": "ual1/Jog_Fwd",
+	"blocken": "ual1/Idle",
+	"konter": "ual1/Idle",
 	"schlag_1": "ual2/Sword_Regular_A",
 	"schlag_2": "ual2/Sword_Regular_B",
 	"schlag_3": "ual2/Sword_Regular_C",
@@ -632,15 +679,17 @@ var held_figur_drehen: float = 20.0
 ## Die Gegner nutzen fertige Szenen. Die ursprünglichen FBX-Figuren richtet
 ## werkzeuge/figuren_einrichten.gd ein. Leer bedeutet Grundformen. Fehlt die
 ## Figur oder ein Clip, bleibt die Art aus Grundformen. Die Clips kommen aus
-## held_bibliotheken und beim Imp zusätzlich aus imp_bibliothek.
+## held_bibliotheken. Imp und Brecher haben zusätzlich eigene Bibliotheken.
 ## Die Kollision folgt weiter imp_radius, brecher_radius
 ## und hexer_radius, die Größe ist der Maßstab gegenüber der Datei wie bei
 ## held_figur_groesse. Herkunft und Lizenz jeder Datei gehören in
 ## assets/QUELLEN.md.
-var imp_figur: String = "res://assets/figuren/imp_glut/imp_jagd.scn"
+var imp_figur: String = "res://assets/figuren/imp_glut/imp_gesicht.scn"
 var imp_bibliothek: String = "res://assets/figuren/imp_glut/imp_jagd.res"
 var imp_figur_groesse: float = 1.2
-var brecher_figur: String = "res://assets/figuren/brecher_basalt/brecher_basalt.scn"
+var brecher_figur: String = "res://assets/figuren/brecher_steingolem/brecher_steingolem.scn"
+var brecher_bibliothek: String = "res://assets/figuren/brecher_steingolem/brecher_steingolem.res"
+var brecher_wechsel_bibliothek: String = "res://assets/figuren/brecher_steingolem/brecher_wechsel.res"
 var brecher_figur_groesse: float = 2.35
 var glutwaechter_figur: String = "res://assets/figuren/glutwaechter_schmelze/schmelze.scn"
 var glutwaechter_figur_groesse: float = 2.95
@@ -661,7 +710,19 @@ var imp_clips: Dictionary[String, String] = {
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual2/Hit_Knockback",
 }
+## Deckung und Folgehieb sind Varianten von Stehen und Hieb im Nahkampf.
 var brecher_clips: Dictionary[String, String] = {
+	"stehen": "brecher/Atmen",
+	"laufen": "brecher/Lauf",
+	"ankuendigen": "mixamo/mixamo_com",
+	"hieb": "wechsel/Hieb",
+	"folgehieb": "wechsel/Folgehieb",
+	"deckung": "wechsel/Nachsetzen",
+	"erholen": "wechsel/Aufrichten",
+	"treffer": "ual1/Hit_Chest",
+	"tod": "ual2/Hit_Knockback",
+}
+var glutwaechter_clips: Dictionary[String, String] = {
 	"stehen": "ual1/Idle",
 	"laufen": "ual1/Walk",
 	"ankuendigen": "mixamo/mixamo_com",
@@ -674,18 +735,19 @@ var brecher_clips: Dictionary[String, String] = {
 ## Imp: Der Sprung dauert imp_sprung_weite / imp_sprung_tempo,
 ## die Landung imp_erholung. Brecher: Die Hände sind am Ende von
 ## brecher_ankuendigung unten vor dem Körper. Der Tod passt in die Zeit, bis
-## der Gegner verschwindet. Hieb: Die Klaue ist am Ende von imp_hieb_ausholen
-## und brecher_hieb_ausholen vorn. Die Spielregeln ändern sich dadurch
-## nicht.
+## der Gegner verschwindet. Hieb und Folgehieb des Brechers treffen bei
+## Originaltempo nach brecher_hieb_ausholen.
 var imp_clip_tempo: Dictionary[String, float] = {
 	"ual2/Zombie_Scratch": 2.0,
 	"ual2/Hit_Knockback": 2.8,
 }
 var brecher_clip_tempo: Dictionary[String, float] = {
 	"mixamo/mixamo_com": 1.27,
-	"ual2/Zombie_Scratch": 1.2,
 	"ual2/Hit_Knockback": 2.8,
 }
+var glutwaechter_clip_tempo: Dictionary[String, float] = brecher_clip_tempo.merged({
+	"ual2/Zombie_Scratch": 1.2,
+})
 ## Hexer, gemessen an seiner Figur (docs/technischer-test.md, T51). Die Rolle
 ## zaubern hält die ausgestreckte Hand als Schleife über die ganze Wirkzeit.
 ## Die Rolle entladen zeigt den Rückstoß der Hand nach einem gewirkten Zauber,
@@ -703,34 +765,56 @@ var hexer_clips: Dictionary[String, String] = {
 ## Knochen der Hand, die der Clip der Rolle zaubern ausstreckt. Vor ihr
 ## sammelt sich der Zauber, und von dort geht der Strahl aus.
 var hexer_zauber_hand: String = "LeftHand"
-## Laufen: Bei hexer_tempo steht der Fuß am Boden, statt zu gleiten. Hieb: Die
-## Klaue ist am Ende von hexer_hieb_ausholen vorn. Treffer: Die Reaktion füllt
-## hexer_taumeln. Tod wie bei Imp und Brecher. Die Spielregeln ändern sich
-## dadurch nicht.
+## HexerAnimation koppelt den Laufclip an den Doppelschritt. Die Klaue
+## ist nach hexer_hieb_ausholen vorn, die Reaktion füllt hexer_taumeln.
 var hexer_clip_tempo: Dictionary[String, float] = {
-	"ual1/Jog_Fwd": 0.63,
 	"ual2/Zombie_Scratch": 1.5,
 	"ual1/Hit_Chest": 0.67,
 	"ual2/Hit_Knockback": 2.8,
 }
 ## Überblendzeit beim Wechsel des Clips.
 var gegner_ueberblenden: float = 0.05
-## Überblendzeit beim Wechsel in eine Rolle, nur wo gegner_ueberblenden zu hart
-## wirkt. Beim Brecher gleitet der Schlag so in die Pause danach. Der Hexer hebt
-## den Arm so zum Zauber und senkt ihn danach. In die Rolle treffer wechselt er
-## hart: Das zeigt den abgebrochenen Zauber.
+## ImpAnimation übernimmt die Bewegung aus den letzten beiden Posen.
+## Die Blenden ändern weder die Angriffszeiten noch den Treffpunkt.
 var imp_rollen_ueberblenden: Dictionary[String, float] = {
-	"stehen": 0.12,
-	"ankuendigen": 0.16,
-	"angriff": 0.075,
-	"erholen": 0.10,
+	"stehen": 0.285,
+	"laufen": 0.224,
+	"ankuendigen": 0.258,
+	"angriff": 0.116,
+	"hieb": 0.167,
+	"erholen": 0.148,
+	"treffer": 0.085,
+	"tod": 0.080,
 }
+## GlutwaechterAnimation setzt beim Aufrichten die Landepose direkt fort.
+## Nach einem Hieb braucht der kurze Schritt zum Helden etwas länger.
+var glutwaechter_rollen_ueberblenden: Dictionary[String, float] = {
+	"stehen": 0.372,
+	"laufen": 0.286,
+	"ankuendigen": 0.334,
+	"hieb": 0.284,
+	"erholen": 0.0,
+	"treffer": 0.15,
+	"tod": 0.145,
+}
+## Beim Loslaufen übernimmt BrecherAnimation die Bewegung aus der letzten Pose.
 var brecher_rollen_ueberblenden: Dictionary[String, float] = {
-	"erholen": 0.4,
+	"stehen": 0.2,
+	"laufen": 0.0,
+	"ankuendigen": 0.205,
+	"erholen": 0.26,
+	"hieb": 0.115,
+	"deckung": 0.095,
 }
+## Der Hexer übernimmt Schwung und Stand aus der letzten Bewegung.
 var hexer_rollen_ueberblenden: Dictionary[String, float] = {
-	"zaubern": 0.3,
-	"stehen": 0.3,
+	"stehen": 0.28,
+	"laufen": 0.185,
+	"zaubern": 0.275,
+	"entladen": 0.072,
+	"hieb": 0.225,
+	"treffer": 0.112,
+	"tod": 0.12,
 }
 ## Rollen, bei deren Beginn ein Clip weiterspielt, den schon die Rolle davor
 ## spielt. Ankündigung und Sprung des Imps haben derzeit eigene Clips. Ohne

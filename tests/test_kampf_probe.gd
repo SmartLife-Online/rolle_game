@@ -1984,7 +1984,8 @@ func _teste_hexer_ausweichen() -> void:
 	Input.action_release("hoch")
 	var fertig := await warte_bis(func() -> bool: return hexer.zustand != Gegner.Zustand.ZAUBERN, 0.5)
 	pruefe(_klang_spielt(probe, "zauber_entladen") and not _klang_spielt(probe, "hexer_abprall")
-			and not _klang_spielt(probe, "schwer"), "Beim Ausweichen hört man die Entladung ohne Einschlag")
+			and not _klang_spielt(probe, "zauber_einschlag") and not _klang_spielt(probe, "schwer"),
+			"Beim Ausweichen hört man die Entladung ohne Einschlag")
 	await warte(0.3)
 	pruefe(fertig and hexer.gross_wartet > 0.0 and held.leben == werte.held_leben, "Wer im Augenblick des Zaubers ausweicht, bleibt unverletzt")
 
@@ -2623,8 +2624,9 @@ func _teste_zauber_treffer() -> void:
 			"Mit der Entladung erlöschen der Feuerschein und die Linie")
 	pruefe(getroffen and strahlen.size() == 1 and einschlaege.size() == 1 and _klang_spielt(probe, "zauber_entladen"),
 			"Am Ende der Wirkzeit erscheinen ein Strahl und ein Einschlag, und der Klang des Entladens spielt")
-	pruefe(_klang_spielt(probe, "schwer") and not _klang_spielt(probe, "hexer_abprall"),
-			"Trifft der Zauber, hört man den Treffer am Helden und keinen Stein")
+	pruefe(_klang_spielt(probe, "zauber_einschlag") and not _klang_spielt(probe, "schwer")
+			and not _klang_spielt(probe, "hexer_abprall"),
+			"Trifft der Zauber, hört man den Stahlpanzer ohne zusätzlichen schweren Treffer oder Abprall")
 	if strahlen.size() == 1 and einschlaege.size() == 1:
 		var enden := _strahl_enden(strahlen[0])
 		var ziel: Vector3 = held.position + Vector3(0.0, Gegner.ZAUBER_HOEHE, 0.0)
@@ -2655,7 +2657,8 @@ func _teste_zauber_deckung() -> void:
 	pruefe(fertig and strahlen.size() == 1 and abpraller.size() == 1 and _effekte(probe, KampfProbe.GRUPPE_EINSCHLAG).is_empty()
 			and _klang_spielt(probe, "zauber_entladen"),
 			"Hält eine Säule den Zauber auf, erscheinen Strahl und Abprall, aber kein Einschlag am Helden")
-	pruefe(_klang_spielt(probe, "hexer_abprall") and not _klang_spielt(probe, "schwer"),
+	pruefe(_klang_spielt(probe, "hexer_abprall") and not _klang_spielt(probe, "zauber_einschlag")
+			and not _klang_spielt(probe, "schwer"),
 			"An der Säule erklingt Stein, der Trefferklang des Helden bleibt aus")
 	if strahlen.size() == 1 and abpraller.size() == 1:
 		var flaeche := Vector3(saeule.x + werte.saeulen_groesse * 0.5, Gegner.ZAUBER_HOEHE, saeule.y)
@@ -2973,8 +2976,8 @@ func _teste_rollen(mit_figur: bool) -> void:
 		pruefe(held.figur == null and held.animation == null, "Mit leerem Pfad besteht der Held aus Grundformen")
 		var ohne_clip: Array[String] = held.rollen().filter(
 				func(eine: String) -> bool: return werte.held_clips.get(eine, "") == "")
-		pruefe(held.rollen().size() == 14 and ohne_clip.is_empty(),
-				"Jede der vierzehn Rollen hat einen Clip in den Werten (ohne Clip: %s)" % str(ohne_clip))
+		pruefe(held.rollen().size() == 16 and ohne_clip.is_empty(),
+				"Jede der sechzehn Rollen hat einen Clip in den Werten (ohne Clip: %s)" % str(ohne_clip))
 	elif _assets_der_figur_da(werte):
 		# Figur oder eine Bibliothek liegt da: Ein falscher Pfad, ein Lade- oder
 		# Skelettfehler lässt den Test scheitern.
@@ -3238,7 +3241,7 @@ func _teste_armglut_des_brechers() -> void:
 	var probe := await _neue_probe(false)
 	var held := probe.held
 	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
-	if brecher.figur == null or probe.werte.brecher_figur.get_file() != "brecher_basalt.scn":
+	if brecher.figur == null:
 		return
 	var nachbar := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3.RIGHT * 6.0, true)
 	nachbar.process_mode = Node.PROCESS_MODE_DISABLED
@@ -3358,8 +3361,9 @@ func _teste_rollen_der_gegner(mit_figur: bool) -> void:
 	held = probe.held
 	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 1.8, true)
 	_pruefe_figur_geladen(brecher, wie)
-	if brecher.figur != null and werte.brecher_figur.get_file() == "brecher_basalt.scn":
-		_pruefe_glutfigur(brecher.figur, "Basaltpanzer", 6)
+	if brecher.figur != null:
+		# Vier Flächen mit Leuchttexturen, die übrigen nutzen die Stein- und Glutshader.
+		_pruefe_glutfigur(brecher.figur, "Basaltpanzer", 4)
 	await physics_frame
 	await physics_frame
 	_pruefe_rolle_gegner(brecher, "stehen", wie + ", Brecher steht nah am Helden")
