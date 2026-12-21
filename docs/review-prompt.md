@@ -147,7 +147,7 @@ Prüfe:
 1. Stimmigkeit: Passen Stockwerke, Abstieg und Wächter, Pforte, Weg zurück, Aufmerksamkeit, Thronkraft, Funde, Siegel und Ziele der Front zusammen? Wo widerspricht sich der Plan, wo widerspricht er dem Spielkonzept?
 2. Entscheidungen im Spiel: Bleibt die Wahl zwischen schnellem Abstieg und längerem Bleiben in jedem Stockwerk offen? Suche dominante Strategien, etwa immer sofort absteigen, nie zurückgehen, Durchlaufen statt Räumen, nur Verteidigen oder die Thronkraft ansparen, und Schleifen, die sich selbst verstärken. Spiele dafür zwei oder drei Lagen in Gedanken durch, etwa einen schwachen Spieler in der ersten Welt, einen guten Spieler, der durchrushen will, und einen späten Helden mit hoher Account-Stufe.
 3. Maßstab und Zahlen: Trägt der eine Faktor je Stockwerk für Gegner, Energie und Gegenstände, während Erz, Gefangene und Verstärkung nur leicht wachsen? Passen Thronkraft, Siegel und Account-Stufe zu 21 Stockwerken und zum Ziel, dass der erste Sieg mehrere Dutzend Welten braucht?
-4. Kern: Ist der Kern aus sechs Tickets klein genug, nach jedem Ticket spielbar und auf den heutigen Code zu setzen? Zeigt er schon, ob die Abwägung zwischen Absteigen und Bleiben trägt? Was fehlt ihm dafür?
+4. Kern: Ist der Kern aus acht Tickets klein genug, nach jedem Ticket spielbar und auf den heutigen Code zu setzen? Zeigt er schon, ob die Abwägung zwischen Absteigen und Bleiben trägt? Was fehlt ihm dafür?
 5. Risiken und Lücken: Welche Risiken im Plan wiegen am schwersten, welche fehlen? Was muss vor dem ersten Ticket geklärt sein?
 6. Umfang und Reihenfolge: Ist ein Schritt zu groß für einen Durchgang aus Umsetzung und Prüfung? Stimmt die Reihenfolge nach dem Kern? Was ließe sich streichen oder verschieben, ohne das Ziel zu verfehlen?
 
