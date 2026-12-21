@@ -275,6 +275,8 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 7. Körperveränderungen, die Kameraden neben Alva (Spielkonzept, Abschnitt 3) und die übrigen Freischaltungen.
 8. Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 7, 12 und 19).
 
+Die Abnahme von Teil 4e prüft auch, was die Hölle über die Welten bringt: ob der Held mit jeder Welt tiefer kommt und ob sich die Befreiung eines Kameraden auch in späteren Welten besonders anfühlt ([Plan für Teil 4c](plan-teil-4c.md), Abnahme).
+
 ## Arbeitsweise mit KI
 
 Die Regeln für die KI und die Befehle für Tests und Simulation stehen in der [AGENTS.md](../AGENTS.md) im Wurzelordner des Repos. Claude Code liest sie über die `CLAUDE.md`, Codex direkt.
