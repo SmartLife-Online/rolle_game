@@ -1243,3 +1243,31 @@ In allen acht Abläufen von 1,15 bis 1,98 m einschließlich Bewegung und spätem
 Bei 60 Bildern/s und Seed 168406 liegt die rechte Sohle im ersten Bild 0,88 mm über dem Boden. In G12 sank sie 6,17 mm ein. Beim Antritt bleibt der Auflagepunkt stabil. Die Warnung beginnt in Bild 171. Beide Klauen setzen nach 1,10 s in Bild 237 auf und der Bodenschlag verursacht 42 Schaden.
 
 Beim tödlichen Treffer in Bild 240 entfällt der Sprung der linken Klaue um 96 mm. Ihre Spitze bleibt von Bild 237 bis 256 am Aufsetzpunkt, 0,89 mm über dem Boden. Das Spiel entfernt die Figur in Bild 257. In zehn Aufnahmen und 64 weiteren Durchläufen im Kopfmodus stimmen sämtliche Posen und Kampfdaten mit der Freigabe G13 überein. Die Kampfdaten sind auch gegenüber G12 unverändert.
+
+## 21. Dezember 2026, Hüftfreiheit beim Hieb des Brechers
+
+Bei 60 Bildern/s und Seed 168406 bleiben linker Unterarm und Faust in P3 beim Hieb in sechs Abständen von 1,15 bis 1,38 m frei von Flanke, Hüfte, Schild und Klinge. Bei 1,15 und 1,28 m weichen nur linke Schulter und Arm in Bild 326–354 von K1 ab. Bei Abbruch in Bild 339 entfällt der Schulterversatz sofort.
+
+Die Kampfdaten aller acht Vergleichsläufe stimmen mit K1 überein. Die Parade erfolgt in Bild 356, der Konter beginnt in Bild 367 und der Schaden folgt in Bild 374. In den sechs Gegenproben ab 1,43 m sind auch alle Posen identisch. Die unabhängige Sichtprüfung empfiehlt P3 zur Vorlage.
+
+## 21. Dezember 2026, Taumeln des Brechers
+
+Bei 60 Bildern/s und Seed 168406 bleiben die Finger in F2 in zehn Abläufen frei von Oberschenkel und Knie. Mit der Originalspur berührt die Faust nach der Parade das Bein in Bild 365–388, ohne Konter bis Bild 396. Auch beim Abbruch des Hiebs in Bild 339 bleibt der Arm frei vom Bein. Nur die Bewegung des linken Arms weicht beim Taumeln und Ausblenden ab. Die Kampfdaten sind identisch. Es gibt keine zusätzlichen Klingenkontakte.
+
+Bei 1,15 m erfolgt die Parade in Bild 356. Nach Konterbeginn in Bild 367 treffen Klinge und Schadensprüfung in Bild 374 zusammen (0,117 s bei 0,11 s Soll). Ohne Konter beginnt das Nachsetzen in Bild 392.
+
+Die unabhängige Sichtprüfung empfiehlt F2 zur Vorlage. Alle 73 Skripte und der Projektstart sind fehlerfrei. Im Kampftest bestehen 695 von 699 Prüfungen. Die vier Fehler zur Trefferglut des Imps und zum Todesclip von Imp, Brecher und Hexer treten im Kontrolllauf mit der Originalspur ebenso auf.
+
+## 21. Dezember 2026, Tod des Brechers aus B2
+
+Mit `PLATTENBRUCH = false` stimmen bei Seed 168406 und 60 Bildern/s die Knochenorte in sechs Spielabläufen und 43 von 44 Kopfmodusfällen mit B2 überein. Im Taumeln übernimmt der Brecher die Armhaltung aus F2. Beim Folgehieb erfolgt der tödliche Treffer in Bild 607, der Zerfall in 617–621 und das Entfernen in 624 (0,283 s nach dem Treffer). In den sechs Spielabläufen bleibt der tiefste Punkt ab dem Treffer mindestens 1,07 mm über dem Boden.
+
+Beim Vergleich mit dem Plattenbruch sind Kampfprotokolle und Heldenposen in sieben Abläufen identisch. Nur beim Tod direkt nach dem Bodenschlag in Bild 240 verändert sich auch die Stützpose des Brechers. Die unabhängige Sichtprüfung bestätigt B2. Alle 74 Skripte, der Projektstart über 300 Bilder und 699 Kampfprüfungen bestanden.
+
+## 21. Dezember 2026, Dämoneneffekte im Hölleneinsatz
+
+Bei Seed 168406 und 60 Bildern/s stimmen in 6.032 Bildern alle 11.429 vergleichbaren Figurenzustände bei Position, Lebenspunkten, Kampfzeit, Trefferprüfung und Zufall mit dem Ausgangsstand überein. Beim Raumwechsel entfallen 28 Einträge bereits toter Gegner. G12 behält vor und nach dem Bodenschlag dieselben Knochenposen. Die Tonspur der fünf Zauberabläufe ist bytegleich. Für die Vorlage ist beim Brecher `PLATTENBRUCH = true` aktiv.
+
+Beide Bodenschläge treffen in Bild 101, der Strahl in Bild 121. Bei 16 gleichzeitigen Todesfällen in Bild 145 sind ab Bild 225 keine Reste sichtbar. Auf der RX 5500 XT bei 1600 × 900 lag die mittlere GPU-Zeit der Gefechtsaufnahme bei 9,41 ms pro Bild gegenüber 10,24 ms zuvor. Ohne Aufnahme im bildgleichen Abschnitt mit 16 Gegnern betrug die Bildzeit im Median 11,19 ms und im 95. Perzentil 17,28 ms.
+
+74 Skripte, 300 Bilder Projektstart, 699 Kampfprüfungen, 325 für die Hölle, 74 für die Verteidigung und 139 für das Spiel bestanden. Die Kurzsimulation mit 200 Welten verfehlt zwei Strategieziele. Gemischt überlebt 15 % länger als Verteidigen, der größte Abstand beträgt 25 %. Die Zielwerte liegen bei 20 % und 30 %.

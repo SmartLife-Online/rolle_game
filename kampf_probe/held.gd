@@ -33,12 +33,6 @@ const GRIFF_IN_DER_HAND := Vector3(0.025, 0.1, 0.033)
 const SCHWERT_NEIGUNG_GRAD := Vector3(-53.0, 7.0, 24.0)
 ## Der Ursprung der einfachen Klinge liegt in ihrer Mitte.
 const KLINGE_IN_DER_HAND := Vector3(0.78, 0.08, 0.03)
-## Farbe der Glutbastion: Hülle um den Helden und Ring am Boden beim Auslösen.
-const FARBE_GLUTBASTION := Color(0.8, 0.85, 0.95)
-## Radius des Rings am Boden, wenn die Glutbastion beginnt, in Metern.
-const GLUTBASTION_RING: float = 1.8
-## So lange vor ihrem Ende blinkt die Hülle der Glutbastion, in Sekunden.
-const GLUTBASTION_BLINKEN: float = 1.0
 ## Der Held wechselt jede Rolle mit held_ueberblenden.
 const OHNE_UEBERBLENDEN_JE_ROLLE: Dictionary[String, float] = {}
 ## Beim Helden beginnt jede Rolle ihren Clip von vorn.
@@ -79,11 +73,10 @@ var _konter_rest: float = 0.0
 var _unverwundbar: float = 0.0
 var _ausweich_richtung: Vector3 = Vector3.FORWARD
 var _rueckstoss: Vector3 = Vector3.ZERO
-var _blitz: float = 0.0
+var effekte: Kampfglut
+var _klinge: MeshInstance3D
 var _material: StandardMaterial3D
 var _waffe: Node3D
-var _ladering: MeshInstance3D
-var _ladering_material: StandardMaterial3D
 ## Restzeit der Glutbastion. Abfragen über hat_glutbastion().
 var _glutbastion_rest: float = 0.0
 ## Hülle um den Helden, sichtbar, solange die Glutbastion wirkt.
@@ -155,27 +148,9 @@ func _baue_figur() -> void:
 	if figur == null:
 		_baue_grundformen()
 
-	_ladering = MeshInstance3D.new()
-	var ring_netz := TorusMesh.new()
-	ring_netz.inner_radius = 0.9
-	ring_netz.outer_radius = 1.0
-	_ladering.mesh = ring_netz
-	_ladering_material = KampfProbe.leuchtmaterial(Color(1.0, 0.5, 0.1), 2.0)
-	_ladering.material_override = _ladering_material
-	_ladering.position.y = 0.05
-	_ladering.visible = false
-	add_child(_ladering)
-
-	_glutbastion_huelle = MeshInstance3D.new()
-	var huelle_netz := CapsuleMesh.new()
-	huelle_netz.radius = werte.held_radius + 0.3
-	huelle_netz.height = 2.2
-	_glutbastion_huelle.mesh = huelle_netz
-	_glutbastion_huelle.material_override = KampfProbe.flaechenmaterial(Color(FARBE_GLUTBASTION, 0.18))
-	_glutbastion_huelle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_glutbastion_huelle.position.y = 1.0
-	_glutbastion_huelle.visible = false
-	add_child(_glutbastion_huelle)
+	effekte = Kampfglut.new(self, _klinge, _material)
+	add_child(effekte)
+	_glutbastion_huelle = effekte.huelle
 
 	var licht := OmniLight3D.new()
 	licht.position = Vector3(0.0, 2.5, 0.0)
@@ -215,6 +190,7 @@ func _baue_grundformen() -> void:
 	add_child(_waffe)
 	var klinge := _neue_klinge()
 	klinge.position.z = -0.95
+	_klinge = klinge
 	_waffe.add_child(klinge)
 	_waffe.rotation_degrees.y = WAFFE_RUHE
 
@@ -270,6 +246,7 @@ func _lade_figur() -> Node3D:
 		_montur_einrichten(geladen)
 
 	var klinge := _schwert_fuer_hand()
+	_klinge = klinge
 	klinge.name = "Schwert"
 	_an_die_hand(klinge, "RightHand", vorlage.groesse)
 	if not klinge.mesh is BoxMesh:
@@ -522,7 +499,7 @@ func nimm_nahkampftreffer(angreifer: Gegner, schaden: float, rueckstoss: float, 
 	else:
 		# Kein Trefferstopp und keine Unverwundbarkeit durch den Restschaden.
 		# Sonst könnte der Schild auch einen folgenden Bodenschlag abfangen.
-		_verliere_leben(schaden * werte.block_schaden_faktor)
+		_verliere_leben(schaden * werte.block_schaden_faktor, angreifer.position, true)
 	if _nachhut != null:
 		_nachhut.schildtreffer(parade, angreifer)
 	var ort: Vector3 = schildkontakt(angreifer.art == Gegner.Art.IMP and not sprung)
@@ -531,9 +508,12 @@ func nimm_nahkampftreffer(angreifer: Gegner, schaden: float, rueckstoss: float, 
 	return true
 
 
-func _verliere_leben(menge: float) -> void:
+func _verliere_leben(menge: float, quelle: Vector3, block: bool = false) -> void:
 	if hat_glutbastion():
 		menge *= werte.glutbastion_schaden_faktor
+	if menge > 0.0:
+		effekte.verletzt(quelle, block)
+		probe.zeige_schaden(block)
 	leben = maxf(0.0, leben - menge)
 	leben_geaendert.emit(leben, werte.held_leben)
 	if leben <= 0.0:
@@ -553,7 +533,6 @@ func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar
 	# Die Trefferreaktion nur, wenn der Held frei ist. Sonst läuft die Aktion weiter.
 	if zustand == Zustand.FREI:
 		_treffer_rest = werte.held_unverwundbar_nach_treffer
-	_blitz = werte.blitz_dauer
 	var weg := position - quelle
 	weg.y = 0.0
 	if not hat_glutbastion() and weg.length() > 0.01:
@@ -561,8 +540,7 @@ func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar
 	probe.trefferstopp(werte.trefferstopp_held)
 	probe.wackeln(werte.wackeln_held)
 	probe.geraeusche.spiele(trefferklang, 1.25)
-	probe.zeige_schaden()
-	_verliere_leben(menge)
+	_verliere_leben(menge, quelle)
 	return true
 
 
@@ -584,9 +562,8 @@ func aendere_glut(menge: float) -> void:
 
 func _sterben() -> void:
 	zustand = Zustand.TOT
-	_ladering.visible = false
 	_glutbastion_rest = 0.0
-	_glutbastion_huelle.visible = false
+	effekte.leeren()
 	if figur == null:
 		_material.albedo_color = Color(0.12, 0.12, 0.14)
 		rotation_degrees.x = -75.0
@@ -610,7 +587,6 @@ func _physics_process(delta: float) -> void:
 		var blitz: float = maxf(0.0, 1.0 - (werte.konter_fenster - _konter_rest) * 5.0) if kann_kontern() else 0.0
 		_schildkern.emission_energy_multiplier = _schildlicht * (1.0 + 8.0 * blitz)
 	_kette_offen = maxf(0.0, _kette_offen - delta)
-	_blitz = maxf(0.0, _blitz - delta)
 	_treffer_rest = maxf(0.0, _treffer_rest - delta) if zustand == Zustand.FREI else 0.0
 	_montur_aktualisieren(delta)
 	_aktualisiere_aussehen()
@@ -704,7 +680,6 @@ func _pruefe_neue_aktion(richtung: Vector3) -> void:
 		zustand = Zustand.LADEN
 		_zeit = 0.0
 		_ladung = 0.0
-		_ladering.visible = true
 
 
 func _schlag_beginnen(nummer: int, konter: bool = false) -> void:
@@ -754,12 +729,10 @@ func _schlag_fortsetzen(richtung: Vector3) -> void:
 func _schlag_treffen() -> void:
 	var nr: int = _schlag_nr
 	var abschluss: bool = nr == werte.schlag_schaden.size() - 1
-	var farbe := Color(1.0, 0.85, 0.6, 0.55) if not abschluss else Color(1.0, 0.6, 0.3, 0.7)
 	var schaden: float = werte.schlag_schaden[nr]
 	if zustand == Zustand.KONTER:
 		schaden *= werte.konter_schaden_faktor
-		farbe = Color(1.0, 0.68, 0.15, 0.78)
-	probe.zeige_bogen(position, blick, werte.schlag_reichweite[nr], werte.schlag_winkel[nr], farbe)
+	effekte.ausloesen(werte.schlag_reichweite[nr], werte.schlag_winkel[nr])
 	var treffer: int = probe.treffe_im_bogen(position, blick, werte.schlag_reichweite[nr], werte.schlag_winkel[nr],
 			schaden, werte.schlag_rueckstoss[nr], werte.schlag_wucht[nr])
 	aendere_glut(werte.glut_je_treffer * treffer)
@@ -776,18 +749,12 @@ func _laden_fortsetzen(delta: float, richtung: Vector3) -> void:
 		probe.geraeusche.spiele("ankuendigung", 2.2, -6.0)
 	# Waffe hinter die Schulter ziehen, je voller, desto weiter.
 	_schwinge(lerpf(WAFFE_RUHE, 110.0, _ladung))
-	var groesse: float = lerpf(werte.schwer_reichweite_min, werte.schwer_reichweite_max, _ladung)
-	_ladering.scale = Vector3.ONE * groesse
-	var voll: bool = _ladung >= werte.schwer_volle_wucht_ab
-	_ladering_material.albedo_color = Color(1.0, 0.95, 0.8) if _ladung >= 1.0 else (Color(1.0, 0.55, 0.15) if voll else Color(0.7, 0.3, 0.1))
 	if Input.is_action_just_pressed("ausweichen") and _ausweichen_wartet <= 0.0:
-		_ladering.visible = false
 		_ausweichen_beginnen(richtung)
 	elif not Input.is_action_pressed("angriff_schwer"):
 		zustand = Zustand.SCHWER
 		_zeit = 0.0
 		_getroffen = false
-		_ladering.visible = false
 		probe.geraeusche.spiele("schlag", 0.75)
 
 
@@ -799,7 +766,7 @@ func _schwer_fortsetzen() -> void:
 		var reichweite: float = lerpf(werte.schwer_reichweite_min, werte.schwer_reichweite_max, _ladung)
 		var schaden: float = lerpf(werte.schwer_schaden_min, werte.schwer_schaden_max, _ladung)
 		var wucht: int = 3 if _ladung >= werte.schwer_volle_wucht_ab else 2
-		probe.zeige_bogen(position, blick, reichweite, werte.schwer_winkel, Color(1.0, 0.35, 0.15, 0.75))
+		effekte.ausloesen(reichweite, werte.schwer_winkel)
 		var treffer: int = probe.treffe_im_bogen(position, blick, reichweite, werte.schwer_winkel,
 				schaden, werte.schwer_rueckstoss * (0.5 + 0.5 * _ladung), wucht)
 		aendere_glut(werte.glut_je_treffer * treffer)
@@ -827,7 +794,7 @@ func _stoss_ausfuehren() -> void:
 	_stoss_wartet = werte.stoss_abklingzeit
 	aendere_glut(-werte.stoss_glut)
 	_glutimpuls = 1.0
-	probe.zeige_ring(position, werte.stoss_radius, Color(0.75, 0.2, 1.0, 0.8))
+	effekte.ausloesen(werte.stoss_radius, 360.0)
 	probe.treffe_im_umkreis(position, werte.stoss_radius, werte.stoss_schaden, werte.stoss_rueckstoss, werte.stoss_wucht)
 	probe.trefferstopp(werte.trefferstopp_stoss)
 	probe.wackeln(werte.wackeln_stoss)
@@ -878,7 +845,7 @@ func _faehigkeit_fortsetzen() -> void:
 ## Treffermoment des Rundumschlags: Der Hieb trifft alle Gegner im Umkreis der
 ## Klinge. Er füllt keine Glut.
 func _rundumschlag_treffen() -> void:
-	probe.zeige_bogen(position, blick, werte.rundumschlag_radius, 360.0, Color(1.0, 0.7, 0.35, 0.7))
+	effekte.ausloesen(werte.rundumschlag_radius, 360.0)
 	probe.geraeusche.spiele("schlag", 0.6, 2.0)
 	var treffer: int = probe.treffe_im_umkreis(position, werte.rundumschlag_radius, werte.rundumschlag_schaden,
 			werte.rundumschlag_rueckstoss, werte.rundumschlag_wucht)
@@ -899,7 +866,7 @@ func _rundumschlag_schwingen() -> void:
 ## bewirkt, steht in nimm_schaden().
 func _glutbastion_beginnen() -> void:
 	_glutbastion_rest = werte.glutbastion_dauer
-	probe.zeige_ring(position, GLUTBASTION_RING, Color(FARBE_GLUTBASTION, 0.8))
+	effekte.bastion_beginnen()
 	probe.geraeusche.spiele("ausweichen", 0.55, 3.0)
 
 
@@ -944,20 +911,6 @@ func _aktualisiere_aussehen() -> void:
 		return
 	if zustand == Zustand.FREI and _waffe != null:
 		_schwinge(lerpf(_waffe.rotation_degrees.y, WAFFE_RUHE, 0.25))
-	_glutbastion_huelle.visible = hat_glutbastion() and (
-			_glutbastion_rest > GLUTBASTION_BLINKEN or int(_glutbastion_rest * 8.0) % 2 == 0)
-	# Durchsichtig heißt: kein Effekt.
-	var effekt := Color(0.0, 0.0, 0.0, 0.0)
-	if _blitz > 0.0:
-		effekt = Color(1.0, 0.35, 0.3)
-	elif zustand == Zustand.AUSWEICHEN:
-		effekt = Color(0.55, 0.65, 0.95)
-	elif _unverwundbar > 0.0 and int(_unverwundbar * 20.0) % 2 == 0:
-		effekt = Color(0.6, 0.6, 0.7)
-	if figur == null:
-		_material.albedo_color = effekt if effekt.a > 0.0 else FARBE_KAPSEL
-	else:
-		_exemplar.faerbe(effekt)
 
 
 ## Eine Fähigkeit, die ein Talent freischaltet. Jede hat eine eigene Taste,

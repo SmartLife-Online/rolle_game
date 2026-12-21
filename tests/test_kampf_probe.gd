@@ -1385,11 +1385,14 @@ func _teste_imp_gestalt() -> void:
 	await physics_frame
 	var abbruch: Vector3 = netz.get_instance_shader_parameter(&"imp_glut")
 	pruefe(imp.zustand == Gegner.Zustand.TAUMELN and abbruch.y == 0.0 and abbruch.z == 1.0, "Beim Abbruch bleibt nur die Grundglut")
-	var blitz: Color = imp.figur.faerbung.albedo_color
-	pruefe(blitz.r == 1.0 and blitz.g == 1.0 and blitz.b == 1.0 and blitz.a > 0.0, "Ein Treffer färbt den Imp weiß")
+	var puls: float = netz.get_instance_shader_parameter(&"trefferglut")
+	pruefe(puls > 0.0 and anderer._imp_haut.get_instance_shader_parameter(&"trefferglut") == 0.0
+			and imp.figur.faerbung.albedo_color.a == 0.0 and imp._figur.scale.is_equal_approx(Vector3.ONE),
+			"Nur die Risse des getroffenen Imps leuchten auf, ohne Überdeckung und Stauchung")
 	await warte(werte.blitz_dauer)
 	await physics_frame
-	pruefe(imp.figur.faerbung.albedo_color.a == 0.0, "Nach der Blitzdauer ist die Färbung wieder durchsichtig")
+	pruefe(imp.figur.faerbung.albedo_color.a == 0.0 and netz.get_instance_shader_parameter(&"trefferglut") == 0.0,
+			"Nach der Blitzdauer bleibt nur die Grundglut")
 	imp.nimm_treffer(1000.0, Vector3.ZERO, 0.0, 0)
 	await warte(Gegner.ENTFERNEN_NACH * 0.8)
 	var erloschen: Vector3 = netz.get_instance_shader_parameter(&"imp_glut")

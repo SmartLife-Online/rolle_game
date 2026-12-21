@@ -40,6 +40,9 @@ var _tief: Array[Transform3D]
 var _hieb: Array[Transform3D]
 var _fluegel: Array[Basis]
 var _fluegellast: float
+var _stosszeit: float = 1.0
+var _stosskraft: float
+var _stossseite: float
 var _spannen: float
 var _schwer: float
 var _nachschlag: float = 100.0
@@ -628,12 +631,18 @@ func _zerfall_beginnen() -> void:
 		_flammen.append(node as MultiMeshInstance3D)
 
 
-# Beim Zerfall bleibt unter dem kurzen Trefferblitz der glühende Panzer sichtbar.
-func faerbe(effekt: Color) -> void:
-	if _waechter != null and _waechter.zustand == Gegner.Zustand.TOT:
-		var blitz := 1.0 if _gespielte_rolle != "tod" else 1.0 - smoothstep(0.0, 0.073, _zeit)
-		effekt = Color(1.0, 0.44 + 0.55 * blitz, 0.11 + 0.82 * blitz, effekt.a * blitz)
-	super.faerbe(effekt)
+func fluegelstoss(richtung: Vector3, kraft: float) -> void:
+	_stosszeit = 0.0
+	_stosskraft = kraft
+	_stossseite = knoten.global_basis.x.dot(richtung)
+
+
+## Der Mixer merkt die Pose vor der zusätzlichen Trefferbewegung.
+## Nur bei einem Folgetreffer braucht der Fall den späteren Stand.
+func fallpose_merken() -> void:
+	if _stosszeit < 0.45:
+		for i: int in GLIEDER.size():
+			_letzte[i] = skelett.get_bone_pose(GLIEDER[i])
 
 
 # Beim tödlichen Treffer geben erst die Beine nach, dann der rechte Arm.
@@ -643,7 +652,7 @@ func _fallen() -> void:
 	var knicken := smoothstep(0.048, 0.64, t)
 	var aufprall := smoothstep(0.45, 0.672, t)
 	var nachgeben := smoothstep(0.469, 0.815, t)
-	# Das Schrumpfen des Elternknotens würde die Standpunkte verschieben.
+	# Die Standpunkte bleiben am Ort der letzten sichtbaren Pose.
 	knoten.global_transform = _raum
 	_asche.set_shader_parameter("zerfall", 1.06 * smoothstep(0.337, 0.976, t))
 	for feuer: MultiMeshInstance3D in _flammen:
@@ -731,11 +740,15 @@ func _schwingen() -> void:
 		_schwingen_fallen()
 		return
 	var dt := knoten.get_process_delta_time()
+	_stosszeit += dt
 	for i: int in 2:
 		var k := 65 + i
 		var s := 1.0 if i == 0 else -1.0
 		var pose := _pose(k)
 		var betont := _spannen + s * _fluegellast * 0.54 + 0.028 * sin(_uhr * 2.83 - 0.65)
+		if _stosszeit < 0.55:
+			var zeit := maxf(0.0, _stosszeit - 0.024 * (1.0 + s * _stossseite))
+			betont += 0.34 * _stosskraft * (1.0 - 0.38 * s * _stossseite) * sin(zeit * 16.0) * exp(-zeit * 5.7)
 		var winkel := Vector3(-0.054 + 0.102 * _schwer, s * (0.092 + 0.27 * betont) + _fluegellast, s * betont)
 		var b := Basis.from_euler(winkel) * pose.basis.orthonormalized()
 		var feder := 1.0 - exp(-dt / 0.083)

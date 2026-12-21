@@ -86,6 +86,7 @@ var _schild_text: Label
 var _meldung: Label
 var _meldung_rest: float = 0.0
 var _schaden_blende: ColorRect
+var _schaden_frisch: bool = false
 ## Leer, solange der Probestand gilt. Sonst der Grund, aus dem die Probe nicht
 ## beginnt.
 var _probestand_fehler: String = ""
@@ -135,6 +136,20 @@ func _process(delta: float) -> void:
 		if _stopp_rest <= 0.0:
 			Engine.time_scale = 1.0
 	_kamera_folgen(echt)
+	var sicht := _kamera.global_transform.affine_inverse()
+	var belegt: Array[Rect2] = []
+	var ueberlagert := false
+	for einer: Gegner in gegner:
+		if einer.trenne_warnungen():
+			ueberlagert = true
+		einer.platziere_balken(sicht, belegt, echt)
+	# Die Ziellinie und der Strahl bleiben auch über einer Sprungbahn
+	# sichtbar, die gerade eine auslaufende Druckwelle kreuzt.
+	for einer: Gegner in gegner:
+		einer.ordne_ziellinie(ueberlagert)
+	for kern: Verblassen in get_tree().get_nodes_in_group(GRUPPE_STRAHL):
+		kern.strahlsaum.render_priority = 3 if ueberlagert else 0
+		kern.material_override.render_priority = 4 if ueberlagert else 1
 	_anzeige_aktualisieren(echt)
 	if Input.is_action_just_pressed("neustart"):
 		neu_starten()
@@ -189,6 +204,14 @@ func neu_starten() -> void:
 ## Ersetzt den Raum durch einen mit den Maßen, die jetzt in den Werten stehen
 ## (arena_breite, arena_tiefe, saeulen). Die Bausatzteile bleiben geladen.
 func baue_raum_neu() -> void:
+	held.effekte.leeren()
+	_schaden_blende.color.a = 0.0
+	# Besiegte Gegner stehen nicht mehr in der Gegnerliste. Auch ihr
+	# noch ausstehender Zerfall gehört in den vorherigen Raum.
+	for kind: Node in get_children():
+		if kind is Gegner and (kind as Gegner).zustand == Gegner.Zustand.TOT:
+			remove_child(kind)
+			kind.queue_free()
 	for knoten: Node in _raum_knoten:
 		remove_child(knoten)
 		knoten.queue_free()
@@ -264,6 +287,7 @@ func treffe_im_bogen(ursprung: Vector3, richtung: Vector3, reichweite: float, wi
 			continue
 		var weg: Vector3 = einer.position - ursprung
 		weg.y = 0.0
+		held.effekte.kontakt(einer, ursprung)
 		einer.nimm_treffer(schaden, weg.normalized() if weg.length() > 0.01 else richtung, rueckstoss, wucht)
 		treffer += 1
 	return treffer
@@ -297,6 +321,7 @@ func treffe_im_umkreis(mitte: Vector3, radius: float, schaden: float, rueckstoss
 		if weg.length() > radius + einer.radius:
 			continue
 		var richtung: Vector3 = weg.normalized() if weg.length() > 0.01 else Vector3.FORWARD
+		held.effekte.kontakt(einer, mitte)
 		einer.nimm_treffer(schaden, richtung, rueckstoss, wucht)
 		treffer += 1
 	return treffer
@@ -322,6 +347,7 @@ func treffe_auf_strecke(von: Vector3, nach: Vector3, richtung: Vector3, bis_hind
 		if Geometry2D.get_closest_point_to_segment(ort, anfang, ende).distance_to(ort) > radius + einer.radius:
 			continue
 		schon.append(einer.get_instance_id())
+		held.effekte.kontakt(einer, von, richtung)
 		einer.nimm_treffer(schaden, richtung, rueckstoss, wucht)
 		treffer += 1
 	return treffer
@@ -336,8 +362,9 @@ func wackeln(staerke: float) -> void:
 	_trauma = minf(1.0, _trauma + staerke)
 
 
-func zeige_schaden() -> void:
-	_schaden_blende.color.a = 0.35
+func zeige_schaden(block: bool = false) -> void:
+	_schaden_blende.color.a = maxf(_schaden_blende.color.a, 0.26 if block else 0.68)
+	_schaden_frisch = true
 
 
 func zeige_meldung(text: String, dauer: float) -> void:
@@ -357,42 +384,6 @@ func maus_bodenpunkt() -> Variant:
 	return Plane(Vector3.UP, 0.0).intersects_ray(von, richtung)
 
 
-## Kurz aufleuchtender Bogen auf dem Boden, zeigt Reichweite und Winkel eines Schlags.
-func zeige_bogen(ursprung: Vector3, richtung: Vector3, radius: float, winkel: float, farbe: Color) -> void:
-	var halber: float = deg_to_rad(winkel) * 0.5
-	var punkte := PackedVector3Array()
-	var stuecke: int = 20
-	for i in stuecke:
-		var a: float = lerpf(-halber, halber, float(i) / stuecke)
-		var b: float = lerpf(-halber, halber, float(i + 1) / stuecke)
-		var innen_a := Vector3(sin(a), 0.0, -cos(a)) * radius * 0.35
-		var innen_b := Vector3(sin(b), 0.0, -cos(b)) * radius * 0.35
-		var aussen_a := Vector3(sin(a), 0.0, -cos(a)) * radius
-		var aussen_b := Vector3(sin(b), 0.0, -cos(b)) * radius
-		punkte.append_array([innen_a, aussen_a, aussen_b, innen_a, aussen_b, innen_b])
-	var felder: Array = []
-	felder.resize(Mesh.ARRAY_MAX)
-	felder[Mesh.ARRAY_VERTEX] = punkte
-	var netz := ArrayMesh.new()
-	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder)
-	var bogen := Verblassen.new(netz, flaechenmaterial(farbe), 0.14)
-	add_child(bogen)
-	bogen.position = Vector3(ursprung.x, 0.06, ursprung.z)
-	bogen.look_at(bogen.position + richtung, Vector3.UP)
-
-
-## Ring, der sich vom Mittelpunkt bis zum Radius ausbreitet.
-func zeige_ring(mitte: Vector3, radius: float, farbe: Color) -> void:
-	var netz := TorusMesh.new()
-	netz.inner_radius = 0.85
-	netz.outer_radius = 1.0
-	var ring := Verblassen.new(netz, flaechenmaterial(farbe), 0.25)
-	ring.wachsen_von = radius * 0.3
-	ring.wachsen_bis = radius
-	add_child(ring)
-	ring.position = Vector3(mitte.x, 0.08, mitte.z)
-
-
 ## Kurz aufleuchtender Strahl von `von` nach `nach`, etwa der Zauber des
 ## Hexers: ein heller Kern in einer breiteren, leuchtenden Hülle.
 func zeige_strahl(von: Vector3, nach: Vector3, farbe: Color) -> void:
@@ -409,6 +400,7 @@ func zeige_strahl(von: Vector3, nach: Vector3, farbe: Color) -> void:
 	saum.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var feuer := ShaderMaterial.new()
 	feuer.shader = preload("res://kampf_probe/feuerstrahl.gdshader")
+	kern.strahlsaum = feuer
 	saum.material_override = feuer
 	kern.add_child(saum)
 	saum.create_tween().tween_method(func(t: float) -> void: feuer.set_shader_parameter(&"vergehen", t), 0.0, 1.0, STRAHL_DAUER)
@@ -426,51 +418,7 @@ func zeige_strahl(von: Vector3, nach: Vector3, farbe: Color) -> void:
 	_wirf(funken, kern.position)
 
 
-## Einschlag eines Zaubers an seinem Ziel: ein Lichtball, der aufgeht, und
-## Funken nach allen Seiten.
-func zeige_einschlag(ort: Vector3, farbe: Color) -> void:
-	var ball := Verblassen.new(_kugelnetz(0.55), leuchtflaeche(Color(farbe, 0.7)), 0.25)
-	ball.wachsen_von = 0.3
-	ball.add_to_group(GRUPPE_EINSCHLAG)
-	add_child(ball)
-	ball.position = ort
-	var funken := _teilchen(farbe, 3.0, 0.09, 14, 0.4)
-	funken.spread = 180.0
-	funken.initial_velocity_min = 3.0
-	funken.initial_velocity_max = 6.0
-	funken.gravity = Vector3(0.0, -10.0, 0.0)
-	_wirf(funken, ort)
-
-
-## Ein Zauber endet an einem Hindernis: ein blasser Ring auf dessen Fläche und
-## Funken, die von ihr zurück und nach oben springen. `normale` zeigt vom
-## Hindernis weg. Der Ring scheint durch das Hindernis, damit man ihn auch
-## sieht, wenn es ihn von der Kamera aus verdeckt.
-func zeige_abprall(ort: Vector3, normale: Vector3, farbe: Color) -> void:
-	var blass: Color = farbe.lerp(Color.WHITE, 0.7)
-	var netz := TorusMesh.new()
-	netz.inner_radius = 0.8
-	netz.outer_radius = 1.0
-	var material := flaechenmaterial(blass)
-	material.no_depth_test = true
-	var ring := Verblassen.new(netz, material, 0.35)
-	ring.wachsen_von = 0.15
-	ring.wachsen_bis = 0.6
-	ring.quaternion = Quaternion(Vector3.UP, normale)
-	ring.add_to_group(GRUPPE_ABPRALL)
-	add_child(ring)
-	ring.position = ort + normale * 0.03
-	var funken := _teilchen(blass, 2.0, 0.07, 12, 0.45)
-	funken.direction = (normale + Vector3.UP).normalized()
-	funken.spread = 40.0
-	funken.initial_velocity_min = 4.0
-	funken.initial_velocity_max = 8.0
-	funken.gravity = Vector3(0.0, -14.0, 0.0)
-	_wirf(funken, ort)
-
-
-## Gesammelte Kraft verpufft, etwa ein abgebrochener Zauber: Der Ball geht
-## als grauer Dunst auf, und matte Funken sinken langsam zu Boden.
+## Aufprall der Pfeile der Mauersalve.
 func zeige_verpuffen(ort: Vector3, farbe: Color) -> void:
 	var dunst: Color = farbe.lerp(Color(0.55, 0.55, 0.55), 0.6)
 	var ball := Verblassen.new(_kugelnetz(0.25), flaechenmaterial(Color(dunst, 0.4)), 0.35)
@@ -499,19 +447,6 @@ func zeige_schildtreffer(ort: Vector3, blick: Vector3, parade: bool) -> void:
 	funken.initial_velocity_max = 5.5 if parade else 2.8
 	funken.gravity = Vector3.DOWN * 13.0
 	_wirf(funken, ort)
-
-
-## Splitter beim Tod eines Gegners.
-func splitter(ort: Vector3, farbe: Color) -> void:
-	var teile := _teilchen(farbe.lightened(0.2), 1.5, 0.14, 16, 0.6)
-	teile.direction = Vector3.UP
-	teile.spread = 75.0
-	teile.initial_velocity_min = 3.0
-	teile.initial_velocity_max = 7.5
-	teile.gravity = Vector3(0.0, -16.0, 0.0)
-	teile.scale_amount_min = 0.6
-	teile.scale_amount_max = 1.3
-	_wirf(teile, ort)
 
 
 ## Leuchtende Würfel, die auf einen Schlag losfliegen. Der Aufrufer stellt
@@ -691,7 +626,11 @@ func _anzeige_aktualisieren(echt: float) -> void:
 		_schild_text.modulate = Color(0.75, 0.89, 1.0)
 	_meldung_rest -= echt
 	_meldung.visible = _meldung_rest > 0.0
-	_schaden_blende.color.a = maxf(0.0, _schaden_blende.color.a - echt * 1.5)
+	# Der Treffer kann im selben Takt die Zeitskala ändern. Das Kontaktbild
+	# immer zeigen und erst im folgenden Bild in Echtzeit ausblenden.
+	if not _schaden_frisch:
+		_schaden_blende.color.a = maxf(0.0, _schaden_blende.color.a - echt * 2.45)
+	_schaden_frisch = false
 	for i in _feuer.size():
 		_feuer[i].light_energy = 2.2 + 0.35 * sin(_echtzeit * 9.0 + i * 1.7) + 0.2 * sin(_echtzeit * 23.0 + i * 3.1)
 
@@ -943,6 +882,8 @@ func _baue_boden_aus_teilen(flaeche: Vector2) -> void:
 ## wenn es geladen ist, sonst als Grundform mit `material`.
 func _baue_block(ort: Vector3, groesse: Vector3, material: Material, teil: String) -> StaticBody3D:
 	var koerper := StaticBody3D.new()
+	if teil == "saeule":
+		koerper.add_to_group(&"saeule")
 	koerper.collision_layer = Held.EBENE_WELT
 	koerper.collision_mask = 0
 	koerper.position = ort
@@ -998,7 +939,10 @@ func _baue_anzeige() -> void:
 	add_child(ebene)
 
 	_schaden_blende = ColorRect.new()
-	_schaden_blende.color = Color(0.7, 0.0, 0.0, 0.0)
+	_schaden_blende.color = Color(1.0, 1.0, 1.0, 0.0)
+	var rand := ShaderMaterial.new()
+	rand.shader = preload("res://kampf_probe/schadensrand.gdshader")
+	_schaden_blende.material = rand
 	_schaden_blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_schaden_blende.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ebene.add_child(_schaden_blende)
@@ -1071,6 +1015,7 @@ func _text(groesse: int, farbe: Color) -> Label:
 
 ## Ein Effekt, der in kurzer Zeit verblasst und dabei wachsen kann.
 class Verblassen extends MeshInstance3D:
+	var strahlsaum: ShaderMaterial
 	var wachsen_von: float = 1.0
 	var wachsen_bis: float = 1.0
 	var _dauer: float

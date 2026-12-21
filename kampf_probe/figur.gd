@@ -113,6 +113,21 @@ func _pruefe_clips(rollen: Array[String], rollen_clips: Dictionary[String, Strin
 	return vollstaendig
 
 
+## Nur diesen Clip der Vorlage bearbeiten. Die geladene Bibliothek
+## bleibt für alle anderen Figuren unverändert.
+func eigener_clip(rolle: String) -> Animation:
+	var pfad: String = clips[rolle]
+	var sammlung: String = pfad.get_slice("/", 0)
+	var name_clip: String = pfad.get_slice("/", 1)
+	var quelle: AnimationLibrary = _bibliotheken[sammlung]
+	var kopie := quelle.get_animation(name_clip).duplicate() as Animation
+	var eigene := AnimationLibrary.new()
+	for eintrag: StringName in quelle.get_animation_list():
+		eigene.add_animation(eintrag, kopie if eintrag == name_clip else quelle.get_animation(eintrag))
+	_bibliotheken[sammlung] = eigene
+	return kopie
+
+
 ## Kennt eine Bibliothek den Clip "bibliothek/clip"?
 func _kennt_clip(clip: String) -> bool:
 	var teile: PackedStringArray = clip.split("/", true, 1)

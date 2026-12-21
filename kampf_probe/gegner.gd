@@ -112,7 +112,12 @@ var _hieb_geprueft: bool = false
 ## Rest von ENTLADEN_DAUER nach einem gewirkten Zauber des Hexers.
 var _entladen: float = 0.0
 var _rueckstoss: Vector3 = Vector3.ZERO
-var _blitz: float = 0.0
+var _reaktion: Schadenspose
+var _haut: Daemonenhaut
+var _zerfallen: bool = false
+var _warnstufe: int = 0
+var _eintritt: bool = false
+var _ritual: bool = false
 var _seite: float = 1.0
 var _hexer_laufmodus: HexerLaufmodus = HexerLaufmodus.RUHEN
 var _routenmodus: HexerLaufmodus = HexerLaufmodus.RUHEN
@@ -130,7 +135,7 @@ var _ausweichziel: Vector3 = Vector3.INF
 var _vorbeilaufziel: Vector3 = Vector3.INF
 var _ausweichrunde: int = -1
 var _laeuft: bool = false
-## Trägt die Grundformen oder die Figur. Sein Maßstab staucht beide.
+## Trägt die Grundformen oder das Modell mit konstantem Maßstab.
 var _figur: Node3D
 ## Beide Materialien des Imps teilen den Shader, jede Instanz hat ihre eigene Glut.
 var _imp_haut: MeshInstance3D
@@ -152,8 +157,10 @@ var _wirken_klang: AudioStreamPlayer3D
 ## Knochen der Zauberhand im Skelett der Figur, -1 ohne Figur oder Knochen.
 var _zauberhand: int = -1
 var _erscheinen_marke: MeshInstance3D
-var _balken: Node3D
-var _balken_fuellung: MeshInstance3D
+var _balken: MeshInstance3D
+var _balken_versatz: float = 0.0
+var _vorher: float = 1.0
+var _nachlauf: float = 0.0
 
 
 func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, seite: float) -> void:
@@ -252,6 +259,9 @@ func _ready() -> void:
 		# stop() löst das nicht aus.
 		_wirken_klang.finished.connect(_wirken_klang.play)
 		add_child(_wirken_klang)
+	_haut = Daemonenhaut.new(self)
+	if figur != null:
+		_reaktion = Schadenspose.new(self)
 
 
 func ist_aktiv() -> bool:
@@ -329,6 +339,8 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 			push_error("Skelett, Schwingen oder Schlagclips in %s passen nicht zu den Übergängen des Glutwächters. Jeder Glutwächter bleibt aus Grundformen." % pfad)
 			return null
 	elif brecher != null:
+		if not BrecherAnimation.taumeln_einrichten(brecher):
+			return null
 		var exemplar: Figur.Exemplar = brecher.erzeuge()
 		if not BrecherAnimation.skelett_passt(exemplar.skelett):
 			push_error("Skelett in %s passt nicht zu den Übergängen des Brechers. Jeder Brecher bleibt aus Grundformen." % pfad)
@@ -416,19 +428,32 @@ func nimm_treffer(schaden: float, richtung: Vector3, rueckstoss: float, wucht: i
 	if not ist_aktiv():
 		return
 	if zustand == Zustand.ZAUBERN:
-		probe.zeige_verpuffen(_zauber_effekt.global_position, ZAUBER_FARBE)
+		Daemonenspur.neu(probe, _zauber_effekt.global_position, 0.49).abbrechen(_zeit / _ankuendigung)
 		probe.geraeusche.spiele("zauber_abbruch", 1.0, -3.0 if schaden >= leben else 0.0)
 	leben -= schaden
-	_blitz = werte.blitz_dauer
 	_rueckstoss = richtung * rueckstoss / _masse
-	_figur.scale = Vector3(1.25, 0.8, 1.25)
+	var taumeln := wucht >= _standfestigkeit or zustand == Zustand.ZAUBERN
+	var kraft := clampf(0.35 + 0.14 * wucht + 0.54 * schaden / max_leben + 0.024 * rueckstoss, 0.35, 1.0)
+	var stoss := richtung.normalized() if not richtung.is_zero_approx() else global_basis.z
+	if _reaktion != null:
+		_reaktion.treffen(stoss, kraft, taumeln, leben <= 0.0, zustand == Zustand.ANGRIFF)
+	if leben > 0.0:
+		if figur is GlutwaechterAnimation:
+			(figur as GlutwaechterAnimation).fluegelstoss(stoss, kraft)
+		_nachlauf = 0.125
+		_haut.aufleuchten(kraft, werte.blitz_dauer)
+		var ort := _gelenk("Chest") - stoss * radius * 0.48
+		if art == Art.BRECHER:
+			var schulter := "LeftUpperArm" if stoss.dot(global_basis.x) > 0 else "RightUpperArm"
+			ort = ort.lerp(_gelenk(schulter), 0.81) + Vector3.UP * 0.21 - stoss * 0.12
+		Daemonenspur.neu(probe, ort, 0.58).treffer(art, kraft, -stoss)
 	if leben <= 0.0:
 		_sterben()
 		return
 	if art == Art.HEXER and zustand != Zustand.ZAUBERN:
 		probe.geraeusche.spiele("hexer_schmerz")
 	# Den Zauber des Hexers bricht jeder Treffer ab, gleich mit welcher Wucht.
-	if wucht >= _standfestigkeit or zustand == Zustand.ZAUBERN:
+	if taumeln:
 		_taumeln_beginnen()
 
 
@@ -451,20 +476,24 @@ func _taumeln_beginnen() -> void:
 
 func _physics_process(delta: float) -> void:
 	_zeit += delta
-	_blitz = maxf(0.0, _blitz - delta)
+	if _reaktion != null:
+		_reaktion.vor_dem_mischer(delta)
 	_abklingzeit = maxf(0.0, _abklingzeit - delta)
 	gross_wartet = maxf(0.0, gross_wartet - delta)
 	_entladen = maxf(0.0, _entladen - delta)
 	_aktualisiere_aussehen(delta)
 	if zustand == Zustand.ERSCHEINEN:
-		_erscheinen_marke.scale = Vector3.ONE * (0.6 + 0.4 * sin(_zeit * 18.0))
+		var anteil := clampf(_zeit / werte.erscheinen_ankuendigung, 0.0, 1.0)
+		_erscheinen_marke.set_instance_shader_parameter(&"fortschritt", anteil)
+		if not _eintritt and anteil > 0.41:
+			_eintritt = true
+			Daemonenspur.neu(probe, position + Vector3.UP * 0.08, 0.57).eintritt(_ritual, false)
 		if _zeit >= werte.erscheinen_ankuendigung:
 			_erscheinen()
 		_spiele_rolle()
 		return
 	if zustand == Zustand.TOT:
-		_spiele_rolle()
-		_figur.scale = Vector3.ONE * maxf(0.01, 1.0 - _zeit / ENTFERNEN_NACH)
+		_fallen()
 		if _zeit >= ENTFERNEN_NACH:
 			queue_free()
 		return
@@ -522,6 +551,7 @@ func _physics_process(delta: float) -> void:
 func _spiele_rolle() -> void:
 	if figur != null:
 		figur.spiele(rolle())
+		_reaktion.ausklingen()
 
 
 func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
@@ -816,13 +846,14 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 	probe.zeige_strahl(_zauber_effekt.global_position, ziel, ZAUBER_FARBE)
 	if hindernis.is_empty():
 		probe.geraeusche.spiele("zauber_entladen")
-		probe.zeige_einschlag(ziel, ZAUBER_FARBE)
-		held.nimm_schaden(werte.hexer_zauber_schaden, position, werte.hexer_zauber_rueckstoss, true, "zauber_einschlag")
+		if held.nimm_schaden(werte.hexer_zauber_schaden, position, werte.hexer_zauber_rueckstoss, true, "zauber_einschlag"):
+			Daemonenspur.neu(probe, ziel, 0.46).zaubertreffer()
 	else:
 		probe.geraeusche.spiele("zauber_entladen", 1.0, -6.0)
 		probe.geraeusche.spiele("hexer_abprall")
 		var normale: Vector3 = hindernis["normal"]
-		probe.zeige_abprall(ziel, normale, ZAUBER_FARBE)
+		var wand := not (hindernis["collider"] as Node).is_in_group(&"saeule")
+		Daemonenspur.neu(probe, ziel + normale * 0.03, 0.67).abprall(normale, wand)
 
 
 func _abstand_zu_anderen(eng: bool) -> Vector3:
@@ -852,21 +883,31 @@ func _ankuendigen_beginnen(richtung: Vector3) -> void:
 	_angriffs_richtung = richtung
 	look_at(position + richtung, Vector3.UP)
 	_anzeige.visible = true
-	_anzeige_fuellung.visible = true
+	_warnstufe = 0
 	_ankuendigen_fortsetzen()
 	probe.geraeusche.spiele("ankuendigung", 1.45 if art == Art.IMP else 0.7)
 
 
+func trenne_warnungen() -> bool:
+	if art == Art.IMP and zustand == Zustand.ANKUENDIGEN:
+		return Daemonenspur.trenne_sprungbahn(_anzeige, werte.brecher_schlag_radius)
+	return false
+
+
+func ordne_ziellinie(ueberlagert: bool) -> void:
+	if art == Art.HEXER and zustand == Zustand.ZAUBERN:
+		(_anzeige_fuellung.material_override as ShaderMaterial).render_priority = 3 if ueberlagert else 2
+
+
 func _ankuendigen_fortsetzen() -> void:
 	var fortschritt: float = clampf(_zeit / _ankuendigung, 0.0, 1.0)
-	if art == Art.IMP:
-		var laenge: float = werte.imp_sprung_weite + radius
-		_anzeige_fuellung.scale.z = maxf(0.01, fortschritt)
-		_anzeige_fuellung.position.z = -laenge * fortschritt * 0.5
-		if figur == null:
-			_figur.scale.y = lerpf(1.0, 0.7, fortschritt)
-	else:
-		_anzeige_fuellung.scale = Vector3(maxf(0.01, fortschritt), 1.0, maxf(0.01, fortschritt))
+	_anzeige.set_instance_shader_parameter(&"fortschritt", fortschritt)
+	if art != Art.IMP:
+		var stufe := floori(fortschritt * 4.0)
+		if stufe > _warnstufe and stufe < 4:
+			_warnstufe = stufe
+			var ort := _anzeige.global_position + Vector3.UP * 0.035
+			Daemonenspur.neu(probe, ort, 0.48).vorbeben(art == Art.GLUTWAECHTER, fortschritt * werte.brecher_schlag_radius)
 		_setze_armglut(fortschritt)
 		for arm in _arme:
 			arm.position.y = lerpf(1.0, 2.3, ease(fortschritt, 0.5))
@@ -962,7 +1003,12 @@ func _bodenschlag() -> void:
 		held.nimm_schaden(_schaden, mitte, _rueckstoss_auf_held)
 	for arm in _arme:
 		arm.position.y = 0.45
-	probe.zeige_ring(mitte, werte.brecher_schlag_radius, Color(1.0, 0.45, 0.1, 0.8))
+	var faeuste: Array[Vector3] = []
+	for hand: String in ["LeftHand", "RightHand"]:
+		var ort := _gelenk(hand)
+		faeuste.append(Vector3(ort.x, 0.09, ort.z) if figur != null else mitte + Vector3.UP * 0.09)
+	Daemonenspur.neu(probe, mitte, 0.94).einschlag(art == Art.GLUTWAECHTER,
+			werte.brecher_schlag_radius, faeuste, _anzeige.global_basis)
 	probe.wackeln(werte.wackeln_bodenschlag)
 	probe.geraeusche.spiele("schwer", 0.55, 2.0)
 	zustand = Zustand.ERHOLEN
@@ -974,6 +1020,8 @@ func _erscheinen() -> void:
 	_abklingzeit = 0.6
 	_figur.visible = true
 	_erscheinen_marke.visible = false
+	if _eintritt:
+		Daemonenspur.neu(probe, position + Vector3.UP * 0.08, 0.59).eintritt(_ritual, true)
 	_setze_kollision(true)
 
 
@@ -987,8 +1035,55 @@ func _sterben() -> void:
 		probe.geraeusche.spiele("imp_tod")
 	_balken.visible = false
 	_setze_kollision(false)
-	probe.splitter(position + Vector3(0.0, _hoehe * 0.5, 0.0), _grundfarbe)
+	if figur is GlutwaechterAnimation:
+		(figur as GlutwaechterAnimation).fallpose_merken()
+	elif figur is BrecherAnimation:
+		# Beim Plattenbruch folgen schwere Stücke und austretende Energie
+		# aus den Gelenken. Die feinen Brustsplitter gibt es in beiden Varianten.
+		_zerfallen = not BrecherAnimation.PLATTENBRUCH
+		var glut := preload("res://kampf_probe/brecher_splitter.gd").new()
+		Daemonenspur.neu(probe, position - global_basis.z * 0.35, 0.74).add_child(glut)
+	elif figur != null:
+		figur.animation.mixer_applied.connect(_nach_todesclip)
 	besiegt.emit(self)
+
+
+func _gelenk(knochen: String) -> Vector3:
+	if figur == null:
+		return global_position + Vector3.UP * _hoehe * 0.54
+	var s := figur.skelett
+	return s.global_transform * s.get_bone_global_pose(s.find_bone(knochen)).origin
+
+
+func _fallen() -> void:
+	var t := minf(1.0, _zeit / ENTFERNEN_NACH)
+	if figur == null:
+		_figur.position.y = -_hoehe * smoothstep(0.12, 0.94, t)
+	else:
+		_spiele_rolle()
+		if art == Art.IMP or art == Art.HEXER:
+			return
+	_zerfall_ausloesen(t)
+
+
+## Die Rolle bestimmt den Takt. Imp und Hexer fallen aus der letzten
+## sichtbaren Haltung, auch wenn der gemeinsame Todesclip neu anläuft.
+func _nach_todesclip() -> void:
+	var t := minf(1.0, _zeit / ENTFERNEN_NACH)
+	_reaktion.fallen(t)
+	_haut.zerfallen(t)
+	_zerfall_ausloesen(t)
+
+
+func _zerfall_ausloesen(t: float) -> void:
+	if not _zerfallen and t >= (0.43 if art == Art.HEXER else 0.56):
+		_zerfallen = true
+		var quellen: Array[Vector3] = [_gelenk("Chest"), _gelenk("Hips"), _gelenk("LeftHand"),
+				_gelenk("RightHand"), _gelenk("Head")]
+		if art == Art.BRECHER:
+			quellen.append(_gelenk("LeftUpperArm"))
+			quellen.append(_gelenk("RightUpperArm"))
+		Daemonenspur.neu(probe, quellen[0], 0.97).zerfallen(art, quellen)
 
 
 func _setze_kollision(an: bool) -> void:
@@ -1000,7 +1095,8 @@ func _setze_kollision(an: bool) -> void:
 ## des Hiebs und das Wirken des Zaubers.
 func _anzeige_aus() -> void:
 	_anzeige.visible = false
-	_anzeige_fuellung.visible = false
+	if _anzeige_fuellung != null:
+		_anzeige_fuellung.visible = false
 	if _zauber_effekt != null:
 		_zauber_effekt.visible = false
 		_zauber_sog.emitting = false
@@ -1008,10 +1104,11 @@ func _anzeige_aus() -> void:
 		_wirken_klang.stop()
 		if _wirken_klang.is_in_group(GRUPPE_WIRKEN):
 			_wirken_klang.remove_from_group(GRUPPE_WIRKEN)
-	_figur.scale.y = 1.0
 	_figur.position.z = 0.0
 	if zustand == Zustand.TAUMELN or zustand == Zustand.TOT:
-		_setze_armglut(0.0)
+		# Die Warnung endet sofort. Die Trefferreaktion beginnt beim nächsten Bild.
+		for material: StandardMaterial3D in _armglut:
+			material.emission_energy_multiplier = _armglut[material]
 
 
 func _drehe_zu(richtung: Vector3) -> void:
@@ -1038,23 +1135,44 @@ func _aktualisiere_aussehen(delta: float) -> void:
 	if _imp_haut != null:
 		_imp_glutzeit += delta
 		_imp_haut.set_instance_shader_parameter(&"imp_glut", _imp_glut())
-	if figur != null:
-		figur.faerbe(Color.WHITE if _blitz > 0.0 else Color(1.0, 1.0, 1.0, 0.0))
-	elif _blitz > 0.0:
-		_material.albedo_color = Color.WHITE
-		_material.emission = Color.WHITE
-	else:
-		_material.albedo_color = _grundfarbe
-		_material.emission = Color.BLACK
-	var kauert: bool = figur == null and art == Art.IMP and zustand == Zustand.ANKUENDIGEN
-	if zustand != Zustand.TOT and not kauert:
-		_figur.scale = _figur.scale.lerp(Vector3.ONE, minf(1.0, 12.0 * delta))
-	if _balken != null:
-		var anteil: float = clampf(leben / max_leben, 0.0, 1.0)
-		_balken.visible = ist_aktiv() and anteil < 1.0
-		_balken.global_position = global_position + Vector3(0.0, _hoehe + 0.6, 0.0)
-		_balken_fuellung.scale.x = maxf(0.01, anteil)
-		_balken_fuellung.position.x = -(1.0 - anteil) * 0.5
+	var impuls := _haut.armimpuls
+	_haut.fortsetzen(delta)
+	if (impuls > 0.0 or _haut.armimpuls > 0.0) and zustand not in [Zustand.ANKUENDIGEN, Zustand.ERHOLEN, Zustand.TOT]:
+		_setze_armglut(0.0)
+	var anteil := clampf(leben / max_leben, 0.0, 1.0)
+	var elite := art == Art.GLUTWAECHTER
+	_balken.visible = ist_aktiv() and (anteil < 1.0 or elite)
+	if _balken.visible:
+		_nachlauf = maxf(0.0, _nachlauf - delta)
+		if _nachlauf <= 0.0:
+			_vorher = move_toward(_vorher, anteil, 1.8 * delta)
+		_balken.set_instance_shader_parameter(&"zustand", Vector3(anteil, _vorher, 1.0 if elite else 0.0))
+
+
+## Das Bildfeld in Kamerakoordinaten ist unabhängig von der Auflösung.
+## Nur bei belegtem Platz nach oben rücken, danach weich zurückkehren.
+func platziere_balken(sicht: Transform3D, belegt: Array[Rect2], echt: float) -> void:
+	if not _balken.visible:
+		return
+	var oben := _balken.global_basis.y
+	var abstand := 0.63 if art == Art.GLUTWAECHTER or art == Art.BRECHER else 0.46
+	var anker := global_position + Vector3.UP * _hoehe + oben * abstand
+	var ort := sicht * anker
+	var tiefe := maxf(-ort.z, 0.01)
+	var masse := (_balken.mesh as QuadMesh).size / tiefe
+	var feld := Rect2(Vector2(ort.x, ort.y) / tiefe - masse * 0.5, masse)
+	var start := feld.position.y
+	feld.position.y += move_toward(_balken_versatz, 0.0, echt * 1.95) / tiefe
+	var i := 0
+	while i < belegt.size():
+		if feld.intersects(belegt[i]):
+			feld.position.y = belegt[i].end.y + 0.025 / tiefe
+			i = 0
+		else:
+			i += 1
+	_balken_versatz = (feld.position.y - start) * tiefe
+	_balken.global_position = anker + oben * _balken_versatz
+	belegt.append(feld)
 
 
 func _baue_figur() -> void:
@@ -1104,10 +1222,7 @@ func _baue_figur() -> void:
 		_zauberhand = figur.skelett.find_bone(werte.hexer_zauber_hand) if figur != null else -1
 		_baue_zauber_effekt()
 
-	# Der Hexer hat eine schmale, hell gefüllte Linie zwischen den breiten
-	# roten Sprungflächen der Imps und den orangefarbenen Kreisen der Brecher.
-	var anzeige_farbe := Color(1.0, 0.12, 0.05, 0.28) if art == Art.IMP else Color(1.0, 0.45, 0.0, 0.25)
-	var fuellung_farbe := Color(1.0, 0.25, 0.1, 0.6) if art == Art.IMP else Color(1.0, 0.6, 0.1, 0.55)
+	_ritual = probe is HoellenEinsatz and (probe as HoellenEinsatz).phase == HoellenEinsatz.Phase.RITUAL
 	if art == Art.HEXER:
 		# Eine Linie von 1 m, die _zaubern_fortsetzen() bis zum Helden streckt.
 		_anzeige = _bodenflaeche(PlaneMesh.new(), Color(1.0, 0.61, 0.16, 0.33))
@@ -1122,35 +1237,19 @@ func _baue_figur() -> void:
 		_anzeige_fuellung.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		(_anzeige_fuellung.mesh as PlaneMesh).size = Vector2(ZAUBER_BREITE, 1.0)
 		_anzeige_fuellung.position.y = 0.04
+		add_child(_anzeige_fuellung)
 	elif art == Art.IMP:
-		var laenge: float = werte.imp_sprung_weite + radius
-		var breite: float = radius * 2.0 + 0.3
-		_anzeige = _bodenflaeche(PlaneMesh.new(), anzeige_farbe)
-		(_anzeige.mesh as PlaneMesh).size = Vector2(breite, laenge)
-		_anzeige.position = Vector3(0.0, 0.03, -laenge * 0.5)
-		_anzeige_fuellung = _bodenflaeche(PlaneMesh.new(), fuellung_farbe)
-		(_anzeige_fuellung.mesh as PlaneMesh).size = Vector2(breite, laenge)
-		_anzeige_fuellung.position = Vector3(0.0, 0.04, 0.0)
+		var laenge := werte.imp_sprung_weite + radius
+		_anzeige = Daemonenspur.flaeche(Daemonenspur.Form.JAGD,
+				Vector2(radius * 2.0 + 0.3, laenge), Vector3(0.0, 0.041, -laenge * 0.5))
 	else:
-		var kreis := CylinderMesh.new()
-		kreis.top_radius = werte.brecher_schlag_radius
-		kreis.bottom_radius = werte.brecher_schlag_radius
-		kreis.height = 0.02
-		kreis.radial_segments = 48
-		_anzeige = _bodenflaeche(kreis, anzeige_farbe)
-		_anzeige.position = Vector3(0.0, 0.03, -werte.brecher_schlag_vorne)
-		_anzeige_fuellung = _bodenflaeche(kreis, fuellung_farbe)
-		_anzeige_fuellung.position = Vector3(0.0, 0.04, -werte.brecher_schlag_vorne)
+		var form_warnung := Daemonenspur.Form.GLUT if art == Art.GLUTWAECHTER else Daemonenspur.Form.BASALT
+		_anzeige = Daemonenspur.flaeche(form_warnung, Vector2.ONE * werte.brecher_schlag_radius * 2.0,
+				Vector3(0.0, 0.041, -werte.brecher_schlag_vorne))
 	add_child(_anzeige)
-	add_child(_anzeige_fuellung)
 	_anzeige_aus()
-
-	var marke := CylinderMesh.new()
-	marke.top_radius = radius + 0.3
-	marke.bottom_radius = radius + 0.3
-	marke.height = 0.02
-	_erscheinen_marke = _bodenflaeche(marke, Color(0.5, 0.0, 0.0, 0.5))
-	_erscheinen_marke.position.y = 0.03
+	var stil := Daemonenspur.Form.RITUAL if _ritual else Daemonenspur.Form.SPALT
+	_erscheinen_marke = Daemonenspur.flaeche(stil, Vector2.ONE * (1.66 + radius), Vector3.UP * 0.036)
 	add_child(_erscheinen_marke)
 
 
@@ -1197,6 +1296,7 @@ static func _armglut_flaechen(panzer: MeshInstance3D) -> Array[int]:
 
 func _setze_armglut(anteil: float) -> void:
 	var faktor: float = lerpf(1.0, ARMGLUT_FAKTOR, smoothstep(0.0, 1.0, anteil))
+	faktor += 8.5 * _haut.armimpuls
 	for material: StandardMaterial3D in _armglut:
 		material.emission_energy_multiplier = _armglut[material] * faktor
 
@@ -1280,15 +1380,18 @@ func _baue_grundformen() -> void:
 
 
 func _baue_lebensbalken() -> void:
-	_balken = Node3D.new()
+	_balken = MeshInstance3D.new()
+	var tafel := QuadMesh.new()
+	tafel.size = Vector2(2.28 if art == Art.GLUTWAECHTER else (1.89 if art == Art.BRECHER else 1.43), 0.205)
+	var anzeige := ShaderMaterial.new()
+	anzeige.shader = preload("res://kampf_probe/lebenssaum.gdshader")
+	anzeige.render_priority = 4
+	_balken.mesh = tafel
+	_balken.material_override = anzeige
+	_balken.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_balken.top_level = true
 	add_child(_balken)
 	_balken.global_basis = probe.kamera_ausrichtung()
-	var breite: float = 1.6 if art == Art.BRECHER or art == Art.GLUTWAECHTER else 1.0
-	_balken.scale = Vector3(breite, 1.0, 1.0)
-	_balken.add_child(_quader(Vector3(1.0, 0.1, 0.02), Vector3.ZERO, KampfProbe.leuchtmaterial(Color(0.1, 0.05, 0.05), 0.0)))
-	_balken_fuellung = _quader(Vector3(1.0, 0.1, 0.02), Vector3(0.0, 0.0, 0.01), KampfProbe.leuchtmaterial(Color(0.9, 0.15, 0.1), 1.0))
-	_balken.add_child(_balken_fuellung)
 	_balken.visible = false
 
 

@@ -503,3 +503,27 @@ Beim Ausholen führt der Brecher den linken Arm außen an der ruhenden Klinge vo
 ## 21. Dezember 2026, G13 im Spiel
 
 Der Inhaber hat beide Korrekturen am Bodenkontakt des Glutwächters freigegeben. Der rechte Fuß steht beim Antritt stabil und die linke Klaue hält beim Zusammenbrechen nach dem Bodenschlag die Last. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Linker Arm beim Hieb des Brechers
+
+Auf engstem Raum zieht der Brecher die linke Schulter beim Ausholen leicht zurück. Unterarm und Faust schwingen frei an der Hüfte vorbei, der Rechtshieb und die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Faust beim Taumeln des Brechers
+
+Beim Taumeln schwingt die linke Faust am Knie vorbei und nähert sich danach wieder dem Körper. Der schwere Hieb und die Kampfwerte bleiben unverändert.
+
+## 21. Dezember 2026, Todesanimation des Brechers in der Vorschau B2
+
+Der Brecher knickt mit festem Stand ein, stützt sich mit den Fäusten ab und zerfällt in glühende Basaltsplitter. Beim Bodenschlag sinken Fäuste und rechter Fuß schon vor dem Tod in den Boden ein. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Kampfeffekte der Nachhut
+
+Die Klingenspur bleibt beim Abrollen am Schlagort, die Feuerlanze fliegt unabhängig vom Schild weiter und die Glutbastion bleibt vor den Bodenwarnungen lesbar. Bei sieben Gegnern tritt die diagonale Sprungwarnung des Imps kurz hinter Rundumschlag und Hexerlinien zurück. Die Kampfwerte blieben gleich, in 40 Vergleichsszenen stimmten Treffer, Positionen und Kampfzufall in allen 5.789 Bildern überein.
+
+## 21. Dezember 2026, Zerfall des Brechers
+
+Der Inhaber hat die Todesanimation mit feiner Glut aus B2 freigegeben. Der kurze Blitz hebt den Treffer hervor, verdeckt aber die Steinstruktur. Beim Plattenbruch bleiben die glühenden Risse sichtbar und größere Stücke fallen zu Boden. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Zusammenspiel der Dämonen
+
+Die Sprungbahn des Imps hebt sich von beiden Druckwellen ab, die Ladefront und der Strahl des Hexers bleiben an der Kreuzung durchgehend sichtbar. Beim Ritual ist der blasse Teil der Ziellinie kurz schwer zu sehen, wenn er genau auf der Sprungbahn liegt. Die Kampfwerte blieben gleich.
