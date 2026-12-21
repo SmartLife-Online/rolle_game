@@ -271,3 +271,235 @@ Beim Abfeuern setzt der scharfe Riss mit dem ersten sichtbaren Bild des Strahls 
 Geänderte Werte: `geraeusch_dateien` lädt `zauber_entladen` aus `assets/geraeusche/glutkrone/feuerstrahl.wav` statt aus `glutkrone/entladen.wav`.
 
 Der Inhaber ist mit dem Klang der Entladung einverstanden.
+
+## 20. Dezember 2026, Brecher als Steingolem
+
+Der Inhaber hat den Steingolem mit ruhiger Atmung und schwerem Lauf abgenommen. Aus der Spielkamera ist der schwere Schritt gut zu erkennen, die leichte Kieferbewegung dagegen erst aus der Nähe. Die Übergänge in Stand und Lauf dauern 0,2 Sekunden, das Lauftempo bleibt bei 2,2 m/s.
+
+In Schlagreichweite bleibt der Brecher während der Angriffspause stehen. Rückstoß allein löst keinen Laufschritt mehr aus. Die Reichweiten bleiben bei 2,0 m für den Hieb einschließlich Heldenradius und 2,8 m für den Beginn des Bodenschlags.
+
+## 20. Dezember 2026, Feuerstrahl des Hexers mit Mirelo
+
+Im Hörvergleich mit dem Original klingt der Riss allein spröde, der Ofenstoß setzt zu weich ein. Nach dem Schnitt markiert der Riss in der Mischung den Abschuss, der Ofenstoß lässt das Feuer nachklingen. Bei gleicher Beschwörung und rund −19 LUFS trafen alle vier Fassungen für 18 Schaden (Seed 862400), Spielwerte und aktive Klänge blieben unverändert.
+
+## 20. Dezember 2026, Feuersog der Glutkrone
+
+Der Inhaber hat Mischung D für die Entladung gewählt. Hinter den drei Rufen steigt der Feuersog an und verstummt kurz vor dem Riss, beim Abbruch bleibt die Entladung aus. In `geraeusch_dateien` wechseln nur die vier Klangdateien, fünf gleichzeitige Zauber erreichen −2,2 dBTP.
+
+## 20. Dezember 2026, Kampfhaltung des Brechers
+
+Im zweiten Hiebentwurf wirkt der Brecher während der Angriffspause reglos. In der separaten Vorschau zieht er die Faust in Deckung und verlagert das Gewicht vor dem nächsten Schlag oder Schritt. Bei unveränderten Kampfwerten trifft der Hieb nach 0,5 Sekunden und der Bodenschlag nach 1,1 Sekunden.
+
+## 21. Dezember 2026, Aufladen des Hexers mit Mirelo
+
+Im Hörvergleich mit dem ersten Ruf und Mischung D kündigt der Feuerwirbel (B) den Abschuss mit zwei Luftstößen an, der Seelensog (C) mit einem metallischen Heulen. Bei gleicher Lautheit von −21,4 LUFS bleibt die letzte Silbe beim aktiven Feuersog (A) deutlicher als bei B. Die Spielwerte und Klänge im Spiel bleiben unverändert.
+
+## 21. Dezember 2026, Deckung des Brechers
+
+Wenn beide Fäuste gleichzeitig hochkommen, wirkt die Deckung steif. In der Vorschau schützt die vordere Faust zuerst die Brust, während der Schlagarm noch zurückschwingt. Die Füße bleiben zwischen den Hieben am Platz, die Kampfwerte sind unverändert.
+
+## 21. Dezember 2026, Seelensog der Glutkrone
+
+Der Inhaber hat den Seelensog (C) für alle drei Beschwörungen gewählt. Die drei Stimmen bleiben unterscheidbar, beim Abbruch verstummt der Sog ohne Entladung. In `geraeusch_dateien` wechseln nur die drei Rufe, fünf gleichzeitige Zauber erreichen −2,2 dBTP.
+
+## 21. Dezember 2026, Nahkampf des Brechers im Spiel
+
+Der Inhaber hat Hieb, Deckung und Übergänge des Brechers freigegeben. In der Spielkamera bleibt der Brecher zwischen den Hieben in Bewegung und geht aus der Deckung direkt in den Folgehieb oder die Verfolgung über. Die Kampfwerte bleiben unverändert.
+
+## 21. Dezember 2026, Abbruch der Glutkrone mit Mirelo
+
+Beim ersten Ruf mit Seelensog klingt der bisherige Abbruch (A) wie ein Splittern. Der fallende Metallton des Seelenbruchs (B) kehrt den Anstieg des Sogs hörbar um, beim Erlöschen (C) lässt das kurze Zischen mehr Platz für den nächsten Ruf. Alle drei Abbrüche liegen in der Hörprobe bei −21,6 LUFS, im Spiel bleiben Klang und Kampfwerte unverändert.
+
+## 21. Dezember 2026, Seelenbruch im Spiel
+
+Der Inhaber hat den Seelenbruch (B) für den Abbruch aller drei Beschwörungen gewählt. Bei jedem Treffer verstummt der Seelensog, beim tödlichen Treffer bleibt der Todeslaut über dem um 3 dB leiseren Seelenbruch hörbar. Nur der Dateipfad für `zauber_abbruch` hat sich geändert.
+
+## 21. Dezember 2026, Übergänge des Imps
+
+Zwischen zwei Hieben startet der Imp teils für nur ein bis drei Bilder den Sprint und richtet sich abrupt auf. In der separaten Vorschau federt er die Landung mit versetzten Füßen ab und bleibt beim Nachsetzen tief. Die Kampfwerte bleiben gleich, der Klauenhieb trifft nach 0,30 Sekunden.
+
+## 21. Dezember 2026, Abprall der Glutkrone mit Mirelo
+
+Bei gleicher Lautheit der Einzelklänge (−17,8 LUFS) hebt sich der tiefe Felsbruch (B) mit nachfallenden Steinen deutlicher von der Entladung ab als die bisherigen Steinsplitter (A). Beim Funkenflug (C) dominiert ein helles Zischen. Wand und Säule halten den Strahl in allen sechs Durchläufen auf, Klang und Werte im Spiel bleiben unverändert.
+
+## 21. Dezember 2026, Armschwung des Imps
+
+Zwischen den Hieben wirkt der fast gestreckte linke Arm steif. In der separaten Vorschau schwingt er beim Hieb zurück und beim Nachsetzen mit gebeugtem Ellenbogen wieder vor. Bei allen fünf Hieben bleiben Zeitpunkt und Position der Schlaghand am Treffpunkt gleich.
+
+## 21. Dezember 2026, Felsbruch im Spiel
+
+Der Inhaber hat den Felsbruch (B) für den Abprall an Wänden und Säulen gewählt. Hinter beiden Hindernissen bleibt der Held unverletzt, bei freier Sicht erklingt der schwere Treffer ohne Felsbruch und der Held verliert 18 Leben. Nur der Dateipfad für `hexer_abprall` hat sich geändert.
+
+## 21. Dezember 2026, Einschlag der Glutkrone am Helden mit Mirelo
+
+Der kurze Metallklang des Stahlpanzers (B) hebt sich deutlicher von der Entladung ab als der schwere Treffer (A). Beim Brandstoß (C) verschmilzt das Zischen mit dem Feuerstrahl. Alle drei Szenen liegen zwischen −19,2 und −19,1 LUFS, der Held verliert jeweils 18 Leben. Im Spiel bleibt der gemeinsame schwere Treffer unverändert.
+
+## 21. Dezember 2026, Stahlpanzer im Spiel
+
+Der Inhaber hat den Stahlpanzer (B) für den Einschlag der Glutkrone am Helden gewählt. Der neue Eintrag `zauber_einschlag` erklingt nur bei einem Treffer des Feuerstrahls, beim Ausweichen bleibt die Entladung allein hörbar. Felsbruch, Nahkampfklänge und Kampfwerte bleiben unverändert.
+
+## 21. Dezember 2026, Bewegungsstudie des Imps
+
+In der separaten Vorschau bremst der Imp tiefer ab und federt die Landung mit versetzten Beinen ab. Beim ersten Hieb dreht sich die Schulterachse zwischen zwei Bildern bei 60 Bildern pro Sekunde um höchstens 16° statt 46°, der Blick bleibt beim Gegner. Alle fünf Hiebe erreichen nach 0,30 Sekunden die bisherige Handposition, die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Nahkampfhieb des Hexers mit Mirelo
+
+Beim Krallenschnitt (B) ist der Unterschied zwischen Treffer und Fehlschlag deutlicher als beim bisherigen Hieb (A). Die Glutklaue (C) knistert auch dann nach, wenn der Hieb ins Leere geht. Alle drei Schwünge sind gleich laut, der Treffer verursacht jeweils 4 Schaden. Im Spiel bleibt A aktiv.
+
+## 21. Dezember 2026, Glutklaue im Spiel
+
+Der Inhaber hat die Glutklaue (C) für den Nahkampfhieb des Hexers gewählt. Das Knistern ist bei jedem Schwung hörbar, der Aufprall nur beim Treffer. Die Tonspur beider Hiebe stimmt mit Hörprobe C überein, der Schaden bleibt bei 4.
+
+## 21. Dezember 2026, Gesicht des Imps
+
+In der separaten Vorschau wirken die Schlitzpupillen, die kantigen Wangen und die längeren Fangzähne aus der Nähe räuberischer. In der Spielkamera sind die Gesichtszüge kaum einzeln zu erkennen, die Warnfläche bleibt klar sichtbar. Posen und Kampfwerte stimmen in allen 572 Bildern mit der Bewegungsstudie überein.
+
+## 21. Dezember 2026, Schmerzenslaut des Hexers mit Mirelo
+
+Der Schwerttreffer überdeckt den bisherigen Laut (A) teilweise. Das tiefe Grollen (B) passt zur Beschwörungsstimme, der heisere Aufschrei (C) hebt sich am deutlichsten vom Schwert ab. Bei gleicher Lautheit der drei Stimmen verliert der Hexer jeweils 10 von 20 Leben, im Spiel bleibt A aktiv.
+
+## 21. Dezember 2026, Imp nach der Gesichtsreferenz aus T77
+
+Der Inhaber bevorzugt das Original gegenüber der Variante mit Schlitzpupillen. In der separaten Vorschau nach `imp_gesicht_s168406.png` greifen die Zähne versetzt ineinander, die roten Augen liegen tief unter den Brauen. Der Unterschied ist vor allem aus der Nähe sichtbar, Bewegungen und Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Aufschrei im Spiel
+
+Der Inhaber hat den Aufschrei (C) als Schmerzenslaut des Hexers gewählt. Die Tonspur des Schwerttreffers stimmt mit Hörprobe C überein, der Aufschrei bleibt neben dem Aufprall gut hörbar. Bei Zauberabbruch und Tod entfällt der Aufschrei, die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Imp im Spiel
+
+Der Inhaber hat das Gesicht nach der Vorlage aus T77 und die flüssigeren Bewegungen freigegeben. Die linke Klaue schwingt mit, die Sprungwarnung bleibt deutlich. Bei 1,35 m Abstand bleibt in der Nahaufnahme beim ersten Treffer eine sichtbare Lücke zwischen Klaue und Held, die Kampfwerte sind unverändert.
+
+## 21. Dezember 2026, Todesschrei des Hexers mit Mirelo
+
+Das Original (A) klingt metallisch nach, beim Letzten Atem (B) sinkt die Stimme in ein tiefes Röcheln. Die Seelenklage (C) unterscheidet sich durch ihr langes Heulen am deutlichsten vom kurzen Aufschrei beim ersten Treffer. In allen drei Aufnahmen fällt der Hexer beim zweiten Schwerttreffer, im Spiel bleibt A aktiv.
+
+## 21. Dezember 2026, Seelenklage im Spiel
+
+Der Inhaber hat die Seelenklage (C) als Todesschrei des Hexers gewählt. Die Tonspur beider Schwerttreffer stimmt mit Hörprobe C überein. Stirbt der Hexer während der Beschwörung, erklingen Seelenbruch und Seelenklage ohne zusätzlichen Aufschrei.
+
+## 21. Dezember 2026, Ausfallschritt des Imps
+
+Bei 1,40 m Abstand schließt der Ausfallschritt in der separaten Vorschau die rund 57 cm große Lücke. Die rechte Krallenspitze berührt nach 0,30 s den Knieschutz, auch beim Folgehieb stimmt der Kontakt mit dem Schaden überein. Der Gegenschwung der linken Klaue bleibt erhalten, die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Nahkampfhieb des Imps mit Mirelo
+
+Im Original (A) bleibt ein verfehlter Hieb stumm. Der Luftschnitt (B) macht den schnellen Schwung mit einem kurzen Pfeifen hörbar, das rauere Fauchen (C) klingt tierischer. In allen drei Aufnahmen verursacht ein Treffer 6 Schaden, im Spiel bleibt A aktiv.
+
+## 21. Dezember 2026, Fauchen im Spiel
+
+Der Inhaber hat das Fauchen (C) für den Nahkampfhieb des Imps gewählt. Es setzt kurz vor dem Treffermoment ein und macht auch einen Hieb ins Leere hörbar. Beide Tonspuren stimmen mit Hörprobe C überein, der Treffer verursacht weiterhin 6 Schaden.
+
+## 21. Dezember 2026, Ausfallschritt des Imps im Spiel
+
+Der Inhaber hat den Klauenhieb mit Ausfallschritt freigegeben. Bei 1,40 m erreicht die Klaue den Knieschutz genau beim Treffer, aus der Spielkamera ist vor allem der Vorstoß zu erkennen. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Schmerzenslaut des Imps mit Mirelo
+
+Im Original (A) hört man nur Schwert und Aufprall. Das helle Aufjaulen (B) hebt sich deutlicher vom Schwert ab, das raue Knurren (C) klingt dem Fauchen beim Angriff ähnlicher. In allen drei Aufnahmen sinkt das Leben des Imps von 30 auf 20, im Spiel bleibt A aktiv.
+
+## 21. Dezember 2026, Übergänge des Hexers
+
+In der separaten Vorschau bleibt die linke Hand bis zum Verblassen am Strahl. Nach dem Gegenhieb weicht der Hexer mit Blick zum Helden zurück und hebt die Hand im letzten Schritt zum nächsten Zauber. Die Kampfprotokolle stimmen in beiden Ansichten über alle 718 Bilder mit dem Original überein, die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Schmerzenslaut des Imps als Raubtier oder Dämon
+
+Der Inhaber möchte für den Imp einen tierischeren oder dämonischeren Schmerzenslaut als B und C. Beim Schwerttreffer hebt sich das helle Kreischen des Raubtiers (D) deutlicher ab als das tiefe Brüllen des Dämons (E). Beide Mischungen bleiben Hörproben, der Treffer verursacht weiterhin 10 Schaden.
+
+Der Inhaber hat das Original (A) ohne eigenen Schmerzenslaut für den Imp gewählt, damit der Kampf akustisch übersichtlich bleibt.
+
+## 21. Dezember 2026, Todesschrei des Imps mit Mirelo
+
+Im Original (A) endet die Schlagfolge mit dem schweren Aufprall. Das helle Kreischen der Raubkatze (B) bricht schneller ab als das tiefe Todesrasseln (C). Beide Rufe erklingen in der Hörprobe nur beim tödlichen dritten Treffer, im Spiel bleibt A aktiv.
+
+## 21. Dezember 2026, Raubkatze im Spiel
+
+Der Inhaber hat die Raubkatze (B) als Todesschrei des Imps gewählt. Der Schrei hebt den tödlichen dritten Treffer von den beiden Treffern ohne Schmerzenslaut ab. Die Tonspur der Schlagfolge stimmt mit Hörprobe B überein, die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Übergänge des Hexers im Spiel
+
+Der Inhaber hat die Übergänge des Hexers in Fassung H2 freigegeben. Im Spiel bleibt die Hand beim Nachsetzen am Strahl und der Hexer weicht nach dem Gegenhieb mit Blick zum Helden zurück. Warnlinie, Kampfzeiten und Schaden bleiben gleich.
+
+## 21. Dezember 2026, Kampfbewegungen der Nachhut
+
+Die tiefe Wache und der bis zum Loslassen gespannte Schwertarm machen den schweren Hieb schon aus der Spielkamera erkennbar. Beim Ausweichen fängt der Veteran den flachen Satz mit einem Bein ab und zieht das andere nach. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Nahkampfhieb des Brechers mit Mirelo
+
+Im Original (A) bleibt der Fehlschlag still. Der Luftstoß (B) lässt den Aufprall deutlicher hervortreten, während die Steinfaust (C) auch beim Fehlschlag kurz knirscht. Beide Schwünge erklingen nur in der Hörprobe, Aufprall und Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Lauf der Nachhut
+
+Der Inhaber bevorzugt die 14 ursprünglichen Clips mit behutsamen Korrekturen und hat den berechneten Lauf als unnatürlich verworfen. In `Jog_Fwd` schwingen Oberkörper und Schwertarm wieder mit den Schritten mit. Beim Ausweichen rollt der Veteran ab. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Übergänge des Glutwächters
+
+Im Original springt der Glutwächter nach dem Bodenschlag aus der Hocke in den Lauf. In der Vorschau G2 drückt er sich mit beiden Klauen ab und richtet sich zum ersten Schritt auf, während die Schwingen nachfedern. Bei unveränderten Kampfwerten berührt die Klaue den Helden bei beiden Hieben im Moment der Trefferprüfung.
+
+## 21. Dezember 2026, Stand des Glutwächters
+
+Dem Inhaber gefällt das Gewicht von G2, die Knie sind ihm zu stark gebeugt. In G4 rollt der hintere Fuß über die Zehen ab, die Kniebeugung zwischen den Hieben sinkt im Median von 59 auf 31 Grad und die Kampfwerte bleiben gleich. Beim Umsetzen vor dem ersten Hieb liegen beide Sohlen in Bild 373 kurz rund 1,6 cm über dem Boden, aus der Spielkamera ist das nicht erkennbar.
+
+## 21. Dezember 2026, Glutwacht
+
+Im Lauf schwingt der Schild ruhig mit, beim Rückhandschwung bleibt die Klinge frei. Die blaue Ausweichfärbung verdeckt beim Abrollen kurz das Schildrelief. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Schritte des Glutwächters
+
+Dem Inhaber wirken die Schritte in G4 noch unnatürlich, weil die Füße zu dicht über dem Boden bleiben. In der Vorschau G9 führt das Knie den Schritt, die Sohle hebt sich bis zu 19,7 statt 7,8 cm und beim Umsetzen vor dem Hieb bleibt ein Fuß am Boden. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Glutwächter im Spiel
+
+Der Inhaber hat G9 mit dem schweren Gang und den flüssigen Übergängen für das Spiel freigegeben. Der Glutwächter fängt den Bodenschlag mit beiden Klauen ab und setzt zwischen den Hieben sicher nach. Beim Zerfallen sinken die Sohlen wie bisher kurz in den Boden, die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Gang des Glutwächters
+
+Aus der Spielkamera wirkt G9 dem Inhaber zu steif. In der Vorschau G10 trägt der Glutwächter sein Gewicht mit längeren Schritten von Bein zu Bein, die Schultern drehen gegen und die Schwingen federn nach. Kampftempo und Trefferzeitpunkte bleiben gleich.
+
+## 21. Dezember 2026, Stoß und Feuerlanze der Nachhut
+
+Nach beiden Aktionen nimmt der Held den Schild ohne den kurzen Schlenker zur Körpermitte zurück. Die Feuerlanze geht sichtbar vom Glutkern aus. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Angriffe des Glutwächters
+
+Dem Inhaber gefällt der schwere Gang aus G10 deutlich besser. In der Vorschau G11 fängt der Glutwächter den Bodenschlag mit beiden Klauen ab und drückt sich über die rechte wieder hoch. Die Krallenhiebe ziehen gleichmäßiger durch und treffen wie bisher im Bild der Schadensberechnung.
+
+## 21. Dezember 2026, Glutwacht im Kampf
+
+Weiße Funken zeigen den Block, goldene Funken und der helle Anschlag die Parade. Der Held hält den Schild mit halbem Tempo zur Maus, fängt im vorderen Bogen 70 % des Schadens ab und kann direkt aus der Deckung rollen. Die Parade hat 0,18 s Zeit und 0,5 s Sperre, für den um 50 % stärkeren Konter bleiben 0,65 s.
+
+## 21. Dezember 2026, Glutwächter im Spiel
+
+Der Inhaber hat G11 mit dem schweren Gang und den wuchtigeren Angriffen fürs Spiel freigegeben. Der Glutwächter fängt den Bodenschlag mit beiden Klauen ab und drückt sich über die rechte hoch. Beim Zerfallen sinken die Sohlen wie bisher kurz in den Boden, die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Beinarbeit mit Glutwacht
+
+In der Deckung steht die Nachhut aufrechter und verlagert das Gewicht beim Umsetzen auf das Standbein. Beim Konter hebt sich die hintere Ferse, der vordere Fuß fängt den Stoß ab und die Klinge trifft mit der Schadensprüfung. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Drehen in Deckung
+
+Die Brust dreht sich zum Gegner, die Stiefel setzen nacheinander um und die Hüfte folgt. Der Held beendet den letzten Schritt auch beim Senken des Schilds und führt die Parade fließend in den Konter. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Tod des Glutwächters
+
+In der Vorschau G12 bricht der Glutwächter nach vorn zusammen und zerfällt entlang glühender Risse. In vier Aufnahmen und 21 weiteren Ausgangsposen bleiben die Füße beim Tod über dem Boden. Kampfwerte und Zeitpunkt des Verschwindens bleiben gleich.
+
+## 21. Dezember 2026, G12 im Spiel
+
+Der Inhaber hat die Todesanimation des Glutwächters mit dem glühenden Zerfall aus G12 fürs Spiel freigegeben. Die rechte Klaue fängt das Gewicht ab und die Füße sinken beim Zusammenbrechen nicht mehr ein. Die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Brecher auf kurze Distanz
+
+Beim Ausholen zieht der Brecher die freie Faust über den Schildrand zurück. Der Rechtshieb bleibt klar erkennbar, die Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, Bodenkontakt des Glutwächters
+
+In der Vorschau G13 steht der rechte Fuß schon im ersten Bild in Schrittstellung. Bei einem tödlichen Treffer direkt nach dem Bodenschlag bleibt die linke Klaue am Boden, während die Brust zwischen die Arme sinkt. Die Kampfdaten stimmen in 64 Fällen mit G12 überein.
+
+## 21. Dezember 2026, Brecher neben der Schwertspitze
+
+Beim Ausholen führt der Brecher den linken Arm außen an der ruhenden Klinge vorbei. Der Ellbogen schwingt mit der Drehung des Rumpfs zurück, der Rechtshieb und alle Kampfwerte bleiben gleich.
+
+## 21. Dezember 2026, G13 im Spiel
+
+Der Inhaber hat beide Korrekturen am Bodenkontakt des Glutwächters freigegeben. Der rechte Fuß steht beim Antritt stabil und die linke Klaue hält beim Zusammenbrechen nach dem Bodenschlag die Last. Die Kampfwerte bleiben gleich.

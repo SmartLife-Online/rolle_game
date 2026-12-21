@@ -1122,3 +1122,124 @@ Gemessen mit Wegwerf-Skripten außerhalb des Repos am Skelett des Hexers, Maßst
 - **Kampf-Test:** prüft den Clip jeder der sieben Rollen des Hexers, dass der Clip des Zauberns bis zum Ende der Wirkzeit läuft, den Wechsel in `entladen` und zurück in `stehen`, das Ende des Entladens beim Loslaufen und den falschen Clipnamen. Ohne die Sperre beim Loslaufen schlägt er fehl.
 - **Mit Assets:** Skriptprüfung 38 Skripte, `--import`, Hauptszene und Kampf-Probe je 300 Bilder, Prüfmodus 8 Dateien, kurze Simulation, je ohne Fehler. Tests mit 0 Fehlern: Kampf-Probe 507 Prüfungen, Import-Skript 63, Zahlenmodell 245, Strategie 96, Hölle 152, Verteidigung 58, Hauptszene 127.
 - **Ohne Assets,** in einer Kopie der versionierten Dateien: dieselben Tests mit 0 Fehlern, Kampf-Probe 446 Prüfungen. Der Hexer besteht dort aus Grundformen.
+
+## 21. Dezember 2026, Nahkampf des Brechers
+
+`wechsel/Hieb` und `wechsel/Folgehieb` erreichen bei Tempo 1 nach 0,50 s dieselbe Trefferpose. Nach 0,90 s geht der Hieb in `wechsel/Nachsetzen` über. Die Clips überlappen sich um 0,20 s. Der Bodenschlag trifft weiter nach 1,10 s.
+
+Bei 60 Bildern pro Sekunde stimmen die Positionen von Hüfte, Kopf, beiden Händen und Füßen auf fünf Nachkommastellen in Metern mit der Freigabe überein. Gemessen wurden 524 Bilder in der Kampf-Probe mit Seed 168406 und 900 Bilder in drei Nahansichten.
+
+## 21. Dezember 2026, Gesicht und Bewegungen des Imps
+
+Bei Seed 168406 und 60 Bildern pro Sekunde stimmen in der Kampf-Probe alle 572 aufgezeichneten Posen der 65 Knochen, Position, Glut und Kampfdaten exakt mit der Freigabe überein. Alle 20 gerenderten Ansichten sind bildgleich. Der erste Hieb beginnt in Bild 130 und trifft in Bild 148 nach 0,30 s.
+
+## 21. Dezember 2026, Ausfallschritt des Imps
+
+Bei 0,90, 1,10, 1,35 und 1,40 m berührt die rechte Klaue nach 0,30 s den Knieschutz des zugewandten Helden. Auch beim Folgehieb fällt der Kontakt mit dem Schaden zusammen. Beim seitlichen Ausweichen bleibt der Held unverletzt. In sechs Abläufen mit Seed 168406 stimmen alle 1 296 Posen und Kampfdaten sowie 250 gerenderte Bilder mit der Freigabe überein.
+
+## 21. Dezember 2026, Geisteroffizier in Ketten
+
+Im Hölleneinsatz mit und ohne Alvar (Welt-Seeds 11177 und 4793) lief `Geisterwacht_loop` zweimal je vier Sekunden. Der Kopf bewegte sich um 2,43 cm, die Handgelenke blieben innerhalb von 0,001 mm am selben Ort. Bei der Befreiung verschwanden Offizier und Ketten, die Animation hielt an und der Held nahm genau einen Offizier mit.
+
+## 21. Dezember 2026, Übergänge des Hexers
+
+Bei 60 Bildern pro Sekunde und Seed 168406 stimmen die Kampfdaten der Spielkamera und der Nahansicht jeweils über 718 Bilder mit der Freigabe H2 überein. Die Positionen aller 65 Knochen weichen um weniger als 0,001 mm ab. Im längeren Anlauf mit 4 m/s bewegt sich der belastete Zehenknochen in sechs gemessenen Stützphasen um höchstens 0,028 mm.
+
+Die Zauberhand hält den Strahl in Bild 159–172 und 607–620 am Ursprung. Der Treffer in Bild 345 bricht den Zauber ab. Beim Gegenhieb ab Bild 376 erreicht die rechte Klaue nach 0,40 s die Trefferpose in Bild 400. Die Trefferprüfung zieht wie in der Freigabe in Bild 401 vier Lebenspunkte ab.
+
+## 21. Dezember 2026, Kampfbewegungen der Nachhut
+
+Bei 60 Bildern pro Sekunde und Seed 168406 stimmen in allen 1 643 Bildern der Spielkamera und der Nahansicht die 14 Rollen, Aktionszeiten, Positionen, Blickrichtungen, Treffer, Lebenspunkte und Glut mit dem Ausgangsstand überein. Gemessen an der Spielfigur nach der Korrektur der Gelenke, ab Bild 0.
+
+| Aktion | Ausholen laut Kampfwerten | Bild der Wirkung | Sichtbarer Kontakt |
+|---|---|---|---|
+| Hieb 1, 2 und 3 | 0,07 / 0,07 / 0,12 s | 485 / 499 / 516 | Klinge am Brecher nach 5 / 5 / 8 Bildern |
+| Schwerer Hieb | 0,06 s ab Loslassen | 684 | Nach 4 Bildern trifft die Spitze in 0,74 m Höhe |
+| Rundumschlag | 0,18 s | 777 | Nach 11 Bildern trifft die Klinge den Brecher |
+| Feuerlanze | 0,20 s | 865 | Linke Hand ab Bild 864 bis zum Abschuss 0,78 m vor dem Körper |
+
+Der rechte Ballen bleibt bei der Laufumkehr in Bild 399–401 am Ort. In der Bodenebene verschiebt sich der linke Ballen beim Rundumschlag in Bild 777–793 um weniger als 1 mm und bei der Standwende in Bild 1199–1211 um 3,6 mm. Beim Ausweichen aus dem Laden und aus dem ersten Hieb trägt der vordere Fuß die Landung.
+
+## 21. Dezember 2026, Originalclips der Nachhut
+
+Bei 6,5 m/s dauert ein Doppelschritt in `Jog_Fwd` 0,83 s. Auf der 15,8 m langen Geraden beträgt die Spanne der Zehenposition in Laufrichtung je Stützphase 1,7 bis 2,4 cm gegenüber 9,9 bis 10,7 cm im Originaltempo. Gemessen in fünf vollständigen Stützphasen mit einer Zehenhöhe unter 9,5 cm. Der Antritt beginnt wie im Original in Bild 33. Nach dem Hieb geht der Held in Bild 299–307 ohne Gegenruck in den Stand über.
+
+Bei Seed 168406 und 60 Bildern/s stimmen Positionen, Blickrichtungen, Rollen und Wirkungszeiten in den 340 Bildern der Laufprobe und den 1 643 Bildern der Kampfprobe mit dem Original überein. Alle 14 Clips laufen auf der Nachhut. Die Klinge erreicht die Kontaktpose zur Trefferprüfung in den Bildern 485, 499 und 516 der Kette, 684 beim schweren Schlag und 777 beim Rundumschlag. Die Spitze bleibt beim schweren Treffer 41 cm über dem Boden. Die Feuerlanze startet in Bild 865.
+
+## 21. Dezember 2026, Glutwacht
+
+Mit und ohne Schild stimmen bei Seed 168406 und 60 Bildern/s in allen 1 643 Bildern der Kampf-Probe Fußpositionen, Schwertgriff, Klingenspitze und Trefferzeiten überein. Bei den Rollen aus dem Laden, aus dem Hieb und aus dem Lauf bleiben mindestens 9,6 cm zwischen Schild und Boden. Die Prüfung der Netzpunkte ergab keinen Durchtritt von Klinge, Körper, Rüstung oder Tuch durch die Schildplatte.
+
+## 21. Dezember 2026, Soldaten am Durchbruch
+
+Bei 60 Bildern/s dauert `Soldat_Wache_Abwehr` 270 Bilder. In zwei Durchläufen hebt sich die Schildhand um 12 cm, an beiden Übergängen bewegt sie sich um 0,26 mm pro Bild. Fuß- und Zehenknochen bleiben auf weniger als 0,001 mm am Ort.
+
+Mit und ohne die vier Wachen sind bei Seed 168406 und ausgewogener erster Welle die Protokolle von 541 Bildern im Kopfmodus identisch. Verglichen wurden Spielzeit, Welle, Positionen von Held und Gegnern, Leben des Helden und Zustand des Zufallsgenerators.
+
+## 21. Dezember 2026, Übergänge des Glutwächters
+
+Bei 60 Bildern/s und Seed 168406 stimmen die Posen aller 67 Knochen über 624 Bilder mit der Freigabe G9 überein. Die Kampfprotokolle vor und nach dem Einbau sind in Spiel-, Nah- und Seitenansicht identisch. Beim Gehen mit 2,2 m/s hebt sich die Sohle bis zu 19,7 cm. Bis zum tödlichen Treffer bleibt mindestens eine Sohle weniger als 1 mm über dem Boden.
+
+Nach 1,1 s Ankündigung erreichen beide Klauen in Bild 237 den Boden und der Held verliert 42 Leben. Bei 1,967 und 1,890 m Abstand trifft die rechte Klaue den Helden jeweils im ersten Bild nach 0,50 s Ausholen. Sichtbarer Kontakt und Trefferprüfung fallen in Bild 395 und 509 zusammen, jeweils für 22 Schaden.
+
+## 21. Dezember 2026, Schildarm nach Stoß und Feuerlanze
+
+Bei 60 Bildern/s und Seed 168406 sinkt der größte Weg des Schildkerns zwischen zwei Bildern beim Zurücknehmen in den Stand von 36,4 auf 11,7 cm nach dem Stoß und von 43,6 auf 13,3 cm nach der Feuerlanze. In 1 643 Bildern ändern sich nur Schild und linker Arm in den Übergängen 832–838 und 880–886. Die Feuerlanze zündet in Bild 865. Der erste sichtbare Schaft beginnt in Bild 867 im Stand und im Lauf weniger als 1 mm vom Glutkern entfernt. Flugbahn und Trefferzeiten bleiben gleich.
+
+## 21. Dezember 2026, Bogenschützen am Durchbruch
+
+Bei 60 Bildern/s und Seed 168406 lösen alle vier Schützen in Bild 246 und 546. Der freie Pfeil übernimmt im selben Bild die Position der Spitze. Die Bogenhand steigt um 55 cm. Die Fuß- und Zehenknochen bewegen sich um weniger als 0,01 mm. Der nächste Pfeil erscheint zwischen Bild 309 und 324 und erneut zwischen Bild 609 und 624. Beim Wechsel von `Salve` zu `Wache` ohne verbleibende Gegner bewegen sich Hände und Ellbogen um höchstens 1,4 mm von Bild 446 auf 447.
+
+Über beide Salven und vier Schützen sinkt beim Zielen die größte Änderung des Wegvektors der Bogenhand zwischen aufeinanderfolgenden Bildern von 10,6 auf 2,5 mm. Beim Nachladen sinkt der Wert für die Zughand von 7,3 auf 3,8 mm. Die Lebenswerte von Held und Gegnern stimmen in allen 767 Bildern der Spielkamera mit dem Ausgangsstand überein.
+
+Die drei Starttrupps bringen zusammen 20 möglichen Schaden je Salve, je 0,6 pro Punkt Stärke. In Bild 266 fängt eine Säule einen Pfeil ab. Die erste Salve trifft in Bild 275 für 5 Schaden, die zweite in Bild 571, 579 und 581 für insgesamt 20. Beim Einsatzende verschwinden auch Pfeile im Flug.
+
+## 21. Dezember 2026, Block, Parade und Konter
+
+Bei 60 Bildern/s und Seed 168406 stimmen die Messreihen von Spielkamera und Seitenansicht über alle 582 Bilder überein. In Bild 180 trifft die Impklaue die untere Schildkante für 1,8 statt 6 Schaden. Die Paraden gegen Imp, Brecher und Imp-Sprung in Bild 251, 356 und 450 verhindern den Schaden, bringen je 10 Glut und lassen den Gegner taumeln. Beim Konter fallen Kontakt und Trefferprüfung nach 7 Bildern (Soll 0,11 s) in Bild 268, 374 und 464 zusammen. Jeder Stoß trifft für 15 statt 10. Der Bodenschlag in Bild 566 kostet trotz Schild 28 Leben.
+
+Bei den beiden Richtungswechseln und beim Ausfallschritt verschiebt sich der belastete Vorfuß jeweils um weniger als 1 mm. Ein Hieb bei 59° trifft die Deckung, bei 61° den Helden. Der Hexerstrahl wirkt durch den Schild. E und Linksklick lösen die Folge in der Kampf-Probe und beiden Einsätzen aus. Die unabhängige Sichtprüfung empfiehlt die Fassung zur Vorlage.
+
+## 21. Dezember 2026, Gang und Angriffe des Glutwächters
+
+Bei 60 Bildern/s und Seed 168406 stimmen die Posen aller 67 Knochen in Spiel-, Nah- und Seitenansicht über 624 Bilder mit der Freigabe G11 überein. Beim Gehen hebt sich die Sohle bis zu 19,7 cm. Bis zum tödlichen Treffer bleibt mindestens eine Sohle weniger als 1 mm über dem Boden.
+
+Nach 1,1 s treffen beide Klauen in Bild 237 den Boden (42 Schaden). Die rechte stützt bis Bild 252. Beim Hieb sinkt der größte Weg des rechten Handgelenks pro Bild von 53,2 auf 40,1 cm. Bei 1,967 und 1,890 m Abstand fallen Kontakt und Trefferprüfung jeweils im ersten Bild nach 0,50 s zusammen (Bild 395 und 509, je 22 Schaden). Die Kampfprotokolle vor und nach dem Einbau sind identisch.
+
+## 21. Dezember 2026, Stand und Kontakt der Nachhut
+
+Bei 60 Bildern/s und Seed 168406 stimmen die Knochen und Waffen in allen drei Ansichten über 582 Bilder überein. Im ruhigen Block sind die Knie um rund 39° links und 35° rechts gebeugt. In Bild 81 bleibt die linke Sohle 0,8 cm über dem Boden. Beim Richtungswechsel und beim Konter bewegt sich jeweils ein Vorfuß horizontal um höchstens 0,5 mm pro Bild.
+
+Im Hauptlauf berührt die Impklaue den Schild in Bild 179 und 250, die Brecherfaust in 355 und der Impkopf in 449. Die Wirkung folgt jeweils ein Bild später. Die Schlaghand und der Impkopf bleiben vor der Schildrückseite. Auch bei 1,43 m Abstand gleitet die Faust nach der Parade ab, ohne erneut durch die Platte zu stoßen. Der erste Schnitt der Klinge mit dem Gegnernetz fällt bei allen drei Kontern mit der Schadensprüfung zusammen (Bild 268, 374 und 464, je 0,117 s bei 0,11 s Soll). Das gilt auch bei kürzerem und längerem Startabstand sowie aus der Bewegung. Der Vorschritt beträgt zweimal 30,7 cm und nach dem Sprung 0,1 cm.
+
+Die Kampfdaten bleiben gleich. Die beiden Kontrollaufnahmen der übrigen 14 Heldenrollen stimmen bei Knochen und Ausrüstung bitgenau mit dem Ausgangsstand überein. Die unabhängige Sichtprüfung empfiehlt S2 zur Vorlage.
+
+## 21. Dezember 2026, Drehung und Schildführung der Nachhut
+
+Bei 60 Bildern/s und Seed 168406 bewegt sich in den drei Drehungen um 68°, 133° und 65° jeweils ein Vorfuß horizontal um weniger als 0,1 mm pro Bild. Beim ersten Anheben legt der Schildkern höchstens 15,4 cm pro Bild zurück, beim Wechsel von der Sprungparade zum Konter in Bild 457 nur 2,7 cm. Bei 1,43 m Abstand berührt die freie Hand des Brechers den Schildrand bis Bild 349. Ab dem Anheben in Bild 350 bleibt sie frei.
+
+Im Hauptlauf, bei kürzerem und längerem Abstand sowie aus der Bewegung trifft die Klinge erstmals in Bild 268, 374 und 464, jeweils zur Schadensprüfung nach 0,117 s bei 0,11 s Soll. Im Hauptlauf rückt der Held dabei um 30,7, 30,7 und 0,1 cm vor, das linke Fußgelenk um 32,0, 32,1 und 10,5 cm. Die Kampfdaten und beide Kontrollaufnahmen der übrigen 14 Heldenrollen stimmen mit S2 überein. Die unabhängige Sichtprüfung empfiehlt W1 zur Vorlage.
+
+## 21. Dezember 2026, Tod des Glutwächters
+
+Bei 60 Bildern/s und Seed 168406 stimmen die Posen aller 67 Knochen in Spiel-, Nah- und Seitenansicht mit G12 überein. Tödliche Treffer im Lauf, beim Ausholen, nach dem Bodenschlag und beim Hieb fallen auf Bild 65, 221, 240 und 607. Das Spiel entfernt den Glutwächter wie bisher jeweils 17 Bilder später. Alle zwölf Kampfprotokolle stimmen mit G11 überein.
+
+Beim Hieb liegt die linke Sohle in Bild 615 jetzt 0,56 mm über dem Boden. Zuvor sank sie 65,35 mm ein. In den vier Aufnahmen bleibt der belastete Fuß während der Todesanimation höchstens 0,93 mm über dem Boden. Auch bei 21 weiteren Trefferzeitpunkten sinkt keine Sohle ein.
+
+## 21. Dezember 2026, freie Hand des Brechers
+
+Bei 1,43 m Abstand bleibt die linke Faust vor und beim Anheben mindestens 3 cm vom Schild entfernt (Seed 168406, 60 Bilder/s). Auch bei 1,15, 1,28 und 1,55 m sowie bei späterem Block schneidet der linke Arm die Platte nicht. Die Überschneidungen mit der ruhenden Klinge bei 1,43 m liegen in denselben Bildern wie in W1.
+
+Nur der linke Arm ändert sich in Bild 340–350. Die Schlaghand trifft weiter in Bild 355–358, die Parade erfolgt in 356 und der Konter trifft in 374. Im Hauptlauf, aus der Bewegung und auf größere Entfernung stimmen alle Posen und Kampfdaten mit W1 überein. Die unabhängige Sichtprüfung empfiehlt B1 zur Vorlage.
+
+## 21. Dezember 2026, linker Arm des Brechers an der ruhenden Klinge
+
+Bei 1,43 m Startabstand bleiben zwischen linkem Arm und Schwert von Bild 325 bis 355 mindestens 2 cm Platz (Seed 168406, 60 Bilder/s). Nur der linke Arm ändert sich in Bild 325–354. Die Schlaghand berührt den Schild in 355–358, die Parade wirkt in 356 und der Konter trifft in 374.
+
+In allen acht Abläufen von 1,15 bis 1,98 m einschließlich Bewegung und spätem Block bleibt der linke Arm frei von Klinge und Schild. Die Kampfdaten stimmen mit B1 überein. Bei 1,15 und 1,28 m überschneiden sich einzelne Steine am Arm und an der eigenen Hüfte. Die unabhängige Sichtprüfung empfiehlt K1 zur Vorlage.
+
+## 21. Dezember 2026, Bodenkontakt des Glutwächters
+
+Bei 60 Bildern/s und Seed 168406 liegt die rechte Sohle im ersten Bild 0,88 mm über dem Boden. In G12 sank sie 6,17 mm ein. Beim Antritt bleibt der Auflagepunkt stabil. Die Warnung beginnt in Bild 171. Beide Klauen setzen nach 1,10 s in Bild 237 auf und der Bodenschlag verursacht 42 Schaden.
+
+Beim tödlichen Treffer in Bild 240 entfällt der Sprung der linken Klaue um 96 mm. Ihre Spitze bleibt von Bild 237 bis 256 am Aufsetzpunkt, 0,89 mm über dem Boden. Das Spiel entfernt die Figur in Bild 257. In zehn Aufnahmen und 64 weiteren Durchläufen im Kopfmodus stimmen sämtliche Posen und Kampfdaten mit der Freigabe G13 überein. Die Kampfdaten sind auch gegenüber G12 unverändert.

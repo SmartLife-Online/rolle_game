@@ -13,7 +13,8 @@ extends Einsatz
 ## Die Anbindung an die Welt und das Halten des Kreises kommen aus einsatz.gd,
 ## Kampf, Figuren und Raum aus der Kampf-Probe. Alle Werte stehen im Abschnitt
 ## „Verteidigung am Durchbruch“ von kampf_werte.gd. Der Einsatz spielt eine
-## Option „verteidigen“ aus Welt.optionen_held(). Verbündete zeigt er nicht.
+## Option „verteidigen“ aus Welt.optionen_held(). Auf den Seitenmauern stehen
+## die Wachen und die Bogenschützen der Trupps vor Ort.
 ##
 ## Ohne gesetzte Welt beginnt eine neue mit einem offenen Durchbruch im ersten
 ## Abschnitt.
@@ -21,6 +22,7 @@ extends Einsatz
 ## „Mehr Brecher als sonst“: die Art, von der mehr kommt als aus einem
 ## ausgewogenen Heer. Leer, wenn keine Rolle das Heer führt.
 var _verstaerkt: String = ""
+var _salve: Mauersalve
 
 
 func _ready() -> void:
@@ -34,6 +36,7 @@ func _ready() -> void:
 	if not fehler.is_empty():
 		_melde_fehlstart()
 		return
+	_besetze_mauer(welt.front.abschnitte[option.ziel].ort)
 	# Erst die Ersatzarten zusammenfassen. Hinweis und Rest je Welle
 	# beziehen sich beide auf diese drei Summen.
 	var anteile: Dictionary[String, float] = welt.front.sicht(welt.front.abschnitte[option.ziel], true).anteile
@@ -50,6 +53,60 @@ func _ready() -> void:
 		_verstaerkt = "Mehr %s als sonst" % StrategieTeil.DAEMONEN_NAMEN[leit]
 	_beginne_halten(werte.verteidigung_dauer)
 	zeige_meldung("Durchbruch in Abschnitt %d" % (option.ziel + 1), 1.5)
+
+
+## Je Trupp ein Paar, höchstens zwei Paare je Art. Für die Salve zählt
+## die ganze Stärke vor Ort, von der Reserve nur die beim Durchbruch berechtigte.
+func _besetze_mauer(ort: String) -> void:
+	var wachen: int = 0
+	var schuetzen: int = 0
+	var staerke: float = 0.0
+	for trupp in welt.front.trupps:
+		if not trupp.steht_in(ort) or trupp.staerke <= 0.0:
+			continue
+		if welt.front.in_reserve(trupp) and trupp not in welt.front.mauern[ort].berechtigt:
+			continue
+		if trupp.art == SimWerte.SOLDATEN:
+			wachen += 1
+		elif trupp.art == "bogenschuetzen":
+			schuetzen += 1
+			staerke += trupp.staerke
+	_stelle_soldaten_auf(mini(2, wachen), mini(2, schuetzen))
+	if schuetzen > 0:
+		_salve = Mauersalve.new(self, mini(2, schuetzen), staerke)
+
+
+func _stelle_soldaten_auf(paare: int, bogenpaare: int) -> void:
+	var pfad: String = werte.verteidigung_soldat_figur
+	if paare == 0 or pfad.is_empty():
+		return
+	var szene := load(pfad) as PackedScene if ResourceLoader.exists(pfad) else null
+	if szene == null:
+		push_error("Soldat am Durchbruch nicht ladbar: %s" % pfad)
+		return
+	for i: int in paare * 2:
+		var figur: Node = szene.instantiate()
+		if not figur is Node3D:
+			if figur != null:
+				figur.free()
+			push_error("Keine 3D-Figur in %s." % pfad)
+			return
+		var soldat := figur as Node3D
+		var bewegung := soldat.get_node_or_null("AnimationPlayer") as AnimationPlayer
+		if bewegung == null or not bewegung.has_animation(bewegung.autoplay):
+			push_error("Dem Soldaten am Durchbruch fehlt die Wachbewegung in %s." % pfad)
+			soldat.free()
+			return
+		var seite: float = -1.0 if i % 2 == 0 else 1.0
+		# Bei gemeinsamer Besetzung bleiben die mittleren Plätze für den Auszug frei.
+		var platz: int = i / 2
+		if bogenpaare > 0:
+			platz = -1 if i < 2 else bogenpaare
+		var z: float = -werte.arena_tiefe * 0.5 + 4.0 + platz * 1.65
+		soldat.position = Vector3(seite * (werte.arena_breite + WAND_DICKE) * 0.5, WAND_HOEHE, z)
+		soldat.rotation.y = -seite * deg_to_rad(54.0)
+		_raum_teil(soldat)
+		bewegung.seek(bewegung.current_animation_length * i / (paare * 2), true)
 
 
 ## Energie, die der Held bis jetzt gewonnen hat. Sie wächst mit der gehaltenen
@@ -70,6 +127,8 @@ func _starte_zufall() -> void:
 func _pruefe_auftrag() -> String:
 	if option != null and option.art != "verteidigen":
 		return "Der Verteidigungseinsatz spielt nur den Einsatz „verteidigen“, nicht %s." % option
+	if werte.verteidigung_salven_abstand <= 0.0 or werte.verteidigung_pfeil_tempo <= 0.0 or werte.verteidigung_salven_schaden < 0.0:
+		return "Salvenabstand und Pfeiltempo müssen positiv sein, der Salvenschaden darf nicht negativ sein."
 	if werte.verteidigung_dauer <= 0.0 or werte.verteidigung_wellen_abstand <= 0.0 or werte.verteidigung_imps_je_welle < 1:
 		return "Der Verteidigungseinsatz braucht eine Dauer und einen Wellenabstand über 0 und mindestens einen Imp je Welle " \
 				+ "(KampfWerte.verteidigung_dauer = %s, verteidigung_wellen_abstand = %s, verteidigung_imps_je_welle = %d)." % [
@@ -85,6 +144,12 @@ func _pruefe_auftrag() -> String:
 
 func _spiel_laeuft() -> bool:
 	return ausgang == null and fehler.is_empty() and super()
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if _salve != null and _spiel_laeuft():
+		_salve.schritt(self, delta)
 
 
 func _spielablauf(delta: float) -> void:
@@ -107,6 +172,8 @@ func _held_gestorben() -> void:
 func _schliesse_ab(art: String) -> void:
 	if ausgang != null:
 		return
+	if _salve != null:
+		_salve.beenden()
 	_beende_halten()
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[option.ziel]
 	var nummer: int = abschnitt.nummer + 1

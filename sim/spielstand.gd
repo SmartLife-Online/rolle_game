@@ -392,6 +392,12 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 	if leser.fehler.is_empty():
 		var legende: Dictionary = leser.teil(teil_front, "legende")
 		leser.uebernimm(welt.front.legende, legende, FELDER_LEGENDE, "Legende")
+		# Ältere Spielstände der Version 20 nennen Alvar auch im Kampfbericht noch Alva.
+		if leser.fehler.is_empty() and welt.front.legende.name == "Alva":
+			welt.front.legende.name = SimWerte.LEGENDE
+			for ereignis: Dictionary in welt.bericht:
+				if ereignis.get("art") in ["legendenschutz", "legendenfall"] and ereignis.get("name") == "Alva":
+					ereignis["name"] = SimWerte.LEGENDE
 		if leser.fehler.is_empty():
 			var mangel: String = _pruefe_legende(welt)
 			leser.pruefe(mangel.is_empty(), "Legende: " + mangel)

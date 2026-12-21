@@ -19,7 +19,7 @@ signal glut_geaendert(glut: float, maximum: float)
 signal glut_fehlt(kosten: float)
 signal gestorben
 
-enum Zustand { FREI, SCHLAG, LADEN, SCHWER, STOSS, FAEHIGKEIT, AUSWEICHEN, TOT }
+enum Zustand { FREI, SCHLAG, LADEN, SCHWER, STOSS, FAEHIGKEIT, AUSWEICHEN, TOT, BLOCKEN, KONTER }
 
 const EBENE_WELT: int = 1
 const EBENE_HELD: int = 2
@@ -60,6 +60,8 @@ var figur: Node3D
 var animation: AnimationPlayer
 ## Die Figur mit Clips und Färbung. null ohne Figur.
 var _exemplar: Figur.Exemplar
+var _nachhut: HeldAnimation
+var _lanzenansatz: Marker3D
 
 var _zeit: float = 0.0
 var _schlag_nr: int = 0
@@ -71,6 +73,9 @@ var _ladung: float = 0.0
 var _faehigkeit: Faehigkeit
 var _stoss_wartet: float = 0.0
 var _ausweichen_wartet: float = 0.0
+var _parade_wartet: float = 0.0
+var _parade_offen: bool = false
+var _konter_rest: float = 0.0
 var _unverwundbar: float = 0.0
 var _ausweich_richtung: Vector3 = Vector3.FORWARD
 var _rueckstoss: Vector3 = Vector3.ZERO
@@ -97,6 +102,10 @@ var _tuch_phase: float = 0.0
 var _glutkern: StandardMaterial3D
 var _grundglut: float
 var _glutimpuls: float = 0.0
+var _schild: MeshInstance3D
+var _schwert: MeshInstance3D
+var _schildkern: StandardMaterial3D
+var _schildlicht: float
 
 
 func _init(kampf_werte: KampfWerte, kampf_probe: KampfProbe) -> void:
@@ -236,7 +245,7 @@ func _schwert_fuer_hand() -> MeshInstance3D:
 	return klinge
 
 
-## Lädt die Figur aus KampfWerte.held_figur mit Klinge an der rechten Hand.
+## Lädt die Figur aus KampfWerte.held_figur mit Klinge rechts und bei der Nachhut Schild links.
 ## Liefert null für die Grundformen: bei leerem Pfad still, bei einem Fehler
 ## mit Meldung. Ein fehlender Clip lässt nur seine Rolle ohne Clip.
 func _lade_figur() -> Node3D:
@@ -245,7 +254,11 @@ func _lade_figur() -> Node3D:
 			OHNE_WEITERSPIELEN, false, "des Helden", "Der Held bleibt aus Grundformen.", "held")
 	if vorlage == null:
 		return null
-	_exemplar = vorlage.erzeuge()
+	if werte.held_figur == KampfWerte.HELD_NACHHUT:
+		_nachhut = HeldAnimation.new()
+		_exemplar = vorlage.erzeuge(_nachhut)
+	else:
+		_exemplar = vorlage.erzeuge()
 	animation = _exemplar.animation
 	_material = _exemplar.faerbung
 	var geladen: Node3D = _exemplar.knoten
@@ -256,19 +269,54 @@ func _lade_figur() -> Node3D:
 	if werte.held_figur == KampfWerte.HELD_NACHHUT:
 		_montur_einrichten(geladen)
 
-	# Die Klinge folgt der Hand. Der Code dreht sie nicht, der Clip führt sie.
-	# Sie hängt im Maßstab der Figur und behält so ihre Länge in Metern.
-	var hand := BoneAttachment3D.new()
-	hand.bone_name = "RightHand"
-	_exemplar.skelett.add_child(hand)
 	var klinge := _schwert_fuer_hand()
 	klinge.name = "Schwert"
-	klinge.position /= vorlage.groesse
-	klinge.scale = Vector3.ONE / vorlage.groesse
-	# Die Klinge färbt sich mit der Figur, wie seit T08.
-	klinge.material_overlay = _exemplar.faerbung
-	hand.add_child(klinge)
+	_an_die_hand(klinge, "RightHand", vorlage.groesse)
+	if not klinge.mesh is BoxMesh:
+		_schwert = klinge
+	if _nachhut != null:
+		_nachhut.einrichten(klinge)
+		if not werte.held_schild.is_empty():
+			_schild_anlegen(vorlage.groesse)
 	return geladen
+
+
+## Beide Griffe folgen dem jeweiligen Handknochen. Die Netze behalten ihre Maße in Metern.
+func _an_die_hand(teil: MeshInstance3D, knochen: String, groesse: float) -> void:
+	var hand := BoneAttachment3D.new()
+	hand.bone_name = knochen
+	_exemplar.skelett.add_child(hand)
+	teil.position /= groesse
+	teil.scale = Vector3.ONE / groesse
+	teil.material_overlay = _exemplar.faerbung
+	hand.add_child(teil)
+
+
+func _schild_anlegen(groesse: float) -> void:
+	var pfad: String = werte.held_schild
+	var netz := load(pfad) as Mesh if ResourceLoader.exists(pfad) else null
+	if netz == null:
+		push_error("Schild der Nachhut nicht ladbar: %s. Der Held trägt nur das Schwert." % pfad)
+		return
+	var schild := MeshInstance3D.new()
+	schild.name = "Schild"
+	schild.mesh = netz
+	schild.position = Vector3(-0.025, 0.1, 0.033)
+	if not _nachhut.schildgriff(schild):
+		schild.free()
+		return
+	_an_die_hand(schild, "LeftHand", groesse)
+	_schild = schild
+	if netz is ArrayMesh:
+		var kern: int = (netz as ArrayMesh).surface_find_by_name("Kern")
+		if kern >= 0 and schild.get_active_material(kern) is StandardMaterial3D:
+			_schildkern = schild.get_active_material(kern).duplicate() as StandardMaterial3D
+			schild.set_surface_override_material(kern, _schildkern)
+			_schildlicht = _schildkern.emission_energy_multiplier
+	# Mittelpunkt der Glutklinge auf der Vorderseite, in Metern ab Griff.
+	_lanzenansatz = Marker3D.new()
+	_lanzenansatz.position = Vector3(0.0, 0.012, 0.173)
+	schild.add_child(_lanzenansatz)
 
 
 func _montur_einrichten(modell: Node3D) -> void:
@@ -329,7 +377,7 @@ func _montur_aktualisieren(delta: float) -> void:
 ## Alle Rollen der Animation. Jede braucht einen Clip in KampfWerte.held_clips,
 ## auch die Rolle einer Fähigkeit, die der Held noch nicht freigeschaltet hat.
 func rollen() -> Array[String]:
-	var alle: Array[String] = ["stehen", "laufen"]
+	var alle: Array[String] = ["stehen", "laufen", "blocken", "konter"]
 	for nr: int in werte.schlag_schaden.size():
 		alle.append("schlag_%d" % (nr + 1))
 	alle.append_array(["laden", "schwer", "stoss", "rundumschlag", "glutbastion", "feuerlanze", "ausweichen", "treffer", "tod"])
@@ -343,6 +391,10 @@ func rolle() -> String:
 	match zustand:
 		Zustand.TOT:
 			return "tod"
+		Zustand.BLOCKEN:
+			return "blocken"
+		Zustand.KONTER:
+			return "konter"
 		Zustand.SCHLAG:
 			return "schlag_%d" % (_schlag_nr + 1)
 		Zustand.LADEN:
@@ -373,19 +425,38 @@ func richtung_der_figur() -> Vector3:
 	return blick
 
 
+## Weltpositionen der Knie für die sichtbaren Treffer anderer Figuren.
+## Bei einer Figur aus Grundformen gibt es keine Gelenke.
+func kniepositionen() -> Array[Vector3]:
+	var punkte: Array[Vector3] = []
+	if _exemplar != null:
+		var skelett: Skeleton3D = _exemplar.skelett
+		for name_bein: String in ["LeftLowerLeg", "RightLowerLeg"]:
+			var bein: int = skelett.find_bone(name_bein)
+			if bein >= 0:
+				punkte.append(skelett.global_transform * skelett.get_bone_global_pose(bein).origin)
+	return punkte
+
+
 ## Dreht die Figur gleitend zu richtung_der_figur().
+func figurwinkel(delta: float) -> float:
+	var richtung: Vector3 = richtung_der_figur()
+	return lerp_angle(_figur_winkel, atan2(richtung.x, richtung.z), minf(1.0, werte.held_figur_drehen * delta))
+
+
 func _drehe_figur(delta: float) -> void:
 	if figur == null:
 		return
-	var richtung: Vector3 = richtung_der_figur()
-	_figur_winkel = lerp_angle(_figur_winkel, atan2(richtung.x, richtung.z), minf(1.0, werte.held_figur_drehen * delta))
+	_figur_winkel = figurwinkel(delta)
 	figur.global_rotation = Vector3(0.0, _figur_winkel, 0.0)
 
 
 ## Startet den Clip der Rolle, sobald sie wechselt. Jeder Schlag einer Kette hat
 ## eine eigene Rolle und startet so seinen Clip, auch ohne Wechsel des Zustands.
-func _spiele_rolle() -> void:
-	if _exemplar != null:
+func _spiele_rolle(delta: float) -> void:
+	if _nachhut != null:
+		_nachhut.bewege(self, delta)
+	elif _exemplar != null:
 		_exemplar.spiele(rolle())
 
 
@@ -398,17 +469,85 @@ func hat_glutbastion() -> bool:
 	return _glutbastion_rest > 0.0
 
 
+func kann_kontern() -> bool:
+	return _konter_rest > 0.0 and zustand in [Zustand.FREI, Zustand.BLOCKEN]
+
+
+func kann_parieren() -> bool:
+	return zustand == Zustand.BLOCKEN and _parade_offen and _zeit < werte.parade_fenster
+
+
+func deckt_ab(quelle: Vector3) -> bool:
+	var zur_quelle: Vector3 = quelle - position
+	zur_quelle.y = 0.0
+	return zustand == Zustand.BLOCKEN and blick.angle_to(zur_quelle) <= deg_to_rad(werte.block_winkel * 0.5)
+
+
+func schwertspitze() -> Vector3:
+	if _schwert == null:
+		return Vector3.INF
+	return _schwert.global_transform * (Vector3.RIGHT * _schwert.get_aabb().end.x)
+
+
+## Obere Außenkante von Glutwacht, auch wenn der Schild noch tief hängt.
+func schildrand() -> Vector3:
+	return _schild.global_transform * Vector3(-0.20, 0.23, 0.09) if _schild != null else Vector3.INF
+
+
+## Klaue, Faust und Funken treffen denselben Punkt der bewegten Platte.
+func schildkontakt(tief: bool) -> Vector3:
+	if _schild == null:
+		return global_position + Vector3.UP * (0.85 if tief else 1.2) + blick * 0.55
+	var skelett: Skeleton3D = _exemplar.skelett
+	var hand: Transform3D = skelett.get_bone_global_pose(skelett.find_bone("LeftHand"))
+	var ort := Vector3(0.035, -0.19, 0.108) if tief else Vector3(0.04, 0.08, 0.15)
+	return skelett.global_transform * hand * _schild.transform * ort
+
+
+## Nur Hiebe und der Sprung eines Imps gehen an den Schild. Auch eine
+## Parade verbraucht den Treffer, sonst träfe der Sprung im Folgetakt erneut.
+func nimm_nahkampftreffer(angreifer: Gegner, schaden: float, rueckstoss: float, sprung: bool = false) -> bool:
+	if ist_unverwundbar():
+		return false
+	if not deckt_ab(angreifer.position):
+		return nimm_schaden(schaden, angreifer.position, rueckstoss, sprung)
+
+	var parade: bool = kann_parieren()
+	if parade:
+		_parade_offen = false
+		_konter_rest = werte.konter_fenster
+		angreifer.pariert()
+		aendere_glut(werte.parade_glut)
+		probe.trefferstopp(werte.trefferstopp_parade)
+	else:
+		# Kein Trefferstopp und keine Unverwundbarkeit durch den Restschaden.
+		# Sonst könnte der Schild auch einen folgenden Bodenschlag abfangen.
+		_verliere_leben(schaden * werte.block_schaden_faktor)
+	if _nachhut != null:
+		_nachhut.schildtreffer(parade, angreifer)
+	var ort: Vector3 = schildkontakt(angreifer.art == Gegner.Art.IMP and not sprung)
+	probe.zeige_schildtreffer(ort, blick, parade)
+	probe.geraeusche.spiele("schild", 1.16 if parade else 0.78, 3.0 if parade else -4.0)
+	return true
+
+
+func _verliere_leben(menge: float) -> void:
+	if hat_glutbastion():
+		menge *= werte.glutbastion_schaden_faktor
+	leben = maxf(0.0, leben - menge)
+	leben_geaendert.emit(leben, werte.held_leben)
+	if leben <= 0.0:
+		_sterben()
+
+
 ## Ein Gegner trifft den Helden. Liefert false, wenn der Treffer nicht zählt.
 ## Ohne `unverwundbar_danach` schützt der Treffer nicht vor dem nächsten.
 ## Solange die Glutbastion wirkt, sinkt der Schaden um ihren Faktor, und der
 ## Treffer wirft den Helden nicht zurück.
-func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar_danach: bool = true) -> bool:
+func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar_danach: bool = true,
+		trefferklang: String = "schwer") -> bool:
 	if ist_unverwundbar():
 		return false
-	var geschuetzt: bool = hat_glutbastion()
-	if geschuetzt:
-		menge *= werte.glutbastion_schaden_faktor
-	leben = maxf(0.0, leben - menge)
 	if unverwundbar_danach:
 		_unverwundbar = werte.held_unverwundbar_nach_treffer
 	# Die Trefferreaktion nur, wenn der Held frei ist. Sonst läuft die Aktion weiter.
@@ -417,15 +556,13 @@ func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar
 	_blitz = werte.blitz_dauer
 	var weg := position - quelle
 	weg.y = 0.0
-	if not geschuetzt and weg.length() > 0.01:
+	if not hat_glutbastion() and weg.length() > 0.01:
 		_rueckstoss = weg.normalized() * rueckstoss
 	probe.trefferstopp(werte.trefferstopp_held)
 	probe.wackeln(werte.wackeln_held)
-	probe.geraeusche.spiele("schwer", 1.25)
+	probe.geraeusche.spiele(trefferklang, 1.25)
 	probe.zeige_schaden()
-	leben_geaendert.emit(leben, werte.held_leben)
-	if leben <= 0.0:
-		_sterben()
+	_verliere_leben(menge)
 	return true
 
 
@@ -467,13 +604,18 @@ func _physics_process(delta: float) -> void:
 	for eine: Faehigkeit in faehigkeiten:
 		eine.wartet = maxf(0.0, eine.wartet - delta)
 	_ausweichen_wartet = maxf(0.0, _ausweichen_wartet - delta)
+	_parade_wartet = maxf(0.0, _parade_wartet - delta)
+	_konter_rest = maxf(0.0, _konter_rest - delta)
+	if _schildkern != null:
+		var blitz: float = maxf(0.0, 1.0 - (werte.konter_fenster - _konter_rest) * 5.0) if kann_kontern() else 0.0
+		_schildkern.emission_energy_multiplier = _schildlicht * (1.0 + 8.0 * blitz)
 	_kette_offen = maxf(0.0, _kette_offen - delta)
 	_blitz = maxf(0.0, _blitz - delta)
 	_treffer_rest = maxf(0.0, _treffer_rest - delta) if zustand == Zustand.FREI else 0.0
 	_montur_aktualisieren(delta)
 	_aktualisiere_aussehen()
 	if zustand == Zustand.TOT:
-		_spiele_rolle()
+		_spiele_rolle(delta)
 		return
 	# Über die Zeit füllt sich die Glut nur im Kampf. Sonst lohnte es sich, vor
 	# jedem Raum auf volle Glut zu warten.
@@ -486,10 +628,14 @@ func _physics_process(delta: float) -> void:
 	var tempo: float = werte.held_tempo
 
 	match zustand:
-		Zustand.FREI:
+		Zustand.FREI, Zustand.BLOCKEN:
 			_ziele()
 			_pruefe_neue_aktion(richtung)
-		Zustand.SCHLAG:
+			if zustand == Zustand.BLOCKEN:
+				tempo *= werte.block_tempo_faktor
+			elif zustand != Zustand.FREI:
+				_konter_rest = 0.0
+		Zustand.SCHLAG, Zustand.KONTER:
 			tempo = werte.held_tempo_im_angriff
 			_schlag_fortsetzen(richtung)
 		Zustand.LADEN:
@@ -517,7 +663,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	position.y = 0.0
 	look_at(position + blick, Vector3.UP)
-	_spiele_rolle()
+	_spiele_rolle(delta)
 	_drehe_figur(delta)
 
 
@@ -534,7 +680,21 @@ func _ziele() -> void:
 func _pruefe_neue_aktion(richtung: Vector3) -> void:
 	if Input.is_action_just_pressed("ausweichen") and _ausweichen_wartet <= 0.0:
 		_ausweichen_beginnen(richtung)
-	elif Input.is_action_just_pressed("stoss") and _darf_stossen():
+		return
+	if kann_kontern() and Input.is_action_just_pressed("angriff_leicht"):
+		_schlag_beginnen(0, true)
+		return
+	if Input.is_action_pressed("blocken"):
+		if zustand != Zustand.BLOCKEN:
+			zustand = Zustand.BLOCKEN
+			_zeit = 0.0
+			_kette_offen = 0.0
+			_parade_offen = Input.is_action_just_pressed("blocken") and is_zero_approx(_parade_wartet)
+			if _parade_offen:
+				_parade_wartet = werte.parade_sperre
+		return
+	zustand = Zustand.FREI
+	if Input.is_action_just_pressed("stoss") and _darf_stossen():
 		_stoss_ausfuehren()
 	elif _beginne_faehigkeit():
 		pass
@@ -547,8 +707,8 @@ func _pruefe_neue_aktion(richtung: Vector3) -> void:
 		_ladering.visible = true
 
 
-func _schlag_beginnen(nummer: int) -> void:
-	zustand = Zustand.SCHLAG
+func _schlag_beginnen(nummer: int, konter: bool = false) -> void:
+	zustand = Zustand.KONTER if konter else Zustand.SCHLAG
 	_zeit = 0.0
 	_schlag_nr = nummer
 	_getroffen = false
@@ -559,15 +719,16 @@ func _schlag_beginnen(nummer: int) -> void:
 
 
 func _schlag_fortsetzen(richtung: Vector3) -> void:
-	var ausholen: float = werte.schlag_ausholen[_schlag_nr]
-	var nachlauf: float = werte.schlag_nachlauf[_schlag_nr]
+	var konter: bool = zustand == Zustand.KONTER
+	var ausholen: float = werte.konter_ausholen if konter else werte.schlag_ausholen[_schlag_nr]
+	var nachlauf: float = werte.konter_nachlauf if konter else werte.schlag_nachlauf[_schlag_nr]
 	# Abwechselnd von rechts und von links, der Abschluss weit ausholend.
 	var halber_winkel: float = werte.schlag_winkel[_schlag_nr] * 0.5
 	var von: float = halber_winkel if _schlag_nr != 1 else -halber_winkel
 	var fortschritt: float = clampf(_zeit / (ausholen + 0.05), 0.0, 1.0)
 	_schwinge(lerpf(von, -von, ease(fortschritt, 0.4)))
 
-	if Input.is_action_just_pressed("angriff_leicht"):
+	if Input.is_action_just_pressed("angriff_leicht") and not Input.is_action_pressed("blocken"):
 		_naechster_vorgemerkt = true
 	if not _getroffen and _zeit >= ausholen:
 		_getroffen = true
@@ -578,7 +739,11 @@ func _schlag_fortsetzen(richtung: Vector3) -> void:
 		return
 	if _zeit >= ausholen + nachlauf:
 		var naechste: int = (_schlag_nr + 1) % werte.schlag_schaden.size()
-		if _naechster_vorgemerkt and naechste != 0:
+		if konter and Input.is_action_pressed("blocken"):
+			zustand = Zustand.BLOCKEN
+			_zeit = 0.0
+			_parade_offen = false
+		elif _naechster_vorgemerkt and naechste != 0:
 			_schlag_beginnen(naechste)
 		else:
 			zustand = Zustand.FREI
@@ -590,9 +755,13 @@ func _schlag_treffen() -> void:
 	var nr: int = _schlag_nr
 	var abschluss: bool = nr == werte.schlag_schaden.size() - 1
 	var farbe := Color(1.0, 0.85, 0.6, 0.55) if not abschluss else Color(1.0, 0.6, 0.3, 0.7)
+	var schaden: float = werte.schlag_schaden[nr]
+	if zustand == Zustand.KONTER:
+		schaden *= werte.konter_schaden_faktor
+		farbe = Color(1.0, 0.68, 0.15, 0.78)
 	probe.zeige_bogen(position, blick, werte.schlag_reichweite[nr], werte.schlag_winkel[nr], farbe)
 	var treffer: int = probe.treffe_im_bogen(position, blick, werte.schlag_reichweite[nr], werte.schlag_winkel[nr],
-			werte.schlag_schaden[nr], werte.schlag_rueckstoss[nr], werte.schlag_wucht[nr])
+			schaden, werte.schlag_rueckstoss[nr], werte.schlag_wucht[nr])
 	aendere_glut(werte.glut_je_treffer * treffer)
 	if treffer > 0:
 		probe.trefferstopp(werte.trefferstopp_abschluss if abschluss else werte.trefferstopp_leicht)
@@ -737,7 +906,9 @@ func _glutbastion_beginnen() -> void:
 ## Wirkung der Feuerlanze: Das Geschoss fliegt vom Helden in Blickrichtung los.
 ## Was es trifft und wo es endet, steht in feuerlanze.gd.
 func _feuerlanze_abschiessen() -> void:
-	probe.starte_feuerlanze(position, blick)
+	var lanze := probe.starte_feuerlanze(position, blick)
+	if _lanzenansatz != null:
+		lanze.aus_schildkern(_lanzenansatz)
 	probe.geraeusche.spiele("ankuendigung", 1.9)
 
 

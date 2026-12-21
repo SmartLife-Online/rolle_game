@@ -272,7 +272,7 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 4. Story-Phasen I bis V mit dem Lauschen am Thron, mit vorab geschriebenen Texten.
 5. Weitere Tiefen, Gegnertypen und Elitegegner.
 6. Prolog in der Hölle, Endkampf um den Thron und Kampf gegen den Fürsten.
-7. Körperveränderungen, die Kameraden neben Alva (Spielkonzept, Abschnitt 3) und die übrigen Freischaltungen.
+7. Körperveränderungen, die Kameraden neben Alvar (Spielkonzept, Abschnitt 3) und die übrigen Freischaltungen.
 8. Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 7, 12 und 19).
 
 ## Arbeitsweise mit KI

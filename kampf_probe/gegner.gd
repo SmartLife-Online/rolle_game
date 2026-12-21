@@ -25,7 +25,7 @@ enum Zustand { ERSCHEINEN, JAGEN, ANKUENDIGEN, ANGRIFF, ZAUBERN, HIEB, ERHOLEN, 
 enum HexerLaufmodus { RUHEN, FLUCHT, ANNAEHERUNG, PLATZSUCHE }
 
 const ENTFERNEN_NACH: float = 0.3
-## So weit innerhalb der Reichweite seines Hiebs bleibt ein Gegner stehen.
+## So weit innerhalb der Hiebreichweite halten Imp und Glutwächter.
 const HIEB_NAEHER: float = 0.1
 ## Grundformen: So weit weicht der Körper im Ausholen zurück und stößt im
 ## Treffermoment vor.
@@ -107,6 +107,7 @@ var _abklingzeit: float = 0.0
 var _angriffs_richtung: Vector3 = Vector3.FORWARD
 var _gesprungen: float = 0.0
 var _held_getroffen: bool = false
+var _gefaucht: bool = false
 var _hieb_geprueft: bool = false
 ## Rest von ENTLADEN_DAUER nach einem gewirkten Zauber des Hexers.
 var _entladen: float = 0.0
@@ -233,10 +234,17 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 
 func _ready() -> void:
 	_baue_lebensbalken()
+	if figur is BrecherAnimation:
+		(figur as BrecherAnimation).richte_ein(werte.brecher_tempo)
+	if figur is GlutwaechterAnimation:
+		(figur as GlutwaechterAnimation).richte_ein(self)
 	if _imp_haut != null:
+		(figur as ImpAnimation).richte_ein()
 		# Versatz nach Startort, ohne den Zufall des Kampfes zu verbrauchen.
 		_imp_glutzeit = position.x * 0.73 + position.z * 1.17
 	if art == Art.HEXER:
+		if figur is HexerAnimation:
+			(figur as HexerAnimation).richte_ein(self)
 		# Der Startort steht erst nach der Erzeugung fest.
 		_zauber_sog.seed = hash(position)
 		_wirken_klang = AudioStreamPlayer3D.new()
@@ -273,8 +281,12 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 		if imp != null:
 			var exemplar: Figur.Exemplar = imp.erzeuge()
 			if _imp_glutnetz(exemplar.skelett) == null:
-				push_error("Figur des Imps ohne Netz 'Aschehaut' mit dem Shader %s: %s. Die Glutrisse leuchten vor dem Sprung nicht auf." % [
+				push_error("Figur des Imps ohne Netz 'Aschehaut' mit dem Shader %s: %s. Nur Grundclips ohne Glut und eigene Übergänge." % [
 						IMP_GLUT, kampf_werte.imp_figur])
+			elif not ImpAnimation.passt(exemplar, imp.clips["hieb"]):
+				push_error("Skelett oder Hieb in %s passt nicht zu den Übergängen des Imps. Jeder Imp bleibt aus Grundformen." % kampf_werte.imp_figur)
+				exemplar.knoten.free()
+				return null
 			exemplar.knoten.free()
 		return imp
 	if gegner_art == Art.HEXER:
@@ -284,6 +296,10 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 				true, "des Hexers", "Jeder Hexer bleibt aus Grundformen.", "hexer")
 		if hexer != null:
 			var exemplar: Figur.Exemplar = hexer.erzeuge()
+			if not HexerAnimation.passt(exemplar):
+				push_error("Skelett oder Zaubergeste in %s passt nicht zu den Übergängen des Hexers. Jeder Hexer bleibt aus Grundformen." % kampf_werte.hexer_figur)
+				exemplar.knoten.free()
+				return null
 			if exemplar.skelett.find_bone(kampf_werte.hexer_zauber_hand) < 0:
 				push_error("Knochen '%s' aus KampfWerte.hexer_zauber_hand fehlt der Figur des Hexers: %s. Der Zauber sammelt sich vor dem Hexer statt an der Hand." % [
 						kampf_werte.hexer_zauber_hand, kampf_werte.hexer_figur])
@@ -292,15 +308,32 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 	var elite: bool = gegner_art == Art.GLUTWAECHTER
 	var pfad: String = kampf_werte.glutwaechter_figur if elite else kampf_werte.brecher_figur
 	var groesse: float = kampf_werte.glutwaechter_figur_groesse if elite else kampf_werte.brecher_figur_groesse
-	# Der Glutwächter teilt die Clips des Brechers, nur seine Größe heißt anders.
+	var clips := kampf_werte.glutwaechter_clips if elite else kampf_werte.brecher_clips
+	var tempo := kampf_werte.glutwaechter_clip_tempo if elite else kampf_werte.brecher_clip_tempo
+	var blenden := kampf_werte.glutwaechter_rollen_ueberblenden if elite else kampf_werte.brecher_rollen_ueberblenden
+	var sammlungen := kampf_werte.held_bibliotheken.duplicate()
+	if not elite:
+		sammlungen["brecher"] = kampf_werte.brecher_bibliothek
+		sammlungen["wechsel"] = kampf_werte.brecher_wechsel_bibliothek
 	var brecher: Figur = Figur.laden(pfad, groesse, rollen,
-			kampf_werte.brecher_clips, kampf_werte.brecher_clip_tempo, kampf_werte.held_bibliotheken,
-			kampf_werte.gegner_ueberblenden, kampf_werte.brecher_rollen_ueberblenden, kampf_werte.brecher_rollen_weiterspielen,
+			clips, tempo, sammlungen,
+			kampf_werte.gegner_ueberblenden, blenden, kampf_werte.brecher_rollen_weiterspielen,
 			true, "des Glutwächters" if elite else "des Brechers",
-			"Jeder Glutwächter bleibt aus Grundformen." if elite else "Jeder Brecher bleibt aus Grundformen.", "brecher",
-			"glutwaechter_figur_groesse" if elite else "")
-	if brecher != null and not elite:
+			"Jeder Glutwächter bleibt aus Grundformen." if elite else "Jeder Brecher bleibt aus Grundformen.",
+			"glutwaechter" if elite else "brecher")
+	if brecher != null and elite:
 		var exemplar: Figur.Exemplar = brecher.erzeuge()
+		var passt := GlutwaechterAnimation.passt(exemplar, clips)
+		exemplar.knoten.free()
+		if not passt:
+			push_error("Skelett, Schwingen oder Schlagclips in %s passen nicht zu den Übergängen des Glutwächters. Jeder Glutwächter bleibt aus Grundformen." % pfad)
+			return null
+	elif brecher != null:
+		var exemplar: Figur.Exemplar = brecher.erzeuge()
+		if not BrecherAnimation.skelett_passt(exemplar.skelett):
+			push_error("Skelett in %s passt nicht zu den Übergängen des Brechers. Jeder Brecher bleibt aus Grundformen." % pfad)
+			exemplar.knoten.free()
+			return null
 		var panzer := exemplar.skelett.get_node_or_null("Basaltpanzer") as MeshInstance3D
 		if panzer != null and panzer.mesh == null:
 			push_error("Dem Basaltpanzer fehlt das Netz in %s. Die Arme glühen vor dem Bodenschlag nicht auf." %
@@ -340,6 +373,8 @@ static func rollen_der_art(gegner_art: Art) -> Array[String]:
 		return ["stehen", "laufen", "ankuendigen", "angriff", "hieb", "erholen", "treffer", "tod"]
 	if gegner_art == Art.HEXER:
 		return ["stehen", "laufen", "zaubern", "entladen", "hieb", "treffer", "tod"]
+	if gegner_art == Art.BRECHER:
+		return ["stehen", "laufen", "ankuendigen", "hieb", "folgehieb", "deckung", "erholen", "treffer", "tod"]
 	return ["stehen", "laufen", "ankuendigen", "hieb", "erholen", "treffer", "tod"]
 
 
@@ -394,13 +429,24 @@ func nimm_treffer(schaden: float, richtung: Vector3, rueckstoss: float, wucht: i
 		probe.geraeusche.spiele("hexer_schmerz")
 	# Den Zauber des Hexers bricht jeder Treffer ab, gleich mit welcher Wucht.
 	if wucht >= _standfestigkeit or zustand == Zustand.ZAUBERN:
-		if zustand == Zustand.ERHOLEN:
-			gross_wartet = _gross_abklingzeit
-		elif zustand == Zustand.HIEB and _hieb_geprueft:
-			_abklingzeit = _hieb_abklingzeit
-		zustand = Zustand.TAUMELN
-		_anzeige_aus()
-		_zeit = 0.0
+		_taumeln_beginnen()
+
+
+## Ein abgewehrter Angriff versetzt auch standfeste Gegner ohne Schaden ins Taumeln.
+func pariert() -> void:
+	if zustand == Zustand.ANGRIFF:
+		gross_wartet = _gross_abklingzeit
+	_taumeln_beginnen()
+
+
+func _taumeln_beginnen() -> void:
+	if zustand == Zustand.ERHOLEN:
+		gross_wartet = _gross_abklingzeit
+	elif zustand == Zustand.HIEB and _hieb_geprueft:
+		_abklingzeit = _hieb_abklingzeit
+	zustand = Zustand.TAUMELN
+	_anzeige_aus()
+	_zeit = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -462,6 +508,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var tempo: Vector3 = get_real_velocity()
 	_laeuft = Vector2(tempo.x, tempo.z).length() > LAUFANIMATION_MIN_TEMPO
+	# Ein zurückgeschobener Brecher macht dabei keinen Schritt zum Helden.
+	if art == Art.BRECHER and bewegung.is_zero_approx():
+		_laeuft = false
 	# Das Entladen endet, sobald der Hexer läuft, getroffen wird oder zuschlägt.
 	# So beginnt der Clip nie ein zweites Mal ohne Zauber.
 	if zustand != Zustand.JAGEN or _laeuft:
@@ -478,10 +527,6 @@ func _spiele_rolle() -> void:
 func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 	if held.zustand == Held.Zustand.TOT:
 		return Vector3.ZERO
-	# Steht eine Säule im Weg, führt die Laufrichtung um sie herum.
-	var lauf: Vector3 = _laufrichtung(held, richtung, abstand)
-	var umweg: bool = _wegindex < _route.size() - 1
-	_drehe_zu(lauf if umweg else richtung)
 	# Der große Angriff hat eine eigene Abklingzeit. Der Imp stürmt zudem nur
 	# aus der Ferne an.
 	var ansturm_zone: bool = art == Art.IMP and abstand >= werte.imp_ansturm_ab and abstand <= _angriffsabstand \
@@ -495,6 +540,17 @@ func _jagen(richtung: Vector3, abstand: float, held: Held) -> Vector3:
 		else:
 			_hieb_beginnen(richtung)
 		return Vector3.ZERO
+	# In Reichweite wartet der Brecher auf die Freigabe des Angriffs.
+	# Auch ein Ausweichschritt um andere Gegner darf ihn jetzt nicht weiterdrücken.
+	if art == Art.BRECHER and (gross or hieb):
+		_drehe_zu(richtung)
+		_ausweichziel = Vector3.INF
+		_vorbeilaufziel = Vector3.INF
+		return Vector3.ZERO
+	# Steht eine Säule im Weg, führt die Laufrichtung um sie herum.
+	var lauf: Vector3 = _laufrichtung(held, richtung, abstand)
+	var umweg: bool = _wegindex < _route.size() - 1
+	_drehe_zu(lauf if umweg else richtung)
 	var bewegung := Vector3.ZERO
 	# Hiebabstand. Nur der Imp in der Zone des Ansturms hält Abstand.
 	var wunschabstand: float = _hieb_reichweite + werte.held_radius - HIEB_NAEHER
@@ -759,10 +815,9 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 	var ziel: Vector3 = position + hoehe + richtung * weite
 	probe.zeige_strahl(_zauber_effekt.global_position, ziel, ZAUBER_FARBE)
 	if hindernis.is_empty():
-		# Bei einem Treffer kommt der schwere Trefferklang des Helden hinzu.
 		probe.geraeusche.spiele("zauber_entladen")
 		probe.zeige_einschlag(ziel, ZAUBER_FARBE)
-		held.nimm_schaden(werte.hexer_zauber_schaden, position, werte.hexer_zauber_rueckstoss)
+		held.nimm_schaden(werte.hexer_zauber_schaden, position, werte.hexer_zauber_rueckstoss, true, "zauber_einschlag")
 	else:
 		probe.geraeusche.spiele("zauber_entladen", 1.0, -6.0)
 		probe.geraeusche.spiele("hexer_abprall")
@@ -833,10 +888,14 @@ func _sprung_trefferabstand() -> float:
 
 
 func _sprung_fortsetzen(delta: float, held: Held) -> Vector3:
+	if figur is ImpAnimation:
+		(figur as ImpAnimation).schildziel = held.schildkontakt(false) if held.deckt_ab(position) else Vector3.INF
 	_gesprungen += werte.imp_sprung_tempo * delta
 	var abstand: float = Vector2(held.position.x - position.x, held.position.z - position.z).length()
 	if not _held_getroffen and abstand <= _sprung_trefferabstand():
-		_held_getroffen = held.nimm_schaden(_schaden, position, _rueckstoss_auf_held)
+		_held_getroffen = held.nimm_nahkampftreffer(self, _schaden, _rueckstoss_auf_held, true)
+		if zustand == Zustand.TAUMELN:
+			return Vector3.ZERO
 	# Ende nach voller Weite oder wenn eine Wand oder ein Körper bremst.
 	var gebremst: bool = _zeit > 0.05 and get_real_velocity().length() < werte.imp_sprung_tempo * 0.3
 	if _gesprungen >= werte.imp_sprung_weite or gebremst:
@@ -850,19 +909,38 @@ func _sprung_fortsetzen(delta: float, held: Held) -> Vector3:
 func _hieb_beginnen(richtung: Vector3) -> void:
 	zustand = Zustand.HIEB
 	_zeit = 0.0
+	_gefaucht = false
 	_hieb_geprueft = false
 	_angriffs_richtung = richtung
 	look_at(position + richtung, Vector3.UP)
+	if figur is ImpAnimation:
+		(figur as ImpAnimation).hieb_ausrichten(probe.held, _hieb_reichweite + werte.held_radius)
+	elif figur is BrecherAnimation:
+		(figur as BrecherAnimation).hieb_ausrichten(probe.held)
 
 
 ## Nach dem Ausholen eine Prüfung, ob der Held im Bogen steht, dann der Nachlauf.
 func _hieb_fortsetzen(held: Held) -> void:
+	if art == Art.IMP and not _gefaucht and _zeit >= _hieb_ausholen - werte.imp_fauchen_vorlauf:
+		_gefaucht = true
+		probe.geraeusche.spiele("imp_hieb")
+	var im_bogen: bool = not _hieb_geprueft and KampfProbe.im_bogen(position, _angriffs_richtung,
+			_hieb_reichweite, _hieb_winkel, held.position, werte.held_radius)
+	if not _hieb_geprueft and (figur is ImpAnimation or figur is BrecherAnimation):
+		var gedeckt: bool = im_bogen and held.deckt_ab(position)
+		if figur is ImpAnimation:
+			(figur as ImpAnimation).schildziel = held.schildkontakt(true) if gedeckt else Vector3.INF
+		elif figur is BrecherAnimation:
+			var faust: Vector3 = held.schildkontakt(false) + held.blick * 0.398 if gedeckt else Vector3.INF
+			(figur as BrecherAnimation).faust_abfangen(faust, held, _zeit, _hieb_ausholen)
 	if not _hieb_geprueft and _zeit >= _hieb_ausholen:
 		_hieb_geprueft = true
 		if art == Art.HEXER:
 			probe.geraeusche.spiele("hexer_hieb")
-		if KampfProbe.im_bogen(position, _angriffs_richtung, _hieb_reichweite, _hieb_winkel, held.position, werte.held_radius):
-			held.nimm_schaden(_hieb_schaden * werte.held_hieb_schaden_faktor, position, _hieb_rueckstoss, false)
+		if im_bogen:
+			held.nimm_nahkampftreffer(self, _hieb_schaden * werte.held_hieb_schaden_faktor, _hieb_rueckstoss)
+			if zustand == Zustand.TAUMELN:
+				return
 	if figur == null:
 		# Der Körper weicht im Ausholen zurück und stößt im Treffermoment vor.
 		if _hieb_geprueft:
@@ -905,6 +983,8 @@ func _sterben() -> void:
 	_anzeige_aus()
 	if art == Art.HEXER:
 		probe.geraeusche.spiele("hexer_tod")
+	elif art == Art.IMP:
+		probe.geraeusche.spiele("imp_tod")
 	_balken.visible = false
 	_setze_kollision(false)
 	probe.splitter(position + Vector3(0.0, _hoehe * 0.5, 0.0), _grundfarbe)
@@ -1000,7 +1080,15 @@ func _baue_figur() -> void:
 		_grundfarbe = Color(0.4, 0.05, 0.34)
 	var vorlage: Figur = probe.figur_der_art(art)
 	if vorlage != null:
-		figur = vorlage.erzeuge()
+		match art:
+			Art.BRECHER:
+				figur = vorlage.erzeuge(BrecherAnimation.new())
+			Art.IMP:
+				figur = vorlage.erzeuge(ImpAnimation.new())
+			Art.HEXER:
+				figur = vorlage.erzeuge(HexerAnimation.new())
+			Art.GLUTWAECHTER:
+				figur = vorlage.erzeuge(GlutwaechterAnimation.new())
 		# Die Figur blickt nach +Z, der Gegner nach -Z.
 		figur.knoten.rotation_degrees.y = 180.0
 		_figur.add_child(figur.knoten)

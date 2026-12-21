@@ -555,22 +555,22 @@ func _teste_marken() -> void:
 		await process_frame
 		var bild: Texture2D = schirm._karte.bilder["legende"]
 		var meldung: String = _text(schirm, "Meldung")
-		var marke: Button = _knopf(schirm, "Legende_Alva")
+		var marke: Button = _knopf(schirm, "Legende_Alvar")
 		pruefe(bild != null and (meldung.contains(werte.marken["legende"]) if fehlt else meldung.is_empty()),
 				"Grundform und Meldung zum Bildpfad der Legende")
 		pruefe(marke != null and marke.icon == bild and marke.text == SimWerte.LEGENDE and _knopf(schirm, "Ort_A1L1").is_ancestor_of(marke)
 				and _knopf(schirm, "Offizier_1") != null and _ort_passt(_knopf(schirm, "Ort_A1L1"))
-				and _knopf(schirm, "Geist_Alva").icon == bild,
+				and _knopf(schirm, "Geist_Alvar").icon == bild,
 				"Karte und Geisteransicht zeigen die Legende mit Name und Marke neben Mauer und Offizier")
-		_druecke(schirm, "Legende_Alva")
-		pruefe(_text(schirm, "Vorschau").begins_with("Alva · Start A1L1"), "Die Marke der Legende bleibt wählbar")
+		_druecke(schirm, "Legende_Alvar")
+		pruefe(_text(schirm, "Vorschau").begins_with("Alvar · Start A1L1"), "Die Marke der Legende bleibt wählbar")
 	for bau: Front.Befestigung in [welt.front.stellungen["A1L1"], welt.front.tuerme["A1L1"]]:
 		bau.stufe = 1
 		bau.zustand = 100.0
 	schirm = await _neuer_schirm(welt, werte)
 	await process_frame
 	await process_frame
-	pruefe(_knopf(schirm, "Legende_Alva") != null and _knopf(schirm, "Legende_Alva").text == SimWerte.LEGENDE
+	pruefe(_knopf(schirm, "Legende_Alvar") != null and _knopf(schirm, "Legende_Alvar").text == SimWerte.LEGENDE
 			and _ort_passt(_knopf(schirm, "Ort_A1L1")), "Auch mit allen Befestigungen und Offizier passt die Legende mit Namen ins Feld")
 	var ohne := SimWerte.new()
 	ohne.siedlungen = false
@@ -654,7 +654,7 @@ func _teste_markenprobe() -> void:
 			SimWerte.KATAPULTE: "Trupp_A2L1_katapulte", SimWerte.PRIESTER: "Trupp_A2L1_priester",
 			SimWerte.GREIFENREITER: "Trupp_A3L1_greifenreiter", SimWerte.MAGIER: "Trupp_A3L1_magier",
 			"mauer": "Marke_mauer", "stellung": "Marke_stellung", "turm": "Marke_turm",
-			"offizier": "Offizier_1", "legende": "Legende_Alva",
+			"offizier": "Offizier_1", "legende": "Legende_Alvar",
 		}
 		for ort in SimWerte.SIEDLUNGEN:
 			if ort != SimWerte.KIRCHENDORF:
@@ -2345,26 +2345,26 @@ func _teste_offiziere() -> void:
 func _teste_legende() -> void:
 	var welt: Welt = _neue_welt()
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
-	pruefe(_text(schirm, "GeisterLeer").begins_with("Noch kein Geist befreit") and _knopf(schirm, "Legende_Alva") == null,
+	pruefe(_text(schirm, "GeisterLeer").begins_with("Noch kein Geist befreit") and _knopf(schirm, "Legende_Alvar") == null,
 			"Vor dem ersten Fund nennt die Geisteransicht keinen Geist")
 	var keine: Array[Dictionary] = []
 	pruefe(welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 1, SimWerte.LEGENDE)).is_empty(),
 			"Der gespielte Einsatz bringt Offizier und Legende")
 	schirm.aktualisiere()
-	var marke: Button = _knopf(schirm, "Legende_Alva")
-	pruefe(marke != null and _knopf(schirm, "Ort_Basis").is_ancestor_of(marke) and marke.text == "Alva"
-			and marke.tooltip_text.contains("wartet am Thron") and _knopf(schirm, "Geist_Alva").text == "Alva · Legende · wartet am Thron"
+	var marke: Button = _knopf(schirm, "Legende_Alvar")
+	pruefe(marke != null and _knopf(schirm, "Ort_Basis").is_ancestor_of(marke) and marke.text == "Alvar"
+			and marke.tooltip_text.contains("wartet am Thron") and _knopf(schirm, "Geist_Alvar").text == "Alvar · Legende · wartet am Thron"
 			and _knopf(schirm, "Geist_Offizier1").text == "Offizier 1 · wartet am Thron" and schirm.find_child("GeisterLeer", true, false) == null,
-			"Am Thron zeigen Karte und Geisteransicht Alva und den Offizier")
-	# Happy Path: Alva zieht mit Tempo 2 an die aktive Linie.
+			"Am Thron zeigen Karte und Geisteransicht Alvar und den Offizier")
+	# Happy Path: Alvar zieht mit Tempo 2 an die aktive Linie.
 	var route: Array[String] = welt.front.weg(SimWerte.BASIS, "A1L1")
 	var tage: int = Reisender.reisezeit(welt.werte, SimWerte.BASIS, route, 2.0)
 	var ankunft: int = welt.tag + tage
 	var vorher: Dictionary = Spielstand._daten(welt, null).duplicate(true)
-	_druecke(schirm, "Legende_Alva")
+	_druecke(schirm, "Legende_Alvar")
 	_druecke(schirm, "Ort_A1L1")
 	var vorschau: String = _text(schirm, "Vorschau")
-	pruefe(vorschau.begins_with("Alva · Basis → ") and vorschau.ends_with("Tempo 2 · %s · Ankunft Tag %d" % [
+	pruefe(vorschau.begins_with("Alvar · Basis → ") and vorschau.ends_with("Tempo 2 · %s · Ankunft Tag %d" % [
 			"1 Tag" if tage == 1 else "%d Tage" % tage, ankunft]) and Spielstand._daten(welt, null) == vorher,
 			"Die Vorschau zeigt Weg und Ankunft der Legende, ohne die Welt zu ändern: %s" % vorschau.replace("\n", " / "))
 	_druecke(schirm, "Ziehen")
@@ -2372,33 +2372,33 @@ func _teste_legende() -> void:
 	pruefe(_text(schirm, "Meldung").is_empty() and legende.zielort() == "A1L1" and legende.unterwegs()
 			and _knopf(schirm, "Legendenmarsch").text.ends_with("Ankunft Tag %d" % ankunft)
 			and schirm.find_children("Unterwegs_*_legende", "TextureButton", true, false).size() == 1
-			and _knopf(schirm, "Geist_Alva").text == "Alva · Legende · unterwegs nach A1L1, Ankunft Tag %d" % ankunft
-			and _text(schirm, "OrtLegende").begins_with("Alva zieht hierher, Ankunft Tag %d" % ankunft),
-			"Alva zieht los, Marsch, Marke am Weg, Geisteransicht und Ortstafel nennen sie")
+			and _knopf(schirm, "Geist_Alvar").text == "Alvar · Legende · unterwegs nach A1L1, Ankunft Tag %d" % ankunft
+			and _text(schirm, "OrtLegende").begins_with("Alvar zieht hierher, Ankunft Tag %d" % ankunft),
+			"Alvar zieht los, Marsch, Marke am Weg, Geisteransicht und Ortstafel nennen ihn")
 	vorher = Spielstand._daten(welt, null).duplicate(true)
 	_druecke(schirm, "Legendenmarsch")
-	pruefe(_text(schirm, "Meldung") == "Alva ist bereits unterwegs oder am Ziel." and Spielstand._daten(welt, null) == vorher,
+	pruefe(_text(schirm, "Meldung") == "Alvar ist bereits unterwegs oder am Ziel." and Spielstand._daten(welt, null) == vorher,
 			"Ein Befehl an die reisende Legende zeigt die Meldung der Welt")
 	for i in tage:
 		_druecke(schirm, "TagBeenden")
-	marke = _knopf(schirm, "Legende_Alva")
+	marke = _knopf(schirm, "Legende_Alvar")
 	pruefe(legende.steht_in("A1L1") and marke != null and _knopf(schirm, "Ort_A1L1").is_ancestor_of(marke)
-			and _knopf(schirm, "Geist_Alva").text == "Alva · Legende · in A1L1" and _knopf(schirm, "Legendenmarsch") == null
+			and _knopf(schirm, "Geist_Alvar").text == "Alvar · Legende · in A1L1" and _knopf(schirm, "Legendenmarsch") == null
 			and _text(schirm, "OrtLegende").contains("kämpft hier mit 8 Stärke")
 			and _text(schirm, "OrtLegende").contains("ersten 2 Schadenstagen Zusatzverlust und Verschleppung")
 			and _ort_passt(_knopf(schirm, "Ort_A1L1")),
-			"An der Linie zeigen Karte und Ortstafel Alva mit Fähigkeit und Wirkung")
-	pruefe(_text(schirm, "WirkungFeld").ends_with("Zusatzverlust 0,0 für 2 Tage (Alva), danach %s je Durchbruchstag" % _zusatz(welt)),
-			"Vor dem Durchbruch nennt die Tafel den Zusatzverlust mit Alvas Schutz: %s" % _text(schirm, "WirkungFeld").replace("\n", " / "))
-	# Ihre Fähigkeit im Bericht und an der Linie.
+			"An der Linie zeigen Karte und Ortstafel Alvar mit Fähigkeit und Wirkung")
+	pruefe(_text(schirm, "WirkungFeld").ends_with("Zusatzverlust 0,0 für 2 Tage (Alvar), danach %s je Durchbruchstag" % _zusatz(welt)),
+			"Vor dem Durchbruch nennt die Tafel den Zusatzverlust mit Alvars Schutz: %s" % _text(schirm, "WirkungFeld").replace("\n", " / "))
+	# Seine Fähigkeit im Bericht und an der Linie.
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
 	welt.front.oeffne_durchbruch(abschnitt, true)
 	_druecke(schirm, "TagBeenden")
-	pruefe(_text(schirm, "Kampfbericht").contains("A1L1: Legende Alva hält den Durchbruch auf")
-			and _text(schirm, "OrtLegende").ends_with("Sie hält den offenen Durchbruch noch 1 Tag auf."),
+	pruefe(_text(schirm, "Kampfbericht").contains("A1L1: Legende Alvar hält den Durchbruch auf")
+			and _text(schirm, "OrtLegende").ends_with("Er hält den offenen Durchbruch noch 1 Tag auf."),
 			"Bericht und Ortstafel nennen den Schutz: %s" % _text(schirm, "Kampfbericht").replace("\n", " / "))
 	pruefe(legende.schutztage == 1
-			and _text(schirm, "WirkungFeld").ends_with("Zusatzverlust 0,0 für 1 Tag (Alva), danach %s je Durchbruchstag" % _zusatz(welt)),
+			and _text(schirm, "WirkungFeld").ends_with("Zusatzverlust 0,0 für 1 Tag (Alvar), danach %s je Durchbruchstag" % _zusatz(welt)),
 			"Am offenen Durchbruch gilt der Schutz für die verbleibenden Tage: %s" % _text(schirm, "WirkungFeld").replace("\n", " / "))
 	_druecke(schirm, "TagBeenden")
 	pruefe(legende.schutztage == 0 and legende.steht_in("A1L1") and abschnitt.durchbruch_tage > 0
@@ -2407,17 +2407,17 @@ func _teste_legende() -> void:
 	# Fällt ihre Linie, liegt sie in Ketten, auch nach Laden.
 	abschnitt.zustand = 0.01
 	_druecke(schirm, "TagBeenden")
-	var geist: Button = _knopf(schirm, "Geist_Alva")
-	pruefe(legende.ort.is_empty() and _knopf(schirm, "Legende_Alva") == null and geist.text == "Alva · Legende · in Ketten"
-			and geist.disabled and _text(schirm, "Kampfbericht").contains("A1L1: Legende Alva wieder in Ketten"),
-			"Nach dem Fall ihrer Linie nennen Bericht und Geisteransicht Alva in Ketten")
+	var geist: Button = _knopf(schirm, "Geist_Alvar")
+	pruefe(legende.ort.is_empty() and _knopf(schirm, "Legende_Alvar") == null and geist.text == "Alvar · Legende · in Ketten"
+			and geist.disabled and _text(schirm, "Kampfbericht").contains("A1L1: Legende Alvar wieder in Ketten"),
+			"Nach dem Fall seiner Linie nennen Bericht und Geisteransicht Alvar in Ketten")
 	var geladen: Welt = _lade_geister(welt)
 	if geladen == null:
 		return
 	schirm = await _neuer_schirm(geladen)
-	pruefe(_knopf(schirm, "Geist_Alva").text == "Alva · Legende · in Ketten"
-			and _text(schirm, "Kampfbericht").contains("A1L1: Legende Alva wieder in Ketten") and _knopf(schirm, "Legende_Alva") == null,
-			"Auch nach Laden nennen Bericht und Geisteransicht Alva in Ketten")
+	pruefe(_knopf(schirm, "Geist_Alvar").text == "Alvar · Legende · in Ketten"
+			and _text(schirm, "Kampfbericht").contains("A1L1: Legende Alvar wieder in Ketten") and _knopf(schirm, "Legende_Alvar") == null,
+			"Auch nach Laden nennen Bericht und Geisteransicht Alvar in Ketten")
 
 
 ## Zusatzverlust je Durchbruchstag an der ersten Linie ohne den Schutz der Legende, wie ihn die Tafel nennt.
@@ -2426,7 +2426,7 @@ func _zusatz(welt: Welt) -> String:
 	return _zahl(welt.front.zusatzverlust(abschnitt, welt.front.sicht(abschnitt).anteile, abschnitt.durchbruch_tage == 0))
 
 
-## Am Thron bleiben Alva und wartende Offiziere im Ortsfeld, einzeln und mit
+## Am Thron bleiben Alvar und wartende Offiziere im Ortsfeld, einzeln und mit
 ## gemeinsamer Marke. Eine Siedlung als Ziel lehnt die Welt ab, ohne dass die
 ## Vorschau eine Ankunft nennt.
 func _teste_geister_am_thron() -> void:
@@ -2440,12 +2440,12 @@ func _teste_geister_am_thron() -> void:
 		await process_frame
 		var einzeln: int = schirm.find_children("Offizier_*", "Button", true, false).size()
 		var alle: Button = _knopf(schirm, "Offiziere_Basis")
-		var marke: Button = _knopf(schirm, "Legende_Alva")
-		pruefe(marke != null and marke.text == "Alva" and marke.icon != null and _ort_passt(_knopf(schirm, "Ort_Basis"))
+		var marke: Button = _knopf(schirm, "Legende_Alvar")
+		pruefe(marke != null and marke.text == "Alvar" and marke.icon != null and _ort_passt(_knopf(schirm, "Ort_Basis"))
 				and ((einzeln == anzahl and alle == null) if anzahl <= Frontkarte.THRON_MARKEN
 				else (einzeln == 0 and alle != null and alle.text == "×%d" % anzahl))
 				and schirm.find_children("Geist_Offizier*", "Button", true, false).size() == anzahl,
-				"Alva und %d wartende Offiziere bleiben im Feld des Throns, wählbar unter Geister" % anzahl)
+				"Alvar und %d wartende Offiziere bleiben im Feld des Throns, wählbar unter Geister" % anzahl)
 	var welt: Welt = _neue_welt()
 	welt.front.befreie_offizier()
 	welt.front.legende.ankommen(SimWerte.BASIS)
@@ -2458,7 +2458,7 @@ func _teste_geister_am_thron() -> void:
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	var vorher: Dictionary = Spielstand._daten(welt, null).duplicate(true)
 	var abgelehnt: bool = not siedlung.is_empty()
-	for marke: String in ["Legende_Alva", "Offizier_1"]:
+	for marke: String in ["Legende_Alvar", "Offizier_1"]:
 		_druecke(schirm, marke)
 		_druecke(schirm, "Ort_" + siedlung)
 		abgelehnt = abgelehnt and _text(schirm, "Meldung") == "Das Ziel %s ist weder eine gehaltene Linie noch die Basis." % siedlung \

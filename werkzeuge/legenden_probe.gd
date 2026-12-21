@@ -3,9 +3,9 @@ extends SceneTree
 ## mit und ohne Legende. Das Werkzeug spielt eine Welt mit festem Seed ohne
 ## Handlungen des Spielers so lange, bis vor einer Linie ein Sturm am nächsten
 ## Tag sicher ist, und sichert dann zwei Spielstände. Sie unterscheiden sich nur
-## im Ort von Alva: an der bedrohten Linie oder am Thron. Der Sturm kommt in
+## im Ort von Alvar: an der bedrohten Linie oder am Thron. Der Sturm kommt in
 ## beiden am selben Tag, denn der Fürst entscheidet nach seinem verzögerten
-## Lagebild, in dem Alva noch nicht steht.
+## Lagebild, in dem Alvar noch nicht steht.
 ##
 ##   godot --headless --path . --script res://werkzeuge/legenden_probe.gd
 ##   godot --path . --script res://werkzeuge/legenden_probe.gd -- --spielen mit
@@ -83,7 +83,7 @@ static func neues_spiel(pfad: String, messordner: String = MESSORDNER) -> Spiel:
 
 
 ## Sucht den ersten Abend, nach dem an einer Linie ein Sturm sicher ist, mit
-## Alva dort wie ohne sie, und liefert beide Welten an diesem Abend.
+## Alvar dort wie ohne ihn, und liefert beide Welten an diesem Abend.
 static func erzeuge(seed_wert: int = SEED, zwischen: String = ZWISCHENSTAND) -> Probe:
 	var probe := Probe.new()
 	var welt := Welt.new(SimWerte.new(), seed_wert, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
@@ -115,7 +115,7 @@ static func erzeuge(seed_wert: int = SEED, zwischen: String = ZWISCHENSTAND) -> 
 			probe.fehler = "Tag %d lässt sich nicht beenden: %s" % [welt.tag + 1, fehler]
 			return probe
 	_entferne(zwischen)
-	probe.fehler = "Welt mit Seed %d: bis Spieltag %d kein Sturm, der mit und ohne Alva gleich kommt." % [seed_wert, LETZTER_TAG]
+	probe.fehler = "Welt mit Seed %d: bis Spieltag %d kein Sturm, der mit und ohne Alvar gleich kommt." % [seed_wert, LETZTER_TAG]
 	return probe
 
 
@@ -130,7 +130,7 @@ static func sichere(probe: Probe, pfade: Dictionary[String, String] = PFADE) -> 
 
 
 ## Leer, wenn am nächsten Tag an diesem Abschnitt in beiden Fassungen ein Sturm
-## einen Durchbruch öffnet und nur Alva an der Linie ihn abfängt. "kein Sturm",
+## einen Durchbruch öffnet und nur Alvar an der Linie ihn abfängt. "kein Sturm",
 ## wenn das nicht so kommt, sonst der Fehler.
 static func _pruefe_sturm(welt: Welt, nummer: int, zwischen: String) -> String:
 	var ort: String = welt.front.abschnitte[nummer].ort
@@ -151,7 +151,7 @@ static func _pruefe_sturm(welt: Welt, nummer: int, zwischen: String) -> String:
 	return ""
 
 
-## Eine Kopie der Welt über den Spielstand, mit gefundener Alva an `ort`.
+## Eine Kopie der Welt über den Spielstand, mit befreitem Alvar an `ort`.
 static func _kopie(welt: Welt, ort: String, zwischen: String) -> Welt:
 	_entferne(zwischen)
 	var fehler: String = Spielstand.speichere(welt, zwischen)

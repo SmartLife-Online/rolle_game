@@ -71,18 +71,20 @@ var _karten_felder: Array[Label] = []
 var _naechste_verstaerkung: float = 0.0
 ## Menschen, die schon einer Gruppe in einem betretenen Raum gehören.
 var _vergeben: int = 0
-## Die Grundform der Gefangenen im Raum, bis der Held sie mitnimmt.
+## Die Szene bleibt für weitere Fundräume desselben Einsatzes geladen.
+var _gefangenen_szene: PackedScene
+## Die Darstellung der Gruppe im Raum, bis der Held sie mitnimmt.
 var _gefangene_im_raum: Node3D
 ## Zeigt sich ein Offizier? Nur mit Geistern in der Welt (SimWerte.geister).
 var _offizier_moeglich: bool = false
 ## Hat sich in diesem Einsatz schon ein Offizier gezeigt? Dann zeigt sich keiner mehr.
 var _offizier_vergeben: bool = false
-## Die Grundform des Offiziers im Raum, bis der Held ihn mitnimmt.
+## Der Geisteroffizier im Raum, bis der Held ihn mitnimmt.
 var _offizier_im_raum: Node3D
 ## Hat der erste Raum mit Legendenfund die verfügbare Legende schon bestimmt?
 ## Dann zeigt sich keine mehr, auch wenn die Welt keine verfügbar hatte.
 var _legende_vergeben: bool = false
-## Die Grundform der Legende im Raum, bis der Held sie mitnimmt.
+## Die Legende in Ketten im Raum, bis der Held sie mitnimmt.
 var _legende_im_raum: Node3D
 
 
@@ -105,6 +107,8 @@ func _ready() -> void:
 		phase = Phase.ENDE
 		_melde_fehlstart()
 		return
+	if gefangene_zu_beginn > 0 and werte.hoelle_gefangene_chance > 0.0:
+		_gefangenen_szene = _lade_kettenszene(werte.hoelle_gefangene_figur)
 	_stelle_held(Seite.VORN)
 	_beginne_raum()
 
@@ -275,8 +279,7 @@ func _beginne_raum() -> void:
 
 ## Erst beim Betreten bekommt ein Fund seine Gruppe: der Anteil aus den Werten
 ## an den Gefangenen zu Einsatzbeginn, mindestens ein Mensch, höchstens die
-## noch nicht vergebenen. Schilder und Karte belegen so keinen Vorrat. Die
-## Gefangenen stehen als Grundform an der hinteren Wand, links vom Ausgang.
+## noch nicht vergebenen. Schilder und Karte belegen so keinen Vorrat.
 func _teile_gefangene_zu(raum: Raumkarte.Raum) -> void:
 	if not raum.gefangenen_fund or raum.gefangene > 0:
 		return
@@ -285,10 +288,45 @@ func _teile_gefangene_zu(raum: Raumkarte.Raum) -> void:
 	_vergeben += raum.gefangene
 	if raum.gefangene < 1:
 		return
-	_gefangene_im_raum = Node3D.new()
+	_gefangene_im_raum = _figur_der_gefangenen()
 	_gefangene_im_raum.name = "Gefangene"
 	# An der Wand stehen keine Säulen, die Feuerschale steht in der Ecke.
 	_gefangene_im_raum.position = Vector3(-raum.breite * 0.25, 0.0, 1.2 - raum.tiefe * 0.5)
+	_raum_teil(_gefangene_im_raum)
+
+
+## Ein leerer Pfad wählt die Grundform. Fehlt eine eingetragene Szene,
+## nennt die Meldung ihren Pfad.
+func _lade_kettenszene(pfad: String) -> PackedScene:
+	if pfad.is_empty():
+		return null
+	var szene := load(pfad) as PackedScene if ResourceLoader.exists(pfad) else null
+	if szene == null:
+		push_error("Figur in Ketten nicht ladbar: %s. Es bleiben die Grundformen." % pfad)
+	return szene
+
+
+## Die Animation startet beim Einhängen der Szene in den Raum.
+func _figur_in_ketten(szene: PackedScene) -> Node3D:
+	if szene == null:
+		return null
+	var figur: Node = szene.instantiate()
+	if figur is Node3D:
+		return figur
+	if figur != null:
+		figur.free()
+	push_error("Keine 3D-Figur in %s. Es bleiben die Grundformen." % szene.resource_path)
+	return null
+
+
+func _figur_der_gefangenen() -> Node3D:
+	if _gefangenen_szene != null:
+		var figur: Node3D = _figur_in_ketten(_gefangenen_szene)
+		if figur != null:
+			return figur
+		_gefangenen_szene = null
+
+	var grundform := Node3D.new()
 	var pfahl := MeshInstance3D.new()
 	var pfahl_netz := CylinderMesh.new()
 	pfahl_netz.top_radius = 0.12
@@ -297,7 +335,7 @@ func _teile_gefangene_zu(raum: Raumkarte.Raum) -> void:
 	pfahl.mesh = pfahl_netz
 	pfahl.material_override = leuchtmaterial(Color(0.25, 0.2, 0.18), 0.0)
 	pfahl.position.y = 0.8
-	_gefangene_im_raum.add_child(pfahl)
+	grundform.add_child(pfahl)
 	for i in 3:
 		var mensch := MeshInstance3D.new()
 		var netz := CapsuleMesh.new()
@@ -306,22 +344,27 @@ func _teile_gefangene_zu(raum: Raumkarte.Raum) -> void:
 		mensch.mesh = netz
 		mensch.material_override = leuchtmaterial(Color(0.7, 0.65, 0.58), 0.0)
 		mensch.position = Vector3((i - 1) * 0.7, 0.5, 0.45)
-		_gefangene_im_raum.add_child(mensch)
-	_raum_teil(_gefangene_im_raum)
+		grundform.add_child(mensch)
+	return grundform
 
 
-## Erst beim Betreten zeigt sich ein Offizier, je Einsatz höchstens einer: der
-## im ersten betretenen Raum mit Fund. Schilder und Karte zeigen keinen. Er
-## steht als Grundform an der hinteren Wand, rechts vom Ausgang, angekettet
-## an einen Pfahl und mit einem Reif aus Gold.
+## Der Offizier erscheint höchstens einmal je Einsatz, rechts vom Ausgang.
+## Seine Szene wird erst beim Betreten des ersten Raums mit diesem Fund geladen.
 func _zeige_offizier(raum: Raumkarte.Raum) -> void:
 	if not raum.offizier_fund or not _offizier_moeglich or _offizier_vergeben:
 		return
 	_offizier_vergeben = true
 	raum.offizier = true
-	_offizier_im_raum = Node3D.new()
+	_offizier_im_raum = _figur_in_ketten(_lade_kettenszene(werte.hoelle_offizier_figur))
+	if _offizier_im_raum == null:
+		_offizier_im_raum = _grundform_offizier()
 	_offizier_im_raum.name = "Offizier"
 	_offizier_im_raum.position = Vector3(raum.breite * 0.25, 0.0, 1.2 - raum.tiefe * 0.5)
+	_raum_teil(_offizier_im_raum)
+
+
+func _grundform_offizier() -> Node3D:
+	var grundform := Node3D.new()
 	var pfahl := MeshInstance3D.new()
 	var pfahl_netz := CylinderMesh.new()
 	pfahl_netz.top_radius = 0.12
@@ -330,7 +373,7 @@ func _zeige_offizier(raum: Raumkarte.Raum) -> void:
 	pfahl.mesh = pfahl_netz
 	pfahl.material_override = leuchtmaterial(Color(0.25, 0.2, 0.18), 0.0)
 	pfahl.position.y = 1.0
-	_offizier_im_raum.add_child(pfahl)
+	grundform.add_child(pfahl)
 	var koerper := MeshInstance3D.new()
 	var koerper_netz := CapsuleMesh.new()
 	koerper_netz.radius = 0.32
@@ -338,7 +381,7 @@ func _zeige_offizier(raum: Raumkarte.Raum) -> void:
 	koerper.mesh = koerper_netz
 	koerper.material_override = leuchtmaterial(Color(0.55, 0.6, 0.72), 0.0)
 	koerper.position = Vector3(0.0, 0.8, 0.45)
-	_offizier_im_raum.add_child(koerper)
+	grundform.add_child(koerper)
 	var reif := MeshInstance3D.new()
 	var reif_netz := TorusMesh.new()
 	reif_netz.inner_radius = 0.16
@@ -346,15 +389,14 @@ func _zeige_offizier(raum: Raumkarte.Raum) -> void:
 	reif.mesh = reif_netz
 	reif.material_override = leuchtmaterial(Color(0.95, 0.78, 0.3), 1.5)
 	reif.position = Vector3(0.0, 1.62, 0.45)
-	_offizier_im_raum.add_child(reif)
-	_raum_teil(_offizier_im_raum)
+	grundform.add_child(reif)
+	return grundform
 
 
 ## Erst beim Betreten des ersten Raums mit Legendenfund bestimmt die Welt, welche
 ## Legende verfügbar ist (Welt.verfuegbare_legende()). Ist keine verfügbar, zeigt
 ## sich keine, auch nicht in späteren Räumen. Schilder und Karte zeigen keine.
-## Sie steht als Grundform an der hinteren Wand rechts neben dem Platz des
-## Offiziers, angekettet an einen Pfahl, mit einer leuchtenden Klinge.
+## Erst bei einem Fund laden wir die Figur für den Platz rechts neben dem Offizier.
 func _zeige_legende(raum: Raumkarte.Raum) -> void:
 	if not raum.legenden_fund or _legende_vergeben:
 		return
@@ -362,9 +404,16 @@ func _zeige_legende(raum: Raumkarte.Raum) -> void:
 	raum.legende = welt.verfuegbare_legende()
 	if raum.legende.is_empty():
 		return
-	_legende_im_raum = Node3D.new()
+	_legende_im_raum = _figur_in_ketten(_lade_kettenszene(werte.hoelle_legende_figur))
+	if _legende_im_raum == null:
+		_legende_im_raum = _grundform_legende()
 	_legende_im_raum.name = "Legende"
 	_legende_im_raum.position = Vector3(raum.breite * 0.25 + 2.0, 0.0, 1.2 - raum.tiefe * 0.5)
+	_raum_teil(_legende_im_raum)
+
+
+func _grundform_legende() -> Node3D:
+	var grundform := Node3D.new()
 	var pfahl := MeshInstance3D.new()
 	var pfahl_netz := CylinderMesh.new()
 	pfahl_netz.top_radius = 0.12
@@ -373,7 +422,7 @@ func _zeige_legende(raum: Raumkarte.Raum) -> void:
 	pfahl.mesh = pfahl_netz
 	pfahl.material_override = leuchtmaterial(Color(0.25, 0.2, 0.18), 0.0)
 	pfahl.position.y = 1.1
-	_legende_im_raum.add_child(pfahl)
+	grundform.add_child(pfahl)
 	var koerper := MeshInstance3D.new()
 	var koerper_netz := CapsuleMesh.new()
 	koerper_netz.radius = 0.36
@@ -381,15 +430,15 @@ func _zeige_legende(raum: Raumkarte.Raum) -> void:
 	koerper.mesh = koerper_netz
 	koerper.material_override = leuchtmaterial(Color(0.78, 0.84, 1.0), 0.3)
 	koerper.position = Vector3(0.0, 0.9, 0.45)
-	_legende_im_raum.add_child(koerper)
+	grundform.add_child(koerper)
 	var klinge := MeshInstance3D.new()
 	var klinge_netz := BoxMesh.new()
 	klinge_netz.size = Vector3(0.08, 1.3, 0.2)
 	klinge.mesh = klinge_netz
 	klinge.material_override = leuchtmaterial(Color(0.6, 0.85, 1.0), 2.0)
 	klinge.position = Vector3(0.5, 0.9, 0.55)
-	_legende_im_raum.add_child(klinge)
-	_raum_teil(_legende_im_raum)
+	grundform.add_child(klinge)
+	return grundform
 
 
 ## Solange im Raum gekämpft wird, schickt die Hölle im Abstand
@@ -424,16 +473,19 @@ func _raum_geraeumt() -> void:
 		gruppen += 1
 		if is_instance_valid(_gefangene_im_raum):
 			_gefangene_im_raum.visible = false
+			_gefangene_im_raum.process_mode = Node.PROCESS_MODE_DISABLED
 	# Ebenso der Offizier.
 	if raum.offizier:
 		offiziere = 1
 		if is_instance_valid(_offizier_im_raum):
 			_offizier_im_raum.visible = false
+			_offizier_im_raum.process_mode = Node.PROCESS_MODE_DISABLED
 	# Ebenso die Legende.
 	if not raum.legende.is_empty():
 		legende = raum.legende
 		if is_instance_valid(_legende_im_raum):
 			_legende_im_raum.visible = false
+			_legende_im_raum.process_mode = Node.PROCESS_MODE_DISABLED
 	var fund: String = _fund_text(raum)
 	if fund.is_empty():
 		zeige_meldung("Raum geräumt · Energie +%s" % _zahl(raum.energie), 1.5)
@@ -536,7 +588,7 @@ func _schliesse_ab(art: String) -> void:
 		if ausgang.legende_angekommen.is_empty():
 			zeilen.append("%s bleibt in der Hölle in Ketten." % legende)
 		else:
-			zeilen.append("%s ist befreit und wartet am Thron auf ihren Befehl." % ausgang.legende_angekommen)
+			zeilen.append("%s ist befreit und wartet am Thron auf seinen Befehl." % ausgang.legende_angekommen)
 	if _eigene_welt:
 		zeilen.append("R: neuer Einsatz")
 	zeige_meldung(meldung, INF)
@@ -564,7 +616,7 @@ func _raum_text(raum: Raumkarte.Raum) -> String:
 	return "Kampf" if raum.platz == platz else "?"
 
 
-## Die Funde eines Raums für die Meldung, etwa „Erz +1,5 · Befreite +600 · Offizier · Alva · Helm, selten“. Leer ohne Fund.
+## Die Funde eines Raums für die Meldung, etwa „Erz +1,5 · Befreite +600 · Offizier · Alvar · Helm, selten“. Leer ohne Fund.
 func _fund_text(raum: Raumkarte.Raum) -> String:
 	var teile: PackedStringArray = []
 	if raum.erz > 0.0:

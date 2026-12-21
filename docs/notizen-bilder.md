@@ -113,3 +113,71 @@ Alle 13 Aufträge mit der Vorlage aus T69 gelangen mit Qwen in 2K, 1:1 und Seed 
 Die Karte zeigt den Beschwörer wegen des Hinweises zum Gegenmittel mit 16 statt 22 Pixeln. In dieser Größe verschmelzen die Finger der Hand mit der Flamme. Beim Greifenhorst bleibt vom Nest vor allem die breite Fläche unter dem Ei.
 
 Der Inhaber erkennt alle 13 neuen Marken in Spielgröße, kann die Karte gut lesen und Freund und Feind klar unterscheiden.
+
+## 20. Dezember 2026, Gesichtsreferenz für den Brecher
+
+Bei `brecher_gesicht_s168406.png` zeigt Qwen in der Frontalansicht die tiefen Augenhöhlen und den fast geschlossenen Kiefer. In der Dreiviertelansicht ist der Übergang von der Wange zum kräftigen Hals gut erkennbar. Die Hornspitzen sind nur in der Frontalansicht abgebrochen.
+
+## 20. Dezember 2026, Brecher als Steingolem
+
+Bei `brecher_steingolem_s168406.png` zeigt Qwen den ganzen Golem und eine Nahansicht von Kopf und Brust. Das Blatt macht den Verlauf der Steinrippen um den glühenden Kern gut erkennbar. Trotz Negativ-Auftrag enthält es Beschriftungen und frei erfundene technische Angaben.
+
+## 20. Dezember 2026, Trailer – Schlüssel zum Kornspeicher
+
+- Für `tafel_fest_s168406.png` erhielt Qwen Image 3 Edit die Raumansicht `tafel_s168406.png` und das Porträt `oberhaupt_s168406.png` von Soul 2 in dieser Reihenfolge. Die Positionen von Fenster und Figuren blieben erhalten. Der Braten und das frische Brot machen den Überfluss sichtbar.
+- Für den Wechsel zur Nahaufnahme taugt die Totale schlecht als erste Vorlage. In `schluessel_s168406.png` erscheinen Saal und Tisch in verschiedenen Maßstäben und zwei Schlüssel. Ein eigenes Detailbild aus Text trennt die Hand vom Raum.
+- Bei der Aufsicht `schluessel_griff_s168408.png` verschwindet ein Finger hinter dem flach liegenden Ring. Die flachere Sicht von Soul 2 in `schluessel_seite_s168411.png` zeigt die drei Zähne und den freien Weg nach rechts am deutlichsten. Nur der Zeigefinger liegt im Ring. Für die Bewegung dieselbe Fingerstellung in Bild, 3D-Vorlage und Auftrag wählen.
+
+## 21. Dezember 2026, Trailer – Schlüssel mit Seedance 2.5
+
+Bei `zug_b01_1080p.mp4` bleibt der Zeigefinger im Ring und der Teller steht still. Gegenüber dem grauen Clip setzt der Zug früher ein und klingt länger aus. Entwurf und Ausarbeitung lieferten für fünf Sekunden je 121 Bilder bei 24 Bildern/s. Die Schnittfassung nutzt Bilder 38 bis 86 und hält Anfang und Ende je 1,5 Sekunden.
+
+**Vergleich mit `zug_a01_1080p.mp4` ohne 3D-Clip.** Gleiche Bilder in gleicher Reihenfolge und gleicher Grundtext. Der Zeigefinger bleibt in beiden Takes im Ring, der Teller steht still. Auf 854 × 480 Pixel verkleinert bewegt sich der Absatz am Schlüsselschaft in der grauen Vorlage rund 180 Pixel nach rechts und 35 nach oben. A erreicht 96 und 1 Pixel, B 186 und 34 Pixel. Zwischen 1,5 und 3,5 Sekunden liegen bei A rund 64 % des waagerechten Wegs, bei B 90 %. Je ein Take ohne festen Video-Seed.
+
+## 21. Dezember 2026, Bewegungsvorlagen für den Imp
+
+Neun Clips in `assets/trailer/imp_vergleich/`, je fünf Sekunden in 480p mit demselben Startbild und drei gleichen Aufgaben pro Modell. Die API schätzt insgesamt 3,2505 USD. Je ein Durchlauf ohne festen Video-Seed.
+
+Happy Wan zeigt den klarsten Bremsschritt und den diagonalen Klauenbogen, schlägt aber dreimal zu. Kling 4.5 Preview liefert den versetzten Fußaufsatz nach dem Sprung und zwei unterschiedliche Hiebe. Seedance 2.5 zeigt einen gut lesbaren Antritt, hält die Figur beim Sprung lange in der Luft und richtet sie zwischen den Hieben auf.
+
+## 21. Dezember 2026, Trailer – Durchbruch
+
+Qwen Image 3 Edit erhielt zwei Fotoreferenzen und als drittes Bild die gewünschte 3D-Pose. Bei `anlauf_s168412.png` weist die Klinge nach vorn. Seedance 2.5 folgt hier der nach hinten geführten Klinge im grauen Clip. Die vier Szenenbilder stehen in der Reihenfolge Anlauf, Ausweichen, Sprunghieb, Aufprall.
+
+In `kampf_b01.mp4` treffen die Schläge wie in `bewegung.mp4` in Bild 20 und 82 ab Bild 0. Der Held weicht der Faust aus. Der Brecher wirkt glatter als im Referenzbild. Am Ende wechselt der Blickwinkel abrupt zur letzten Bildvorlage. Die Fünf-Sekunden-Fassung hält deshalb Bild 116 für drei weitere Bilder. Die API veranschlagte 0,348 USD für zwölf Bilder und 0,6935 USD für den 480p-Entwurf.
+
+**Spielvorlagen, 21. Dezember 2026.** Für `kampf_spiel_01.mp4` erhielt Seedance 2.5 denselben grauen Clip und fünf Bilder in dieser Reihenfolge. Die Frontansichten von Held und Kriecher, das Imp-Gesicht, die Frontansicht von Brecher Blatt 3 und der Steingolem. Die Montur stand im angepassten Auftrag. Beide Schläge treffen wieder in Bild 20 und 82. Die Kamera bleibt bis zum Ende in der Einstellung. Rüstung und Boden wirken glatter als im ersten Take, die Glut im Brecher ist schwächer. Die API schätzte 0,6935 USD für 480p.
+
+## 21. Dezember 2026, Alvar als Einzelansicht für Tripo
+
+Qwen Image 3 Edit erhielt Alvars Godot-Gesamtansicht. Eine einzelne Frontansicht in A-Pose vor grauem Hintergrund hielt Hände und Rüstung frei von Ketten, Pfahl, Schwert und Geistermantel. Tripo P2 übernahm den kurzen Bart, die geflügelten Schulterplatten und das goldene Brustzeichen. Für die Spielszene ließen sich die Fesseln und die Bewegung der ersten Fassung wiederverwenden.
+
+## 21. Dezember 2026, Offizier als Einzelansicht für Tripo
+
+Qwen Image 3 Edit übernahm aus der Godot-Gesamtansicht den dunklen Kurzhaarschnitt, den gefassten Kragen, die drei Rangwinkel und den Brustkristall. Die Frontansicht in A-Pose ohne Ketten und Pfeiler ließ die Hände frei. Beim Übertragen auf die asymmetrische Kettenpose müssen die Schulterplatten mit den Rangwinkeln ihre Form behalten. Dafür folgt erst der Ärmel der Beugung des Arms.
+
+## 21. Dezember 2026, Gefangener als Einzelansicht für Tripo
+
+Qwen Image 3 Edit übernahm aus der knienden Godot-Figur Bart, geflicktes Hemd und grüne Schärpe. In der stehenden Frontansicht mit erhobenen Armen und locker herabhängenden Händen blieben Finger und Handgelenke für Tripo P2 frei. Für die spätere Kniepose lohnt sich ein seitlicher Blick auf die Kniepolster. Beim Beugen können sich zwischen Leder und Stoff Spalten öffnen.
+
+Der Inhaber bevorzugt beim Gefangenen in Ketten die bisherige Spielfigur gegenüber der Tripo-Fassung.
+
+## 21. Dezember 2026, Soldat am Durchbruch
+
+Qwen Image 3 Edit übernahm vom Offizier die gestaffelte Rüstung und ersetzte die Geisterzüge und Rangwinkel durch ein menschliches Gesicht unter einem offenen Eisenhut. Die Hände blieben trotz der Vorgabe für geschlossene Fäuste offen. Für die Wachhaltung ließen sich Handschuhe, Schwert und Schild separat modellieren und an den Griffen ausrichten.
+
+## 21. Dezember 2026, Trailer – Durchbruch mit und ohne 3D-Vorlage
+
+Zwei Entwürfe mit Seedance 2.5 in `assets/trailer/durchbruch_ab/`. Beide nutzen die fünf Spielvorlagen von `kampf_spiel_01.mp4` in gleicher Reihenfolge und einen gemeinsamen neuen Grundtext mit Zweihandgriff. Die API schätzte 0,6935 USD für A und 0,5885 USD für B.
+
+Bei A folgt der Held trotz freier Vorgabe für die Körperbewegung dem Zweihand-Clip bis zu den Treffern in Bild 20 und 82. Bei B ohne Clip wirkt der Anlauf natürlicher. Die Treffer liegen etwa bei Bild 37 und 91. Die Kamera zeigt den Helden näher und schneidet den Brecher an. Je ein Take ohne gemeinsamen Seed, gezählt ab Bild 0 bei 24 Bildern/s.
+
+Der Inhaber bevorzugt Variante B deutlich.
+
+**Kamera, 21. Dezember 2026.** Bei `b_weite_kamera.mp4` blieben die fünf Bilder und die Kampfbeschreibung von B gleich. Die seitliche 24-mm-Totale mit Größenangaben und leichtem Schwenk zeigt den Helden beim Sprung ganz. Kopf und Hörner des Brechers bleiben zeitweise angeschnitten. Beim Sturz reicht er über den rechten Rand. Die API schätzte 0,5885 USD.
+
+**Feste Totale, 21. Dezember 2026.** Bei `b_totale_imp.mp4` mit denselben fünf Spielbildern ohne Videovorlage hielt Seedance 2.5 die Kamera auf der erhöhten Galerie fest. Der Imp fällt nach dem Hieb in zwei Teilen zu Boden. Der Brecher tritt von rechts ins Bild. Während des Zweikampfs sind beide Kämpfer ganz zu sehen. Nach dem Aufprall bei Bild 103 gerät ein Teil des Brechers über den rechten Rand. Der Held führt das Schwert zeitweise einhändig. Die API schätzte 0,5885 USD.
+
+## 21. Dezember 2026, Bogenschütze am Durchbruch
+
+Qwen Image 3 Edit übernahm vom Soldaten den schweren Brustpanzer und die Schulterplatten trotz der Vorgabe für leichtere Lederrüstung. Der Eisenhut wich einer petrolfarbenen Kapuze mit Metallgrat. Durch die leeren Hände in A-Pose ließen sich Bogen, Sehne und Pfeil nach dem Tripo-Export getrennt an den Griffen ausrichten.
