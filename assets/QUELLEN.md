@@ -185,10 +185,104 @@ Pfade ab `assets/geraeusche/`. Für beide Mirelo-Aufnahmen gilt [Higgsfield § 4
 | `zauber_auswahl/imp_werkstatt/raubkatze_mirelo.mp3` | Higgsfield Free, Mirelo Text to Audio über FAL, Auftrag `8dd8eb26-5880-49cf-b2e9-1f8d03b8e734` | KI-Erzeugnis, Higgsfield § 4.4 |
 | `imp/raubkatze.wav` | Kreischen und Atem aus `raubkatze_mirelo.mp3` geschnitten, in der Tonhöhe bearbeitet und mit synthetischen Obertönen gemischt. Identisch mit Hörprobe B. | Eigenarbeit mit KI, Higgsfield § 4.4 |
 
+### Höllentiefen · 22. Dezember 2026
+
+Nur im Hölleneinsatz. Verzeichnis `assets/geraeusche/tiefen/`. Die Imp- und Hexerdateien oben bleiben unverändert. Ohne diese Zusatzdateien bleiben die bisherigen Kampfsignale verfügbar.
+
+**Musik von Scott Buckley** · [www.scottbuckley.com.au](https://www.scottbuckley.com.au/library/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Aus den Original-MP3s seiner Musikbibliothek geschnitten, unter 34 Hz gefiltert, im Pegel angepasst und mit FFmpeg als Stereo-Vorbis bei 44,1 kHz kodiert. Zeit in Sekunden, die Schleifen verbinden Ende und Anfang mit einer Überblendung. Credits auf dem Ergebnisbildschirm und in den Audiodateien.
+
+| Datei | Komposition und Originalseite | Quelldatei | Ausschnitt | Überblendung |
+|---|---|---|---|---|
+| `abstieg.ogg` | [Katabasis I](https://www.scottbuckley.com.au/library/katabasis-i/) | [Katabasis_I.mp3](https://www.scottbuckley.com.au/library/wp-content/uploads/2026/09/Katabasis_I.mp3) | 6–78 | 6 s |
+| `kampf.ogg` | [The Summoning](https://www.scottbuckley.com.au/library/the-summoning/) | [sb_thesummoning.mp3](https://www.scottbuckley.com.au/library/wp-content/uploads/2020/10/sb_thesummoning.mp3) | 26.5–102 | 5.5 s |
+| `gefahr.ogg` | [Eyes In The Void](https://www.scottbuckley.com.au/library/eyes-in-the-void/) | [EyesInTheVoid.mp3](https://www.scottbuckley.com.au/library/wp-content/uploads/2025/06/EyesInTheVoid.mp3) | 167.5–227.5 | 4 s |
+| `ritual.ogg` | [The Summoning](https://www.scottbuckley.com.au/library/the-summoning/) | [sb_thesummoning.mp3](https://www.scottbuckley.com.au/library/wp-content/uploads/2020/10/sb_thesummoning.mp3) | 152–194 | 5 s |
+| `alvar.ogg` | [Echoes](https://www.scottbuckley.com.au/library/echoes/) | [Echoes.mp3](https://www.scottbuckley.com.au/library/wp-content/uploads/2024/05/Echoes.mp3) | 318–328 | Einmal, ein- und ausgeblendet |
+| `heimkehr.ogg` | [Echoes](https://www.scottbuckley.com.au/library/echoes/) | [Echoes.mp3](https://www.scottbuckley.com.au/library/wp-content/uploads/2024/05/Echoes.mp3) | 330.5–339.7 | Einmal, ein- und ausgeblendet |
+| `gefallen.ogg` | [Katabasis I](https://www.scottbuckley.com.au/library/katabasis-i/) | [Katabasis_I.mp3](https://www.scottbuckley.com.au/library/wp-content/uploads/2026/09/Katabasis_I.mp3) | 573–582 | Einmal, ein- und ausgeblendet |
+
+**Effekte und Umgebung** aus eigenen synthetischen Materialklängen, Luft, Impulsen, Resonanzen und Hall mit Ausschnitten der folgenden CC0-Pakete. Bearbeitung vor Ort mit Python 3.12, NumPy, SciPy und SoundFile, Seed 854027. Zuschnitt, Tonhöhe, Filter, Mischung, Hall und weiche Sättigung, PCM-WAV mit 44,1 kHz. Die Kürzel nennen die Originaldatei ohne `.ogg`. Die Lizenz bezieht sich auf das Ausgangsmaterial.
+
+- I und R von Kenney Vleugels, [Impact Sounds 1.0](https://kenney.nl/assets/impact-sounds) und [RPG Audio](https://kenney.nl/assets/rpg-audio). [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) laut Paket und Originalseite.
+- D von rubberduck, [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx), CC0 1.0 aus dem unveränderten Paket oben.
+
+| Datei | Ausgangsmaterial |
+|---|---|
+| `schritt1.wav` | I · `footstep_concrete_000` · R · `beltHandle1`, `footstep03` · D · `chain_01` |
+| `schritt2.wav` | I · `footstep_concrete_001` · R · `beltHandle2`, `footstep04` · D · `chain_02` |
+| `schritt3.wav` | I · `footstep_concrete_002` · R · `beltHandle1`, `footstep05` · D · `chain_03` |
+| `schritt4.wav` | I · `footstep_concrete_003` · R · `beltHandle2`, `footstep06` · D · `chain_01` |
+| `rolle.wav` | I · `footstep_concrete_003`, `impactSoft_heavy_001` · R · `beltHandle2`, `cloth4`, `clothBelt` |
+| `hieb1.wav` | D · `blade_01` |
+| `hieb2.wav` | D · `blade_02` |
+| `abschluss.wav` | D · `blade_03` |
+| `schwer.wav` | D · `blade_01` |
+| `konter.wav` | D · `blade_02` |
+| `schnitt1.wav` | I · `impactPlate_light_002`, `impactPunch_medium_000` · R · `chop` · D · `blade_01` |
+| `schnitt2.wav` | I · `impactPlate_light_002`, `impactPunch_medium_001` · R · `chop` · D · `blade_02` |
+| `wucht.wav` | I · `impactPlate_light_002`, `impactPunch_heavy_002` · R · `chop` · D · `blade_03`, `item_stone_01`, `item_stone_03` |
+| `kreis_treffer.wav` | I · `impactPlate_light_002`, `impactPunch_heavy_003`, `impactSoft_heavy_001` · R · `chop` · D · `blade_01`, `item_stone_01`, `item_stone_03` |
+| `laden.wav` | I · `impactBell_heavy_002` · R · `drawKnife2` |
+| `geladen.wav` | R · `metalLatch` · D · `blade_03` |
+| `absetzen.wav` | R · `handleSmallLeather`, `metalClick` |
+| `block.wav` | I · `impactMetal_heavy_002`, `impactWood_heavy_003` · D · `chain_02` |
+| `parade.wav` | I · `impactMetal_medium_001`, `impactPlate_heavy_002` |
+| `stoss.wav` | I · `impactSoft_heavy_001` · D · `spell_01`, `spell_fire_07` |
+| `kreis.wav` | D · `blade_01` |
+| `bastion.wav` | I · `impactPlate_heavy_003` · R · `metalLatch` · D · `spell_fire_06` |
+| `erlischt.wav` | R · `metalClick` · D · `spell_fire_03` |
+| `lanze.wav` | D · `spell_fire_02`, `spell_fire_07` |
+| `brand.wav` | I · `impactPlate_light_004`, `impactPunch_heavy_001` · R · `chop` · D · `spell_fire_04` |
+| `schaden1.wav` | I · `impactPlate_medium_001`, `impactSoft_heavy_001` · D · `creature_hurt_01` |
+| `schaden2.wav` | I · `impactPlate_medium_002`, `impactSoft_heavy_002` · D · `creature_hurt_02` |
+| `heilung.wav` | Eigenarbeit aus gefiltertem Rauschen und Impulsen, nahtlos überblendet |
+| `tod.wav` | I · `impactPlate_heavy_002`, `impactSoft_heavy_004` · D · `chain_03`, `creature_hurt_02` |
+| `sprungwarnung.wav` | R · `clothBelt2` · D · `blade_03`, `creature_monster_04` |
+| `absprung.wav` | I · `footstep_concrete_001` · R · `cloth2` |
+| `landung.wav` | I · `footstep_concrete_000` · R · `footstep05` · D · `item_stone_04` |
+| `basalt1.wav` | I · `footstep_concrete_001`, `impactSoft_heavy_001` · D · `item_stone_01`, `stones_04` |
+| `basalt2.wav` | I · `footstep_concrete_002`, `impactSoft_heavy_002` · D · `item_stone_01`, `stones_02`, `stones_04` |
+| `schwinge.wav` | I · `footstep_concrete_003`, `impactPlate_heavy_001` · R · `cloth4` · D · `spell_fire_04` |
+| `brecher_warnung.wav` | I · `impactWood_heavy_004` · D · `item_stone_02`, `stones_01`, `stones_02`, `stones_03`, `stones_04` |
+| `brecher_hieb.wav` | R · `cloth3` |
+| `brecher_schlag.wav` | I · `impactMining_003`, `impactPunch_heavy_003`, `impactWood_heavy_002` · D · `item_stone_03`, `stones_02`, `stones_04` |
+| `waechter_warnung.wav` | D · `creature_roar_02`, `spell_fire_05`, `stones_01`, `stones_02`, `stones_03`, `stones_04` |
+| `waechter_hieb.wav` | R · `cloth3` · D · `creature_monster_04`, `spell_fire_07` |
+| `waechter_schlag.wav` | I · `impactMining_003`, `impactPunch_heavy_003`, `impactWood_heavy_002` · D · `creature_roar_03`, `spell_fire_06` |
+| `kniefall.wav` | I · `footstep_concrete_001`, `impactSoft_heavy_003` · D · `item_stone_01`, `stones_04` |
+| `zerfall.wav` | I · `impactMining_001`, `impactMining_002`, `impactMining_003`, `impactMining_004`, `impactWood_heavy_004` · D · `item_stone_02`, `item_stone_03`, `spell_fire_05`, `stones_02`, `stones_03`, `stones_04` |
+| `waechter_tod.wav` | I · `impactMetal_heavy_003` · D · `chain_03`, `creature_die_01`, `creature_roar_01`, `spell_fire_02` |
+| `verstaerkung.wav` | I · `impactBell_heavy_001` · D · `chain_02` |
+| `welle.wav` | I · `impactBell_heavy_002` · D · `chain_01` |
+| `eintritt.wav` | D · `spell_fire_07` |
+| `grollen.wav` | I · `impactWood_heavy_003` |
+| `ketten.wav` | R · `creak2` · D · `chain_02`, `chain_03` |
+| `rieseln.wav` | D · `item_stone_02`, `item_stone_04`, `stones_02`, `stones_04` |
+| `tor_auf.wav` | I · `impactMetal_heavy_004` · R · `creak2`, `doorOpen_2`, `metalLatch` · D · `chain_02`, `chain_03` |
+| `tor_zu.wav` | I · `impactMetal_heavy_004` · R · `creak2`, `doorClose_3`, `metalLatch` · D · `chain_02`, `chain_03` |
+| `schwelle.wav` | R · `cloth2` |
+| `energie.wav` | D · `item_gem_01` |
+| `erz.wav` | I · `impactMining_002` · R · `handleCoins2` · D · `item_stone_01`, `item_stone_03` |
+| `gewoehnlich.wav` | R · `handleSmallLeather2` · D · `item_gem_03`, `metal_02` |
+| `selten.wav` | R · `handleSmallLeather2` · D · `item_gem_03`, `metal_02` |
+| `aussergewoehnlich.wav` | R · `handleSmallLeather2` · D · `item_gem_03`, `metal_02` |
+| `fesseln.wav` | I · `impactMetal_light_003` · R · `metalLatch` · D · `chain_01`, `chain_03`, `metal_01` |
+| `befreit.wav` | R · `beltHandle2`, `cloth1` |
+| `offizier.wav` | I · `impactBell_heavy_002` · R · `drawKnife3` |
+| `glut_fehlt.wav` | R · `metalClick` |
+| `beginn.wav` | I · `impactBell_heavy_003` · D · `spell_fire_07` |
+| `im_kreis.wav` | R · `metalClick` |
+| `verlassen.wav` | R · `metalClick` |
+| `fortschritt.wav` | D · `item_gem_04` |
+| `vollendet.wav` | I · `impactBell_heavy_000` · D · `item_gem_03` |
+| `rueckruf.wav` | I · `impactBell_heavy_004` · R · `metalLatch` |
+| `zug.wav` | Eigenarbeit aus gefiltertem Rauschen und Impulsen, nahtlos überblendet |
+| `feuer.wav` | Eigenarbeit aus gefiltertem Rauschen und Impulsen, nahtlos überblendet |
+
 ### Stand der Asset-Dateien
 
 - Die Kampf-Probe nutzt die fünf Kenney-Geräusche. Beim Imp erklingen das Fauchen für den Nahkampfhieb und die Raubkatze für den Todesschrei. Beim Hexer erklingen die drei Rufe mit Seelensog, Mischung D für die Entladung, Stahlpanzer für den Einschlag am Helden, Seelenbruch für den Abbruch, Felsbruch für den Abprall an Wand oder Säule, Glutklaue für den Nahkampfhieb, Aufschrei für den Schmerzlaut und Seelenklage für den Todesschrei. Die früheren Hexerklänge bleiben zum Vergleich. Fehlt eine Datei, meldet die Probe den Pfad und spielt einen Platzhalter aus `kampf_probe/geraeusche.gd`.
-- Die Kampf-Probe und beide Einsätze verwenden `held_veteran.scn` aus T81 (Abschnitt „Held nach der ersten Rückkehr“). Der Imp nutzt `imp_gesicht.scn` mit vier eigenen Clips aus T83 und den Übergängen aus `ImpAnimation`, der Brecher `brecher_steingolem.scn` mit eigenen Clips für Atmung, Lauf und Nahkampf. Beide verwenden die Animationsbibliotheken aus dem Abschnitt „Pakete“ unten. Der Bodenschlag des Brechers stammt seit T20 aus Mixamo (Abschnitt „Animationen aus Mixamo“). Der Hexer nutzt `hexer_glutkrone.scn` aus T84 mit dem Skelett aus T50 und Clips aus den Bibliotheken von Quaternius. Die CC0-Figur `Superhero_Male_FullBody.gltf` aus T08 bleibt als Plan B. Fehlt eine Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und diese Figur besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie. Beim Helden fehlen dann nur deren Clips, jeder mit eigener Meldung, ein Gegner ohne gültigen Clip besteht aus Grundformen.
+- Die Kampf-Probe und beide Einsätze verwenden `held_veteran.scn` aus T81 (Abschnitt „Held nach der ersten Rückkehr“). Der Imp nutzt `imp_gesicht.scn` mit vier eigenen Clips aus T83 und den Übergängen aus `ImpAnimation`, der Brecher `brecher_steingolem.scn` mit eigenen Clips für Atmung, Lauf und Nahkampf. Beide verwenden die Animationsbibliotheken aus dem Abschnitt „Pakete“ unten. Die beiden Bodenschläge sowie Stand, Gang und Hieb von Glutwächter und Hexer stammen aus eigenen Bibliotheken in `assets/animationen/hoellenkoerper/`. Der Hexer nutzt `hexer_glutkrone.scn` aus T84 mit dem Skelett aus T50. Die CC0-Figur `Superhero_Male_FullBody.gltf` aus T08 bleibt als Plan B. Fehlt eine Figur oder lässt sie sich nicht laden, meldet die Probe den Pfad, und diese Figur besteht aus Grundformen. Fehlt eine Animationsbibliothek, meldet die Probe sie. Beim Helden fehlen dann nur deren Clips, jeder mit eigener Meldung, ein Gegner ohne gültigen Clip besteht aus Grundformen.
 - Boden, Wände und Säulen der Kampf-Probe zeigen seit T09 drei Teile des Bausatzes aus dem Abschnitt „Pakete“ unten: `floor_tile_large.gltf`, `wall.gltf` und `pillar.gltf`, unverändert. Fehlt ein Teil oder lässt es sich nicht laden, meldet die Probe den Pfad, und dieses Teil besteht aus der Grundform.
 
 ## Pakete
@@ -201,6 +295,7 @@ Ein Paket mit vielen Dateien steht hier mit einer Zeile für seinen Ordner. Die 
 | `assets/animationen/ual2_standard/` | Quaternius, „Universal Animation Library 2“, https://quaternius.com/packs/universalanimationlibrary2.html, Download über https://quaternius.itch.io/universal-animation-library-2 | CC0 1.0 (Paketseite und `License.txt`) | Standard, kostenlos, Datei `Universal Animation Library 2[Standard].zip` vom 16. Juni 2026 | 43 Clips und die Puppe `Mannequin_F.glb`. Geladen am 7. Dezember 2026. |
 | `assets/figuren/universal_base_characters_standard/` | Quaternius, „Universal Base Characters“, https://quaternius.com/packs/universalbasecharacters.html, Download über https://quaternius.itch.io/universal-base-characters | CC0 1.0 (Paketseite und `License_Standard.txt`) | Standard, kostenlos, Datei `Universal Base Characters[Standard].zip` vom 16. Dezember 2025 | Zwei Figuren und acht Frisuren und Augenbrauen. Zwei Normal-Maps fehlen im Paket, sie sind als Kopien ergänzt (unten). Geladen am 7. Dezember 2026. |
 | `assets/bausaetze/kaykit_dungeon_pack_1_1_free/` | Kay Lousberg, „KayKit Dungeon Pack“ (früher „Dungeon Remastered“), https://kaylousberg.itch.io/kaykit-dungeon-pack | CC0 1.0 (Seite und `License.txt`) | 1.1 Free, kostenlos, Datei `Free 1.1` vom 16. Juli 2026 | 211 Teile als glTF mit einer Textur. Geladen am 7. Dezember 2026. |
+| `assets/bausaetze/polyhaven_hoelle/` | Poly Haven, „Dark Rock“ (`dark_rock`), „Seaside Rock“ (`seaside_rock`), „Rust Coarse 01“ (`rust_coarse_01`), „Burned Ground 01“ (`burned_ground_01`), je unter https://polyhaven.com/a/ mit dem Namen in Klammern | CC0 1.0 | je Farbe, Relief (`nor_gl`) und `arm` in 2k oder 1k | Zwölf unveränderte JPG für Stein, Boden, Eisen und Asche der Höllenräume. Das Spiel nutzt sieben davon (`KampfWerte.hoelle_stoffe`): „Dark Rock“ und „Rust Coarse 01“ ganz, von „Burned Ground 01“ die Farbe. Import mit VRAM-Kompression und Mipmaps. Geladen am 21. Dezember 2026. |
 
 ### Ergänzte Dateien
 
@@ -774,6 +869,16 @@ Lokale Modellarbeit mit KI-Unterstützung vom 12. Dezember 2026, Seed 168406 (T8
 | `feuerzauber_daemonenmagie.mp4` | Bildspur aus `feuerzauber.mp4` mit zwei in Godot aufgenommenen Treffern aus T86, Rufe 1 und 2, `entladen.wav` und Kenneys `impactPunch_heavy_000`. Tonspur mit FFmpeg kodiert. | Tripo Pro, Eigenarbeit und CC0 |
 | `feuerzauber_inferno.mp4` | Bildspur aus `feuerzauber.mp4` mit zwei in Godot aufgenommenen Treffern aus T87, Rufe 1 und 2 aus T86, `feuerstrahl.wav` und Kenneys `impactPunch_heavy_000`. Tonspur mit FFmpeg kodiert. | Tripo Pro, Eigenarbeit und CC0 |
 
+## Körperanimationen der Dämonen
+
+Am 22. Dezember 2026 mit KI-Unterstützung direkt auf den Skeletten der Spielfiguren in Godot 4.7.2 animiert. Die Bibliotheken bleiben lokal.
+
+| Datei | Herkunft | Lizenz |
+|---|---|---|
+| `assets/animationen/hoellenkoerper/brecher.res` | Eigener `Basaltschlag` mit Anschlüssen an `Atmen` und `Aufrichten` des Steingolems. | Eigenarbeit und CC0 |
+| `assets/animationen/hoellenkoerper/glutwaechter.res` | Eigene `Glutwacht`, `Schreiten`, `Fluegelschlag` und `Sichelhieb`. Grundstellung aus Quaternius UAL 1, `Idle`. Statische Stützpose für das Abfangen und G12 aus `bodenschlag_brecher_mixamo.fbx`, Bild 83 bei 60 Bildern/s. | Eigenarbeit, CC0 und Mixamo. Keine Weitergabe der Bibliothek. |
+| `assets/animationen/hoellenkoerper/hexer.res` | Eigene Clips `Beschwoerer`, `Pirsch` und `Abwehr` mit Grundstellung aus Quaternius UAL 1, `Idle`. | Eigenarbeit und CC0 |
+
 ## Animationen aus Mixamo
 
 Geladen von der KI im Adobe-Konto des Inhabers (Ticket T20). Befunde stehen in `docs/technischer-test.md`. Für alle Zeilen gilt:
@@ -784,7 +889,7 @@ Geladen von der KI im Adobe-Konto des Inhabers (Ticket T20). Befunde stehen in `
 
 | Datei | Clip bei Mixamo | Notiz |
 |---|---|---|
-| `assets/animationen/mixamo/bodenschlag_brecher_mixamo.fbx` | „Standing 2H Magic Area Attack 01“ (Beschreibung: „Two Handed Casting Spell Towards Ground“) | Bodenschlag des Brechers. Nur Skelett und ein Clip, kein Netz. Geladen am 8. Dezember 2026, bei Mixamo hieß die Datei `Standing 2H Magic Area Attack 01.fbx`. |
+| `assets/animationen/mixamo/bodenschlag_brecher_mixamo.fbx` | „Standing 2H Magic Area Attack 01“ (Beschreibung: „Two Handed Casting Spell Towards Ground“) | Früherer Bodenschlag des Brechers. Heute Vorlage für die statische Stützpose des Glutwächters. Nur Skelett und ein Clip, kein Netz. Geladen am 8. Dezember 2026, bei Mixamo hieß die Datei `Standing 2H Magic Area Attack 01.fbx`. |
 
 ## Eigene Geräusche einbinden
 

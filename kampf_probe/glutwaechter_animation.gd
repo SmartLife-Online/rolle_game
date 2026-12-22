@@ -32,12 +32,20 @@ var _anker: Array[Transform3D]
 var _schritt: int
 var _pol: Array[Vector3] = [Vector3(0.61, 0.0, 1.0), Vector3(-0.61, 0.0, 1.0)]
 var _nahtritt: bool
+var _antritt: Vector3
+var _bedraengt: bool
 var _nachsetzen: float = 10.0
+var _aufgesetzt: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]
+var _wende: float = 1.0
+var _drehfuss: int
+var _drehstand: Array[Transform3D]
+var _wendepunkt: Transform3D
+var _rechts_vorn: bool
 
 var _basis: Array[Transform3D]
 var _neutral: Array[Transform3D]
 var _tief: Array[Transform3D]
-var _hieb: Array[Transform3D]
+var _hiebziel: Vector3
 var _fluegel: Array[Basis]
 var _fluegellast: float
 var _stosszeit: float = 1.0
@@ -64,24 +72,20 @@ static func passt(exemplar: Figur.Exemplar, clips: Dictionary[String, String]) -
 		return false
 	var schwingen := exemplar.knoten.find_child("Schwingen", true, false) as AnimationPlayer
 	return schwingen != null and schwingen.has_animation("Glut") and schwingen.autoplay == "Glut" \
-			and exemplar.animation.get_animation(clips["ankuendigen"]).length >= 83.0 / 60.0 \
-			and exemplar.animation.get_animation(clips["hieb"]).length >= 52.0 / 60.0
+			and exemplar.animation.has_animation("glut/Stuetzpose") \
+			and exemplar.animation.has_animation("glut/Grundstellung") \
+			and exemplar.animation.get_animation(clips["ankuendigen"]).length >= 1.099 \
+			and exemplar.animation.get_animation(clips["hieb"]).length >= 0.9
 
 
 func richte_ein(waechter: Gegner) -> void:
 	_waechter = waechter
 	_raum = knoten.global_transform.orthonormalized()
-	# Den letzten Teil des eigentlichen Bodenschlags auch nach dem Rollenwechsel behalten.
-	animation.play(_figur.clips["ankuendigen"], 0.0)
-	animation.seek(83.0 / 60.0, true)
+	# Dieselben Bezugspunkte für das Abfangen, Hochdrücken und den Fall.
+	animation.play("glut/Stuetzpose", 0.0)
+	animation.seek(0.0, true)
 	_tief = _lesen()
-	animation.play(_figur.clips["hieb"], 0.0)
-	# Beim Durchziehen werden benachbarte Hiebposen des Modells interpoliert.
-	for f: int in 53:
-		animation.seek(f / 60.0, true)
-		for k: int in OBERKOERPER:
-			_hieb.append(skelett.get_bone_pose(k))
-	animation.play(_figur.clips["stehen"], 0.0)
+	animation.play("glut/Grundstellung", 0.0)
 	animation.seek(0.0, true)
 	_neutral = _lesen()
 	for k: int in skelett.get_bone_count():
@@ -161,16 +165,23 @@ func spiele(rolle: String) -> void:
 	var clip: String = _figur.clips[rolle]
 	var tempo: float = _figur.tempo.get(clip, 1.0)
 	if rolle == "laufen":
+		_wende = 1.0
+		_rechts_vorn = false
 		# Auf kurzer Distanz bleibt der schnellere, kürzere Schritt zum Hieb.
 		var abstand := _waechter.position.distance_to(_waechter.probe.held.position)
 		_periode = lerpf(1.02, PERIODE, smoothstep(4.2, 6.8, abstand))
 		tempo = animation.get_animation(clip).length / _periode
 		_nahtritt = _nachschlag < 0.95
+		_antritt = _raum.origin
+		_bedraengt = false
 		_nachsetzen = 0.0 if _nahtritt else 10.0
 		if _nahtritt:
 			_dauer = 0.374
 	elif rolle == "hieb":
 		_nachschlag = 0.0
+		_hiebziel = _waechter.probe.held.global_position
+	if rolle != "laufen" and rolle != "stehen":
+		_wende = 1.0
 	if rolle == "tod":
 		_dauer = 0.178
 		_zerfall_beginnen()
@@ -187,10 +198,10 @@ func spiele(rolle: String) -> void:
 
 
 func _kampfhaltung() -> void:
-	var atem := sin(_uhr * 2.83)
-	var last := sin(_uhr * 2.59 + 1.7)
+	var atem := sin(_uhr * 2.126)
+	var last := sin(_uhr * 1.384 + 1.7)
 	var b := _pose(0).origin
-	_becken(Vector3(0.035 + 0.075 * last, 1.462 + 0.018 * atem, -0.032 + 0.052 * last) - b)
+	_becken(Vector3(0.035 + 0.095 * last, 1.462 + 0.018 * atem, -0.032 + 0.052 * last) - b)
 	_kippe(11, 0.102 + 0.049 * atem, -0.123 + 0.102 * last, -0.068 * last)
 	_kippe(12, 0.034 * last, -0.071, 0.0)
 	_kippe(38, -0.077, 0.115, -0.024 * last)
@@ -210,7 +221,7 @@ func _last(versatz: float) -> float:
 
 
 func _marsch() -> void:
-	_phase = fposmod(_zeit / _periode + 0.055, 1.0)
+	_phase = fposmod(_zeit / _periode + (0.555 if _rechts_vorn else 0.055), 1.0)
 	var takt := _phase * TAU
 	var links := sin(takt + 0.22)
 	var tragen := links * (1.30 - 0.30 * links * links)
@@ -247,51 +258,14 @@ func _marsch() -> void:
 	_schwer = 0.55 * stoss
 
 
-# Große Bögen beider Arme aus der Schulter. Ellenbogen und Klaue kommen nacheinander.
-func _heben(k: int, vor: float, aus: float, beuge: float, hand: float) -> void:
-	var seite := 1.0 if k == 15 else -1.0
-	var ober := (_basis[k + 1].origin - _basis[k].origin).normalized()
-	var unter := (_basis[k + 2].origin - _basis[k + 1].origin).normalized()
-	var a := Basis(Vector3.RIGHT, -vor) * Basis(Vector3.BACK, seite * aus)
-	var b := Basis(Vector3.RIGHT, -vor - beuge) * Basis(Vector3.BACK, seite * aus * 0.17)
-	_drehe(k, a * Basis(Quaternion(ober, Vector3.DOWN)) * _basis[k].basis)
-	_drehe(k + 1, b * Basis(Quaternion(unter, Vector3.DOWN)) * _basis[k + 1].basis)
-	_drehe(k + 2, Basis(Vector3.RIGHT, hand) * b * Basis(Quaternion(unter, Vector3.DOWN)) * _basis[k + 2].basis)
-
-
+# Die Schwingen öffnen sich vor dem Scheitelpunkt der Klauen. Erst
+# auf dem letzten Stück greift die Abstützung für beide Hände.
 func _bogen(t: float) -> void:
-	var laden := smoothstep(0.0, 0.37, t)
-	var heben := smoothstep(0.29, 0.83, t)
-	var schwung := smoothstep(0.37, 0.855, t)
-	var fall := smoothstep(0.813, 1.10, t)
-	var schub := smoothstep(0.894, 1.118, t)
-	var nachlauf := smoothstep(0.912, 1.126, t)
-	var sinken := laden * (1.0 - heben)
-	var oben := heben * (1.0 - fall)
-	var unten := smoothstep(0.835, 1.122, t)
-	_setzen(_neutral)
-	_becken(Vector3(-0.085 * sinken, -0.022 - 0.105 * sinken + 0.025 * heben, 0.024 - 0.086 * sinken + 0.03 * heben))
-	_kippe(0, -0.055 * heben, 0.11 + 0.172 * sinken, 0.0)
-	_kippe(11, 0.218 + 0.097 * sinken - 0.324 * heben, 0.196 * sinken, -0.054 * sinken)
-	_kippe(12, -0.076 * heben, 0.065 * sinken, 0.0)
-	_kippe(38, -0.126 - 0.07 * sinken + 0.253 * heben, -0.342 * sinken, 0.032 * sinken)
-	_kippe(39, 0.028 - 0.193 * heben, -0.091 * sinken, 0.0)
-	for k: int in [15, 42]:
-		var d := 0.017 if k == 15 else -0.017
-		var zug := smoothstep(0.29 + d, 0.848 + d, t)
-		var breit := 0.34 + 0.455 * laden - 0.43 * schwung
-		var vor := 0.108 - 0.68 * laden + 3.45 * zug - 0.293 * zug * zug * zug
-		_heben(k, vor, breit, 0.89 - 0.543 * zug, 0.28 + 0.294 * sin(zug * PI) - 0.18 * zug)
-	# Die Hüfte leitet die Abwärtsbewegung vor den Händen ein.
-	for k: int in OBERKOERPER:
-		var a := unten if k in [0, 11, 12, 13, 38, 39] else schub
-		if k in [14, 15, 16, 17]:
-			a = nachlauf
-		var d := skelett.get_bone_pose(k)
-		skelett.set_bone_pose(k, d.interpolate_with(_tief[k], a))
-	_becken(Vector3(0.0, 0.216 * unten, 0.092 * unten))
-	_spannen = 0.354 * oben + 0.158 * sinken + 0.08 * fall
-	_fluegellast = 0.09 * sinken - 0.037 * oben
+	var sinken := smoothstep(0.0, 0.36, t) * (1.0 - smoothstep(0.264, 0.791, t))
+	var fall := smoothstep(0.786, 1.1, t)
+	var oben := smoothstep(0.236, 0.769, t) * (1.0 - fall)
+	_spannen = 0.429 * oben + 0.186 * sinken + 0.08 * fall
+	_fluegellast = 0.138 * sinken - 0.064 * oben
 	_schwer = smoothstep(0.86, 1.09, t)
 	if t > 0.959:
 		_abstuetzen(smoothstep(0.959, 1.089, t), maxf(0.0, 1.1 - t))
@@ -320,6 +294,18 @@ func _abstuetzen(w: float, rest: float, t: float = 0.0) -> void:
 		var krumm := (_pose(k - 1).origin - ober).slide(n).normalized()
 		var pol := krumm.slerp(Vector3(s, -0.11, -0.82).normalized(), smoothstep(0.0, 0.77, druck))
 		_glied_ausrichten(k, ziel, pol)
+
+
+## Ein seitlicher Treffer darf den Rumpf verdrehen. Die belastete
+## Klaue hält dabei bis zum normalen Lösen ihren Kontakt.
+func stuetzlast(k: int) -> float:
+	var t := _zeit - _takt
+	if _gespielte_rolle == "ankuendigen":
+		return smoothstep(0.959, 1.089, t)
+	if _gespielte_rolle != "erholen":
+		return 0.0
+	var loesen := 0.157 if k == 17 else 0.252
+	return 1.0 - smoothstep(loesen, loesen + 0.176, t)
 
 
 func _tief_hand(k: int) -> Transform3D:
@@ -355,59 +341,27 @@ func _erheben(t: float) -> void:
 
 
 func _krallenhieb() -> void:
-	# Beim Ausholen früh eindrehen. Um den Treffer läuft der Bogen länger
-	# durch, erst beim Abfangen holen Schulter und freier Arm wieder auf.
-	const KONTAKT := 31.0 / 60.0
-	const TREFFERPOSE := 36.34623377
-	const DURCHZUG := 31.0
-	const AUSHOLEN := 0.334
-	var zeit := _zeit - KONTAKT
-	var f := TREFFERPOSE + DURCHZUG * zeit
-	if _zeit < AUSHOLEN:
-		var u := 1.0 - _zeit / AUSHOLEN
-		f -= (TREFFERPOSE - DURCHZUG * KONTAKT) * u * u
-	elif zeit > 0.0:
-		f = minf(51.0, f + 79.0 * zeit * zeit)
-	var j := int(f)
-	for i: int in OBERKOERPER.size():
-		var k := OBERKOERPER[i]
-		var a := _hieb[j * OBERKOERPER.size() + i]
-		var b := _hieb[(j + 1) * OBERKOERPER.size() + i]
-		skelett.set_bone_pose(k, a.interpolate_with(b, f - j))
-	var treffen := smoothstep(0.301, 0.52, _zeit) * (1.0 - smoothstep(0.534, 0.745, _zeit))
-	var ab := smoothstep(0.548, 0.99, _zeit)
-	# Die Last wandert vom hinteren Bein über die Schulter in den Hieb.
 	var laden := smoothstep(0.017, 0.308, _zeit)
-	var wenden := smoothstep(0.317, 0.575, _zeit)
-	var b := _pose(0).origin
-	var mitte := Vector3(0.026 - 0.098 * laden + 0.167 * wenden,
-			1.447 - 0.073 * laden - 0.038 * wenden, -0.066 - 0.104 * laden + 0.119 * wenden)
-	_becken(mitte - b)
-	var brust := _pose(11).basis
-	_drehe(0, _pose(0).basis.slerp(_basis[0].basis, 0.49))
-	_drehe(11, brust)
-	_kippe(38, -0.107 * smoothstep(0.47, 0.67, _zeit), 0.0, 0.0)
-	_spannen = 0.121 + 0.097 * treffen
-	_fluegellast = 0.131 * sin(PI * laden) - 0.167 * treffen + 0.094 * sin(PI * ab)
+	var wenden := smoothstep(0.323, 0.558, _zeit)
+	var ab := smoothstep(0.554, 0.932, _zeit)
+	_spannen = 0.058 + 0.207 * laden * (1.0 - ab)
+	_fluegellast = 0.159 * laden - 0.335 * wenden + 0.176 * ab
 	_schwer = 0.54 * smoothstep(0.375, 0.55, _zeit) * (1.0 - ab)
-	if _zeit > 0.541:
-		var pose := _lesen()
-		_setzen(_neutral)
-		_kampfhaltung()
-		for k: int in OBERKOERPER:
-			var gewicht := ab
-			if k in [42, 43, 44]:
-				gewicht = smoothstep(0.578, 1.023, _zeit)
-			if k in [38, 39]:
-				gewicht = smoothstep(0.52, 0.938, _zeit)
-			skelett.set_bone_pose(k, pose[k].interpolate_with(skelett.get_bone_pose(k), gewicht))
-		_kippe(42, -0.42 * sin(ab * PI), 0.0, -0.08 * sin(ab * PI))
-		_kippe(43, -0.244 * sin(ab * PI), 0.0, 0.0)
-		var bogen := smoothstep(0.55, 0.636, _zeit) * (1.0 - smoothstep(0.647, 0.764, _zeit))
-		if bogen > 0.0:
-			var klaue := _pose(44)
-			klaue.origin.y += 0.037 * bogen
-			_glied_ausrichten(44, klaue, Vector3.ZERO)
+	# Die Schulter kann beim Spannen noch zu einem seitlichen Ziel im
+	# angekündigten Bogen öffnen. Ab dem Abschwung bleibt die Bahn fest.
+	if _zeit <= 0.347:
+		var held := _waechter.probe.held.global_position
+		var werte := _waechter.werte
+		if KampfProbe.im_bogen(_waechter.global_position, _waechter._angriffs_richtung,
+				werte.brecher_hieb_reichweite, werte.brecher_hieb_winkel, held, werte.held_radius):
+			_hiebziel = held
+	var ziel := _raum.affine_inverse() * _hiebziel
+	var mitdrehen := smoothstep(0.23, 0.502, _zeit) * (1.0 - smoothstep(0.544, 0.869, _zeit))
+	var seitlich := clampf(atan2(ziel.x, ziel.z), -0.75, 0.75) * mitdrehen
+	_kippe(11, 0.0, 0.78 * seitlich, 0.0)
+	_kippe(38, 0.0, -0.38 * seitlich, 0.0)
+	_zum_ziel(ziel, _zeit - 31.0 / 60.0, true)
+
 
 # Kurz in Richtung der letzten Bewegung weiterlaufen. Die Hände und der Kopf
 # erreichen die neue Haltung etwas später als der Rumpf.
@@ -461,6 +415,14 @@ func _abrollen(fuss: Transform3D, i: int, winkel: float, aus_stand: bool = false
 
 
 func _gehen(i: int) -> Transform3D:
+	# Beim kurzen Ausgleichsschritt trägt der rechte Fuß die Last auch
+	# gegen den Rückstoß. Danach übernimmt der reguläre Gang den Anker.
+	if _bedraengt and i == 1 and _zeit >= 0.377 and _zeit < 0.601:
+		if _zeit < 0.377 + _takt:
+			_aufgesetzt[i] = _fuss[i]
+			_aufgesetzt[i].origin.y = _stand[i].origin.y
+			_aufgesetzt[i].basis = _raum.basis * _stand[i].basis
+		return _raum.affine_inverse() * _aufgesetzt[i]
 	var p := fposmod(_phase + 0.5 * i, 1.0)
 	var s := 1.0 if i == 0 else -1.0
 	var ziel := _stand[i]
@@ -476,7 +438,25 @@ func _gehen(i: int) -> Transform3D:
 	ziel.origin.z = -0.088 + (0.225 + 0.12 * (_periode - 1.02) - p + schritt) * laenge
 	ziel.origin.x = s * (0.332 + 0.045 * bogen * bogen)
 	ziel.basis = Basis(Vector3.UP, 0.023 if i == 0 else 0.223) * ziel.basis
+	# Nach dem Aufsetzen bleibt der Ballen in der Welt stehen, auch wenn
+	# der Held seitlich ausweicht. Nur das Spielbein übernimmt die Drehung.
+	var flach := ziel
+	flach.origin.y = _stand[i].origin.y
+	var aus_wende := _rechts_vorn and i == 0 and _wende >= 0.436 and _zeit < _periode
+	if aus_wende and _wende < 0.436 + _takt:
+		_aufgesetzt[i] = _fuss[i]
+	elif p < 0.107 and not aus_wende:
+		_aufgesetzt[i] = _raum * flach
+	# Die Landung der Wende kann knapp vor dem Zykluswechsel liegen.
+	if aus_wende and _zeit < (1.107 - 0.555) * _periode:
+		return _raum.affine_inverse() * _aufgesetzt[i]
 	ziel = _abrollen(ziel, i, kippen)
+	if q < 0.391 and (aus_wende or (p >= 0.107 and _zeit >= (0.945 - 0.5 * i) * _periode)):
+		var fest := _raum.affine_inverse() * _aufgesetzt[i]
+		var drehung := fest.basis * flach.basis.inverse()
+		fest.origin += drehung * (ziel.origin - flach.origin)
+		fest.basis = drehung * ziel.basis
+		ziel = fest.interpolate_with(ziel, smoothstep(0.0, 0.391, q))
 	if q > 0.0:
 		# Der Absatz steigt vor der Fußspitze. Beim Vorpendeln wird das Bein lang.
 		var heben := smoothstep(0.0, 0.405, q)
@@ -504,7 +484,47 @@ func _abfangen() -> void:
 		_fuss[i] = _raum * _pose(k)
 
 
+func _umsetzen(i: int, lauf: Transform3D) -> Transform3D:
+	# Bei einer Kehrtwende nach dem Hieb setzt der äußere Fuß zuerst um.
+	# Der zweite Schritt läuft auch dann aus, wenn der Gegner bereits steht.
+	var zuerst := i == _drehfuss
+	if _rechts_vorn and not zuerst and _gespielte_rolle == "laufen" and _wende >= 0.436:
+		return lauf
+	var t := smoothstep(0.0, 0.193 if zuerst else 0.253, _wende - (0.0 if zuerst else 0.183))
+	var ort := _stand[i]
+	if _rechts_vorn and not zuerst and _gespielte_rolle == "laufen":
+		ort.origin.z += 0.138
+	if zuerst:
+		ort.origin.z += 0.252
+		if _wende < 0.193:
+			_wendepunkt = _raum * ort
+		else:
+			ort = _raum.affine_inverse() * _wendepunkt
+	var anfang := _raum.affine_inverse() * _drehstand[i]
+	if not zuerst:
+		var rollen := 0.347 * smoothstep(0.109, 0.221, _wende)
+		var achse := anfang.basis * _stand[i].basis.inverse()
+		var ferse := _abrollen(_stand[i], i, rollen, true)
+		anfang.origin += achse * (ferse.origin - _stand[i].origin)
+		anfang.basis = achse * ferse.basis
+	var schritt := anfang.interpolate_with(ort, t)
+	var bogen := sin(PI * t)
+	schritt.origin.x += (0.139 if i == 0 else -0.139) * bogen
+	schritt.origin.y += 0.148 * bogen
+	var uebergang := smoothstep(0.453, 0.667, _wende)
+	schritt = schritt.interpolate_with(lauf, uebergang)
+	if zuerst:
+		schritt.origin.y += 0.051 * sin(PI * uebergang)
+	return schritt
+
+
 func _fuesse() -> void:
+	# Läuft der Wächter nach dem Hieb gegen eine andere Figur, kommt
+	# der Körper kaum voran. Den zweiten Tritt dann unter den Körper setzen.
+	if _gespielte_rolle == "laufen" and _nahtritt and not _rechts_vorn \
+			and _zeit >= 0.18 and _zeit < 0.18 + _takt:
+		var weg := (_raum.origin - _antritt).dot(_raum.basis.z)
+		_bedraengt = weg < 0.45 * _zeit * _waechter.werte.brecher_tempo
 	for i: int in 2:
 		var k := BEINE[i]
 		for j: int in [k - 2, k - 1, k, k + 1]:
@@ -521,7 +541,15 @@ func _fuesse() -> void:
 		if _gespielte_rolle == "laufen":
 			ziel = _gehen(i)
 			dauer = 0.19 if i == 0 else 0.229
-			if i == 0 and _zeit < 0.62:
+			if _bedraengt and i == 0 and _zeit < 0.92:
+				# Erst abheben, dann nach hinten schwingen. Bis zum
+				# Lastwechsel bleibt der linke Fuß am alten Ort.
+				ziel = _stand[i].interpolate_with(ziel, smoothstep(0.65, 0.92, _zeit))
+				warten = 0.372
+				dauer = 0.386
+				bogen = 0.128
+				pendel = 0.108
+			elif i == 0 and _zeit < 0.62 and not _rechts_vorn:
 				# Der erste Fuß bleibt am Aufsetzpunkt bis die Last gewechselt hat.
 				var druck := 0.458 * smoothstep(0.359, 0.607, _phase)
 				alt = _abrollen(alt, i, druck, true)
@@ -533,13 +561,15 @@ func _fuesse() -> void:
 				alt = _abrollen(alt, i, winkel, true)
 				warten = 0.082
 				dauer = 0.147
-			if _nahtritt and i == 1 and _zeit < 0.52:
+			if _nahtritt and i == 1 and _zeit < (0.377 if _bedraengt else 0.52) and not _rechts_vorn:
 				# Kurzer Schritt hinter dem zurückweichenden Helden.
 				var folgen := _stand[1]
 				folgen.origin.z += 0.023
-				folgen.origin.y += 0.097 * sin(PI * smoothstep(0.0, 0.377, _zeit))
+				# Die Überblendung aus der Stütze hebt den Fuß schon an.
+				# Bei kurzem Anlauf darf der Vorfuß nicht am Boden nachziehen.
+				folgen.origin.y += 0.112 * (1.0 - smoothstep(0.199, 0.377, _zeit))
 				folgen.basis = Basis(Vector3.RIGHT, 0.105 * sin(TAU * smoothstep(0.0, 0.377, _zeit))) * folgen.basis
-				ziel = folgen.interpolate_with(ziel, smoothstep(0.246, 0.52, _zeit))
+				ziel = folgen if _bedraengt else folgen.interpolate_with(ziel, smoothstep(0.246, 0.52, _zeit))
 				dauer = 0.173
 			var flug := clampf((fposmod(_phase + 0.5 * i, 1.0) - ABSTOSS) / (1.0 - ABSTOSS), 0.0, 1.0)
 			pol = pol.lerp(Vector3((0.225 + 0.101 * pow(sin(flug * PI), 2)) * s, 0.0, 1.0), smoothstep(0.0, 0.26, _zeit))
@@ -612,7 +642,8 @@ func _fuesse() -> void:
 			var richtung := 1.0 if _gespielte_rolle == "ankuendigen" else cos(PI * t)
 			ziel.basis = Basis(Vector3.RIGHT, pendel * sin(PI * t) * richtung) * ziel.basis
 		_pol[i] = _pol[i].lerp(pol, 0.213)
-		_ziel[i] = ziel
+		_ziel[i] = _umsetzen(i, ziel) if _wende < 0.667 else ziel
+	_wende += _takt
 	_abfangen()
 
 
@@ -655,8 +686,12 @@ func _fallen() -> void:
 	# Die Standpunkte bleiben am Ort der letzten sichtbaren Pose.
 	knoten.global_transform = _raum
 	_asche.set_shader_parameter("zerfall", 1.06 * smoothstep(0.337, 0.976, t))
-	for feuer: MultiMeshInstance3D in _flammen:
-		feuer.visible = t < 0.601
+	# Die Pose läuft parallel. Die Sichtbarkeit setzt der Hauptthread
+	# noch vor dem Zeichnen dieses Bildes.
+	if t >= 0.601 and not _flammen.is_empty():
+		for feuer: MultiMeshInstance3D in _flammen:
+			feuer.hide.call_deferred()
+		_flammen.clear()
 	_setzen(_tief)
 	# Wenn das linke Knie weit hinten ist, bleibt mehr Platz für den Lendenschurz.
 	var schritt := (_raum.basis.inverse() * (_anker[0].origin - _anker[1].origin)).z
@@ -745,7 +780,9 @@ func _schwingen() -> void:
 		var k := 65 + i
 		var s := 1.0 if i == 0 else -1.0
 		var pose := _pose(k)
-		var betont := _spannen + s * _fluegellast * 0.54 + 0.028 * sin(_uhr * 2.83 - 0.65)
+		var betont := _spannen + s * _fluegellast * 0.54 + 0.028 * sin(_uhr * 2.126 - 0.65)
+		if _gespielte_rolle == "stehen":
+			betont += 0.047 * sin(_uhr * (1.36 + s * 0.217) + s * 1.26) * smoothstep(0.0, 0.31, _zeit)
 		if _stosszeit < 0.55:
 			var zeit := maxf(0.0, _stosszeit - 0.024 * (1.0 + s * _stossseite))
 			betont += 0.34 * _stosskraft * (1.0 - 0.38 * s * _stossseite) * sin(zeit * 16.0) * exp(-zeit * 5.7)
@@ -775,7 +812,21 @@ func _nach_dem_clip() -> void:
 		return
 	var ort := _waechter.global_position
 	var weich := ort - (ort - _raum.origin).limit_length(0.21) * exp(-_takt / 0.049)
-	_raum = Transform3D(_waechter.global_basis * Basis(Vector3.UP, PI), weich)
+	var blick := _waechter.global_basis * Basis(Vector3.UP, PI)
+	var winkel := (_raum.basis.inverse() * blick).get_euler().y
+	var laeuft := _gespielte_rolle == "laufen"
+	var hieb := _gespielte_rolle == "hieb"
+	if ((laeuft and absf(winkel) > 0.25) or (hieb and absf(winkel) > 0.76)) \
+			and _zeit < 0.104 and _wende >= 0.667:
+		_drehstand.assign(_fuss)
+		_drehfuss = 0 if winkel > 0.0 else 1
+		_rechts_vorn = laeuft and _drehfuss == 1
+		_wende = 0.0
+	# Der Kampf dreht die Kollisionsform sofort. Der sichtbare Rumpf
+	# kommt auch beim direkten Wechsel vom Aufrichten zum Hieb nach.
+	if absf(winkel) > 7.91 * _takt:
+		blick = _raum.basis * Basis(Vector3.UP, signf(winkel) * 7.91 * _takt)
+	_raum = Transform3D(blick, weich)
 	knoten.global_transform = _raum
 	_fluegellast = 0.0
 	_spannen = 0.0

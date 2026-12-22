@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hellbound Benutzeroberfläche und HUD"
+  short_description: "Das HUD des Hölleneinsatzes gestalten und im Spiel prüfen"
+  default_prompt: "Nutze $hellbound-hud und ersetze die Platzhalter der Benutzeroberfläche im Hölleneinsatz. Lass jede Anzeige einzeln und anschließend das Zusammenspiel aus der Spielkamera unabhängig prüfen."

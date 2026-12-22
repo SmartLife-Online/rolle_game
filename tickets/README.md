@@ -116,7 +116,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 |---|---|---|---|---|
 | [T46](T46.md) | Räume der Hölle verbergen ihren Inhalt | 4c | P1 | done |
 | [T48](T48.md) | Verstärkung nach Zeit in der Hölle | 4c | P1 | done |
-| [T102](T102.md) | Ein Tag je Einsatz und offener Tag am Thron | 4c | P1 | todo |
+| [T102](T102.md) | Ein Tag je Einsatz und offener Tag am Thron | 4c | P1 | done |
 | [T103](T103.md) | Stockwerke mit Wächter und Abstieg | 4c | P1 | todo |
 | [T104](T104.md) | Maßstab des Helden und Schalter für Tests | 4c | P1 | todo |
 | [T105](T105.md) | Verteidigung und Strategie-Teil im Maßstab | 4c | P1 | todo |
@@ -262,10 +262,10 @@ Für T90 bis T94 gelten die Prüfungen für Stufe A mit den folgenden Änderunge
 
 Gelten für T102 bis T110 (Plan 4c, Reihenfolge).
 
-- **Schalter** – Die Regeln des Kerns stehen hinter einem Wert in `sim/sim_werte.gd`. Er trennt nur die Regeln in `sim/`. Das Spiel schaltet ihn immer ein: `spiel/` bekommt die neuen Regeln ohne Verzweigung, und seine Tests werden umgestellt statt verdoppelt. Eine Funktion in `SimWerte` liefert die Werte des Spiels mit Schalter, Spiel, Werkzeuge und Spieltests nutzen nur sie (T102). `tests/test_sim.gd` und `sim/lauf.gd` laufen ohne ihn. Die alten Regeln bekommen nichts Neues. Jedes Ticket nennt unter „Umsetzungshinweise“, was es hinter den Schalter stellt.
+- **Schalter** – Die Regeln des Kerns stehen hinter einem Wert in `sim/sim_werte.gd`. Er trennt nur die Regeln in `sim/`. Das Spiel schaltet ihn immer ein: `spiel/` bekommt die neuen Regeln ohne Verzweigung, und seine Tests werden umgestellt statt verdoppelt. Eine Funktion in `SimWerte` liefert die Werte des Spiels mit Schalter, Spiel, Werkzeuge und Spieltests nutzen nur sie (T102). `sim/lauf.gd` und die bestehenden Fälle in `tests/test_sim.gd` laufen ohne ihn. Neue Fälle für Regeln des Kerns in `sim/` kommen in dieselbe Testdatei und nutzen die Werte des Spiels. Die alten Regeln bekommen nichts Neues. Jedes Ticket nennt unter „Umsetzungshinweise“, was es hinter den Schalter stellt.
 - **Lauf mit Schalter** – Das Zahlenmodell bildet die Hölle des Kerns noch nicht nach (Plan 4c, Balance und Zahlenmodell). `sim/lauf.gd` schaltet den Schalter über `--setze` ein und läuft dann nur ohne Helden, mit `--strategien untaetig` (T102, T110).
 - **Regression** – Ohne Schalter bleibt `tests/test_sim.gd` grün und die CSV der Simulation kurz bytegleich mit dem Vorgänger. Dafür vorher und nachher mit `--csv` in getrennte Dateien schreiben, die Konsole nennt bei jedem Lauf eine andere Dauer. Für `spiel/` gibt es keine Prüfung ohne Schalter.
-- **Spielstand** – Ein Ticket, das den Spielstand erweitert, hebt seine Version. Einen Stand mit anderer Version lehnt das Spiel mit Meldung ab, kein Ticket zieht alte Stände um. Ein geladener Stand entwickelt sich wie ein durchgehend gespielter. Ungültige Werte oder Verweise lehnt das Spiel mit Meldung ab.
+- **Spielstand** – Ein Ticket, das den Spielstand erweitert, hebt seine Version. Einen Stand mit anderer Version lehnt das Spiel mit Meldung ab, kein Ticket zieht alte Stände um. Ein geladener Stand entwickelt sich wie ein durchgehend gespielter. Ungültige Werte oder Verweise lehnt das Spiel mit Meldung ab. Nach T104 legt ein solches Ticket auch mit dessen Werkzeug einen Stand an und lädt ihn.
 - **Werte** – Neue Spielwerte stehen zentral in `sim/sim_werte.gd` oder `kampf_probe/kampf_werte.gd` und werden mit Meldung samt Wert geprüft. Die Platzhalter aus Plan 4c sind Startwerte.
 - **Grenzen im Code** – Prüfungen, die heute Grenzen setzen, ändert das Ticket mit seiner Regel, etwa höchstens einen Offizier je Einsatz, drei Tiefen und acht Güten der Gegenstände, einen Imp in jedem Raum der ersten Reihe und eine Karte mit Reihen ohne Ende.
 - **Assets** – Das Spiel läuft auch ohne Assets, wie bisher mit Grundformen.

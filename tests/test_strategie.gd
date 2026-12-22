@@ -52,6 +52,7 @@ func _lauf() -> void:
 	await _teste_feuerlanze_im_heldenbogen()
 	await _teste_ausruestung_im_heldenbogen()
 	await _teste_einsatz_und_regeneration()
+	await _teste_offener_tag_nach_verteidigung()
 	await _teste_ende()
 	await _teste_eigene_welt()
 
@@ -72,7 +73,7 @@ func _neuer_schirm(welt: Welt, werte: StrategieWerte = null) -> StrategieTeil:
 
 
 func _neue_welt() -> Welt:
-	return Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	return Welt.new(SimWerte.fuer_spiel(), 3, "mittel", Welt.OHNE_BOT, 0)
 
 
 func _ohne_bilder() -> StrategieWerte:
@@ -572,7 +573,7 @@ func _teste_marken() -> void:
 	await process_frame
 	pruefe(_knopf(schirm, "Legende_Alvar") != null and _knopf(schirm, "Legende_Alvar").text == SimWerte.LEGENDE
 			and _ort_passt(_knopf(schirm, "Ort_A1L1")), "Auch mit allen Befestigungen und Offizier passt die Legende mit Namen ins Feld")
-	var ohne := SimWerte.new()
+	var ohne := SimWerte.fuer_spiel()
 	ohne.siedlungen = false
 	schirm = await _neuer_schirm(Welt.new(ohne, 3, "mittel", Welt.OHNE_BOT, 0))
 	pruefe(_knopf(schirm, "Ort_Dorf") == null and not _knopf(schirm, "Herkunft").is_visible_in_tree(),
@@ -1027,7 +1028,7 @@ func _teste_kirchendorf() -> void:
 
 ## Gleiche Verteidigung an jedem ruhigen Tag, ohne weitere Meldungen.
 func _welt_mit_kirchendorf() -> Welt:
-	var werte := SimWerte.new()
+	var werte := SimWerte.fuer_spiel()
 	werte.konter = false
 	werte.aufmarsch_je_tag = 0.0
 	werte.kirche_schritt = 0.0
@@ -1120,6 +1121,7 @@ func _teste_rettung_beim_folgesturm() -> void:
 	linie.aufmarsch = welt.werte.aufmarsch_max
 	welt.front.oeffne_durchbruch(linie, true)
 	var fehler: String = welt.fuehre_aus(Option.new("verteidigen", 1), Welt.Ausgang.new("erfolg"))
+	fehler += welt.beende_tag()
 	welt = _lade_siedlungen(welt)
 	if welt == null:
 		return
@@ -1162,7 +1164,7 @@ func _teste_herkunft_nach_endkampf() -> void:
 
 ## Der Kampfbericht nennt Konter mit der Differenz der Welt und leert sich an einem ruhigen Tag.
 func _teste_kampfbericht() -> void:
-	var kern := SimWerte.new()
+	var kern := SimWerte.fuer_spiel()
 	kern.schalte_ab("belagerung")
 	kern.schalte_ab("magie")
 	kern.schalte_ab("flieger")
@@ -1219,6 +1221,7 @@ func _teste_kampfbericht() -> void:
 	var keine: Array[Dictionary] = []
 	var ausgang := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 20)
 	var fehler: String = welt.fuehre_aus(Option.new("energie", -1, 1), ausgang)
+	fehler += welt.beende_tag()
 	schirm.aktualisiere()
 	pruefe(fehler.is_empty() and is_equal_approx(welt.verschleppte_heute, 50.0) and ausgang.befreite_angekommen == 20
 			and _text(schirm, "Kampfbericht").contains("Tag 1 · A3L1: 50 Menschen verschleppt"),
@@ -1268,8 +1271,10 @@ func _teste_aktionen() -> void:
 	pruefe(is_equal_approx(welt.erz, 13.0) and is_equal_approx(welt.held.energie, energie_held + 4.0)
 			and _text(schirm, "Erz") == "Erz der Basis: 13,0"
 			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: %s · Heldenstufe: 0" % _zahl(energie_held + 4.0)
-			and _text(schirm, "Kopf").contains("Tag 2") and _text(schirm, "Meldung").is_empty(),
-			"Nach dem Einsatz zeigt der Bildschirm das Erz der Basis, die Energie des Helden und den neuen Tag, ohne Schritt dazwischen")
+			and _text(schirm, "Kopf").contains("Tag 1 ") and _text(schirm, "Meldung").is_empty()
+			and _einsaetze(schirm).is_empty()
+			and _text(schirm, "HeldStatus") == "Der Einsatz dieses Tages ist vorbei, der Held steht am Thron.",
+			"Nach dem Einsatz zeigt der Bildschirm im selben Tag das Erz der Basis und die Energie des Helden, ohne weiteren Einsatz")
 
 	energie_held = welt.held.energie
 	_druecke(schirm, "MauerBauen")
@@ -2592,7 +2597,7 @@ func _teste_heldenbogen() -> void:
 			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: %s · Heldenstufe: 1" % verfuegbar
 			and _text(schirm, "HeldKosten") == "Nächste Stufe: %s Energie" % _zahl(welt.held.aufstiegskosten()),
 			"Knapp unter den Aufstiegskosten zeigen Basis und Heldenbogen das niedrigere Zehntel")
-	var spielwerte := SimWerte.new()
+	var spielwerte := SimWerte.fuer_spiel()
 	pruefe(_auf_zehnteln(spielwerte.kraft_kosten) and _auf_zehnteln(spielwerte.kraft_kostenanstieg),
 			"Die Aufstiegskosten liegen auf Zehnteln. Sonst passen Heldenbogen.energie_text() und die Kostenzeile "
 			+ "im Heldenbogen nicht mehr zur Regel der Welt und müssen angepasst werden")
@@ -2990,7 +2995,8 @@ func _texte(bereich: Node) -> PackedStringArray:
 	return texte
 
 
-## Ein Durchbruch bietet die Verteidigung an, ein Tod sperrt die Einsätze bis zum Ende der Regeneration.
+## Ein Durchbruch bietet die Verteidigung an. Nach einem Tod in der Hölle geht es am nächsten
+## Tag weiter, ein Tod am Durchbruch sperrt die Einsätze bis zum Ende der Regeneration.
 func _teste_einsatz_und_regeneration() -> void:
 	var welt: Welt = _neue_welt()
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
@@ -2999,20 +3005,56 @@ func _teste_einsatz_und_regeneration() -> void:
 	pruefe(_einsaetze(schirm) == PackedStringArray(["Abschnitt 2 verteidigen (Durchbruch, bis 2,0 Energie)", "Energie und Erz gewinnen (Hölle, Tiefe 1)"])
 			and _text(schirm, "Durchbruch1") == "Durchbruch offen noch 5 Tage",
 			"Ein offener Durchbruch steht im Bild und bietet den Verteidigungseinsatz an")
-	var energie_held: float = welt.held.energie * (1.0 - welt.werte.tod_energie_verlust)
+	var energie_held: float = welt.held.energie
 	var bleibt: float = 1.0 - welt.werte.tod_beute_verlust
 	welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("tod", 10.0, 6.0))
 	schirm.aktualisiere()
-	pruefe(_einsaetze(schirm).is_empty() and _text(schirm, "HeldStatus").contains("regeneriert noch 1 Tag"),
-			"Nach einem Tod zeigt der Bildschirm die Regeneration und keinen Einsatz")
+	pruefe(_einsaetze(schirm).is_empty()
+			and _text(schirm, "HeldStatus") == "Der Einsatz dieses Tages ist vorbei, der Held steht am Thron.",
+			"Nach einem Tod in der Hölle zeigt der Bildschirm den offenen Tag ohne Regeneration und ohne Einsatz")
 	pruefe(bleibt < 1.0 and _text(schirm, "Erz") == "Erz der Basis: %s" % _zahl(6.0 * bleibt)
 			and _text(schirm, "EnergieHeld").begins_with("Eigene Energie des Helden: %s " % _zahl(energie_held + 10.0 * bleibt)),
 			"Von der getragenen Beute zeigt der Bildschirm je Währung den Teil, der ankam")
 	var tag: int = welt.tag
 	_druecke(schirm, "TagBeenden")
-	pruefe(welt.tag == tag + 1 and welt.held.regeneration == 0 and welt.statistik["tage_regeneration"] == 1
+	pruefe(welt.tag == tag + 1 and welt.statistik["tage_regeneration"] == 0
+			and _einsaetze(schirm).size() == 2 and _text(schirm, "HeldStatus").contains("bereit"),
+			"Nach dem Tod in der Hölle stehen schon am nächsten Tag wieder Einsätze zur Wahl")
+	welt.fuehre_aus(Option.new("verteidigen", 1), Welt.Ausgang.new("tod"))
+	schirm.aktualisiere()
+	pruefe(_einsaetze(schirm).is_empty() and _text(schirm, "HeldStatus")
+			== "Der Einsatz dieses Tages ist vorbei, der Held steht am Thron. Nach dem Tageswechsel regeneriert er 1 Tag.",
+			"Nach einem Tod am Durchbruch kündigt der Bildschirm die Regeneration an")
+	_druecke(schirm, "TagBeenden")
+	pruefe(welt.tag == tag + 2 and _einsaetze(schirm).is_empty() and _text(schirm, "HeldStatus").contains("regeneriert noch 1 Tag"),
+			"Nach dem Tageswechsel regeneriert der Held, Einsätze gibt es keine")
+	_druecke(schirm, "TagBeenden")
+	pruefe(welt.tag == tag + 3 and welt.held.regeneration == 0 and welt.statistik["tage_regeneration"] == 1
 			and not _einsaetze(schirm).is_empty() and _text(schirm, "HeldStatus").contains("bereit"),
 			"„Tag beenden“ lässt den Tag der Regeneration ablaufen, danach stehen wieder Einsätze zur Wahl")
+
+
+## Nach einer Verteidigung zeigt der offene Tag denselben Kampfbericht und dieselben Prognosen
+## wie vor dem Einsatz. Erst „Tag beenden“ ändert sie.
+func _teste_offener_tag_nach_verteidigung() -> void:
+	for art: String in ["erfolg", "tod"]:
+		var welt: Welt = _neue_welt()
+		welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+		var schirm: StrategieTeil = await _neuer_schirm(welt)
+		_druecke(schirm, "TagBeenden")
+		var bild: Callable = func() -> PackedStringArray:
+			return PackedStringArray([_text(schirm, "Kampfbericht"), _text(schirm, "Prognose0"), _text(schirm, "Prognose1"),
+					_text(schirm, "Prognose2"), _text(schirm, "Durchbruch1"), _text(schirm, "Kopf")])
+		var vorher: PackedStringArray = bild.call()
+		var fehler: String = welt.fuehre_aus(Option.new("verteidigen", 1), Welt.Ausgang.new(art, 1.0))
+		schirm.aktualisiere()
+		pruefe(fehler.is_empty() and vorher[0].contains("Tag 1 · ") and bild.call() == vorher,
+				"Nach der Verteidigung (%s) bleiben Kampfbericht, Prognosen und Durchbruch im Bild unverändert" % art)
+		_druecke(schirm, "TagBeenden")
+		pruefe(_text(schirm, "Kampfbericht") != vorher[0] and _text(schirm, "Kopf") != vorher[5]
+				and (welt.front.abschnitte[1].durchbruch_tage == 0 if art == "erfolg"
+						else _text(schirm, "Durchbruch1") == "Durchbruch offen noch 3 Tage"),
+				"Danach zeigt „Tag beenden“ den neuen Bericht und den Durchbruch nach dem Ausgang (%s)" % art)
 
 
 ## Nach dem Ende der Welt gilt keine Handlung mehr.

@@ -105,6 +105,12 @@ func _lauf() -> void:
 	_teste_spielstand_abbruch_am_thron()
 	_teste_spielstand_nebendatei()
 	_teste_spielstand_fehler()
+	_teste_kern_offener_tag()
+	_teste_kern_verteidigung()
+	_teste_kern_laden()
+	_teste_kern_abbruch()
+	_teste_kern_tod_in_der_hoelle()
+	_teste_kern_aufruf()
 	_teste_aufruf()
 
 
@@ -5151,6 +5157,7 @@ func _abdruck(welt: Welt) -> Array:
 			welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.rucksack.duplicate(true),
 			welt.held.plaetze.duplicate(true), welt.held.regeneration, welt.held.tode, welt.held.taten,
 			welt.kirche.reserve, welt.fuerst.budget, welt.front.durchbrueche]
+	bild.append_array([welt.tag_offen, welt.verteidigt_ziel, welt.verteidigt_ausgang, welt.verteidigt_staerke])
 	bild.append_array([welt.erz_ertrag, welt.erz_bau, welt.erz_reparatur, welt.erz_reiter])
 	bild.append(welt.front.stuerme.duplicate())
 	bild.append_array([welt.front.legendenfunde, welt.front.schutzeinsaetze, Spielstand._felder(welt.front.legende, Spielstand.FELDER_LEGENDE)])
@@ -5337,6 +5344,225 @@ func _teste_setze() -> void:
 	pruefe(werte.setze("gegenstand_reihen_je_guete=1,gegenstand_guete_je_tiefe=0,gegenstand_reihe=0/0/0/0,"
 			+ "gegenstand_chance=0/1/0/1,ausruestung_kraft_je_punkt=0").is_empty(),
 			"Die Grenzen für Reihen, Güte, Fundchance und Kraft je Punkt sind zulässig")
+
+
+## Eine Welt ohne Bot mit den Werten des Spiels, also mit den Regeln des Kerns.
+func _kernwelt(seed_wert: int = 3) -> Welt:
+	return Welt.new(SimWerte.fuer_spiel(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+
+
+## Happy Path und Fehlerfall des Kerns: Die Beute ist vor der Front da, im offenen Tag lässt
+## sie sich ausgeben, ein zweiter Einsatz wird abgelehnt, und „Tag beenden“ lässt genau einen Tag vergehen.
+func _teste_kern_offener_tag() -> void:
+	var welt: Welt = _kernwelt()
+	var hoelle := Option.new("energie", -1, 1)
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = 11
+	var funde: Array[Dictionary] = [Gegenstand.erzeuge(welt.werte, zufall, 1, 0)]
+	var energie: float = welt.held.energie
+	var kosten: float = welt.held.aufstiegskosten()
+	var front: Dictionary = Spielstand._daten(welt, null)["front"]
+	var lagebilder: Array[PackedFloat32Array] = welt._lagebilder.duplicate(true)
+	var gilt: bool = welt.fuehre_aus(hoelle, Welt.Ausgang.new("erfolg", kosten + 5.0, 7.0, funde)).is_empty()
+	pruefe(gilt and welt.tag == 0 and welt.tag_offen and welt.erz == 7.0
+			and is_equal_approx(welt.held.energie, energie + kosten + 5.0) and welt.held.rucksack.size() == 1
+			and Spielstand._daten(welt, null)["front"] == front and welt._lagebilder == lagebilder,
+			"Kern: Nach dem Einsatz ist die Beute da, der Tag ist offen und die Front hat nicht gerechnet")
+	pruefe(welt.steige_auf().is_empty() and welt.lege_an(0).is_empty() and welt.held.kraft == 1
+			and is_equal_approx(welt.held.energie, energie + 5.0) and welt.held.rucksack.is_empty(),
+			"Kern: Im offenen Tag lassen sich eine Stufe kaufen und ein Gegenstand anlegen")
+	pruefe(welt.optionen_held().is_empty()
+			and _abgelehnt(welt, func() -> String: return welt.fuehre_aus(hoelle, Welt.Ausgang.new("erfolg", 5.0)))
+			and welt.fuehre_aus(hoelle, Welt.Ausgang.new("erfolg", 5.0)).contains("Der Einsatz dieses Tages ist vorbei"),
+			"Kern: Ein zweiter Einsatz am selben Tag wird mit Meldung abgelehnt und ändert nichts")
+	gilt = welt.beende_tag().is_empty()
+	pruefe(gilt and welt.tag == 1 and not welt.tag_offen and welt.verlauf_linien.size() == 1
+			and welt.statistik["energie"] == 1 and welt.statistik["tage_warten"] == 0
+			and welt.statistik["tage_regeneration"] == 0 and not welt.optionen_held().is_empty(),
+			"Kern: „Tag beenden“ lässt genau einen Spieltag vergehen, ohne Wartetag, dann gibt es wieder Einsätze")
+	pruefe(welt.uebergangskosten(1) == 0.0 and welt.uebergangskosten(2) == 0.0 and welt.uebergangskosten(3) == 0.0,
+			"Kern: Der Weg kostet in keiner Tiefe Energie")
+
+
+## Eine gehaltene Verteidigung bringt die Energie sofort und schließt den Durchbruch erst mit dem
+## Tageswechsel. Der Kampfbericht des Morgens bleibt bis dahin stehen.
+func _teste_kern_verteidigung() -> void:
+	for art: String in ["erfolg", "tod"]:
+		var welt: Welt = _kernwelt()
+		var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
+		welt.front.oeffne_durchbruch(abschnitt)
+		welt.beende_tag()
+		var bericht: Array[Dictionary] = welt.bericht.duplicate(true)
+		var tage: int = abschnitt.durchbruch_tage
+		var energie: float = welt.held.energie
+		var gilt: bool = welt.fuehre_aus(Option.new("verteidigen", 1), Welt.Ausgang.new(art, 1.0)).is_empty()
+		var bleibt: float = energie + 1.0 if art == "erfolg" else energie * (1.0 - welt.werte.tod_energie_verlust) + 1.0 - welt.werte.tod_beute_verlust
+		pruefe(gilt and welt.tag == 1 and welt.tag_offen and is_equal_approx(welt.held.energie, bleibt)
+				and abschnitt.durchbruch_tage == tage and tage > 0 and welt.statistik["durchbrueche_geschlossen"] == 0
+				and not bericht.is_empty() and welt.bericht == bericht and welt.held.regeneration == 0,
+				"Kern: Nach der Verteidigung (%s) ist die Energie verbucht, Durchbruch und Bericht sind unverändert" % art)
+		welt.beende_tag()
+		if art == "erfolg":
+			pruefe(welt.tag == 2 and abschnitt.durchbruch_tage == 0 and welt.statistik["durchbrueche_geschlossen"] == 1
+					and not welt.optionen_held().is_empty(), "Kern: „Tag beenden“ schließt den verteidigten Durchbruch")
+			continue
+		pruefe(welt.tag == 2 and abschnitt.durchbruch_tage == tage - 1 and welt.held.regeneration == 1 and welt.optionen_held().is_empty(),
+				"Kern: Nach dem Tod am Durchbruch beginnt die Regeneration mit dem ersten Tageswechsel")
+		welt.beende_tag()
+		pruefe(welt.tag == 3 and welt.held.regeneration == 0 and welt.statistik["tage_regeneration"] == 1
+				and not welt.optionen_held().is_empty(), "Kern: Nach dem zweiten Tageswechsel gibt es wieder Einsätze")
+	# Geschwächt hielte der Held den Thron hier fast nie, ungeschwächt fast immer.
+	var gehalten: int = 0
+	for seed_wert in range(1, 21):
+		var welt: Welt = _kernwelt(seed_wert)
+		welt.werte.endkampf_geschwaecht = 0.0
+		welt.profil.endkampf = 1.0
+		welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+		welt.front.abschnitte[0].linie = welt.werte.linien_je_abschnitt - 1
+		welt.front.abschnitte[0].zustand = 0.01
+		welt.fuehre_aus(Option.new("verteidigen", 1), Welt.Ausgang.new("tod"))
+		welt.beende_tag()
+		if welt.statistik["endkaempfe"] == 1 and welt.ende.is_empty() and welt.held.regeneration == 1:
+			gehalten += 1
+	pruefe(gehalten >= 15, "Kern: Nach einem Tod am Durchbruch kämpft der Held am Thron ohne den Abschlag der Regeneration (%d von 20 gehalten)" % gehalten)
+
+
+## Ein Stand im offenen Tag lädt offen und ohne Einsatz. Danach läuft die Welt wie ohne Laden.
+func _teste_kern_laden() -> void:
+	var pfad: String = _spielstand_pfad("kern")
+	for fall: Array in [["energie", "erfolg"], ["energie", "tod"], ["verteidigen", "erfolg"], ["verteidigen", "tod"]]:
+		var welt: Welt = _kernwelt(5)
+		welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+		var option := Option.new(fall[0], 1 if fall[0] == "verteidigen" else -1, 1 if fall[0] == "energie" else 0)
+		for angeboten in welt.optionen_held():
+			if angeboten.art == fall[0] and (angeboten.art == "verteidigen" or angeboten.tiefe == 1):
+				option = angeboten
+		var gilt: bool = welt.fuehre_aus(option, Welt.Ausgang.new(fall[1], 1.0)).is_empty()
+		var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+		gilt = gilt and geladen != null and geladen.tag_offen and geladen.optionen_held().is_empty() and _abdruck(geladen) == _abdruck(welt)
+		pruefe(gilt, "Kern: Der offene Tag nach %s (%s) lädt offen und ohne Einsatz im Angebot" % fall)
+		if not gilt:
+			continue
+		for i in 8:
+			welt.beende_tag()
+			geladen.beende_tag()
+			gilt = gilt and _abdruck(geladen) == _abdruck(welt) and geladen.bericht == welt.bericht
+		pruefe(gilt and welt.tag == 8, "Kern: Danach entwickelt sich die geladene Welt wie die ohne Laden (%s, %s)" % fall)
+	_entferne(pfad)
+
+
+## Ein Einsatz, in dem das Spiel endet, zählt genau einmal als Tod ohne Beute. Ungültige
+## Einsätze und Felder des offenen Tags lehnt das Laden mit Meldung ab.
+func _teste_kern_abbruch() -> void:
+	var pfad: String = _spielstand_pfad("kern_abbruch")
+	var welt: Welt = _kernwelt()
+	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+	var energie: float = welt.held.energie
+	var gesichert: bool = Spielstand.speichere(welt, pfad, Option.new("energie", -1, 1)).is_empty()
+	var geladen: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.fuer_spiel())
+	pruefe(gesichert and geladen.fehler.is_empty() and geladen.welt != null and geladen.abgebrochen != null and geladen.abbruch_als_tod
+			and geladen.welt.held.tode == 1 and geladen.welt.statistik["energie"] == 1 and geladen.welt.held.energie == energie
+			and geladen.welt.held.regeneration == 0 and geladen.welt.tag == 0 and geladen.welt.tag_offen
+			and geladen.welt.optionen_held().is_empty(),
+			"Kern: Der abgebrochene Einsatz zählt als Einsatz des Tages und als Tod ohne Beute, danach ist der Tag offen")
+	if geladen.welt != null:
+		var erneut: Welt = _gesichert_und_geladen(geladen.welt, pfad)
+		pruefe(erneut != null and erneut.held.tode == 1 and _abdruck(erneut) == _abdruck(geladen.welt),
+				"Kern: Nach dem nächsten Sichern und Laden zählt der Abbruch nicht noch einmal")
+	for option: Option in [Option.new("unbekannt", -1, 1), Option.new("verteidigen", 0), Option.new("verteidigen", 9), Option.new("energie", -1, 7)]:
+		gesichert = Spielstand.speichere(welt, pfad, option).is_empty()
+		geladen = Spielstand.lade(pfad, SimWerte.fuer_spiel())
+		pruefe(gesichert and geladen.welt == null and geladen.fehler.contains("lässt sich nicht verbuchen"),
+				"Kern: Das Laden lehnt den abgebrochenen Einsatz „%s“ (Ziel %d, Tiefe %d) mit Meldung ab" % [option.art, option.ziel, option.tiefe])
+	welt.fuehre_aus(Option.new("verteidigen", 1), Welt.Ausgang.new("erfolg"))
+	Spielstand.speichere(welt, pfad)
+	var echt: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+	for fall: Array in [["tag_offen", false, "Verteidigung ohne offenen Tag"], ["verteidigt_ziel", 9, "unbekannten Abschnitt"],
+			["verteidigt_ziel", 0, "ohne offenen Durchbruch"], ["verteidigt_ziel", -1, "ohne Abschnitt"],
+			["verteidigt_ausgang", "flucht", "Unbekannter Ausgang"], ["verteidigt_staerke", -1.0, "Ungültige Stärke"],
+			["verteidigt_staerke", NAN, "verteidigt_staerke"]]:
+		var daten: Dictionary = bytes_to_var(echt.slice(Spielstand.KENNUNG.length() + 8))
+		daten["welt"][fall[0]] = fall[1]
+		var datei := FileAccess.open(pfad, FileAccess.WRITE)
+		datei.store_buffer(_mit_spielstand_daten(echt, daten))
+		datei.close()
+		geladen = Spielstand.lade(pfad, SimWerte.fuer_spiel())
+		pruefe(geladen.welt == null and geladen.fehler.contains(fall[2]), "Kern: Der Spielstand mit %s = %s wird mit Meldung abgelehnt: %s" % [fall[0], fall[1], geladen.fehler.get_slice("\n", 0).right(110)])
+	var datei := FileAccess.open(pfad, FileAccess.WRITE)
+	datei.store_buffer(echt)
+	datei.close()
+	geladen = Spielstand.lade(pfad, SimWerte.new())
+	pruefe(geladen.welt == null and geladen.fehler.contains("ohne die Regeln des Kerns"), "Kern: Ohne den Schalter lädt kein offener Tag")
+	_entferne(pfad)
+
+
+## Ein Tod in der Hölle kostet im Mittel die Hälfte des Getragenen, auch bei einem einzelnen
+## Stück, aber keine eigene Energie und keine Regeneration.
+func _teste_kern_tod_in_der_hoelle() -> void:
+	const TODE: int = 1000
+	var welt: Welt = _kernwelt()
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = 11
+	var drei: Array[Dictionary] = []
+	for i in 3:
+		drei.append(Gegenstand.erzeuge(welt.werte, zufall, 1, 0))
+	var energie: float = welt.held.energie
+	var gilt: bool = true
+	var einzeln: int = 0
+	var von_dreien: int = 0
+	var befreite: int = 0
+	var offiziere: int = 0
+	var legenden: int = 0
+	for i in TODE:
+		var getragen: Array[Dictionary] = []
+		getragen.assign(drei if i % 2 == 0 else drei.slice(0, 1))
+		var ausgang := Welt.Ausgang.new("tod", 0.0, 0.0, getragen, 3, 1, SimWerte.LEGENDE)
+		gilt = gilt and welt.fuehre_aus(Option.new("energie", -1, 1), ausgang).is_empty()
+		if i % 2 == 0:
+			von_dreien += welt.held.rucksack.size()
+			gilt = gilt and welt.held.rucksack.size() in [1, 2]
+		else:
+			einzeln += welt.held.rucksack.size()
+		befreite += ausgang.befreite_angekommen
+		offiziere += 1 if ausgang.offizier_angekommen > 0 else 0
+		legenden += 0 if ausgang.legende_angekommen.is_empty() else 1
+		# Dieselbe Welt trägt den nächsten Tod, ihr Zufall läuft weiter.
+		welt.held.rucksack.clear()
+		welt.front.offiziere.clear()
+		welt.front.legende.ort = ""
+		welt.tag_offen = false
+	pruefe(gilt and welt.held.tode == TODE and welt.held.energie == energie and welt.held.regeneration == 0 and welt.tag == 0,
+			"Kern: %d Tode in der Hölle kosten keine eigene Energie und keine Regeneration" % TODE)
+	var anteile: Dictionary[String, float] = {"ein Gegenstand": einzeln / (TODE * 0.5), "drei Gegenstände": von_dreien / (TODE * 1.5),
+			"drei Befreite": befreite / (TODE * 3.0), "Offizier": offiziere / float(TODE), "Legende": legenden / float(TODE)}
+	for was in anteile:
+		pruefe(absf(anteile[was] - 0.5) < 0.07, "Kern: Im Mittel kommt nach einem Tod die Hälfte an (%s: %.3f)" % [was, anteile[was]])
+	welt.erz = 0.0
+	welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("tod", 4.0, 6.0))
+	pruefe(is_equal_approx(welt.held.energie, energie + 2.0) and is_equal_approx(welt.erz, 3.0),
+			"Kern: Von getragener Energie und getragenem Erz kommt die Hälfte an")
+
+
+## Der Bot kennt die Regeln des Kerns nicht: Nur „untaetig“ läuft, alles andere endet mit Code 2.
+func _teste_kern_aufruf() -> void:
+	var csv: String = "user://test_sim_%d_kern.csv" % OS.get_process_id()
+	var grund: Array = ["--welten", "3", "--profile", "mittel", "--stufen", "0", "--setze", "kern=true",
+			"--csv", ProjectSettings.globalize_path(csv)]
+	var ausgabe: Array = []
+	var code: int = OS.execute(OS.get_executable_path(), _aufruf(grund + ["--strategien", "untaetig"]), ausgabe, true)
+	var zeilen: PackedStringArray = FileAccess.get_file_as_string(csv).strip_edges().split("\n")
+	pruefe(code == 0 and zeilen.size() == 4, "Kern: sim/lauf.gd rechnet mit kern=true und untaetig alle Welten")
+	var spalte: int = zeilen[0].split(",").find("kraft")
+	var stufen: PackedStringArray = []
+	for nummer: int in range(1, zeilen.size()):
+		stufen.append(zeilen[nummer].split(",")[spalte])
+	pruefe(spalte >= 0 and ",".join(stufen) == "0,0,0",
+			"Kern: Der Lauf ohne Helden kauft mit kern=true keine Heldenstufe")
+	for zusatz: Array in [[], ["--strategien", "untaetig,hoelle"], ["--strategien", "untaetig", "--vergleich"]]:
+		ausgabe.clear()
+		code = OS.execute(OS.get_executable_path(), _aufruf(grund + zusatz), ausgabe, true)
+		pruefe(code == 2 and "kern=true" in "".join(ausgabe), "Kern: sim/lauf.gd lehnt %s mit Meldung und Code 2 ab" % [zusatz])
+	DirAccess.remove_absolute(csv)
 
 
 func _teste_aufruf() -> void:

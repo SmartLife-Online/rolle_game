@@ -91,7 +91,7 @@ func _ready() -> void:
 	if welt == null:
 		var seed_wert: int = randi()
 		print("Strategie-Teil gestartet, Welt mit Seed %d" % seed_wert)
-		welt = Welt.new(SimWerte.new(), seed_wert, PROFIL, Welt.OHNE_BOT, 0)
+		welt = Welt.new(SimWerte.fuer_spiel(), seed_wert, PROFIL, Welt.OHNE_BOT, 0)
 	_baue()
 	aktualisiere()
 
@@ -136,6 +136,10 @@ func aktualisiere() -> void:
 			_zahl(welt.rueckhalt), roundi(welt.werte.rueckhalt_schwelle)]
 	if not laeuft:
 		_held_status.text = "Die Welt ist beendet: %s." % ENDE_TEXTE.get(welt.ende, welt.ende)
+	elif welt.tag_offen:
+		_held_status.text = "Der Einsatz dieses Tages ist vorbei, der Held steht am Thron."
+		if welt.verteidigt_ausgang == "tod":
+			_held_status.text += " Nach dem Tageswechsel regeneriert er %s." % _tage(welt.werte.tod_regeneration[0])
 	elif welt.held.regeneration > 0:
 		_held_status.text = "Der Held regeneriert noch %s." % _tage(welt.held.regeneration)
 	else:

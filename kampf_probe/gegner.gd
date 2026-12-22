@@ -69,6 +69,8 @@ const SICHT_PUFFER: float = 0.5
 const VORAUS: float = 1.0
 const AUSWEICHWINKEL: Array[int] = [30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]
 var art: Art
+static var _balkentafeln: Dictionary[Vector2, QuadMesh] = {}
+static var _kugelflaeche: QuadMesh
 var werte: KampfWerte
 var probe: KampfProbe
 var zustand: Zustand = Zustand.ERSCHEINEN
@@ -242,7 +244,7 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 func _ready() -> void:
 	_baue_lebensbalken()
 	if figur is BrecherAnimation:
-		(figur as BrecherAnimation).richte_ein(werte.brecher_tempo)
+		(figur as BrecherAnimation).richte_ein(self)
 	if figur is GlutwaechterAnimation:
 		(figur as GlutwaechterAnimation).richte_ein(self)
 	if _imp_haut != null:
@@ -300,8 +302,10 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 			exemplar.knoten.free()
 		return imp
 	if gegner_art == Art.HEXER:
+		var bibliotheken := kampf_werte.held_bibliotheken.duplicate()
+		bibliotheken["hexen"] = kampf_werte.hexer_bibliothek
 		var hexer: Figur = Figur.laden(kampf_werte.hexer_figur, kampf_werte.hexer_figur_groesse, rollen,
-				kampf_werte.hexer_clips, kampf_werte.hexer_clip_tempo, kampf_werte.held_bibliotheken,
+				kampf_werte.hexer_clips, kampf_werte.hexer_clip_tempo, bibliotheken,
 				kampf_werte.gegner_ueberblenden, kampf_werte.hexer_rollen_ueberblenden, kampf_werte.hexer_rollen_weiterspielen,
 				true, "des Hexers", "Jeder Hexer bleibt aus Grundformen.", "hexer")
 		if hexer != null:
@@ -322,9 +326,12 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 	var tempo := kampf_werte.glutwaechter_clip_tempo if elite else kampf_werte.brecher_clip_tempo
 	var blenden := kampf_werte.glutwaechter_rollen_ueberblenden if elite else kampf_werte.brecher_rollen_ueberblenden
 	var sammlungen := kampf_werte.held_bibliotheken.duplicate()
-	if not elite:
+	if elite:
+		sammlungen["glut"] = kampf_werte.glutwaechter_bibliothek
+	else:
 		sammlungen["brecher"] = kampf_werte.brecher_bibliothek
 		sammlungen["wechsel"] = kampf_werte.brecher_wechsel_bibliothek
+		sammlungen["basalt"] = kampf_werte.brecher_schlag_bibliothek
 	var brecher: Figur = Figur.laden(pfad, groesse, rollen,
 			clips, tempo, sammlungen,
 			kampf_werte.gegner_ueberblenden, blenden, kampf_werte.brecher_rollen_weiterspielen,
@@ -487,7 +494,8 @@ func _physics_process(delta: float) -> void:
 		_erscheinen_marke.set_instance_shader_parameter(&"fortschritt", anteil)
 		if not _eintritt and anteil > 0.41:
 			_eintritt = true
-			Daemonenspur.neu(probe, position + Vector3.UP * 0.08, 0.57).eintritt(_ritual, false)
+			probe.geraeusche.akzent("eintritt", position)
+			Daemonenspur.neu(probe, position + Vector3.UP * 0.08, 0.57).eintritt(_ritual)
 		if _zeit >= werte.erscheinen_ankuendigung:
 			_erscheinen()
 		_spiele_rolle()
@@ -534,7 +542,9 @@ func _physics_process(delta: float) -> void:
 		_vorbeilaufziel = Vector3.INF
 	velocity = bewegung + _rueckstoss
 	_rueckstoss = _rueckstoss.lerp(Vector3.ZERO, minf(1.0, 8.0 * delta))
+	var vorher := position.x
 	move_and_slide()
+	probe.nach_bewegung(vorher, position.x)
 	var tempo: Vector3 = get_real_velocity()
 	_laeuft = Vector2(tempo.x, tempo.z).length() > LAUFANIMATION_MIN_TEMPO
 	# Ein zurückgeschobener Brecher macht dabei keinen Schritt zum Helden.
@@ -550,6 +560,13 @@ func _physics_process(delta: float) -> void:
 
 func _spiele_rolle() -> void:
 	if figur != null:
+		# Ein beendeter Clip war zu Taktbeginn nicht in der Verarbeitung.
+		# Auch in der späteren Gruppe beginnt sein Nachfolger erst im Folgetakt.
+		if figur.knoten.process_thread_group == Node.PROCESS_THREAD_GROUP_SUB_THREAD:
+			if not figur.animation.is_playing():
+				figur.animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			elif figur.animation.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL:
+				figur.animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 		figur.spiele(rolle())
 		_reaktion.ausklingen()
 
@@ -858,17 +875,21 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 
 func _abstand_zu_anderen(eng: bool) -> Vector3:
 	var weg := Vector3.ZERO
-	for anderer: Gegner in probe.gegner:
-		if anderer == self or not anderer.ist_aktiv():
+	var ort := position
+	var abstandswert := werte.gegner_abstand
+	for anderer: Gegner in probe.nachbarn(ort.x):
+		if anderer == self:
 			continue
-		var abstand_vektor: Vector3 = position - anderer.position
-		abstand_vektor.y = 0.0
-		var abstand: float = abstand_vektor.length()
 		var koerperabstand: float = radius + anderer.radius
-		var puffer: float = werte.gegner_abstand
+		var puffer: float = abstandswert
 		if eng:
 			puffer += anderer.radius
 		var mindestabstand: float = koerperabstand + puffer
+		var abstand_vektor := ort - anderer.position
+		abstand_vektor.y = 0.0
+		if abstand_vektor.length_squared() > mindestabstand * mindestabstand or not anderer.ist_aktiv():
+			continue
+		var abstand := abstand_vektor.length()
 		if abstand > 0.01 and abstand < mindestabstand:
 			# Vor einer Engstelle machen kleine Gegner dem breiteren Körper
 			# früher Platz. An der Körperoberfläche wirkt die volle Trennung.
@@ -885,7 +906,8 @@ func _ankuendigen_beginnen(richtung: Vector3) -> void:
 	_anzeige.visible = true
 	_warnstufe = 0
 	_ankuendigen_fortsetzen()
-	probe.geraeusche.spiele("ankuendigung", 1.45 if art == Art.IMP else 0.7)
+	probe.geraeusche.spiele("ankuendigung", 1.45 if art == Art.IMP else 0.7, 0.0,
+			"sprungwarnung" if art == Art.IMP else ("brecher_warnung" if art == Art.BRECHER else "waechter_warnung"), position)
 
 
 func trenne_warnungen() -> bool:
@@ -919,7 +941,7 @@ func _ankuendigen_fortsetzen() -> void:
 		zustand = Zustand.ANGRIFF
 		_gesprungen = 0.0
 		_held_getroffen = false
-		probe.geraeusche.spiele("schlag", 1.35)
+		probe.geraeusche.spiele("schlag", 1.35, 0.0, "absprung", position)
 	else:
 		_bodenschlag()
 
@@ -940,6 +962,7 @@ func _sprung_fortsetzen(delta: float, held: Held) -> Vector3:
 	# Ende nach voller Weite oder wenn eine Wand oder ein Körper bremst.
 	var gebremst: bool = _zeit > 0.05 and get_real_velocity().length() < werte.imp_sprung_tempo * 0.3
 	if _gesprungen >= werte.imp_sprung_weite or gebremst:
+		probe.geraeusche.akzent("landung", position)
 		zustand = Zustand.ERHOLEN
 		_zeit = 0.0
 		return Vector3.ZERO
@@ -978,6 +1001,8 @@ func _hieb_fortsetzen(held: Held) -> void:
 		_hieb_geprueft = true
 		if art == Art.HEXER:
 			probe.geraeusche.spiele("hexer_hieb")
+		elif art == Art.BRECHER or art == Art.GLUTWAECHTER:
+			probe.geraeusche.akzent("brecher_hieb" if art == Art.BRECHER else "waechter_hieb", position)
 		if im_bogen:
 			held.nimm_nahkampftreffer(self, _hieb_schaden * werte.held_hieb_schaden_faktor, _hieb_rueckstoss)
 			if zustand == Zustand.TAUMELN:
@@ -1010,7 +1035,8 @@ func _bodenschlag() -> void:
 	Daemonenspur.neu(probe, mitte, 0.94).einschlag(art == Art.GLUTWAECHTER,
 			werte.brecher_schlag_radius, faeuste, _anzeige.global_basis)
 	probe.wackeln(werte.wackeln_bodenschlag)
-	probe.geraeusche.spiele("schwer", 0.55, 2.0)
+	probe.geraeusche.spiele("schwer", 0.55, 2.0,
+			"brecher_schlag" if art == Art.BRECHER else "waechter_schlag", mitte)
 	zustand = Zustand.ERHOLEN
 
 
@@ -1021,26 +1047,33 @@ func _erscheinen() -> void:
 	_figur.visible = true
 	_erscheinen_marke.visible = false
 	if _eintritt:
-		Daemonenspur.neu(probe, position + Vector3.UP * 0.08, 0.59).eintritt(_ritual, true)
+		Daemonenspur.neu(probe, position + Vector3.UP * 0.08, 0.59).eintritt(_ritual, _erscheinen_marke)
 	_setze_kollision(true)
 
 
 func _sterben() -> void:
 	zustand = Zustand.TOT
+	if figur is ImpAnimation or figur is HexerAnimation:
+		# Bei Imp und Hexer erzeugt der Mischer selbst die abgelösten
+		# Effekte im Raum. Der Rückruf läuft deshalb im Hauptthread.
+		figur.knoten.process_thread_group = Node.PROCESS_THREAD_GROUP_INHERIT
+		figur.animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 	_zeit = 0.0
 	_anzeige_aus()
 	if art == Art.HEXER:
 		probe.geraeusche.spiele("hexer_tod")
 	elif art == Art.IMP:
 		probe.geraeusche.spiele("imp_tod")
+	elif art == Art.BRECHER:
+		probe.geraeusche.akzent("kniefall", position)
+	elif art == Art.GLUTWAECHTER:
+		probe.geraeusche.akzent("waechter_tod", position)
 	_balken.visible = false
 	_setze_kollision(false)
 	if figur is GlutwaechterAnimation:
 		(figur as GlutwaechterAnimation).fallpose_merken()
 	elif figur is BrecherAnimation:
-		# Beim Plattenbruch folgen schwere Stücke und austretende Energie
-		# aus den Gelenken. Die feinen Brustsplitter gibt es in beiden Varianten.
-		_zerfallen = not BrecherAnimation.PLATTENBRUCH
+		# Die Brustsplitter gehen den schweren Platten aus den Gelenken voraus.
 		var glut := preload("res://kampf_probe/brecher_splitter.gd").new()
 		Daemonenspur.neu(probe, position - global_basis.z * 0.35, 0.74).add_child(glut)
 	elif figur != null:
@@ -1081,6 +1114,7 @@ func _zerfall_ausloesen(t: float) -> void:
 		var quellen: Array[Vector3] = [_gelenk("Chest"), _gelenk("Hips"), _gelenk("LeftHand"),
 				_gelenk("RightHand"), _gelenk("Head")]
 		if art == Art.BRECHER:
+			probe.geraeusche.akzent("zerfall", position)
 			quellen.append(_gelenk("LeftUpperArm"))
 			quellen.append(_gelenk("RightUpperArm"))
 		Daemonenspur.neu(probe, quellen[0], 0.97).zerfallen(art, quellen)
@@ -1209,6 +1243,10 @@ func _baue_figur() -> void:
 				figur = vorlage.erzeuge(GlutwaechterAnimation.new())
 		# Die Figur blickt nach +Z, der Gegner nach -Z.
 		figur.knoten.rotation_degrees.y = 180.0
+		# Zuerst Bewegung und Treffer aller Gegner im Hauptthread, danach
+		# die unabhängigen Skelettposen desselben Physiktakts parallel.
+		figur.knoten.process_thread_group_order = 1
+		figur.knoten.process_thread_group = Node.PROCESS_THREAD_GROUP_SUB_THREAD
 		_figur.add_child(figur.knoten)
 		if art == Art.IMP:
 			# Ein fehlendes Netz ist schon gemeldet (lade_figur()).
@@ -1306,15 +1344,20 @@ func _setze_armglut(anteil: float) -> void:
 func _baue_zauber_effekt() -> void:
 	_zauber_effekt = Node3D.new()
 	_zauber_effekt.top_level = true
-	add_child(_zauber_effekt)
+	# Die Hand führt den Effekt nach dem Mischen in ihrer eigenen Gruppe.
+	if figur != null:
+		figur.knoten.add_child(_zauber_effekt)
+	else:
+		add_child(_zauber_effekt)
 	# Der Shader zeichnet den Kern mittig und lässt Platz für die Flammen.
-	var feuer := ShaderMaterial.new()
-	feuer.shader = FEUERKUGEL
-	var flaeche := QuadMesh.new()
-	flaeche.size = Vector2.ONE * (6.0 * KUGEL_RADIUS)
+	if _kugelflaeche == null:
+		var feuer := ShaderMaterial.new()
+		feuer.shader = FEUERKUGEL
+		_kugelflaeche = QuadMesh.new()
+		_kugelflaeche.size = Vector2.ONE * (6.0 * KUGEL_RADIUS)
+		_kugelflaeche.material = feuer
 	_zauberkugel = MeshInstance3D.new()
-	_zauberkugel.mesh = flaeche
-	_zauberkugel.material_override = feuer
+	_zauberkugel.mesh = _kugelflaeche
 	_zauberkugel.extra_cull_margin = KUGEL_RADIUS * 3.0
 	_zauberkugel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_zauber_effekt.add_child(_zauberkugel)
@@ -1381,13 +1424,18 @@ func _baue_grundformen() -> void:
 
 func _baue_lebensbalken() -> void:
 	_balken = MeshInstance3D.new()
-	var tafel := QuadMesh.new()
-	tafel.size = Vector2(2.28 if art == Art.GLUTWAECHTER else (1.89 if art == Art.BRECHER else 1.43), 0.205)
-	var anzeige := ShaderMaterial.new()
-	anzeige.shader = preload("res://kampf_probe/lebenssaum.gdshader")
-	anzeige.render_priority = 4
-	_balken.mesh = tafel
-	_balken.material_override = anzeige
+	# Die Füllung ist ein Instanzparameter. Gleiche Balken teilen sich das Netz.
+	var breite := 2.6 if art == Art.GLUTWAECHTER else (1.89 if art == Art.BRECHER else 1.43)
+	var groesse := Vector2(breite, 0.31 if art == Art.GLUTWAECHTER else 0.205)
+	if not _balkentafeln.has(groesse):
+		var tafel := QuadMesh.new()
+		tafel.size = groesse
+		var anzeige := ShaderMaterial.new()
+		anzeige.shader = preload("res://kampf_probe/lebenssaum.gdshader")
+		anzeige.render_priority = 4
+		tafel.material = anzeige
+		_balkentafeln[groesse] = tafel
+	_balken.mesh = _balkentafeln[groesse]
 	_balken.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_balken.top_level = true
 	add_child(_balken)

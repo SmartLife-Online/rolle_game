@@ -51,6 +51,7 @@ func _ready() -> void:
 	var leit: String = Front.leitrolle(halte_mischung)
 	if halte_mischung[leit] * SimWerte.KERNROLLEN.size() > 1.0 + STUECK_TOLERANZ:
 		_verstaerkt = "Mehr %s als sonst" % StrategieTeil.DAEMONEN_NAMEN[leit]
+	_bereite_gegner_vor([Gegner.Art.IMP, Gegner.Art.BRECHER, Gegner.Art.HEXER])
 	_beginne_halten(werte.verteidigung_dauer)
 	zeige_meldung("Durchbruch in Abschnitt %d" % (option.ziel + 1), 1.5)
 
@@ -166,21 +167,16 @@ func _held_gestorben() -> void:
 	_schliesse_ab("tod")
 
 
-## Meldet den Ausgang der Welt mit der gewonnenen Energie. Ob sich der
-## Durchbruch schließt, wie viel Energie nach einem Tod ankommt und wie lange
-## der Held regeneriert, rechnet die Welt.
+## Meldet den Ausgang der Welt mit der gewonnenen Energie. Wie viel davon nach
+## einem Tod ankommt, rechnet die Welt sofort. Front, Durchbruch und
+## Regeneration folgen erst mit dem Tageswechsel, das Ergebnis nennt deshalb nur,
+## was schon feststeht.
 func _schliesse_ab(art: String) -> void:
 	if ausgang != null:
 		return
 	if _salve != null:
 		_salve.beenden()
 	_beende_halten()
-	var abschnitt: Front.Abschnitt = welt.front.abschnitte[option.ziel]
-	var nummer: int = abschnitt.nummer + 1
-	var linie_vorher: int = abschnitt.linie
-	var durchbruch_tage_vorher: int = abschnitt.durchbruch_tage
-	var endkaempfe_vorher: int = welt.statistik["endkaempfe"]
-	var geschlossene_durchbrueche_vorher: int = welt.statistik["durchbrueche_geschlossen"]
 	ausgang = Welt.Ausgang.new(art, energie())
 	fehler = welt.fuehre_aus(option, ausgang)
 	var meldung: String = "Punkt gehalten" if art == "erfolg" else "Gefallen am Durchbruch"
@@ -189,29 +185,9 @@ func _schliesse_ab(art: String) -> void:
 		meldung = "Ausgang abgelehnt"
 		push_error("Die Welt nimmt den Ausgang des Einsatzes %s nicht an: %s" % [option, fehler])
 		zeilen.append("Die Welt nimmt den Ausgang nicht an: %s" % fehler)
-	elif not welt.ende.is_empty():
-		meldung = "Die Welt ist beendet"
-		zeilen.append("Weltende: %s." % StrategieTeil.ENDE_TEXTE.get(welt.ende, welt.ende))
 	else:
-		var endkampf_gewonnen: bool = welt.statistik["endkaempfe"] > endkaempfe_vorher
-		var durchbruch_geschlossen: bool = welt.statistik["durchbrueche_geschlossen"] > geschlossene_durchbrueche_vorher
-		var linie_gefallen: bool = abschnitt.linie != linie_vorher
-		if endkampf_gewonnen:
-			zeilen.append("Die Front hat die Basis erreicht. Der Thron ist gehalten.")
-		elif linie_gefallen and art == "erfolg":
-			meldung = "Linie gefallen"
-		elif durchbruch_geschlossen:
-			meldung = "Durchbruch geschlossen"
-		if durchbruch_geschlossen:
-			zeilen.append("Der Durchbruch in Abschnitt %d ist geschlossen." % nummer)
-		elif abschnitt.durchbruch_tage > 0:
-			zeilen.append("Der Durchbruch in Abschnitt %d bleibt offen, noch %s." % [nummer, _tage(abschnitt.durchbruch_tage)])
-		elif linie_gefallen and (not endkampf_gewonnen or durchbruch_tage_vorher != 1):
-			zeilen.append("Linie %d von Abschnitt %d ist heute gefallen, der Durchbruch mit ihr." % [linie_vorher + 1, nummer])
-		elif endkampf_gewonnen and durchbruch_tage_vorher != 1:
-			zeilen.append("Die letzte Linie von Abschnitt %d ist heute gefallen, der Durchbruch mit ihr." % nummer)
-		else:
-			zeilen.append("Der Durchbruch in Abschnitt %d endet heute von selbst." % nummer)
+		zeilen.append(("Der Durchbruch in Abschnitt %d schließt mit dem Tageswechsel." if art == "erfolg"
+				else "Der Durchbruch in Abschnitt %d ist nicht geschlossen.") % (option.ziel + 1))
 		# Energie, die im Bild als 0,0 stünde, bekommt keine Zeile.
 		var nennenswert: bool = _zahl(ausgang.energie) != _zahl(0.0)
 		if nennenswert and ausgang.energie_angekommen < ausgang.energie:
@@ -219,8 +195,8 @@ func _schliesse_ab(art: String) -> void:
 					_zahl(ausgang.energie_angekommen), roundi(100.0 * welt.werte.tod_beute_verlust)])
 		elif nennenswert:
 			zeilen.append("Der Held gewinnt %s Energie." % _zahl(ausgang.energie))
-	if welt.ende.is_empty() and welt.held.regeneration > 0:
-		zeilen.append("Der Held regeneriert %s." % _tage(welt.held.regeneration))
+		if art == "tod":
+			zeilen.append("Der Held regeneriert nach dem Tageswechsel %s." % _tage(welt.werte.tod_regeneration[0]))
 	if _eigene_welt:
 		zeilen.append("R: neuer Einsatz")
 	zeige_meldung(meldung, INF)

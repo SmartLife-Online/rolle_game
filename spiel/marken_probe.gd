@@ -13,7 +13,7 @@ func _ready() -> void:
 
 
 func _zeige(ausbau: bool) -> void:
-	var welt := Welt.new(SimWerte.new(), SEED, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
+	var welt := Welt.new(SimWerte.fuer_spiel(), SEED, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
 	var front: Front = welt.front
 	var beginn: int = front.abschnitte.size() if ausbau else 0
 	for abschnitt in front.abschnitte:

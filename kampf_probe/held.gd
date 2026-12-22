@@ -236,6 +236,7 @@ func _lade_figur() -> Node3D:
 	else:
 		_exemplar = vorlage.erzeuge()
 	animation = _exemplar.animation
+	_exemplar.richte_faerbung_ein()
 	_material = _exemplar.faerbung
 	var geladen: Node3D = _exemplar.knoten
 	# Die Figur blickt nach +Z, der Held nach -Z. Danach dreht _drehe_figur() sie.
@@ -454,6 +455,16 @@ func kann_parieren() -> bool:
 	return zustand == Zustand.BLOCKEN and _parade_offen and _zeit < werte.parade_fenster
 
 
+## Rest der Sperre nach dem Stoß in Sekunden.
+func stoss_rest() -> float:
+	return _stoss_wartet
+
+
+## Rest des Fensters für den Konter, von 1 bis 0.
+func konter_anteil() -> float:
+	return _konter_rest / werte.konter_fenster
+
+
 func deckt_ab(quelle: Vector3) -> bool:
 	var zur_quelle: Vector3 = quelle - position
 	zur_quelle.y = 0.0
@@ -504,7 +515,8 @@ func nimm_nahkampftreffer(angreifer: Gegner, schaden: float, rueckstoss: float, 
 		_nachhut.schildtreffer(parade, angreifer)
 	var ort: Vector3 = schildkontakt(angreifer.art == Gegner.Art.IMP and not sprung)
 	probe.zeige_schildtreffer(ort, blick, parade)
-	probe.geraeusche.spiele("schild", 1.16 if parade else 0.78, 3.0 if parade else -4.0)
+	probe.geraeusche.spiele("schild", 1.16 if parade else 0.78, 3.0 if parade else -4.0,
+			"parade" if parade else "block")
 	return true
 
 
@@ -539,7 +551,7 @@ func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar
 		_rueckstoss = weg.normalized() * rueckstoss
 	probe.trefferstopp(werte.trefferstopp_held)
 	probe.wackeln(werte.wackeln_held)
-	probe.geraeusche.spiele(trefferklang, 1.25)
+	probe.geraeusche.spiele(trefferklang, 1.25, 0.0, "schaden" if trefferklang == "schwer" else "")
 	_verliere_leben(menge, quelle)
 	return true
 
@@ -547,6 +559,8 @@ func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar
 func heilen(menge: float) -> void:
 	if zustand == Zustand.TOT:
 		return
+	if menge > 0.0 and leben < werte.held_leben:
+		probe.geraeusche.akzent("heilung")
 	leben = minf(werte.held_leben, leben + menge)
 	leben_geaendert.emit(leben, werte.held_leben)
 
@@ -577,6 +591,8 @@ func _physics_process(delta: float) -> void:
 	_zeit += delta
 	_unverwundbar = maxf(0.0, _unverwundbar - delta)
 	_stoss_wartet = maxf(0.0, _stoss_wartet - delta)
+	if _glutbastion_rest > 0.0 and _glutbastion_rest <= delta:
+		probe.geraeusche.akzent("erlischt")
 	_glutbastion_rest = maxf(0.0, _glutbastion_rest - delta)
 	for eine: Faehigkeit in faehigkeiten:
 		eine.wartet = maxf(0.0, eine.wartet - delta)
@@ -677,6 +693,7 @@ func _pruefe_neue_aktion(richtung: Vector3) -> void:
 	elif Input.is_action_just_pressed("angriff_leicht"):
 		_schlag_beginnen(_schlag_nr if _kette_offen > 0.0 else 0)
 	elif Input.is_action_just_pressed("angriff_schwer"):
+		probe.geraeusche.akzent("laden")
 		zustand = Zustand.LADEN
 		_zeit = 0.0
 		_ladung = 0.0
@@ -690,7 +707,8 @@ func _schlag_beginnen(nummer: int, konter: bool = false) -> void:
 	_naechster_vorgemerkt = false
 	_ziele()
 	_rueckstoss = blick * werte.schlag_vorschritt
-	probe.geraeusche.spiele("schlag", 1.0 + 0.08 * nummer)
+	probe.geraeusche.spiele("schlag", 1.0 + 0.08 * nummer, 0.0,
+			"konter" if konter else ("abschluss" if nummer == werte.schlag_schaden.size() - 1 else "hieb%d" % (nummer + 1)))
 
 
 func _schlag_fortsetzen(richtung: Vector3) -> void:
@@ -739,23 +757,25 @@ func _schlag_treffen() -> void:
 	if treffer > 0:
 		probe.trefferstopp(werte.trefferstopp_abschluss if abschluss else werte.trefferstopp_leicht)
 		probe.wackeln(werte.wackeln_abschluss if abschluss else werte.wackeln_leicht)
-		probe.geraeusche.spiele("schwer" if abschluss else "treffer")
+		probe.geraeusche.spiele("schwer" if abschluss else "treffer", 1.0, 0.0, "wucht" if abschluss else "schnitt")
 
 
 func _laden_fortsetzen(delta: float, richtung: Vector3) -> void:
 	var vorher: float = _ladung
 	_ladung = minf(1.0, _ladung + delta / werte.schwer_ladezeit)
 	if vorher < 1.0 and _ladung >= 1.0:
-		probe.geraeusche.spiele("ankuendigung", 2.2, -6.0)
+		probe.geraeusche.spiele("ankuendigung", 2.2, -6.0, "geladen")
 	# Waffe hinter die Schulter ziehen, je voller, desto weiter.
 	_schwinge(lerpf(WAFFE_RUHE, 110.0, _ladung))
 	if Input.is_action_just_pressed("ausweichen") and _ausweichen_wartet <= 0.0:
 		_ausweichen_beginnen(richtung)
 	elif not Input.is_action_pressed("angriff_schwer"):
+		if probe.geraeusche.tiefe != null:
+			probe.geraeusche.tiefe.laden_beenden(false)
 		zustand = Zustand.SCHWER
 		_zeit = 0.0
 		_getroffen = false
-		probe.geraeusche.spiele("schlag", 0.75)
+		probe.geraeusche.spiele("schlag", 0.75, 0.0, "schwer")
 
 
 func _schwer_fortsetzen() -> void:
@@ -773,7 +793,7 @@ func _schwer_fortsetzen() -> void:
 		if treffer > 0:
 			probe.trefferstopp(lerpf(werte.trefferstopp_schwer_min, werte.trefferstopp_schwer_max, _ladung))
 			probe.wackeln(werte.wackeln_schwer * (0.5 + 0.5 * _ladung))
-			probe.geraeusche.spiele("schwer", 0.85)
+			probe.geraeusche.spiele("schwer", 0.85, 0.0, "wucht")
 	if _zeit >= werte.schwer_ausholen + werte.schwer_nachlauf:
 		zustand = Zustand.FREI
 		_schlag_nr = 0
@@ -798,7 +818,7 @@ func _stoss_ausfuehren() -> void:
 	probe.treffe_im_umkreis(position, werte.stoss_radius, werte.stoss_schaden, werte.stoss_rueckstoss, werte.stoss_wucht)
 	probe.trefferstopp(werte.trefferstopp_stoss)
 	probe.wackeln(werte.wackeln_stoss)
-	probe.geraeusche.spiele("schwer", 0.6, 2.0)
+	probe.geraeusche.spiele("schwer", 0.6, 2.0, "stoss")
 
 
 ## Reicht die Glut, und ist die Abklingzeit der Fähigkeit vorbei?
@@ -846,13 +866,13 @@ func _faehigkeit_fortsetzen() -> void:
 ## Klinge. Er füllt keine Glut.
 func _rundumschlag_treffen() -> void:
 	effekte.ausloesen(werte.rundumschlag_radius, 360.0)
-	probe.geraeusche.spiele("schlag", 0.6, 2.0)
+	probe.geraeusche.spiele("schlag", 0.6, 2.0, "kreis")
 	var treffer: int = probe.treffe_im_umkreis(position, werte.rundumschlag_radius, werte.rundumschlag_schaden,
 			werte.rundumschlag_rueckstoss, werte.rundumschlag_wucht)
 	if treffer > 0:
 		probe.trefferstopp(werte.trefferstopp_rundumschlag)
 		probe.wackeln(werte.wackeln_rundumschlag)
-		probe.geraeusche.spiele("schwer", 0.9)
+		probe.geraeusche.spiele("schwer", 0.9, 0.0, "kreis_treffer")
 
 
 ## Die Klinge der Grundformen dreht sich einmal im Kreis und steht kurz nach dem
@@ -867,7 +887,7 @@ func _rundumschlag_schwingen() -> void:
 func _glutbastion_beginnen() -> void:
 	_glutbastion_rest = werte.glutbastion_dauer
 	effekte.bastion_beginnen()
-	probe.geraeusche.spiele("ausweichen", 0.55, 3.0)
+	probe.geraeusche.spiele("ausweichen", 0.55, 3.0, "bastion")
 
 
 ## Wirkung der Feuerlanze: Das Geschoss fliegt vom Helden in Blickrichtung los.
@@ -876,10 +896,12 @@ func _feuerlanze_abschiessen() -> void:
 	var lanze := probe.starte_feuerlanze(position, blick)
 	if _lanzenansatz != null:
 		lanze.aus_schildkern(_lanzenansatz)
-	probe.geraeusche.spiele("ankuendigung", 1.9)
+	probe.geraeusche.spiele("ankuendigung", 1.9, 0.0, "lanze")
 
 
 func _ausweichen_beginnen(richtung: Vector3) -> void:
+	if zustand == Zustand.LADEN and probe.geraeusche.tiefe != null:
+		probe.geraeusche.tiefe.laden_beenden(true)
 	zustand = Zustand.AUSWEICHEN
 	_zeit = 0.0
 	_ausweich_richtung = richtung.normalized() if richtung.length() > 0.1 else blick
@@ -890,7 +912,7 @@ func _ausweichen_beginnen(richtung: Vector3) -> void:
 	# Durch Gegner hindurch, aber nicht durch Wände.
 	collision_layer = 0
 	collision_mask = EBENE_WELT
-	probe.geraeusche.spiele("ausweichen")
+	probe.geraeusche.spiele("ausweichen", 1.0, 0.0, "rolle")
 
 
 func _ausweichen_beenden() -> void:

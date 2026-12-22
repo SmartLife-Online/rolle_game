@@ -27,6 +27,7 @@ extends SceneTree
 ##   Referenz nach T54: --ohne "befestigungen,konter,sicht,siedlungen,gefangene,geister" --setze "reiter_tempo=1,reiter_erz=0"
 ##   Referenz vor T54:  dazu reisezeit abschalten und bot_verlegt=false setzen
 ##   --setze a=1,b=2    ändert Zahlen aus sim_werte.gd für diesen Lauf, Listen als beute=0/8/32/70
+##   --setze kern=true  rechnet mit den Regeln des Kerns, nur zusammen mit --strategien untaetig
 ##   Die Strategie "untaetig" (nur per --strategien) zeigt die Front ohne Helden.
 ##   --csv pfad         Ausgabe je Welt (Standard: sim/ergebnisse/lauf.csv)
 ##   --vergleich        schaltet jede Regel einzeln ab und zeigt die Wirkung beim mittleren Profil auf Stufe 0
@@ -588,4 +589,15 @@ func _lies_argumente(argumente: PackedStringArray) -> Variant:
 				printerr("Unbekannter Schalter: %s" % schalter)
 				return null
 		i += 2
-	return einstellungen if _neue_werte(einstellungen) != null else null
+	var neue_werte: SimWerte = _neue_werte(einstellungen)
+	if neue_werte == null:
+		return null
+	if neue_werte.kern:
+		if einstellungen["vergleich"]:
+			printerr("--vergleich lässt den Bot spielen, er kennt die Regeln des Kerns (kern=true) nicht.")
+			return null
+		for strategie: String in einstellungen["strategien"]:
+			if strategie != "untaetig":
+				printerr("Der Bot kennt die Regeln des Kerns (kern=true) nicht. Möglich ist nur --strategien untaetig, nicht %s." % strategie)
+				return null
+	return einstellungen

@@ -22,6 +22,7 @@ var ueberblenden_je_rolle: Dictionary[String, float] = {}
 ## spielt. Jede andere Rolle beginnt ihren Clip von vorn.
 var weiterspielen: Array[String] = []
 var _szene: PackedScene
+var _sohlen: Array[PackedVector4Array] = []
 var _bibliotheken: Dictionary[String, AnimationLibrary] = {}
 
 
@@ -137,7 +138,7 @@ func _kennt_clip(clip: String) -> bool:
 
 
 ## Baut ein Exemplar: die Figur im Maßstab `groesse` in einer Hülle ohne
-## Maßstab, mit Färbung über allen Netzen und einem AnimationPlayer, an dem
+## Maßstab, mit einem AnimationPlayer, an dem
 ## jede Bibliothek unter ihrem Namen hängt. Für eigene Übergänge kann die
 ## Figur eine Spezialisierung von Exemplar mitbringen.
 func erzeuge(exemplar: Exemplar = Exemplar.new()) -> Exemplar:
@@ -149,14 +150,6 @@ func erzeuge(exemplar: Exemplar = Exemplar.new()) -> Exemplar:
 	exemplar.knoten.add_child(modell)
 	exemplar.skelett = modell.get_node("%GeneralSkeleton") as Skeleton3D
 
-	# Färbung über allen Netzen der Figur, ohne Effekt durchsichtig.
-	exemplar.faerbung = StandardMaterial3D.new()
-	exemplar.faerbung.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	exemplar.faerbung.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	exemplar.faerbung.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
-	for knoten: Node in modell.find_children("*", "MeshInstance3D", true, false):
-		(knoten as MeshInstance3D).material_overlay = exemplar.faerbung
-
 	exemplar.animation = AnimationPlayer.new()
 	# Im Physiktakt wie die Zustandsautomaten, die die Clips starten. So bleibt
 	# ein Clip bei jeder Bildrate auf die Zeiten aus den Werten abgestimmt.
@@ -165,6 +158,53 @@ func erzeuge(exemplar: Exemplar = Exemplar.new()) -> Exemplar:
 	for name_bibliothek: String in _bibliotheken:
 		exemplar.animation.add_animation_library(name_bibliothek, _bibliotheken[name_bibliothek])
 	return exemplar
+
+
+# Die lokalen Stützpunkte beider Sohlen nur einmal aus dem jeweiligen Netz lesen.
+# Pro Punkt je ein gewichteter Vektor für Unterschenkel, Fuß und Zehen.
+func sohlen(netz: MeshInstance3D, skelett: Skeleton3D, fuesse: Array[int]) -> Array[PackedVector4Array]:
+	if not _sohlen.is_empty():
+		return _sohlen
+	_sohlen.assign([PackedVector4Array(), PackedVector4Array()])
+	# An Textur- und Materialnähten liegen mehrere Eckpunkte mit identischen
+	# Beiträgen aller drei Knochen. Für das Minimum genügt jeweils einer.
+	var gesehen: Array[Dictionary] = [{}, {}]
+	var haut := netz.skin
+	var indizes := PackedInt32Array()
+	for i: int in haut.get_bind_count():
+		var k := haut.get_bind_bone(i)
+		indizes.append(k if k >= 0 else skelett.find_bone(haut.get_bind_name(i)))
+	for flaeche: int in netz.mesh.get_surface_count():
+		var daten: Array = netz.mesh.surface_get_arrays(flaeche)
+		var orte: PackedVector3Array = daten[Mesh.ARRAY_VERTEX]
+		var knochen: PackedInt32Array = daten[Mesh.ARRAY_BONES]
+		var gewichte: PackedFloat32Array = daten[Mesh.ARRAY_WEIGHTS]
+		var anzahl := knochen.size() / orte.size()
+		for j: int in orte.size():
+			if orte[j].y * groesse > 0.42:
+				continue
+			var anfang := j * anzahl
+			var staerkster := anfang
+			for r: int in range(anfang + 1, anfang + anzahl):
+				if gewichte[r] > gewichte[staerkster]:
+					staerkster = r
+			var k := indizes[knochen[staerkster]]
+			var i := 0 if k < fuesse[1] else 1
+			if k < fuesse[i] or k > fuesse[i] + 1:
+				continue
+			var punkt := PackedVector4Array([Vector4.ZERO, Vector4.ZERO, Vector4.ZERO])
+			for r: int in range(anfang, anfang + anzahl):
+				if gewichte[r] == 0.0:
+					continue
+				var bindung := knochen[r]
+				var v := haut.get_bind_pose(bindung) * orte[j]
+				var nr := indizes[bindung] - fuesse[i] + 1
+				assert(nr >= 0 and nr < 3)
+				punkt[nr] += Vector4(v.x, v.y, v.z, 1.0) * gewichte[r]
+			if not gesehen[i].has(punkt):
+				gesehen[i][punkt] = true
+				_sohlen[i].append_array(punkt)
+	return _sohlen
 
 
 ## Eine Figur im Spiel. Die Hülle `knoten` blickt nach +Z und hat keinen
@@ -196,6 +236,16 @@ class Exemplar:
 		# play() lässt einen laufenden Clip gleichen Namens weiterlaufen.
 		if derselbe and not rolle in _figur.weiterspielen:
 			animation.seek(0.0, true)
+
+	## Nur der Held braucht diese Schicht. Die Dämonen leuchten im eigenen
+	## Material. Selbst bei Alpha null würde Godot jedes Netz erneut zeichnen.
+	func richte_faerbung_ein() -> void:
+		faerbung = StandardMaterial3D.new()
+		faerbung.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		faerbung.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		faerbung.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
+		for teil: Node in knoten.find_children("*", "MeshInstance3D", true, false):
+			(teil as MeshInstance3D).material_overlay = faerbung
 
 	## Legt einen Effekt halbdurchsichtig über die Figur. Durchsichtig heißt:
 	## kein Effekt.

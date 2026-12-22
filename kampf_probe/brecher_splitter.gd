@@ -3,27 +3,29 @@ extends MultiMeshInstance3D
 ## kurz in der Luft. Der letzte Stoß wirft die schweren Stücke flach hinaus.
 
 const ANZAHL: int = 54
+static var _glut: StandardMaterial3D
 var _zeit: float = 0.0
 
 
+## Alle Splitter teilen sich das Material. Ihre Farben liegen im MultiMesh.
+static func glutmaterial() -> StandardMaterial3D:
+	if _glut == null:
+		_glut = StandardMaterial3D.new()
+		_glut.vertex_color_use_as_albedo = true
+		_glut.emission_enabled = true
+		_glut.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		_glut.emission = Color.WHITE
+		_glut.emission_energy_multiplier = 3.2
+	return _glut
+
+
 func _ready() -> void:
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.emission_enabled = true
-	material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-	material.emission = Color.WHITE
-	material.emission_energy_multiplier = 3.2
-	material_override = material
+	material_override = glutmaterial()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
-	if BrecherAnimation.PLATTENBRUCH:
-		multimesh.mesh = Daemonenspur._stein()
-	else:
-		var stein := PrismMesh.new()
-		stein.size = Vector3(1.0, 0.82, 1.0)
-		multimesh.mesh = stein
+	multimesh.mesh = Daemonenspur._stein()
 	multimesh.instance_count = ANZAHL
 	multimesh.visible_instance_count = 0
 

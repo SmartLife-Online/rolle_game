@@ -6,9 +6,9 @@ extends Node
 ##
 ## Alle Regeln stehen in der Welt (sim/welt.gd). Der Strategie-Teil meldet die
 ## Wahl eines Einsatzes, der Einsatz meldet seinen Ausgang selbst der Welt. Sein
-## Ergebnis bleibt im Bild, bis die Eingabetaste zurück in die Basis führt. Nach
-## einem Tod zeigt der Strategie-Teil die Regeneration, ihre Tage vergehen dort
-## mit „Tag beenden“.
+## Ergebnis bleibt im Bild, bis die Eingabetaste zurück in die Basis führt. Dort
+## ist der Tag noch offen, erst „Tag beenden“ lässt die Front rechnen. Auch die
+## Regeneration nach einem Tod am Durchbruch vergeht mit „Tag beenden“.
 ##
 ## Die Welt hat einen einzigen Spielstand (sim/spielstand.gd). Das Spiel sichert
 ## ihn nach jeder Handlung in der Basis, bei Beginn eines Einsatzes und gleich
@@ -23,6 +23,7 @@ extends Node
 
 const STRATEGIE: PackedScene = preload("res://spiel/strategie.tscn")
 const THEMA: Theme = preload("res://spiel/thema.tres")
+const Weiterzeile = preload("res://spiel/hud/weiterzeile.gd")
 const KOPFMODUS_PFAD: String = "user://kopfmodus.spielstand"
 const WEITER_TEXT: String = "Eingabetaste: zurück zur Basis"
 ## Die Szene je Einsatzart aus Welt.optionen_held().
@@ -62,7 +63,8 @@ var einsatz: Einsatz
 var _ende: ColorRect
 var _ende_titel: Label
 var _ende_text: Label
-var _weiter: Label
+var _weiter: Weiterzeile
+var _blende: ColorRect
 ## Der Fehler des Spielstands, der nicht zu laden war. Solange er gilt, sichert
 ## das Spiel nicht, damit die Datei erhalten bleibt.
 var _ladefehler: String = ""
@@ -73,7 +75,6 @@ var _im_hintergrund: bool = false
 var _anwendung_pausiert: bool = false
 var _csv_geschrieben: bool = false
 var _welt_ohne_messdaten: bool = false
-var _endkaempfe_beim_start: int = 0
 var _csv_fehler: String = ""
 
 
@@ -140,7 +141,7 @@ func neue_welt() -> void:
 	var seed_wert: int = randi()
 	print("Neue Welt mit Seed %d" % seed_wert)
 	_ladefehler = ""
-	welt = Welt.new(SimWerte.new(), seed_wert, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
+	welt = Welt.new(SimWerte.fuer_spiel(), seed_wert, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
 	_beginne_messung()
 	_baue_basis()
 
@@ -151,7 +152,7 @@ func _lade() -> void:
 	if not FileAccess.file_exists(spielstand_pfad) and not FileAccess.file_exists(spielstand_pfad + ".neu"):
 		neue_welt()
 		return
-	var geladen: Spielstand.Geladen = Spielstand.lade(spielstand_pfad, SimWerte.new())
+	var geladen: Spielstand.Geladen = Spielstand.lade(spielstand_pfad, SimWerte.fuer_spiel())
 	if not geladen.fehler.is_empty():
 		_ladefehler = geladen.fehler
 		push_error(_ladefehler)
@@ -166,20 +167,11 @@ func _lade() -> void:
 		if geladen.spielzeiten != null:
 			push_error("Ungültige Spielzeiten in %s." % ProjectSettings.globalize_path(spielstand_pfad))
 	elif geladen.abgebrochen != null:
-		var ausgang: String = "tod"
-		if not geladen.abbruch_als_tod:
-			ausgang = "rueckruf" if welt.ende.is_empty() else "weltende"
-		_zeiten.beende_einsatz(geladen.abgebrochen, ausgang)
+		_zeiten.beende_einsatz(geladen.abgebrochen, "tod")
 	print("Spielstand geladen: Welt mit Seed %d, Tag %d" % [welt.seed_wert, welt.tag + 1])
 	_baue_basis()
 	if geladen.abgebrochen != null:
-		var meldung: String = "Das Spiel endete im Einsatz, er zählt als Tod."
-		if not geladen.abbruch_als_tod:
-			meldung = "Das Spiel endete im Einsatz. Der Held wurde zum Thron zurückgerufen." if welt.ende.is_empty() \
-					else "Das Spiel endete im Einsatz. Die Welt ist dabei zu Ende gegangen."
-		schirm.melde(meldung)
-		if _ende.visible:
-			_ende_text.text += "\n\n" + meldung
+		schirm.melde("Das Spiel endete im Einsatz, er zählt als Tod.")
 
 
 ## Sichert die Welt und meldet das Ergebnis. Ein Fehler steht auch in der Ausgabe.
@@ -262,7 +254,6 @@ func _starte_einsatz(option: Option) -> void:
 		neuer.queue_free()
 		return
 	einsatz = neuer
-	_endkaempfe_beim_start = welt.statistik["endkaempfe"]
 	schirm.visible = false
 	_zeiten.wechsle(Spielzeiten.Phase.EINSATZ)
 
@@ -275,8 +266,6 @@ func _einsatz_beendet(ausgang: Welt.Ausgang) -> void:
 		art = "abgelehnt"
 	elif not welt.ende.is_empty():
 		art = "weltende"
-	elif einsatz.option.art == "energie" and welt.statistik["endkaempfe"] > _endkaempfe_beim_start:
-		art = "rueckruf"
 	_zeiten.beende_einsatz(einsatz.option, art)
 	_weiter.text = WEITER_TEXT
 	if not _speichere():
@@ -284,6 +273,9 @@ func _einsatz_beendet(ausgang: Welt.Ausgang) -> void:
 	_schreibe_weltbericht()
 	if not _csv_fehler.is_empty():
 		_weiter.text += "\n" + _csv_fehler
+	# In der Hölle kommt die Zeile nicht vor der Tafel des Ergebnisses.
+	var hoelle := einsatz as HoellenEinsatz
+	_weiter.verzug = hoelle.hud.hinweis.wartezeit() if hoelle != null else 0.0
 	_weiter.visible = true
 
 
@@ -294,6 +286,8 @@ func _zur_basis() -> void:
 	_weiter.visible = false
 	schirm.visible = true
 	schirm.aktualisiere()
+	_blende.color.a = 1.0
+	create_tween().tween_property(_blende, "color:a", 0.0, 0.45)
 
 
 ## Das Ende der Welt steht über der Basis, mit dem Knopf für eine neue Welt.
@@ -384,20 +378,15 @@ func _baue_anzeige() -> void:
 	knopf.pressed.connect(neue_welt)
 	inhalt.add_child(knopf)
 
-	_weiter = Label.new()
+	_weiter = Weiterzeile.new()
 	_weiter.name = "Weiter"
 	_weiter.text = WEITER_TEXT
-	_weiter.add_theme_font_size_override("font_size", 26)
-	_weiter.add_theme_color_override("font_color", Color(1.0, 0.85, 0.7))
-	_weiter.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
-	_weiter.add_theme_constant_override("outline_size", 4)
-	_weiter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_weiter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_weiter.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_weiter.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_weiter.offset_left = 24.0
-	_weiter.offset_right = -24.0
-	_weiter.offset_top = -120.0
-	_weiter.offset_bottom = -80.0
-	_weiter.visible = false
 	ebene.add_child(_weiter)
+
+	# Aus dem Dunkel des Ergebnisses zurück zur Basis. Klicks gehen hindurch.
+	_blende = ColorRect.new()
+	_blende.name = "Blende"
+	_blende.color = Color(0.02, 0.012, 0.014, 0.0)
+	_blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blende.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ebene.add_child(_blende)

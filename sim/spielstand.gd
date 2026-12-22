@@ -15,7 +15,7 @@ extends RefCounted
 ## die Welt vor dem Einsatz. Beim Laden wird der Einsatz als Tod ohne getragene
 ## Beute gemeldet. Die Welt verarbeitet ihn nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 20
+const VERSION: int = 21
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
 const PFAD: String = "user://welt.spielstand"
@@ -27,7 +27,8 @@ const FELDER_WELT: Array[String] = ["seed_wert", "stufe", "tag", "erz", "erz_ert
 		"erz_greifenreiter", "greifenreiter_fertig", "vorwarnungen", "vorlauf_tage",
 		"versorgung", "produktion_art", "produktion_sammelpunkt", "produktion_herkunft", "abbrueche", "rueckhalt", "gerettete", "verlorene", "gefangene",
 		"verschleppte", "verschleppte_heute", "befreite", "ende", "ursache", "ursachen", "statistik", "verlauf_linien", "_produktion", "_produktion_folge",
-		"_lagebilder", "_linien_gefallen", "bericht", "gewinnkosten", "versorgung_kirchendorf"]
+		"_lagebilder", "_linien_gefallen", "bericht", "gewinnkosten", "versorgung_kirchendorf",
+		"tag_offen", "verteidigt_ziel", "verteidigt_ausgang", "verteidigt_staerke"]
 const FELDER_FRONT: Array[String] = ["durchbrueche", "stuerme", "gewinntag", "verlusttag", "beschuss",
 		"geheilt", "beschworen", "unterbunden", "flugschaden", "legendenfunde", "schutzeinsaetze"]
 const FELDER_STELLUNG: Array[String] = ["stufe", "zustand", "bautage"]
@@ -392,12 +393,6 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 	if leser.fehler.is_empty():
 		var legende: Dictionary = leser.teil(teil_front, "legende")
 		leser.uebernimm(welt.front.legende, legende, FELDER_LEGENDE, "Legende")
-		# Ältere Spielstände der Version 20 nennen Alvar auch im Kampfbericht noch Alva.
-		if leser.fehler.is_empty() and welt.front.legende.name == "Alva":
-			welt.front.legende.name = SimWerte.LEGENDE
-			for ereignis: Dictionary in welt.bericht:
-				if ereignis.get("art") in ["legendenschutz", "legendenfall"] and ereignis.get("name") == "Alva":
-					ereignis["name"] = SimWerte.LEGENDE
 		if leser.fehler.is_empty():
 			var mangel: String = _pruefe_legende(welt)
 			leser.pruefe(mangel.is_empty(), "Legende: " + mangel)
@@ -406,6 +401,9 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 		leser.pruefe(mangel.is_empty(), mangel)
 	if leser.fehler.is_empty():
 		var mangel: String = _pruefe_bericht(welt)
+		leser.pruefe(mangel.is_empty(), mangel)
+	if leser.fehler.is_empty():
+		var mangel: String = _pruefe_offenen_tag(welt)
 		leser.pruefe(mangel.is_empty(), mangel)
 	leser.pruefe(not welt.held.im_einsatz, "Der Held steht mitten in einem Einsatz.")
 	leser.pruefe(welt.held.kraft >= 0 and welt.held.kraft <= SimHeld.MAX_KRAFT, "Ungültige Heldenstufe.")
@@ -440,6 +438,27 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 	welt.rng.seed = seed_wert
 	welt.rng.state = zufall
 	return welt
+
+
+## Leer, wenn der offene Tag und die Verteidigung, die auf den Tageswechsel wartet, gelten.
+static func _pruefe_offenen_tag(welt: Welt) -> String:
+	if welt.tag_offen and not (welt.werte.kern and welt.ende.is_empty() and welt.held.regeneration == 0):
+		return "Offener Tag ohne die Regeln des Kerns, nach dem Weltende oder während der Regeneration."
+	if welt.verteidigt_ziel == -1:
+		var leer: bool = welt.verteidigt_ausgang.is_empty() and welt.verteidigt_staerke == 0.0
+		return "" if leer else "Ausgang oder Stärke einer Verteidigung ohne Abschnitt."
+	if not welt.tag_offen:
+		return "Verteidigung ohne offenen Tag."
+	if welt.verteidigt_ziel < 0 or welt.verteidigt_ziel >= welt.front.abschnitte.size():
+		return "Verteidigung im unbekannten Abschnitt %d." % welt.verteidigt_ziel
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[welt.verteidigt_ziel]
+	if abschnitt.gefallen or abschnitt.durchbruch_tage <= 0:
+		return "Verteidigung in Abschnitt %d ohne offenen Durchbruch." % welt.verteidigt_ziel
+	if not welt.verteidigt_ausgang in Welt.AUSGAENGE:
+		return "Unbekannter Ausgang der Verteidigung: %s." % welt.verteidigt_ausgang
+	if not is_finite(welt.verteidigt_staerke) or welt.verteidigt_staerke <= 0.0:
+		return "Ungültige Stärke der Verteidigung: %s." % welt.verteidigt_staerke
+	return ""
 
 
 ## Jeder Wert eines Lagebilds ist endlich. Verteidigung und Stärken der Rollen sind

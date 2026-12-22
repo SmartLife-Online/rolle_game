@@ -161,8 +161,10 @@ func verwalte(welt: Welt) -> void:
 		if ziel != null:
 			_gilt(welt.befestige(ziel.nummer, erz))
 	# Wer in die Hölle geht, behält Energie für den teuersten Übergang zurück.
+	# Mit den Regeln des Kerns spielt nur "untaetig". Der Übergang kostet dort nichts,
+	# also fehlt die Reserve: Der Lauf ohne Helden kauft deshalb keine Stufen.
 	var reserve: float = 0.0 if strategie == "verteidigen" else welt.uebergangskosten(3)
-	while true:
+	while not werte.kern:
 		var kosten: float = welt.held.aufstiegskosten()
 		if is_finite(kosten) and kosten > 0.0 and not welt.held.hat_aufstiegsenergie(kosten, reserve):
 			break

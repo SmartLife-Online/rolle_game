@@ -65,8 +65,21 @@ var verstaerkungen: int = 0
 ## Die Tore in den Ausgängen des Raums, Seite (KampfProbe.Seite) → Tor. Ein
 ## geschlossenes Tor ist sichtbar und versperrt den Ausgang.
 var tore: Dictionary[int, StaticBody3D] = {}
+## Das Aussehen des Raums. null heißt: Grundformen aus der Kampf-Probe.
+var kulisse: Hoellenkulisse
+## Die Anzeige im Bild. Sie legt die Teile an, die Kampf-Probe und Einsatz
+## unter ihren eigenen Namen ansprechen.
+var hud: HoellenHud
+
+var _tiefenlicht: Tiefenlicht
+var _raumwechsel: Raumwechsel
+var _mit_kulisse: bool = false
+var _planvorrat: Planvorrat
 
 var _karten_felder: Array[Label] = []
+var _beute_einblenden: float = 0.0
+var _fundnotiz: Label
+var _fundnotiz_rest: float = 0.0
 ## Sekunden bis zur nächsten Verstärkung im laufenden Kampf.
 var _naechste_verstaerkung: float = 0.0
 ## Menschen, die schon einer Gruppe in einem betretenen Raum gehören.
@@ -86,6 +99,17 @@ var _offizier_im_raum: Node3D
 var _legende_vergeben: bool = false
 ## Die Legende in Ketten im Raum, bis der Held sie mitnimmt.
 var _legende_im_raum: Node3D
+## Zeigt, wie die Funde hervortreten und auf den Helden übergehen.
+var beutezug: Beutezug
+## Der Kreis des Rückkehr-Rituals und die Heimkehr danach.
+var ritualkreis: Ritualkreis
+var thronkehr: Thronkehr
+## Geladene Figuren in Ketten je Art. Die Thronhalle zeigt sie als Heimkehrer.
+var kettenszenen: Dictionary[String, PackedScene] = {}
+## Die Figuren in Ketten dieses Raums, bereit für ihre Befreiung.
+var _befreiungen: Array[Befreiung] = []
+## Dort fiel der letzte Gegner, dort treten die Funde des Raums hervor.
+var _fundort: Vector3
 
 
 func _ready() -> void:
@@ -103,13 +127,19 @@ func _ready() -> void:
 		_uebernimm_masse()
 	super()
 	_baue_haltekreis(werte.ritual_radius)
+	beutezug = Beutezug.new(self)
+	add_child(beutezug)
+	beutezug.angekommen.connect(hud.fund_angekommen)
 	if not fehler.is_empty():
 		phase = Phase.ENDE
 		_melde_fehlstart()
 		return
 	if gefangene_zu_beginn > 0 and werte.hoelle_gefangene_chance > 0.0:
 		_gefangenen_szene = _lade_kettenszene(werte.hoelle_gefangene_figur)
+	geraeusche.tiefe = Hoellenklang.new(self)
+	geraeusche.add_child(geraeusche.tiefe)
 	_stelle_held(Seite.VORN)
+	_bereite_gegner_vor([Gegner.Art.IMP, Gegner.Art.BRECHER, Gegner.Art.HEXER, Gegner.Art.GLUTWAECHTER])
 	_beginne_raum()
 
 
@@ -209,10 +239,21 @@ func _spielablauf(delta: float) -> void:
 			var raum: Raumkarte.Raum = _raum()
 			for seite: int in raum.nachbarn:
 				if _durchschritten(seite):
+					geraeusche.akzent("schwelle")
+					_beende_raumhinweis()
 					platz = raum.nachbarn[seite]
+					beutezug.raumwechsel()
 					_uebernimm_masse()
+					# Die Kamera behält ihren Abstand zum Helden, damit er im Bild stehen bleibt.
+					var abstand: Vector3 = _kamera_ziel - held.position
+					if kulisse != null:
+						_raumwechsel.beginne()
 					baue_raum_neu()
 					_stelle_held(Raumkarte.GEGENUEBER[seite])
+					_kamera_ziel = held.position + abstand
+					if kulisse != null and not _raum().geraeumt:
+						kulisse.schliesse_hinter(Raumkarte.GEGENUEBER[seite])
+						geraeusche.tiefe.spaeter("tor_zu", 0.16, held.position)
 					_beginne_raum()
 					return
 		Phase.RITUAL:
@@ -255,7 +296,9 @@ func _stelle_held(seite: int) -> void:
 
 func _beginne_raum() -> void:
 	var raum: Raumkarte.Raum = _raum()
+	_befreiungen.clear()
 	if raum.geraeumt:
+		_stelle_fesseln(raum)
 		_gib_raum_frei()
 	else:
 		phase = Phase.KAMPF
@@ -270,10 +313,12 @@ func _beginne_raum() -> void:
 			gegner_erzeugen(Gegner.Art.HEXER, _erscheinungsort(), true)
 		_naechste_verstaerkung = _spielzeit + werte.hoelle_verstaerkung_abstand
 		_hinweis.visible = false
-		zeige_meldung(_gegner_text(raum.imps, raum.brecher, raum.hexer, raum.glutwaechter), 1.5)
+		_melde(_gegner_text(raum.imps, raum.brecher, raum.hexer, raum.glutwaechter), 1.5, HoellenHud.Meldung.Art.GEGNER)
 		_teile_gefangene_zu(raum)
 		_zeige_offizier(raum)
 		_zeige_legende(raum)
+		_fundort = Vector3.ZERO
+		Beutezug.bereite_vor(raum)
 	_aktualisiere_karte()
 
 
@@ -293,6 +338,7 @@ func _teile_gefangene_zu(raum: Raumkarte.Raum) -> void:
 	# An der Wand stehen keine Säulen, die Feuerschale steht in der Ecke.
 	_gefangene_im_raum.position = Vector3(-raum.breite * 0.25, 0.0, 1.2 - raum.tiefe * 0.5)
 	_raum_teil(_gefangene_im_raum)
+	_bereite_befreiung_vor(_gefangene_im_raum, _gefangenen_szene, "gefangene")
 
 
 ## Ein leerer Pfad wählt die Grundform. Fehlt eine eingetragene Szene,
@@ -355,12 +401,15 @@ func _zeige_offizier(raum: Raumkarte.Raum) -> void:
 		return
 	_offizier_vergeben = true
 	raum.offizier = true
-	_offizier_im_raum = _figur_in_ketten(_lade_kettenszene(werte.hoelle_offizier_figur))
+	var szene: PackedScene = _lade_kettenszene(werte.hoelle_offizier_figur)
+	_offizier_im_raum = _figur_in_ketten(szene)
 	if _offizier_im_raum == null:
+		szene = null
 		_offizier_im_raum = _grundform_offizier()
 	_offizier_im_raum.name = "Offizier"
 	_offizier_im_raum.position = Vector3(raum.breite * 0.25, 0.0, 1.2 - raum.tiefe * 0.5)
 	_raum_teil(_offizier_im_raum)
+	_bereite_befreiung_vor(_offizier_im_raum, szene, "offizier")
 
 
 func _grundform_offizier() -> Node3D:
@@ -404,12 +453,46 @@ func _zeige_legende(raum: Raumkarte.Raum) -> void:
 	raum.legende = welt.verfuegbare_legende()
 	if raum.legende.is_empty():
 		return
-	_legende_im_raum = _figur_in_ketten(_lade_kettenszene(werte.hoelle_legende_figur))
+	var szene: PackedScene = _lade_kettenszene(werte.hoelle_legende_figur)
+	_legende_im_raum = _figur_in_ketten(szene)
 	if _legende_im_raum == null:
+		szene = null
 		_legende_im_raum = _grundform_legende()
 	_legende_im_raum.name = "Legende"
 	_legende_im_raum.position = Vector3(raum.breite * 0.25 + 2.0, 0.0, 1.2 - raum.tiefe * 0.5)
 	_raum_teil(_legende_im_raum)
+	_bereite_befreiung_vor(_legende_im_raum, szene, "legende")
+
+
+## Kehrt der Held in einen geräumten Raum zurück, stehen dort noch die Pfeiler
+## mit den gerissenen Ketten. Grundformen haben keine.
+func _stelle_fesseln(raum: Raumkarte.Raum) -> void:
+	var stellen: Dictionary[String, float] = {}
+	if raum.gefangene > 0:
+		stellen["gefangene"] = -raum.breite * 0.25
+	if raum.offizier:
+		stellen["offizier"] = raum.breite * 0.25
+	if not raum.legende.is_empty():
+		stellen["legende"] = raum.breite * 0.25 + 2.0
+	for art: String in stellen:
+		if not kettenszenen.has(art):
+			continue
+		var figur: Node3D = _figur_in_ketten(kettenszenen[art])
+		figur.position = Vector3(stellen[art], 0.0, 1.2 - raum.tiefe * 0.5)
+		var fesseln := Befreiung.new(self, figur, kettenszenen[art], art)
+		figur.free()
+		_raum_teil(fesseln)
+		fesseln.zeige_fesseln()
+
+
+## Der verborgene Zwilling der Figur steht schon beim Betreten bereit, damit
+## die Räumung nicht stockt.
+func _bereite_befreiung_vor(figur: Node3D, szene: PackedScene, art: String) -> void:
+	if szene != null:
+		kettenszenen[art] = szene
+	var befreiung := Befreiung.new(self, figur, szene, art)
+	_raum_teil(befreiung)
+	_befreiungen.append(befreiung)
 
 
 func _grundform_legende() -> Node3D:
@@ -455,7 +538,13 @@ func _verstaerke() -> void:
 	var trupp: Vector3i = Raumkarte.teile_auf(werte, rng, staerke)
 	_stelle_gegner_bereit(trupp.x, trupp.y, trupp.z)
 	verstaerkungen += 1
-	zeige_meldung("Verstärkung: %s" % _gegner_text(trupp.x, trupp.y, trupp.z), 1.5)
+	geraeusche.tiefe.verstaerkung()
+	_melde("Verstärkung: %s" % _gegner_text(trupp.x, trupp.y, trupp.z), 1.5, HoellenHud.Meldung.Art.VERSTAERKUNG)
+
+
+func _gegner_besiegt(einer: Gegner) -> void:
+	super(einer)
+	_fundort = Vector3(einer.position.x, 0.0, einer.position.z)
 
 
 func _raum_geraeumt() -> void:
@@ -488,19 +577,78 @@ func _raum_geraeumt() -> void:
 			_legende_im_raum.process_mode = Node.PROCESS_MODE_DISABLED
 	var fund: String = _fund_text(raum)
 	if fund.is_empty():
-		zeige_meldung("Raum geräumt · Energie +%s" % _zahl(raum.energie), 1.5)
+		_melde("Raum geräumt · Energie +%s" % _zahl(raum.energie), 1.5, HoellenHud.Meldung.Art.GERAEUMT)
 	else:
 		# Kurz und einzeilig, damit weder der Hinweis darunter noch die Karte oben
 		# rechts sie verdeckt. Die getragene Beute nennt der Hinweis.
-		zeige_meldung("Fund: Energie +%s · %s" % [_zahl(raum.energie), fund], 2.5)
+		_melde("Fund: Energie +%s · %s" % [_zahl(raum.energie), fund], 2.5, HoellenHud.Meldung.Art.FUND, _fund_zeichen(raum))
+	beutezug.zeige(raum, _fundort)
+	for befreiung: Befreiung in _befreiungen:
+		befreiung.beginne()
 	_gib_raum_frei()
+	_fundnotiz_rest = 0.0
+	_fundnotiz.hide()
+	_info.text = _info_text()
+	# Der letzte Gegner kann direkt unter den Textzeilen zerfallen.
+	# Beute, Tore und Ritual sind schon während der Blende verfügbar.
+	_beute_einblenden = 0.84
+	geraeusche.tiefe.funde(raum)
+	_meldung_rest += _beute_einblenden
 	_aktualisiere_karte()
+
+
+## Eine Meldung mit dem Aussehen ihrer Art.
+func _melde(text: String, dauer: float, art: HoellenHud.Meldung.Art, zeichen: Array[Array] = []) -> void:
+	zeige_meldung(text, dauer)
+	hud.meldung.beginne(art, zeichen)
+
+
+func _anzeige_aktualisieren(echt: float) -> void:
+	super(echt)
+	if _fundnotiz_rest > 0.0:
+		_fundnotiz_rest = maxf(0.0, _fundnotiz_rest - echt)
+		_fundnotiz.modulate.a = smoothstep(0.0, 0.24, _fundnotiz_rest)
+		_fundnotiz.visible = _fundnotiz_rest > 0.0
+	if _beute_einblenden > 0.0:
+		_beute_einblenden = maxf(0.0, _beute_einblenden - echt) if phase == Phase.FREI else 0.0
+	hud.aktualisiere(echt, _meldung_rest, _beute_einblenden)
+
+
+func _glut_anzeigen(echt: float) -> void:
+	_glut_fehlt_rest = maxf(0.0, _glut_fehlt_rest - echt)
+	hud.zeige_glut(_glut_fehlt_rest > 0.0, _glut_fehlt_kosten)
+
+
+func _glut_fehlte(kosten: float) -> void:
+	super(kosten)
+	hud.lehne_ab(kosten)
+
+
+func _faehigkeiten_anzeigen(echt: float) -> void:
+	hud.zeige_faehigkeiten(echt)
+
+
+func _schild_anzeigen(echt: float) -> void:
+	hud.zeige_schild(echt)
+
+
+## Bei sofortiger Weiterreise bleibt der Fund unter dem Einsatzstand lesbar.
+## Die neue Anweisung und die geschlossenen Tore gelten im selben Bild.
+func _beende_raumhinweis() -> void:
+	if _meldung_rest > 1.0 and not _fund_text(_raum()).is_empty():
+		_fundnotiz.text = _meldung.text
+		_fundnotiz_rest = minf(2.5, _meldung_rest) + HoellenHud.Fundnotiz.BEGINN
+		hud.fundnotiz.beginne()
+	_beute_einblenden = 0.0
+	_meldung_rest = 0.0
+	_meldung.hide()
 
 
 ## Der Raum ist geräumt: Die Ausgänge öffnen sich, die Rückkehr ist möglich.
 func _gib_raum_frei() -> void:
 	phase = Phase.FREI
 	_setze_tore(true)
+	hud.hinweis.setze_art(HoellenHud.Hinweis.Art.ANGEBOT)
 	_zeige_hinweis("Getragene Beute: Energie %s · Erz %s%s%s%s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
 			_zahl(energie), _zahl(erz), "" if befreite == 0 else " · Befreite: %d" % befreite,
 			"" if offiziere == 0 else " · Offizier befreit", "" if legende.is_empty() else " · %s befreit" % legende,
@@ -512,17 +660,65 @@ func _setze_tore(offen: bool) -> void:
 	for tor: StaticBody3D in tore.values():
 		tor.visible = not offen
 		tor.collision_layer = 0 if offen else Held.EBENE_WELT
+	if kulisse != null:
+		kulisse.setze_tore(offen)
+		if kulisse.laeuft and not tore.is_empty():
+			geraeusche.akzent("tor_auf" if offen else "tor_zu")
 
 
 func _beginne_ritual() -> void:
+	_beende_raumhinweis()
 	phase = Phase.RITUAL
+	beutezug.eile()
+	for befreiung: Befreiung in _befreiungen:
+		befreiung.eile()
 	# Wer im Ausgang steht, kommt vor das Tor, das sich schließt.
 	var halb: Vector2 = Vector2(werte.arena_breite, werte.arena_tiefe) * 0.5 - Vector2.ONE
 	held.position.x = clampf(held.position.x, -halb.x, halb.x)
 	held.position.z = clampf(held.position.z, -halb.y, halb.y)
 	_setze_tore(false)
 	_beginne_halten(ritual_dauer_jetzt())
-	zeige_meldung("Rückkehr-Ritual", 1.5)
+	geraeusche.akzent("beginn")
+	_melde("Rückkehr-Ritual", 1.5, HoellenHud.Meldung.Art.RITUAL)
+	hud.hinweis.setze_art(HoellenHud.Hinweis.Art.RITUAL)
+	_zeige_hinweis("Rückkehr-Ritual: %s" % _halte_text())
+
+
+## Der Ritualkreis ersetzt die einfachen Flächen des Haltekreises.
+func _baue_haltekreis(radius: float) -> void:
+	_halte_radius = radius
+	ritualkreis = Ritualkreis.new(self, radius)
+	add_child(ritualkreis)
+	thronkehr = Thronkehr.new(self)
+	add_child(thronkehr)
+
+
+func _zeige_haltekreis(sichtbar: bool) -> void:
+	if sichtbar:
+		ritualkreis.beginne()
+		thronkehr.bereite_vor()
+
+
+func _fuelle_haltekreis(anteil: float) -> void:
+	ritualkreis.zeige(anteil)
+
+
+func _verabschiede(einer: Gegner) -> void:
+	thronkehr.uebernimm(einer)
+
+
+## Zurück in der Halle blickt der Held zum Thron, bis der Spieler ihn bewegt.
+func maus_bodenpunkt() -> Variant:
+	if thronkehr.haelt_blick():
+		return held.position + Vector3.FORWARD * 3.0
+	return super()
+
+
+## Nach der Rückkehr blickt die Kamera mit gleicher Neigung auf den Thron. Er
+## steht unter dem Ergebnistext.
+func blicke_zum_thron() -> void:
+	_kamera_versatz = _kamera_versatz * 1.05 + Vector3(0.0, 0.0, -6.5)
+	_kamera_ziel = held.position + _kamera_versatz
 
 
 ## Das Ritual ist „Halten gegen Wellen“ (einsatz.gd). Ist der Kreis gehalten,
@@ -531,12 +727,24 @@ func _ritual(delta: float) -> void:
 	var gehalten_bis_zum_ende: bool = _halte(delta, werte.ritual_wellen_abstand, werte.ritual_imps_je_welle,
 			werte.ritual_brecher_jede_welle, werte.ritual_hexer_jede_welle)
 	_zeige_hinweis("Rückkehr-Ritual: %s" % _halte_text())
+	if not gehalten_bis_zum_ende:
+		geraeusche.tiefe.ritual()
 	if gehalten_bis_zum_ende:
 		_schliesse_ab("erfolg")
 
 
 func _held_gestorben() -> void:
 	_schliesse_ab("tod")
+
+
+func _melde_fehlstart() -> void:
+	super()
+	hud.zeige_ergebnis(HoellenHud.Hinweis.Art.FEHLER, ["fehler"])
+
+
+## Startet R einen neuen Einsatz?
+func hat_eigene_welt() -> bool:
+	return _eigene_welt
 
 
 ## Meldet den Ausgang der Welt. Was vom Getragenen ankommt, etwa nach einem
@@ -551,48 +759,62 @@ func _schliesse_ab(art: String) -> void:
 	ausgang = Welt.Ausgang.new(art, energie, erz, funde, befreite, offiziere, legende)
 	var rucksack_vorher: int = welt.held.rucksack.size()
 	var zurueck: String = "Die Beute bleibt in der Hölle." if funde.is_empty() else "Beute und Funde bleiben in der Hölle."
-	var endkaempfe_vorher: int = welt.statistik["endkaempfe"]
 	fehler = welt.fuehre_aus(option, ausgang)
 	var zeilen: PackedStringArray = []
+	# Je Zeile das Zeichen, mit dem die Tafel des Ergebnisses sie zeigt.
+	var zeichen: PackedStringArray = []
+	var bild := HoellenHud.Hinweis.Art.ERFOLG if art == "erfolg" else HoellenHud.Hinweis.Art.TOD
 	if not fehler.is_empty():
+		bild = HoellenHud.Hinweis.Art.FEHLER
+		zeichen.append("fehler")
 		meldung = "Ausgang abgelehnt"
 		push_error("Die Welt nimmt den Ausgang des Einsatzes %s nicht an: %s" % [option, fehler])
 		zeilen.append("Die Welt nimmt den Ausgang nicht an: %s" % fehler)
 	elif not welt.ende.is_empty():
+		bild = HoellenHud.Hinweis.Art.WELTENDE
+		zeichen.append("front")
 		meldung = "Die Welt ist beendet"
 		zeilen.append("Weltende: %s. %s" % [StrategieTeil.ENDE_TEXTE.get(welt.ende, welt.ende), zurueck])
-	elif welt.statistik["endkaempfe"] > endkaempfe_vorher:
-		meldung = "Zum Thron zurückgerufen"
-		zeilen.append("Die Front hat die Basis erreicht. %s" % zurueck)
 	else:
+		zeichen.append("energie")
 		zeilen.append("Am Thron kommen an: %s von %s Energie für den Helden und %s von %s Erz für die Basis." % [
 				_zahl(ausgang.energie_angekommen), _zahl(energie), _zahl(ausgang.erz_angekommen), _zahl(erz)])
 		if not funde.is_empty():
 			var angekommen: int = welt.held.rucksack.size() - rucksack_vorher
+			zeichen.append("funde")
 			zeilen.append("Von %s %s %d am Thron an." % ["1 Fund" if funde.size() == 1 else "%d Funden" % funde.size(),
 					"kommt" if angekommen == 1 else "kommen", angekommen])
-		if welt.held.regeneration > 0:
-			zeilen.append("Der Held regeneriert %s." % ("1 Tag" if welt.held.regeneration == 1 else "%d Tage" % welt.held.regeneration))
-	# Auch nach einem Rückruf: Dann kommt keiner der Befreiten an.
 	if fehler.is_empty() and befreite > 0:
+		zeichen.append("gefangene")
 		zeilen.append("Von %d Befreiten %s %d heim." % [befreite,
 				"kehrt" if ausgang.befreite_angekommen == 1 else "kehren", ausgang.befreite_angekommen])
-	# Ebenso der Offizier: Nach Tod, Rückruf und Weltende liegt er weiter in Ketten.
+	# Nach einem Tod liegen Offizier und Legende mit halber Chance wieder in Ketten.
 	if fehler.is_empty() and offiziere > 0:
+		zeichen.append("offizier")
 		if ausgang.offizier_angekommen > 0:
 			zeilen.append("Offizier %d ist befreit und wartet am Thron auf seinen Befehl." % ausgang.offizier_angekommen)
 		else:
 			zeilen.append("Der befreite Offizier bleibt in der Hölle in Ketten.")
-	# Ebenso die Legende.
 	if fehler.is_empty() and not legende.is_empty():
+		zeichen.append("legende")
 		if ausgang.legende_angekommen.is_empty():
 			zeilen.append("%s bleibt in der Hölle in Ketten." % legende)
 		else:
 			zeilen.append("%s ist befreit und wartet am Thron auf seinen Befehl." % ausgang.legende_angekommen)
+	geraeusche.tiefe.ergebnis(art == "erfolg" and fehler.is_empty(), not welt.ende.is_empty())
 	if _eigene_welt:
 		zeilen.append("R: neuer Einsatz")
+	_fundnotiz_rest = 0.0
+	_fundnotiz.hide()
 	zeige_meldung(meldung, INF)
+	zeilen.append("Musik von Scott Buckley · www.scottbuckley.com.au · CC BY 4.0 · creativecommons.org/licenses/by/4.0/")
+	zeilen.append("Katabasis I · The Summoning · Eyes In The Void · Echoes (Ausschnitte und Überblendungen)")
 	_zeige_hinweis("\n".join(zeilen))
+	if fehler.is_empty():
+		thronkehr.beginne(art, welt.ende, welt.held.rucksack.size() - rucksack_vorher)
+	else:
+		ritualkreis.beende()
+	hud.zeige_ergebnis(bild, zeichen)
 	beendet.emit(ausgang)
 
 
@@ -632,8 +854,26 @@ func _fund_text(raum: Raumkarte.Raum) -> String:
 	return " · ".join(teile)
 
 
+## Dieselben Funde als Zeichen: Art und Rang wie in Fundzeichen.zeichne().
+func _fund_zeichen(raum: Raumkarte.Raum) -> Array[Array]:
+	var zeichen: Array[Array] = [["energie", 0]]
+	if raum.erz > 0.0:
+		zeichen.append(["erz", 0])
+	if raum.gefangene > 0:
+		zeichen.append(["gefangene", 0])
+	if raum.offizier:
+		zeichen.append(["offizier", 0])
+	if not raum.legende.is_empty():
+		zeichen.append(["legende", 0])
+	if not raum.gegenstand.is_empty():
+		zeichen.append([raum.gegenstand["platz"], SELTENHEIT_TEXTE.keys().find(raum.gegenstand["seltenheit"])])
+	return zeichen
+
+
 func _info_text() -> String:
 	var text: String = "Reihe %d   Geräumt %d   Energie %s   Erz %s" % [platz.y + 1, geraeumt, _zahl(energie), _zahl(erz)]
+	if not funde.is_empty():
+		text += "   Funde %d" % funde.size()
 	if befreite > 0:
 		text += "   Befreite %d" % befreite
 	if offiziere > 0:
@@ -645,18 +885,69 @@ func _info_text() -> String:
 	return text + "   Zeit " + _zeit_text()
 
 
-func _hilfe_text() -> String:
-	return "%s · F: Rückkehr-Ritual%s · Esc: beenden" % [HILFE_KAMPF, " · R: neuer Einsatz" if _eigene_welt else ""]
-
-
 func _eingaben_anlegen() -> void:
 	super()
 	_taste_anlegen("rueckkehr", [KEY_F])
 
 
+## Licht und Nebel der Tiefe. Fehlt die Datei, gilt die Umgebung der Kampf-Probe.
+func _baue_umgebung() -> void:
+	_tiefenlicht = Tiefenlicht.der_tiefe(_bildtiefe())
+	if _tiefenlicht == null:
+		super()
+		return
+	var welt_umgebung := WorldEnvironment.new()
+	welt_umgebung.environment = _tiefenlicht.umgebung
+	add_child(welt_umgebung)
+	var himmel := DirectionalLight3D.new()
+	himmel.light_color = _tiefenlicht.himmel_farbe
+	himmel.light_energy = _tiefenlicht.himmel_staerke
+	himmel.shadow_enabled = true
+	himmel.directional_shadow_max_distance = 44.0
+	# Im Schatten bleiben Platten und Figuren zu erkennen.
+	himmel.shadow_opacity = 0.62
+	himmel.shadow_blur = 1.8
+	himmel.rotation_degrees = Vector3(-60.0, 28.0, 0.0)
+	add_child(himmel)
+	_raumwechsel = Raumwechsel.new()
+	add_child(_raumwechsel)
+
+
+## Die Tiefe, deren Licht die Räume zeigen.
+func _bildtiefe() -> int:
+	return option.tiefe if option != null else Welt.OHNE_BOT_TIEFE
+
+
 func _baue_raum() -> void:
 	tore.clear()
+	kulisse = null
+	_mit_kulisse = fehler.is_empty() and _tiefenlicht != null and raum_szenen.size() == RAUM_TEILE.size() and Steinwerk.lade(werte.hoelle_stoffe)
 	super()
+	if not _mit_kulisse:
+		return
+	if _planvorrat == null:
+		_planvorrat = Planvorrat.new(karte.seed_wert, werte.hoelle_ausgang_breite)
+	kulisse = Hoellenkulisse.new(_planvorrat.hole(_raum()), werte, _tiefenlicht, self)
+	_raum_teil(kulisse)
+	var nachbarn: Array[Raumkarte.Raum] = []
+	for nachbar: Vector2i in _raum().nachbarn.values():
+		nachbarn.append(karte.raum(nachbar))
+	_planvorrat.bereite_vor(nachbarn)
+
+
+func _baue_boden(flaeche: Vector2) -> void:
+	if not _mit_kulisse:
+		super(flaeche)
+
+
+func _baue_feuerschalen(stein: Material) -> void:
+	if not _mit_kulisse:
+		super(stein)
+
+
+func _baue_ansicht(koerper: StaticBody3D, groesse: Vector3, material: Material, teil: String) -> void:
+	if not _mit_kulisse:
+		super(koerper, groesse, material, teil)
 
 
 ## Eine Wand mit Nachbarraum bekommt in der Mitte einen Ausgang: zwei
@@ -676,6 +967,7 @@ func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material
 			leuchtmaterial(Color(0.5, 0.06, 0.03), 0.5), "")
 	var schild := Label3D.new()
 	schild.text = _raum_text(karte.raum(_raum().nachbarn[seite]))
+	schild.font = HoellenHud.THEMA.default_font
 	schild.font_size = 40
 	schild.outline_size = 10
 	schild.pixel_size = 0.012
@@ -683,36 +975,31 @@ func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material
 	schild.no_depth_test = true
 	schild.modulate = Color(1.0, 0.85, 0.6)
 	schild.position = Vector3(ort.x, WAND_HOEHE + 1.2, ort.z)
+	if _mit_kulisse:
+		Hoellentor.haenge_schild(schild, seite, Basis.looking_at(-_kamera_versatz))
+		# Die Schrift der Anzeige sitzt höher in ihrer Zeile als die übliche.
+		schild.offset.y -= 5.0
+	schild.add_to_group(HoellenHud.TORSCHILDER)
 	_raum_teil(schild)
 
 
-## Oben rechts die Karte.
+## Die Anzeige der Hölle ersetzt die der Kampf-Probe. Karte nur mit Räumen.
 func _baue_anzeige() -> void:
-	super()
-	if fehler.is_empty():
-		# Auch Energie, Erz und Gegenstand zusammen passen neben die Karte.
-		_meldung.add_theme_font_size_override("font_size", 32)
-		_baue_karte(_anzeige)
-
-
-## Die Karte der Höllentiefe: ein Feld je Raum, KARTEN_REIHEN Reihen um den
-## Helden, die tiefste oben, so wie sie im Raum hinten liegt.
-func _baue_karte(ebene: CanvasLayer) -> void:
-	var gitter := GridContainer.new()
-	gitter.columns = werte.hoelle_spalten
-	gitter.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	gitter.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	gitter.offset_left = -24.0
-	gitter.offset_right = -24.0
-	gitter.offset_top = 20.0
-	ebene.add_child(gitter)
-	for i in KARTEN_REIHEN * werte.hoelle_spalten:
-		var feld: Label = _text(13, Color(0.95, 0.9, 0.85))
-		feld.custom_minimum_size = Vector2(76.0, 32.0)
-		feld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		feld.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		gitter.add_child(feld)
-		_karten_felder.append(feld)
+	hud = HoellenHud.new(self)
+	add_child(hud)
+	_anzeige = hud
+	_schaden_blende = hud.schadensrand
+	_leben_balken = hud.leben
+	_glut_balken = hud.glut
+	_glut_text = hud.glut_text
+	_faehigkeit_texte = hud.faehigkeit_texte
+	_info = hud.status
+	_schild_text = hud.schild
+	_meldung = hud.meldung
+	_hinweis = hud.hinweis
+	_fundnotiz = hud.fundnotiz
+	if hud.karte != null:
+		_karten_felder = hud.karte.felder
 
 
 ## Der Raum, den ein Feld der Karte jetzt zeigt. Die Karte wandert mit dem
@@ -724,23 +1011,25 @@ func karten_raum(feld: int) -> Raumkarte.Raum:
 	return karte.raum(Vector2i(feld % werte.hoelle_spalten, unterste + KARTEN_REIHEN - 1 - zeile))
 
 
-## Die Karte zeigt die Lage der Räume, nicht ihren Inhalt: grau die geräumten,
-## rot die Räume, in die ein Ausgang aus einem betretenen Raum führt, hell
-## umrandet den Raum des Helden.
+## Die Karte zeigt die Lage der Räume, nicht ihren Inhalt: die geräumten, die
+## Räume, in die ein Ausgang aus einem betretenen Raum führt, und umrahmt den
+## Raum des Helden. Durchgänge zeigt sie nur aus betretenen Räumen.
 func _aktualisiere_karte() -> void:
 	for i in _karten_felder.size():
 		var raum: Raumkarte.Raum = karten_raum(i)
-		var erreichbar: bool = raum.platz == platz
+		var beim_helden: bool = raum.platz == platz
+		var erreichbar: bool = false
 		for nachbar: Vector2i in raum.nachbarn.values():
 			erreichbar = erreichbar or karte.raum(nachbar).geraeumt or nachbar == platz
-		var flaeche := StyleBoxFlat.new()
-		flaeche.bg_color = Color(0.05, 0.04, 0.04, 0.6)
+		var zustand := HoellenHud.Karte.Zustand.UNBEKANNT
 		if raum.geraeumt:
-			flaeche.bg_color = Color(0.16, 0.18, 0.2, 0.85)
+			zustand = HoellenHud.Karte.Zustand.GERAEUMT
+		elif beim_helden:
+			zustand = HoellenHud.Karte.Zustand.KAMPF
 		elif erreichbar:
-			flaeche.bg_color = Color(0.36, 0.08, 0.05, 0.85)
-		if raum.platz == platz:
-			flaeche.set_border_width_all(3)
-			flaeche.border_color = Color(1.0, 0.85, 0.6)
-		_karten_felder[i].text = _raum_text(raum)
-		_karten_felder[i].add_theme_stylebox_override("normal", flaeche)
+			zustand = HoellenHud.Karte.Zustand.ERREICHBAR
+		var dahinter: Array[Vector2i] = []
+		if raum.geraeumt or beim_helden:
+			dahinter.assign(raum.nachbarn.values())
+		hud.karte.setze(i, raum.platz, _raum_text(raum), zustand, dahinter)
+	hud.karte.setze_held(platz, karten_raum(0).platz.y)

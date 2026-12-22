@@ -8,10 +8,12 @@ uniform vec4 farbe : source_color;
 uniform float breite;
 uniform float dauer;
 uniform float fall;
+uniform bool bodenfeuer = false;
 instance uniform float alter = 0.0;
 varying float t;
 varying float saat;
 varying float deckung;
+varying float abstand_boden;
 
 void vertex() {
 	saat = INSTANCE_CUSTOM.w;
@@ -61,6 +63,7 @@ void vertex() {
 	deckung *= smoothstep(-0.02, 0.065, ort.y);
 	vec4 blick = VIEW_MATRIX * vec4(ort, 1.0);
 	blick.xy += achse * VERTEX.x * l + vec2(-achse.y, achse.x) * VERTEX.y * b;
+	abstand_boden = (INV_VIEW_MATRIX * blick).y;
 	POSITION = PROJECTION_MATRIX * blick;
 }
 
@@ -78,6 +81,9 @@ void fragment() {
 			a = (0.24 * a + 0.79 * exp(-abs(w) * 5.6)) * (1.0 - smoothstep(0.32, 1.0, r));
 			rgb *= 1.5 + 2.0 * a;
 		} else if (stoff == 6) {
+			if (bodenfeuer) {
+				a *= smoothstep(-0.02, 0.17, abstand_boden);
+			}
 			rgb = mix(vec3(0.64, 0.017, 0.004), rgb * 4.3, smoothstep(0.14, 0.76, a));
 		}
 	} else if (stoff == 3) {

@@ -10,6 +10,7 @@ const ABTASTRATE: int = 22050
 const SPIELER_ANZAHL: int = 12
 const WIRKEN: Array[String] = ["zauber_wirken", "zauber_wirken_2", "zauber_wirken_3"]
 
+var tiefe: Hoellenklang
 var _klaenge: Dictionary[String, AudioStream] = {}
 var _spieler: Array[AudioStreamPlayer] = []
 var _naechster: int = 0
@@ -72,7 +73,8 @@ func _ready() -> void:
 
 ## Spielt ein Geräusch mit leicht zufälliger Tonhöhe, damit Wiederholungen
 ## nicht mechanisch klingen.
-func spiele(name_klang: String, tonhoehe: float = 1.0, lauter_db: float = 0.0) -> void:
+func spiele(name_klang: String, tonhoehe: float = 1.0, lauter_db: float = 0.0,
+		in_hoelle: String = "", ort: Vector3 = Vector3.INF) -> void:
 	var klang: AudioStream = _klaenge.get(name_klang)
 	if klang == null:
 		push_error("Unbekanntes Geräusch: %s" % name_klang)
@@ -81,7 +83,12 @@ func spiele(name_klang: String, tonhoehe: float = 1.0, lauter_db: float = 0.0) -
 	var zusatz: bool = name_klang.begins_with("hexer_") or name_klang.begins_with("imp_")
 	var zufall: RandomNumberGenerator = _klang_rng if zusatz or name_klang == "schild" else _rng
 	var tempo: float = tonhoehe * zufall.randf_range(0.94, 1.06)
+	# Die alte Zufallsziehung bleibt auch für eine ersetzte Stimme zwingend.
+	if tiefe != null and not in_hoelle.is_empty() and tiefe.spiele(in_hoelle, ort):
+		return
 	var pegel: float = _werte.lautstaerke_db + lauter_db
+	if tiefe != null:
+		pegel += tiefe.mischpegel(name_klang)
 	var spieler: AudioStreamPlayer = _spieler[_naechster]
 	# Gleiche Effekte im selben Schritt nur einmal mit dem höchsten Pegel
 	# spielen. Den Zufall oben trotzdem je Ereignis ziehen.
@@ -97,16 +104,35 @@ func spiele(name_klang: String, tonhoehe: float = 1.0, lauter_db: float = 0.0) -
 			return
 		_spieler_im_schritt[name_klang] = spieler
 	_naechster = (_naechster + 1) % _spieler.size()
+	if tiefe != null:
+		spieler.bus = tiefe.bus
 	spieler.stream = klang
 	spieler.pitch_scale = tempo
 	spieler.volume_db = pegel
 	spieler.play()
 
 
+## Eine neue Bodenwarnung kann noch in den Ausklang eines Strahls fallen.
+## Der nächste Aufruf von spiele() setzt den Pegel jeder Stimme neu.
+func strahl_zuruecknehmen() -> void:
+	for p: AudioStreamPlayer in _spieler:
+		if p.playing and p.stream in [_klaenge["zauber_entladen"],
+				_klaenge["zauber_einschlag"], _klaenge["hexer_abprall"]]:
+			p.volume_db = minf(p.volume_db, _werte.lautstaerke_db - Hoellenklang.STRAHL_SENKUNG)
+
+
+## Zusätzliche Rückmeldungen gibt es nur in der Hölle.
+func akzent(ton: String, ort: Vector3 = Vector3.INF) -> void:
+	if tiefe != null:
+		tiefe.spiele(ton, ort)
+
+
 ## Nur der Hexer selbst kann seine laufende Beschwörung abbrechen. Die Kamera
 ## sitzt hoch über dem Kampf, daher die Richtung nutzen, ohne mit dem Abstand
 ## die Warnung leiser und dumpfer zu machen.
 func beginne_wirken(spieler: AudioStreamPlayer3D) -> void:
+	if tiefe != null:
+		spieler.bus = tiefe.bus
 	spieler.stream = _klaenge[WIRKEN[_naechste_stimme]]
 	_naechste_stimme = (_naechste_stimme + 1) % WIRKEN.size()
 	spieler.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED

@@ -18,7 +18,7 @@ func _lauf() -> void:
 	await _teste_ohne_durchbruch_nicht_waehlbar()
 	await _teste_ungueltiger_auftrag()
 	await _teste_tag_der_welt()
-	await _teste_endkampf_am_einsatztag()
+	await _teste_endkampf_nach_dem_einsatz()
 	await _teste_durchbruch_laeuft_aus()
 	await _teste_hexer_in_wellen()
 	await _teste_mischung_des_heers()
@@ -43,7 +43,7 @@ func _werte() -> KampfWerte:
 ## Heer dort ist ausgewogen gemischt. Mit `leit` hat diese Rolle 60 % Anteil,
 ## die beiden anderen je 20 %.
 func _welt_mit_durchbruch(nummer: int, leit: String = "") -> Welt:
-	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var welt := Welt.new(SimWerte.fuer_spiel(), 3, "mittel", Welt.OHNE_BOT, 0)
 	var anteile: Dictionary[String, float] = {"belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0}
 	for rolle in SimWerte.KERNROLLEN:
 		anteile[rolle] = 1.0 / SimWerte.KERNROLLEN.size() if leit.is_empty() else 0.6 if rolle == leit else 0.2
@@ -193,7 +193,7 @@ func _teste_mischung_des_heers() -> void:
 		meldung = hinweis
 
 	for paket: String in ["belagerung", "magie", "flieger"]:
-		var modell := SimWerte.new()
+		var modell := SimWerte.fuer_spiel()
 		modell.schalte_ab(paket)
 		welt = Welt.new(modell, 3, "mittel", Welt.OHNE_BOT, 0)
 		var anteile: Dictionary[String, float] = {"schnelle": 0.29, "fussvolk": 0.51, "fernkampf": 0.20}
@@ -330,20 +330,24 @@ func _teste_halten_schliesst_durchbruch() -> void:
 			"Hält der Held den Kreis, meldet der Einsatz einmal den Ausgang „erfolg“ mit der vollen Energie, ohne Erz und Funde")
 	pruefe(is_equal_approx(welt.held.energie, energie_vorher + lohn) and welt.erz == erz_vorher and einsatz.ausgang.energie_angekommen == lohn,
 			"Der Held gewinnt die Energie der Verteidigung, die Basis bekommt kein Erz")
-	pruefe(abschnitt.durchbruch_tage == 0 and welt.statistik["durchbrueche_geschlossen"] == 1 and welt.statistik["verteidigen"] == 1
-			and welt.tag == 1 and welt.held.tode == 0 and welt.held.regeneration == 0,
-			"Die Welt schließt den Durchbruch, ein Tag ist vergangen")
-	pruefe(einsatz.gegner.is_empty() and not einsatz._kreis.visible and einsatz._meldung.text == "Durchbruch geschlossen"
-			and _hinweis(einsatz) == "Der Durchbruch in Abschnitt 2 ist geschlossen.\nDer Held gewinnt 2,0 Energie."
+	pruefe(abschnitt.durchbruch_tage == welt.werte.durchbruch_dauer and welt.statistik["durchbrueche_geschlossen"] == 0
+			and welt.statistik["verteidigen"] == 1 and welt.tag == 0 and welt.tag_offen
+			and welt.held.tode == 0 and welt.held.regeneration == 0,
+			"Der Tag bleibt offen, der Durchbruch schließt noch nicht")
+	pruefe(einsatz.gegner.is_empty() and not einsatz._kreis.visible and einsatz._meldung.text == "Punkt gehalten"
+			and _hinweis(einsatz) == "Der Durchbruch in Abschnitt 2 schließt mit dem Tageswechsel.\nDer Held gewinnt 2,0 Energie."
 			and _volle_energie(welt) == "\nDer Held gewinnt 2,0 Energie.",
 			"Danach sind keine Gegner mehr da, das Ergebnis steht mit der Energie im Bild")
 	var endzeit: float = einsatz._spielzeit
 	einsatz.held.aendere_glut(-1.0)
 	var glut_am_ende: float = einsatz.held.glut
 	await warte(1.0)
-	pruefe(endzeit > 0.0 and einsatz._spielzeit == endzeit and einsatz.gegner.is_empty() and welt.tag == 1,
-			"Nach dem Ausgang steht der Einsatz: keine Zeit, keine Wellen, kein zweiter Tag")
+	pruefe(endzeit > 0.0 and einsatz._spielzeit == endzeit and einsatz.gegner.is_empty() and welt.tag == 0,
+			"Nach dem Ausgang steht der Einsatz: keine Zeit, keine Wellen, kein Tageswechsel")
 	pruefe(glut_am_ende < werte.glut_max and einsatz.held.glut == glut_am_ende, "Ohne Gegner im Raum wächst die Glut nicht")
+	pruefe(welt.beende_tag().is_empty() and welt.tag == 1 and abschnitt.durchbruch_tage == 0
+			and welt.statistik["durchbrueche_geschlossen"] == 1 and is_equal_approx(welt.held.energie, energie_vorher + lohn),
+			"Erst „Tag beenden“ schließt den Durchbruch, ein Tag ist vergangen")
 
 
 func _teste_halten_mit_lebendem_gegner() -> void:
@@ -366,7 +370,7 @@ func _teste_halten_mit_lebendem_gegner() -> void:
 			"Die Haltezeit endet sofort mit Erfolg und räumt den lebenden Gegner ab")
 	await warte(1.0)
 	pruefe(gemeldet.size() == 1 and gemeldet[0] == einsatz.ausgang and welt.statistik["verteidigen"] == 1
-			and welt.tag == 1 and einsatz.gegner.is_empty(),
+			and welt.tag == 0 and einsatz.gegner.is_empty(),
 			"Der Einsatz meldet den Erfolg einmal, die Welt verarbeitet ihn einmal und es kommen keine Gegner mehr")
 
 
@@ -395,16 +399,20 @@ func _teste_tod_laesst_durchbruch_offen() -> void:
 			einsatz.ausgang.energie_angekommen, getragen])
 	pruefe(_hinweis(einsatz).contains("\nDer Held gewinnt %s Energie. Beim Tod gehen 25 %% der getragenen Energie verloren.\n" %
 			einsatz._zahl(getragen * bleibt)), "Das Ergebnis nennt, wie viel der Energie ankommt")
-	pruefe(abschnitt.durchbruch_tage == welt.werte.durchbruch_dauer - 1 and welt.statistik["durchbrueche_geschlossen"] == 0,
-			"Der Durchbruch bleibt offen, noch %d Tage" % abschnitt.durchbruch_tage)
-	pruefe(welt.held.tode == 1 and welt.held.regeneration == welt.werte.tod_regeneration[0] and welt.tag == 1
-			and welt.optionen_held().is_empty(), "Die Welt zählt einen Tod und beginnt die Regeneration")
-	pruefe(einsatz._meldung.text == "Gefallen am Durchbruch" and _hinweis(einsatz).contains("bleibt offen, noch 4 Tage")
-			and _hinweis(einsatz).contains("Der Held regeneriert 1 Tag."), "Offener Durchbruch und Regeneration stehen im Bild")
+	pruefe(welt.held.tode == 1 and welt.held.regeneration == 0 and welt.tag == 0 and welt.tag_offen
+			and welt.optionen_held().is_empty(), "Die Welt zählt einen Tod, die Regeneration beginnt noch nicht")
+	pruefe(einsatz._meldung.text == "Gefallen am Durchbruch"
+			and _hinweis(einsatz).contains("Der Durchbruch in Abschnitt 2 ist nicht geschlossen.")
+			and _hinweis(einsatz).contains("Der Held regeneriert nach dem Tageswechsel 1 Tag."),
+			"Offener Durchbruch und kommende Regeneration stehen im Bild")
 	await _klick("neustart")
 	await warte(0.1)
 	pruefe(current_scene == einsatz and einsatz.ausgang.art == "tod" and welt.statistik["verteidigen"] == 1,
 			"In einer Welt von außen startet R den Einsatz nicht neu")
+	pruefe(welt.beende_tag().is_empty() and abschnitt.durchbruch_tage == welt.werte.durchbruch_dauer - 1
+			and welt.statistik["durchbrueche_geschlossen"] == 0
+			and welt.held.regeneration == welt.werte.tod_regeneration[0] and welt.optionen_held().is_empty(),
+			"Nach „Tag beenden“ bleibt der Durchbruch offen, noch %d Tage, und der Held regeneriert" % abschnitt.durchbruch_tage)
 
 
 func _teste_tod_mit_kleiner_energie() -> void:
@@ -427,14 +435,14 @@ func _teste_tod_ohne_nennenswerte_energie() -> void:
 	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "tod" and einsatz.fehler.is_empty()
 			and einsatz.ausgang.energie < 0.05 and einsatz._zahl(einsatz.ausgang.energie) == "0,0",
 			"Der Held fällt, bevor er nennenswert Energie gewonnen hat (%.3f)" % einsatz.ausgang.energie)
-	pruefe(_hinweis(einsatz) == "Der Durchbruch in Abschnitt 2 bleibt offen, noch 4 Tage.\nDer Held regeneriert 1 Tag.",
+	pruefe(_hinweis(einsatz) == "Der Durchbruch in Abschnitt 2 ist nicht geschlossen.\nDer Held regeneriert nach dem Tageswechsel 1 Tag.",
 			"Das Ergebnis nennt dann keine Energie")
 
 
 ## Ohne offenen Durchbruch bieten weder Welt noch Strategie-Teil den Einsatz
 ## an, und der Einsatz selbst beginnt nicht.
 func _teste_ohne_durchbruch_nicht_waehlbar() -> void:
-	var welt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	var welt := Welt.new(SimWerte.fuer_spiel(), 3, "mittel", Welt.OHNE_BOT, 0)
 	var schirm: StrategieTeil = (load("res://spiel/strategie.tscn") as PackedScene).instantiate()
 	schirm.welt = welt
 	root.add_child(schirm)
@@ -481,7 +489,7 @@ func _teste_ungueltiger_auftrag() -> void:
 	einsatz = await _neuer_einsatz(welt, option, werte)
 	pruefe(ohne_dauer and einsatz.fehler.contains("verteidigung_wellen_abstand = 0") and einsatz.ausgang == null and welt.tag == 0,
 			"Ohne Dauer oder ohne Wellenabstand beginnt der Einsatz nicht und nennt die Werte")
-	var bot_welt := Welt.new(SimWerte.new(), 3, "mittel", "gemischt", 0)
+	var bot_welt := Welt.new(SimWerte.fuer_spiel(), 3, "mittel", "gemischt", 0)
 	bot_welt.front.oeffne_durchbruch(bot_welt.front.abschnitte[1])
 	option = _verteidigen(bot_welt, 1)
 	var statistik: Dictionary[String, int] = bot_welt.statistik.duplicate()
@@ -492,39 +500,58 @@ func _teste_ungueltiger_auftrag() -> void:
 			"Auch eine gültige Option startet in einer Welt mit Bot keinen Einsatz")
 
 
-## Am Tag des Einsatzes kann die Linie fallen oder die Welt enden. Der
-## Durchbruch gilt dann nicht als geschlossen.
+## Der Einsatz endet vor dem Tageswechsel, das Bild nennt nur seinen Ausgang. Was danach
+## mit „Tag beenden“ an der Front geschieht, entscheidet, ob der Durchbruch als geschlossen
+## gilt. Die Energie bleibt dem Helden.
 func _teste_tag_der_welt() -> void:
 	var welt: Welt = _welt_mit_durchbruch(0)
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
 	abschnitt.zustand = 0.01
-	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 0), _werte())
-	await _spiele_bis(einsatz, "erfolg")
-	pruefe(einsatz.ausgang != null and einsatz.fehler.is_empty() and abschnitt.linie == 1 and welt.statistik["linien_gefallen"] == 1
-			and welt.statistik["durchbrueche_geschlossen"] == 0 and einsatz._meldung.text == "Linie gefallen"
-			and _hinweis(einsatz) == "Linie 1 von Abschnitt 1 ist heute gefallen, der Durchbruch mit ihr." + _volle_energie(welt),
-			"Fällt die Linie am Tag des Einsatzes, steht das im Bild statt eines geschlossenen Durchbruchs, die Energie bleibt dem Helden")
+	await _pruefe_vor_dem_tageswechsel(welt, 0, "erfolg")
+	var energie: float = welt.held.energie
+	pruefe(welt.beende_tag().is_empty() and abschnitt.linie == 1 and welt.statistik["linien_gefallen"] == 1
+			and welt.statistik["durchbrueche_geschlossen"] == 0 and welt.held.energie == energie,
+			"Fällt die Linie mit dem Tageswechsel, gilt der Durchbruch nicht als geschlossen, die Energie bleibt dem Helden")
 	welt = _welt_mit_durchbruch(1)
 	welt.werte.max_tage = 1
+	await _pruefe_vor_dem_tageswechsel(welt, 1, "erfolg")
+	energie = welt.held.energie
+	pruefe(welt.beende_tag().is_empty() and welt.ende == "zeitlimit" and welt.tag == 1
+			and welt.statistik["durchbrueche_geschlossen"] == 0 and welt.held.energie == energie,
+			"Endet die Welt mit dem Tageswechsel, bleibt die Energie verbucht, der Durchbruch gilt nicht als geschlossen")
+
+
+## Spielt die Verteidigung bis zum Ausgang und prüft Welt und Bild vor dem Tageswechsel.
+func _pruefe_vor_dem_tageswechsel(welt: Welt, nummer: int, art: String) -> void:
+	var abschnitt: Front.Abschnitt = welt.front.abschnitte[nummer]
+	var tage: int = abschnitt.durchbruch_tage
+	var linie: int = abschnitt.linie
 	var energie_vorher: float = welt.held.energie
-	einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), _werte())
-	await _spiele_bis(einsatz, "erfolg")
-	pruefe(einsatz.ausgang != null and einsatz.fehler.is_empty() and welt.ende == "zeitlimit" and welt.tag == 1
-			and welt.statistik["durchbrueche_geschlossen"] == 0 and einsatz._meldung.text == "Die Welt ist beendet"
-			and _hinweis(einsatz) == "Weltende: das Zeitlimit ist erreicht."
-			and welt.held.energie == energie_vorher and einsatz.ausgang.energie_angekommen == 0.0,
-			"Endet die Welt am Tag des Einsatzes, steht das Weltende im Bild, Energie wird nicht mehr verbucht")
+	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, nummer), _werte())
+	await _spiele_bis(einsatz, art)
+	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == art and einsatz.fehler.is_empty()
+			and welt.tag == 0 and welt.tag_offen and welt.ende.is_empty() and welt.statistik["endkaempfe"] == 0
+			and abschnitt.linie == linie and abschnitt.durchbruch_tage == tage
+			and (art == "tod" or is_equal_approx(welt.held.energie, energie_vorher + welt.werte.verteidigung_energie)),
+			"Vor dem Tageswechsel hat die Front noch nicht gerechnet, Abschnitt %d ist unverändert" % (nummer + 1))
+	var erwartet: String = "Der Durchbruch in Abschnitt %d schließt mit dem Tageswechsel." % (nummer + 1) + _volle_energie(welt)
+	if art == "tod":
+		erwartet = "Der Durchbruch in Abschnitt %d ist nicht geschlossen.\nDer Held gewinnt %s Energie. Beim Tod gehen 50 %% der getragenen Energie verloren.\nDer Held regeneriert nach dem Tageswechsel 1 Tag." % [
+				nummer + 1, einsatz._zahl(einsatz.ausgang.energie_angekommen)]
+	pruefe(einsatz._meldung.text == ("Punkt gehalten" if art == "erfolg" else "Gefallen am Durchbruch")
+			and _hinweis(einsatz) == erwartet, "Das Bild nennt den Ausgang des Einsatzes („%s“) und was der Tageswechsel bringt" % art)
 
 
-func _teste_endkampf_am_einsatztag() -> void:
-	await _pruefe_endkampf(0, "erfolg", 5, 0, "Die letzte Linie von Abschnitt 1 ist heute gefallen, der Durchbruch mit ihr.")
-	await _pruefe_endkampf(1, "erfolg", 5, 1, "Der Durchbruch in Abschnitt 1 ist geschlossen.")
-	await _pruefe_endkampf(1, "tod", 5, 0, "Der Durchbruch in Abschnitt 1 bleibt offen, noch 4 Tage.\nDer Held regeneriert 1 Tag.")
-	await _pruefe_endkampf(1, "erfolg", 1, 0, "Der Durchbruch in Abschnitt 1 endet heute von selbst.")
-	await _pruefe_endkampf(1, "erfolg", 5, 0, "Linie 1 von Abschnitt 1 ist heute gefallen, der Durchbruch mit ihr.", true)
+## Fällt mit dem Tageswechsel nach einer Verteidigung die letzte Linie, gibt es einen Endkampf.
+func _teste_endkampf_nach_dem_einsatz() -> void:
+	await _pruefe_endkampf(0, "erfolg", 5, 0)
+	await _pruefe_endkampf(1, "erfolg", 5, 1)
+	await _pruefe_endkampf(1, "tod", 5, 0)
+	await _pruefe_endkampf(1, "erfolg", 1, 0)
+	await _pruefe_endkampf(1, "erfolg", 5, 0, true)
 
 
-func _pruefe_endkampf(nummer: int, art: String, durchbruch_tage: int, geschlossen: int, abschnitt_text: String,
+func _pruefe_endkampf(nummer: int, art: String, durchbruch_tage: int, geschlossen: int,
 		erste_linie_faellt: bool = false) -> void:
 	var welt: Welt = _welt_mit_durchbruch(0)
 	welt.profil.endkampf = 1.0
@@ -536,36 +563,23 @@ func _pruefe_endkampf(nummer: int, art: String, durchbruch_tage: int, geschlosse
 	var letzte_linie: int = welt.werte.linien_je_abschnitt - 1
 	abschnitt.linie = letzte_linie
 	abschnitt.zustand = 0.01
-	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 0), _werte())
-	await _spiele_bis(einsatz, art)
-	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == art and einsatz.fehler.is_empty()
-			and welt.tag == 1 and welt.statistik["endkaempfe"] == 1 and welt.ende.is_empty()
+	await _pruefe_vor_dem_tageswechsel(welt, 0, art)
+	pruefe(welt.beende_tag().is_empty() and welt.tag == 1 and welt.statistik["endkaempfe"] == 1 and welt.ende.is_empty()
 			and welt.statistik["linien_gefallen"] == (2 if erste_linie_faellt else 1) and abschnitt.linie == letzte_linie
-			and welt.statistik["durchbrueche_geschlossen"] == geschlossen,
-			"Die letzte Linie in Abschnitt %d fällt und der Endkampf wird gewonnen" % (nummer + 1))
-	var meldung: String = "Punkt gehalten" if art == "erfolg" else "Gefallen am Durchbruch"
-	# Die Zeile zur Energie steht nach dem Durchbruch und vor der Regeneration.
-	var erwartet: String = abschnitt_text + _volle_energie(welt)
-	if art == "tod":
-		erwartet = abschnitt_text.replace("\nDer Held regeneriert", "\nDer Held gewinnt %s Energie. Beim Tod gehen 50 %% der getragenen Energie verloren.\nDer Held regeneriert" %
-				einsatz._zahl(einsatz.ausgang.energie_angekommen))
-	pruefe(einsatz._meldung.text == meldung
-			and _hinweis(einsatz) == "Die Front hat die Basis erreicht. Der Thron ist gehalten.\n" + erwartet,
-			"Das Bild zeigt Einsatzausgang, Endkampf und Durchbruch (%s)" % abschnitt_text.get_slice("\n", 0))
+			and welt.statistik["durchbrueche_geschlossen"] == geschlossen
+			and welt.held.regeneration == (welt.werte.tod_regeneration[0] if art == "tod" else 0),
+			"Mit „Tag beenden“ fällt die letzte Linie in Abschnitt %d, der Endkampf wird gewonnen (%s, %d geschlossen)" % [
+			nummer + 1, art, geschlossen])
 
 
 func _teste_durchbruch_laeuft_aus() -> void:
 	var welt: Welt = _welt_mit_durchbruch(1)
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[1]
 	abschnitt.durchbruch_tage = 1
-	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), _werte())
-	await _spiele_bis(einsatz, "erfolg")
-	pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.fehler.is_empty()
-			and welt.tag == 1 and abschnitt.durchbruch_tage == 0 and welt.statistik["durchbrueche_geschlossen"] == 0,
+	await _pruefe_vor_dem_tageswechsel(welt, 1, "erfolg")
+	pruefe(welt.beende_tag().is_empty() and welt.tag == 1 and abschnitt.durchbruch_tage == 0
+			and welt.statistik["durchbrueche_geschlossen"] == 0,
 			"Am letzten Tag läuft der Durchbruch trotz erfolgreichem Halten von selbst aus")
-	pruefe(einsatz._meldung.text == "Punkt gehalten"
-			and _hinweis(einsatz) == "Der Durchbruch in Abschnitt 2 endet heute von selbst." + _volle_energie(welt),
-			"Der natürliche Ablauf steht im Bild")
 
 
 ## Als eigene Szene gestartet legt der Einsatz eine Welt mit offenem Durchbruch an, und R startet einen neuen.

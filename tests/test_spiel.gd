@@ -11,6 +11,7 @@ extends "res://tests/test_basis.gd"
 const ENERGIE: String = "energie-1"
 ## Die festen Ausgänge der Einsätze im Happy Path, der Reihe nach und von vorn.
 const AUSGAENGE: Array[String] = ["erfolg", "erfolg", "tod"]
+const TAG_OFFEN: String = "Der Einsatz dieses Tages ist vorbei, der Held steht am Thron."
 
 ## Eigener Spielstand je Lauf, der des Spielers bleibt unberührt.
 var _pfad: String = "user://test_spiel_%d.spielstand" % OS.get_process_id()
@@ -32,7 +33,7 @@ func _lauf() -> void:
 	await _teste_tageszeiten()
 	await _teste_kampfbericht_nach_neustart()
 	await _teste_csv_schreibfehler()
-	await _teste_neustart_nach_endkampf()
+	await _teste_neustart_vor_endkampf()
 	await _teste_csv_nach_endkampf()
 	await _teste_verteidigung_am_letzten_tag()
 	await _teste_beendete_welt_ohne_messdaten()
@@ -41,9 +42,9 @@ func _lauf() -> void:
 	await _teste_speicherfehler_beim_einsatzstart()
 	await _teste_ersetzen_scheitert_beim_einsatzstart()
 	await _teste_speicherfehler_beim_einsatzausgang()
-	await _teste_tod_fuehrt_in_die_regeneration()
+	await _teste_tod_in_der_hoelle_und_am_durchbruch()
 	await _teste_welt_bis_zum_ende()
-	await _teste_ende_im_einsatz_und_neue_welt()
+	await _teste_ende_nach_dem_einsatz_und_neue_welt()
 	await _teste_ende_in_der_basis()
 	await _teste_bericht_mit_einer_ursache()
 	await _teste_fehlstart()
@@ -96,7 +97,7 @@ func _werte_ohne_raeume() -> KampfWerte:
 
 
 func _neue_welt() -> Welt:
-	return Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	return Welt.new(SimWerte.fuer_spiel(), 3, "mittel", Welt.OHNE_BOT, 0)
 
 
 ## Ohne Welt lädt das Spiel einen Testspielstand oder beginnt eine neue Welt.
@@ -190,7 +191,7 @@ func _teste_kopfmodus_pfad() -> void:
 	datei.close()
 	root.add_child(spiel)
 	await process_frame
-	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.new())
+	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.fuer_spiel())
 	pruefe(fehler.is_empty() and geschrieben and spiel.welt != null and spiel.welt.tag == 0
 			and spiel.schirm != null and spiel.schirm.visible and not _sichtbar(spiel, "Ende")
 			and geladen.welt != null and _abdruck(geladen.welt) == _abdruck(spiel.welt),
@@ -212,13 +213,13 @@ func _teste_start() -> void:
 	pruefe(spiel.schirm.welt == welt and spiel.schirm.visible and spiel.einsatz == null and _einsaetze(spiel).size() == 1
 			and not _sichtbar(spiel, "Ende") and not _sichtbar(spiel, "Weiter"),
 			"Das Spiel beginnt im Strategie-Teil und bietet einen Einsatz an")
-	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.new())
+	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.fuer_spiel())
 	pruefe(geladen.welt != null and geladen.welt.seed_wert == welt.seed_wert and geladen.welt.tag == 0,
 			"Die neue Welt steht sofort im Spielstand")
 	var beginn: int = geladen.spielzeiten["basis_us"]
 	await warte(0.1)
 	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
-	var basis_us: int = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten["basis_us"]
+	var basis_us: int = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten["basis_us"]
 	pruefe((DisplayServer.get_name() == "headless" or root.has_focus()) and basis_us > beginn,
 			"Nach dem Start wächst die Basiszeit von %d auf %d µs" % [beginn, basis_us])
 
@@ -243,13 +244,13 @@ func _teste_neustart_in_der_basis() -> void:
 	var tag: int = welt.tag
 	spiel = await _neues_spiel(null, _kampf_werte)
 	var geladen: Welt = spiel.welt
-	pruefe(geladen != welt and geladen.seed_wert == welt.seed_wert and geladen.tag == tag and tag == 3
+	pruefe(geladen != welt and geladen.seed_wert == welt.seed_wert and geladen.tag == tag and tag == 2
 			and geladen.statistik == welt.statistik and geladen.rng.state == welt.rng.state,
 			"Nach dem Neustart läuft dieselbe Welt am selben Tag weiter, samt dem Stand ihres Zufalls")
 	pruefe(erz > 10.0 and is_equal_approx(welt.erz, erz - 10.0) and geladen.erz == welt.erz
 			and geladen.front.mauern["A2L1"].stufe == 1 and geladen.front.mauern["A2L1"].zustand == 100.0,
 			"Das Erz aus dem Einsatz, die Mauer und der Rest in der Basis stehen im Spielstand")
-	pruefe(_texte(spiel) == texte and _text(spiel, "Kopf").contains("Tag 4 ") and spiel.schirm.visible
+	pruefe(_texte(spiel) == texte and _text(spiel, "Kopf").contains("Tag 3 ") and spiel.schirm.visible
 			and not _sichtbar(spiel, "Ende") and _text(spiel, "Meldung").is_empty(),
 			"Die Basis zeigt nach dem Neustart dieselben Zahlen wie vor dem Beenden")
 	_druecke(spiel, "TagBeenden")
@@ -279,25 +280,25 @@ func _teste_heldenbogen_im_spielstand() -> void:
 	var bogen := spiel.schirm.find_child("Heldenbogen", true, false) as Heldenbogen
 	_druecke(spiel, "Ansicht")
 	_druecke(spiel, "Aufsteigen")
-	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt.held
 	pruefe(bogen.visible and welt.held.kraft == 1 and held.kraft == 1 and held.energie == welt.held.energie
 			and held.freie_attributpunkte() == 2, "Der Aufstieg steht sofort im Spielstand, der Heldenbogen ist dabei offen")
 	_druecke(spiel, "Verteilen_staerke")
-	held = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	held = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt.held
 	pruefe(held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 0}, "Der erste verteilte Punkt steht sofort im Spielstand")
 	_druecke(spiel, "Verteilen_zaehigkeit")
-	held = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	held = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt.held
 	pruefe(bogen.visible and held.attribute == {"staerke": 1, "zaehigkeit": 1, "macht": 0} and held.freie_attributpunkte() == 0,
 			"Der zweite verteilte Punkt steht sofort im Spielstand")
 
 	var vorher: Array = _abdruck(welt)
 	_druecke(spiel, "Aufsteigen")
 	pruefe(_text(spiel, "Meldung").begins_with("Ein Aufstieg kostet ") and _abdruck(welt) == vorher
-			and _abdruck(Spielstand.lade(_pfad, SimWerte.new()).welt) == vorher,
+			and _abdruck(Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt) == vorher,
 			"Ein abgelehnter Aufstieg steht mit Grund im Bild, Welt und Spielstand bleiben beim alten Stand")
 	_druecke(spiel, "Verteilen_macht")
 	pruefe(_text(spiel, "Meldung") == "Der Held hat keinen freien Attributpunkt." and _abdruck(welt) == vorher
-			and _abdruck(Spielstand.lade(_pfad, SimWerte.new()).welt) == vorher,
+			and _abdruck(Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt) == vorher,
 			"Ein abgelehnter Punkt steht mit Grund im Bild, Welt und Spielstand bleiben beim alten Stand")
 
 	var texte: PackedStringArray = _texte(spiel)
@@ -311,7 +312,7 @@ func _teste_heldenbogen_im_spielstand() -> void:
 
 
 ## Regression: Das Spiel endet nach einem Tod auf dem Ergebnisbildschirm, ohne Rückkehr in die
-## Basis. Nach dem Neustart zeigt die Basis den verbuchten Tod, den neuen Tag und die Regeneration.
+## Basis. Nach dem Neustart zeigt die Basis den verbuchten Tod und den offenen Tag.
 func _teste_neustart_nach_tod_auf_dem_ergebnis() -> void:
 	var welt: Welt = _neue_welt()
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
@@ -322,14 +323,14 @@ func _teste_neustart_nach_tod_auf_dem_ergebnis() -> void:
 			"Der Tod steht auf dem Ergebnisbildschirm, das Spiel endet dort")
 	spiel = await _neues_spiel(null, _kampf_werte)
 	var geladen: Welt = spiel.welt
-	pruefe(geladen != welt and geladen.held.tode == 1 and geladen.tag == welt.tag and geladen.tag == 1
-			and geladen.held.regeneration == welt.held.regeneration and geladen.held.regeneration > 0
+	pruefe(geladen != welt and geladen.held.tode == 1 and geladen.tag == welt.tag and geladen.tag == 0
+			and geladen.tag_offen and geladen.held.regeneration == 0
 			and _abdruck(geladen) == _abdruck(welt),
-			"Nach dem Neustart gilt der Weltstand nach dem Tod: Todeszahl, Spieltag und Regeneration")
-	pruefe(spiel.einsatz == null and spiel.schirm.visible and _text(spiel, "Kopf").contains("Tag 2 ")
-			and _text(spiel, "HeldStatus").contains("regeneriert noch %d Tag" % welt.held.regeneration)
+			"Nach dem Neustart gilt der Weltstand nach dem Tod: Todeszahl und offener Tag")
+	pruefe(spiel.einsatz == null and spiel.schirm.visible and _text(spiel, "Kopf").contains("Tag 1 ")
+			and _text(spiel, "HeldStatus") == TAG_OFFEN
 			and _einsaetze(spiel).is_empty() and _text(spiel, "Meldung").is_empty(),
-			"Die Basis zeigt den neuen Spieltag und die laufende Regeneration")
+			"Die Basis zeigt den offenen Tag und keinen Einsatz")
 
 
 ## Endet das Spiel mitten in einem Einsatz, zählt er beim Neustart als Tod (Konzept 7).
@@ -340,20 +341,21 @@ func _teste_neustart_im_einsatz() -> void:
 	await warte(0.05)
 	var option: Option = spiel.einsatz.option
 	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
-	var zeiten: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	var zeiten: Dictionary = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
 	pruefe(spiel.einsatz != null and spiel.einsatz.ausgang == null and welt.tag == 0, "Der Einsatz läuft, als das Spiel endet")
 	spiel = await _neues_spiel(null, _kampf_werte)
 	var geladen: Welt = spiel.welt
 	var vergleich: Welt = _neue_welt()
 	pruefe(vergleich.fuehre_aus(option, Welt.Ausgang.new("tod")).is_empty() and geladen != null
-			and geladen.held.tode == 1 and geladen.held.regeneration > 0 and _abdruck(geladen) == _abdruck(vergleich),
+			and geladen.held.tode == 1 and geladen.tag_offen and _abdruck(geladen) == _abdruck(vergleich),
 			"Der Einsatz, in dem das Spiel endete, zählt nach dem Neustart als Tod ohne Beute")
 	pruefe(spiel.einsatz == null and spiel.schirm.visible and _text(spiel, "Meldung") == "Das Spiel endete im Einsatz, er zählt als Tod."
-			and _text(spiel, "HeldStatus").contains("regeneriert"), "Die Basis nennt den Grund für den Tod")
+			and _text(spiel, "HeldStatus") == TAG_OFFEN and _einsaetze(spiel).is_empty(),
+			"Die Basis nennt den Grund für den Tod, einen zweiten Einsatz gibt es an diesem Tag nicht")
 	spiel = await _neues_spiel(null, _kampf_werte)
 	pruefe(spiel.welt.held.tode == 1 and _abdruck(spiel.welt) == _abdruck(vergleich) and _text(spiel, "Meldung").is_empty(),
 			"Ein weiterer Neustart verbucht den Tod nicht noch einmal")
-	var fortgesetzt: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	var fortgesetzt: Dictionary = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
 	pruefe(zeiten["einsatz_us"] > 0 and fortgesetzt["kennung"] == zeiten["kennung"]
 			and fortgesetzt["einsaetze"] == [[option.art, option.tiefe, zeiten["einsatz_us"], "tod"]],
 			"Der abgebrochene Einsatz behält seine aktive Dauer und steht nach zwei Neustarts genau einmal im Messstand")
@@ -363,18 +365,18 @@ func _teste_messpausen() -> void:
 	var spiel: Spiel = await _neues_spiel(_neue_welt(), _kampf_werte)
 	paused = true
 	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
-	var vorher: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	var vorher: Dictionary = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
 	OS.delay_msec(15)
 	spiel.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	paused = false
 	OS.delay_msec(15)
 	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
-	var nachher: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	var nachher: Dictionary = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
 	pruefe(nachher["basis_us"] == vorher["basis_us"], "Baumpause und Fokusverlust zählen auch bei Überlappung keine Zeit")
 	spiel.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	OS.delay_msec(15)
 	spiel.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
-	nachher = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	nachher = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
 	pruefe(nachher["basis_us"] - vorher["basis_us"] >= 10000, "Nach der Rückkehr zählt wieder echte Zeit in der Basis")
 	spiel.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	var angehalten: int = spiel._zeiten.stand()["basis_us"]
@@ -395,7 +397,7 @@ func _teste_zeitsicherung_im_einsatz() -> void:
 	var freigegeben: Error = DirAccess.remove_absolute(_pfad)
 	spiel = await _neues_spiel(null, _kampf_werte)
 	pruefe(entfernt == OK and blockiert == OK and freigegeben == OK and spiel.welt.held.tode == 1
-			and spiel.welt.held.regeneration > 0,
+			and spiel.welt.tag_offen,
 			"Eine gescheiterte Zeitsicherung beim Schließen macht den laufenden Einsatz beim Laden der Nebendatei nicht rückgängig")
 
 
@@ -416,49 +418,55 @@ func _teste_csv_schreibfehler() -> void:
 
 ## Die erste Linie fällt an Tag 1. Am nächsten Tag hält Seed 3 den Thron, Seed 2 verliert ihn.
 func _welt_vor_endkampf(seed_wert: int) -> Welt:
-	var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+	var welt := Welt.new(SimWerte.fuer_spiel(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
 	welt.front.abschnitte[0].zustand = 0.1
 	welt.beende_tag()
 	welt.front.abschnitte[0].zustand = 0.1
 	return welt
 
 
-func _teste_neustart_nach_endkampf() -> void:
-	for seed_wert: int in [2, 3]:
-		var welt: Welt = _welt_vor_endkampf(seed_wert)
-		var fehler: String = Spielstand.speichere(welt, _pfad, Option.new("energie", -1, 1))
+## Ein Abbruch am Abend vor dem Endkampf zählt als Tod. Der Endkampf kommt erst mit „Tag beenden“.
+func _teste_neustart_vor_endkampf() -> void:
+	for gehalten: bool in [false, true]:
+		var fehler: String = Spielstand.speichere(_welt_vor_endkampf(3 if gehalten else 2), _pfad, Option.new("energie", -1, 1))
 		var spiel: Spiel = await _neues_spiel(null, _kampf_werte)
-		var gehalten: bool = seed_wert == 3
-		var text: String = _text(spiel, "Meldung" if gehalten else "EndeText")
-		var erwartet: String = "zum Thron zurückgerufen" if gehalten else "Die Welt ist dabei zu Ende gegangen"
-		pruefe(fehler.is_empty() and spiel.welt != null and spiel.welt.held.tode == 0
-				and _sichtbar(spiel, "Ende") != gehalten and text.contains(erwartet) and not text.contains("als Tod"),
-				"Nach einem Abbruch am Thron nennt das Spiel den Ausgang (%s)" % erwartet)
+		var welt: Welt = spiel.welt
+		pruefe(fehler.is_empty() and welt != null and welt.held.tode == 1 and welt.tag == 1 and welt.tag_offen
+				and welt.statistik["endkaempfe"] == 0 and not _sichtbar(spiel, "Ende")
+				and _text(spiel, "Meldung") == "Das Spiel endete im Einsatz, er zählt als Tod.",
+				"Ein Abbruch vor dem Endkampf zählt als Tod, der Tag bleibt offen")
+		welt.profil.endkampf = 1.0 if gehalten else 0.0
+		_druecke(spiel, "TagBeenden")
+		pruefe(welt.tag == 2 and welt.statistik["endkaempfe"] == 1 and welt.ende.is_empty() == gehalten
+				and _sichtbar(spiel, "Ende") != gehalten,
+				"„Tag beenden“ bringt danach den Endkampf (%s)" % ("gehalten" if gehalten else "verloren"))
 
 
 func _teste_csv_nach_endkampf() -> void:
-	for seed_wert: int in [2, 3]:
-		var welt: Welt = _welt_vor_endkampf(seed_wert)
+	for gehalten: bool in [false, true]:
+		var welt: Welt = _welt_vor_endkampf(3 if gehalten else 2)
 		var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 		_druecke(spiel, ENERGIE)
 		await _spiele(spiel, "erfolg")
-		var gehalten: bool = seed_wert == 3
+		pruefe(welt.statistik["endkaempfe"] == 0 and welt.ende.is_empty() and spiel.einsatz.ausgang.art == "erfolg",
+				"Der Hölleneinsatz endet vor dem Endkampf bei Seed %d" % welt.seed_wert)
+		await _klick("weiter")
+		welt.profil.endkampf = 1.0 if gehalten else 0.0
+		_druecke(spiel, "TagBeenden")
 		pruefe(welt.statistik["endkaempfe"] == 1 and welt.ende.is_empty() == gehalten,
-				"Der Endkampf unterbricht den Hölleneinsatz bei Seed %d" % seed_wert)
+				"Der Endkampf kommt mit „Tag beenden“ bei Seed %d" % welt.seed_wert)
 		if gehalten:
-			await _klick("weiter")
 			welt.werte.max_tage = welt.tag + 1
 			_druecke(spiel, "TagBeenden")
-		var messstand: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
-		var pfad: String = "user://%s/welt_%d_%d.spielzeiten.csv" % [_messordner, seed_wert, messstand["kennung"]]
+		var messstand: Dictionary = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
+		var pfad: String = "user://%s/welt_%d_%d.spielzeiten.csv" % [_messordner, welt.seed_wert, messstand["kennung"]]
 		var datei := FileAccess.open(pfad, FileAccess.READ)
 		var zeile: PackedStringArray = []
 		if datei != null:
 			datei.get_csv_line()
 			zeile = datei.get_csv_line()
-		var erwartet: String = "rueckruf" if gehalten else "weltende"
-		pruefe(zeile.size() == 15 and zeile[0] == "einsatz" and zeile[3] == "energie" and zeile[6] == erwartet,
-				"Die CSV nennt den Ausgang des Hölleneinsatzes am Thron: %s" % erwartet)
+		pruefe(zeile.size() == 15 and zeile[0] == "einsatz" and zeile[3] == "energie" and zeile[6] == "erfolg",
+				"Die CSV nennt den Ausgang des Hölleneinsatzes vor dem Endkampf: erfolg")
 
 
 func _teste_verteidigung_am_letzten_tag() -> void:
@@ -468,9 +476,13 @@ func _teste_verteidigung_am_letzten_tag() -> void:
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	(_einsaetze(spiel)[0] as Button).pressed.emit()
 	await _spiele(spiel, "erfolg")
+	var tiefe: String = str(spiel.einsatz.option.tiefe)
 	pruefe(spiel.einsatz is VerteidigungsEinsatz and spiel.einsatz.ausgang.art == "erfolg"
-			and welt.ende == "zeitlimit", "Die erfolgreiche Verteidigung fällt auf den letzten Spieltag")
-	_pruefe_csv(welt, [PackedStringArray(["verteidigen", str(spiel.einsatz.option.tiefe), "weltende"])], 1, 0)
+			and welt.ende.is_empty(), "Die erfolgreiche Verteidigung am letzten Spieltag endet vor der Welt")
+	await _klick("weiter")
+	_druecke(spiel, "TagBeenden")
+	pruefe(welt.ende == "zeitlimit" and _sichtbar(spiel, "Ende"), "Die Welt endet mit „Tag beenden“")
+	_pruefe_csv(welt, [PackedStringArray(["verteidigen", tiefe, "erfolg"])], 1, 1)
 
 
 func _teste_beendete_welt_ohne_messdaten() -> void:
@@ -486,7 +498,7 @@ func _teste_beendete_welt_ohne_messdaten() -> void:
 					and _text(spiel, "EndeText") == Spiel.abschlussbericht(welt),
 					"Start %d einer beendeten Welt ohne gültige Messdaten zeigt nur den Abschlussbericht" % (start + 1))
 		_druecke(current_scene as Spiel, "NeueWelt")
-		pruefe(Spielstand.lade(_pfad, SimWerte.new()).spielzeiten != null, "Die nächste Welt zeichnet wieder Zeiten auf")
+		pruefe(Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten != null, "Die nächste Welt zeichnet wieder Zeiten auf")
 
 
 ## Fehlerfall: Ein unlesbarer Spielstand steht mit Pfad im Bild und bleibt erhalten,
@@ -510,7 +522,7 @@ func _teste_unlesbarer_spielstand() -> void:
 			and FileAccess.get_file_as_bytes(neu) == nebendatei,
 			"Bei einem unlesbaren Hauptstand bleiben beide Dateien erhalten, auch wenn die Nebendatei lesbar ist")
 	_druecke(spiel, "NeueWelt")
-	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.new())
+	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.fuer_spiel())
 	pruefe(spiel.welt != null and not _sichtbar(spiel, "Ende") and spiel.schirm.visible and geladen.welt != null
 			and geladen.welt.seed_wert == spiel.welt.seed_wert, "Erst „Neue Welt“ ersetzt den unlesbaren Spielstand")
 
@@ -574,7 +586,7 @@ func _teste_ersetzen_scheitert_beim_einsatzstart() -> void:
 	var pfad: String = ProjectSettings.globalize_path(_pfad)
 	var ersetzen: String = "Spielstand " + pfad + " lässt sich nicht durch " + pfad + ".neu"
 	var meldung: String = _text(spiel, "Meldung")
-	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.new())
+	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.fuer_spiel())
 	pruefe(entfernt == OK and blockiert == OK and spiel.einsatz == null and spiel.schirm.visible
 			and meldung.count(ersetzen) == 2 and meldung.contains("Der Stand vor dem Einsatz")
 			and not FileAccess.file_exists(_pfad) and FileAccess.file_exists(_pfad + ".neu")
@@ -607,15 +619,16 @@ func _teste_speicherfehler_beim_einsatzausgang() -> void:
 			"Der Ergebnisbildschirm zeigt den Schreibfehler mit Pfad und erklärt, wie erneut gesichert wird")
 	DirAccess.remove_absolute(neu)
 	await _klick("weiter")
-	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.new())
+	var geladen: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.fuer_spiel())
 	pruefe(spiel.einsatz == null and spiel.schirm.visible and not _sichtbar(spiel, "Weiter")
 			and _text(spiel, "Meldung").is_empty() and geladen.welt != null and geladen.abgebrochen == null
 			and _abdruck(geladen.welt) == _abdruck(welt),
 			"Die Rückkehr in die Basis sichert den Erfolg und entfernt die Speicherfehlermeldung")
 
 
-## Fehlerfall: Der Tod im Einsatz führt in den Strategie-Teil mit laufender Regeneration.
-func _teste_tod_fuehrt_in_die_regeneration() -> void:
+## Fehlerfall: Nach einem Tod in der Hölle bleibt der Tag offen und der nächste Einsatz kommt am
+## nächsten Tag. Ein Tod am Durchbruch kostet danach einen Tag Regeneration.
+func _teste_tod_in_der_hoelle_und_am_durchbruch() -> void:
 	var welt: Welt = _neue_welt()
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	_druecke(spiel, ENERGIE)
@@ -629,17 +642,32 @@ func _teste_tod_fuehrt_in_die_regeneration() -> void:
 			"Solange der Einsatz läuft, führt die Eingabetaste nicht in die Basis")
 	await _spiele(spiel, "tod")
 	pruefe(spiel.einsatz == einsatz and einsatz.ausgang != null and einsatz.ausgang.art == "tod" and welt.held.tode == 1
-			and welt.held.regeneration == welt.werte.tod_regeneration[1] and not spiel.schirm.visible and _sichtbar(spiel, "Weiter"),
+			and welt.held.regeneration == 0 and welt.tag_offen and not spiel.schirm.visible and _sichtbar(spiel, "Weiter"),
 			"Nach dem Tod bleibt das Ergebnis des Einsatzes im Bild, mit dem Hinweis auf die Eingabetaste")
 	await _klick("weiter")
 	pruefe(spiel.einsatz == null and not is_instance_valid(einsatz) and spiel.schirm.visible and not _sichtbar(spiel, "Weiter")
 			and Engine.time_scale == 1.0, "Die Eingabetaste führt zurück in den Strategie-Teil, der Einsatz ist weg")
-	pruefe(_text(spiel, "HeldStatus").contains("regeneriert noch 1 Tag") and _einsaetze(spiel).is_empty()
-			and _text(spiel, "Kopf").contains("Tag 2 ") and not _sichtbar(spiel, "Ende"),
-			"Der Strategie-Teil zeigt den neuen Tag und die Regeneration und bietet keinen Einsatz an")
+	pruefe(_text(spiel, "HeldStatus") == TAG_OFFEN and _einsaetze(spiel).is_empty()
+			and _text(spiel, "Kopf").contains("Tag 1 ") and not _sichtbar(spiel, "Ende"),
+			"Der Strategie-Teil zeigt denselben Tag ohne Regeneration und bietet keinen Einsatz an")
+	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+	_druecke(spiel, "TagBeenden")
+	pruefe(welt.tag == 1 and welt.statistik["tage_regeneration"] == 0 and _einsaetze(spiel).size() >= 2
+			and _text(spiel, "HeldStatus").contains("bereit"), "Schon am nächsten Tag stehen wieder Einsätze zur Wahl")
+	(_einsaetze(spiel)[0] as Button).pressed.emit()
+	await warte(0.05)
+	var verteidigung: bool = spiel.einsatz is VerteidigungsEinsatz
+	await _spiele(spiel, "tod")
+	await _klick("weiter")
+	pruefe(verteidigung and welt.held.tode == 2 and welt.tag == 1
+			and _text(spiel, "HeldStatus") == TAG_OFFEN + " Nach dem Tageswechsel regeneriert er 1 Tag.",
+			"Nach dem Tod am Durchbruch kündigt die Basis die Regeneration an")
+	_druecke(spiel, "TagBeenden")
+	pruefe(welt.tag == 2 and _text(spiel, "HeldStatus").contains("regeneriert noch 1 Tag") and _einsaetze(spiel).is_empty(),
+			"Nach dem Tageswechsel regeneriert der Held, Einsätze gibt es keine")
 	var zustand: float = welt.front.abschnitte[0].zustand
 	_druecke(spiel, "TagBeenden")
-	pruefe(welt.tag == 2 and welt.held.regeneration == 0 and welt.statistik["tage_regeneration"] == 1
+	pruefe(welt.tag == 3 and welt.held.regeneration == 0 and welt.statistik["tage_regeneration"] == 1
 			and welt.front.abschnitte[0].zustand < zustand,
 			"„Tag beenden“ lässt den Tag der Regeneration ablaufen, die Front kämpft dabei weiter")
 	pruefe(_text(spiel, "HeldStatus").contains("bereit") and _einsaetze(spiel).size() >= 1,
@@ -682,20 +710,20 @@ func _teste_welt_bis_zum_ende() -> void:
 		gespielt += 1
 		var energie_vorher: float = welt.held.energie
 		await _spiele(spiel, art)
-		var csv_ausgang: String = art if welt.ende.is_empty() else "weltende"
 		if einsatz is VerteidigungsEinsatz:
 			verteidigt += 1
-			if csv_ausgang == "erfolg":
+			if art == "erfolg":
 				erfolge += 1
 				belohnt += 1
 				lohn = lohn and is_equal_approx(welt.held.energie, energie_vorher + welt.werte.verteidigung_energie)
-		erwartet.append(PackedStringArray([einsatz.option.art, str(einsatz.option.tiefe), csv_ausgang]))
+		erwartet.append(PackedStringArray([einsatz.option.art, str(einsatz.option.tiefe), art]))
 		ausgaenge = ausgaenge and einsatz.ausgang != null and einsatz.ausgang.art == art and einsatz.fehler.is_empty()
 		await _klick("weiter")
-		wechsel = wechsel and spiel.einsatz == null and spiel.schirm.visible
+		wechsel = wechsel and spiel.einsatz == null and spiel.schirm.visible and welt.tag_offen and _einsaetze(spiel).is_empty()
 		if gespielt == 1:
 			spiel = await _neues_spiel(null, _kampf_werte)
 			welt = spiel.welt
+		_druecke(spiel, "TagBeenden")
 	pruefe(not welt.ende.is_empty() and welt.tag > 1 and gespielt > 1, "Die Welt läuft vom ersten Tag bis zum Ende (%s nach %d Tagen, Seed %d)" % [
 			welt.ende, welt.tag, welt.seed_wert])
 	pruefe(wechsel and ausgaenge, "Jeder gewählte Einsatz beginnt, meldet seinen festen Ausgang ohne Fehler und führt zurück in die Basis")
@@ -704,7 +732,7 @@ func _teste_welt_bis_zum_ende() -> void:
 			"Die Welt zählt jeden gespielten Einsatz: %d in der Hölle, %d zur Verteidigung" % [gespielt - verteidigt, verteidigt])
 	pruefe(lohn and belohnt > 0, "Jede gehaltene Verteidigung bringt dem Helden die Energie aus den Werten der Welt (%d Einsätze)" % belohnt)
 	pruefe(welt.held.tode > 0 and regeneriert > 0 and welt.statistik["tage_regeneration"] == regeneriert,
-			"Nach jedem Tod laufen die Tage der Regeneration im Strategie-Teil ab (%d Tode, %d Tage)" % [welt.held.tode, regeneriert])
+			"Nach Toden am Durchbruch laufen die Tage der Regeneration im Strategie-Teil ab (%d Tode, %d Tage)" % [welt.held.tode, regeneriert])
 	_pruefe_csv(welt, erwartet, verteidigt, erfolge)
 	pruefe(spiel.einsatz == null and spiel.schirm.visible and _sichtbar(spiel, "Ende") and _einsaetze(spiel).is_empty()
 			and _text(spiel, "EndeText").contains(StrategieTeil.ENDE_TEXTE[welt.ende])
@@ -721,7 +749,7 @@ func _teste_welt_bis_zum_ende() -> void:
 
 
 func _pruefe_csv(welt: Welt, erwartet: Array[PackedStringArray], verteidigt: int, erfolge: int) -> void:
-	var stand_daten: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	var stand_daten: Dictionary = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
 	var pfad: String = "user://%s/welt_%d_%d.spielzeiten.csv" % [_messordner, welt.seed_wert, stand_daten["kennung"]]
 	var datei := FileAccess.open(pfad, FileAccess.READ)
 	pruefe(datei != null and not ProjectSettings.globalize_path(pfad).begins_with(ProjectSettings.globalize_path("res://")),
@@ -811,7 +839,7 @@ func _teste_tageszeiten() -> void:
 	_druecke(spiel, "TagBeenden")
 	await warte(0.02)
 	_druecke(spiel, "TagBeenden")
-	var kennung: int = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten["kennung"]
+	var kennung: int = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten["kennung"]
 	var zeilen: Array[PackedStringArray] = _csv_zeilen(spiel.welt, kennung)
 	var tage: Array[PackedStringArray] = []
 	for zeile in zeilen:
@@ -827,7 +855,7 @@ func _teste_tageszeiten() -> void:
 func _teste_kampfbericht_nach_neustart() -> void:
 	var seed_wert: int = -1
 	for kandidat in range(1, 200):
-		var probe := Welt.new(SimWerte.new(), kandidat, "mittel", Welt.OHNE_BOT, 0)
+		var probe := Welt.new(SimWerte.fuer_spiel(), kandidat, "mittel", Welt.OHNE_BOT, 0)
 		probe.front.abschnitte[0].aufmarsch = probe.werte.aufmarsch_max
 		probe.front.abschnitte[0].zustand = 0.5
 		probe.beende_tag()
@@ -838,7 +866,7 @@ func _teste_kampfbericht_nach_neustart() -> void:
 		if arten.has("sturm") and arten.has("durchbruch") and arten.has("fall"):
 			seed_wert = kandidat
 			break
-	var welt := Welt.new(SimWerte.new(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
+	var welt := Welt.new(SimWerte.fuer_spiel(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
 	welt.front.abschnitte[0].aufmarsch = welt.werte.aufmarsch_max
 	welt.front.abschnitte[0].zustand = 0.5
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
@@ -865,7 +893,7 @@ func _teste_kampfbericht_nach_neustart() -> void:
 	pruefe(geladen.bericht.is_empty() and _text(spiel, "Kampfbericht") == "Keine neuen Ereignisse seit dem letzten Tag.",
 			"Ein ruhiger Folgetag leert den Bericht")
 	_druecke(spiel, "TagBeenden")
-	var kennung: int = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten["kennung"]
+	var kennung: int = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten["kennung"]
 	var arten: PackedStringArray = []
 	for zeile in _csv_zeilen(geladen, kennung):
 		if zeile.size() == 15 and zeile[0] == "tag":
@@ -874,21 +902,23 @@ func _teste_kampfbericht_nach_neustart() -> void:
 			"Die CSV trennt gewöhnliche Tage vom Tag, an dem der Spieler auf den Sturm reagieren kann: %s" % [arten])
 
 
-## Endet die Welt am Tag eines Einsatzes, zeigt die Basis danach das Ende. Von dort beginnt eine neue Welt.
-func _teste_ende_im_einsatz_und_neue_welt() -> void:
+## Endet die Welt nach dem Einsatz des Tages mit „Tag beenden“, zeigt die Basis das Ende. Von dort beginnt eine neue Welt.
+func _teste_ende_nach_dem_einsatz_und_neue_welt() -> void:
 	var welt: Welt = _neue_welt()
 	welt.werte.max_tage = 1
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	await _spiele(spiel, "erfolg")
-	pruefe(welt.ende == "zeitlimit" and spiel.einsatz != null and spiel.einsatz.ausgang != null and not _sichtbar(spiel, "Ende"),
-			"Endet die Welt am Tag des Einsatzes, zeigt zuerst der Einsatz sein Ergebnis")
+	pruefe(welt.ende.is_empty() and spiel.einsatz != null and spiel.einsatz.ausgang != null and not _sichtbar(spiel, "Ende"),
+			"Am letzten Tag zeigt der Einsatz sein Ergebnis, die Welt läuft noch")
 	await _klick("weiter")
-	pruefe(spiel.einsatz == null and spiel.schirm.visible and _sichtbar(spiel, "Ende")
+	pruefe(spiel.schirm.visible and not _sichtbar(spiel, "Ende"), "Zurück in der Basis ist der letzte Tag noch offen")
+	_druecke(spiel, "TagBeenden")
+	pruefe(welt.ende == "zeitlimit" and spiel.einsatz == null and spiel.schirm.visible and _sichtbar(spiel, "Ende")
 			and _text(spiel, "EndeText") == "Grund: das Zeitlimit ist erreicht.\nSpieltage: 1\nTode des Helden: 0\nGerettete: %d\nSeed der Welt: 3"
 					% roundi(welt.gerettete),
-			"Zurück in der Basis steht das Ende der Welt im Bild")
+			"„Tag beenden“ bringt das Ende der Welt ins Bild")
 	await _klick("weiter")
 	pruefe(spiel.welt == welt and root.gui_get_focus_owner() == null,
 			"Ein weiterer Druck auf die Eingabetaste beginnt keine neue Welt")
@@ -902,7 +932,7 @@ func _teste_ende_im_einsatz_und_neue_welt() -> void:
 			"„Neue Welt“ beginnt eine neue Welt ohne Bot, die beendete bleibt beendet")
 	pruefe(not _sichtbar(spiel, "Ende") and _text(spiel, "Kopf") == "Basis · Tag 1 · Seed %d" % neue.seed_wert
 			and _einsaetze(spiel).size() == 1, "Die Basis zeigt die neue Welt ab Tag 1, das Ende ist aus dem Bild")
-	var gesichert: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.new())
+	var gesichert: Spielstand.Geladen = Spielstand.lade(_pfad, SimWerte.fuer_spiel())
 	pruefe(gesichert.welt != null and gesichert.welt.seed_wert == neue.seed_wert and gesichert.welt.ende.is_empty(),
 			"„Neue Welt“ ersetzt den Spielstand der beendeten Welt")
 	_druecke(spiel, ENERGIE)
@@ -938,7 +968,7 @@ func _teste_ende_in_der_basis() -> void:
 	_druecke(spiel, "TagBeenden")
 	pruefe(_text(spiel, "Meldung") == "Die Welt ist beendet." and welt.tag == 1, "Die beendete Welt nimmt keinen weiteren Tag an")
 	var bericht: String = _text(spiel, "EndeText")
-	var messstand: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	var messstand: Dictionary = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
 	var csv: String = "user://%s/welt_%d_%d.spielzeiten.csv" % [_messordner, welt.seed_wert, messstand["kennung"]]
 	var datei := FileAccess.open(csv, FileAccess.READ)
 	pruefe(datei != null, "Auch ohne Einsätze gibt es eine Welt-CSV")
@@ -1059,18 +1089,18 @@ func _teste_talente_im_spiel() -> void:
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	_druecke(spiel, "Ansicht")
 	_druecke(spiel, "Waehlen_bollwerk")
-	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt.held
 	pruefe(welt.held.talente["bollwerk"] == 1 and held.talente == {"klinge": 0, "bollwerk": 1, "hoellenmacht": 0}
 			and held.freie_talentpunkte() == 1, "Das erste gewählte Talent kostet einen Talentpunkt und steht sofort im Spielstand")
 	_druecke(spiel, "Waehlen_bollwerk")
-	held = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	held = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt.held
 	pruefe(held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and held.freie_talentpunkte() == 0
 			and _text(spiel, "Meldung").is_empty(), "Das zweite gewählte Talent steht sofort im Spielstand")
 
 	var vorher: Array = _abdruck(welt)
 	_druecke(spiel, "Waehlen_klinge")
 	pruefe(_text(spiel, "Meldung") == "Der Held hat keinen freien Talentpunkt." and _abdruck(welt) == vorher
-			and _abdruck(Spielstand.lade(_pfad, SimWerte.new()).welt) == vorher,
+			and _abdruck(Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt) == vorher,
 			"Eine abgelehnte Wahl steht mit Grund im Bild, Welt und Spielstand bleiben beim alten Stand")
 
 	var texte: PackedStringArray = _texte(spiel)
@@ -1114,7 +1144,7 @@ func _teste_funde_im_spiel() -> void:
 	await _klick("rueckkehr")
 	await _besiege_bis(hoelle, func() -> bool: return hoelle.ausgang != null, 20.0)
 	var funde: Array[Dictionary] = hoelle.funde
-	var gesichert: Welt = Spielstand.lade(_pfad, SimWerte.new()).welt
+	var gesichert: Welt = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt
 	pruefe(hoelle.ausgang != null and hoelle.ausgang.art == "erfolg" and funde.size() == 2 and welt.held.rucksack == funde
 			and gesichert != null and gesichert.held.rucksack == funde,
 			"Nach einer Rückkehr mit zwei Funden liegen beide im Rucksack der Welt und im Spielstand")
@@ -1127,7 +1157,7 @@ func _teste_funde_im_spiel() -> void:
 	hoelle = spiel.einsatz as HoellenEinsatz
 	hoelle.funde.append({"platz": "schild", "seltenheit": "selten", "guete": 1, "boni": []})
 	await _spiele(spiel, "tod")
-	var zeiten: Dictionary = Spielstand.lade(_pfad, SimWerte.new()).spielzeiten
+	var zeiten: Dictionary = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
 	pruefe(hoelle.fehler.begins_with("Fund 1 des Ausgangs ist ungültig.") and hoelle._meldung.text == "Ausgang abgelehnt"
 			and _abdruck(welt) == vorher and welt.held.rucksack.is_empty() and _sichtbar(spiel, "Weiter"),
 			"Einen ungültigen Fund lehnt die Welt mit einer Meldung ab und bleibt unverändert")
@@ -1154,7 +1184,7 @@ func _teste_offizier_im_spiel() -> void:
 	var hoelle := spiel.einsatz as HoellenEinsatz
 	var gezeigt: bool = hoelle != null and hoelle.karte.raum(hoelle.platz).offizier
 	await _spiele(spiel, "erfolg")
-	var gesichert: Welt = Spielstand.lade(_pfad, SimWerte.new()).welt
+	var gesichert: Welt = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt
 	pruefe(gezeigt and hoelle.ausgang != null and hoelle.ausgang.art == "erfolg" and hoelle.ausgang.offizier_angekommen == 1
 			and welt.wartende_offiziere().size() == 1 and gesichert != null and gesichert.wartende_offiziere().size() == 1
 			and hoelle._hinweis.text.contains("Offizier 1 ist befreit"),
@@ -1179,7 +1209,7 @@ func _teste_ausruestung_im_spiel() -> void:
 	_druecke(spiel, "Ansicht")
 	var ohne: String = _text(spiel, "Kampfwerte")
 	_druecke(spiel, "Anlegen_0")
-	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.new()).welt.held
+	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt.held
 	pruefe(welt.held.plaetze["ruestung"] == ruestung and welt.held.rucksack.is_empty() and held.plaetze == welt.held.plaetze
 			and held.rucksack.is_empty() and _text(spiel, "Meldung").is_empty(),
 			"Der angelegte Gegenstand steht direkt nach dem Anlegen im Spielstand")
@@ -1197,7 +1227,7 @@ func _teste_ausruestung_im_spiel() -> void:
 	var vorher: Array = _abdruck(welt)
 	spiel.schirm.lege_an(0)
 	pruefe(_text(spiel, "Meldung") == "Im Rucksack liegt kein Gegenstand an Stelle 0, er enthält 0." and _abdruck(welt) == vorher
-			and _abdruck(Spielstand.lade(_pfad, SimWerte.new()).welt) == vorher and _text(spiel, "Kampfwerte") == gezeigt,
+			and _abdruck(Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt) == vorher and _text(spiel, "Kampfwerte") == gezeigt,
 			"Anlegen aus dem leeren Rucksack zeigt die Meldung der Welt, Plätze, Kampfwerte und Spielstand bleiben")
 
 	spiel = await _neues_spiel(null, _kampf_werte)
@@ -1218,7 +1248,8 @@ func _kampfwert(wert: float) -> String:
 
 ## Was eine Handlung an der Welt ändern kann, samt dem Stand des Zufalls.
 func _abdruck(welt: Welt) -> Array:
-	var bild: Array = [welt.tag, welt.ende, welt.rng.state, welt.erz,
+	var bild: Array = [welt.tag, welt.tag_offen, welt.verteidigt_ziel, welt.verteidigt_ausgang, welt.verteidigt_staerke,
+			welt.ende, welt.rng.state, welt.erz,
 			welt.reserve_einheiten, welt.versorgung, welt.rueckhalt, welt.gerettete, welt.statistik.duplicate(),
 			welt.held.energie, welt.held.kraft, welt.held.attribute.duplicate(), welt.held.talente.duplicate(), welt.held.regeneration,
 			welt.held.tode, welt.held.rucksack.duplicate(true), welt.held.plaetze.duplicate(true),

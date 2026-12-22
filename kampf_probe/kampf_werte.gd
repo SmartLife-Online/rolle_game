@@ -428,6 +428,17 @@ var raum_teile: Dictionary[String, String] = {
 	"wand": "res://assets/bausaetze/kaykit_dungeon_pack_1_1_free/Assets/gltf/wall.gltf",
 	"saeule": "res://assets/bausaetze/kaykit_dungeon_pack_1_1_free/Assets/gltf/pillar.gltf",
 }
+## Texturen der Höllenräume (spiel/raeume/). Fehlt eine, bestehen die Räume aus
+## den Teilen oben.
+var hoelle_stoffe: Dictionary[String, String] = {
+	"fels_farbe": "res://assets/bausaetze/polyhaven_hoelle/dark_rock_diff_2k.jpg",
+	"fels_relief": "res://assets/bausaetze/polyhaven_hoelle/dark_rock_nor_gl_2k.jpg",
+	"fels_arm": "res://assets/bausaetze/polyhaven_hoelle/dark_rock_arm_2k.jpg",
+	"eisen_farbe": "res://assets/bausaetze/polyhaven_hoelle/rust_coarse_01_diff_1k.jpg",
+	"eisen_relief": "res://assets/bausaetze/polyhaven_hoelle/rust_coarse_01_nor_gl_1k.jpg",
+	"eisen_arm": "res://assets/bausaetze/polyhaven_hoelle/rust_coarse_01_arm_1k.jpg",
+	"asche_farbe": "res://assets/bausaetze/polyhaven_hoelle/burned_ground_01_diff_1k.jpg",
+}
 ## Maße je Teil, wie es in der Datei steht: x die Länge und z die Tiefe, beide
 ## mittig um den Ursprung, y die Höhe der Oberseite über dem Ursprung. Bei Wand
 ## und Säule liegt der Ursprung am Fuß, y ist dort die ganze Höhe. Die Wand
@@ -629,7 +640,6 @@ var held_figur_groesse: float = 1.8
 var held_bibliotheken: Dictionary[String, String] = {
 	"ual1": "res://assets/animationen/ual1_standard/Unreal-Godot/UAL1_Standard.glb",
 	"ual2": "res://assets/animationen/ual2_standard/Unreal-Godot/UAL2_Standard.glb",
-	"mixamo": "res://assets/animationen/mixamo/bodenschlag_brecher_mixamo.fbx",
 }
 ## Clip je Rolle als "bibliothek/clip". Mehrere Rollen dürfen denselben Clip
 ## nutzen. Die Clips spielen auf der Stelle, die Bewegung kommt aus dem Code.
@@ -690,10 +700,13 @@ var imp_figur_groesse: float = 1.2
 var brecher_figur: String = "res://assets/figuren/brecher_steingolem/brecher_steingolem.scn"
 var brecher_bibliothek: String = "res://assets/figuren/brecher_steingolem/brecher_steingolem.res"
 var brecher_wechsel_bibliothek: String = "res://assets/figuren/brecher_steingolem/brecher_wechsel.res"
+var brecher_schlag_bibliothek: String = "res://assets/animationen/hoellenkoerper/brecher.res"
 var brecher_figur_groesse: float = 2.35
 var glutwaechter_figur: String = "res://assets/figuren/glutwaechter_schmelze/schmelze.scn"
+var glutwaechter_bibliothek: String = "res://assets/animationen/hoellenkoerper/glutwaechter.res"
 var glutwaechter_figur_groesse: float = 2.95
 var hexer_figur: String = "res://assets/figuren/hexer_glutkrone/hexer_glutkrone.scn"
+var hexer_bibliothek: String = "res://assets/animationen/hoellenkoerper/hexer.res"
 var hexer_figur_groesse: float = 1.9
 ## Clip je Rolle als "bibliothek/clip". Die Rolle folgt aus Gegner.Zustand.
 ## Die eigenen Imp-Clips aus T83 spielen am Platz. Die Bewegung bestimmt
@@ -714,7 +727,7 @@ var imp_clips: Dictionary[String, String] = {
 var brecher_clips: Dictionary[String, String] = {
 	"stehen": "brecher/Atmen",
 	"laufen": "brecher/Lauf",
-	"ankuendigen": "mixamo/mixamo_com",
+	"ankuendigen": "basalt/Basaltschlag",
 	"hieb": "wechsel/Hieb",
 	"folgehieb": "wechsel/Folgehieb",
 	"deckung": "wechsel/Nachsetzen",
@@ -723,10 +736,10 @@ var brecher_clips: Dictionary[String, String] = {
 	"tod": "ual2/Hit_Knockback",
 }
 var glutwaechter_clips: Dictionary[String, String] = {
-	"stehen": "ual1/Idle",
-	"laufen": "ual1/Walk",
-	"ankuendigen": "mixamo/mixamo_com",
-	"hieb": "ual2/Zombie_Scratch",
+	"stehen": "glut/Glutwacht",
+	"laufen": "glut/Schreiten",
+	"ankuendigen": "glut/Fluegelschlag",
+	"hieb": "glut/Sichelhieb",
 	"erholen": "ual1/Crouch_Idle",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual2/Hit_Knockback",
@@ -742,23 +755,20 @@ var imp_clip_tempo: Dictionary[String, float] = {
 	"ual2/Hit_Knockback": 2.8,
 }
 var brecher_clip_tempo: Dictionary[String, float] = {
-	"mixamo/mixamo_com": 1.27,
 	"ual2/Hit_Knockback": 2.8,
 }
-var glutwaechter_clip_tempo: Dictionary[String, float] = brecher_clip_tempo.merged({
-	"ual2/Zombie_Scratch": 1.2,
-})
+var glutwaechter_clip_tempo: Dictionary[String, float] = brecher_clip_tempo.duplicate()
 ## Hexer, gemessen an seiner Figur (docs/technischer-test.md, T51). Die Rolle
 ## zaubern hält die ausgestreckte Hand als Schleife über die ganze Wirkzeit.
 ## Die Rolle entladen zeigt den Rückstoß der Hand nach einem gewirkten Zauber,
 ## solange der Hexer steht (Gegner.ENTLADEN_DAUER). Einen Zustand ERHOLEN hat
 ## er nicht.
 var hexer_clips: Dictionary[String, String] = {
-	"stehen": "ual1/Idle",
-	"laufen": "ual1/Jog_Fwd",
+	"stehen": "hexen/Beschwoerer",
+	"laufen": "hexen/Pirsch",
 	"zaubern": "ual1/Spell_Simple_Idle",
 	"entladen": "ual1/Spell_Simple_Shoot",
-	"hieb": "ual2/Zombie_Scratch",
+	"hieb": "hexen/Abwehr",
 	"treffer": "ual1/Hit_Chest",
 	"tod": "ual2/Hit_Knockback",
 }
@@ -768,7 +778,6 @@ var hexer_zauber_hand: String = "LeftHand"
 ## HexerAnimation koppelt den Laufclip an den Doppelschritt. Die Klaue
 ## ist nach hexer_hieb_ausholen vorn, die Reaktion füllt hexer_taumeln.
 var hexer_clip_tempo: Dictionary[String, float] = {
-	"ual2/Zombie_Scratch": 1.5,
 	"ual1/Hit_Chest": 0.67,
 	"ual2/Hit_Knockback": 2.8,
 }

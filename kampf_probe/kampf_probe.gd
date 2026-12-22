@@ -39,10 +39,14 @@ var wellen_aktiv: bool = true
 var werte: KampfWerte
 var held: Held
 var gegner: Array[Gegner] = []
+var _streifen: Dictionary[int, Array] = {}
+var _streifenbreite: float
+var _streifen_gueltig: bool
 ## Falsch, wenn die Werte dem Hexer keinen Zauber erlauben (Gegner.pruefe_zauber()).
 ## Hexer weichen dann nur aus und schlagen Hiebe. _ready() meldet den Grund einmal.
 var hexer_zaubert: bool = true
 var geraeusche: Geraeusche
+var spurvorrat := Daemonenspur.Vorrat.new()
 ## Geladene Bausatzteile, Name → Szene. Ein Teil ohne Eintrag besteht aus der
 ## Grundform.
 var raum_szenen: Dictionary[String, PackedScene] = {}
@@ -54,7 +58,15 @@ var _kamera: Camera3D
 var _kamera_ziel: Vector3
 var _kamera_versatz := Vector3(0.0, 15.0, 9.5)
 var _trauma: float = 0.0
+## Echte Dauer des laufenden Bildes, auch im Trefferstopp. Was in echter Zeit
+## läuft, rechnet hiermit und nie mit Engine.time_scale: Die Zeitskala kann sich
+## im selben Bild schon geändert haben, das Delta nicht.
+static var bildzeit: float = 0.0
+## Die Zeitskala, mit der das Delta des laufenden Bildes gebildet wurde.
+var _zeitskala: float = 1.0
 var _stopp_rest: float = 0.0
+## Der Trefferstopp begann im Physiktakt dieses Bildes.
+var _stopp_frisch: bool = false
 var _pause_rest: float = 0.0
 var _welle_laeuft: bool = false
 var _warteschlange: Array[Gegner.Art] = []
@@ -105,6 +117,7 @@ func _ready() -> void:
 		push_error("Hexer zaubern nicht: %s" % zauber_fehler)
 	_starte_zufall()
 	_eingaben_anlegen()
+	_bereite_kampfshader_vor()
 	_baue_umgebung()
 	_lade_raum_teile()
 	_baue_raum()
@@ -123,18 +136,44 @@ func _ready() -> void:
 		zeige_meldung("Die Kampf-Probe beginnt nicht", INF)
 
 
+## preload() lädt den Quelltext. Erst die RID fordert den Shader beim
+## Renderer an. Diese Arbeit gehört in den Aufbau, vor den ersten Treffer.
+func _bereite_kampfshader_vor() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	preload("res://kampf_probe/brecher_splitter.gd").glutmaterial().get_rid()
+	for shader: Shader in [
+			preload("res://kampf_probe/glutspur.gdshader"),
+			preload("res://kampf_probe/daemonstruktur.gdshader"),
+			preload("res://kampf_probe/daemonenstaub.gdshader"),
+			preload("res://kampf_probe/basaltsplitter.gdshader"),
+			preload("res://kampf_probe/druckwelle.gdshader"),
+			preload("res://kampf_probe/feuerstrahl.gdshader"),
+			preload("res://kampf_probe/seelenstrom.gdshader"),
+			preload("res://kampf_probe/aschenhaut.gdshader"),
+			preload("res://kampf_probe/brecher_zerfall.gdshader"),
+			preload("res://kampf_probe/glutwaechter_zerfall.gdshader")]:
+		shader.get_rid()
+
+
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
 func _process(delta: float) -> void:
 	# Trefferstopp, Kamera und Anzeige laufen in echter Zeit weiter.
-	var echt: float = delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
+	bildzeit = delta / _zeitskala
+	var echt: float = bildzeit
 	_echtzeit += echt
-	if _stopp_rest > 0.0:
+	# Die Zeit bis zum Bild des Treffers verging vor ihm und zählt nicht mit.
+	# Der Stopp endet mit dem Bild, das seiner Dauer am nächsten kommt.
+	if _stopp_rest > 0.0 and not _stopp_frisch:
 		_stopp_rest -= echt
-		if _stopp_rest <= 0.0:
+		if _stopp_rest <= echt * 0.5:
+			_stopp_rest = 0.0
 			Engine.time_scale = 1.0
+	_stopp_frisch = false
+	_zeitskala = Engine.time_scale
 	_kamera_folgen(echt)
 	var sicht := _kamera.global_transform.affine_inverse()
 	var belegt: Array[Rect2] = []
@@ -146,7 +185,8 @@ func _process(delta: float) -> void:
 	# Die Ziellinie und der Strahl bleiben auch über einer Sprungbahn
 	# sichtbar, die gerade eine auslaufende Druckwelle kreuzt.
 	for einer: Gegner in gegner:
-		einer.ordne_ziellinie(ueberlagert)
+		if einer.art == Gegner.Art.HEXER:
+			einer.ordne_ziellinie(ueberlagert)
 	for kern: Verblassen in get_tree().get_nodes_in_group(GRUPPE_STRAHL):
 		kern.strahlsaum.render_priority = 3 if ueberlagert else 0
 		kern.material_override.render_priority = 4 if ueberlagert else 1
@@ -164,8 +204,37 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_streifen_gueltig = false
 	if _spiel_laeuft():
 		_wegzeit += delta
+
+
+## Ein Streifen deckt auch den größten Abstand an einer Engstelle ab.
+## Beim Eintragen in die beiden Nachbarstreifen bleibt die Reihenfolge
+## der ursprünglichen Liste und damit die Summe der Kräfte erhalten.
+func nachbarn(x: float) -> Array[Gegner]:
+	if gegner.size() < 16:
+		return gegner
+	if not _streifen_gueltig:
+		_streifen.clear()
+		var radius := 0.0
+		for einer: Gegner in gegner:
+			radius = maxf(radius, einer.radius)
+		_streifenbreite = 3.0 * radius + werte.gegner_abstand
+		for einer: Gegner in gegner:
+			var mitte := floori(einer.position.x / _streifenbreite)
+			for i: int in range(mitte - 1, mitte + 2):
+				if not _streifen.has(i):
+					var liste: Array[Gegner] = []
+					_streifen[i] = liste
+				_streifen[i].append(einer)
+		_streifen_gueltig = true
+	return _streifen[floori(x / _streifenbreite)]
+
+
+func nach_bewegung(von: float, bis: float) -> void:
+	if _streifen_gueltig and floori(von / _streifenbreite) != floori(bis / _streifenbreite):
+		_streifen_gueltig = false
 
 
 ## Läuft der Spielablauf samt Spielzeit weiter?
@@ -218,6 +287,8 @@ func baue_raum_neu() -> void:
 	_raum_knoten.clear()
 	_feuer.clear()
 	_saeulenwege.clear()
+	_streifen.clear()
+	_streifen_gueltig = false
 	_baue_raum()
 
 
@@ -254,6 +325,7 @@ func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Geg
 	neuer.position = Vector3(ort.x, 0.0, ort.z)
 	add_child(neuer)
 	gegner.append(neuer)
+	_streifen_gueltig = false
 	neuer.besiegt.connect(_gegner_besiegt)
 	if sofort:
 		neuer.sofort_erscheinen()
@@ -261,7 +333,8 @@ func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Geg
 
 
 ## Lädt und prüft jede Figur einmal: den Hexer beim Szenenstart, die anderen
-## beim ersten Gegner ihrer Art. null steht für Grundformen.
+## beim ersten Gegner ihrer Art, ein Einsatz alle seine Arten beim Start. null
+## steht für Grundformen.
 func figur_der_art(art: Gegner.Art) -> Figur:
 	if not _gegner_figuren.has(art):
 		_gegner_figuren[art] = Gegner.lade_figur(art, werte)
@@ -275,6 +348,8 @@ func angriff_frei() -> bool:
 	for einer in gegner:
 		if einer.greift_an():
 			laufend += 1
+			if laufend >= werte.max_gleichzeitige_angriffe:
+				return false
 	return laufend < werte.max_gleichzeitige_angriffe
 
 
@@ -355,6 +430,7 @@ func treffe_auf_strecke(von: Vector3, nach: Vector3, richtung: Vector3, bis_hind
 
 func trefferstopp(dauer: float) -> void:
 	_stopp_rest = maxf(_stopp_rest, dauer)
+	_stopp_frisch = true
 	Engine.time_scale = werte.trefferstopp_zeitfaktor
 
 
@@ -595,6 +671,7 @@ func _erscheinungsort() -> Vector3:
 
 func _gegner_besiegt(einer: Gegner) -> void:
 	gegner.erase(einer)
+	_streifen_gueltig = false
 	besiegt_gesamt += 1
 
 
@@ -615,15 +692,9 @@ func _kamera_folgen(echt: float) -> void:
 
 func _anzeige_aktualisieren(echt: float) -> void:
 	_glut_anzeigen(echt)
-	_faehigkeiten_anzeigen()
+	_faehigkeiten_anzeigen(echt)
 	_info.text = _info_text()
-	_schild_text.visible = held.zustand == Held.Zustand.BLOCKEN or held.kann_kontern()
-	if held.kann_kontern():
-		_schild_text.text = "Parade!   Linksklick zum Kontern"
-		_schild_text.modulate = Color(1.0, 0.78, 0.28)
-	elif _schild_text.visible:
-		_schild_text.text = "Schild bereit zur Parade" if held.kann_parieren() else "Deckung"
-		_schild_text.modulate = Color(0.75, 0.89, 1.0)
+	_schild_anzeigen(echt)
 	_meldung_rest -= echt
 	_meldung.visible = _meldung_rest > 0.0
 	# Der Treffer kann im selben Takt die Zeitskala ändern. Das Kontaktbild
@@ -668,7 +739,7 @@ func _glut_anzeigen(echt: float) -> void:
 ## Bereitschaft. „Bereit in“ steht nur da, wenn die Glut für die Kosten reicht.
 ## Fehlt sie in der Abklingzeit, nennt die Zeile beides. Die Zeile ist blass,
 ## solange die Abklingzeit läuft oder die Glut fehlt.
-func _faehigkeiten_anzeigen() -> void:
+func _faehigkeiten_anzeigen(_echt: float) -> void:
 	for nr: int in _faehigkeit_texte.size():
 		var eine: Held.Faehigkeit = held.faehigkeiten[nr]
 		var rest: String = ("%.1f" % (ceilf(eine.wartet * 10.0) / 10.0)).replace(".", ",")
@@ -680,6 +751,16 @@ func _faehigkeiten_anzeigen() -> void:
 		_faehigkeit_texte[nr].text = "%s: %s · kostet %d Glut · %s" % [
 				OS.get_keycode_string(TASTEN_FAEHIGKEITEN[eine.aktion]), eine.name, roundi(eine.glut), stand]
 		_faehigkeit_texte[nr].modulate = Color.WHITE if held.ist_bereit(eine) else Color(1.0, 1.0, 1.0, 0.45)
+
+
+func _schild_anzeigen(_echt: float) -> void:
+	_schild_text.visible = held.zustand == Held.Zustand.BLOCKEN or held.kann_kontern()
+	if held.kann_kontern():
+		_schild_text.text = "Parade!   Linksklick zum Kontern"
+		_schild_text.modulate = Color(1.0, 0.78, 0.28)
+	elif _schild_text.visible:
+		_schild_text.text = "Schild bereit zur Parade" if held.kann_parieren() else "Deckung"
+		_schild_text.modulate = Color(0.75, 0.89, 1.0)
 
 
 ## Die Zeile unter den Balken.
@@ -769,20 +850,7 @@ func _baue_umgebung() -> void:
 func _baue_raum() -> void:
 	var breite: float = werte.arena_breite
 	var tiefe: float = werte.arena_tiefe
-	var boden_flaeche := Vector2(breite + 12.0, tiefe + 12.0)
-	if raum_szenen.has("boden"):
-		_baue_boden_aus_teilen(boden_flaeche)
-	else:
-		var boden := MeshInstance3D.new()
-		boden.name = "Boden"
-		var boden_netz := PlaneMesh.new()
-		boden_netz.size = boden_flaeche
-		boden.mesh = boden_netz
-		var boden_material := ShaderMaterial.new()
-		boden_material.shader = load("res://kampf_probe/boden.gdshader")
-		boden.material_override = boden_material
-		_raum_teil(boden)
-
+	_baue_boden(Vector2(breite + 12.0, tiefe + 12.0))
 	var stein := StandardMaterial3D.new()
 	stein.albedo_color = Color(0.18, 0.16, 0.16)
 	stein.roughness = 0.9
@@ -794,11 +862,29 @@ func _baue_raum() -> void:
 	_baue_wand(Seite.RECHTS, Vector3((breite + dicke) * 0.5, hoehe * 0.5, 0.0), Vector3(dicke, hoehe, tiefe), stein)
 	for saeule in werte.saeulen:
 		_baue_block(Vector3(saeule.x, 1.5, saeule.y), Vector3(werte.saeulen_groesse, 3.0, werte.saeulen_groesse), stein, "saeule")
+	_baue_feuerschalen(stein)
 
-	# Feuerschalen in den Ecken.
+
+func _baue_boden(flaeche: Vector2) -> void:
+	if raum_szenen.has("boden"):
+		_baue_boden_aus_teilen(flaeche)
+	else:
+		var boden := MeshInstance3D.new()
+		boden.name = "Boden"
+		var boden_netz := PlaneMesh.new()
+		boden_netz.size = flaeche
+		boden.mesh = boden_netz
+		var boden_material := ShaderMaterial.new()
+		boden_material.shader = load("res://kampf_probe/boden.gdshader")
+		boden.material_override = boden_material
+		_raum_teil(boden)
+
+
+## Je eine Feuerschale in den Ecken, ohne Kollision.
+func _baue_feuerschalen(stein: Material) -> void:
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:
-			var ort := Vector3(x * (breite * 0.5 - 0.8), 0.0, z * (tiefe * 0.5 - 0.8))
+			var ort := Vector3(x * (werte.arena_breite * 0.5 - 0.8), 0.0, z * (werte.arena_tiefe * 0.5 - 0.8))
 			var schale := MeshInstance3D.new()
 			var schale_netz := CylinderMesh.new()
 			schale_netz.top_radius = 0.45
@@ -892,17 +978,22 @@ func _baue_block(ort: Vector3, groesse: Vector3, material: Material, teil: Strin
 	quader.size = groesse
 	form.shape = quader
 	koerper.add_child(form)
-	if raum_szenen.has(teil):
-		_baue_huelle_aus_teilen(koerper, groesse, teil)
-	else:
-		var ansicht := MeshInstance3D.new()
-		var netz := BoxMesh.new()
-		netz.size = groesse
-		ansicht.mesh = netz
-		ansicht.material_override = material
-		koerper.add_child(ansicht)
+	_baue_ansicht(koerper, groesse, material, teil)
 	_raum_teil(koerper)
 	return koerper
+
+
+## Das Aussehen eines Quaders. Der Einsatz in der Hölle ersetzt es.
+func _baue_ansicht(koerper: StaticBody3D, groesse: Vector3, material: Material, teil: String) -> void:
+	if raum_szenen.has(teil):
+		_baue_huelle_aus_teilen(koerper, groesse, teil)
+		return
+	var ansicht := MeshInstance3D.new()
+	var netz := BoxMesh.new()
+	netz.size = groesse
+	ansicht.mesh = netz
+	ansicht.material_override = material
+	koerper.add_child(ansicht)
 
 
 ## Sichtbare Hülle eines Quaders: eine Reihe gleicher Bausatzteile entlang

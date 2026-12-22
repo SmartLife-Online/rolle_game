@@ -30,10 +30,22 @@ var _ausholen: Animation
 var _spuren: Dictionary[int, int] = {}
 var _erste_seite: int
 var _strahlhand: Transform3D
+var _hiebziel: Vector3
+var _weg := Vector3.BACK
+var _schrittweite := 1.0
+var _quer: int = -1
+var _schrittzeit: float
+var _absprung: Transform3D
+var _bremsen: bool
+var _wende: float
+var _drehhalt: Transform3D
+var _nachziehen: bool
+var _nachtritt: Vector3
 
 
 static func passt(exemplar: Figur.Exemplar) -> bool:
-	if not skelett_passt(exemplar.skelett) or not exemplar.animation.has_animation(ZAUBERGESTE):
+	if not skelett_passt(exemplar.skelett) or not exemplar.animation.has_animation(ZAUBERGESTE) \
+			or not exemplar.animation.has_animation("hexen/Grundstellung"):
 		return false
 	var geste := exemplar.animation.get_animation(ZAUBERGESTE)
 	for i: int in geste.get_track_count():
@@ -46,7 +58,7 @@ static func passt(exemplar: Figur.Exemplar) -> bool:
 
 func richte_ein(hexer: Gegner) -> void:
 	_hexer = hexer
-	animation.play(_figur.clips["stehen"], 0.0)
+	animation.play("hexen/Grundstellung", 0.0)
 	animation.advance(0.0)
 	# Vor dem ersten Schritt steht die Spielfigur oft noch ungedreht im Raum.
 	_raum = knoten.global_transform.orthonormalized()
@@ -91,12 +103,29 @@ func spiele(rolle: String) -> void:
 	_vor_start.assign(_vorletzte if not _vorletzte.is_empty() else _letzte)
 	_anker.assign(_fuss)
 	_erste_seite = 1 if _fuss[1].origin.y > _fuss[0].origin.y + 0.04 else 0
+	_bremsen = (_vorher == "laufen" or (_vorher == "entladen" and _quer >= 0)) \
+			and rolle in ["stehen", "zaubern", "hieb", "treffer"]
+	if _bremsen:
+		# Aus der Flugphase landet zuerst das in Laufrichtung vordere Bein.
+		# Der zweite Fuß schließt auf, ehe sich der erste wieder lösen darf.
+		var links := fposmod(_phase + 0.147, 1.0) < 0.5
+		_erste_seite = _quer if _quer >= 0 else (1 if links else 0)
+		if absf(_fuss[0].origin.y - _fuss[1].origin.y) > 0.048:
+			_erste_seite = 0 if _fuss[0].origin.y > _fuss[1].origin.y else 1
+	if rolle != "laufen":
+		_quer = -1
 	_dauer = _figur.ueberblenden_je_rolle.get(rolle, _figur.ueberblenden)
 	if rolle == "laufen":
 		_zurueck = flucht
+		var blick := _hexer.probe.held.global_position - _hexer.global_position
+		_wende = _raum.basis.z.signed_angle_to(blick, Vector3.UP) if flucht else 0.0
 		_phase = 0.5 if _zurueck else 0.0
+		_weg = Vector3.FORWARD if flucht else Vector3.BACK
+		_schrittweite = 1.0
 		if _zurueck:
 			_dauer = 0.24
+	elif rolle == "hieb":
+		_hiebziel = _hexer.probe.held.global_position
 	elif rolle == "entladen":
 		_strahlhand = _raum * _pose(17)
 	elif rolle == "stehen" and _vorher == "entladen":
@@ -112,9 +141,17 @@ func spiele(rolle: String) -> void:
 # Die Ausrichtung ist rein visuell. Beim Zurücksetzen bleibt der Gegner im Blick.
 func _ausrichten() -> void:
 	var ort := _hexer.global_position
-	var ziel := _hexer.probe.held.global_position - ort
+	var ziel := (_hiebziel if _gespielte_rolle == "hieb" else _hexer.probe.held.global_position) - ort
 	if ziel.length_squared() > 0.001:
 		_winkel = rotate_toward(_winkel, atan2(ziel.x, ziel.z), _takt * 7.5)
+	if _gespielte_rolle == "laufen":
+		var lauf := Basis(Vector3.UP, -_winkel) * _hexer.get_real_velocity()
+		lauf.y = 0.0
+		var schritt := lauf.limit_length(_hexer.werte.hexer_tempo) / _hexer.werte.hexer_tempo
+		_weg = _weg.lerp(schritt, 1.0 - exp(-_takt / 0.041))
+		_schrittweite = clampf(_weg.length(), 0.28, 1.0)
+		if absf(_weg.z) > 0.2:
+			_zurueck = _weg.z < 0.0
 	var impuls: Vector3 = ort - _raum.origin
 	var neu := ort - impuls.limit_length(0.24) * exp(-_takt / 0.043)
 	if _gespielte_rolle == "tod":
@@ -145,7 +182,8 @@ func _laufen() -> void:
 	var links := cos(takt - 0.78)
 	var senken := cos(2.0 * (takt - 0.89))
 	var huefte := _pose(0).origin
-	_becken(Vector3(0.034 * links, 0.956 - 0.046 * senken, -0.086) - huefte)
+	_becken(Vector3(0.049 * links, 0.944 - 0.041 * senken, -0.086) - huefte)
+	_kippe(11, 0.0, -0.183 * _weg.x, -0.096 * _weg.x)
 	if _zurueck:
 		for k: int in [0, 12, 13, 14, 15, 16, 17, 38, 39, 41, 42, 43, 44]:
 			skelett.set_bone_pose_rotation(k, _ruhe[k].basis.get_rotation_quaternion())
@@ -240,19 +278,14 @@ func _hand_am_strahl() -> void:
 
 
 func _nahkampf() -> void:
-	if _gespielte_rolle == "treffer":
-		var wach := smoothstep(0.11, 0.52, _zeit)
-		_bereit(0.51 + wach * 0.46)
-		_kippe(11, -0.165 * (1.0 - wach), 0.135 * wach, 0.046)
-		_kippe(42, 0.53 * wach, 0.0, -0.17 * wach)
-		_becken(Vector3(0.021 * wach, -0.068 * wach, -0.013))
-	else:
-		var rest := smoothstep(0.49, 0.95, _zeit)
-		if rest > 0.0:
-			for k: int in GLIEDER:
-				skelett.set_bone_pose(k, skelett.get_bone_pose(k).interpolate_with(_ruhe[k], rest))
-			_bereit(rest)
-		_kippe(38, -0.255 * smoothstep(0.40, 0.58, _zeit) * (1.0 - rest), 0.0, 0.0)
+	if _gespielte_rolle == "hieb":
+		_zum_ziel(_raum.affine_inverse() * _hiebziel, _zeit - 25.0 / 60.0, false)
+		return
+	var wach := smoothstep(0.11, 0.52, _zeit)
+	_bereit(0.51 + wach * 0.46)
+	_kippe(11, -0.165 * (1.0 - wach), 0.135 * wach, 0.046)
+	_kippe(42, 0.53 * wach, 0.0, -0.17 * wach)
+	_becken(Vector3(0.021 * wach, -0.068 * wach, -0.013))
 
 
 # Kurz der bisherigen Bewegung folgen. Die Hände kommen als Letztes an.
@@ -289,21 +322,88 @@ func _schritt(i: int) -> Transform3D:
 	var achse := 1.0 if i == 0 else -1.0
 	var q := clampf((p - 0.316) / 0.684, 0.0, 1.0)
 	var bogen := sin(PI * q)
-	var z := (0.158 - p) * ZYKLUS * _hexer.werte.hexer_tempo
-	if p > 0.316:
-		z += smoothstep(0.0, 1.0, q) * ZYKLUS * _hexer.werte.hexer_tempo
+	var laenge := ZYKLUS * _hexer.werte.hexer_tempo
+	var weg := (0.158 - p + smoothstep(0.0, 1.0, q)) * laenge
 	var ziel := _stand[i]
-	ziel.origin.x = achse * (0.165 + 0.051 * bogen)
-	ziel.origin.z = -0.087 + s * z
-	ziel.origin.y += bogen * (0.24 if _zurueck else 0.30) * (1.0 + s * 0.32 * sin(q * TAU))
-	var rolle := (0.27 + s * 0.55 * sin(q * TAU)) * bogen
-	ziel.basis = Basis.from_euler(Vector3(rolle, 0.74 if i == 1 else -0.05, 0.0)) * ziel.basis
+	ziel.origin.x = achse * (0.15 + 0.052 * bogen + 0.056 * absf(_weg.x))
+	ziel.origin.z = -0.087
+	ziel.origin += _weg * weg
+	# Beim Seitwärtsschritt darf der durchschwingende Fuß das
+	# Standbein nicht kreuzen.
+	ziel.origin.x = achse * maxf(0.088, achse * ziel.origin.x)
+	ziel.origin.y += bogen * (0.181 if _zurueck else 0.234) * (1.0 + s * 0.29 * sin(q * TAU)) * _schrittweite
+	var rolle := (0.196 + s * 0.472 * sin(q * TAU)) * bogen
+	var drehen := (0.74 if i == 1 else -0.05) + 0.445 * _weg.x
+	ziel.basis = Basis.from_euler(Vector3(rolle, drehen, 0.0)) * ziel.basis
+	return ziel
+
+
+func _ausfall(i: int) -> Transform3D:
+	var ziel := _stand[i]
+	var vor := smoothstep(0.062, 0.289, _zeit) if i == 0 else smoothstep(0.296, 0.409, _zeit)
+	var ab := smoothstep(0.554, 0.783, _zeit) if i == 0 else smoothstep(0.45, 0.585, _zeit)
+	var schritt := vor * (1.0 - ab)
+	ziel.origin += (Vector3(0.048, 0.0, 0.341) if i == 0 else Vector3(-0.072, 0.0, 0.195)) * schritt
+	ziel.origin.y += (0.101 if i == 0 else 0.064) * sin(PI * schritt)
+	ziel.basis = Basis(Vector3.UP, (0.119 if i == 0 else 0.357) * schritt) * ziel.basis
+	return ziel
+
+
+func _seitlich() -> void:
+	# Die Strahlhand bleibt während des Ausklangs am Ziel. Die Beine
+	# beginnen den tatsächlichen Ausweichschritt schon unter der Geste.
+	var sucht := _hexer._hexer_laufmodus == Gegner.HexerLaufmodus.PLATZSUCHE
+	var bewegt := (_gespielte_rolle == "laufen" and sucht) \
+			or (_gespielte_rolle == "stehen" and sucht and _hexer._laeuft) \
+			or (_gespielte_rolle == "entladen" and (_hexer._laeuft or _quer >= 0))
+	var weg := _raum.basis.inverse() * _hexer.get_real_velocity()
+	if not bewegt:
+		_quer = -1
+		return
+	if _quer < 0:
+		if absf(weg.x) < 2.45 and _gespielte_rolle != "entladen":
+			return
+		_quer = 0 if weg.x > 0.0 else 1
+		_absprung = _fuss[_quer]
+		_schrittzeit = 0.0
+		_nachziehen = false
+	elif _schrittzeit >= 0.098:
+		if not _hexer._laeuft:
+			_schrittzeit = 1.0
+			return
+		_nachziehen = _schrittzeit >= 1.0
+		_quer = 1 - _quer
+		_absprung = _fuss[_quer]
+		_schrittzeit = 0.0
+	_schrittzeit += _takt
+
+
+func _seitenschritt(i: int) -> Transform3D:
+	var welt := _raum.affine_inverse()
+	if _quer != i or _schrittzeit >= 1.0:
+		return welt * _fuss[i]
+	var ziel := _stand[i]
+	var lauf := (_raum.basis.inverse() * _hexer.get_real_velocity()).limit_length(_hexer.werte.hexer_tempo)
+	var s := 1.0 if i == 0 else -1.0
+	ziel.origin = Vector3(s * 0.245, ziel.origin.y - (0.004 if i == 0 else 0.011), -0.097 + s * 0.137)
+	ziel.origin += lauf * 0.055
+	if _nachziehen:
+		# An der Reichweitengrenze kann der Lauf jeden zweiten Takt
+		# aussetzen. Der unbelastete Fuß behält trotzdem sein Landeziel.
+		if _schrittzeit <= _takt:
+			_nachtritt = _raum * ziel.origin
+		ziel.origin = welt * _nachtritt
+	var t := smoothstep(0.0, 0.098, _schrittzeit)
+	ziel = (welt * _absprung).interpolate_with(ziel, t)
+	ziel.origin.y += 0.086 * sin(PI * t)
 	return ziel
 
 
 func _fuesse() -> void:
 	if _gespielte_rolle == "tod":
 		return
+	_seitlich()
+	var wenden := _gespielte_rolle == "laufen" and absf(_wende) > 0.923
 	for i: int in 2:
 		var k := BEINE[i]
 		var ziel := _stand[i]
@@ -313,36 +413,58 @@ func _fuesse() -> void:
 		if _gespielte_rolle == "laufen":
 			ziel = _schritt(i)
 			dauer = 0.145 if i == (1 if _zurueck else 0) else 0.19
+			# In der Rechtswende tritt der rechte Fuß in Richtung des
+			# linken. Das Standbein muss hier früher Platz machen.
+			if wenden:
+				if i == 0:
+					warten = 0.047 if _wende < 0.0 else 0.081
+					dauer = 0.224 - warten
+				else:
+					dauer = 0.117
 		elif _gespielte_rolle == "hieb":
-			ziel = _pose(k)
-			var rueckkehr := smoothstep(0.49, 0.81, _zeit)
-			if rueckkehr > 0.0:
-				var ende := _stand[i]
-				ende.origin.x += (0.14 if i == 0 else -0.066) * (1.0 - rueckkehr)
-				ende.origin.z += (-0.052 if i == 0 else 0.128) * (1.0 - rueckkehr)
-				ende.origin.y += (0.04 if i == 0 else 0.015) * sin(rueckkehr * PI)
-				ziel = ziel.interpolate_with(ende, smoothstep(0.49, 0.715, _zeit))
-			dauer = 0.193
+			ziel = _ausfall(i)
+			dauer = 0.143 if i == 0 else 0.186
 		elif _gespielte_rolle == "entladen":
 			dauer = 0.22
 			warten = 0.115 if i == 1 else 0.018
-		elif _vorher == "laufen":
-			dauer = 0.198
-			warten = 0.0 if i == _erste_seite else 0.093
+		if _bremsen:
+			if i == _erste_seite:
+				dauer = 0.148
+			else:
+				var landen := smoothstep(0.0, 0.053, _zeit)
+				alt.basis = alt.basis.orthonormalized().slerp(_stand[i].basis.orthonormalized(), landen)
+				alt.origin.y = lerpf(alt.origin.y, _stand[i].origin.y - (0.004 if i == 0 else 0.011), landen)
+				warten = 0.147
+				dauer = 0.167
+		if _gespielte_rolle in ["stehen", "laufen", "hieb", "zaubern", "entladen"]:
+			ziel.origin.y -= 0.004 if i == 0 else 0.011
 		var t := smoothstep(warten, warten + dauer, _zeit)
 		if t < 1.0:
 			var strecke: float = alt.origin.distance_to(ziel.origin)
 			ziel = alt.interpolate_with(ziel, t)
 			ziel.origin.y += sin(PI * t) * clampf((strecke - 0.062) * 0.225, 0.0, 0.113) * (1.0 - smoothstep(0.125, 0.28, alt.origin.y))
-		if _gespielte_rolle != "hieb" or _zeit < 0.20 or _zeit > 0.49:
-			var pol := Vector3(0.43 if i == 0 else -0.76, 0.0, 1.0)
-			if _gespielte_rolle == "laufen":
-				pol = pol.lerp(Vector3(0.0, 0.0, 1.0), 0.68 * smoothstep(0.0, 0.20, _zeit))
-			if _gespielte_rolle == "hieb":
-				var aus := _pose(k - 2).origin
-				var v := (_pose(k - 1).origin - aus).slide((_pose(k).origin - aus).normalized())
-				pol = pol.lerp(v.normalized(), smoothstep(0.0, 0.19, _zeit) * (1.0 - smoothstep(0.49, 0.81, _zeit)))
-			_glied_ausrichten(k, ziel, pol)
+		if _quer >= 0:
+			ziel = _seitenschritt(i)
+		elif wenden and i == 0:
+			# Den freien Fuß um das Stützbein führen. Die Zehen
+			# drehen mit, ehe der Knöchel das andere Bein passiert.
+			var scheitel := 0.108 if _wende < 0.0 else 0.186
+			var bogen := smoothstep(warten, scheitel, _zeit) * (1.0 - smoothstep(scheitel, scheitel + 0.118, _zeit))
+			var weite := smoothstep(0.923, 1.94, absf(_wende)) * bogen
+			ziel.origin.x += (0.106 if _wende < 0.0 else 0.176) * weite
+			ziel.basis = Basis(Vector3.UP, 0.235 * weite) * ziel.basis
+		elif wenden:
+			if _zeit <= 0.117:
+				_drehhalt = _raum * ziel
+			elif _zeit < 0.325:
+				var fest := _raum.affine_inverse() * _drehhalt
+				fest.origin.y = ziel.origin.y
+				var loesen := 0.18 if _wende < 0.0 else 0.202
+				ziel = fest.interpolate_with(ziel, smoothstep(loesen, loesen + 0.123, _zeit))
+		var pol := Vector3(0.43 if i == 0 else -0.76, 0.0, 1.0)
+		if _gespielte_rolle == "laufen":
+			pol = pol.lerp(Vector3(0.47 * _weg.x, 0.0, 1.0), 0.68 * smoothstep(0.0, 0.20, _zeit))
+		_glied_ausrichten(k, ziel, pol)
 		_fuss[i] = _raum * _pose(k)
 
 
@@ -354,10 +476,12 @@ func _nach_dem_clip() -> void:
 		return
 	_uhr += _takt
 	_ausrichten()
-	# Die Bibliothek führt keine Spur für Spine.
-	skelett.set_bone_pose(11, _ruhe[11])
+	# Die Zauber- und Trefferbibliothek führt keine Spur für Spine.
+	if _gespielte_rolle not in ["stehen", "laufen", "hieb"]:
+		skelett.set_bone_pose(11, _ruhe[11])
 	match _gespielte_rolle:
-		"stehen": _bereit(1.0)
+		"stehen":
+			_kippe(39, 0.011 * sin(1.84 * _uhr), 0.056 * sin(1.216 * _uhr), 0.0)
 		"laufen": _laufen()
 		"zaubern": _wirken()
 		"entladen": _ausstoss()

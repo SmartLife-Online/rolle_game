@@ -28,10 +28,15 @@ static func skelett_passt(skelett_der_figur: Skeleton3D) -> bool:
 
 
 func _merken() -> void:
-	_vorletzte.assign(_letzte)
-	_letzte.clear()
-	for k: int in GLIEDER:
-		_letzte.append(skelett.get_bone_pose(k))
+	# Die zwei Posen bleiben für Übergänge erhalten. Den älteren Puffer
+	# überschreiben, sobald die nächste Pose vorliegt.
+	var frei := _vorletzte
+	_vorletzte = _letzte
+	_letzte = frei
+	if _letzte.is_empty():
+		_letzte.resize(GLIEDER.size())
+	for i: int in GLIEDER.size():
+		_letzte[i] = skelett.get_bone_pose(GLIEDER[i])
 
 
 func _pose(k: int) -> Transform3D:
@@ -76,3 +81,38 @@ func _glied_ausrichten(k: int, ziel: Transform3D, pol: Vector3) -> void:
 	_drehe(k - 2, Basis(Quaternion(u.normalized(), y.normalized())) * a.basis)
 	_drehe(k - 1, Basis(Quaternion(v.normalized(), (n * d - y).normalized())) * b.basis)
 	_drehe(k, ziel.basis)
+
+
+## Die rechte Klaue trifft auf der letzten Strecke des Bogens. Das Ziel
+## bleibt beim Ausholen stehen, damit ein Ausweichschritt vorbeiführt.
+func _zum_ziel(ziel: Vector3, zeit: float, waechter: bool) -> void:
+	var dauer := 0.146 if waechter else 0.106
+	var u := zeit / dauer
+	var auslauf := waechter and zeit > 0.0
+	if zeit <= -dauer or zeit >= (0.375 if waechter else dauer):
+		return
+	var anteil := 1.0 - smoothstep(0.13, 1.0, absf(u))
+	if auslauf:
+		# Die Klaue schneidet unter der Schulter quer weiter. Erst außen
+		# neben dem Rumpf übernimmt die Deckung wieder den Arm.
+		anteil = 1.0 - smoothstep(0.193, 0.375, zeit)
+		u = 0.674 * (1.0 - exp(-u / 0.674))
+	var hoch := 1.384 if waechter else 1.133
+	var laenge := 0.565 if waechter else 0.245
+	var kreis := 1.28 if waechter else 0.87
+	var winkel := u * (1.32 if waechter else 1.51)
+	var richtung := Vector3(sin(winkel), -0.46 if waechter else -0.23, cos(winkel)).normalized()
+	var versatz := -0.164 if waechter else 0.0
+	var punkt := Vector3(ziel.x + versatz + kreis * sin(winkel), hoch - u * (0.826 if waechter else 0.34),
+			ziel.z - (0.274 if waechter else 0.145) - kreis * (1.0 - cos(winkel)) - 0.11 * smoothstep(0.0, 0.24, -u))
+	var pose := _pose(44)
+	var drehung := Basis(Quaternion(pose.basis.y.normalized(), richtung))
+	var hand := Transform3D(drehung * pose.basis, punkt - richtung * laenge)
+	if auslauf:
+		var rueckzug := smoothstep(0.071, 0.304, zeit)
+		hand.origin = hand.origin.lerp(Vector3(-0.96, 1.14, 0.245), rueckzug)
+		hand.basis = hand.basis.orthonormalized().slerp(pose.basis.orthonormalized(), rueckzug)
+	var schulter := _pose(42).origin
+	var pol := (_pose(43).origin - schulter).slide((pose.origin - schulter).normalized())
+	var aussen := Vector3(-1.0, -0.15 if waechter else -0.61, -0.35)
+	_glied_ausrichten(44, pose.interpolate_with(hand, anteil), pol.normalized().slerp(aussen.normalized(), anteil))

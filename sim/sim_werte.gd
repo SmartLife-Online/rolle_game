@@ -418,6 +418,13 @@ var stufe_uebergang_rabatt: float = 0.08
 var start_energie_held: float = 10.0
 var max_tage: int = 200
 
+# --- Kern des Spiels ----------------------------------------------------
+
+## Schalter der neuen Regeln (Plan 4c, Kern). Das Spiel läuft immer mit ihnen,
+## seine Werte liefert fuer_spiel(). Das Zahlenmodell rechnet ohne sie, denn der
+## Bot kennt sie nicht. In sim/lauf.gd gilt der Schalter nur für "untaetig".
+var kern: bool = false
+
 # --- Bot ----------------------------------------------------------------
 # Wie der Bot den Spieler spielt. Er bewertet Einsätze in Linienpunkten je
 # Spieltag: wie viel Zustand der Front ein Einsatz voraussichtlich bewahrt,
@@ -466,6 +473,13 @@ var profile: Dictionary[String, Profil] = {
 	"mittel": Profil.new("mittel", [0.85, 0.88, 0.78, 0.62], [0.08, 0.20, 0.35, 0.50], 0.45, 0.20),
 	"stark": Profil.new("stark", [0.93, 0.95, 0.88, 0.78], [0.05, 0.12, 0.24, 0.38], 0.60, 0.35),
 }
+
+
+## Die Werte des Spiels: die Startwerte mit den Regeln des Kerns.
+static func fuer_spiel() -> SimWerte:
+	var werte := SimWerte.new()
+	werte.kern = true
+	return werte
 
 
 func _init() -> void:

@@ -1113,7 +1113,7 @@ func _teste_talente() -> void:
 	var ohne: Dictionary[String, int] = {}
 
 	# Regression: Beide Dateien nennen je Zweig gleich viele Talente, und jeder Rang ändert einen Kampfwert.
-	var zweige: Dictionary[String, int] = SimWerte.new().held_talente_je_zweig
+	var zweige: Dictionary[String, int] = SimWerte.fuer_spiel().held_talente_je_zweig
 	var gleich: bool = zweige.size() == grund.talente.size() and zweige.size() == 3
 	var benannt: bool = true
 	var ohne_wirkung: PackedStringArray = []
@@ -1358,7 +1358,8 @@ func _teste_imp_gestalt() -> void:
 		return
 	var netz: MeshInstance3D = imp._imp_haut
 	pruefe(netz.skin != null and netz.get_node_or_null(netz.skeleton) == imp.figur.skelett
-			and netz.material_overlay == imp.figur.faerbung, "Aschehaut folgt dem Skelett und trägt die Trefferfärbung")
+			and netz.material_overlay == null and imp.figur.faerbung == null,
+			"Aschehaut folgt dem Skelett und braucht keine zusätzliche Farbschicht")
 	var leuchtend: int = 0
 	for i: int in netz.mesh.get_surface_count():
 		var material := netz.get_active_material(i) as ShaderMaterial
@@ -1387,11 +1388,11 @@ func _teste_imp_gestalt() -> void:
 	pruefe(imp.zustand == Gegner.Zustand.TAUMELN and abbruch.y == 0.0 and abbruch.z == 1.0, "Beim Abbruch bleibt nur die Grundglut")
 	var puls: float = netz.get_instance_shader_parameter(&"trefferglut")
 	pruefe(puls > 0.0 and anderer._imp_haut.get_instance_shader_parameter(&"trefferglut") == 0.0
-			and imp.figur.faerbung.albedo_color.a == 0.0 and imp._figur.scale.is_equal_approx(Vector3.ONE),
+			and netz.material_overlay == null and imp._figur.scale.is_equal_approx(Vector3.ONE),
 			"Nur die Risse des getroffenen Imps leuchten auf, ohne Überdeckung und Stauchung")
 	await warte(werte.blitz_dauer)
 	await physics_frame
-	pruefe(imp.figur.faerbung.albedo_color.a == 0.0 and netz.get_instance_shader_parameter(&"trefferglut") == 0.0,
+	pruefe(netz.material_overlay == null and netz.get_instance_shader_parameter(&"trefferglut") == 0.0,
 			"Nach der Blitzdauer bleibt nur die Grundglut")
 	imp.nimm_treffer(1000.0, Vector3.ZERO, 0.0, 0)
 	await warte(Gegner.ENTFERNEN_NACH * 0.8)
@@ -2639,7 +2640,7 @@ func _teste_zauber_treffer() -> void:
 	pruefe(not hexer._zauber_effekt.visible and not hexer._wirken_klang.playing and _effekte(probe, KampfProbe.GRUPPE_ABPRALL).is_empty()
 			and _effekte(probe, KampfProbe.GRUPPE_VERPUFFEN).is_empty() and is_equal_approx(werte.held_leben - held.leben, werte.hexer_zauber_schaden),
 			"Nach dem Treffer enden Effekt und Klang des Wirkens, der Held nimmt den Schaden aus den Werten")
-	await warte(0.5)
+	await warte(0.5 + werte.trefferstopp_held)
 	pruefe(_effekte(probe, KampfProbe.GRUPPE_STRAHL).is_empty() and _effekte(probe, KampfProbe.GRUPPE_EINSCHLAG).is_empty(),
 			"Strahl und Einschlag verschwinden nach kurzer Zeit")
 
@@ -3230,7 +3231,8 @@ func _pruefe_figur_geladen(einer: Gegner, wie: String) -> void:
 func _pruefe_glutfigur(figur: Figur.Exemplar, netzname: String, leuchtflaechen: int = 2) -> void:
 	var netz := figur.skelett.get_node_or_null(NodePath(netzname)) as MeshInstance3D
 	pruefe(netz != null and netz.skin != null and netz.get_node_or_null(netz.skeleton) == figur.skelett
-			and netz.material_overlay == figur.faerbung, "%s folgt dem Skelett und trägt die Trefferfärbung" % netzname)
+			and netz.material_overlay == null and figur.faerbung == null,
+			"%s folgt dem Skelett und braucht keine zusätzliche Farbschicht" % netzname)
 	var leuchtend: int = 0
 	if netz != null and netz.mesh != null:
 		for i: int in netz.mesh.get_surface_count():

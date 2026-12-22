@@ -7,7 +7,9 @@ extends RefCounted
 ## Eine Welt führt entweder der Bot mit spiele() oder, ohne Bot, das Spiel von außen:
 ##   optionen_held()               was der Held heute tun kann, leer während der Regeneration
 ##   fuehre_aus(option, ausgang)   führt einen Einsatz mit seinem gespielten Ausgang aus
-##   beende_tag()                  „Tag beenden“: warten oder einen Tag regenerieren
+##                                 (ohne die Regeln des Kerns samt Tageswechsel)
+##   beende_tag()                  „Tag beenden“: der Tageswechsel, ohne Einsatz ein Wartetag
+##                                 oder ein Tag der Regeneration
 ##   baue_mauer(), setze_reparatur(), tausche_platz(), weise_zu(), ziehe(), sende_offizier(), waehle_produktion(), steige_auf(), verteile_attribut(), waehle_talent(), lege_an()   kosten keine Zeit
 ## Jede dieser Handlungen liefert einen leeren Text, wenn sie gilt. Sonst liefert
 ## sie die Fehlermeldung und ändert die Welt nicht.
@@ -148,6 +150,14 @@ var verlauf_linien := PackedInt32Array()
 ## "art" aus SimWerte.BERICHT_ARTEN, "ort", "wert", "vorteil" und "nachteil"
 ## (Front.melde()). Die nächste solche Handlung ersetzt ihn.
 var bericht: Array[Dictionary] = []
+## Mit den Regeln des Kerns: Der Einsatz des Tages ist vorbei, der Held steht am
+## Thron, und erst beende_tag() lässt die Front rechnen.
+var tag_offen: bool = false
+## Die Verteidigung des offenen Tags, mit der die Front beim Tageswechsel
+## rechnet: Abschnitt, Ausgang und Stärke. Ohne Verteidigung -1, leer und 0.
+var verteidigt_ziel: int = -1
+var verteidigt_ausgang: String = ""
+var verteidigt_staerke: float = 0.0
 
 ## Laufende Produktionen: je Art, Sammelpunkt und Resttage, wie sie beim Start galten.
 var _produktion: Array[Dictionary] = []
@@ -209,6 +219,9 @@ func spiele() -> void:
 	if spieler == null:
 		push_error("Eine Welt ohne Bot spielt nicht von selbst, das Spiel führt sie von außen.")
 		return
+	if werte.kern and spieler.strategie != "untaetig":
+		push_error("Der Bot kennt die Regeln des Kerns nicht, nur untaetig spielt damit.")
+		return
 	while ende.is_empty():
 		if held.regeneration > 0:
 			_regenerationstag()
@@ -218,10 +231,11 @@ func spiele() -> void:
 		_einsatz(spieler.waehle(self, optionen_held()), null)
 
 
-## Was der Held heute tun kann. Leer, wenn die Welt beendet ist oder der Held regeneriert.
+## Was der Held heute tun kann. Leer, wenn die Welt beendet ist, der Held
+## regeneriert oder der Einsatz des Tages schon vorbei ist.
 func optionen_held() -> Array[Option]:
 	var liste: Array[Option] = []
-	if not ende.is_empty() or held.regeneration > 0:
+	if not ende.is_empty() or held.regeneration > 0 or tag_offen:
 		return liste
 	liste.append(Option.new("warten"))
 	var tiefen: int = 3 if spieler != null else OHNE_BOT_TIEFE
@@ -254,8 +268,13 @@ func fuehre_aus(option: Option, gespielt: Ausgang = null) -> String:
 	return fehler
 
 
+## Der gemeinsame Abschluss jedes Einsatzes, ob Erfolg, Tod oder Abbruch. Mit den
+## Regeln des Kerns bleibt der Tag danach offen, und Kampfbericht und Front
+## warten auf beende_tag().
 func _einsatz(option: Option, gespielt: Ausgang) -> void:
-	bericht.clear()
+	var bleibt_offen: bool = werte.kern and option.art != "warten"
+	if not bleibt_offen:
+		bericht.clear()
 	statistik[option.art] += 1
 	match option.art:
 		"warten":
@@ -265,18 +284,47 @@ func _einsatz(option: Option, gespielt: Ausgang) -> void:
 			_verteidigen(front.abschnitte[option.ziel], gespielt)
 		_:
 			_hoellen_einsatz(option, gespielt)
+	tag_offen = bleibt_offen and ende.is_empty()
 	if spieler != null and ende.is_empty():
 		spieler.haltung_setzen(self)
 
 
-## „Tag beenden“ ohne Einsatz: Der Held wartet. Regeneriert er, vergeht ein Tag der Regeneration.
+## „Tag beenden“: Nach dem Einsatz des Tages rechnet nur noch die Front. Ohne
+## Einsatz wartet der Held. Regeneriert er, vergeht ein Tag der Regeneration.
 func beende_tag() -> String:
 	if not ende.is_empty():
 		return "Die Welt ist beendet."
+	if tag_offen:
+		_schliesse_offenen_tag()
+		return ""
 	if held.regeneration > 0:
 		_regenerationstag()
 		return ""
 	return fuehre_aus(Option.new("warten"))
+
+
+## Der Tageswechsel nach einem Einsatz, weder Wartetag noch Tag der Regeneration.
+## Eine Verteidigung wirkt erst jetzt. Nach einem Tod am Durchbruch beginnt die
+## Regeneration danach, im Kampf am Thron ist der Held also noch nicht geschwächt.
+func _schliesse_offenen_tag() -> void:
+	var ziel: int = verteidigt_ziel
+	var ausgang: String = verteidigt_ausgang
+	var staerke: float = verteidigt_staerke
+	tag_offen = false
+	verteidigt_ziel = -1
+	verteidigt_ausgang = ""
+	verteidigt_staerke = 0.0
+	bericht.clear()
+	if ziel < 0:
+		tag_vergeht()
+		return
+	_verteidigungstag(front.abschnitte[ziel], ausgang, staerke)
+	if not ende.is_empty():
+		return
+	if ausgang == "tod":
+		held.regeneration = werte.tod_regeneration[0]
+	elif ausgang == "erfolg":
+		_schliesse_verteidigten_durchbruch(front.abschnitte[ziel])
 
 
 ## Ein Spieltag: Marsch, Entscheidungen von Fürst und Kirche, Schlacht, Versorgung und Evakuierung.
@@ -415,7 +463,10 @@ func staerke_aus_befreiten(menschen: float) -> float:
 	return menschen * werte.versorgung_je_befreitem * werte.einheit_staerke / werte.einheit_kosten
 
 
+## Energie für den Weg in diese Tiefe. Mit den Regeln des Kerns kostet er keine.
 func uebergangskosten(tiefe: int) -> float:
+	if werte.kern:
+		return 0.0
 	return werte.uebergang_kosten[tiefe] * maxf(0.0, 1.0 - stufe * werte.stufe_uebergang_rabatt)
 
 
@@ -1043,6 +1094,8 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 		return "Es fehlt die Option."
 	if not ende.is_empty():
 		return "Die Welt ist beendet."
+	if tag_offen:
+		return "Der Einsatz dieses Tages ist vorbei, der nächste ist erst nach dem Tageswechsel möglich."
 	if held.regeneration > 0:
 		return "Der Held regeneriert noch %d Tage." % held.regeneration
 	var angeboten: bool = false
@@ -1138,11 +1191,13 @@ func _neuer_trupp(staerke: float, art: String = SimWerte.SOLDATEN, sammelpunkt: 
 
 func _verteidigen(abschnitt: Front.Abschnitt, gespielt: Ausgang) -> void:
 	var ausgang: String = gespielt.art if gespielt != null else _wuerfle_ausgang(0)
-	abschnitt.held_heute = held.verteidigungsstaerke() * (0.5 if ausgang == "tod" else 1.0)
-	held.verteidigt = abschnitt.nummer
-	tag_vergeht(abschnitt if ausgang == "erfolg" else null)
-	abschnitt.held_heute = 0.0
-	held.verteidigt = -1
+	var staerke: float = held.verteidigungsstaerke() * (0.5 if ausgang == "tod" else 1.0)
+	if werte.kern:
+		verteidigt_ziel = abschnitt.nummer
+		verteidigt_ausgang = ausgang
+		verteidigt_staerke = staerke
+	else:
+		_verteidigungstag(abschnitt, ausgang, staerke)
 	if not ende.is_empty():
 		return
 	# Was der Held gewonnen hat, meldet das Spiel. Der Bot-Lauf rechnet es aus.
@@ -1151,11 +1206,27 @@ func _verteidigen(abschnitt: Front.Abschnitt, gespielt: Ausgang) -> void:
 		_held_stirbt(0, gespielt, energie, 0.0)
 		return
 	_liefere_ab(energie, 0.0, gespielt)
-	if ausgang == "erfolg" and not abschnitt.gefallen:
-		abschnitt.zustand = minf(100.0, abschnitt.zustand + werte.verteidigung_reparatur)
-		if abschnitt.durchbruch_tage > 0:
-			statistik["durchbrueche_geschlossen"] += 1
-		front.schliesse_durchbruch(abschnitt)
+	if ausgang == "erfolg" and not werte.kern:
+		_schliesse_verteidigten_durchbruch(abschnitt)
+
+
+## Der Tag, an dem die Front mit der Verteidigung des Helden rechnet.
+func _verteidigungstag(abschnitt: Front.Abschnitt, ausgang: String, staerke: float) -> void:
+	abschnitt.held_heute = staerke
+	held.verteidigt = abschnitt.nummer
+	tag_vergeht(abschnitt if ausgang == "erfolg" else null)
+	abschnitt.held_heute = 0.0
+	held.verteidigt = -1
+
+
+## Nach einer gehaltenen Verteidigung: Reparatur der Linie und Schließen des Durchbruchs.
+func _schliesse_verteidigten_durchbruch(abschnitt: Front.Abschnitt) -> void:
+	if abschnitt.gefallen:
+		return
+	abschnitt.zustand = minf(100.0, abschnitt.zustand + werte.verteidigung_reparatur)
+	if abschnitt.durchbruch_tage > 0:
+		statistik["durchbrueche_geschlossen"] += 1
+	front.schliesse_durchbruch(abschnitt)
 
 
 ## Energie des Helden aus einem Verteidigungseinsatz im Bot-Lauf: voll bei
@@ -1186,7 +1257,10 @@ func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
 		ausgang = gespielt.art
 	else:
 		ausgang = _wuerfle_ausgang(tiefe) if option.art != "fuerst" else _wuerfle_fuerstenkampf()
-	if ausgang == "tod":
+	if werte.kern:
+		# Der eine Tag des Einsatzes vergeht erst mit beende_tag().
+		dauer = 0
+	elif ausgang == "tod":
 		dauer = rng.randi_range(1, dauer)
 	held.im_einsatz = true
 	_einsatz_abgebrochen = false
@@ -1275,10 +1349,15 @@ func _wuerfle_fuerstenkampf() -> String:
 ## aufgerundet. Welche, würfelt der Zufall der Welt, ohne Funde gibt er keine
 ## Zahl her. Von den Befreiten fallen ebenso viele zurück in Ketten, ohne Wurf.
 ## Heldenstufe, Attribute, Talente, angelegte Ausrüstung und Rucksack bleiben
-## erhalten.
+## erhalten. Mit den Regeln des Kerns gilt das nur am Durchbruch, und die
+## Regeneration beginnt erst mit dem Tageswechsel (_schliesse_offenen_tag()).
 func _held_stirbt(index: int, gespielt: Ausgang, energie: float, getragenes_erz: float, funde: Array[Dictionary] = []) -> void:
 	held.tode += 1
-	held.regeneration = werte.tod_regeneration[index]
+	if werte.kern and index > 0:
+		_verliere_getragenes(gespielt, energie, getragenes_erz, funde)
+		return
+	if not werte.kern:
+		held.regeneration = werte.tod_regeneration[index]
 	held.energie *= 1.0 - werte.tod_energie_verlust
 	var bleibt: float = 1.0 - werte.tod_beute_verlust
 	_liefere_ab(energie * bleibt, getragenes_erz * bleibt, gespielt)
@@ -1289,6 +1368,34 @@ func _held_stirbt(index: int, gespielt: Ausgang, energie: float, getragenes_erz:
 	if gespielt != null:
 		var befreite_getragen: int = gespielt.befreite
 		_befreite_abliefern(befreite_getragen - mini(befreite_getragen, ceili(befreite_getragen * werte.tod_beute_verlust)), gespielt)
+
+
+## Tod in der Hölle mit den Regeln des Kerns: Er kostet nur Getragenes, im Mittel
+## den Anteil tod_beute_verlust. Energie und Erz sind teilbar, alles Zählbare
+## verliert der Held nach _todesverlust(). Was verloren geht, bleibt in der Hölle.
+func _verliere_getragenes(gespielt: Ausgang, energie: float, getragenes_erz: float, funde: Array[Dictionary]) -> void:
+	var bleibt: float = 1.0 - werte.tod_beute_verlust
+	_liefere_ab(energie * bleibt, getragenes_erz * bleibt, gespielt)
+	for i in _todesverlust(funde.size()):
+		funde.remove_at(rng.randi_range(0, funde.size() - 1))
+	_funde_abliefern(funde)
+	if gespielt == null:
+		return
+	_befreite_abliefern(gespielt.befreite - _todesverlust(gespielt.befreite), gespielt)
+	if _todesverlust(gespielt.offiziere) == 0:
+		_offizier_abliefern(gespielt)
+	if _todesverlust(0 if gespielt.legende.is_empty() else 1) == 0:
+		_legende_abliefern(gespielt)
+
+
+## Wie viele von `anzahl` getragenen Stücken einer Art ein Tod kostet: der
+## abgerundete Anteil, einen Rest entscheidet der Zufall der Welt. Ohne Rest gibt
+## er keine Zahl her.
+func _todesverlust(anzahl: int) -> int:
+	var genau: float = anzahl * werte.tod_beute_verlust
+	var verlust: int = floori(genau)
+	var rest: float = genau - verlust
+	return verlust + (1 if rest > 0.0 and rng.randf() < rest else 0)
 
 
 ## Beute, die am Thron ankommt: Die Energie geht an den Helden, das Erz an die
@@ -1319,7 +1426,7 @@ func _befreite_abliefern(menschen: int, gespielt: Ausgang) -> void:
 
 
 ## Der Offizier eines gespielten Einsatzes kommt am Thron an, wie ein Fund des
-## Bot-Laufs (_finde_offizier). Stirbt der Held, liegt er weiter in Ketten.
+## Bot-Laufs (_finde_offizier). Geht er mit einem Tod verloren, liegt er weiter in Ketten.
 func _offizier_abliefern(gespielt: Ausgang) -> void:
 	if gespielt.offiziere == 0:
 		return
@@ -1329,8 +1436,8 @@ func _offizier_abliefern(gespielt: Ausgang) -> void:
 
 ## Die gemeldete Legende kommt am Thron an, wie ein Fund des Bot-Laufs
 ## (_finde_legende). Geprüft hat sie die Welt vor dem Einsatz, die Identität
-## gilt auch nach einem Linienfall während der Einsatztage. Stirbt der Held
-## oder bricht der Einsatz ab, bleibt sie in Ketten.
+## gilt auch nach einem Linienfall während der Einsatztage. Geht sie mit einem
+## Tod verloren oder bricht der Einsatz ab, bleibt sie in Ketten.
 func _legende_abliefern(gespielt: Ausgang) -> void:
 	if gespielt.legende.is_empty():
 		return

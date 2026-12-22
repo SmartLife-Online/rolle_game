@@ -85,5 +85,6 @@ func _hexerhaut(i: int) -> void:
 	asche.set_shader_parameter(&"grund", mat.albedo_color)
 	asche.set_shader_parameter(&"staerke", mat.emission_energy_multiplier)
 	asche.set_shader_parameter(&"farben", mat.vertex_color_use_as_albedo)
+	asche.set_shader_parameter(&"gewand", mat.resource_name == "Glutkrone")
 	_asche.append(asche)
 	_netz.set_surface_override_material(i, asche)

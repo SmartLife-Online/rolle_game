@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	if treffer > 0:
 		probe.trefferstopp(werte.trefferstopp_feuerlanze)
 		probe.wackeln(werte.wackeln_feuerlanze)
-		probe.geraeusche.spiele("treffer", 1.2)
+		probe.geraeusche.spiele("treffer", 1.2, 0.0, "brand", nach)
 	position = nach
 	geflogen += schritt
 	_zeige_flamme()

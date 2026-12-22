@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hellbound Soundeffekte und Musik"
+  short_description: "Soundeffekte und Musik im Hölleneinsatz gestalten und prüfen"
+  default_prompt: "Nutze $hellbound-audio und ersetze die akustischen Platzhalter im Hölleneinsatz. Ergänze passende Musik und Atmosphäre. Lass jeden Klang und jedes Musikstück einzeln und anschließend die gesamte Mischung im Spiel unabhängig anhören und prüfen."

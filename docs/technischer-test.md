@@ -1256,7 +1256,7 @@ Bei 60 Bildern/s und Seed 168406 bleiben die Finger in F2 in zehn Abläufen frei
 
 Bei 1,15 m erfolgt die Parade in Bild 356. Nach Konterbeginn in Bild 367 treffen Klinge und Schadensprüfung in Bild 374 zusammen (0,117 s bei 0,11 s Soll). Ohne Konter beginnt das Nachsetzen in Bild 392.
 
-Die unabhängige Sichtprüfung empfiehlt F2 zur Vorlage. Alle 73 Skripte und der Projektstart sind fehlerfrei. Im Kampftest bestehen 695 von 699 Prüfungen. Die vier Fehler zur Trefferglut des Imps und zum Todesclip von Imp, Brecher und Hexer treten im Kontrolllauf mit der Originalspur ebenso auf.
+Der Inhaber hat das Taumeln des Brechers in F2 abgenommen. Alle 73 Skripte und der Projektstart sind fehlerfrei. Im Kampftest bestehen 695 von 699 Prüfungen. Die vier Fehler zur Trefferglut des Imps und zum Todesclip von Imp, Brecher und Hexer treten im Kontrolllauf mit der Originalspur ebenso auf.
 
 ## 21. Dezember 2026, Tod des Brechers aus B2
 
@@ -1271,3 +1271,186 @@ Bei Seed 168406 und 60 Bildern/s stimmen in 6.032 Bildern alle 11.429 vergleichb
 Beide Bodenschläge treffen in Bild 101, der Strahl in Bild 121. Bei 16 gleichzeitigen Todesfällen in Bild 145 sind ab Bild 225 keine Reste sichtbar. Auf der RX 5500 XT bei 1600 × 900 lag die mittlere GPU-Zeit der Gefechtsaufnahme bei 9,41 ms pro Bild gegenüber 10,24 ms zuvor. Ohne Aufnahme im bildgleichen Abschnitt mit 16 Gegnern betrug die Bildzeit im Median 11,19 ms und im 95. Perzentil 17,28 ms.
 
 74 Skripte, 300 Bilder Projektstart, 699 Kampfprüfungen, 325 für die Hölle, 74 für die Verteidigung und 139 für das Spiel bestanden. Die Kurzsimulation mit 200 Welten verfehlt zwei Strategieziele. Gemischt überlebt 15 % länger als Verteidigen, der größte Abstand beträgt 25 %. Die Zielwerte liegen bei 20 % und 30 %.
+
+## 21. Dezember 2026, Plattenbruch des Brechers im Spiel
+
+Bei 60 Bildern/s und Seed 168406 stimmen in sieben Abläufen die Posen und Kampfprotokolle mit dem gewählten Plattenbruch überein. Nach dem Bodenschlag in Bild 237 bleiben die Fäuste von Bild 239 bis 256 fest am Boden. Beim Tod in Bild 240 versetzt sich das rechte Knie um rund 31 cm, verdeckt in beiden Ansichten.
+
+Beim Folgehieb beginnt der Tod in Bild 607. Ab Bild 617 lösen sich die Platten. Die Figur verschwindet in Bild 624, die Glut klingt weiter aus. In allen sieben Abläufen ist 86 Bilder nach dem tödlichen Treffer keine Effektspur mehr aktiv. Die unabhängigen Prüfungen bestätigen Stützpose, Zerfall und Übergänge.
+
+Alle 74 Skripte und der Projektstart über 300 Bilder sind fehlerfrei. Bestanden sind 699 Kampfprüfungen, 325 Prüfungen für den Hölleneinsatz und 74 für die Verteidigung.
+
+## 22. Dezember 2026, Kampfeffekte der vier Dämonen
+
+Bei 60 Bildern/s und Seed 168406 stimmen in 12.429 Figurenzuständen die Posen, Treffer, Lebenspunkte und Kampfzeiten mit dem Ausgangsstand überein. Alle vier Tonspuren sind bytegleich. In Bild 101 trifft der Bodenschlag an der Grenze für 28 bzw. 42 Schaden, unmittelbar außerhalb für 0. Nach 16 gleichzeitigen Todesfällen in Bild 145 ist in Bild 225 keine abgelöste Spur mehr aktiv.
+
+Die unabhängige Prüfung bestätigt acht überarbeitete Effekte, 22 Übergänge und den Eintritt in den nächsten Kampfraum. Beim sofortigen Ritualstart bleibt der Fund lesbar. Die lange Meldung bleibt bei 1280 × 720, 1280 × 960, 1600 × 900 und 1920 × 1080 einzeilig.
+
+82 Skripte, 300 Bilder der Hauptszene und alle 1.237 Prüfungen für Kampf, Hölleneinsatz, Verteidigung und Hauptszene sind bestanden.
+
+Mit 1600 × 900 auf der Radeon RX 5500 XT ohne Filmaufnahme lagen die Bildzeiten bei vier Dämonen im Median bei 6,34 ms und im 95. Perzentil bei 12,75 ms (1.080 Bilder). Bei 16 Dämonen waren es 8,25 und 23,59 ms (705 Bilder). Die Abläufe umfassten Angriffe, gleichzeitigen Tod und Ausklang.
+
+## 22. Dezember 2026, Bildrate mit 16 Dämonen
+
+Beim Laden fordert das Spiel die Shader für die Kampfeffekte beim Renderer an. Die Dämonen verwenden ihre vorhandenen Treffermaterialien und behalten zwei Speicher für die letzten Posen. Im direkten Vergleich entfällt eine durchsichtige Farbschicht auf allen 16 Dämonen. Die Zahl der gezeichneten Dreiecke pro Bild sinkt im Median von 6,58 auf 3,80 Millionen.
+
+Im Vergleich bei 60 Bildern/s stimmen alle 4.464 Einträge zu Knochenposen, Positionen, Treffern, Lebenspunkten, Kampfzeiten und Zufall überein. Beide Tonspuren sind bytegleich. Nach dem gemeinsamen Tod in Bild 262 ist in Bild 360 keine Effektspur mehr aktiv.
+
+Die unabhängige Sichtprüfung fand keine sichtbare Verschlechterung. Die 84 geprüften Skripte und der Projektstart über 300 Bilder waren fehlerfrei. Alle 1.237 Prüfungen für Kampf, Hölleneinsatz, Verteidigung und Hauptszene sind bestanden.
+
+Im Hölleneinsatz mit Seed 168406 kämpfen je vier Imps, Brecher, Hexer und Glutwächter. Die Angriffslimits bleiben aktiv. Nur das Messskript erhöht die Lebenspunkte, damit alle 16 Dämonen bis zum Ende kämpfen. Die Messung umfasst je 21 Sekunden ab Kampfbeginn, ohne Raumaufbau und anschließenden Zerfall.
+
+Godot 4.7.2, Forward+, 1600 × 900, vierfaches MSAA, Ryzen 7 2700X, Radeon RX 5500 XT. VSync und Videoaufnahme waren aus.
+
+| Held | Bilder | FPS im Mittel | Wenigste Bilder in einer Sekunde | Bildzeit 95. Perzentil | Längstes Bild |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blockt, weicht aus und greift an | 2.913 | 138,8 | 128 | 11,50 ms | 14,54 ms |
+| Verteidigt sich nicht | 2.890 | 137,6 | 122 | 11,64 ms | 53,34 ms |
+
+Jedes gleitende Sekundenfenster lag über 60 FPS. Beim aktiven Helden blieben alle Bilder unter 16,67 ms. Im zweiten Durchgang lagen zwei der 2.890 Bilder darüber (46,15 und 53,34 ms). Zu dieser Zeit lief ein weiterer Godot-Prozess. Bei mehreren parallelen Godot-Aufnahmen kann die Bildrate unter 60 FPS fallen.
+
+## 22. Dezember 2026, Körperanimationen der Dämonen
+
+Die drei lokalen Bibliotheken liefern acht Bewegungen und drei Bezugshaltungen. Beim erneuten Erzeugen stimmen alle 583 Spuren und 31.429 Schlüsselbilder einschließlich Zeiten und Werten überein.
+
+Im Hölleneinsatz mit Seed 168406 und 60 Bildern/s beginnen beide Warnungen in Bild 96. Bodenkontakt, Druckwelle, Klang und Schaden fallen in Bild 162 zusammen. Beim Brecher liegen die Fäuste 2 und 1 mm über dem Boden, beim Glutwächter die Klauen 1 und 0 mm. Das Becken federt noch 84 bzw. 83 mm nach. Der Held verliert 28 bzw. 42 Leben. Beim Übergang in den Fall G12 bleiben beide Klauen im Stütz.
+
+Bei Angriffsbeginn in Bild 30 trifft der Glutwächter in Bild 61 und der Hexer in Bild 55. Am Rand der Reichweite kommt die Klaue der Heldenmitte auf 192 bzw. 204 mm nahe, bei 1.530 bzw. 1.222 mm Höhe. Beim seitlichen Ausweichen bleibt der Schaden aus. An beiden Übergängen der vier Sekunden langen Standclips liegen die Sohlen 1 mm über dem Boden. In 571 Bildern liegt die Feuerkugel weniger als 0,001 mm vom Sollpunkt 20 cm vor der linken Hand entfernt.
+
+Beim seitlichen Gegentreffer vier Bilder nach dem Bodenschlag stützt sich der Brecher weiter auf beide Fäuste. Beim blockierten Nachsetzen des Glutwächters bleibt die rechte Sohle von Bild 399 bis 431 am selben Ort. Der linke Fuß hebt bis zu 130 mm ab. Beim Brecher reichen Teile des rechten Fußes im bisherigen Stand bis 42 mm und beim schweren Taumeln kurz bis 72 mm unter den Boden.
+
+Alle acht Bewegungen erhielten einzeln das unabhängige Urteil **VORLAGE**, ebenso das Zusammenspiel in 23 ungeschnittenen Szenen. Im Kartenraum (1, 8) kämpften sieben Imps und je ein Brecher, Glutwächter und Hexer gegen den Helden. Der Brecher traf in Bild 329 und hielt beim Gegentreffer in Bild 336 beide Fäuste auf 2 und 1 mm Bodenabstand. Der Glutwächter schlug in Bild 395 auf. Alle Treffer in diesem Raum ergaben sich aus dem Kampf.
+
+84 Skripte, Projektstart über 300 Bilder, acht Importe und 1.237 Prüfungen für Kampf, Hölleneinsatz, Verteidigung und Hauptszene bestanden.
+
+## 22. Dezember 2026, Todesanimation des Imps im Spiel
+
+Bei Seed 168406 und 60 Bildern/s stimmen alle 2.639 Einzelbilder und die Bewegungs- und Kampfprotokolle der 45 Abläufe mit der abgenommenen I3 überein. Die unabhängige Sichtprüfung bestätigt den Einbau.
+
+Beim Seitentreffer in Bild 47 setzt die erste Klaue in Bild 53 auf, die zweite in Bild 58. Im Sprung trägt der Schwung das Becken weiter. Die Füße landen in Bild 86 und 89, die Klauen in Bild 88 und 91. Der tiefste Punkt des Imps bleibt während des sichtbaren Falls in allen Abläufen mindestens 0,77 mm über dem Boden.
+
+Beim Hieb treffen Klaue und Trefferprüfung in Bild 54 nach 0,300 s zusammen (Soll 0,300 s, 6 Schaden). Auf den tödlichen Treffer in Bild 55 folgen die ersten Glutkanten in Bild 60, die abgelösten Partikel in Bild 65 und die Entfernung in Bild 72. Beim Sprung aus 4,48 m trifft der Imp in Bild 89, 0,217 s nach dem Absprung, für 10 Schaden.
+
+84 Skripte, Projektstart über 300 Bilder und 699 Kampfprüfungen bestanden.
+
+## 22. Dezember 2026, Bodenkontakt des Brechers und Wenden des Hexers
+
+Der Inhaber hat den Bodenkontakt des Brechers und beide Richtungswechsel des Hexers abgenommen.
+
+Im Hölleneinsatz mit Seed 168406 und 60 Bildern/s erhielten beide Bewegungen unabhängig das Urteil **VORLAGE**. Trefferzeiten, Schaden und Klangereignisse blieben gleich.
+
+Beim Brecher lag der tiefste Sohlenpunkt in acht Abläufen mit 2.597 Posen jeweils 0,59 bis 1,55 mm über dem Boden. Beim Taumeln nach dem Bodenschlag lag die rechte Sohle in Bild 122 zuvor 72,3 mm unter dem Boden und jetzt 1,2 mm darüber. Beim Abbremsen bewegten sich 14 Punkte am rechten Vorfuß von Bild 102 bis zur Landung links in Bild 107 horizontal um weniger als 0,01 mm. Der Hieb traf in Bild 128. Im Kampf mit allen vier Dämonenarten stützten beide Fäuste den Brecher beim Einschlag in Bild 329 und beim Gegentreffer in Bild 336 mit 2 und 1 mm Bodenabstand.
+
+Beim Hexer wuchs der Abstand des linken Fußes zum rechten Bein in der Linkswende in Bild 115 von 2,8 auf 95,4 mm und in der Rechtswende in Bild 110 von 2,2 auf 96,2 mm. Nach dem verfehlten Hieb in Bild 78 begann der Zauber jeweils in Bild 162. In 206 gemessenen Posen der beiden Abläufe lag die Feuerkugel weniger als 0,001 mm vom Sollpunkt 20 cm vor der linken Hand entfernt.
+
+84 Skripte, Projektstart über 300 Bilder, acht Importe und 1.237 Prüfungen für Kampf, Hölleneinsatz, Verteidigung und Hauptszene bestanden.
+
+## 22. Dezember 2026, Todesanimation des Hexers im Spiel
+
+Bei Seed 168406 und 60 Bildern/s stimmen 2.691 Einzelbilder und 92 Messdateien aus 46 Abläufen bytegenau mit der abgenommenen H2 überein. Die unabhängige Sichtprüfung bestätigt den Einbau.
+
+Der Schwerttreffer in Bild 23 leitet den Fall ein. In Bild 30 beginnt der Seelenstrom, in Bild 40 verschwindet die Figur. Seitentreffer in Bild 111 brechen den Zauber ohne Schaden ab. Der ungestörte Strahl trifft in Bild 122 nach 2,017 s (Soll 2,000 s, 18 Schaden). Im Nahkampf und am Reichweitenrand trifft der Hieb in Bild 61 nach 0,417 s (Soll 0,400 s, 4 Schaden).
+
+Die Sohlen bleiben während des Falls mindestens 1,1 mm über dem Boden. Beim weiten Anlaufschritt reicht eine Gewandspitze im Zerfall kurz bis 25 mm unter den Boden. In Bild 27 ist der Saum bereits aufgelöst.
+
+84 Skripte, Projektstart über 300 Bilder und 1.237 Prüfungen für Kampf, Hölleneinsatz, Verteidigung und Hauptszene bestanden.
+
+## 22. Dezember 2026, Höllenräume
+
+Boden, Wände, Säulen, Feuer, Tore, Schilder, Raumwechsel, Licht, Nebel und Dekoration der Höllenräume sind neu gestaltet (`spiel/raeume/`). Sechs Bauarten in je zwei Ausführungen ergeben sich aus dem Seed der Karte. Tiefe 2 und 3 sind in Licht, Farbe und Nebel vorbereitet, aber noch nicht spielbar.
+
+Bei Seed 21808711 und 60 Bildern/s stimmen in sechs Abläufen mit 4.444 Bildern Heldenort, Leben, Gegner, Torzustand, Kollisionsebene und Zufallszustand Bild für Bild mit dem Ausgangsstand überein.
+
+Alle 13 Bereiche und das Zusammenspiel erhielten unabhängig das Urteil **VORLAGE**. Die Abnahme durch den Inhaber steht aus.
+
+| Messung, 1600 × 900, Radeon RX 5500 XT | vorher | neu |
+|---|---|---|
+| GPU-Zeit bei 16 Gegnern, Median aus vier Läufen | 4,86 bis 7,25 ms | 7,04 bis 7,98 ms |
+| Bildzeit bei 16 Gegnern, Median aus vier Läufen | 5,8 bis 16,9 ms | 14,0 bis 17,6 ms |
+| Zeichenaufrufe bei 16 Gegnern | 363 | bis 633 |
+| Dreiecke bei 16 Gegnern | 3,57 Mio. | 3,98 Mio. |
+| Bild des Raumwechsels, Median aus 24 Wechseln | 19,2 ms | 33,4 ms |
+
+Andere Programme belasteten den Rechner während der Messung unterschiedlich stark. Beide ruhigen Momente fielen auf den alten Stand. Eine Vergleichsmessung ohne Fremdlast steht deshalb aus. Vier Einsätze nacheinander belegen jeweils 236 Knoten und 529 MB Grafikspeicher.
+
+Das erste Erzeugen je Einsatz dauert beim Brecher 492 ms, beim Glutwächter 177 ms und beim Hexer 86 ms, danach 5 bis 37 ms. Das gilt vor und nach der Umgestaltung.
+
+84 Skripte, Projektstart über 300 Bilder in drei Szenen und 1.818 Prüfungen für Kampf, Hölleneinsatz, Verteidigung, Strategie und Hauptszene bestanden. Mit der neuen Anzeige (`spiel/hud/`) bestanden 101 Skripte und die 325 Prüfungen des Hölleneinsatzes.
+
+## 22. Dezember 2026, Gewandsaum des Hexers im Spiel
+
+Die eingebaute H4 stimmt bei Seed 168406 und 60 Bildern/s in 93 Abläufen mit der abgenommenen Fassung überein. Alle 2.827 Bilder aus 29 Aufnahmen, 215 Messdateien und der Spielclip mit 1.021 Bildern sind bytegleich. Die unabhängige Sichtprüfung bestätigt den Einbau.
+
+Der geringste berechnete Bodenabstand beträgt am Gewand 4,18 mm und an den Sohlen 1,13 mm. Im vollen Lauf, 133 ms nach dem Treffer, sinkt der stärkste Knick entlang der vier gemessenen Netzkanten von 55,9° in H3 auf 27,5° in H4. Im weiten Schritt bleiben am tiefsten Punkt 5,16 mm Abstand. Die Körperposen und Kampfdaten stimmen in 4.969 Simulationsbildern mit H2 überein.
+
+Der Hieb trifft nah und am Reichweitenrand in Bild 61 nach 0,417 s (Soll 0,400 s, 4 Schaden). Der Treffer in Bild 111 bricht den Zauber ohne Schaden ab. Ohne Unterbrechung trifft der Strahl in Bild 122 nach 2,017 s (Soll 2,000 s, 18 Schaden). Nach dem Schwerttreffer in Bild 23 beginnt der Seelenstrom in Bild 30 und die Figur verschwindet in Bild 40.
+
+101 Skripte, Projektstart über 300 Bilder und 1.237 Prüfungen für Kampf, Hölleneinsatz, Verteidigung und Hauptszene bestanden. Die Vulkan-Meldungen zur Fensterausgabe beeinträchtigten die direkt aus Godot aufgenommenen Bilder nicht.
+
+## 22. Dezember 2026, Ruckler beim ersten Dämon einer Art
+
+Hölleneinsatz und Verteidigungseinsatz bauen beim Start je Dämonenart, die bei ihnen vorkommt, einen Gegner auf und verwerfen ihn (`_bereite_gegner_vor()` in `spiel/einsatz.gd`). Das erste Erzeugen im Kampf dauert damit so lange wie das zweite.
+
+Hölleneinsatz:
+
+| Erzeugen in ms, Median (Spanne), 1600 × 900, Radeon RX 5500 XT | vorher, erstes | vorher, zweites | neu, erstes | neu, zweites |
+|---|---|---|---|---|
+| Brecher | 377 (284 bis 516) | 37 (23 bis 44) | 5 (3 bis 7) | 5 (4 bis 7) |
+| Glutwächter | 137 (107 bis 201) | 4 (2 bis 5) | 4 (2 bis 6) | 4 (2 bis 5) |
+| Hexer | 118 (84 bis 197) | 4 (3 bis 7) | 4 (3 bis 6) | 5 (4 bis 6) |
+
+Vorher sechs Einsätze, neu vier. Das ganze Bild mit dem ersten Dämon einer Art dauert neu 9 bis 20 ms, vorher 102 bis 538 ms.
+
+Die Zeit ging beim Brecher und Glutwächter vor allem ins Laden des Modells, beim Brecher und Hexer dazu ins einmalige Einlesen der Sohlen aus dem Netz (38 bis 63 ms) und beim Hexer in die Shader seiner Effekte. Zwei dieser Shader verwirft Godot, sobald das letzte Material ihrer Bauart frei wird. Der Einsatz hält deshalb je ein solches Material.
+
+Der Start des Einsatzes dauert im Median 2,96 s statt 2,23 s (je acht Starts, abwechselnd im selben Prozess, 2,28 bis 3,31 s gegen 1,61 bis 2,50 s). Der erste Start nach dem Programmstart braucht länger, vorher 3,7 bis 4,8 s, neu 3,3 bis 6,2 s. Andere Programme lasteten den Rechner während aller Messungen stark aus, ohne Fremdlast sind die Zeiten kürzer.
+
+Verteidigungseinsatz, dort kommt auch der erste Imp erst mit der ersten Welle:
+
+| Erzeugen in ms, Median (Spanne) aus je drei Einsätzen | vorher, erstes | vorher, zweites | neu, erstes | neu, zweites |
+|---|---|---|---|---|
+| Imp | 338 (320 bis 393) | 7 (6 bis 7) | 3 (2 bis 4) | 4 (2 bis 4) |
+| Brecher | 618 (560 bis 618) | 9 (6 bis 10) | 9 (6 bis 9) | 6 (5 bis 6) |
+| Hexer | 81 (58 bis 146) | 7 (5 bis 8) | 5 (5 bis 6) | 4 (4 bis 7) |
+
+Das ganze Bild mit dem ersten Dämon einer Art dauert dort neu 9 bis 21 ms, vorher 76 bis 658 ms. Der Start dauert im Median 3,30 s statt 2,48 s (je vier Starts, 3,23 bis 3,60 s gegen 2,43 bis 2,55 s).
+
+Der Zufallszustand ist in beiden Einsätzen vor und nach der Vorbereitung gleich. 109 Skripte, Projektstart über 300 Bilder in drei Szenen und 1.237 Prüfungen für Kampf-Probe, Hölleneinsatz, Verteidigung und Hauptszene bestanden. Die Tests liefen in Teilen nebeneinander.
+
+## 22. Dezember 2026, Funde, Befreiungen und Rückkehr-Ritual
+
+Energie, Erz, Ausrüstung, Befreiungen, Ritualkreis und die Rückkehr in die Thronhalle sind neu gestaltet (`spiel/funde/`). Alle 14 Bereiche und das Zusammenspiel erhielten unabhängig das Urteil **VORLAGE**, der Inhaber hat sie abgenommen.
+
+| Bildzeit im Median, 1600 × 900, Radeon RX 5500 XT | vorher | neu |
+|---|---|---|
+| Ritual mit Funden und Befreiten | 5,7 ms | 6,9 ms |
+| Alle Funde und Befreiungen zugleich | 5,3 ms | 8,0 bis 8,9 ms |
+
+Andere Programme belasteten den Rechner unterschiedlich stark, unter hoher Last waren es bis zu 16,8 ms.
+
+Beim ersten Bruch der Offiziersketten stockte das Bild 50 bis 54 ms, jetzt sind es 7 bis 12 ms (je drei Läufe mit leerem Shader-Speicher). Das Material der gefrorenen Ketten entsteht dafür schon beim Betreten des Raums.
+
+Rund 1,7 s nach dem Start eines Einsatzes stockt das Bild einmal für 20 bis 40 ms, schon vor der Umgestaltung und unabhängig von Räumung und Funden. Die Ursache ist nicht untersucht.
+
+109 Skripte, Projektstart über 300 Bilder und 1.237 Prüfungen für Kampf, Hölleneinsatz, Verteidigung und Hauptszene bestanden.
+
+## 22. Dezember 2026, Bildrate mit 32 Dämonen
+
+Die Dämonen prüfen ihre Abstände innerhalb benachbarter Streifen. Vier Godot-Arbeitsthreads berechnen die Skelettposen parallel. Sohlenpunkte, Materialien und freie Partikelpuffer werden wiederverwendet. Das Splittermaterial des Brechers wird beim Start vorbereitet.
+
+Im Hölleneinsatz mit Seed 168406 kämpfen je acht Imps, Brecher, Hexer und Glutwächter mit erhöhten Lebenspunkten und ohne Verstärkung. Nur im ersten Szenario hebt das Messskript das Angriffslimit auf. Godot 4.7.2, Forward+ mit Vulkan, 1600 × 900, vierfaches MSAA, Ryzen 7 2700X, Radeon RX 5500 XT. VSync und Aufnahme waren aus.
+
+| Ablauf mit 32 Dämonen | Kampf in s | FPS im Mittel | Minimum in 1 s | Minimum in 1 s einschließlich Zerfall |
+| --- | ---: | ---: | ---: | ---: |
+| 24 Nahkämpfer und acht Hexer starten gleichzeitig | 22,04 | 91,4 | 84 | 79 |
+| Blocken, Ausweichen und Gegenangriffe | 23,06 | 88,7 | 77 | 73 |
+| Längerer Kampf mit denselben Manövern | 61,94 | 88,9 | 80 | 76 |
+| Verfolgung | 15,30 | 88,7 | 80 | 66 |
+| Rundumschläge | 14,50 | 83,1 | 65 | 65 |
+| Held ohne Gegenwehr | 15,41 | 87,6 | 78 | 72 |
+
+Die sechs Läufe mit geringer Last erreichten in jeder gleitenden Sekunde mindestens 60 Bilder. Die CPU-Stichproben lagen bei höchstens 35 % Gesamtlast, ohne weitere größere Godot- oder ffmpeg-Prozesse. Bei Rundumschlägen sank die Rate über eine halbe Sekunde auf 52 FPS. Das längste Bild dauerte im Kampf 37,09 ms, beim Zerfall 41,89 ms. Unter höherer Last unterschritten neun von 20 weiteren Läufen während des Kampfs die 60 FPS.
+
+Im Bildvergleich bei festem Zeitschritt sind alle 9.504 Kampfzustände und beide Tonspuren bytegleich. 426 von 452 Bildern stimmen pixelgenau überein. In 26 Bildern weichen einzelne Funken beim Zerfall ab. Die unabhängige Sichtprüfung fand keinen Qualitätsverlust.
+
+110 Skripte, Projektstart über 300 Bilder und 1.250 Prüfungen für Kampf, Hölleneinsatz, Verteidigung und Hauptszene bestanden.

@@ -205,7 +205,7 @@ Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der P
 | 4b | Kampfsystem | Umfang offen |
 | 4c | Höllenräume | Konzeptentwurf im [Plan für Teil 4c](plan-teil-4c.md), geprüft, Tickets als Nächstes |
 | 4d | Einheiten, Karte, Befestigungen und Ressourcensystem | Umfang festgelegt, Tickets T44, T45 und T47, weitere folgen |
-| 4e | Inhalte von Version 1 | Reihenfolge unten |
+| 4e | Inhalte von Version 1 | Entwurf im [Plan für Teil 4e](plan-teil-4e.md), Reihenfolge unten |
 
 Die Reihenfolge der Teile 4b bis 4d ist ein Vorschlag. Figuren und Animationen entstehen neben den Teilen, nach dem [Plan für Animationen und Figuren](plan-animationen.md).
 

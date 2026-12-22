@@ -528,6 +528,10 @@ Der Inhaber hat die Todesanimation mit feiner Glut aus B2 freigegeben. Der kurze
 
 Die Sprungbahn des Imps hebt sich von beiden Druckwellen ab, die Ladefront und der Strahl des Hexers bleiben an der Kreuzung durchgehend sichtbar. Beim Ritual ist der blasse Teil der Ziellinie kurz schwer zu sehen, wenn er genau auf der Sprungbahn liegt. Die Kampfwerte blieben gleich.
 
+## 21. Dezember 2026, Plattenbruch des Brechers
+
+Der Inhaber hat den Plattenbruch ohne Trefferblitz für das Spiel gewählt. Die glühenden Risse bleiben beim Abstützen sichtbar, die schweren Platten fallen zu Boden und die Höllenenergie steigt auf. Die Kampfwerte bleiben gleich.
+
 ## 21. Dezember 2026, Sprungwarnung des Imps
 
 Die roten Bahnränder und die helle Spitze bleiben beim Rundumschlag zwischen zwei Hexerlinien erkennbar. Ein Brecher verdeckt kurz einen Abschnitt, die Sprungrichtung bleibt lesbar. Warnzeit, Treffer und Kampfwerte sind unverändert.
@@ -536,4 +540,62 @@ Die roten Bahnränder und die helle Spitze bleiben beim Rundumschlag zwischen zw
 
 Der Inhaber hat alle 13 Kampfeffekte des Helden und die verbesserte Sprungwarnung des Imps abgenommen.
 
+Die Kampfeffekte sind für den aktuellen Entwicklungsstand gut und sollen später erweitert werden.
+
 Bei sieben Gegnern stieg die GPU-Zeit je Bild mit den neuen Heldeneffekten auf der Radeon RX 5500 XT im Median von 3,54 auf 3,63 ms und im 95. Perzentil von 7,27 auf 7,67 ms. Gemessen wurden je 420 Bilder ohne Filmaufnahme. Bei der Impwarnung blieb der Kampfablauf in allen 2.198 Bildern gleich. Nur die 392 Bilder mit aktiver Warnung änderten sich. Der Ton blieb bytegleich.
+
+## 22. Dezember 2026, Bodenschläge und Kampfende
+
+Der feste Warnrand bricht beim Aufprall auf. So bleiben die auslaufende Staubfront des Brechers und die Flammen des Glutwächters auch neben einer neuen Sprungwarnung unterscheidbar. Beim sofortigen Wechsel durch ein Tor oder ins Ritual bleibt der Fund über der Bedienhilfe lesbar. Kampfwerte und Trefferzeiten sind unverändert.
+
+## 22. Dezember 2026, Todesanimation des Imps in der Vorschau I2
+
+Im Sprung trägt der Schwung den Imp weiter, eine Klaue setzt zuerst auf und die Brust sinkt nach. Beim Spurt und beim Abdruck bleiben die Zehen über dem Boden. In 39 Aufzeichnungen stimmen Kampfablauf und Zeitpunkt des Zerfalls mit dem Spiel überein.
+
+## 22. Dezember 2026, Todesanimation des Imps in der Vorschau I3
+
+Bei Seitentreffern kippt der Imp über die Schulter auf der Fallseite. Eine Klaue fängt ihn kurz ab, dann geben Arm und Schulter nach und der Kopf sinkt tiefer als in I2. In 45 Aufzeichnungen blieb der Körper beim Fallen über dem Boden, Kampfablauf und Zerfallszeiten stimmten mit I2 überein.
+
+## 22. Dezember 2026, 16 Dämonen im Hölleneinsatz
+
+Bei 16 gleichzeitig kämpfenden Dämonen bleiben Warnungen, Trefferreaktionen und Zerfall im Vergleich unverändert erkennbar. Wenn alle vier Glutwächter dicht am Helden stehen, verdecken sie ihn in beiden Fassungen teilweise. Die Kampfwerte bleiben gleich.
+
+## 22. Dezember 2026, Todesanimation des Imps im Spiel
+
+Die abgenommene Fassung I3 ist im Spiel. Beim Abbruch des Sprungs trägt der Schwung den Imp weiter, nach einem Seitentreffer geben Stützarm und Schulter nacheinander nach. Trefferzeiten, Schaden und Zerfall bleiben unverändert.
+
+## 22. Dezember 2026, Ton der Höllentiefen
+
+Der Inhaber hat die gesamte Audiogestaltung der Höllentiefen einschließlich Musik und Mischung abgenommen. Die unabhängige Hörprüfung umfasste 87 Einzelklänge und Musikstücke in 16 Bereichen sowie zwölf Spielabläufe. Die höchste Signalspitze lag bei −1,5 dBTP, kein Signal übersteuerte. In den sieben Vergleichsläufen stimmten alle 5.850 geprüften Spielzustände mit dem Ausgangsstand überein.
+
+## 22. Dezember 2026, Todesanimation des Hexers
+
+In der Vorschau H2 knicken die Beine früher ein, die Zauberhand bleibt kurz ausgestreckt und die Krone kippt nach vorn. Bei einem weiten Anlaufschritt reicht eine Gewandspitze im Zerfall bis zu 25 mm unter den Boden, in der Nahaufnahme ohne sichtbaren Sprung. Treffer, Zauberabbruch und Zeitpunkt des Zerfalls stimmen mit dem Spiel überein.
+
+## 22. Dezember 2026, Hexer im Spiel
+
+Die abgenommene Todesanimation H2 ist im Spiel. Beim Zauberabbruch knicken zuerst die Beine ein, dann kippt die Krone und die linke Hand sinkt im Bogen ab. Kampfwerte und Dauer des Zerfalls sind unverändert.
+
+## 22. Dezember 2026, Gewandsaum des Hexers
+
+In der Vorschau H3 biegt sich der Saum beim Fallen kurz vor dem Boden nach vorn und außen. Beim weiten Anlaufschritt bleiben die Gewandspitzen rechnerisch mindestens 7 mm über dem Boden. Körperhaltung, Treffer und Zerfallszeiten stimmen in 93 Abläufen mit H2 überein.
+
+## 22. Dezember 2026, weicherer Gewandsaum des Hexers
+
+In H4 legt sich der Saum im Bogen über den Boden. Im vollen Lauf sinkt der stärkste Knick an der untersuchten Gewandkante 133 ms nach dem Treffer von 55,9° in H3 auf 27,5° in H4. In 93 Abläufen bleibt der Saum rechnerisch mindestens 4,18 mm über dem Boden, während Körperbewegung, Treffer und Zerfall mit H2 übereinstimmen.
+
+## 22. Dezember 2026, Gewandsaum des Hexers im Spiel
+
+Der Inhaber hat H4 abgenommen. Beim Fallen biegt sich der Saum in Bodennähe gleichmäßig nach vorn und außen. Auch im vollen Lauf bleiben die Gewandspitzen über dem Boden, Kniefall und Zerfall setzen wie bisher ein.
+
+## 22. Dezember 2026, Funde, Befreiungen und Rückkehr-Ritual
+
+Der Inhaber hat die Darstellung aller Funde, die drei Befreiungen und das Rückkehr-Ritual abgenommen. Spielregeln, Ritualzeiten und Belohnungen sind unverändert.
+
+Beim Lauf nach oben verdeckt das Hinweisfeld der Anzeige kurz den unteren Teil eines Fundes.
+
+## 22. Dezember 2026, Anzeige im Hölleneinsatz
+
+Die neue Anzeige ist im Spiel, der Inhaber findet sie gut. Alle 17 Bereiche und ihr Zusammenspiel haben die unabhängige Prüfung bestanden. Unter 30 % Leben pulst der Bildrand, nach einer Parade läuft die Konterfrist als Ring um den Helden ab. Der Lebensbalken des Glutwächters ist breiter und höher, auch in der Kampf-Probe. Kampfwerte, Tasten und Abklingzeiten sind unverändert.
+
+Im Format 1280 × 960 kann der Einsatzstand einen Befreiten verdecken, wenn der Held weit unten steht. Der Konterring ähnelt der Bodenwarnung des Brechers, zugleich waren beide in den Aufnahmen nicht zu sehen.

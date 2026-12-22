@@ -12,20 +12,20 @@ const FUESSE: Array[String] = ["LeftFoot", "RightFoot"]
 ## schon auf dem Rückweg. Alle Zeiten sind Sekunden im jeweiligen Clip.
 const LAUF_START: float = 0.14
 const DECKUNG_NACH_LAUF: float = 0.19
-## Im Kampf gehören die Stützpose, der Bruch entlang der Fugen und
-## die abgelösten Brocken zusammen. Ohne Plattenbruch bleibt die
-## frühere B2-Variante für Vergleiche verfügbar.
-const PLATTENBRUCH: bool = true
+const DECKUNG_NACH_SCHLAG: float = 0.78
+const KNIE: Array[Vector3] = [Vector3(0.52, 0.0, 1.0), Vector3(-0.79, 0.0, 1.0)]
 
 var _fallpose: Array[Transform3D] = []
 var _fallstart: Array[Transform3D] = []
 var _fauststand: Array[Transform3D] = []
-static var _sohlen: Array[PackedVector4Array] = []
+var _sohlen: Array[PackedVector4Array]
 var _bodenluft: Array[float] = []
 var _kontakt: Array[PackedVector4Array] = []
 var _bruch: Array[ShaderMaterial] = []
 var _finger: Dictionary[int, Transform3D] = {}
 var _im_kampf: bool = false
+var _brecher: Gegner
+var _bremsschritt: float = 0.0
 var _tempo: float
 var _rumpf: Array[int] = []
 var _fuesse: Array[int] = []
@@ -35,6 +35,8 @@ var _erster_fuss: int
 var _loslaufen: bool = false
 var _anhalten: bool = false
 var _wechsel_aktiv: bool = false
+var _aufgerichtet: bool = false
+var _stand_behalten: bool = false
 var _versatz: float = 0.0
 var _zeit: float = 0.0
 
@@ -70,8 +72,9 @@ static func skelett_passt(skelett_der_figur: Skeleton3D) -> bool:
 
 
 ## Erst im Szenenbaum kann der AnimationPlayer die Standpose auswerten.
-func richte_ein(lauftempo: float) -> void:
-	_tempo = lauftempo
+func richte_ein(brecher: Gegner) -> void:
+	_brecher = brecher
+	_tempo = brecher.werte.brecher_tempo
 	for knochen: String in RUMPF:
 		_rumpf.append(skelett.find_bone(knochen))
 	animation.play(_figur.clips["stehen"], 0.0)
@@ -80,7 +83,11 @@ func richte_ein(lauftempo: float) -> void:
 		var fuss: int = skelett.find_bone(name_fuss)
 		_fuesse.append(fuss)
 		_stand.append(_pose(fuss))
-	_sohlen_lesen(skelett.get_node("Basaltpanzer") as MeshInstance3D)
+	_sohlen = _figur.sohlen(skelett.get_node("Basaltpanzer") as MeshInstance3D, skelett, _fuesse)
+	for i: int in 2:
+		_drehen(_fuesse[i], _aufsetzen(i, _stand[i], 0.0))
+		_kontakt.append(_stuetzpunkte(i))
+	bodenkontakt()
 	for k: int in [17, 44]:
 		var hand := _pose(k)
 		hand.basis = Basis(Quaternion(hand.basis.y.normalized(), Vector3.DOWN)) * hand.basis
@@ -237,6 +244,11 @@ func spiele(rolle: String) -> void:
 
 	if rolle == "tod":
 		_fall_beginnen()
+	if rolle == "treffer":
+		_stand_behalten = true
+		for i: int in 2:
+			if _pose(_fuesse[i]).origin.distance_to(_stand[i].origin) > 0.06:
+				_stand_behalten = false
 	_schulter_zuruecksetzen()
 	var davor: String = _gespielte_rolle
 	_kontaktpose.clear()
@@ -249,8 +261,11 @@ func spiele(rolle: String) -> void:
 	_schildziel = Vector3.INF
 	_schildrand = Vector3.INF
 	_anhalten = davor == "laufen" and rolle == "stehen"
+	_aufgerichtet = davor == "erholen" and rolle == "stehen"
 	if rolle == "laufen" or _anhalten or (davor == "laufen" and rolle == "hieb"):
 		_wechsel_beginnen(rolle == "laufen")
+	elif rolle == "ankuendigen":
+		_wechsel_beginnen(false)
 	elif rolle == "hieb" and davor in ["stehen", "erholen"]:
 		if _wechsel_aktiv and not _loslaufen:
 			# Ein schon begonnener Schritt endet auch bei einem sofortigen Hieb.
@@ -274,7 +289,7 @@ func spiele(rolle: String) -> void:
 			animation.play(deckung, _figur.ueberblenden_je_rolle["deckung"])
 		else:
 			animation.play(deckung, 0.0 if _anhalten else 0.235)
-			animation.seek(0.78 if davor == "erholen" else DECKUNG_NACH_LAUF, false)
+			animation.seek(DECKUNG_NACH_SCHLAG if _aufgerichtet else DECKUNG_NACH_LAUF, false)
 	else:
 		super.spiele(rolle)
 		if rolle == "laufen":
@@ -292,6 +307,8 @@ func _pose(fuss: int) -> Transform3D:
 
 func _wechsel_beginnen(loslaufen: bool) -> void:
 	_loslaufen = loslaufen
+	if loslaufen or _gespielte_rolle != "laufen":
+		_bremsschritt = 0.0
 	_wechsel_aktiv = true
 	_versatz = 0.0
 	_zeit = 0.0
@@ -312,9 +329,10 @@ func _pose_merken() -> void:
 	var frei: Array[Transform3D] = _vorletzte
 	_vorletzte = _letzte
 	_letzte = frei
-	_letzte.clear()
-	for knochen: int in _rumpf:
-		_letzte.append(skelett.get_bone_pose(knochen))
+	if _letzte.is_empty():
+		_letzte.resize(_rumpf.size())
+	for i: int in _rumpf.size():
+		_letzte[i] = skelett.get_bone_pose(_rumpf[i])
 
 
 func _nach_der_blende() -> void:
@@ -322,6 +340,10 @@ func _nach_der_blende() -> void:
 		_fallen()
 		return
 	_schulter_zuruecksetzen()
+	if _gespielte_rolle in ["ankuendigen", "erholen"] and animation.assigned_animation == _figur.clips[_gespielte_rolle]:
+		_bodenschlag()
+		_pose_merken()
+		return
 	if not _wechsel_aktiv:
 		_pose_merken()
 		return
@@ -352,6 +374,49 @@ func _nach_der_blende() -> void:
 		_glied_stellen(_fuesse[i], ziel)
 
 
+## Erst setzt der freie Fuß um. Nach dem Aufprall tragen beide Fäuste die
+## Last, bis die Arme in die vorhandene Aufrichtbewegung übergehen.
+func _bodenschlag() -> void:
+	var auf := _gespielte_rolle == "erholen"
+	var t := animation.current_animation_position
+	if auf:
+		var feder := smoothstep(0.0, 0.105, t) * (1.0 - smoothstep(0.105, 0.351, t))
+		var hub := Vector3(0.0, -0.084 * feder, 0.058 * feder)
+		skelett.set_bone_pose_position(0, skelett.get_bone_pose_position(0) + hub / _figur.groesse)
+	for i: int in 2:
+		var ziel := _stand[i] if auf else _absetzen(i, t)
+		_glied_stellen(_fuesse[i], ziel, KNIE[i])
+	var druck := stuetzlast()
+	if druck <= 0.0:
+		return
+	for i: int in 2:
+		var k := 17 if i == 0 else 44
+		var s := 1.0 if i == 0 else -1.0
+		var ziel := _fauststand[i]
+		ziel.origin = Vector3(s * 0.709, 0.425 if i == 0 else 0.481, 0.723)
+		if auf:
+			ziel.origin.y += 0.058 * smoothstep(0.145, 0.25, t)
+		if not auf:
+			var rest := maxf(0.0, 1.1 - t)
+			ziel.origin.y += rest * (12.0 - 14.0 * rest)
+			ziel.origin.z += rest * 4.12
+		var pol := Vector3(0.74 * s, 0.015, -0.86)
+		var oben := _pose(k - 2).origin
+		var achse := (_pose(k).origin - oben).normalized()
+		var bogen := (_pose(k - 1).origin - oben).slide(achse).normalized()
+		_glied_stellen(k, _pose(k).interpolate_with(ziel, druck), bogen.slerp(pol.normalized(), druck))
+
+
+## Beim Gegentreffer trägt die Faust noch denselben Anteil der Last.
+func stuetzlast() -> float:
+	var t := animation.current_animation_position
+	if _gespielte_rolle == "ankuendigen":
+		return smoothstep(0.893, 1.012, t)
+	if _gespielte_rolle == "erholen":
+		return 1.0 - smoothstep(0.145, 0.437, t)
+	return 0.0
+
+
 ## Das linke Standbein gleicht die Vorwärtsbewegung aus, das rechte holt aus.
 func _schritt(i: int, ziel: Transform3D, t: float) -> Transform3D:
 	var start: Transform3D = _anker[i]
@@ -365,13 +430,37 @@ func _schritt(i: int, ziel: Transform3D, t: float) -> Transform3D:
 	return ziel
 
 
+## Beim Ausholen zieht die rechte Hüfte weit zurück. Landet der rechte
+## Fuß unmittelbar vor dem Hieb, braucht das Knie dafür noch Spielraum.
+## Den Schritt in der Luft kürzen und den Versatz bis zum Abstoß halten.
+func _abbremsen() -> void:
+	var t := animation.current_animation_position
+	if t < 0.395:
+		_bremsschritt = 0.0
+		return
+	if t < 0.615:
+		var abstand := _brecher.position.distance_to(_brecher.probe.held.position)
+		var reichweite := _brecher.werte.brecher_hieb_reichweite + _brecher.werte.held_radius
+		var rest := abstand - reichweite - (0.655 - t) * _tempo
+		_bremsschritt = smoothstep(0.395, 0.605, t) * (1.0 - smoothstep(0.04, 0.34, rest))
+	if _bremsschritt > 0.0:
+		var ziel := _pose(_fuesse[1])
+		ziel.origin.z -= 0.214 * _bremsschritt * (1.0 - smoothstep(1.13, 1.33, t))
+		_glied_stellen(_fuesse[1], ziel)
+
+
 ## Beim Anhalten setzt der freie Fuß zuerst auf. Der zweite folgt bei Bedarf.
 func _absetzen(i: int, t: float) -> Transform3D:
-	var start: float = 0.0 if i == _erster_fuss else 0.151
-	var anteil: float = smoothstep(start, start + 0.181, t)
+	var start := 0.0 if i == _erster_fuss else 0.151
+	var nachziehen := _bremsschritt if i == 1 and _erster_fuss == 0 else 0.0
+	start += 0.017 * nachziehen
+	var phase := clampf((t - start) / (0.181 - 0.017 * nachziehen), 0.0, 1.0)
+	var anteil := smoothstep(0.0, 1.0, phase)
 	var hoehe: float = minf(0.123, _anker[i].origin.distance_to(_stand[i].origin) * 0.19)
 	var ziel: Transform3D = _anker[i].interpolate_with(_stand[i], anteil)
 	ziel.origin.y += sin(PI * anteil) * hoehe
+	# Im kurzen Nachstellschritt die Sohle vor dem Umsetzen lösen.
+	ziel.origin.y += nachziehen * (0.032 * anteil + 0.035 * sin(PI * phase))
 	return ziel
 
 
@@ -418,6 +507,61 @@ func _drehen(knochen: int, basis: Basis) -> void:
 	skelett.set_bone_pose_rotation(knochen, lokal.orthonormalized().get_rotation_quaternion())
 
 
+## Erst nach dem Trefferimpuls steht die Höhe der Ferse fest. Beim
+## Anhalten trägt der zweite Fuß die Last, bis der erste aufsetzt.
+func bodenkontakt() -> void:
+	if _gespielte_rolle == "laufen":
+		_abbremsen()
+	var halt := 0.0
+	var deckung := animation.current_animation_position - DECKUNG_NACH_SCHLAG
+	if deckung >= 0.235:
+		_aufgerichtet = false
+	if _wechsel_aktiv and not _loslaufen:
+		var t := animation.current_animation_position if _gespielte_rolle == "ankuendigen" else _zeit
+		halt = smoothstep(0.0, 0.082, t) * (1.0 - smoothstep(0.167, 0.263, t))
+		if _erster_fuss == 0:
+			halt *= 1.0 - _bremsschritt * smoothstep(0.167, 0.200, t)
+	for i: int in 2:
+		var k := _fuesse[i]
+		var ziel := _pose(k)
+		if _gespielte_rolle == "treffer" and _stand_behalten:
+			ziel = _stand[i]
+			_glied_stellen(k, ziel)
+		elif _aufgerichtet:
+			# Beim kurzen Wechsel in Deckung die Beugeseite vom Schlag mitnehmen.
+			var oben := _pose(k - 2).origin
+			var achse := (ziel.origin - oben).normalized()
+			var pol := (_pose(k - 1).origin - oben).slide(achse).normalized()
+			_glied_stellen(k, ziel, KNIE[i].normalized().slerp(pol, smoothstep(0.0, 0.235, deckung)))
+		var last := halt if i != _erster_fuss else 0.0
+		ziel.basis = _aufsetzen(i, ziel, last)
+		_drehen(k, ziel.basis)
+		var senken := maxf(last, 1.0 - smoothstep(0.184, 0.209, ziel.origin.y))
+		for schritt: int in 3:
+			var fehlt := 0.0012 - _sohlenhoehe(i)
+			if schritt == 0 and fehlt < 0.0:
+				fehlt *= senken
+			if absf(fehlt) < 0.00025:
+				break
+			ziel.origin.y += fehlt
+			_glied_stellen(k, ziel)
+			if schritt == 0 and fehlt < 0.0 and senken < 1.0:
+				break
+
+
+## Die beiden Basaltsohlen liegen bei unterschiedlichen Knöchelwinkeln
+## flach. Am gestreckten Standbein hebt die Ferse über den Ballen ab.
+func _aufsetzen(i: int, ziel: Transform3D, last: float) -> Basis:
+	var achse := ziel.basis.y.normalized()
+	var winkel := -asin(clampf(achse.y, -1.0, 1.0))
+	var flach := 0.235 if i == 0 else 0.205
+	var abrollen := clampf((ziel.origin.y - 0.172) * 3.65, 0.0, 0.38)
+	var boden := (1.0 - smoothstep(0.18, 0.30, ziel.origin.y)) * smoothstep(-0.18, 0.0, winkel)
+	var delta := maxf(0.0, flach - winkel) * boden
+	delta = lerpf(delta, maxf(0.0, flach + abrollen - winkel), last)
+	return Basis(Vector3.UP.cross(achse).normalized(), delta) * ziel.basis
+
+
 # Der Panzer verliert zuerst den Halt in den Knien. Die rechte Faust fängt das
 # Gewicht ab, dann folgen die linke Schulter und der Kopf. Die Figur behält
 # bis zum Zerfall ihre Größe und die Ausrichtung beim Treffer.
@@ -429,7 +573,7 @@ func _fall_beginnen() -> void:
 		_fallpose.append(skelett.get_bone_pose(k))
 		_fallstart.append(_pose(k))
 	for i: int in 2:
-		_kontakt.append(_stuetzpunkte(i))
+		_kontakt[i] = _stuetzpunkte(i)
 		var luft := _sohlenhoehe(i) - 0.0012
 		_bodenluft.append(luft if luft > 0.01 else 0.0)
 	var panzer := skelett.get_node("Basaltpanzer") as MeshInstance3D
@@ -437,7 +581,6 @@ func _fall_beginnen() -> void:
 		var bisher := panzer.get_active_material(i)
 		var stoff := ShaderMaterial.new()
 		stoff.shader = preload("res://kampf_probe/brecher_zerfall.gdshader")
-		stoff.set_shader_parameter(&"plattenbruch", PLATTENBRUCH)
 		if bisher is StandardMaterial3D:
 			var stein := bisher as StandardMaterial3D
 			stoff.set_shader_parameter("basalt", stein.albedo_texture)
@@ -465,9 +608,6 @@ func _fallen() -> void:
 	_zeit += knoten.get_physics_process_delta_time()
 	for stoff: ShaderMaterial in _bruch:
 		stoff.set_shader_parameter(&"zerfall", t)
-	if not PLATTENBRUCH:
-		var blitz := 1.0 - smoothstep(0.0, 0.196, t)
-		super.faerbe(Color(1.0, 0.48 + 0.47 * blitz, 0.12 + 0.66 * blitz, 0.76 * blitz))
 	for k: int in _fallpose.size():
 		skelett.set_bone_pose(k, _fallpose[k])
 
@@ -477,9 +617,7 @@ func _fallen() -> void:
 	var tief := 1.0 - smoothstep(0.69, 1.05, _fallstart[0].origin.y)
 	# Nach dem Bodenschlag stützen beide Fäuste bereits. Das Gewicht
 	# sackt sofort zwischen die Arme, ohne sich erst aufzurichten.
-	var gestuetzt := 0.0
-	if PLATTENBRUCH:
-		gestuetzt = tief * (1.0 - smoothstep(0.33, 0.52, maxf(_fallstart[17].origin.y, _fallstart[44].origin.y)))
+	var gestuetzt := tief * (1.0 - smoothstep(0.33, 0.52, maxf(_fallstart[17].origin.y, _fallstart[44].origin.y)))
 	bruch = lerpf(bruch, smoothstep(0.025, 0.59, t), gestuetzt)
 	beugen = lerpf(beugen, smoothstep(0.02, 0.49, t), gestuetzt)
 	var stoss := sin(PI * smoothstep(0.0, 0.38, t)) * (1.0 - tief)
@@ -516,7 +654,7 @@ func _fall_fuss(i: int, t: float, last: float) -> void:
 	var punkt := _fallstart[k]
 	var knie := _fall_pol(k, Vector3(0.87 * (1.0 if i == 0 else -1.0), 0.53, 0.71), last)
 	var rest := _bodenluft[i] * (1.0 - smoothstep(0.0, 0.37, t))
-	var gewicht := smoothstep(0.0, 0.32, t) if PLATTENBRUCH and _fallstart[0].origin.y < 0.84 else 1.0
+	var gewicht := smoothstep(0.0, 0.32, t) if _fallstart[0].origin.y < 0.84 else 1.0
 	punkt.origin.y += rest - _bodenluft[i]
 	_glied_stellen(k, punkt, knie)
 	for r: int in 2:
@@ -527,54 +665,13 @@ func _fall_fuss(i: int, t: float, last: float) -> void:
 		_glied_stellen(k, punkt, knie)
 
 
-# Die lokalen Stützpunkte beider Sohlen nur einmal aus dem Basaltpanzer lesen.
-# Pro Punkt je ein gewichteter Vektor für Unterschenkel, Fuß und Zehen.
-func _sohlen_lesen(panzer: MeshInstance3D) -> void:
-	if not _sohlen.is_empty():
-		return
-	_sohlen.assign([PackedVector4Array(), PackedVector4Array()])
-	var haut := panzer.skin
-	var indizes := PackedInt32Array()
-	for i: int in haut.get_bind_count():
-		var k := haut.get_bind_bone(i)
-		indizes.append(k if k >= 0 else skelett.find_bone(haut.get_bind_name(i)))
-	for flaeche: int in panzer.mesh.get_surface_count():
-		var daten: Array = panzer.mesh.surface_get_arrays(flaeche)
-		var orte: PackedVector3Array = daten[Mesh.ARRAY_VERTEX]
-		var knochen: PackedInt32Array = daten[Mesh.ARRAY_BONES]
-		var gewichte: PackedFloat32Array = daten[Mesh.ARRAY_WEIGHTS]
-		var anzahl := knochen.size() / orte.size()
-		for j: int in orte.size():
-			if orte[j].y * _figur.groesse > 0.42:
-				continue
-			var anfang := j * anzahl
-			var staerkster := anfang
-			for r: int in range(anfang + 1, anfang + anzahl):
-				if gewichte[r] > gewichte[staerkster]:
-					staerkster = r
-			var k := indizes[knochen[staerkster]]
-			var i := 0 if k < _fuesse[1] else 1
-			if k < _fuesse[i] or k > _fuesse[i] + 1:
-				continue
-			var start := _sohlen[i].size()
-			_sohlen[i].resize(start + 3)
-			for r: int in range(anfang, anfang + anzahl):
-				if gewichte[r] == 0.0:
-					continue
-				var bindung := knochen[r]
-				var v := haut.get_bind_pose(bindung) * orte[j]
-				var nr := indizes[bindung] - _fuesse[i] + 1
-				assert(nr >= 0 and nr < 3)
-				_sohlen[i][start + nr] += Vector4(v.x, v.y, v.z, 1.0) * gewichte[r]
-
-
 func _hoehenzeile(k: int) -> Vector4:
 	var p := skelett.get_bone_global_pose(k)
 	return Vector4(p.basis.x.y, p.basis.y.y, p.basis.z.y, p.origin.y) * _figur.groesse
 
 
-# Zehen und Vorderfuß bewegen sich beim Fallen nur noch gemeinsam.
-# Neben dem tiefsten Punkt genügen alle Punkte mit Einfluss vom Schienbein.
+# Zur verformbaren Ferse kommen der tiefste Punkt und die benachbarte
+# Auflagefläche, über die der Fuß beim Antritt abrollt.
 func _stuetzpunkte(i: int) -> PackedVector4Array:
 	var k := _fuesse[i]
 	var fuss := _hoehenzeile(k)
@@ -588,11 +685,14 @@ func _stuetzpunkte(i: int) -> PackedVector4Array:
 			punkte.append_array(werte.slice(j, j + 3))
 		else:
 			var y := fuss.dot(werte[j + 1]) + zehen.dot(werte[j + 2])
+			if y < 0.015:
+				punkte.append_array(werte.slice(j, j + 3))
 			if y < tief:
 				tief = y
 				index = j
 	assert(index >= 0)
-	punkte.append_array(werte.slice(index, index + 3))
+	if tief >= 0.015:
+		punkte.append_array(werte.slice(index, index + 3))
 	return punkte
 
 
@@ -619,7 +719,7 @@ func _fall_faust(i: int, t: float) -> void:
 	var k := 17 if i == 0 else 44
 	var s := 1.0 if i == 0 else -1.0
 	var start := _fallstart[k]
-	if PLATTENBRUCH and start.origin.y < 0.35:
+	if start.origin.y < 0.35:
 		_glied_stellen(k, start, _fall_pol(k, Vector3(0.74 * s, 0.015, -0.86), smoothstep(0.0, 0.59, t)))
 		return
 	var ziel := _fauststand[i]

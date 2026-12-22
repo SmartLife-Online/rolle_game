@@ -51,6 +51,9 @@ var _anzeige: CanvasLayer
 var _hinweis: Label
 var _kreis: MeshInstance3D
 var _kreis_fuellung: MeshInstance3D
+## Halten die Shader für Funken und Ziellinie des Hexers. Godot verwirft sie sonst
+## mit dem letzten Material ihrer Bauart und übersetzt sie beim nächsten neu.
+var _effektstoffe: Array[StandardMaterial3D] = []
 
 
 ## Steht der Held im Kreis?
@@ -72,7 +75,7 @@ func _lege_welt_an() -> void:
 		werte = KampfWerte.new()
 	_eigene_welt = welt == null
 	if _eigene_welt:
-		welt = Welt.new(SimWerte.new(), randi(), StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
+		welt = Welt.new(SimWerte.fuer_spiel(), randi(), StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
 
 
 ## Mit übergebener Welt gilt der Stand ihres Helden samt den Boni angelegter
@@ -104,6 +107,21 @@ func _melde_fehlstart() -> void:
 	_zeige_hinweis(fehler)
 
 
+## Baut von jeder genannten Art einen Gegner auf und verwirft ihn. So laden
+## Figur, Sohlen und Shader beim Einsatzstart statt mitten im Kampf. Würfelt
+## nicht. Die Muster hängen unter einem eigenen Halter, sie zählen nicht zu den
+## Gegnern des Raums.
+func _bereite_gegner_vor(arten: Array[Gegner.Art]) -> void:
+	_effektstoffe = [leuchtmaterial(Color.WHITE, 1.0), flaechenmaterial(Color.WHITE)]
+	for stoff: StandardMaterial3D in _effektstoffe:
+		stoff.get_rid()
+	var halter := Node3D.new()
+	add_child(halter)
+	for art: Gegner.Art in arten:
+		halter.add_child(Gegner.new(art, werte, self, 1.0))
+	halter.free()
+
+
 ## Beginnt „Halten gegen Wellen“: Der Kreis erscheint, die erste Welle folgt
 ## nach erste_welle_nach.
 func _beginne_halten(dauer: float) -> void:
@@ -112,8 +130,7 @@ func _beginne_halten(dauer: float) -> void:
 	halte_welle = 0
 	_halte_rest.clear()
 	_welle_rest = werte.erste_welle_nach
-	_kreis.visible = true
-	_kreis_fuellung.visible = true
+	_zeige_haltekreis(true)
 
 
 ## Ein Schritt „Halten gegen Wellen“. Wellen kommen im Abstand `abstand`, ob der
@@ -145,12 +162,11 @@ func _halte(delta: float, abstand: float, imps: int, brecher_jede: int, hexer_je
 		_stelle_gegner_bereit(stueck["schnelle"], stueck["fussvolk"], stueck["fernkampf"])
 	if haelt_kreis():
 		gehalten += delta
-	var anteil: float = clampf(gehalten / halte_dauer, 0.01, 1.0)
-	_kreis_fuellung.scale = Vector3(anteil, 1.0, anteil)
+	_fuelle_haltekreis(clampf(gehalten / halte_dauer, 0.0, 1.0))
 	if gehalten < halte_dauer:
 		return false
 	for einer: Gegner in gegner:
-		einer.queue_free()
+		_verabschiede(einer)
 	gegner.clear()
 	_warteschlange.clear()
 	return true
@@ -163,8 +179,12 @@ func _halte_text() -> String:
 
 
 func _beende_halten() -> void:
-	_kreis.visible = false
-	_kreis_fuellung.visible = false
+	_zeige_haltekreis(false)
+
+
+## Der Kreis ist gehalten, dieser Gegner bleibt zurück.
+func _verabschiede(einer: Gegner) -> void:
+	einer.queue_free()
 
 
 func _zeige_hinweis(text: String) -> void:
@@ -204,6 +224,17 @@ func _baue_haltekreis(radius: float) -> void:
 	netz.radial_segments = 48
 	_kreis = _kreisflaeche(netz, Color(0.55, 0.35, 1.0, 0.22), 0.01)
 	_kreis_fuellung = _kreisflaeche(netz, Color(0.7, 0.5, 1.0, 0.45), 0.02)
+
+
+func _zeige_haltekreis(sichtbar: bool) -> void:
+	_kreis.visible = sichtbar
+	_kreis_fuellung.visible = sichtbar
+
+
+## Der gehaltene Anteil der Zeit, von 0 bis 1.
+func _fuelle_haltekreis(anteil: float) -> void:
+	anteil = maxf(0.01, anteil)
+	_kreis_fuellung.scale = Vector3(anteil, 1.0, anteil)
 
 
 func _kreisflaeche(netz: Mesh, farbe: Color, hoehe: float) -> MeshInstance3D:

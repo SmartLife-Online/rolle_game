@@ -86,7 +86,7 @@ static func neues_spiel(pfad: String, messordner: String = MESSORDNER) -> Spiel:
 ## Alvar dort wie ohne ihn, und liefert beide Welten an diesem Abend.
 static func erzeuge(seed_wert: int = SEED, zwischen: String = ZWISCHENSTAND) -> Probe:
 	var probe := Probe.new()
-	var welt := Welt.new(SimWerte.new(), seed_wert, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
+	var welt := Welt.new(SimWerte.fuer_spiel(), seed_wert, StrategieTeil.PROFIL, Welt.OHNE_BOT, 0)
 	if not welt.werte.legenden:
 		probe.fehler = "Ohne Legenden (SimWerte.legenden) gibt es nichts vorzubereiten."
 		return probe
@@ -158,7 +158,7 @@ static func _kopie(welt: Welt, ort: String, zwischen: String) -> Welt:
 	if not fehler.is_empty():
 		push_error(fehler)
 		return null
-	var geladen: Spielstand.Geladen = Spielstand.lade(zwischen, SimWerte.new())
+	var geladen: Spielstand.Geladen = Spielstand.lade(zwischen, SimWerte.fuer_spiel())
 	if not geladen.fehler.is_empty():
 		push_error(geladen.fehler)
 		return null
