@@ -1,6 +1,6 @@
 # Hellbound – Plan für Teil 4e: Account-Stufe, Weltende und Inhalte von Version 1
 
-> **Status:** Entwurf vom 22. Dezember 2026, noch nicht vom Inhaber bestätigt. Ausgearbeitet sind die Pakete 1 bis 4 (Weltende, Account-Stufe, Freischaltungen, Rekorde). Die Pakete 5 bis 10 sind ein Gerüst. Tickets entstehen erst nach der Abnahme des Kerns von Teil 4c ([T111](../tickets/T111.md)) und der Überschlagsrechnung ([T112](../tickets/T112.md)). Der Plan gehört zu Teil 4e des [Umsetzungsplans](umsetzungsplan.md).
+> **Status:** Entwurf vom 22. Dezember 2026, Stand nach [T102](../tickets/T102.md). Am selben Tag hat der Inhaber die ersten drei Freischaltungen, ihren Zeitpunkt, den Ablauf der Story und den Zuschlag entschieden, danach ist der Plan kritisch geprüft (Prüfungen). Eine Frage ist daraus neu entstanden (Offene Fragen). Ausgearbeitet sind die Pakete 1 bis 4 (Weltende, Account-Stufe, Freischaltungen, Rekorde). Die Pakete 5 bis 11 sind ein Gerüst. Tickets entstehen erst nach der Abnahme des Kerns von Teil 4c ([T111](../tickets/T111.md)) und der Überschlagsrechnung ([T112](../tickets/T112.md)). Der Plan gehört zu Teil 4e des [Umsetzungsplans](umsetzungsplan.md).
 
 **Ziel:** Aus einzelnen Welten wird ein Spiel mit Fortschritt. Jede Welt zählt, auch eine verlorene, und der Held kommt mit den Welten tiefer.
 
@@ -8,32 +8,43 @@
 
 Entschieden vom Inhaber ([Spielkonzept](spielkonzept.md), Abschnitte 4 bis 7):
 
-- **Tod in der Menschenwelt:** Er beendet die Welt. Der Held kann sich jederzeit zurückziehen, das dauert wenige Sekunden. Er erhält die Energie für die gehaltene Zeit, ein Durchbruch zahlt sie aber höchstens einmal ganz.
+- **Tod in der Menschenwelt:** Er beendet die Welt. Der Held kann sich jederzeit zurückziehen, das dauert wenige Sekunden. Er erhält die Energie für die gehaltene Zeit, ein Durchbruch zahlt sie aber höchstens einmal ganz. Auch seine Stärke im Abschnitt und seine Hilfe beim Evakuieren zählen nur für die gehaltene Zeit.
 - **Beenden in der Verteidigung:** Es zählt als Rückzug ohne Energie.
 - **Aufgeben:** Eine aussichtslose Welt lässt sich aufgeben, dafür gibt es eine Teilbelohnung. Zeigt die Prognose, dass der Thron fällt, bietet das Spiel es an.
 - **Account-Stufe:** Sie hat keine Obergrenze. Der Held beginnt nur wenig stärker und sammelt je Stufe einen Anteil mehr Energie. Die Zuschläge addieren sich, werden kleiner und fallen nie unter einen Mindestwert. Jede Stufe kostet gleich viel Account-Erfahrung.
 - **Account-Erfahrung:** Sie entsteht aus Meilensteinen, nie aus Energie. Späte Meilensteine zählen mehr als frühe. Tiefe, geschlossene Portale und Gerettete zählen mehr als Überlebenstage. Kameraden zählen nur, wenn sie an der Front standen.
 - **Tempo:** Der Fürst in Stockwerk 21 kommt nach rund 45 Welten in Reichweite.
 - **Zwischen den Welten** bleiben nur die Account-Stufe, die Rekorde und die Stufe, die der Held für den Fürsten erreicht hat.
-- **Freischaltungen:** rund acht in Version 1, zuerst drei. Sie ändern Regeln und Zahlen und brauchen keine neuen Modelle.
+- **Freischaltungen:** rund acht in Version 1. Sie ändern Regeln und Zahlen und brauchen keine neuen Modelle. Zuerst kommen „Vorbereitete Linie“, „Stilles Ritual“ und „Erinnerung an die Tiefe“, mit Account-Stufe 1, 3 und 6, danach eine mit jeder vierten Stufe (22. Dezember 2026).
+- **Zuschlag:** Stufe 1 bringt 17 % mehr Energie statt 30 % (22. Dezember 2026, siehe Offene Fragen).
+- **Story:** In Version 1 läuft sie in jeder Welt gleich ab, nur einzelne Sätze reagieren auf Taten und Rekorde (22. Dezember 2026).
 
 ## Ausgangslage
 
-- `Spiel.neue_welt()` beginnt jede Welt mit Account-Stufe 0. Über die Welten speichert das Spiel nichts.
-- `Welt` nimmt eine Account-Stufe an, rechnet aber mit alten Platzhaltern: feste 12 Energie und 12 Erz je Stufe, dazu Kraft und günstigere Übergänge, höchstens Stufe 8. Das widerspricht den Entscheidungen oben.
-- Eine Welt endet im Spiel nur, wenn der Endkampf um den Thron verloren geht. Er wird gewürfelt.
-- Aufgeben und Rückzug gibt es nicht. Ein Tod am Durchbruch kostet wie bisher Tag und Energie, auch noch im Kern von Teil 4c.
-- Bitten an die Kirche rechnet das Zahlenmodell, im Spiel fehlen sie.
+Stand nach T102:
+
+- **Schon da:** Jeder Einsatz läuft durch denselben Abschluss und kostet einen Tag. Danach bleibt der Tag offen, und die Front rechnet erst mit „Tag beenden“. Eine Verteidigung hält die Welt bis dahin mit Abschnitt, Ausgang und Stärke fest.
+- **Weltende:** Eine Welt endet im Spiel nur, wenn der gewürfelte Endkampf um den Thron verloren geht, oder nach 200 Tagen. Aufgeben und Rückzug gibt es nicht.
+- **Tod am Durchbruch:** Er kostet einen Tag Regeneration, ein Fünftel der eigenen Energie und die Hälfte der getragenen. Er beendet die Welt noch nicht.
+- **Beenden mitten im Einsatz:** Das Laden verbucht jeden abgebrochenen Einsatz als Tod, auch eine Verteidigung.
+- **Account:** `Spiel.neue_welt()` beginnt jede Welt mit Stufe 0, über die Welten speichert das Spiel nichts. `Welt` nimmt eine Stufe an, rechnet aber mit alten Platzhaltern: 12 Energie und 12 Erz je Stufe und dazu Kraft. Das widerspricht den Entscheidungen oben. Der Rabatt auf Übergänge wirkt mit den Regeln des Kerns schon nicht mehr.
+- **Kirche:** Bitten rechnet das Zahlenmodell, im Spiel fehlen sie.
+- **Esc im Einsatz:** Es beendet das Spiel sofort und ohne Rückfrage, in der Hölle zählt das als Tod. Eine Pause gibt es nicht.
+
+Neue Regeln in `sim/` kommen hinter denselben Schalter wie der Kern (`SimWerte.kern`). So bleibt das Zahlenmodell vergleichbar.
 
 ## Ausgearbeitet
 
 ### Paket 1: Weltende
 
-- **Vier Enden:** Der Thron fällt, der Held stirbt in der Menschenwelt, der Spieler gibt auf, oder der Fürst fällt. Alle laufen durch denselben Abschluss und zahlen dieselben Meilensteine aus.
-- **Rückzug am Durchbruch:** Die Taste F, in der Hölle das Rückkehr-Ritual, 3 Sekunden halten. Der Held bewegt sich, greift aber nicht an. Loslassen bricht ab, ein Treffer nicht. Der Durchbruch bleibt offen und merkt sich, welchen Anteil seiner Energie er schon gezahlt hat.
-- **Warnung:** Vor jedem Verteidigungseinsatz steht die Gefahr nach Augenhöhe. Vor dem ersten einer Welt sagt das Spiel ausdrücklich, dass ein Tod dort die Welt beendet.
-- **Aufgeben:** In der Basis jederzeit möglich, mit Rückfrage. Die Rückfrage nennt die bisher verdiente Account-Erfahrung. Zeigt die Prognose den Fall des Throns, steht das Angebot sichtbar im Bild. Einen Zuschlag gibt es nicht.
-- **Abschlussbericht:** Zu Grund, Tagen, Toden, Geretteten und Ursachen kommen der tiefste Punkt, neue Rekorde, die Account-Erfahrung je Meilenstein und die neue Stufe.
+- **Vier Enden:** Der Thron fällt, der Held stirbt in der Menschenwelt, der Spieler gibt auf, oder der Fürst fällt. Alle zahlen die verdienten Punkte aus Paket 2 aus, über einen gemeinsamen Abschluss der Welt nach dem Vorbild des Einsatzes aus T102. Die Grenze von 200 Tagen bleibt als Sicherung und läuft durch denselben Abschluss.
+- **Tod am Durchbruch:** Die Welt endet sofort, ohne offenen Tag und ohne Tageswechsel. Regeneration und Energieverlust nach einem Tod am Durchbruch entfallen damit.
+- **Rückzug am Durchbruch:** Die Taste F, in der Hölle das Rückkehr-Ritual, 3 Sekunden halten. Der Held bewegt sich, greift aber nicht an. Loslassen bricht ab, ein Treffer nicht. Danach ist der Tag offen wie nach jedem Einsatz. Der Durchbruch bleibt offen und merkt sich, welchen Anteil seiner Energie er schon gezahlt hat. Beim Tageswechsel zählen Stärke und Evakuierungshilfe des Helden mit dem gehaltenen Anteil der Zeit.
+- **Beenden mitten im Einsatz:** Das Laden unterscheidet künftig. In der Hölle bleibt es ein Tod ohne getragene Beute. In der Verteidigung wird es ein Rückzug ohne Energie, dessen gehaltene Zeit als 0 zählt, denn der Spielstand kennt nur die Welt vor dem Einsatz. Beides muss zusammen mit dem Tod am Durchbruch kommen, sonst beendet ein Absturz in der Verteidigung die Welt.
+- **Warnung:** Die Gefahr nach Augenhöhe steht ab [T105](../tickets/T105.md) am Einsatzknopf. Vor der ersten Verteidigung einer Welt sagt das Spiel dazu ausdrücklich, dass ein Tod dort die Welt beendet.
+- **Aufgeben:** In der Basis jederzeit möglich, auch im offenen Tag, mit Rückfrage. Die Rückfrage nennt die bisher verdiente Account-Erfahrung. Zeigt die Prognose den Fall des Throns, steht das Angebot sichtbar im Bild. Einen Zuschlag gibt es nicht.
+- **Abschlussbericht:** Zu Grund, Tagen, Toden, Geretteten, Ursachen und dem tiefsten Punkt aus [T109](../tickets/T109.md) kommen neue Rekorde, die Account-Erfahrung je Meilenstein und die neue Stufe.
+- **Messwerte:** Die Spielzeiten bekommen den Ausgang „Rückzug“, ihr Weltbericht die neuen Enden.
 
 ### Paket 2: Account-Stufe und Account-Erfahrung
 
@@ -41,67 +52,68 @@ Entschieden vom Inhaber ([Spielkonzept](spielkonzept.md), Abschnitte 4 bis 7):
 
 | Meilenstein | Punkte | Grund |
 |---|---|---|
-| Stockwerk ab 2 erstmals in dieser Welt erreicht | 10 + Nummer des Stockwerks | Tiefe zählt am meisten, späte Stockwerke mehr |
+| Tiefster Punkt der Welt, je Reihe | Stockwerk 1 insgesamt 3, jedes weitere 10 + seine Nummer, verteilt auf seine 8 Reihen | Tiefe zählt am meisten, späte Stockwerke mehr. Auch eine Welt, die vor einem Wächter endet, bringt etwas. |
 | Portal geschlossen | 15 | verlangt Risiko |
-| Gerettete | bis Ende der Schonfrist 0, danach gleichmäßig, in einer mittleren ersten Welt etwa 15 | Ziel der Welt |
 | Kamerad, der an der Front stand | 15, je Kamerad einmal | verlangt Befreiung und Einsatz |
-| Überlebenstage | 5 × Wurzel aus den Tagen nach der Schonfrist | abnehmender Ertrag |
+| Gerettete an Tagen mit Einsatz | in einer mittleren ersten Welt etwa 15 | Ziel der Welt |
+| Tag mit Einsatz | ½, höchstens 15 je Welt | abnehmender Ertrag |
 | Story-Phase erreicht | 5 | kommt mit Paket 7 |
 | Fürst besiegt | 200 | Höhepunkt einer Welt |
 
-**Schonfrist:** Tage und Gerettete zählen erst nach dem Tag, an dem eine Welt ohne Einsätze fällt. Mit den Regeln des Kerns sind das etwa 14 Tage, den Wert liefert [T110](../tickets/T110.md). Ohne sie ließe sich Account-Erfahrung durch bloßes „Tag beenden“ sammeln: Im Zahlenmodell rettet eine Welt ganz ohne Einsätze 77 % der Menschen einer gespielten Welt (Prüfungen).
+**Tag mit Einsatz:** Tage und ihre Geretteten zählen nur, wenn der Held an dem Tag mindestens drei Räume geräumt oder einen Durchbruch ganz gehalten hat. Ohne diese Regel brächte bloßes „Tag beenden“ Punkte in wenigen Minuten. Eine Schonfrist nach Tagen, wie im ersten Entwurf, hilft dagegen nicht: Gut die Hälfte der Welten ohne Einsätze hält länger als ihr Mittel, und eine früh verlorene erste Welt brächte fast nichts.
 
 **Gehaltene Linien** nennt das Spielkonzept als Beispiel für einen Meilenstein. Sie bekommen hier keine eigenen Punkte, denn zu Beginn einer Welt stehen alle Linien, und sofortiges Aufgeben brächte die meisten. Sie zählen über Tage und Gerettete mit.
 
 **Stufe und Zuschlag** (Platzhalter)
 
-- Eine Stufe kostet 80 Punkte. Überzählige Punkte bleiben stehen, eine Welt kann mehrere Stufen bringen.
-- Stufe 1 bringt **17 %** mehr Energie, jede weitere 98 % des vorigen Zuschlags, nie weniger als 2 %.
-- Die bisherigen 30 % gelten nur, wenn jede Welt genau eine Stufe bringt. Tiefe Welten bringen aber mehrere. Mit den Punkten oben käme der Fürst dann schon um Welt 18 in Reichweite, mit 17 % um Welt 44.
+Eine mittlere erste Welt bringt etwa 60 Punkte. Überzählige Punkte bleiben stehen, eine Welt kann mehrere Stufen bringen. Die Tabelle zeigt, in welchem Stockwerk eine Welt etwa endet:
 
-| Welt | Stufe zu Beginn | Stockwerk am Ende, etwa |
+| Welt | Entschieden: 17 %, jede weitere Stufe 98 % der vorigen, 60 Punkte je Stufe | Gegenvorschlag: 30 %, jede weitere 94 %, 50 Punkte je Stufe |
 |---|---|---|
-| 1 | 0 | 3 |
-| 5 | 4 | 4 |
-| 10 | 12 | 6 bis 7 |
-| 20 | 39 | 12 |
-| 30 | 89 | 17 |
-| 44 | über 150 | 21 |
+| 1 | 3,0 | 3,0 |
+| 2 | 3,3 | 3,6 |
+| 5 | 4,3 | 6,1 |
+| 10 | 6,9 | 10,3 |
+| 20 | 13,0 | 13,3 |
+| 30 | 17,6 | 15,6 |
+| Fürst in Reichweite | Welt 43 | Welt 48 |
 
-Die Rechnung ist grob: Nur die Energie bremst, ohne Thronkraft und Freischaltungen. Sie reagiert stark auf die erste Welt. Kommt der Held dort bis Stockwerk 2,5 statt 3, sind es 81 Welten, bis 3,5 sind es 26. Fest werden die Werte deshalb erst mit T112.
-
+- **Schwäche der entschiedenen Kurve:** Beide Kurven treffen das Ziel von rund 45 Welten. Mit 17 % kommt der Held in den ersten Welten aber nur etwa ein Drittel Stockwerk je Welt tiefer, halb so viel wie um Welt 10 bis 20. Die zweite Welt endet so nur zwei bis drei Reihen unter der ersten. Der Plan für Teil 4c will es umgekehrt: anfangs gut ein halbes Stockwerk je Welt, später weniger. Der Gegenvorschlag bringt das und bremst erst ab etwa Welt 10. Auch eine schwächere erste Welt bis Stockwerk 2,5 reicht damit knapp für eine Stufe.
+- **Mindestwert:** 2 % je Stufe, in beiden Kurven.
+- **Grenzen der Rechnung:** Nur die Energie bremst, ohne Thronkraft und Freischaltungen. Ab etwa Stockwerk 10 bremst zusätzlich der Weg: 15 Einsätze in der Hölle schaffen rund 100 bis 195 Räume, ein Stockwerk verlangt 7 bis 13. Beide Kurven hängen stark an der ersten Welt: Endet sie in Stockwerk 2,5 oder 3,5 statt 3, kommt der Fürst mit 17 % in Welt 81 oder 24, mit dem Gegenvorschlag in Welt 85 oder 29. Fest werden die Werte deshalb erst mit T112.
 - **Wo der Zuschlag wirkt:** auf Energie aus der Hölle und aus der Verteidigung, nicht auf Erz. Die Dauer des Rückkehr-Rituals rechnet ohne ihn ([Plan für Teil 4c](plan-teil-4c.md), Paket 2).
-- **Startenergie:** 1 je Stufe, höchstens 10. Die alten 12 je Stufe brächten einen Helden mit Stufe 30 schon zu Beginn auf Augenhöhe mit Stockwerk 5.
-- Die alten Platzhalter für Kraft, Erz, Übergänge und die höchste Stufe entfallen mit dem Schalter des Kerns.
+- **Startenergie:** 5 ab Account-Stufe 1, danach 1 je Stufe mehr, höchstens 10. Ab [T104](../tickets/T104.md) beginnt der Held ohne Energie, und die erste Heldenstufe kostet 4,6. So reicht sie schon ab Account-Stufe 1 für eine Heldenstufe, mit 1 je Account-Stufe wäre es erst ab 5 so weit. Mehr als 10 gibt es nicht, sonst beginnt ein Held mit hoher Account-Stufe weit über Stockwerk 1.
+- Die übrigen alten Platzhalter für Kraft, Erz und die höchste Stufe entfallen mit dem Schalter des Kerns.
 
 **Speichern**
 
-- Der Account bekommt eine eigene Datei, getrennt von der Welt. Einen Spielstand der Welt mit alter Version lehnt das Spiel ab, der Account muss solche Wechsel überstehen. Seine Datei wird deshalb bei einer neuen Version umgewandelt, nie verworfen.
-- Jede Welt hat eine eigene Kennung. Der Account merkt sich die zuletzt abgerechnete und zählt jede Welt genau einmal, auch wenn das Spiel zwischen beiden Dateien abstürzt.
+- Der Account bekommt eine eigene Datei, getrennt von der Welt. Einen Spielstand der Welt mit alter Version lehnt das Spiel ab, zuletzt mit T102, und bis T110 kommen weitere Wechsel. Der Account muss sie überstehen. Seine Datei wird deshalb bei einer neuen Version umgewandelt, nie verworfen.
+- Jede Welt hat eine eigene Kennung. Die Account-Datei führt die laufende Welt mit Kennung und bisher verdienten Punkten und schreibt sie bei jedem Speichern der Welt fort. Am Weltende bucht sie diese Punkte um und löscht den Eintrag. So zählt jede Welt genau einmal, auch wenn das Spiel zwischen beiden Dateien abstürzt.
+- Lässt sich der Spielstand der Welt nicht laden, etwa nach einem Update, zahlt der Account den letzten Stand der Punkte aus. Die Welt ist verloren, ihr Fortschritt nicht.
 - Eine unlesbare Account-Datei meldet das Spiel mit Pfad und lässt sie unverändert. Es beginnt nicht still bei Stufe 0.
-- Ein Werkzeug für Tests setzt Stufe und Freischaltungen in einer eigenen Datei, wie der Schalter aus [T104](../tickets/T104.md).
+- Ein Werkzeug für Tests setzt Stufe und Freischaltungen in einer eigenen Datei, wie der Schalter für Tests aus T104.
 
 ### Paket 3: Die ersten drei Freischaltungen
 
-Auswahl offen (Offene Fragen, 1). Vorschlag:
+| Account-Stufe | Freischaltung | Wirkung | Hilft gegen |
+|---|---|---|---|
+| 1 | **Vorbereitete Linie** | Eine Linie eigener Wahl beginnt die Welt mit einer Mauer, Startwert Ausbaustufe 2. | frühen Fall der ersten Linie |
+| 3 | **Stilles Ritual** | Einmal je Welt kommt im Rückkehr-Ritual keine Verstärkung. | Verlust großer Beute |
+| 6 | **Erinnerung an die Tiefe** | Die Höllenkarte zeigt in jedem Stockwerk von Anfang an einen Raum mit wichtigem Fund. | zielloses Suchen |
 
-| Freischaltung | Wirkung | Hilft gegen |
-|---|---|---|
-| **Vorbereitete Linie** | Eine Linie eigener Wahl beginnt die Welt mit einer Mauer. | frühen Fall der ersten Linie |
-| **Stilles Ritual** | Einmal je Welt kommt im Rückkehr-Ritual keine Verstärkung. | Verlust großer Beute |
-| **Erinnerung an die Tiefe** | Die Höllenkarte zeigt in jedem Stockwerk von Anfang an einen Raum mit wichtigem Fund. | zielloses Suchen |
-
+- **Wert der Mauer:** Ausbaustufe 1 kostet 10 Erz, etwa so viel wie ein Einsatz heimbringt, und zwei Bautage. Das ist als Belohnung für eine ganze Welt wenig, deshalb Stufe 2 (25 Erz).
+- **Wert des Stillen Rituals:** Seit T102 kostet ein Tod nur die Hälfte der getragenen Beute, es rettet also höchstens einen halben Einsatz. Es ist wohl die schwächste der drei. Wählt der Inhaber es in der Abnahme nie, wird es stärker, etwa mit einem halb so langen Ritual.
+- **„Erinnerung an die Tiefe“** braucht wenig Neues: Wichtige Funde und ihre Räume legt [T103](../tickets/T103.md) aus dem Seed fest, gesehene Räume merkt sich [T107](../tickets/T107.md).
 - Startenergie ist keine Freischaltung, denn sie kommt schon mit jeder Account-Stufe.
 - Der Spieler wählt vor jeder Welt zwei aktive Freischaltungen. Eine echte Wahl entsteht so erst mit der dritten.
-- Vorschlag: Die ersten drei kommen mit Stufe 1, 3 und 6, danach folgt eine mit jeder vierten Stufe. Kämen sie nur mit jeder vierten Stufe, gäbe es die erste erst nach etwa vier Welten, also nach 14 bis 20 Stunden.
-- Die übrigen fünf entstehen aus den häufigsten Niederlagen in den Abschlussberichten.
-- „Eine Welt beginnt tiefer“ bleibt ein Hebel in Reserve ([Plan für Teil 4c](plan-teil-4c.md)).
+- **Vorschlag für die vierte, Account-Stufe 10: „Tiefer Einstieg“.** Eine Welt beginnt auf Wunsch einige Stockwerke tiefer. Im Plan für Teil 4c ist das ein Hebel in Reserve. Die Rechnung oben zeigt aber, dass der Weg ab etwa Stockwerk 10 bremst und jede Welt immer mehr bekannte, zu leichte Stockwerke wiederholt. Der Held beginnt dann mit den Heldenstufen für sein Startstockwerk, sonst wäre der Einstieg wertlos. Übersprungene Stockwerke bringen keine Punkte und keine Funde.
+- Die übrigen vier entstehen aus den häufigsten Niederlagen in den Abschlussberichten.
 
 ### Paket 4: Rekorde und Beginn einer Welt
 
-- **Rekorde:** tiefster Punkt nach Stockwerk und Reihe, meiste Gerettete, längste Welt und meiste geschlossene Portale. Sie stehen in der Account-Datei.
+- **Rekorde:** tiefster Punkt nach Stockwerk und Reihe, meiste Gerettete, längste Welt und meiste geschlossene Portale. Sie stehen in der Account-Datei. Den tiefsten Punkt einer Welt führt T103.
 - **Stufen des Fürsten:** Die Rekorde bei Stockwerk 8 und 15 machen den Helden zum Ärgernis und zur Bedrohung. Paket 2 speichert die Stufe, die Texte folgen mit Paket 7.
-- **Beginn einer Welt:** Ein Bild zeigt Account-Stufe, Zuschlag, letzten Rekord und die Wahl der Freischaltungen. Zwei bis drei Sätze der Stimme kommen mit Paket 7 dazu.
+- **Beginn einer Welt:** Ein Bild zeigt Account-Stufe, Zuschlag, letzten Rekord und die Wahl der Freischaltungen, im Stil der neuen Oberfläche aus `spiel/hud/`. Zwei bis drei Sätze der Stimme kommen mit Paket 7 dazu.
 
 ## Gerüst
 
@@ -109,27 +121,31 @@ Umfang und Reihenfolge. Die Ausarbeitung folgt jeweils vor den Tickets.
 
 - **Paket 5, Portale:** Das Schließen über Anker liefert Teil 4c, Schritt 2. Hier bleiben das Budget des Fürsten in der Anzeige und Portale hinter den Linien.
 - **Paket 6, Kirche:** Bitten um Verstärkung im Spiel, Absichten der Kirche in der Prognose, sichtbare Folgen von niedrigem Rückhalt. Dabei entscheidet der Inhaber, ob Geister den Rückhalt senken.
-- **Paket 7, Story:** Phasen I bis V mit Auslösern aus Taten, Lauschen bei jedem Durchgang durch den Thron, Sätze der Stimme, einmalige Stücke bei Rekorden. Texte entstehen vorab und stehen in Dateien mit Platzhaltern.
+- **Paket 7, Story:** In Version 1 läuft sie in jeder Welt gleich ab (Grundlage). Phasen I bis V mit Auslösern aus Taten, Lauschen bei jedem Durchgang durch den Thron, Sätze der Stimme, einmalige Stücke bei Rekorden. Texte entstehen vorab und stehen in Dateien mit Platzhaltern.
 - **Paket 8, Prolog:** Standbilder, dann das spielbare Ende vor dem Thron. Er nutzt „Halten gegen Wellen“ und führt damit ins Spiel ein. Gespielt nur in der ersten Welt.
-- **Paket 9, Endkämpfe:** Der Kampf um den Thron wird gespielt statt gewürfelt. Dazu der Kampf gegen den Fürsten in Stockwerk 21 mit Siegeln, Hochmut und Abspann.
+- **Paket 9, Endkämpfe:** Der Kampf um den Thron wird gespielt statt gewürfelt. Dazu der Kampf gegen den Fürsten in Stockwerk 21 mit Siegeln, Hochmut und Abspann. Das Bild vom Weltende nach einem Hölleneinsatz (`spiel/funde/thronkehr.gd`) ist seit T102 nicht mehr erreichbar. Hier wird es für den Sieg genutzt oder entfernt.
 - **Paket 10, Weitere Inhalte:** Körperveränderungen, die zwei übrigen Kameraden, die übrigen fünf Freischaltungen.
+- **Paket 11, Rahmen des Spiels:** Pause im Einsatz mit Rückfrage vor dem Beenden, Hauptmenü, Lautstärke, Auflösung und Vollbild. Die Pause ist klein, hängt an nichts und kommt vor allen anderen Paketen, denn heute kostet ein versehentliches Esc den Einsatz.
 
 Neue Gegnerarten und Elitegegner plant Teil 4b.
 
 ## Reihenfolge
 
-1. Kern von Teil 4c mit Abnahme und Überschlagsrechnung (T102 bis T112).
-2. Teil 4c, Schritt 2: Ziele der Front, damit Portale zählen können.
+1. Pause aus Paket 11, jederzeit neben dem Kern.
+2. Kern von Teil 4c mit Abnahme und Überschlagsrechnung. T102 ist erledigt, es folgen T103 bis T112.
 3. Paket 1, dann Paket 2, dann 4, dann 3. Nach jedem lässt sich das Spiel starten. Paket 1 kommt zuerst, weil der Account ein einheitliches Weltende braucht.
-4. Abnahme des Fortschritts (unten). Danach die Thronkraft aus Teil 4c.
-5. Pakete 5 bis 10. Vorschlag: Paket 7 vor 8 und 9, denn Prolog und Endkämpfe brauchen Stimme und Texte.
+4. Abnahme des Fortschritts (unten).
+5. Teil 4c, Schritt 2: Ziele der Front. Ab dann zählen Portale. Danach die Thronkraft aus Teil 4c.
+6. Pakete 5 bis 10 und der Rest von Paket 11. Vorschlag: Paket 7 vor 8 und 9, denn Prolog und Endkämpfe brauchen Stimme und Texte.
+
+**Vorschlag, Schritt 3 vor Schritt 5:** Der Plan für Teil 4c lässt nach dem Kern zuerst die Ziele der Front folgen. Sie sind der größte Brocken, und bis sie fertig sind, bliebe jede Welt ohne Fortschritt. Die Pakete 1 bis 4 sind kleiner und brauchen die Portale nicht. Der Inhaber entscheidet darüber in T111, wo die Reihenfolge ohnehin ansteht.
 
 ## Abnahme
 
-**Nach den Paketen 1 bis 4** spielt der Inhaber zwei Welten nacheinander, dazu eine mit dem Werkzeug für Tests auf Stufe 10:
+**Nach den Paketen 1 bis 4** spielt der Inhaber eine Welt mit dem Account-Stand, den seine Welt aus T111 gebracht hätte. Das Werkzeug für Tests trägt ihn ein. Zwei neue Welten nacheinander wären 7 bis 10 Stunden Spiel, ohne mehr zu zeigen. Dazu beginnt er eine Welt auf Account-Stufe 10 und spielt die ersten Einsätze:
 
 - Eine verlorene Welt fühlt sich nicht umsonst an, und er will die nächste beginnen.
-- In der zweiten Welt spürt er den Fortschritt, ohne dass sie leicht wird.
+- Gegenüber der Welt aus T111 spürt er den Fortschritt, ohne dass die Welt leicht wird.
 - Er verteidigt trotz des Risikos und hat sich mindestens einmal bewusst zurückgezogen.
 - Aufgeben war nie die beste Art, Account-Erfahrung zu sammeln.
 - Die Wahl der Freischaltungen ändert, wie er die Welt beginnt.
@@ -138,23 +154,34 @@ Neue Gegnerarten und Elitegegner plant Teil 4b.
 
 ## Risiken
 
-- **Punkte ohne Spielen:** Jede Belohnung, die auch eine Welt ohne Einsätze bekommt, lässt sich durch Klicken sammeln. Dagegen steht die Schonfrist. Verlängern Freischaltungen eine Welt ohne Einsätze, muss sie mitwachsen.
+- **Rund 200 Stunden bis zum Fürsten:** 45 Welten zu 4 bis 5 Stunden sind 180 bis 225 Stunden bis zum ersten Versuch. Version 1 hat dafür 21 Stockwerke, drei Kameraden und wenige Gegnerarten. Das ist das größte Risiko des Plans. Vorschlag: Nach T111 stehen echte Spielzeiten fest, dann legt der Inhaber das Ziel in Stunden fest, nicht nur in Welten. Kürzere Welten oder etwa 25 statt 45 sind die Hebel, beides ändert nur Werte.
+- **Kurze Welten als Trick:** Eine neue Welt nach ein bis zwei Einsätzen aufzugeben bringt etwa 13 bis 16 Punkte je Stunde, eine ganze erste Welt 14, eine Welt bis Stockwerk 10 schon 39. Der Trick lohnt sich also höchstens in den ersten Welten und kaum. Verschiebt die Abstimmung das, sinken die Punkte für Stockwerk 1 und 2.
 - **Tempo über Welten:** Schon kleine Abweichungen der ersten Welt verschieben den Fürsten um Dutzende Welten. Das Ziel von rund 45 bleibt, angepasst wird der Zuschlag.
-- **Viele Stufen spät:** Ab etwa Welt 20 bringt eine Welt mehrere Stufen, und die acht Freischaltungen sind vergeben. Die einzelne Stufe ist dann kaum noch zu spüren.
+- **Viele Stufen spät:** Ab etwa Welt 10 bringt eine Welt zwei und mehr Stufen, und spätestens um Welt 15 sind alle acht Freischaltungen vergeben. Danach bringt eine Stufe nur noch Energie und ist kaum zu spüren. Bleibt es bei rund 45 Welten, brauchen spätere Freischaltungen größere Abstände.
 - **Verteidigung wird gemieden:** Der Tod beendet die Welt. Verteidigt der Inhaber in der Abnahme kaum noch, steigt zuerst die Energie für einen ganz gehaltenen Durchbruch.
-- **Verlorene Welt durch ein Update:** Lehnt das Spiel einen alten Spielstand ab, ist die Account-Erfahrung dieser Welt verloren. In der Findungsphase ist das hinnehmbar, vor der Weitergabe an Freunde nicht.
+- **Verlorene Welt durch ein Update:** Lehnt das Spiel einen alten Spielstand ab, endet diese Welt. Die Punkte bleiben (Paket 2, Speichern).
 
 ## Offene Fragen
 
-1. Welche drei Freischaltungen kommen zuerst? Vorschlag: die drei aus Paket 3.
-2. Erzählt in Version 1 jede Welt dieselbe Story? Vorschlag: ja, denn jede eigene Story vervielfacht den Inhalt.
-3. Gilt der kleinere Zuschlag von 17 % statt 30 %? Er hält das Ziel von rund 45 Welten.
-4. Kommen die ersten drei Freischaltungen früher, mit Stufe 1, 3 und 6 statt mit jeder vierten?
+1. **Welche Kurve gilt für den Zuschlag?** Entschieden sind 17 % für Stufe 1. Die Prüfung zeigt, dass der Fortschritt damit gerade in den ersten Welten zu klein ist. Vorschlag: 30 % für Stufe 1, jede weitere 94 % der vorigen, 50 Punkte je Stufe (Paket 2). Das Ziel von rund 45 Welten hält auch diese Kurve.
 
 ## Prüfungen
 
 **Grundlage der Zahlen, 22. Dezember 2026**
 
 - Zahlenmodell nach den bisherigen Regeln, 200 Welten, mittleres Profil, Account-Stufe 0: Ohne Einsätze dauert eine Welt 22,9 Tage mit 11.579 Geretteten, gemischt gespielt 35,9 Tage mit 14.945.
-- Überschlag der Welten bis Stockwerk 21 mit den Punkten aus Paket 2: Zuschlag 30 % 18 Welten, 18 % 40, 17 % 44, 16 % 49. Angenommen sind Stockwerk 3 am Ende der ersten Welt, 22 Tage, später bis 40, und 45 Punkte aus Portalen, Geretteten und Kameraden in der ersten Welt.
+- Dieselbe Welt ohne Einsätze mit den Regeln aus T102: unverändert 22,9 Tage mit 11.579 Geretteten. Gespielte Welten kann das Modell damit nicht rechnen, denn der Bot kennt die Regeln des Kerns nicht.
+- Überschlag der Welten mit den Punkten aus Paket 2. Angenommen sind Stockwerk 3 am Ende der ersten Welt, 20 Einsätze in der ersten, später bis 30 Tage mit Einsatz, und 20 Punkte aus Kamerad oder Portal in der ersten Welt, später bis 30.
+- Punkte je Stunde rechnen mit 12,5 Minuten je Einsatz in der Hölle, 5 je Verteidigung und einem Fünftel dazu für die Basis.
+- Welten ohne Einsätze dauern 13 bis 32 Tage, 55 % länger als das Mittel. Mit einer Schonfrist bis zum Mittel brächte bloßes Klicken im Schnitt 5 bis 7 Punkte je Welt, bei ein bis zwei Minuten je Welt.
 - Bringt jede Welt genau eine Stufe, sind es mit 30 % etwa 47 Welten, passend zu Plan 4c.
+
+**Kritische Prüfung, 22. Dezember 2026.** Geändert:
+
+- Tage und Gerettete zählen nur an Tagen mit Einsatz statt nach einer Schonfrist.
+- Die Tiefe zählt nach Reihen, damit auch eine kurze Welt etwas bringt.
+- Punkte der laufenden Welt stehen schon in der Account-Datei und überstehen Absturz und Update.
+- Startenergie wirkt ab der ersten Account-Stufe, die Mauer beginnt mit Ausbaustufe 2.
+- „Tiefer Einstieg“ rückt von der Reserve zum Vorschlag für die vierte Freischaltung.
+- Neu sind Paket 11 mit der Pause und der Vorschlag, die Pakete 1 bis 4 vor die Ziele der Front zu ziehen.
+- Die Abnahme braucht eine ganze Welt statt drei.

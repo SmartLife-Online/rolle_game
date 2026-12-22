@@ -38,6 +38,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Der Heldenausbau: Stufen, Attribute, Talente und Ausrüstung (entschieden am 9. Dezember 2026, Abschnitt 6).
 - Der Prolog mit Standbildern und dem spielbaren Ende vor dem Thron, gespielt nur in der ersten Welt (entschieden am 19. Dezember 2026, Abschnitt 4).
 - Die Story-Phasen I bis V, also bis zum Namen „The Revenant“.
+- Die Story läuft in jeder Welt gleich ab, nur einzelne Sätze reagieren auf Taten und Rekorde (entschieden am 22. Dezember 2026, Abschnitt 7).
 - Das Lauschen am Thron in einfacher Form, mit vorab geschriebenen Texten. Es bleibt, weil der Spieler darüber den Namen „The Revenant“ mithört, den Höhepunkt der Phasen I bis V.
 - Version 1 nutzt kein LLM zur Laufzeit und braucht deshalb keinen API-Schlüssel (Abschnitt 8).
 - Version 1 entsteht über eine erste spielbare Schleife. Danach kommen die Inhalte einzeln dazu (Abschnitt 11).
@@ -49,7 +50,6 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
   - die Kirche als offener Gegner, frühestens mit Story-Phase VII.
 
   Das Tor verstärkt Abwärtsspiralen. Die Kirche braucht den Helden und geht laut Story nur indirekt gegen ihn vor.
-- In Version 1 hat jede Welt eine feste Story statt zufälliger Varianten (Abschnitt 12).
 
 ## 3. Spielaufbau
 
@@ -285,7 +285,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Jede Spielwelt ist ein eigener Durchgang. Mit jedem Versuch erwacht der Held in einer neuen Welt. Die Welten sind sehr ähnliche Parallelwelten, jede mit Menschenwelt und Hölle. Zeitreisen gibt es in der Story nicht.
 - Die Welten des Helden sind die seines Fürsten, der über mehrere hundert herrscht. In jeder steht der Thron, deshalb erwacht der Held nach einer verlorenen Welt in der nächsten (entschieden am 19. Dezember 2026, Abschnitt 4).
 - Übergang (entschieden am 19. Dezember 2026): Fällt der Thron oder stirbt der Held in der Menschenwelt, zieht ihn die Bindung in die nächste Welt. Sie beginnt in dem Augenblick, in dem sein Gegenstück in der Hölle den Thron besteigt, und der Held nimmt dessen Platz ein. Deshalb wird der Prolog nur einmal gespielt. In jeder Welt liegen die Seelen der Kameraden in Ketten. Von den Menschen erinnert sich nur der Held an frühere Welten, für die Kameraden ist jede Befreiung die erste.
-- Jede Welt erzählt eine ähnliche Story, leicht verändert. Mit späteren Inhalten wird die Story tiefer, und es kommen mehr Bausteine hinzu, aus denen zufällige Varianten entstehen.
+- Jede Welt erzählt eine ähnliche Story, leicht verändert. In Version 1 bleibt der Ablauf gleich, nur einzelne Sätze reagieren auf Taten und Rekorde, denn jede eigene Story vervielfacht den Inhalt (entschieden am 22. Dezember 2026). Mit späteren Inhalten wird die Story tiefer, und es kommen mehr Bausteine hinzu, aus denen zufällige Varianten entstehen.
 - Das Spiel ist sehr schwer, wie typische Roguelikes und Soulslikes (entschieden am 18. Dezember 2026). Entscheidungen dürfen schwer wiegen, bis zur verlorenen Welt. Die Welt ist ein Roguelike: Wer sie verliert, beginnt neu. Die Hölle ist eher ein Soulslike: Ein Tod kostet, aber der Fortschritt im Stockwerk bleibt. Die Welt zu besiegen ist fast unmöglich, frühestens nach mehreren Dutzend Welten. Es geht vor allem darum, mit jeder Welt weiterzukommen und länger durchzuhalten: Der Held beginnt mit jedem Neustart stärker, und der Spieler lernt, welche Taktik trägt.
 - In den ersten Welten bleibt nur die Verteidigung: Eigene Truppen machen kaum einen Unterschied, ein Angriff hat praktisch keine Chance. Fortschritt zeigt sich dort vor allem in der Dauer (entschieden am 18. Dezember 2026).
 - Am Ende jeder Welt zeigt das Spiel ihre Rekorde, etwa den tiefsten Punkt nach Stockwerk und Reihe, und die gewonnene Account-Erfahrung. Nach Reihen gezählt, bringt fast jede Welt einen neuen Rekord der Tiefe (entschieden am 19. Dezember 2026). Zeigt die Prognose, dass der Thron fällt, bietet das Spiel das Aufgeben an (entschieden am 18. Dezember 2026).
@@ -306,11 +306,12 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Eine Account-Stufe steigt über alle Welten hinweg und lässt jede neue Welt stärker beginnen. Zwischen den Welten bleiben nur die Account-Stufe, die Rekorde und die Stufe, die der Held für den Fürsten erreicht hat (Abschnitt 4).
 - Zu Beginn einer Welt macht die Account-Stufe den Helden nur wenig stärker, etwa mit etwas Startenergie. Vor allem sammelt er je Stufe einen Anteil mehr Energie. Auch ihre anderen Boni wirken als Anteil, damit sie in jedem Stockwerk gleich viel wert sind (entschieden am 18. Dezember 2026, [Plan für Teil 4c](plan-teil-4c.md)).
 - Die Account-Stufe hat keine Obergrenze (entschieden am 19. Dezember 2026). Das ist ein Kern des Spiels: Die Macht des Helden ist unbegrenzt, aber extrem schwer zu erreichen. Erweiterungen sollen die Story später fortführen und den Helden noch mächtiger machen.
-  - Den Bonus auf die Energie bringt jede Stufe, eine Freischaltung nur manche, vorerst jede vierte.
+  - Den Bonus auf die Energie bringt jede Stufe, eine Freischaltung nur manche: die ersten drei mit Stufe 1, 3 und 6, danach vorerst jede vierte (entschieden am 22. Dezember 2026).
+  - Die ersten drei Freischaltungen (entschieden am 22. Dezember 2026, [Plan für Teil 4e](plan-teil-4e.md), Paket 3): „Vorbereitete Linie“, eine Linie beginnt die Welt mit einer Mauer. „Stilles Ritual“, einmal je Welt kommt im Rückkehr-Ritual keine Verstärkung. „Erinnerung an die Tiefe“, die Höllenkarte zeigt in jedem Stockwerk einen Raum mit wichtigem Fund.
   - Der Zuschlag flacht ab, fällt aber nie unter einen Mindestwert, sonst hätte die Macht eine Grenze. Jede Stufe kostet gleich viel Account-Erfahrung, abflachen soll nur der Zuschlag.
   - Die Zuschläge addieren sich (entschieden am 20. Dezember 2026). Weil sich jedes Stockwerk gleich spielt, wirkt der Zuschlag als Tempo und vervielfacht die Stockwerke je Welt. Bauten die Zuschläge aufeinander auf, wäre der Fürst schon nach rund 11 Welten in Reichweite.
   - Die Account-Stufe reicht nach rund 45 Welten für den Fürsten in Stockwerk 21, nicht nahe der Grenze, auf die die Zuschläge zulaufen. Sonst verschöbe jede Abweichung der Rechnung den Weg stark (entschieden am 21. Dezember 2026).
-  - Platzhalter: Stufe 1 bringt 30 % mehr Energie, jede weitere 98 % des vorigen Zuschlags, nie weniger als 2 %. Danach kommt der Held langsamer, aber ohne Ende weiter.
+  - Platzhalter: Stufe 1 bringt 17 % mehr Energie (entschieden am 22. Dezember 2026), jede weitere 98 % des vorigen Zuschlags, nie weniger als 2 %. Danach kommt der Held langsamer, aber ohne Ende weiter. Weil tiefe Welten mehrere Stufen bringen, käme der Fürst mit den früheren 30 % viel zu früh in Reichweite. Ob eine stärker abflachende Kurve besser passt, ist offen (Abschnitt 12).
 - Die Account-Erfahrung entsteht aus Meilensteinen, etwa gehaltenen Linien, geschlossenen Portalen, erreichten Story-Phasen und befreiten Kameraden. Überlebte Tage und Gerettete zählen mit. Aus der Energie entsteht sie nicht, sonst nährte der Bonus der Account-Stufe auf die Energie sich selbst (entschieden am 18. und 19. Dezember 2026).
 - Gewichtung der Account-Erfahrung: Späte Meilensteine zählen mehr als frühe. Tiefe, geschlossene Portale und Gerettete zählen mehr als Überlebenstage, die nur mit abnehmendem Ertrag zählen. Kameraden zählen nur, wenn sie an der Front standen. Sonst bekommt am meisten, wer sich einigelt, obwohl der Sieg Risiko verlangt. Nach dieser Gewichtung zählt eine Welt, die genauen Gewichte folgen mit Teil 4e (entschieden am 21. Dezember 2026, [Plan für Teil 4c](plan-teil-4c.md)).
 
@@ -338,7 +339,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 
 - „Tag beenden“ ist eine bewusste Aktion. Warten ist erlaubt, kostet aber Spielzeit, und Zeit hilft den Dämonen.
 - Spätere Welten werden vor allem über zusätzliche Linien je Abschnitt länger, nicht über mehr Abschnitte. Sonst verdünnt sich der Einfluss des einen Helden.
-- Eine Freischaltung kommt nur mit manchen Account-Stufen (oben). Je Welt aktiviert man zwei bis drei davon, sonst bestimmt die Wahl am Ende nur die Reihenfolge. Zuerst entstehen drei Freischaltungen, die übrigen leiten sich aus den häufigsten Niederlagen ab. Freischaltungen bringen vor allem neue Möglichkeiten und Zeit, etwa Startenergie, statt pauschal höherer Werte.
+- Eine Freischaltung kommt nur mit manchen Account-Stufen (oben). Je Welt aktiviert man zwei bis drei davon, sonst bestimmt die Wahl am Ende nur die Reihenfolge. Nach den ersten drei leiten sich die übrigen aus den häufigsten Niederlagen ab. Freischaltungen bringen vor allem neue Möglichkeiten und Zeit statt pauschal höherer Werte.
 - Mit dem Platzhalter der Account-Stufe gelten die 10 % Siegchance für starke Spieler für eine feste Stufe (Abschnitt 5).
 - Aufgeben zahlt genau die bis dahin verdiente Account-Erfahrung aus, ohne Zuschlag. So lohnt sich frühes Aufgeben nie mehr als Weiterspielen.
 - Jede Welt unterscheidet sich durch Karte, Ereignisse und Eigenschaften des Fürsten, etwa „öffnet Portale schnell“ oder „schickt Jäger“.
@@ -506,7 +507,7 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 
 ## 12. Offene Fragen
 
-- Welche rund acht Freischaltungen bekommt Version 1? Zuerst entstehen drei (Abschnitt 7).
-- Erzählen die Welten in Version 1 dieselbe feste Story oder je eine eigene? Vorschlag: dieselbe, denn jede eigene Story vervielfacht den Inhalt.
+- Welche rund fünf Freischaltungen folgen auf die ersten drei (Abschnitt 7)?
+- Beginnt der Zuschlag der Account-Stufe höher und flacht dafür stärker ab? Vorschlag im [Plan für Teil 4e](plan-teil-4e.md), Offene Fragen.
 - Name und Vergangenheit des Helden. Das Aussehen ist vorgegeben (Abschnitt 6).
 - Senken Geister den Rückhalt der Kirche? Entschieden wird das mit dem Ausbau der Kirche (Umsetzungsplan, Teil 4e, Punkt 2).
