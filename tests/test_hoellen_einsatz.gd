@@ -1,5 +1,5 @@
 extends "res://tests/test_basis.gd"
-## Test des Einsatzes „Energie und Erz gewinnen“: Raumkarte ohne Ende aus dem Seed,
+## Test des Einsatzes „Energie und Erz gewinnen“: Stockwerke aus dem Weltseed,
 ## Räume mit Energie, deren Inhalt Schilder und Karte verbergen, Ausgänge und Tore, freier Weg durch die Räume, Erz und Gegenstände als Funde,
 ## Gegner, die im Raum stehen, Verstärkung nach Zeit in der Hölle, Rückkehr-Ritual, Tod und die Meldung an die Welt. Der Test besiegt die Gegner selbst, das Spielen ersetzt er nicht.
 ##
@@ -9,7 +9,8 @@ const HINTEN: int = KampfProbe.Seite.HINTEN
 const VORN: int = KampfProbe.Seite.VORN
 const RECHTS: int = KampfProbe.Seite.RECHTS
 ## So viele Reihen der Karte prüft der Test je Seed.
-const REIHEN: int = 12
+const REIHEN: int = 8
+const SPALTEN: int = 12
 
 var _meldungen := Meldungen.new()
 
@@ -42,7 +43,9 @@ func _lauf() -> void:
 	await _teste_tod_im_ritual()
 	await _teste_wellen_im_ritual()
 	await _teste_einsatz_vor_dem_tageswechsel()
-	await _teste_ohne_ende()
+	await _teste_stockwerke()
+	await _teste_spaeteren_abstieg()
+	await _teste_massstab()
 	await _teste_fehlende_teile()
 	await _teste_ungueltiger_auftrag()
 	await _teste_eigene_welt()
@@ -60,9 +63,7 @@ func _lauf() -> void:
 
 
 ## Werte mit kurzen Wartezeiten und kurzem Ritual, ohne Räume mit Gegenstand,
-## ohne Gefangene, Offizier und Legende. Mit Chance 0 für Gefangene, Offiziere und
-## Legenden entstehen dieselben Räume wie vor T67. Die Tests der Funde setzen die Chancen
-## selbst. Alles andere gilt wie im Spiel.
+## ohne Gefangene, Offizier und Legende. Die Tests der Funde setzen die Chancen selbst.
 func _werte() -> KampfWerte:
 	var werte := KampfWerte.new()
 	werte.erste_welle_nach = 0.2
@@ -71,7 +72,7 @@ func _werte() -> KampfWerte:
 	werte.ritual_dauer_je_beute = 0.5
 	werte.ritual_dauer_je_fund = 1.0
 	werte.ritual_wellen_abstand = 0.6
-	werte.hoelle_gegenstand_chance_je_reihe = 0.0
+	werte.hoelle_gegenstand_chance = 0.0
 	werte.hoelle_gefangene_chance = 0.0
 	werte.hoelle_offizier_chance = 0.0
 	werte.hoelle_legenden_chance = 0.0
@@ -105,6 +106,13 @@ func _neuer_einsatz(welt: Welt, option: Option, werte: KampfWerte, vorher: Calla
 	root.add_child(einsatz)
 	current_scene = einsatz
 	await warte(0.05)
+	return einsatz
+
+
+## Der erste Kampfraum liegt rechts neben dem freien Eingang.
+func _im_kampfraum(welt: Welt, option: Option, werte: KampfWerte, vorher: Callable = Callable()) -> HoellenEinsatz:
+	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, option, werte, vorher)
+	await _gehe_durch(einsatz, RECHTS)
 	return einsatz
 
 
@@ -197,7 +205,7 @@ func _pruefe_kartenfelder(einsatz: HoellenEinsatz, heldenraum: Vector2i, geraeum
 		if beim_helden:
 			heldenfelder += 1
 			erwartet = "Kampf"
-		if platz in geraeumte:
+		if platz in geraeumte or platz == einsatz.karte.start:
 			erwartet = "geräumt"
 		pruefe(feld.text == erwartet, "Kartenfeld %s zeigt „%s“ (Held in %s)" % [platz, erwartet, heldenraum])
 		var stil := feld.get_theme_stylebox("normal") as StyleBoxFlat
@@ -261,26 +269,25 @@ func _abdruck(raum: Raumkarte.Raum) -> String:
 	return "%s %s" % [_masse(raum), raum.erz]
 
 
-## Eine Welt ohne Bot, deren Karte heute im Startraum keinen Erzfund hat und im Raum dahinter einen.
+## Rechts vom Eingang liegt kein Erz, im Raum dahinter schon.
 func _welt_mit_erzfund(werte: KampfWerte) -> Welt:
 	for seed_wert in 200:
 		var probe := Welt.new(SimWerte.fuer_spiel(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
-		var karte := Raumkarte.new(werte, probe.werte, 1, hash([probe.seed_wert, probe.tag]))
-		var start: Raumkarte.Raum = karte.raum(karte.start)
+		var karte := Raumkarte.new(werte, probe.werte, 1, probe.seed_wert)
+		var start: Raumkarte.Raum = karte.raum(karte.start + Vector2i.RIGHT)
 		if _energie(probe) != null and start.erz == 0.0 and karte.raum(start.nachbarn[HINTEN]).erz > 0.0:
 			return probe
 	return null
 
 
-## Die Karte folgt allein aus Seed und Werten, hat nach hinten kein Ende und
-## hält die Grenzen aus den Werten ein.
+## Alle Räume und Gegenrichtungen des Stockwerks, in beiden Erzeugungsfolgen.
 func _teste_raumkarte() -> void:
 	var werte := KampfWerte.new()
 	var gleich: bool = true
 	var grenzen: bool = true
 	var ausgaenge: bool = true
 	var staerke: bool = true
-	var wege: bool = true
+	var wege: bool = false
 	var saeulen: bool = true
 	var erzfunde: bool = true
 	var erz_raeume: int = 0
@@ -298,35 +305,39 @@ func _teste_raumkarte() -> void:
 		# Die zweite Karte fragt ihre Räume von hinten nach vorn ab.
 		var zweite := Raumkarte.new(werte, SimWerte.fuer_spiel(), 1, karten_seed)
 		for reihe in range(REIHEN - 1, -1, -1):
-			for spalte in range(werte.hoelle_spalten - 1, -1, -1):
+			for spalte in range(SPALTEN - 1, -1, -1):
 				zweite.raum(Vector2i(spalte, reihe))
 		var alle: String = ""
 		var start: Raumkarte.Raum = karte.raum(karte.start)
-		ausgaenge = ausgaenge and karte.start == Vector2i(1, 0) and not start.nachbarn.has(VORN)
+		ausgaenge = ausgaenge and karte.start == Vector2i(6, 0) and not start.nachbarn.has(VORN) and start.geraeumt \
+				and start.energie == 0.0 and start.erz == 0.0 and start.staerke == 0 and karte.abstieg.y == REIHEN - 1
 		var hinter_start: Dictionary[String, bool] = {}
 		for nachbar: Vector2i in start.nachbarn.values():
 			hinter_start["%d %d %d %s" % [karte.raum(nachbar).imps, karte.raum(nachbar).brecher, karte.raum(nachbar).hexer,
 					karte.raum(nachbar).energie]] = true
-		wege = wege and hinter_start.size() > 1
+		wege = wege or hinter_start.size() > 1
 		for reihe in REIHEN:
-			for spalte in werte.hoelle_spalten:
+			for spalte in SPALTEN:
 				var platz := Vector2i(spalte, reihe)
 				var raum: Raumkarte.Raum = karte.raum(platz)
 				alle += _abdruck(raum)
 				gleich = gleich and raum.platz == platz and karte.raum(platz) == raum and _abdruck(raum) == _abdruck(zweite.raum(platz))
 				grenzen = grenzen and raum.breite >= werte.hoelle_raum_breite.x and raum.breite <= werte.hoelle_raum_breite.y \
 						and raum.tiefe >= werte.hoelle_raum_tiefe.x and raum.tiefe <= werte.hoelle_raum_tiefe.y
-				ausgaenge = ausgaenge and raum.nachbarn.size() > 1 and raum.nachbarn.has(HINTEN)
+				for seite: int in Raumkarte.SCHRITT:
+					ausgaenge = ausgaenge and raum.nachbarn.has(seite) == karte.gibt_es(platz + Raumkarte.SCHRITT[seite])
 				for seite: int in raum.nachbarn:
 					var nachbar: Raumkarte.Raum = karte.raum(raum.nachbarn[seite])
 					ausgaenge = ausgaenge and karte.gibt_es(nachbar.platz) and nachbar.platz == platz + Raumkarte.SCHRITT[seite] \
 							and nachbar.nachbarn.get(Raumkarte.GEGENUEBER[seite], Vector2i(-1, -1)) == platz
-				var mindestens: int = werte.hoelle_staerke_erste_reihe + reihe * werte.hoelle_staerke_je_reihe
+				if platz == karte.start or platz == karte.abstieg:
+					continue
 				var schwere: int = raum.brecher + 2 * raum.glutwaechter
 				staerke = staerke and raum.imps >= 1 and raum.brecher >= 0 and raum.hexer >= 0 \
 						and raum.glutwaechter == (1 if schwere >= 2 else 0) \
 						and raum.imps + schwere * werte.hoelle_brecher_staerke + raum.hexer * werte.hoelle_hexer_staerke == raum.staerke \
-						and raum.staerke >= mindestens and raum.staerke <= mindestens + werte.hoelle_staerke_streuung \
+						and raum.zufallsfaktor >= 0.5 and raum.zufallsfaktor <= 1.5 \
+						and raum.staerke == roundi(6.0 * raum.zufallsfaktor) \
 						and is_equal_approx(raum.energie, werte.hoelle_energie_je_staerke * raum.staerke) \
 						and (raum.erz == 0.0 or is_equal_approx(raum.erz, werte.hoelle_erz_je_staerke * raum.staerke))
 				erz_raeume += 1 if raum.erz > 0.0 else 0
@@ -351,13 +362,13 @@ func _teste_raumkarte() -> void:
 	pruefe(gleich, "Derselbe Seed liefert dieselbe Karte, gleich in welcher Folge die Räume entstehen")
 	pruefe(abdruecke.size() == 100, "Verschiedene Seeds liefern verschiedene Karten (%d von 100)" % abdruecke.size())
 	pruefe(grenzen, "Jeder Raum hält die Maße aus den Werten ein")
-	pruefe(ausgaenge, "Jeder Raum hat mehr als einen Ausgang, einen davon nach hinten, jeder führt in den Nachbarraum und zurück, der Start liegt vorn in der Mitte")
-	pruefe(staerke, "Die Stärke wächst je Reihe wie in den Werten, Energie und Erzfund folgen der Stärke, jeder Raum hat mindestens einen Imp")
+	pruefe(ausgaenge, "Alle Tore verbinden genau die Nachbarn, der freie Eingang liegt mittig im Süden und der Abstieg im Norden")
+	pruefe(staerke, "Die einmal gerundete Stärke bestimmt Gegner, Energie und Erz")
 	pruefe(wege, "Hinter den Ausgängen des ersten Raums warten verschiedene Gegner und verschiedene Beute")
-	pruefe(deckung and hexer_raeume > 0 and hexer_raeume < 100 * (REIHEN - 1) * werte.hoelle_spalten,
+	pruefe(deckung and hexer_raeume > 0 and hexer_raeume < 100 * (REIHEN - 1) * SPALTEN,
 			"Manche Räume hinter der ersten Reihe haben Hexer, je Brecher bleibt ein Imp und je Hexer bleiben zwei weitere (%d Räume mit Hexer)" % hexer_raeume)
 	pruefe(saeulen, "Säulen stehen paarweise und lassen Ritualkreis, Ausgänge und Durchgänge frei")
-	var raeume: int = 100 * REIHEN * werte.hoelle_spalten
+	var raeume: int = 100 * (REIHEN * SPALTEN - 2)
 	pruefe(absf(float(erz_raeume) / raeume - werte.hoelle_erz_chance) < 0.03 and werte.hoelle_erz_chance < 0.5,
 			"Nur der Anteil der Räume aus den Werten hat einen Erzfund (%d von %d Räumen)" % [erz_raeume, raeume])
 	pruefe(erzfunde, "Mit Chance 0 liegt in keinem Raum Erz, mit Chance 1 in jedem, alle anderen Würfe des Raums bleiben gleich")
@@ -366,7 +377,7 @@ func _teste_raumkarte() -> void:
 	var vorn_ohne_hexer: bool = true
 	for karten_seed: int in 100:
 		var karte := Raumkarte.new(leichte_hexer, SimWerte.fuer_spiel(), 1, karten_seed)
-		for spalte: int in leichte_hexer.hoelle_spalten:
+		for spalte: int in SPALTEN:
 			if karte.raum(Vector2i(spalte, 0)).hexer > 0:
 				vorn_ohne_hexer = false
 	pruefe(vorn_ohne_hexer, "Auch mit Hexerstärke 1 bleibt jeder Raum der vordersten Reihe ohne Hexer")
@@ -377,69 +388,66 @@ func _teste_raumkarte() -> void:
 	pruefe(schmale_karte.raum(schmale_karte.start).saeulen.is_empty(),
 			"Ein Raum ohne Platz für beide Säulen und ihre Durchgänge bleibt frei")
 	var karte := Raumkarte.new(werte, SimWerte.fuer_spiel(), 1, 1)
-	var fern: Raumkarte.Raum = karte.raum(Vector2i(0, 500))
-	pruefe(karte.gibt_es(Vector2i(2, 1000000)) and not karte.gibt_es(Vector2i(3, 0)) and not karte.gibt_es(Vector2i(0, -1))
-			and fern.nachbarn.has(HINTEN) and fern.staerke >= werte.hoelle_staerke_erste_reihe + 500 * werte.hoelle_staerke_je_reihe,
-			"Nach hinten hat die Karte kein Ende, Reihe 501 hat Stärke %d" % fern.staerke)
-	# Erwartete Beute der ersten drei Reihen, Energie und Erz: die Stärke je Raum mit halber Streuung.
-	var je_staerke: float = werte.hoelle_energie_je_staerke + werte.hoelle_erz_chance * werte.hoelle_erz_je_staerke
-	var beute: float = 0.0
-	for reihe in 3:
-		beute += werte.hoelle_spalten * je_staerke * (werte.hoelle_staerke_erste_reihe
-				+ reihe * werte.hoelle_staerke_je_reihe + werte.hoelle_staerke_streuung * 0.5)
-	var sim := SimWerte.fuer_spiel()
-	var hoechste: float = sim.beute[1] * (1.0 + sim.beute_streuung)
-	pruefe(absf(beute - hoechste) < hoechste * 0.05,
-			"Die ersten drei Reihen bringen im Mittel etwa die höchste Beute der Tiefe 1 im Zahlenmodell (%.1f zu %.1f)" % [beute, hoechste])
+	_meldungen.leere()
+	pruefe(not karte.gibt_es(Vector2i(12, 0)) and not karte.gibt_es(Vector2i(0, -1))
+			and karte.raum(Vector2i(0, 8)) == null and _meldungen.mit("außerhalb") == 1,
+			"Die Karte meldet einen Raum jenseits des Nordrands")
 	pruefe(is_equal_approx(werte.hoelle_energie_je_staerke, werte.hoelle_erz_chance * werte.hoelle_erz_je_staerke),
 			"Im Mittel bringt ein Raum so viel Erz wie Energie")
 
 
-## Gegenstände der Karte: Der Seed legt fest, welcher Raum einen bringt, weiter
-## hinten häufiger und bessere. Alle anderen Würfe des Raums bleiben dabei gleich.
+## Gleiche Chance je Raum. Nur die Güte folgt noch der Tiefe und der Reihe.
 func _teste_gegenstaende_der_karte() -> void:
 	var sim := SimWerte.fuer_spiel()
 	var werte := KampfWerte.new()
-	werte.hoelle_gegenstand_chance_je_reihe = 0.05
 	var ohne_werte := KampfWerte.new()
-	ohne_werte.hoelle_gegenstand_chance_je_reihe = 0.0
+	ohne_werte.hoelle_gegenstand_chance = 0.0
 	var alle_werte := KampfWerte.new()
-	alle_werte.hoelle_gegenstand_chance_je_reihe = 1.0
+	alle_werte.hoelle_gegenstand_chance = 1.0
 	var gleich: bool = true
 	var gueltig: bool = true
 	var raeume_gleich: bool = true
 	var vorn: int = 0
 	var hinten: int = 0
-	for karten_seed in 100:
-		var karte := Raumkarte.new(werte, sim, 2, karten_seed)
-		var zweite := Raumkarte.new(werte, sim, 2, karten_seed)
-		var ohne := Raumkarte.new(ohne_werte, sim, 2, karten_seed)
-		var alle := Raumkarte.new(alle_werte, sim, 2, karten_seed)
+	var anzahl: int = 0
+	var wichtig: int = 0
+	for karten_seed in 300:
+		var karte := Raumkarte.new(werte, sim, 8, karten_seed)
+		var zweite := Raumkarte.new(werte, sim, 8, karten_seed)
+		var ohne := Raumkarte.new(ohne_werte, sim, 8, karten_seed)
+		var alle := Raumkarte.new(alle_werte, sim, 8, karten_seed)
 		for reihe in range(REIHEN - 1, -1, -1):
-			for spalte in range(werte.hoelle_spalten - 1, -1, -1):
+			for spalte in range(SPALTEN - 1, -1, -1):
 				zweite.raum(Vector2i(spalte, reihe))
 		for reihe in REIHEN:
-			for spalte in werte.hoelle_spalten:
+			for spalte in SPALTEN:
 				var platz := Vector2i(spalte, reihe)
 				var raum: Raumkarte.Raum = karte.raum(platz)
 				gleich = gleich and raum.gegenstand == zweite.raum(platz).gegenstand
+				if platz == karte.start or platz == karte.abstieg:
+					continue
 				for mit: Raumkarte.Raum in [raum, alle.raum(platz)]:
 					if not mit.gegenstand.is_empty():
 						gueltig = gueltig and Gegenstand.pruefe(mit.gegenstand).is_empty() \
 								and mit.gegenstand["guete"] == Gegenstand.guete(sim, 2, reihe)
-				raeume_gleich = raeume_gleich and _abdruck(ohne.raum(platz)) == _abdruck(raum) and _abdruck(alle.raum(platz)) == _abdruck(raum) \
-						and ohne.raum(platz).gegenstand.is_empty() and not alle.raum(platz).gegenstand.is_empty()
-				if not raum.gegenstand.is_empty() and reihe < 3:
-					vorn += 1
-				elif not raum.gegenstand.is_empty() and reihe >= REIHEN - 3:
-					hinten += 1
+					if mit.gegenstand.get("seltenheit", "gewoehnlich") != "gewoehnlich":
+						wichtig += 1
+						gueltig = gueltig and mit.zufallsfaktor >= 1.0
+				raeume_gleich = raeume_gleich and ohne.raum(platz).gegenstand.is_empty() and not alle.raum(platz).gegenstand.is_empty() \
+						and ohne.raum(platz).saeulen == alle.raum(platz).saeulen
+				if not raum.gegenstand.is_empty():
+					anzahl += 1
+					vorn += 1 if reihe == 0 else 0
+					hinten += 1 if reihe == REIHEN - 1 else 0
 	pruefe(gleich, "Derselbe Seed ergibt dieselben Gegenstände, gleich in welcher Folge die Räume entstehen")
 	pruefe(gueltig, "Jeder Gegenstand der Karte ist gültig, seine Güte folgt aus Tiefe und Reihe")
-	pruefe(hinten > vorn * 2 and vorn > 0, "Weiter hinten bringen mehr Räume einen Gegenstand (%d in den ersten, %d in den letzten drei Reihen)" % [vorn, hinten])
-	var tief := Raumkarte.new(alle_werte, sim, 2, 1)
+	var rate: float = float(anzahl) / (300 * (SPALTEN * REIHEN - 2))
+	pruefe(wichtig > 0 and absf(rate - 0.08) < 0.01 and absf(vorn / 3300.0 - 0.08) < 0.02 and absf(hinten / 3300.0 - 0.08) < 0.02,
+			"Etwa 8 %% Gegenstände (%.3f, vorn %d, hinten %d) und mindestens Faktor 1 bei wichtigen Funden" % [rate, vorn, hinten])
+	var tief := Raumkarte.new(alle_werte, sim, 8, 1)
 	pruefe(tief.raum(Vector2i(0, REIHEN - 1)).gegenstand["guete"] > tief.raum(Vector2i(0, 0)).gegenstand["guete"],
 			"Weiter hinten liegen bessere Gegenstände")
-	pruefe(raeume_gleich, "Ohne und mit Gegenständen in jedem Raum sind Maße, Säulen, Ausgänge, Gegner und Beute der Karte gleich")
+	pruefe(raeume_gleich, "Chance 0 und 1 wirken in jedem gewöhnlichen Raum und lassen die Säulen unverändert")
 	var abgeschaltet := SimWerte.fuer_spiel()
 	abgeschaltet.schalte_ab("ausruestung")
 	var leer := Raumkarte.new(alle_werte, abgeschaltet, 1, 1)
@@ -449,24 +457,11 @@ func _teste_gegenstaende_der_karte() -> void:
 	pruefe(keiner, "Mit abgeschalteter Ausrüstung bringt kein Raum einen Gegenstand")
 	var welt: Welt = _neue_welt()
 	var zufall: int = welt.rng.state
-	var karte := Raumkarte.new(alle_werte, welt.werte, 1, hash([welt.seed_wert, welt.tag]))
+	var karte := Raumkarte.new(alle_werte, welt.werte, 1, welt.seed_wert)
 	for reihe in REIHEN:
-		for spalte in alle_werte.hoelle_spalten:
+		for spalte in SPALTEN:
 			karte.raum(Vector2i(spalte, reihe))
 	pruefe(welt.rng.state == zufall, "Die Karte erzeugt ihre Gegenstände ohne den Zufall der Welt")
-	# Die Räume der ersten drei Reihen bringen je Einheit Beute so viele Gegenstände wie das Zahlenmodell.
-	var standard := KampfWerte.new()
-	var chancen: float = 0.0
-	var beute: float = 0.0
-	for reihe in 3:
-		chancen += minf(1.0, standard.hoelle_gegenstand_chance_je_reihe * (reihe + 1))
-		beute += (standard.hoelle_energie_je_staerke + standard.hoelle_erz_chance * standard.hoelle_erz_je_staerke) \
-				* (standard.hoelle_staerke_erste_reihe + reihe * standard.hoelle_staerke_je_reihe
-				+ standard.hoelle_staerke_streuung * 0.5)
-	var modell: float = sim.gegenstand_chance[1] / sim.beute[1]
-	pruefe(absf(chancen / beute - modell) < modell * 0.1,
-			"Je Einheit Beute bringen die ersten drei Reihen etwa so viele Gegenstände wie die Tiefe 1 im Zahlenmodell (%.4f zu %.4f)" % [
-			chancen / beute, modell])
 	pruefe(HoellenEinsatz.PLATZ_TEXTE.keys() == SimWerte.GEGENSTAND_PLAETZE.keys()
 			and HoellenEinsatz.SELTENHEIT_TEXTE.keys() == SimWerte.GEGENSTAND_SELTENHEITEN.keys(),
 			"Jeder Platz und jede Seltenheit hat einen Namen im Bild")
@@ -493,12 +488,14 @@ func _teste_gefangene_der_karte() -> void:
 		var ohne := Raumkarte.new(ohne_werte, sim, 1, karten_seed)
 		var alle := Raumkarte.new(alle_werte, sim, 1, karten_seed)
 		for reihe in range(REIHEN - 1, -1, -1):
-			for spalte in range(werte.hoelle_spalten - 1, -1, -1):
+			for spalte in range(SPALTEN - 1, -1, -1):
 				zweite.raum(Vector2i(spalte, reihe))
 		for reihe in REIHEN:
-			for spalte in werte.hoelle_spalten:
+			for spalte in SPALTEN:
 				var platz := Vector2i(spalte, reihe)
 				var raum: Raumkarte.Raum = karte.raum(platz)
+				if platz == karte.start or platz == karte.abstieg:
+					continue
 				gleich = gleich and raum.gefangenen_fund == zweite.raum(platz).gefangenen_fund
 				for andere: Raumkarte.Raum in [ohne.raum(platz), alle.raum(platz)]:
 					raeume_gleich = raeume_gleich and _abdruck(andere) == _abdruck(raum) and andere.gegenstand == raum.gegenstand
@@ -515,24 +512,12 @@ func _teste_gefangene_der_karte() -> void:
 	pruefe(ohne_menschen, "Die Karte allein teilt keinem Raum Menschen zu, auch nicht in der Vorschau")
 	var welt: Welt = _neue_welt()
 	var zufall: int = welt.rng.state
-	var karte := Raumkarte.new(alle_werte, welt.werte, 1, hash([welt.seed_wert, welt.tag]))
+	var karte := Raumkarte.new(alle_werte, welt.werte, 1, welt.seed_wert)
 	for reihe in REIHEN:
-		for spalte in alle_werte.hoelle_spalten:
+		for spalte in SPALTEN:
 			karte.raum(Vector2i(spalte, reihe))
 	pruefe(welt.rng.state == zufall and welt.gefangene == welt.werte.gefangene_start,
 			"Die Karte würfelt ihre Gefangenen ohne den Zufall der Welt und belegt keinen Vorrat")
-	# Je Einheit Beute befreien die ersten drei Reihen etwa so viele Menschen wie die Tiefe 1 im Zahlenmodell.
-	var standard := KampfWerte.new()
-	var beute: float = 0.0
-	for reihe in 3:
-		beute += (standard.hoelle_energie_je_staerke + standard.hoelle_erz_chance * standard.hoelle_erz_je_staerke) \
-				* (standard.hoelle_staerke_erste_reihe + reihe * standard.hoelle_staerke_je_reihe
-				+ standard.hoelle_staerke_streuung * 0.5)
-	var spiel: float = 3.0 * standard.hoelle_gefangene_chance * standard.hoelle_gefangene_anteil / beute
-	var modell: float = sim.befreiung_anteil[1] / sim.beute[1]
-	pruefe(absf(spiel - modell) < modell * 0.1,
-			"Je Einheit Beute befreien die ersten drei Reihen etwa den Anteil der Gefangenen wie die Tiefe 1 im Zahlenmodell (%.4f zu %.4f)" % [
-			spiel, modell])
 
 
 ## Der Offizier ist ein Fund nach allen anderen Würfen. Die Karte allein teilt
@@ -554,12 +539,14 @@ func _teste_offizier_der_karte() -> void:
 		var ohne := Raumkarte.new(ohne_werte, sim, 1, karten_seed)
 		var alle := Raumkarte.new(alle_werte, sim, 1, karten_seed)
 		for reihe in range(REIHEN - 1, -1, -1):
-			for spalte in range(werte.hoelle_spalten - 1, -1, -1):
+			for spalte in range(SPALTEN - 1, -1, -1):
 				zweite.raum(Vector2i(spalte, reihe))
 		for reihe in REIHEN:
-			for spalte in werte.hoelle_spalten:
+			for spalte in SPALTEN:
 				var platz := Vector2i(spalte, reihe)
 				var raum: Raumkarte.Raum = karte.raum(platz)
+				if platz == karte.start or platz == karte.abstieg:
+					continue
 				gleich = gleich and raum.offizier_fund == zweite.raum(platz).offizier_fund
 				for andere: Raumkarte.Raum in [ohne.raum(platz), alle.raum(platz)]:
 					raeume_gleich = raeume_gleich and _abdruck(andere) == _abdruck(raum) and andere.gegenstand == raum.gegenstand \
@@ -575,7 +562,7 @@ func _teste_offizier_der_karte() -> void:
 	for karten_seed in 300:
 		var karte := Raumkarte.new(werte, sim, 1, karten_seed)
 		for reihe in REIHEN:
-			for spalte in werte.hoelle_spalten:
+			for spalte in SPALTEN:
 				raeume += 1
 				funde += 1 if karte.raum(Vector2i(spalte, reihe)).offizier_fund else 0
 	pruefe(absf(float(funde) / raeume - werte.hoelle_offizier_chance) < 0.005,
@@ -606,13 +593,15 @@ func _teste_offizier_der_karte() -> void:
 		var alle := Raumkarte.new(sichere, sim, 1, karten_seed)
 		var gesperrt := Raumkarte.new(sichere, gesperrt_sim, 1, karten_seed)
 		for reihe in range(REIHEN - 1, -1, -1):
-			for spalte in range(werte.hoelle_spalten - 1, -1, -1):
+			for spalte in range(SPALTEN - 1, -1, -1):
 				zweite.raum(Vector2i(spalte, reihe))
 		for reihe in REIHEN:
-			for spalte in werte.hoelle_spalten:
+			for spalte in SPALTEN:
 				var platz := Vector2i(spalte, reihe)
 				var raum: Raumkarte.Raum = karte.raum(platz)
 				gleich = gleich and raum.legenden_fund == zweite.raum(platz).legenden_fund
+				if platz == karte.start or platz == karte.abstieg:
+					continue
 				for andere: Raumkarte.Raum in [ohne.raum(platz), alle.raum(platz), gesperrt.raum(platz)]:
 					raeume_gleich = raeume_gleich and _abdruck(andere) == _abdruck(raum) and andere.gegenstand == raum.gegenstand \
 							and andere.gefangenen_fund == raum.gefangenen_fund and andere.offizier_fund == raum.offizier_fund
@@ -629,7 +618,7 @@ func _teste_offizier_der_karte() -> void:
 	for karten_seed in 300:
 		var karte := Raumkarte.new(werte, sim, 1, karten_seed)
 		for reihe in REIHEN:
-			for spalte in werte.hoelle_spalten:
+			for spalte in SPALTEN:
 				raeume += 1
 				funde += 1 if karte.raum(Vector2i(spalte, reihe)).legenden_fund else 0
 	pruefe(absf(float(funde) / raeume - werte.hoelle_legenden_chance) < 0.001,
@@ -650,46 +639,46 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	var werte: KampfWerte = _werte()
 	werte.erste_welle_nach = 1.5
 	var welt: Welt = _welt_mit_erzfund(werte)
-	pruefe(welt != null, "Eine Welt ohne Erzfund im Startraum und mit einem im Raum dahinter findet sich")
+	pruefe(welt != null, "Eine Welt ohne Erzfund im ersten Kampfraum und mit einem im Raum dahinter findet sich")
 	if welt == null:
 		return
 	var energie_vorher: float = welt.held.energie
 	var erz_vorher: float = welt.erz
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var gemeldet: Array[Welt.Ausgang] = []
 	einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
 	var karte: Raumkarte = einsatz.karte
-	var erster: Raumkarte.Raum = karte.raum(karte.start)
+	var erster: Raumkarte.Raum = _raum(einsatz)
 	var zweiter: Raumkarte.Raum = karte.raum(erster.nachbarn[HINTEN])
-	pruefe(karte.seed_wert == hash([welt.seed_wert, welt.tag]) and _abdruck(Raumkarte.new(werte, welt.werte, 1, karte.seed_wert).raum(zweiter.platz)) == _abdruck(zweiter),
-			"Die Karte folgt aus Seed und Tag der Welt")
-	var eingang: Vector2 = erster.vor_wand(VORN, werte.hoelle_durchgang)
-	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.platz == karte.start and _raum_gebaut(einsatz)
+	pruefe(karte.seed_wert == hash([welt.seed_wert, 1]) and _abdruck(Raumkarte.new(werte, welt.werte, 1, welt.seed_wert).raum(zweiter.platz)) == _abdruck(zweiter),
+			"Die Karte folgt aus Weltseed und Stockwerk")
+	var eingang: Vector2 = erster.vor_wand(KampfProbe.Seite.LINKS, werte.hoelle_durchgang)
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.platz == erster.platz and _raum_gebaut(einsatz)
 			and einsatz.held.position.distance_to(Vector3(eingang.x, 0.0, eingang.y)) < 0.5,
-			"Der Einsatz beginnt im Startraum der Karte mit %d Ausgängen, der Held steht vor der vorderen Wand" % erster.nachbarn.size())
-	_pruefe_kartenfelder(einsatz, karte.start, [])
+			"Der Held steht hinter dem durchschrittenen Tor des ersten Kampfraums")
+	_pruefe_kartenfelder(einsatz, erster.platz, [])
 	for seite: int in erster.nachbarn:
-		pruefe(_schild(einsatz, seite) == "?", "Das Schild an Seite %d verbirgt den Nachbarraum" % seite)
-	pruefe(einsatz._karten_felder.size() == HoellenEinsatz.KARTEN_REIHEN * werte.hoelle_spalten,
+		pruefe(_schild(einsatz, seite) == ("geräumt" if seite == KampfProbe.Seite.LINKS else "?"), "Das Schild an Seite %d nennt nur den Zustand" % seite)
+	pruefe(einsatz._karten_felder.size() == 9,
 			"Die Karte zeigt alle Felder")
 
 	# Solange Gegner im Raum sind, hält das Tor.
 	_stelle(einsatz, HINTEN, 1.5)
 	Input.action_press("hoch")
 	await warte(1.0)
-	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.platz == karte.start and _tore_offen(einsatz, false)
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.platz == erster.platz and _tore_offen(einsatz, false)
 			and einsatz.held.position.z > -erster.tiefe * 0.5 and einsatz.held.position.z < -erster.tiefe * 0.5 + 1.0,
 			"Im Kampf sind die Ausgänge zu: Der Held läuft gegen das Tor")
 	Input.action_release("hoch")
 	var geraeumt: bool = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	pruefe(geraeumt and einsatz.phase == HoellenEinsatz.Phase.FREI and erster.geraeumt and einsatz.geraeumt == 1
-			and einsatz.besiegt_gesamt == erster.imps + erster.brecher and erster.hexer == 0,
+			and einsatz.besiegt_gesamt == erster.imps + erster.brecher + erster.glutwaechter and erster.hexer == 0,
 			"Nach %d Imps und %d Brechern ist der erste Raum geräumt" % [erster.imps, erster.brecher])
 	pruefe(is_equal_approx(einsatz.energie, erster.energie) and einsatz.erz == 0.0
 			and einsatz._meldung.text == "Raum geräumt · Energie +%s" % einsatz._zahl(erster.energie)
 			and welt.tag == 0 and welt.erz == erz_vorher and welt.held.energie == energie_vorher,
 			"Der Held trägt die Energie des Raums, die Welt ist noch unverändert")
-	_pruefe_kartenfelder(einsatz, karte.start, [erster.platz])
+	_pruefe_kartenfelder(einsatz, erster.platz, [erster.platz])
 	pruefe(_schild(einsatz, HINTEN) == "?", "Das hintere Schild verbirgt den ungeräumten Nachbarraum")
 	pruefe(_tore_offen(einsatz, true) and _hinweis(einsatz).contains("Die Ausgänge sind offen")
 			and _hinweis(einsatz).contains("Getragene Beute: Energie %s · Erz 0,0" % einsatz._zahl(erster.energie))
@@ -707,7 +696,7 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	# Der Held läuft selbst durch den hinteren Ausgang.
 	_stelle(einsatz, HINTEN, 1.5)
 	Input.action_press("hoch")
-	var gewechselt: bool = await warte_bis(func() -> bool: return einsatz.platz != karte.start, 3.0)
+	var gewechselt: bool = await warte_bis(func() -> bool: return einsatz.platz != erster.platz, 3.0)
 	Input.action_release("hoch")
 	eingang = zweiter.vor_wand(VORN, werte.hoelle_durchgang)
 	pruefe(gewechselt and einsatz.platz == zweiter.platz and einsatz.phase == HoellenEinsatz.Phase.KAMPF and _raum_gebaut(einsatz)
@@ -718,8 +707,8 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	await warte(0.3)
 	geraeumt = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	var getragen: float = erster.energie + zweiter.energie + zweiter.erz
-	pruefe(geraeumt and is_equal_approx(einsatz.beute(), getragen) and zweiter.energie > erster.energie and einsatz.geraeumt == 2,
-			"Der tiefere Raum bringt mehr Energie als der erste (%.2f nach %.2f)" % [zweiter.energie, erster.energie])
+	pruefe(geraeumt and is_equal_approx(einsatz.beute(), getragen) and zweiter.energie > 0.0 and einsatz.geraeumt == 2,
+			"Die Beute beider Räume zählt zusammen")
 	pruefe(einsatz._meldung.text == "Fund: Energie +%s · Erz +%s" % [einsatz._zahl(zweiter.energie), einsatz._zahl(zweiter.erz)]
 			and zweiter.erz > zweiter.energie
 			and einsatz.funde.is_empty() and not _hinweis(einsatz).contains("Funde:"),
@@ -737,9 +726,9 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 	# Zurück in den geräumten Raum: keine Gegner, keine Beute.
 	await _gehe_durch(einsatz, VORN)
 	await warte(werte.erste_welle_nach + 0.5)
-	_pruefe_kartenfelder(einsatz, karte.start, [erster.platz, zweiter.platz])
+	_pruefe_kartenfelder(einsatz, erster.platz, [erster.platz, zweiter.platz])
 	eingang = erster.vor_wand(HINTEN, werte.hoelle_durchgang)
-	pruefe(einsatz.platz == karte.start and einsatz.phase == HoellenEinsatz.Phase.FREI and einsatz.gegner.is_empty()
+	pruefe(einsatz.platz == erster.platz and einsatz.phase == HoellenEinsatz.Phase.FREI and einsatz.gegner.is_empty()
 			and is_equal_approx(einsatz.beute(), getragen) and _tore_offen(einsatz, true) and _schild(einsatz, HINTEN) == "geräumt"
 			and einsatz.held.position.distance_to(Vector3(eingang.x, 0.0, eingang.y)) < 0.5,
 			"Der Weg zurück steht offen: Ein geräumter Raum bleibt leer und bringt keine Beute mehr")
@@ -784,12 +773,12 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 ## kündigt ihn an, geräumt trägt ihn der Held, und nach dem Ritual liegt er im Rucksack.
 func _teste_fund_im_zweiten_raum() -> void:
 	var werte: KampfWerte = _werte()
-	werte.hoelle_gegenstand_chance_je_reihe = 0.4
+	werte.hoelle_gegenstand_chance = 0.4
 	# Eine Welt, deren Karte im Startraum keinen Fund hat, dahinter Erz und einen Gegenstand.
 	var welt: Welt = null
 	for seed_wert in 400:
 		var probe := Welt.new(SimWerte.fuer_spiel(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
-		var probe_karte := Raumkarte.new(werte, probe.werte, 1, hash([probe.seed_wert, probe.tag]))
+		var probe_karte := Raumkarte.new(werte, probe.werte, 1, probe.seed_wert)
 		var start: Raumkarte.Raum = probe_karte.raum(probe_karte.start)
 		var dahinter: Raumkarte.Raum = probe_karte.raum(start.nachbarn[HINTEN])
 		if _energie(probe) != null and start.gegenstand.is_empty() and start.erz == 0.0 \
@@ -820,14 +809,14 @@ func _teste_fund_im_zweiten_raum() -> void:
 			"Der geräumte Raum gibt Erz und Gegenstand als Fund, mit Meldung im Bild, nur der Gegenstand zählt zu den Funden")
 	# Die übrigen Fälle der Meldung, an den Räumen einer Karte mit selteneren Gegenständen.
 	var andere_werte: KampfWerte = _werte()
-	andere_werte.hoelle_gegenstand_chance_je_reihe = 0.1
+	andere_werte.hoelle_gegenstand_chance = 0.1
 	var andere_karte := Raumkarte.new(andere_werte, welt.werte, 1, 5)
 	var nur_gegenstand: bool = false
 	var nur_erz: bool = false
 	var ohne_fund_raum: bool = false
 	var texte: bool = true
-	for reihe in 12:
-		for spalte in werte.hoelle_spalten:
+	for reihe in REIHEN:
+		for spalte in SPALTEN:
 			var raum: Raumkarte.Raum = andere_karte.raum(Vector2i(spalte, reihe))
 			var erwartet: PackedStringArray = []
 			if raum.erz > 0.0:
@@ -845,7 +834,7 @@ func _teste_fund_im_zweiten_raum() -> void:
 	var gitter := einsatz._karten_felder[0].get_parent() as GridContainer
 	var karte: Rect2 = gitter.get_global_rect()
 	var hinweis: Rect2 = einsatz._hinweis.get_global_rect()
-	var spalten: int = werte.hoelle_spalten
+	var spalten: int = einsatz.kartengroesse().x
 	var kartenbreite: float = spalten * einsatz._karten_felder[0].custom_minimum_size.x + (spalten - 1) * gitter.get_theme_constant("h_separation")
 	var bereich: Rect2 = _textbereich(meldung, meldung.text)
 	pruefe(meldung.visible and meldung.get_line_count() == 1 and meldung.size.x == 1600.0 and is_equal_approx(karte.size.x, kartenbreite)
@@ -875,7 +864,7 @@ func _teste_fund_im_zweiten_raum() -> void:
 
 
 ## Happy Path der Gefangenen: Nur ein Mensch liegt noch in Ketten, jeder Raum
-## hat Gefangene. Der Startraum bekommt ihn, der Raum dahinter niemanden. Genau
+## hat Gefangene. Der ersten Kampfraum bekommt ihn, der Raum dahinter niemanden. Genau
 ## ein Mensch kommt an, das Ritual dauert einen Fund länger.
 func _teste_gefangene_befreien() -> void:
 	var werte: KampfWerte = _werte()
@@ -884,13 +873,13 @@ func _teste_gefangene_befreien() -> void:
 	welt.gefangene = 1.0
 	var befreite_vorher: float = welt.befreite
 	var verschleppte_vorher: float = welt.verschleppte
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var erster: Raumkarte.Raum = _raum(einsatz)
 	var zweiter: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[HINTEN])
 	var gruppe: Node3D = einsatz._gefangene_im_raum
 	pruefe(einsatz.gefangene_zu_beginn == 1 and erster.gefangene == 1 and zweiter.gefangenen_fund and zweiter.gefangene == 0
 			and is_instance_valid(gruppe) and gruppe.is_inside_tree() and gruppe.visible and einsatz.befreite == 0,
-			"Beim Betreten ist der letzte Gefangene im Startraum sichtbar, der Raum dahinter ist noch nicht zugeteilt")
+			"Beim Betreten ist der letzte Gefangene im ersten Kampfraum sichtbar, der Raum dahinter ist noch nicht zugeteilt")
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	pruefe(einsatz.befreite == 1 and einsatz.gruppen == 1 and not gruppe.visible
 			and einsatz._fund_text(erster).contains("Befreite +1")
@@ -918,20 +907,20 @@ func _teste_gefangene_befreien() -> void:
 	pruefe(_hinweis(einsatz).contains("Von 1 Befreiten kehrt 1 heim."), "Das Ergebnis nennt getragene und angekommene Befreite")
 
 
-## Happy Path: Im Startraum liegt ein Offizier in Ketten. Der Held befreit ihn
+## Happy Path: Im ersten Kampfraum liegt ein Offizier in Ketten. Der Held befreit ihn
 ## beim Räumen und kehrt zurück, er steht danach am Thron. Auch bei Chance 1
 ## zeigt sich je Einsatz nur einer.
 func _teste_offizier_befreien() -> void:
 	var werte: KampfWerte = _werte()
 	werte.hoelle_offizier_chance = 1.0
 	var welt: Welt = _neue_welt()
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var erster: Raumkarte.Raum = _raum(einsatz)
 	var zweiter: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[HINTEN])
 	var form: Node3D = einsatz._offizier_im_raum
 	pruefe(erster.offizier and zweiter.offizier_fund and not zweiter.offizier and einsatz.offiziere == 0
 			and is_instance_valid(form) and form.is_inside_tree() and form.visible,
-			"Beim Betreten zeigt sich der Offizier des Startraums, der Raum dahinter hat noch keinen")
+			"Beim Betreten zeigt sich der Offizier des ersten Kampfraums, der Raum dahinter hat noch keinen")
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	pruefe(einsatz.offiziere == 1 and not form.visible and einsatz._fund_text(erster).contains("Offizier")
 			and einsatz._meldung.text == "Fund: Energie +%s · %s" % [einsatz._zahl(erster.energie), einsatz._fund_text(erster)]
@@ -962,7 +951,7 @@ func _teste_offizier_befreien() -> void:
 	# Ohne Geister zeigt sich keiner.
 	var ohne_geister: Welt = _neue_welt()
 	ohne_geister.werte.schalte_ab("geister")
-	einsatz = await _neuer_einsatz(ohne_geister, _energie(ohne_geister), werte)
+	einsatz = await _im_kampfraum(ohne_geister, _energie(ohne_geister), werte)
 	pruefe(einsatz.fehler.is_empty() and _raum(einsatz).offizier_fund and not _raum(einsatz).offizier
 			and einsatz._offizier_im_raum == null, "Ohne Geister zeigt sich kein Offizier")
 
@@ -976,7 +965,7 @@ func _teste_tod_mit_offizier() -> void:
 		var welt: Welt = _neue_welt()
 		var gefesselt: Offizier = welt.front.befreie_offizier()
 		gefesselt.kette()
-		var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+		var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 		await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 		await _gehe_durch(einsatz, HINTEN)
 		_setze_todeszufall(welt, verloren)
@@ -991,7 +980,7 @@ func _teste_tod_mit_offizier() -> void:
 				"liegt der Offizier weiter in Ketten" if verloren else "steht der Offizier am Thron"))
 
 
-## Happy Path und Wiederbesuch: Im Startraum liegen Offizier und Legende in Ketten.
+## Happy Path und Wiederbesuch: Im ersten Kampfraum liegen Offizier und Legende in Ketten.
 ## Erst das Betreten zeigt die Legende, der Raum dahinter hat trotz Fund keine.
 ## Jeder Geist verlängert das Ritual einmal, auch nach erneutem Betreten und
 ## Räumen weiterer Räume. Nach dem Fall ihrer Linie bringt ein zweiter Einsatz
@@ -1002,14 +991,14 @@ func _teste_legende_befreien() -> void:
 	werte.hoelle_legenden_chance = 1.0
 	var welt: Welt = _neue_welt()
 	var alvar: String = SimWerte.LEGENDE
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var erster: Raumkarte.Raum = _raum(einsatz)
 	var zweiter: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[HINTEN])
 	var form: Node3D = einsatz._legende_im_raum
 	pruefe(erster.offizier and erster.legende == alvar and zweiter.legenden_fund and zweiter.legende.is_empty()
 			and einsatz.legende.is_empty() and is_instance_valid(form) and form.is_inside_tree() and form.visible
 			and is_instance_valid(einsatz._offizier_im_raum) and einsatz._offizier_im_raum.visible,
-			"Beim Betreten zeigen sich Offizier und Alvar im Startraum, der Raum dahinter hat noch keine Legende")
+			"Beim Betreten zeigen sich Offizier und Alvar im ersten Kampfraum, der Raum dahinter hat noch keine Legende")
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	pruefe(einsatz.legende == alvar and einsatz.offiziere == 1 and not form.visible and einsatz._fund_text(erster).contains(alvar)
 			and einsatz._meldung.text.contains(alvar) and _hinweis(einsatz).contains("Alvar befreit")
@@ -1048,7 +1037,7 @@ func _teste_legende_befreien() -> void:
 	welt.beende_tag()
 	pruefe(legende.ort.is_empty() and welt.verfuegbare_legende() == alvar and welt.front.abschnitte[0].linie == 1,
 			"Nach dem Fall seiner Linie liegt Alvar wieder in Ketten")
-	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	einsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	pruefe(_raum(einsatz).legende == alvar, "Der nächste Einsatz zeigt dieselbe Legende")
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	einsatz.held.position = Vector3.ZERO
@@ -1066,7 +1055,7 @@ func _teste_legende_ohne_verfuegbare() -> void:
 	var welt: Welt = _neue_welt()
 	welt.front.legende.ankommen(SimWerte.BASIS)
 	welt.front.legendenfunde = 1
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var erster: Raumkarte.Raum = _raum(einsatz)
 	pruefe(erster.legenden_fund and erster.legende.is_empty() and einsatz._legende_im_raum == null,
 			"Ohne verfügbare Legende zeigt sich trotz Fund keine")
@@ -1084,7 +1073,7 @@ func _teste_legendenschalter() -> void:
 	for aus: String in ["geister", "legenden"]:
 		var welt: Welt = _neue_welt()
 		welt.werte.schalte_ab(aus)
-		var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+		var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 		var raum: Raumkarte.Raum = _raum(einsatz)
 		await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 		if aus == "geister":
@@ -1102,7 +1091,7 @@ func _teste_tod_mit_legende() -> void:
 	werte.hoelle_legenden_chance = 1.0
 	for verloren: bool in [true, false]:
 		var welt: Welt = _neue_welt()
-		var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+		var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 		await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 		await _gehe_durch(einsatz, HINTEN)
 		_setze_todeszufall(welt, verloren)
@@ -1138,7 +1127,8 @@ func _teste_gegner_stehen_im_raum() -> void:
 	# Wer sich erst ankündigte, stünde bei der Prüfung noch nicht im Raum.
 	werte.erste_welle_nach = 5.0
 	werte.erscheinen_ankuendigung = 5.0
-	var welt: Welt = _neue_welt()
+	# Auf dem Weg nach Norden rechts vom Eingang kommen alle vier Arten vor.
+	var welt := Welt.new(SimWerte.fuer_spiel(), 2, "mittel", Welt.OHNE_BOT, 0)
 	# Abstand jedes Gegners zum Helden und sein Platz im Raum in dem Augenblick, in dem er entsteht.
 	var abstaende: Array[float] = []
 	var im_raum: Array[bool] = []
@@ -1148,14 +1138,13 @@ func _teste_gegner_stehen_im_raum() -> void:
 				var ort: Vector3 = (kind as Gegner).position
 				abstaende.append(ort.distance_to(einsatz.held.position))
 				im_raum.append(absf(ort.x) < einsatz.werte.arena_breite * 0.5 - 1.0 and absf(ort.z) < einsatz.werte.arena_tiefe * 0.5 - 1.0))
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte, merke)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte, merke)
 	var stehen: bool = true
 	var gegner_gesamt: int = 0
 	var brecher_gesamt: int = 0
 	var waechter_gesamt: int = 0
 	var hexer_gesamt: int = 0
-	# So viele Reihen, dass alle Arten vorkommen.
-	var reihen: int = 8
+	var reihen: int = REIHEN
 	for reihe in reihen:
 		var raum: Raumkarte.Raum = _raum(einsatz)
 		var imps: int = 0
@@ -1185,8 +1174,9 @@ func _teste_gegner_stehen_im_raum() -> void:
 		if reihe < reihen - 1:
 			await _gehe_durch(einsatz, HINTEN)
 	pruefe(stehen and einsatz.geraeumt == reihen and einsatz.besiegt_gesamt == gegner_gesamt
-			and brecher_gesamt > 0 and hexer_gesamt > 0 and waechter_gesamt > 0 and gegner_gesamt > brecher_gesamt + hexer_gesamt + waechter_gesamt,
-			"Alle vier Arten stehen wie angekündigt im Raum (%d Gegner in %d Räumen, davon %d Brecher, %d Hexer und %d Glutwächter)" % [
+			and brecher_gesamt > 0 and hexer_gesamt > 0 and waechter_gesamt > 0
+			and gegner_gesamt > brecher_gesamt + hexer_gesamt + waechter_gesamt,
+			"Die Gegner stehen wie angekündigt im Raum (%d Gegner in %d Räumen, davon %d Brecher, %d Hexer und %d Glutwächter)" % [
 			gegner_gesamt, reihen, brecher_gesamt, hexer_gesamt, waechter_gesamt])
 	pruefe(abstaende.min() >= werte.erscheinen_mindestabstand_zum_held and not im_raum.has(false),
 			"Kein Gegner steht näher am Helden als der Mindestabstand (kleinster Abstand %.1f m bei %.1f m)" % [
@@ -1283,7 +1273,7 @@ func _teste_verstaerkung_mit_hexern() -> void:
 	werte.hoelle_verstaerkung_abstand = 1.0
 	werte.held_leben = 100000.0
 	var welt: Welt = _neue_welt()
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var raum: Raumkarte.Raum = _raum(einsatz)
 	var hexer_gekommen: bool = false
 	var staerke_stimmt: bool = true
@@ -1316,7 +1306,7 @@ func _teste_verstaerkung() -> void:
 	# Der Held übersteht den Kampf, ohne dass der Test die Gegner besiegt.
 	werte.held_leben = 100000.0
 	var welt: Welt = _neue_welt()
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var raum: Raumkarte.Raum = _raum(einsatz)
 	pruefe(einsatz.verstaerkungen == 0 and einsatz.aufmerksamkeit() == 0 and _staerke_im_raum(einsatz) == raum.staerke,
 			"Zu Beginn ist die Hölle nicht aufmerksam, im Raum stehen nur seine eigenen Gegner (Stärke %d)" % raum.staerke)
@@ -1361,7 +1351,7 @@ func _teste_gemeinsamer_termin() -> void:
 	werte.hoelle_aufmerksamkeit_alle = 1.0
 	werte.hoelle_verstaerkung_abstand = 1.0
 	var welt: Welt = _neue_welt()
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var erste: bool = await warte_bis(func() -> bool: return einsatz.verstaerkungen == 1, 1.1)
 	pruefe(erste and einsatz._meldung.text == "Verstärkung: 1 Imp",
 			"Am ersten gemeinsamen Termin erscheint im ersten Raum genau ein Imp als Verstärkung")
@@ -1373,7 +1363,7 @@ func _teste_gemeinsamer_termin() -> void:
 		return einsatz._warteschlange.is_empty() and einsatz.gegner.all(func(einer: Gegner) -> bool: return einer.ist_aktiv()), 0.9)
 	for einer: Gegner in einsatz.gegner.duplicate():
 		einer.nimm_treffer(1000.0, Vector3.FORWARD, 0.0, 0)
-	einsatz._process(3.0 - einsatz._spielzeit)
+	einsatz._process(einsatz._naechste_verstaerkung - einsatz._spielzeit)
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.FREI and _raum(einsatz).geraeumt and einsatz.verstaerkungen == 2,
 			"Fällt der letzte Gegner am Verstärkungstermin, öffnet sich der Raum ohne weitere Welle")
 
@@ -1385,7 +1375,7 @@ func _teste_ohne_aufmerksamkeit() -> void:
 	werte.hoelle_verstaerkung_abstand = 0.5
 	werte.held_leben = 100000.0
 	var welt: Welt = _neue_welt()
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var raum: Raumkarte.Raum = _raum(einsatz)
 	await warte(2.0)
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.aufmerksamkeit() == 0 and einsatz.verstaerkungen == 0
@@ -1402,7 +1392,7 @@ func _teste_tod_im_zweiten_raum() -> void:
 	# Jeder Raum hat einen Erzfund, damit der Held beide Währungen trägt.
 	var werte: KampfWerte = _werte()
 	werte.hoelle_erz_chance = 1.0
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var gemeldet: Array[Welt.Ausgang] = []
 	einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
@@ -1440,7 +1430,7 @@ func _teste_tod_im_zweiten_raum() -> void:
 ## derselbe Seed ergibt denselben Verlust, Ausrüstung und Rucksack bleiben.
 func _teste_tod_mit_drei_funden() -> void:
 	var werte: KampfWerte = _werte()
-	werte.hoelle_gegenstand_chance_je_reihe = 1.0
+	werte.hoelle_gegenstand_chance = 1.0
 	var welt: Welt = _neue_welt()
 	var zufall := RandomNumberGenerator.new()
 	zufall.seed = 11
@@ -1452,7 +1442,7 @@ func _teste_tod_mit_drei_funden() -> void:
 	vergleich.held.rucksack = welt.held.rucksack.duplicate(true)
 	vergleich.held.plaetze = welt.held.plaetze.duplicate(true)
 	var option: Option = _energie(welt)
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, option, werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, option, werte)
 	for raum in 3:
 		await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 10.0)
 		if raum < 2:
@@ -1481,7 +1471,7 @@ func _teste_tod_mit_befreiten() -> void:
 	var welt: Welt = _neue_welt()
 	var vorrat: float = welt.gefangene
 	var verschleppte_vorher: float = welt.verschleppte
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var gruppe: int = roundi(werte.hoelle_gefangene_anteil * vorrat)
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	await _gehe_durch(einsatz, HINTEN)
@@ -1502,7 +1492,7 @@ func _teste_tod_mit_befreiten() -> void:
 ## Der Tod ist auch im Ritual der Notrückruf.
 func _teste_tod_im_ritual() -> void:
 	var welt: Welt = _neue_welt()
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), _werte())
 	await _klick("rueckkehr")
 	var erst_raeumen: bool = einsatz.phase == HoellenEinsatz.Phase.KAMPF
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
@@ -1569,13 +1559,13 @@ func _teste_einsatz_vor_dem_tageswechsel() -> void:
 			welt.profil.endkampf = 1.0 if grund == "endkampf" else 0.0
 		# Jeder Raum bringt einen Gegenstand und Gefangene, der erste Offizier und Legende.
 		var werte: KampfWerte = _werte()
-		werte.hoelle_gegenstand_chance_je_reihe = 1.0
+		werte.hoelle_gegenstand_chance = 1.0
 		werte.hoelle_gefangene_chance = 1.0
 		werte.hoelle_offizier_chance = 1.0
 		werte.hoelle_legenden_chance = 1.0
 		var energie_vorher: float = welt.held.energie
 		var gefangene_vorher: float = welt.gefangene
-		var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+		var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 		var gemeldet: Array[Welt.Ausgang] = []
 		einsatz.beendet.connect(func(ausgang: Welt.Ausgang) -> void: gemeldet.append(ausgang))
 		await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
@@ -1597,41 +1587,133 @@ func _teste_einsatz_vor_dem_tageswechsel() -> void:
 				"Erst „Tag beenden“ bringt den Ausgang der Front (%s), die Beute bleibt" % grund)
 
 
-## Die Höllentiefe hat kein Ende: Hinter jedem Raum liegt ein stärkerer, und
-## die Karte im Bild wandert mit. Mit einer Spalte führt der Weg nur nach hinten.
-func _teste_ohne_ende() -> void:
+func _teste_stockwerke() -> void:
 	var welt: Welt = _neue_welt()
 	var werte: KampfWerte = _werte()
-	werte.hoelle_spalten = 1
-	werte.erscheinen_abstand = 0.05
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
-	var staerken: Array[int] = []
-	var erz_summe: float = 0.0
-	var waechst: bool = true
-	for reihe in 5:
-		var raum: Raumkarte.Raum = _raum(einsatz)
-		waechst = waechst and raum.platz == Vector2i(0, reihe) and (staerken.is_empty() or raum.staerke > staerken.back()) \
-				and raum.nachbarn.has(HINTEN) and raum.nachbarn.size() == (1 if reihe == 0 else 2) and _raum_gebaut(einsatz)
-		staerken.append(raum.staerke)
-		erz_summe += raum.erz
-		var geraeumt: bool = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 10.0)
-		waechst = waechst and geraeumt
-		if reihe < 4:
-			await _gehe_durch(einsatz, HINTEN)
-	pruefe(waechst and einsatz.geraeumt == 5, "Hinter jedem Raum liegt ein weiterer, jede Reihe stärker als die davor (Stärken %s)" % [staerken])
-	var summe: int = 0
-	for eine in staerken:
-		summe += eine
-	pruefe(is_equal_approx(einsatz.energie, werte.hoelle_energie_je_staerke * summe) and is_equal_approx(einsatz.erz, erz_summe)
-			and einsatz._info.text.contains("Reihe 5")
-			and einsatz.karten_raum(0).platz == Vector2i(0, 5) and einsatz.karten_raum(2).platz == Vector2i(0, 3)
-			and _schild(einsatz, HINTEN) == "?" and _feld(einsatz, Vector2i(0, 5)) == "?"
-			and _feld(einsatz, Vector2i(0, 4)) == "geräumt" and _feld(einsatz, Vector2i(0, 3)) == "geräumt",
-			"Die Energie wächst mit der Stärke, das Erz mit den Funden, die Karte im Bild zeigt die Reihen um den Helden")
+	var h: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	pruefe(h.phase == HoellenEinsatz.Phase.FREI and _tore_offen(h, true) and h.geraeumt == 0
+			and h.gegner.is_empty() and h.beute() == 0.0 and h.funde.is_empty(), "Freier Eingang ohne Ertrag")
+	var passt: bool = true
+	var rahmen: Rect2 = h.hud.karte.get_global_rect()
+	for y in REIHEN:
+		for x in SPALTEN:
+			h.platz = Vector2i(x, y)
+			h._aktualisiere_karte()
+			var markiert: int = 0
+			for i in h._karten_felder.size():
+				var stil := h._karten_felder[i].get_theme_stylebox("normal") as StyleBoxFlat
+				if stil.border_width_top > 0:
+					markiert += 1
+					passt = passt and h.karten_raum(i).platz == h.platz
+			passt = passt and markiert == 1 and h.hud.karte.get_global_rect() == rahmen \
+					and h.karten_raum(0).platz == Vector2i(clampi(x - 1, 0, 9), clampi(y + 1, 2, 7))
+	pruefe(passt and rahmen.position.x > 1200 and rahmen.end.y < 225, "Alle 96 Positionen halten den Ausschnitt am Rand und markieren genau einen Raum")
+	var alt: String = _abdruck(h.karte.raum(Vector2i(1, 4)))
+	welt.beende_tag()
+	h = await _neuer_einsatz(welt, _energie(welt), _werte())
+	pruefe(alt == _abdruck(h.karte.raum(Vector2i(1, 4))), "Ein anderer Tag liefert dieselben Räume")
+	welt = _neue_welt()
+	welt.werte.hoelle_spalten = 1
+	welt.werte.hoelle_reihen = 2
+	welt.hoelle.stockwerk = 7
+	welt.hoelle.tiefstes_stockwerk = 7
+	welt.hoelle.waechter_bis = 6
+	werte = _werte()
+	werte.hoelle_aufmerksamkeit_alle = 0.1
+	werte.hoelle_verstaerkung_abstand = 0.1
+	h = await _neuer_einsatz(welt, _energie(welt), werte)
+	pruefe(h._tiefenlicht == Tiefenlicht.der_tiefe(1), "Licht in Stockwerk 7")
+	for nummer: int in [7, 8]:
+		await _gehe_durch(h, HINTEN)
+		await warte(0.2)
+		pruefe(h.gegner.size() == 1 and h.gegner[0].art == Gegner.Art.GLUTWAECHTER and h.verstaerkungen == 0
+				and is_equal_approx(h.gegner[0].leben, werte.glutwaechter_leben * welt.werte.massstab(nummer + 1))
+				and h.tore.has(HINTEN) and _tore_offen(h, false) and h.aufmerksamkeit() > 0, "Nur der Wächter sperrt den Abstieg")
+		for einer: Gegner in h.gegner.duplicate():
+			einer.nimm_treffer(einer.leben, Vector3.FORWARD, 0.0, 0)
+		await warte(0.1)
+		pruefe(_tore_offen(h, true) and h.funde.size() == nummer - 6 and h.erz == 0.0
+				and h.geraeumt == nummer - 6 and is_equal_approx(_raum(h).energie, 6 * werte.hoelle_energie_je_staerke * welt.werte.massstab(nummer + 1)),
+				"Sieg bringt genau einen Gegenstand und die Energie des Wächters")
+		await _gehe_durch(h, HINTEN)
+		pruefe(welt.hoelle.stockwerk == nummer + 1 and welt.hoelle.waechter_bis == nummer and h.platz == h.karte.start
+				and h.phase == HoellenEinsatz.Phase.FREI and h.aufmerksamkeit() == 0 and h.option.tiefe == 1
+				and h._umgebung.environment == Tiefenlicht.der_tiefe(2).umgebung and not welt.tag_offen, "Abstieg ins freie Stockwerk %d mit neuer Umgebung und ohne Aufmerksamkeit" % (nummer + 1))
+	h._schliesse_ab("tod")
+	pruefe(welt.tag_offen and welt.statistik["tiefe_2"] == 1 and welt.hoelle.stockwerk == 9, "Zwei Abstiege zählen als ein Einsatz")
+	for nummer: int in [8, 15, 21]:
+		welt = _neue_welt()
+		welt.hoelle.stockwerk = nummer
+		welt.hoelle.tiefstes_stockwerk = nummer
+		welt.hoelle.waechter_bis = nummer - 1
+		h = await _neuer_einsatz(welt, _energie(welt), _werte())
+		var tiefe: int = 2 if nummer == 8 else 3
+		pruefe(h._tiefenlicht == Tiefenlicht.der_tiefe(tiefe) and h.karte.gibt_es(h.karte.abstieg) == (nummer < 21),
+				"Licht und Abstieg in Stockwerk %d" % nummer)
+		h._schliesse_ab("erfolg")
+		pruefe(h.fehler.is_empty() and welt.tag_offen and welt.statistik["tiefe_%d" % tiefe] == 1, "Einsatz in Stockwerk %d verbucht" % nummer)
+
+
+func _teste_spaeteren_abstieg() -> void:
+	var welt: Welt = _neue_welt()
+	welt.werte.hoelle_spalten = 1
+	welt.werte.hoelle_reihen = 2
+	var h: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
+	await _gehe_durch(h, HINTEN)
+	await _raeume(h, HoellenEinsatz.Phase.KAMPF, 2.0)
+	h.held.position = Vector3.ZERO
 	await _klick("rueckkehr")
-	pruefe(einsatz.phase == HoellenEinsatz.Phase.RITUAL
-			and is_equal_approx(einsatz.halte_dauer, werte.ritual_grunddauer + werte.ritual_dauer_je_beute * einsatz.beute()),
-			"Die Rückkehr bleibt in jeder Reihe möglich")
+	await _raeume(h, HoellenEinsatz.Phase.RITUAL, 6.0)
+	var pfad: String = "user://test_hoellen_einsatz_%d_abstieg.spielstand" % OS.get_process_id()
+	var gesichert: String = Spielstand.speichere(welt, pfad)
+	var geladen: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+	DirAccess.remove_absolute(pfad)
+	pruefe(gesichert.is_empty() and geladen.welt != null and geladen.welt.hoelle.stockwerk == 1
+			and geladen.welt.hoelle.waechter_bis == 1 and geladen.welt.held.rucksack.size() == 1,
+			"Nach Sieg und Rückkehr bleiben Wächter und Gegenstand im Spielstand")
+	if geladen.welt == null:
+		return
+	welt = geladen.welt
+	welt.beende_tag()
+	h = await _neuer_einsatz(welt, _energie(welt), _werte())
+	await _gehe_durch(h, HINTEN)
+	pruefe(h.phase == HoellenEinsatz.Phase.FREI and h.gegner.is_empty() and h.funde.is_empty()
+			and h.beute() == 0.0 and h.geraeumt == 0 and _tore_offen(h, true), "Der leere Wächterraum gibt nichts erneut")
+	await _gehe_durch(h, HINTEN)
+	pruefe(welt.hoelle.stockwerk == 2 and welt.held.rucksack.size() == 1, "Am Folgetag geht es ohne Kampf hinab")
+
+
+func _teste_massstab() -> void:
+	var welt: Welt = _neue_welt()
+	var werte: KampfWerte = _werte()
+	werte.hoelle_erz_chance = 1.0
+	werte.hoelle_gefangene_chance = 1.0
+	werte.hoelle_faktor_min = 1.0
+	werte.hoelle_faktor_max = 1.0
+	var h: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
+	var basis: Raumkarte.Raum = _raum(h)
+	welt.hoelle.stockwerk = 3
+	welt.hoelle.tiefstes_stockwerk = 3
+	welt.hoelle.waechter_bis = 2
+	h = await _im_kampfraum(welt, _energie(welt), werte)
+	var raum: Raumkarte.Raum = _raum(h)
+	pruefe(raum.staerke == basis.staerke and raum.energie == basis.energie * 2.25 and raum.erz == basis.erz * 1.2
+			and raum.gefangene == roundi(basis.gefangene * 1.2), "Stärke, Energie, Erz und Gefangene in Stockwerk 3")
+	await _raeume(h, HoellenEinsatz.Phase.KAMPF, 2.0)
+	for art: Gegner.Art in [Gegner.Art.IMP, Gegner.Art.BRECHER, Gegner.Art.GLUTWAECHTER, Gegner.Art.HEXER]:
+		var einer: Gegner = h.gegner_erzeugen(art, Vector3.ZERO, true)
+		var grund := Gegner.new(art, werte, h, 1.0)
+		pruefe(einer.leben == grund.leben * 2.25 and einer._hieb_schaden == grund._hieb_schaden * 2.25
+				and einer._schaden == grund._schaden * 2.25 and einer._zauber_schaden == grund._zauber_schaden * 2.25,
+				"Stockwerk 3 skaliert Gegnerart %d einschließlich Zauber" % art)
+		grund.free()
+		einer.nimm_treffer(einer.leben, Vector3.FORWARD, 0.0, 0)
+	h.held.position = Vector3(0, 0, 4)
+	var vorher: float = h.held.leben
+	h.gegner_erzeugen(Gegner.Art.HEXER, Vector3(0, 0, -4), true)
+	var getroffen: bool = await warte_bis(func() -> bool: return h.held.leben < vorher, werte.hexer_wirkzeit + 1.0)
+	pruefe(getroffen and is_equal_approx(vorher - h.held.leben, werte.hexer_zauber_schaden * 2.25),
+			"Der Treffer des Hexerzaubers zieht den skalierten Schaden ab")
 
 
 ## Ein fehlendes Bauteil und eine fehlende Figur: je eine Meldung mit Pfad, der
@@ -1644,7 +1726,7 @@ func _teste_fehlende_teile() -> void:
 	werte.raum_teile["wand"] = wand
 	werte.imp_figur = imp
 	_meldungen.leere()
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var grundformen: bool = _waende_aus_grundformen(einsatz)
 	await warte_bis(func() -> bool: return not einsatz.gegner.is_empty(), 3.0)
 	var ohne_figur: bool = not einsatz.gegner.is_empty()
@@ -1703,15 +1785,17 @@ func _teste_ungueltiger_auftrag() -> void:
 			"Auch eine gültige Energie-Option startet in einer Welt mit Bot keinen Einsatz")
 	welt = _neue_welt()
 	var werte: KampfWerte = _werte()
-	werte.hoelle_spalten = 0
+	welt.werte.hoelle_spalten = 0
 	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
-	var leer: bool = einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("Raumkarte ist leer")
-	werte = _werte()
-	werte.hoelle_staerke_erste_reihe = 0
-	werte.hoelle_staerke_streuung = 0
-	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
-	pruefe(leer and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("keinen Imp") and welt.tag == 0,
-			"Eine Karte ohne Räume oder mit einem Raum ohne Gegner spielt der Einsatz nicht")
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("hoelle_spalten") and einsatz.fehler.contains("0"),
+			"Eine Karte ohne Spalten verhindert den Einsatz mit Meldung")
+	welt = _neue_welt()
+	for feld: String in ["hoelle_grundstaerke", "hoelle_faktor_min", "hoelle_faktor_wichtig", "hoelle_faktor_max"]:
+		werte = _werte()
+		werte.set(feld, -1.0)
+		einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+		pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains(feld) and einsatz.fehler.contains("-1")
+				and welt.tag == 0, "Ungültiger Faktor verhindert den Einsatz: " + feld)
 	for staerke: int in [0, -2]:
 		werte = _werte()
 		werte.hoelle_hexer_staerke = staerke
@@ -1723,10 +1807,10 @@ func _teste_ungueltiger_auftrag() -> void:
 	var ungueltige_chance: bool = true
 	for chance: float in [-0.1, 1.5, NAN]:
 		werte = _werte()
-		werte.hoelle_gegenstand_chance_je_reihe = chance
+		werte.hoelle_gegenstand_chance = chance
 		einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
 		ungueltige_chance = ungueltige_chance and einsatz.phase == HoellenEinsatz.Phase.ENDE \
-				and einsatz.fehler.contains("hoelle_gegenstand_chance_je_reihe") and _hinweis(einsatz) == einsatz.fehler
+				and einsatz.fehler.contains("hoelle_gegenstand_chance") and _hinweis(einsatz) == einsatz.fehler
 	var ungueltige_erz_chance: bool = true
 	for chance: float in [-0.1, 1.5, NAN]:
 		werte = _werte()
@@ -1751,7 +1835,7 @@ func _teste_ungueltiger_auftrag() -> void:
 	werte.hoelle_erz_chance = 0.0
 	werte.hoelle_erz_je_staerke = 0.0
 	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
-	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.fehler.is_empty(),
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.FREI and einsatz.fehler.is_empty(),
 			"Bei ausgeschalteten Erzfunden beginnt der Einsatz auch mit Erzmenge 0")
 
 	var ungueltige_zeiten: bool = true
@@ -1806,7 +1890,7 @@ func _teste_ungueltiger_auftrag() -> void:
 	werte = _werte()
 	werte.hoelle_gefangene_anteil = 0.0
 	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
-	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.fehler.is_empty(),
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.FREI and einsatz.fehler.is_empty(),
 			"Ohne Gefangene als Fund beginnt der Einsatz auch mit Anteil 0")
 	welt.werte.gegenstand_reihen_je_guete = 0
 	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
@@ -1820,14 +1904,14 @@ func _teste_eigene_welt() -> void:
 	var einsatz: HoellenEinsatz = await _neuer_einsatz(null, null, _werte())
 	var welt: Welt = einsatz.welt
 	pruefe(welt != null and welt.spieler == null and einsatz.option.art == "energie" and einsatz.fehler.is_empty()
-			and einsatz.phase == HoellenEinsatz.Phase.KAMPF, "Ohne übergebene Welt beginnt der Einsatz in einer neuen Welt ohne Bot")
+			and einsatz.phase == HoellenEinsatz.Phase.FREI, "Ohne übergebene Welt beginnt der Einsatz in einer neuen Welt ohne Bot")
 	einsatz.held.nimm_schaden(1000.0, einsatz.held.position + Vector3.RIGHT, 0.0)
 	await warte(0.2)
 	pruefe(welt.held.tode == 1 and _hinweis(einsatz).contains("R: neuer Einsatz"), "Auch die eigene Welt erhält den Ausgang")
 	await _klick("neustart")
 	await warte(0.1)
 	var neuer := current_scene as HoellenEinsatz
-	pruefe(neuer != null and neuer != einsatz and neuer.welt != welt and neuer.phase == HoellenEinsatz.Phase.KAMPF,
+	pruefe(neuer != null and neuer != einsatz and neuer.welt != welt and neuer.phase == HoellenEinsatz.Phase.FREI,
 			"R startet einen neuen Einsatz in einer neuen Welt")
 
 
@@ -1869,7 +1953,7 @@ func _teste_attribute_im_einsatz() -> void:
 	werte.erste_welle_nach = 5.0
 	werte.glut_je_sekunde = 0.0
 	werte.probe_attribute = {"staerke": 9, "zaehigkeit": 9, "macht": 9}
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var held: Held = einsatz.held
 	var leben: float = grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt
 	var glut: float = grund.glut_max + 3.0 * grund.macht_glut_je_punkt
@@ -1941,7 +2025,7 @@ func _teste_probestand() -> void:
 	var werte: KampfWerte = _werte()
 	werte.probe_attribute = {"zaehigkeit": 2}
 	einsatz = await _neuer_einsatz(null, null, werte)
-	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF
+	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.FREI
 			and is_equal_approx(einsatz.held.leben, grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt)
 			and einsatz.held.leben > grund.held_leben and einsatz.welt.held.attribute["zaehigkeit"] == 0,
 			"Ohne übergebene Welt gilt der Probestand (Leben %.0f)" % einsatz.held.leben)
@@ -1974,7 +2058,7 @@ func _teste_talente_im_einsatz() -> void:
 			continue
 		var werte: KampfWerte = _werte()
 		werte.probe_talente = {"klinge": 4, "hoellenmacht": 4}
-		var einsatz: HoellenEinsatz = await _neuer_einsatz(welten[wann], _energie(welten[wann]), werte)
+		var einsatz: HoellenEinsatz = await _im_kampfraum(welten[wann], _energie(welten[wann]), werte)
 		var held: Held = einsatz.held
 		var leben: float = grund.held_leben + grund.bollwerk_leben
 		var heilung: float = grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung
@@ -2008,7 +2092,7 @@ func _teste_talente_ohne_geltung() -> void:
 	werte = _werte()
 	werte.probe_talente = {"hoellenmacht": 1}
 	einsatz = await _neuer_einsatz(null, null, werte)
-	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF
+	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.FREI
 			and is_equal_approx(einsatz.held.glut, grund.glut_max + grund.hoellenmacht_glut) and einsatz.held.glut > grund.glut_max
 			and einsatz.welt.held.talente["hoellenmacht"] == 0,
 			"Ohne übergebene Welt gilt der Probestand der Talente (Glut %.0f)" % einsatz.held.glut)
@@ -2166,7 +2250,7 @@ func _teste_feuerlanze_im_einsatz() -> void:
 	var werte: KampfWerte = _werte()
 	werte.glut_je_sekunde = 0.0
 	_meldungen.leere()
-	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var held: Held = einsatz.held
 	pruefe(gewaehlt and welt.held.talente["hoellenmacht"] == 5 and einsatz.fehler.is_empty() and werte.feuerlanze_frei
 			and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Feuerlanze" and einsatz._faehigkeit_texte.size() == 1
@@ -2231,7 +2315,7 @@ func _teste_ausruestung_im_einsatz() -> void:
 			and welt.held.plaetze["waffe"] == waffe, "Die Welt legt Rüstung und Waffe an")
 	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
 	var leben: float = grund.held_leben + 3.0 * grund.zaehigkeit_leben_je_punkt
-	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF and is_equal_approx(einsatz.held.leben, leben)
+	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.FREI and is_equal_approx(einsatz.held.leben, leben)
 			and leben > grund.held_leben, "Mit der angelegten Rüstung beginnt der Held mit so viel mehr Leben, wie Bonus und Wirkung je Punkt ergeben (%.0f)"
 			% einsatz.held.leben)
 	pruefe(is_equal_approx(einsatz.werte.schlag_schaden[0], grund.schlag_schaden[0] * (1.0 + 3.0 * grund.staerke_schaden_je_punkt))

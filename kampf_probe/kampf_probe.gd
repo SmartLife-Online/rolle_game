@@ -195,7 +195,7 @@ func _process(delta: float) -> void:
 		neu_starten()
 		return
 	if Input.is_action_just_pressed("beenden"):
-		get_tree().quit()
+		_beenden()
 		return
 	if not _spiel_laeuft():
 		return
@@ -235,6 +235,11 @@ func nachbarn(x: float) -> Array[Gegner]:
 func nach_bewegung(von: float, bis: float) -> void:
 	if _streifen_gueltig and floori(von / _streifenbreite) != floori(bis / _streifenbreite):
 		_streifen_gueltig = false
+
+
+## Esc in der Probe. Ein Einsatz fragt vorher nach.
+func _beenden() -> void:
+	get_tree().quit()
 
 
 ## Läuft der Spielablauf samt Spielzeit weiter?

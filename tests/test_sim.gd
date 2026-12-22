@@ -108,6 +108,7 @@ func _lauf() -> void:
 	_teste_kern_offener_tag()
 	_teste_kern_verteidigung()
 	_teste_kern_laden()
+	_teste_stockwerke()
 	_teste_kern_abbruch()
 	_teste_kern_tod_in_der_hoelle()
 	_teste_kern_aufruf()
@@ -5449,6 +5450,44 @@ func _teste_kern_laden() -> void:
 			gilt = gilt and _abdruck(geladen) == _abdruck(welt) and geladen.bericht == welt.bericht
 		pruefe(gilt and welt.tag == 8, "Kern: Danach entwickelt sich die geladene Welt wie die ohne Laden (%s, %s)" % fall)
 	_entferne(pfad)
+
+
+func _teste_stockwerke() -> void:
+	var welt: Welt = _kernwelt()
+	var pfad: String = _spielstand_pfad("stockwerke")
+	var option := Option.new("energie", -1, 1)
+	var stand: Hoelle = welt.hoelle.kopie()
+	pruefe(not welt.steige_ab(option, stand).is_empty() and welt.hoelle.stockwerk == 1, "Kein Abstieg vor dem Sieg")
+	stand.waechter_bis = 1
+	pruefe(not welt.steige_ab(option, stand).is_empty(), "Kein Sieg ohne Erreichen des Nordrands")
+	stand.tiefste_reihe = welt.werte.hoelle_reihen - 1
+	var tod := Welt.Ausgang.new("tod")
+	tod.hoelle = stand
+	var gilt: bool = welt.fuehre_aus(option, tod).is_empty()
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(gilt and geladen != null and geladen.hoelle.waechter_bis == 1 and geladen.hoelle.tiefste_reihe == 7,
+			"Auch beim Tod zählt der Sieg und der tiefste Punkt bleibt nach dem Laden erhalten")
+	if geladen != null:
+		for weiter: Welt in [welt, geladen]:
+			weiter.beende_tag()
+			gilt = gilt and weiter.steige_ab(option, weiter.hoelle).is_empty()
+			gilt = gilt and weiter.fuehre_aus(option, Welt.Ausgang.new("erfolg")).is_empty()
+		pruefe(gilt and geladen.hoelle.stockwerk == 2 and geladen.hoelle.tiefste_reihe == 0
+				and _abdruck(geladen) == _abdruck(welt), "Der Abstieg am Folgetag entspricht der durchgehenden Welt")
+	for fall: Array in [["stockwerk", 0], ["stockwerk", 22], ["tiefstes_stockwerk", 2], ["tiefste_reihe", 8],
+			["waechter_bis", -1], ["waechter_bis", 2]]:
+		welt.hoelle = Hoelle.new()
+		welt.hoelle.set(fall[0], fall[1])
+		var gesichert: bool = Spielstand.speichere(welt, pfad).is_empty()
+		var falsch: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+		pruefe(gesichert and falsch.welt == null and falsch.fehler.contains(str(fall[1])),
+				"Ungültiger Höllenstand %s = %s wird abgelehnt" % fall)
+	_entferne(pfad)
+	for feld: String in ["hoelle_spalten", "hoelle_reihen", "stockwerke", "stockwerke_je_tiefe",
+			"stockwerk_faktor", "stockwerk_front_zuwachs"]:
+		var werte := SimWerte.fuer_spiel()
+		var grund: String = werte.setze(feld + "=0")
+		pruefe(grund.contains(feld) and grund.contains("0") and werte.get(feld) > 0, "Ungültiger Wert abgelehnt: " + feld)
 
 
 ## Ein Einsatz, in dem das Spiel endet, zählt genau einmal als Tod ohne Beute. Ungültige

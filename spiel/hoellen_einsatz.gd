@@ -1,25 +1,21 @@
 class_name HoellenEinsatz
 extends Einsatz
-## Der Einsatz „Energie und Erz gewinnen“: die Räume einer Höllentiefe als Karte ohne
-## Ende. Jeder Raum hat mehrere Ausgänge. Sie öffnen sich, sobald der Raum
-## geräumt ist, und der Held läuft frei hindurch: Je nach Weg trifft er andere
-## Gegner und findet andere Beute. Jeder Raum bringt Energie für den Helden.
+## Der Einsatz „Energie und Erz gewinnen“. Sobald alle Gegner besiegt sind,
+## öffnen sich die Tore eines Raums. Jeder Sieg bringt Energie für den Helden.
 ## In manchen liegt ein Fund: Erz für die Basis, ein Gegenstand oder Gefangene
 ## in Ketten, die der Held als Befreite mitnimmt, sehr selten ein Offizier oder
 ## eine Legende in Ketten, je Einsatz höchstens einer und höchstens eine. Was in
 ## einem Raum wartet, sieht der Held erst darin: Schilder und Karte nennen nur
 ## geräumte Räume. Die Gegner eines Raums stehen schon darin, wenn der Held
 ## ihn betritt. Je länger er in der Hölle ist, desto aufmerksamer wird sie:
-## Solange er in einem Raum kämpft, schickt sie Verstärkung nach. Nach hinten
-## werden die Räume immer stärker, bis der Held fällt. In jedem geräumten Raum kann er vorher
-## zurückkehren. Die Rückkehr ist ein Ritual: Der Held hält einen Kreis gegen
+## Solange er in einem gewöhnlichen Raum kämpft, schickt sie Verstärkung nach.
+## In jedem geräumten Raum kann er zurückkehren. Dafür hält er einen Kreis gegen
 ## Wellen, umso länger, je mehr Beute, Funde, Befreite und Geister er trägt. Der Tod ist der
 ## Notrückruf.
 ##
 ## Die Anbindung an die Welt und das Halten des Kreises kommen aus einsatz.gd,
 ## Kampf, Figuren, Raumbau und Anzeige aus der Kampf-Probe. Die Räume würfelt
-## Raumkarte aus einem Seed, alle Werte stehen im Abschnitt „Höllentiefe“ von
-## kampf_werte.gd. Der Einsatz setzt je Raum arena_breite, arena_tiefe und
+## Raumkarte aus dem Weltseed und dem Stockwerk. Der Einsatz setzt je Raum arena_breite, arena_tiefe und
 ## saeulen seiner Werte. Er spielt die Option „energie“ aus
 ## Welt.optionen_held().
 
@@ -27,7 +23,8 @@ extends Einsatz
 ## Der Raum ist geräumt, die Ausgänge sind offen.
 enum Phase { KAMPF, FREI, RITUAL, ENDE }
 
-## So viele Reihen zeigt die Karte im Bild.
+## Obergrenzen des sichtbaren Ausschnitts.
+const KARTEN_SPALTEN: int = 3
 const KARTEN_REIHEN: int = 3
 ## Namen der Plätze und Seltenheiten aus SimWerte für die Meldung eines Gegenstands.
 const PLATZ_TEXTE: Dictionary[String, String] = {
@@ -38,6 +35,12 @@ const SELTENHEIT_TEXTE: Dictionary[String, String] = {
 }
 
 var karte: Raumkarte
+## Nur das eingebettete Spiel hat einen Spielstand.
+var sichere_abstieg: Callable
+var _fortschritt: Hoelle
+var _stockwerk_seit: float = 0.0
+var _umgebung: WorldEnvironment
+var _himmel: DirectionalLight3D
 var phase: Phase = Phase.KAMPF
 ## Platz des Raums auf der Karte, in dem der Held steht: Spalte und Reihe.
 var platz: Vector2i
@@ -116,15 +119,11 @@ func _ready() -> void:
 	_lege_welt_an()
 	if _eigene_welt:
 		option = Option.new("energie", -1, Welt.OHNE_BOT_TIEFE)
-	# Je Welt und Tag eine eigene Karte, die sich nachstellen lässt. Ohne Option
-	# beginnt der Einsatz nicht, und kein Raum entsteht.
-	karte = Raumkarte.new(werte, welt.werte, option.tiefe if option != null else 0, hash([welt.seed_wert, welt.tag]))
 	fehler = _pruefe_auftrag()
 	if fehler.is_empty():
-		platz = karte.start
+		_betrete_stockwerk()
 		gefangene_zu_beginn = welt.befreibare()
 		_offizier_moeglich = welt.werte.geister
-		_uebernimm_masse()
 	super()
 	_baue_haltekreis(werte.ritual_radius)
 	beutezug = Beutezug.new(self)
@@ -155,9 +154,9 @@ func ritual_dauer_jetzt() -> float:
 
 
 ## Wie aufmerksam die Hölle auf den Helden ist: 1 mehr je
-## hoelle_aufmerksamkeit_alle Sekunden im Einsatz. So stark ist jede Verstärkung.
+## hoelle_aufmerksamkeit_alle Sekunden im Stockwerk. So stark ist jede Verstärkung.
 func aufmerksamkeit() -> int:
-	return floori(_spielzeit / werte.hoelle_aufmerksamkeit_alle)
+	return floori((_spielzeit - _stockwerk_seit) / werte.hoelle_aufmerksamkeit_alle)
 
 
 ## Platz und Seltenheit eines geprüften Gegenstands, etwa „Helm, selten“.
@@ -166,6 +165,8 @@ static func gegenstand_text(gegenstand: Dictionary) -> String:
 
 
 func _starte_zufall() -> void:
+	if karte == null:
+		return
 	rng.seed = karte.seed_wert
 	print("Einsatz in der Hölle gestartet, Welt mit Seed %d, Tag %d, Raumkarte mit Seed %d" % [
 			welt.seed_wert, welt.tag + 1, karte.seed_wert])
@@ -176,13 +177,29 @@ func _starte_zufall() -> void:
 func _pruefe_auftrag() -> String:
 	if option != null and option.art != "energie":
 		return "Die Höllentiefe spielt nur den Einsatz „Energie und Erz gewinnen“, nicht %s." % option
-	if werte.hoelle_spalten < 1:
-		return "Die Raumkarte ist leer (KampfWerte.hoelle_spalten = %d)." % werte.hoelle_spalten
+	var grund: String = welt.werte.pruefe_stockwerke()
+	if not grund.is_empty():
+		return grund
+	if welt.hoelle == null:
+		return "Der Zustand der Hölle fehlt."
+	grund = welt.hoelle.pruefe(welt.werte)
+	if not grund.is_empty():
+		return grund
+	for name_wert: String in ["hoelle_grundstaerke", "hoelle_faktor_min", "hoelle_faktor_wichtig", "hoelle_faktor_max"]:
+		var wert: float = werte.get(name_wert)
+		if not is_finite(wert) or wert <= 0.0:
+			return "KampfWerte.%s muss endlich und positiv sein, nicht %s." % [name_wert, wert]
+	if werte.hoelle_faktor_min > werte.hoelle_faktor_wichtig or werte.hoelle_faktor_wichtig > werte.hoelle_faktor_max \
+			or werte.hoelle_grundstaerke * werte.hoelle_faktor_min < 0.5:
+		return "Ungültige Raumstärke %s mit Faktoren %s, %s, %s." % [werte.hoelle_grundstaerke,
+				werte.hoelle_faktor_min, werte.hoelle_faktor_wichtig, werte.hoelle_faktor_max]
+	if werte.hoelle_brecher_staerke < 1:
+		return "Ungültige hoelle_brecher_staerke %d." % werte.hoelle_brecher_staerke
 	if werte.hoelle_hexer_staerke < 1:
 		return "KampfWerte.hoelle_hexer_staerke muss mindestens 1 sein, nicht %d." % werte.hoelle_hexer_staerke
-	var chance: float = werte.hoelle_gegenstand_chance_je_reihe
+	var chance: float = werte.hoelle_gegenstand_chance
 	if not (chance >= 0.0 and chance <= 1.0):
-		return "KampfWerte.hoelle_gegenstand_chance_je_reihe muss zwischen 0 und 1 liegen, nicht %s." % chance
+		return "KampfWerte.hoelle_gegenstand_chance muss zwischen 0 und 1 liegen, nicht %s." % chance
 	var erz_chance: float = werte.hoelle_erz_chance
 	if not (erz_chance >= 0.0 and erz_chance <= 1.0):
 		return "KampfWerte.hoelle_erz_chance muss zwischen 0 und 1 liegen, nicht %s." % erz_chance
@@ -211,12 +228,8 @@ func _pruefe_auftrag() -> String:
 	var angebot: String = _pruefe_angebot()
 	if not angebot.is_empty():
 		return angebot
-	if Gegenstand.guete(welt.werte, option.tiefe, 0) == 0:
-		return "Für die Tiefe %d entsteht kein Gegenstand (SimWerte.gegenstand_…)." % option.tiefe
-	for spalte in werte.hoelle_spalten:
-		var raum: Raumkarte.Raum = karte.raum(Vector2i(spalte, 0))
-		if raum.imps < 1:
-			return "Ein Raum der ersten Reihe hat keinen Imp (Stärke %d aus KampfWerte.hoelle_staerke_…)." % raum.staerke
+	if Gegenstand.guete(welt.werte, _bildtiefe(), 0) == 0:
+		return "Für die Tiefe %d entsteht kein Gegenstand (SimWerte.gegenstand_…)." % _bildtiefe()
 	return ""
 
 
@@ -230,13 +243,17 @@ func _spielablauf(delta: float) -> void:
 			if _warteschlange.is_empty() and gegner.is_empty():
 				_raum_geraeumt()
 				return
-			_verstaerke()
+			if not _raum().am_abstieg:
+				_verstaerke()
 			_lasse_erscheinen(delta)
 		Phase.FREI:
 			if Input.is_action_just_pressed("rueckkehr"):
 				_beginne_ritual()
 				return
 			var raum: Raumkarte.Raum = _raum()
+			if raum.am_abstieg and _durchschritten(Seite.HINTEN):
+				_steige_ab()
+				return
 			for seite: int in raum.nachbarn:
 				if _durchschritten(seite):
 					geraeusche.akzent("schwelle")
@@ -258,6 +275,40 @@ func _spielablauf(delta: float) -> void:
 					return
 		Phase.RITUAL:
 			_ritual(delta)
+
+
+func _betrete_stockwerk() -> void:
+	_fortschritt = welt.hoelle.kopie()
+	var nummer: int = _fortschritt.stockwerk
+	karte = Raumkarte.new(werte, welt.werte, nummer, welt.seed_wert, _fortschritt.waechter_bis == nummer)
+	platz = karte.start
+	_stockwerk_seit = _spielzeit
+	_planvorrat = null
+	_uebernimm_masse()
+
+
+func _steige_ab() -> void:
+	var vorher: Hoelle = welt.hoelle
+	var grund: String = welt.steige_ab(option, _fortschritt)
+	if grund.is_empty() and sichere_abstieg.is_valid() and not sichere_abstieg.call(option):
+		welt.hoelle = vorher
+		grund = "Speichern fehlgeschlagen. Abstieg erneut versuchen."
+	if not grund.is_empty():
+		_stelle_held(Seite.HINTEN)
+		push_error(grund)
+		zeige_meldung(grund, 5.0)
+		return
+	_beende_raumhinweis()
+	beutezug.raumwechsel()
+	if kulisse != null:
+		_raumwechsel.beginne()
+	_betrete_stockwerk()
+	if welt.werte.bildtiefe(vorher.stockwerk) != _bildtiefe():
+		_setze_licht(Tiefenlicht.der_tiefe(_bildtiefe()))
+	hud.karte.neues_stockwerk()
+	baue_raum_neu()
+	_stelle_held(Seite.VORN)
+	_beginne_raum()
 
 
 func _raum() -> Raumkarte.Raum:
@@ -294,8 +345,16 @@ func _stelle_held(seite: int) -> void:
 	_kamera_ziel = held.position + _kamera_versatz
 
 
+func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Gegner:
+	var einer: Gegner = super(art, ort, sofort)
+	var waechter: bool = phase == Phase.KAMPF and _raum().am_abstieg
+	einer.skaliere(welt.werte.massstab(karte.stockwerk + (1 if waechter else 0)))
+	return einer
+
+
 func _beginne_raum() -> void:
 	var raum: Raumkarte.Raum = _raum()
+	_fortschritt.tiefste_reihe = maxi(_fortschritt.tiefste_reihe, platz.y)
 	_befreiungen.clear()
 	if raum.geraeumt:
 		_stelle_fesseln(raum)
@@ -328,7 +387,8 @@ func _beginne_raum() -> void:
 func _teile_gefangene_zu(raum: Raumkarte.Raum) -> void:
 	if not raum.gefangenen_fund or raum.gefangene > 0:
 		return
-	var gruppe: int = maxi(1, roundi(werte.hoelle_gefangene_anteil * gefangene_zu_beginn))
+	var gruppe: int = maxi(1, roundi(werte.hoelle_gefangene_anteil * gefangene_zu_beginn
+			* welt.werte.front_massstab(karte.stockwerk)))
 	raum.gefangene = mini(gruppe, gefangene_zu_beginn - _vergeben)
 	_vergeben += raum.gefangene
 	if raum.gefangene < 1:
@@ -549,6 +609,8 @@ func _gegner_besiegt(einer: Gegner) -> void:
 
 func _raum_geraeumt() -> void:
 	var raum: Raumkarte.Raum = _raum()
+	if raum.am_abstieg:
+		_fortschritt.waechter_bis = karte.stockwerk
 	raum.geraeumt = true
 	geraeumt += 1
 	energie += raum.energie
@@ -757,6 +819,7 @@ func _schliesse_ab(art: String) -> void:
 	phase = Phase.ENDE
 	_beende_halten()
 	ausgang = Welt.Ausgang.new(art, energie, erz, funde, befreite, offiziere, legende)
+	ausgang.hoelle = _fortschritt
 	var rucksack_vorher: int = welt.held.rucksack.size()
 	var zurueck: String = "Die Beute bleibt in der Hölle." if funde.is_empty() else "Beute und Funde bleiben in der Hölle."
 	fehler = welt.fuehre_aus(option, ausgang)
@@ -819,6 +882,8 @@ func _schliesse_ab(art: String) -> void:
 
 
 func _gegner_text(imps: int, brecher: int, hexer: int, glutwaechter: int = 0) -> String:
+	if imps == 0 and glutwaechter == 1:
+		return "1 Glutwächter"
 	var text: String = "1 Imp" if imps == 1 else "%d Imps" % imps
 	if brecher > 0:
 		text += ", %d Brecher" % brecher
@@ -896,26 +961,35 @@ func _baue_umgebung() -> void:
 	if _tiefenlicht == null:
 		super()
 		return
-	var welt_umgebung := WorldEnvironment.new()
-	welt_umgebung.environment = _tiefenlicht.umgebung
-	add_child(welt_umgebung)
-	var himmel := DirectionalLight3D.new()
-	himmel.light_color = _tiefenlicht.himmel_farbe
-	himmel.light_energy = _tiefenlicht.himmel_staerke
-	himmel.shadow_enabled = true
-	himmel.directional_shadow_max_distance = 44.0
+	_umgebung = WorldEnvironment.new()
+	_himmel = DirectionalLight3D.new()
+	_setze_licht(_tiefenlicht)
+	add_child(_umgebung)
+	_himmel.shadow_enabled = true
+	_himmel.directional_shadow_max_distance = 44.0
 	# Im Schatten bleiben Platten und Figuren zu erkennen.
-	himmel.shadow_opacity = 0.62
-	himmel.shadow_blur = 1.8
-	himmel.rotation_degrees = Vector3(-60.0, 28.0, 0.0)
-	add_child(himmel)
+	_himmel.shadow_opacity = 0.62
+	_himmel.shadow_blur = 1.8
+	_himmel.rotation_degrees = Vector3(-60.0, 28.0, 0.0)
+	add_child(_himmel)
 	_raumwechsel = Raumwechsel.new()
 	add_child(_raumwechsel)
 
 
+## Fehlt das Licht jetzt oder fehlte es beim Start, bleibt die Umgebung, wie sie
+## ist. Den Pfad hat Tiefenlicht.der_tiefe() schon gemeldet.
+func _setze_licht(licht: Tiefenlicht) -> void:
+	if licht == null or _umgebung == null:
+		return
+	_tiefenlicht = licht
+	_umgebung.environment = licht.umgebung
+	_himmel.light_color = licht.himmel_farbe
+	_himmel.light_energy = licht.himmel_staerke
+
+
 ## Die Tiefe, deren Licht die Räume zeigen.
 func _bildtiefe() -> int:
-	return option.tiefe if option != null else Welt.OHNE_BOT_TIEFE
+	return welt.werte.bildtiefe(welt.hoelle.stockwerk) if fehler.is_empty() else Welt.OHNE_BOT_TIEFE
 
 
 func _baue_raum() -> void:
@@ -954,7 +1028,7 @@ func _baue_ansicht(koerper: StaticBody3D, groesse: Vector3, material: Material, 
 ## Wandstücke, dazwischen ein Tor und darüber ein Schild, das einen geräumten
 ## Raum dahinter nennt. Das Tor ist zu, bis der Raum freigegeben wird.
 func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material) -> void:
-	if not fehler.is_empty() or not _raum().nachbarn.has(seite):
+	if not fehler.is_empty() or not _raum().hat_tor(seite):
 		super(seite, ort, groesse, material)
 		return
 	var laengs: Vector3 = Vector3.RIGHT if seite == Seite.HINTEN or seite == Seite.VORN else Vector3.BACK
@@ -966,7 +1040,10 @@ func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material
 	tore[seite] = _baue_block(ort, groesse - laengs * (laenge - werte.hoelle_ausgang_breite),
 			leuchtmaterial(Color(0.5, 0.06, 0.03), 0.5), "")
 	var schild := Label3D.new()
-	schild.text = _raum_text(karte.raum(_raum().nachbarn[seite]))
+	if _raum().am_abstieg and seite == Seite.HINTEN:
+		schild.text = "Abstieg %d" % (karte.stockwerk + 1)
+	else:
+		schild.text = _raum_text(karte.raum(_raum().nachbarn[seite]))
 	schild.font = HoellenHud.THEMA.default_font
 	schild.font_size = 40
 	schild.outline_size = 10
@@ -1002,13 +1079,17 @@ func _baue_anzeige() -> void:
 		_karten_felder = hud.karte.felder
 
 
-## Der Raum, den ein Feld der Karte jetzt zeigt. Die Karte wandert mit dem
-## Helden: Seine Reihe steht in der Mitte, die vorderste nie höher als unten.
+func kartengroesse() -> Vector2i:
+	return Vector2i(mini(KARTEN_SPALTEN, welt.werte.hoelle_spalten), mini(KARTEN_REIHEN, welt.werte.hoelle_reihen))
+
+
+## Der Ausschnitt folgt dem Helden bis zum Rand des Stockwerks.
 func karten_raum(feld: int) -> Raumkarte.Raum:
+	var groesse: Vector2i = kartengroesse()
+	var links: int = clampi(platz.x - 1, 0, welt.werte.hoelle_spalten - groesse.x)
+	var unten: int = clampi(platz.y - 1, 0, welt.werte.hoelle_reihen - groesse.y)
 	@warning_ignore("integer_division")
-	var zeile: int = feld / werte.hoelle_spalten
-	var unterste: int = maxi(0, platz.y - 1)
-	return karte.raum(Vector2i(feld % werte.hoelle_spalten, unterste + KARTEN_REIHEN - 1 - zeile))
+	return karte.raum(Vector2i(links + feld % groesse.x, unten + groesse.y - 1 - feld / groesse.x))
 
 
 ## Die Karte zeigt die Lage der Räume, nicht ihren Inhalt: die geräumten, die
@@ -1032,4 +1113,5 @@ func _aktualisiere_karte() -> void:
 		if raum.geraeumt or beim_helden:
 			dahinter.assign(raum.nachbarn.values())
 		hud.karte.setze(i, raum.platz, _raum_text(raum), zustand, dahinter)
-	hud.karte.setze_held(platz, karten_raum(0).platz.y)
+	hud.karte.setze_held(platz, karte.stockwerk, karte.abstieg)
+	hud.halte_kampf_frei(0.0)

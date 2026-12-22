@@ -18,6 +18,7 @@ const FARBEN: Array[Color] = [Color(0.62, 0.58, 0.56), Color(1.0, 0.86, 0.62), C
 
 var felder: Array[Label] = []
 var gitter := GridContainer.new()
+var _ziel := Label.new()
 
 var _spalten: int
 var _reihen: int
@@ -28,7 +29,7 @@ var _grund: Array[ColorRect] = []
 var _abgang: Array[ColorRect] = []
 var _wege := Control.new()
 var _marke := Control.new()
-var _oben: int = -1
+var _ecke := Vector2i(-1, -1)
 var _held := Vector2i(-1, -1)
 var _plaetze: Array[Vector2i] = []
 var _bekannt: Dictionary[Vector2i, int] = {}
@@ -37,7 +38,7 @@ var _texte: Dictionary[Vector2i, String] = {}
 var _frisch: Dictionary[Vector2i, float] = {}
 var _nachbarn: Dictionary[Vector2i, Array] = {}
 var _lauf: float = 1.0
-var _band_von: float = 0.0
+var _band_von := Vector2.ZERO
 var _uhr: float = 0.0
 
 
@@ -47,12 +48,20 @@ func _init(spalten: int, reihen: int) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var innen := Vector2(spalten, reihen) * SCHRITT - Vector2.ONE * ABSTAND
 	size = innen + Vector2.ONE * RAND * 2.0
+	size.y += 31.0
+	size.x = maxf(size.x, 260.0)
 	var platte := Platte.new(0.12, 0.88)
 	platte.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(platte)
+	_ziel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ziel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ziel.add_theme_font_size_override("font_size", 16)
+	_ziel.position = Vector2(0, innen.y + RAND + 12.0)
+	_ziel.size.x = size.x
+	add_child(_ziel)
 	_ausschnitt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ausschnitt.clip_contents = true
-	_ausschnitt.position = Vector2.ONE * (RAND - 7.0)
+	_ausschnitt.position = Vector2((size.x - innen.x) * 0.5, RAND) - Vector2.ONE * 7.0
 	_ausschnitt.size = innen + Vector2.ONE * 14.0
 	add_child(_ausschnitt)
 	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -79,7 +88,7 @@ func _init(spalten: int, reihen: int) -> void:
 		felder.append(feld)
 		_grund.append(grund)
 		_plaetze.append(Vector2i(-1, -1))
-	for i in spalten:
+	for i in maxi(spalten, reihen):
 		var grund: ColorRect = _neuer_grund()
 		grund.size = FELD
 		grund.show_behind_parent = false
@@ -128,11 +137,18 @@ func setze(nr: int, platz: Vector2i, text: String, zustand: Zustand, nachbarn: A
 	_nachbarn[platz] = nachbarn
 
 
-## Nach allen Feldern: der Raum des Helden und die oberste gezeigte Reihe.
-func setze_held(held: Vector2i, oben: int) -> void:
+## Der linke obere Platz bestimmt den Ausschnitt, auch beim seitlichen Wechsel.
+func setze_held(held: Vector2i, stockwerk: int, abstieg: Vector2i) -> void:
+	_ziel.text = "Stockwerk %d" % stockwerk
+	if abstieg.x >= 0:
+		var weg: Vector2i = abstieg - held
+		_ziel.text += " · Abstieg"
+		if weg.y > 0:
+			_ziel.text += " %d N" % weg.y
+		if weg.x != 0:
+			_ziel.text += " %d %s" % [absi(weg.x), "O" if weg.x > 0 else "W"]
 	for i in felder.size():
-		@warning_ignore("integer_division")
-		var platz := Vector2i(i % _spalten, oben - i / _spalten)
+		var platz: Vector2i = _plaetze[i]
 		var rahmen := StyleBoxFlat.new()
 		rahmen.bg_color = Color.TRANSPARENT
 		if platz == held:
@@ -143,16 +159,25 @@ func setze_held(held: Vector2i, oben: int) -> void:
 			rahmen.set_expand_margin_all(2.0)
 		felder[i].add_theme_stylebox_override("normal", rahmen)
 	if _held != held:
-		var erster: bool = _oben < 0
-		_lauf = 1.0 if erster else 0.0
-		var reihen: int = 0 if erster else oben - _oben
-		_band_von = -reihen * SCHRITT.y
-		_marke.position = _ort(held, oben)
-		_zeige_abgang(reihen, oben)
+		var ecke: Vector2i = _plaetze[0]
+		var schritt: Vector2i = Vector2i.ZERO if _ecke.x < 0 else ecke - _ecke
+		_lauf = 1.0 if _ecke.x < 0 else 0.0
+		_ecke = ecke
+		_band_von = Vector2(schritt.x, -schritt.y) * SCHRITT
+		_marke.position = _ort(held)
+		_zeige_abgang(schritt)
 		_held = held
-		_oben = oben
 	_wege.queue_redraw()
 	_bewege()
+
+
+func neues_stockwerk() -> void:
+	_ecke = Vector2i(-1, -1)
+	_held = _ecke
+	_bekannt.clear()
+	_texte.clear()
+	_nachbarn.clear()
+	_frisch.clear()
 
 
 func aktualisiere(echt: float) -> void:
@@ -177,7 +202,7 @@ func _leuchten(platz: Vector2i) -> float:
 
 func _bewege() -> void:
 	var t: float = smoothstep(0.0, 1.0, _lauf)
-	_band.position.y = 7.0 + _band_von * (1.0 - t)
+	_band.position = Vector2.ONE * 7.0 + _band_von * (1.0 - t)
 	_marke.queue_redraw()
 	if _lauf >= 1.0:
 		for grund: ColorRect in _abgang:
@@ -191,33 +216,37 @@ func _faerbe(grund: ColorRect, platz: Vector2i, zustand: int) -> void:
 	stoff.set_shader_parameter("frisch", _leuchten(platz))
 
 
-func _zeige_abgang(reihen: int, oben: int) -> void:
-	for spalte in _spalten:
-		var reihe: int = oben - _reihen if reihen > 0 else oben + 1
-		var platz := Vector2i(spalte, reihe)
-		_abgang[spalte].visible = reihen != 0 and _bekannt.has(platz)
-		_abgang[spalte].position = _ort(platz, oben) - FELD * 0.5
+func _zeige_abgang(schritt: Vector2i) -> void:
+	for i in _abgang.size():
+		var platz: Vector2i = _ecke
+		if schritt.x != 0:
+			platz += Vector2i(-1 if schritt.x > 0 else _spalten, -i)
+		else:
+			platz += Vector2i(i, -_reihen if schritt.y > 0 else 1)
+		var grund: ColorRect = _abgang[i]
+		grund.visible = schritt != Vector2i.ZERO and _bekannt.has(platz)
+		grund.position = _ort(platz) - FELD * 0.5
 		var zustand: int = _bekannt.get(platz, Zustand.UNBEKANNT)
-		_faerbe(_abgang[spalte], platz, zustand)
-		var schild := _abgang[spalte].get_child(0) as Label
+		_faerbe(grund, platz, zustand)
+		var schild := grund.get_child(0) as Label
 		schild.text = _texte.get(platz, "")
 		schild.add_theme_color_override("font_color", FARBEN[zustand])
 
 
 ## Mitte eines Raums auf dem Band.
-func _ort(platz: Vector2i, oben: int) -> Vector2:
-	return Vector2(platz.x, oben - platz.y) * SCHRITT + FELD * 0.5
+func _ort(platz: Vector2i) -> Vector2:
+	return Vector2(platz.x - _ecke.x, _ecke.y - platz.y) * SCHRITT + FELD * 0.5
 
 
 ## Durchgänge aus den Räumen, die der Held kennt.
 func _zeichne_wege() -> void:
 	_wege.draw_set_transform(-_wege.position)
 	for platz: Vector2i in _nachbarn:
-		if absi(platz.y - _oben) > _reihen + 1:
+		if absi(platz.y - _ecke.y) > _reihen + 1 or absi(platz.x - _ecke.x) > _spalten + 1:
 			continue
 		for nachbar: Vector2i in _nachbarn[platz]:
-			var a: Vector2 = _ort(platz, _oben)
-			var b: Vector2 = _ort(nachbar, _oben)
+			var a: Vector2 = _ort(platz)
+			var b: Vector2 = _ort(nachbar)
 			_wege.draw_line(a, b, Color(0.02, 0.012, 0.012), 15.0)
 			_wege.draw_line(a, b, Color(0.72, 0.47, 0.22), 9.0)
 			_wege.draw_line(a, b, Color(0.98, 0.74, 0.4), 3.0)

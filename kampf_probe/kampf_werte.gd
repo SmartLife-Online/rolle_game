@@ -454,9 +454,6 @@ var raum_teil_masse: Dictionary[String, Vector3] = {
 # Für den Einsatz „Energie und Erz gewinnen“ (spiel/hoellen_einsatz.gd). Er setzt
 # arena_breite, arena_tiefe und saeulen je Raum aus spiel/raumkarte.gd.
 
-## So viele Räume liegen nebeneinander. Nach hinten folgen Reihen ohne Ende.
-## Benachbarte Räume verbindet ein Ausgang. Der Held beginnt vorn in der Mitte.
-var hoelle_spalten: int = 3
 ## Kleinstes und größtes Maß eines Raums. Der Seed wählt dazwischen, in
 ## Schritten von 2 m.
 var hoelle_raum_breite := Vector2(20.0, 28.0)
@@ -468,21 +465,16 @@ var hoelle_saeulenpaare := Vector2i(1, 3)
 var hoelle_durchgang: float = 2.5
 ## Breite eines Ausgangs in der Mitte seiner Wand.
 var hoelle_ausgang_breite: float = 3.0
-## Stärke der Gegner eines Raums: Ein Imp zählt 1, ein Brecher
-## hoelle_brecher_staerke, ein Hexer hoelle_hexer_staerke. Die vorderste Reihe
-## hat hoelle_staerke_erste_reihe, jede Reihe dahinter hoelle_staerke_je_reihe
-## mehr, ohne Grenze: Irgendwann fällt jeder Held. Der Seed legt je Raum bis zu
-## hoelle_staerke_streuung drauf und teilt die Stärke auf die Arten auf
-## (Raumkarte.teile_auf()): Je Brecher bleibt mindestens ein Imp, je Hexer
-## bleiben mindestens zwei weitere. Räume der vordersten Reihe haben keine Hexer.
-var hoelle_staerke_erste_reihe: int = 2
-var hoelle_staerke_je_reihe: int = 2
-var hoelle_staerke_streuung: int = 1
+## Stärke in Einheiten des ersten Stockwerks. Zwei Brecher entsprechen einem Wächter.
+var hoelle_grundstaerke: float = 6.0
+var hoelle_faktor_min: float = 0.5
+var hoelle_faktor_wichtig: float = 1.0
+var hoelle_faktor_max: float = 1.5
 var hoelle_brecher_staerke: int = 3
 var hoelle_hexer_staerke: int = 2
 ## Die Gegner eines Raums stehen schon darin, wenn der Held ihn betritt. Dazu
 ## kommt Verstärkung: Die Hölle wird auf den Helden aufmerksam, je
-## hoelle_aufmerksamkeit_alle Sekunden im Einsatz um 1. Solange in einem Raum
+## hoelle_aufmerksamkeit_alle Sekunden im Stockwerk um 1. Solange in einem gewöhnlichen Raum
 ## gekämpft wird, erscheinen alle hoelle_verstaerkung_abstand Sekunden Gegner
 ## mit der Stärke der Aufmerksamkeit dazu. Sie bringen keine Beute. Wer einen
 ## Raum schneller räumt, sieht keine.
@@ -491,19 +483,14 @@ var hoelle_verstaerkung_abstand: float = 15.0
 ## Energie für den Helden, die jeder geräumte Raum bringt, je Stärke seiner Gegner.
 var hoelle_energie_je_staerke: float = 0.125
 ## Erz für die Basis ist ein Fund: Mit dieser Chance liegt es in einem Raum,
-## dann hoelle_erz_je_staerke je Stärke seiner Gegner. Im Mittel bringt ein
-## Raum damit so viel Erz wie Energie. Energie und Erz der ersten drei Reihen
-## ergeben im Mittel zusammen etwa 10, die höchste Beute der Tiefe 1 im
-## Zahlenmodell (beute und beute_streuung in sim_werte.gd).
+## dann hoelle_erz_je_staerke je Stärke seiner Gegner. Im ersten Stockwerk bringt
+## ein gewöhnlicher Raum im Mittel so viel Erz wie Energie.
 var hoelle_erz_chance: float = 0.25
 var hoelle_erz_je_staerke: float = 0.5
 ## Gefangene in Ketten sind ein Fund: Mit dieser Chance liegt eine Gruppe in
 ## einem Raum. Betritt der Held ihn, umfasst sie diesen Anteil der Gefangenen
 ## zu Einsatzbeginn, gerundet und mindestens einen Menschen, höchstens die noch
-## nicht vergebenen. Je Einheit Beute befreien die ersten drei Reihen damit
-## etwa so viele Menschen wie ein erfolgreicher Einsatz der Tiefe 1 im Zahlenmodell
-## (befreiung_anteil und beute in sim_werte.gd). Die Karte würfelt den Fund,
-## die Größe der Gruppe legt der Einsatz fest (spiel/hoellen_einsatz.gd).
+## nicht vergebenen. Erz und Gruppengröße wachsen mit SimWerte.front_massstab().
 var hoelle_gefangene_chance: float = 0.25
 var hoelle_gefangene_anteil: float = 0.12
 ## Eine Figur für die ganze Gruppe. Die Szene enthält Ketten, Pfeiler und
@@ -528,12 +515,8 @@ var hoelle_legenden_chance: float = 0.0015
 ## Ein leerer Pfad lässt die Grundform mit leuchtender Klinge.
 var hoelle_legende_figur: String = "res://assets/figuren/alvar_tripo/alvar.scn"
 var hoelle_heilung_nach_raum: float = 15.0
-## Chance eines Raums auf einen Gegenstand: in Reihe 0 diese, in jeder Reihe
-## dahinter diese mehr, höchstens 1. Die Räume der ersten drei Reihen bringen
-## damit je Einheit Beute etwa so viele Gegenstände wie ein erfolgreicher
-## Einsatz der Tiefe 1 im Zahlenmodell (gegenstand_chance und beute in
-## sim_werte.gd: 0,3 Gegenstände zu 8 Beute).
-var hoelle_gegenstand_chance_je_reihe: float = 0.02
+## Chance je gewöhnlichem Raum, unabhängig von der Reihe.
+var hoelle_gegenstand_chance: float = 0.08
 
 ## Rückkehr-Ritual: Der Held hält den Kreis in der Raummitte gegen Wellen. Die
 ## Zeit läuft nur, solange er im Kreis steht.

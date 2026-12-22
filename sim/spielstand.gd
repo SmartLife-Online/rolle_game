@@ -12,10 +12,12 @@ extends RefCounted
 ## Vor der nächsten Sicherung wird sie zuerst zum Hauptstand.
 ##
 ## Läuft beim Sichern ein Einsatz, steht er im Spielstand. Gesichert ist dann
-## die Welt vor dem Einsatz. Beim Laden wird der Einsatz als Tod ohne getragene
-## Beute gemeldet. Die Welt verarbeitet ihn nach ihren Regeln (Konzept 7).
+## die Welt vor dem Einsatz samt den Abstiegen, die schon gelten. Beim Laden wird
+## der Einsatz als Tod ohne getragene Beute gemeldet. Die Welt verarbeitet ihn
+## nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 21
+const VERSION: int = 22
+const FELDER_HOELLE: Array[String] = ["stockwerk", "tiefstes_stockwerk", "tiefste_reihe", "waechter_bis"]
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
 const PFAD: String = "user://welt.spielstand"
@@ -54,6 +56,7 @@ const NICHT_GESICHERT: Dictionary[String, String] = {
 	"Welt.fuerst": "Eigener Teil des Spielstands.",
 	"Welt.kirche": "Eigener Teil des Spielstands.",
 	"Welt.held": "Eigener Teil des Spielstands.",
+	"Welt.hoelle": "Eigener Teil des Spielstands im Kern.",
 	"Welt.spieler": "Gesichert werden Strategie und Frontvariante, leer ohne Bot.",
 	"Welt._einsatz_abgebrochen": "Gilt nur während Welt.fuehre_aus().",
 	"Welt._verschleppt_je_ort": "Gilt nur während Welt.tag_vergeht(), danach steht es im Bericht.",
@@ -121,8 +124,9 @@ class Geladen:
 	var abbruch_als_tod: bool = false
 
 
-## Sichert die Welt. Läuft ein Einsatz, ist die Welt noch die vor dem Einsatz,
-## und `einsatz` nennt ihn. Liefert einen leeren Text oder den Fehler mit Pfad.
+## Sichert die Welt. Läuft ein Einsatz, ist sie noch die vor dem Einsatz samt den
+## Abstiegen, die schon gelten, und `einsatz` nennt ihn. Liefert einen leeren
+## Text oder den Fehler mit Pfad.
 ## Optionale Messdaten in `spielzeiten` werden ungeprüft mitgesichert.
 ## Bei `einsatz_laeuft_bereits` bleibt der Einsatz in der Nebendatei erhalten,
 ## wenn die Übernahme als Hauptstand scheitert.
@@ -272,6 +276,8 @@ static func _daten(welt: Welt, einsatz: Option) -> Dictionary:
 	front["stellungen"] = stellungen
 	front["tuerme"] = tuerme
 	var teil_welt: Dictionary = _felder(welt, FELDER_WELT)
+	if welt.werte.kern:
+		teil_welt["hoelle"] = _felder(welt.hoelle, FELDER_HOELLE)
 	teil_welt["profil"] = welt.profil.name
 	teil_welt["strategie"] = welt.spieler.strategie if welt.spieler != null else Welt.OHNE_BOT
 	teil_welt["frontvariante"] = welt.spieler.frontvariante if welt.spieler != null else Welt.OHNE_BOT
@@ -323,12 +329,21 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 	leser.pruefe(abschnitte.size() == werte.abschnitte, "%d Abschnitte statt %d." % [abschnitte.size(), werte.abschnitte])
 	leser.pruefe(werte.pruefe_gefangene().is_empty(), werte.pruefe_gefangene())
 	leser.pruefe(werte.pruefe_gesinnung().is_empty(), werte.pruefe_gesinnung())
+	if werte.kern:
+		var grund: String = werte.pruefe_stockwerke()
+		leser.pruefe(grund.is_empty(), grund)
+	else:
+		leser.pruefe(not teil_welt.has("hoelle"), "Stockwerke ohne die Regeln des Kerns.")
 	if not leser.fehler.is_empty():
 		return null
 	var welt := Welt.new(werte, seed_wert, profil, strategie, stufe, frontvariante)
 	welt.fuerst = Fuerst.new(welt.rng, werte, fuerst)
 	welt.kirche = Kirche.new(welt.rng, werte, kirche)
 	leser.uebernimm(welt, teil_welt, FELDER_WELT, "welt")
+	if werte.kern:
+		leser.uebernimm(welt.hoelle, leser.teil(teil_welt, "hoelle"), FELDER_HOELLE, "hoelle")
+		var grund: String = welt.hoelle.pruefe(werte)
+		leser.pruefe(grund.is_empty(), grund)
 	leser.pruefe(welt.rueckhalt >= 0.0 and welt.rueckhalt <= 100.0 and welt.versorgung >= 0.0,
 			"Ungültiger Rückhalt oder negative Versorgung.")
 	leser.pruefe(welt.erz >= 0.0 and welt.erz_ertrag >= 0.0 and welt.erz_bau >= 0.0

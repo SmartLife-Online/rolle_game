@@ -425,6 +425,14 @@ var max_tage: int = 200
 ## Bot kennt sie nicht. In sim/lauf.gd gilt der Schalter nur für "untaetig".
 var kern: bool = false
 
+var hoelle_spalten: int = 12
+var hoelle_reihen: int = 8
+var stockwerke: int = 21
+var stockwerke_je_tiefe: int = 7
+var stockwerk_faktor: float = 1.5
+## Erz und Gefangene wachsen linear, je Stockwerk um diesen Anteil des Startwerts.
+var stockwerk_front_zuwachs: float = 0.1
+
 # --- Bot ----------------------------------------------------------------
 # Wie der Bot den Spieler spielt. Er bewertet Einsätze in Linienpunkten je
 # Spieltag: wie viel Zustand der Front ein Einsatz voraussichtlich bewahrt,
@@ -480,6 +488,39 @@ static func fuer_spiel() -> SimWerte:
 	var werte := SimWerte.new()
 	werte.kern = true
 	return werte
+
+
+func bildtiefe(stockwerk: int) -> int:
+	@warning_ignore("integer_division")
+	return 1 + (stockwerk - 1) / stockwerke_je_tiefe
+
+
+func massstab(stockwerk: int) -> float:
+	return pow(stockwerk_faktor, stockwerk - 1)
+
+
+func front_massstab(stockwerk: int) -> float:
+	return 1.0 + (stockwerk - 1) * stockwerk_front_zuwachs
+
+
+func pruefe_stockwerke(aenderungen: Dictionary[String, Variant] = {}) -> String:
+	for name_wert: String in ["hoelle_spalten", "hoelle_reihen", "stockwerke", "stockwerke_je_tiefe"]:
+		var zahl: int = aenderungen.get(name_wert, get(name_wert))
+		var minimum: int = 2 if name_wert == "hoelle_reihen" else 1
+		if zahl < minimum or zahl > 2147483647:
+			return "%s muss zwischen %d und 2147483647 liegen, nicht %d." % [name_wert, minimum, zahl]
+	var anzahl: int = aenderungen.get("stockwerke", stockwerke)
+	var je_tiefe: int = aenderungen.get("stockwerke_je_tiefe", stockwerke_je_tiefe)
+	if anzahl > GEGENSTAND_TIEFEN * je_tiefe:
+		return "%d Stockwerke zu je %d pro Tiefe überschreiten die %d Tiefen." % [anzahl, je_tiefe, GEGENSTAND_TIEFEN]
+	var faktor: float = aenderungen.get("stockwerk_faktor", stockwerk_faktor)
+	var ende: float = pow(faktor, anzahl - 1)
+	if not is_finite(faktor) or faktor <= 0.0 or not is_finite(ende) or ende <= 0.0:
+		return "Ungültiger stockwerk_faktor %s für %d Stockwerke." % [faktor, anzahl]
+	var zuwachs: float = aenderungen.get("stockwerk_front_zuwachs", stockwerk_front_zuwachs)
+	if not is_finite(zuwachs) or zuwachs <= 0.0 or not is_finite(zuwachs * anzahl):
+		return "Ungültiger stockwerk_front_zuwachs %s." % zuwachs
+	return ""
 
 
 func _init() -> void:
@@ -610,6 +651,10 @@ func setze(zuweisungen: String) -> String:
 	fehler = pruefe_gesinnung(aenderungen)
 	if not fehler.is_empty():
 		return fehler
+	if aenderungen.get("kern", kern):
+		fehler = pruefe_stockwerke(aenderungen)
+		if not fehler.is_empty():
+			return fehler
 	if aenderungen.get("durchbruch_dauer", durchbruch_dauer) < 1:
 		return "durchbruch_dauer braucht mindestens einen Tag."
 	if aenderungen.get("abschnitte", abschnitte) != LINIEN.size() \

@@ -895,7 +895,7 @@ func _einsatz_text(option: Option) -> String:
 		"verteidigen":
 			return "Abschnitt %d verteidigen (Durchbruch, bis %s Energie)" % [option.ziel + 1, _zahl(welt.werte.verteidigung_energie)]
 		"energie":
-			return "Energie und Erz gewinnen (Hölle, Tiefe %d)" % option.tiefe
+			return "Energie und Erz gewinnen (Hölle, Stockwerk %d)" % welt.hoelle.stockwerk
 	return str(option)
 
 

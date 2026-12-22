@@ -202,7 +202,7 @@ Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der P
 | Teil | Bereich | Stand |
 |---|---|---|
 | 4a | Heldenausbau: Stufen, Attribute, Talente und Ausrüstung | Tickets T32 bis T43 |
-| 4b | Kampfsystem | Umfang offen |
+| 4b | Kampfsystem | Entwurf im [Plan für Teil 4b](plan-teil-4b.md) |
 | 4c | Höllenräume | Konzeptentwurf im [Plan für Teil 4c](plan-teil-4c.md), geprüft, Tickets als Nächstes |
 | 4d | Einheiten, Karte, Befestigungen und Ressourcensystem | Umfang festgelegt, Tickets T44, T45 und T47, weitere folgen |
 | 4e | Inhalte von Version 1 | Entwurf im [Plan für Teil 4e](plan-teil-4e.md), Reihenfolge unten |
@@ -241,9 +241,9 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 
 ### Teile 4b und 4c
 
-Der Umfang ist offen. Vorschläge aus dem Spielkonzept als Ausgangspunkt:
+Beide Teile haben einen eigenen Plan:
 
-- **4b Kampfsystem:** weitere Gegnertypen und Elitegegner (Abschnitt 2), ein Regelkniff je Einsatzart (Abschnitt 4), weitere Zauber über die Talente. Begonnen: der Hexer als erster Fernkampfgegner (T49). Seine Figur, seine Animationen und der Effekt seines Zaubers folgen in T50 bis T52. Aus Teil 4d folgen Figur, Animationen und Kampfverhalten von Flugdämon, Belagerungsdämon und Beschwörer, je Dämon wie T49 bis T52.
+- **4b Kampfsystem:** Talente, feste Begegnungen in den Räumen, Anführer und Wächter mit eigenem Verhalten, die drei neuen Dämonen aus Teil 4d und eine Besonderheit je Ziel. Begonnen mit dem Hexer (T49 bis T52) und dem Glutwächter (T79). Inhalt, Reihenfolge, Abnahme und offene Fragen stehen im [Plan für Teil 4b](plan-teil-4b.md).
 - **4c Höllenräume:** Räume mit eigenen Aufgaben und Belohnungen (Abschnitt 4), die Tiefen 2 und 3 mit eigenem Licht und Nebel (Abschnitt 9). Begonnen: Räume verbergen ihren Inhalt (T46), Verstärkung nach Zeit in der Hölle (T48). Am 18. Dezember 2026 legt der Inhaber Sicht auf die Nachbarräume, Aufklärung, eine zweite Wirkung je Attribut und eine Hölle fest, die je Welt bestehen bleibt und mit jedem Stockwerk und dem Aufenthalt des Helden stärker wird. In ihrer letzten Tiefe wartet der Fürst, Siegel in den Stockwerken schwächen ihn, und die Ziele der Front liegen im Stockwerk des Helden. Die Tiefe kostet keinen Eintritt, sie regelt sich über den Ertrag, und tief unten geht der Held seltener hinunter. Seit dem 19. Dezember 2026 kommt er gegen Tage in Stockwerke zurück, die er schon erreicht hat, und der Thron sammelt für jeden Einsatz Kraft, die tief unten nicht jeden Tag reicht. Gegner, Energie und Gegenstände wachsen mit einem Faktor je Stockwerk, was der Front hilft, nur leicht. Ein Tod kostet nur, was der Held trägt. Ein kleiner spielbarer Kern entsteht, bevor das Konzept ganz steht (entschieden am 19. Dezember 2026). Seine Regeln kommen hinter einen Schalter, sodass das Zahlenmodell bis zur Überschlagsrechnung mit den alten rechnet. Version 1 hat drei Tiefen mit je sieben Stockwerken. Nach fünf Prüfungen des Plans stehen die Tickets bereit. Ein großer Schub arbeitet die neun Tickets des Kerns ab, T102 bis T110, dazu Tickets des Inhabers für Assets. Danach spielt der Inhaber eine Welt (T111), und die Überschlagsrechnung folgt (T112). Inhalt und Reihenfolge stehen im [Plan für Teil 4c](plan-teil-4c.md), Werte und Balance folgen deutlich später.
 
 ### Teil 4d: Einheiten, Karte und Befestigungen
@@ -270,11 +270,11 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 2. Die Kirche: Rückhalt, Bitten und Absichten in der Prognose.
 3. Account-Stufe ohne Obergrenze mit den ersten drei Freischaltungen, dazu das Aufgeben, der Rückzug am Durchbruch und das Ende der Welt durch einen Tod in der Menschenwelt (Spielkonzept, Abschnitt 6). Danach kommt die Thronkraft aus Teil 4c ([Plan für Teil 4c](plan-teil-4c.md), Reihenfolge).
 4. Story-Phasen I bis V mit dem Lauschen am Thron, mit vorab geschriebenen Texten.
-5. Weitere Tiefen, Gegnertypen und Elitegegner.
+5. Weitere Tiefen. Gegnertypen und Elitegegner stehen im [Plan für Teil 4b](plan-teil-4b.md).
 6. Prolog in der Hölle, Endkampf um den Thron und Kampf gegen den Fürsten.
 7. Körperveränderungen, die Kameraden neben Alvar (Spielkonzept, Abschnitt 3) und die übrigen Freischaltungen.
 8. Gefangene und Geister kommen mit Teil 4d ([Plan für Teil 4d](plan-teil-4d.md), Pakete 7, 12 und 19).
-9. Rahmen des Spiels: Pause im Einsatz, Hauptmenü, Lautstärke und Auflösung. Die Pause kommt zuerst ([Plan für Teil 4e](plan-teil-4e.md), Paket 11).
+9. Rahmen des Spiels: Hauptmenü, Lautstärke und Auflösung. Die Pause im Einsatz ist gebaut ([Plan für Teil 4e](plan-teil-4e.md), Paket 11).
 
 Die Abnahme von Teil 4e prüft auch, was die Hölle über die Welten bringt: ob der Held mit jeder Welt tiefer kommt und ob sich die Befreiung eines Kameraden auch in späteren Welten besonders anfühlt ([Plan für Teil 4c](plan-teil-4c.md), Abnahme).
 

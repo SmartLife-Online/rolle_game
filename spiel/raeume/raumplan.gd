@@ -50,6 +50,8 @@ func _init(raum: Raumkarte.Raum, karten_seed: int, ausgang_breite: float) -> voi
 	t = raum.tiefe * 0.5
 	saeulen = raum.saeulen.duplicate()
 	ausgaenge = raum.nachbarn.keys()
+	if raum.am_abstieg:
+		ausgaenge.append(KampfProbe.Seite.HINTEN)
 	_ausgang = ausgang_breite
 	for seite: int in Raumkarte.SCHRITT:
 		_mauer(seite)

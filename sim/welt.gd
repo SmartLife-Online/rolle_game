@@ -31,6 +31,8 @@ const LAGEBILD_WERTE: int = LAGEBILD_ROLLEN + 6
 
 ## Ausgang eines gespielten Einsatzes, wie ihn das Spiel meldet.
 class Ausgang:
+	## Fortschritt seit dem letzten Abstieg. Bei einem Abbruch fehlt er.
+	var hoelle: Hoelle
 	## "erfolg", "misserfolg" oder "tod".
 	var art: String
 	## Beute, die der Held bei der Rückkehr oder beim Tod trägt: Energie für ihn
@@ -80,6 +82,7 @@ var front: Front
 var fuerst: Fuerst
 var kirche: Kirche
 var held: SimHeld
+var hoelle: Hoelle
 ## Der Bot, der diese Welt führt. null in einer Welt, die das Spiel von außen führt.
 var spieler: Bot
 ## Erz der Basis, die Währung der Front: bezahlt Befestigung. Die Währung des
@@ -175,6 +178,8 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	assert(sim_werte.profile.has(profil_name), "Unbekanntes Profil: %s" % profil_name)
 	werte = sim_werte
 	seed_wert = welt_seed
+	if werte.kern:
+		hoelle = Hoelle.new()
 	rng.seed = welt_seed
 	stufe = account_stufe
 	profil = werte.profile[profil_name]
@@ -201,6 +206,8 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	var fehler: String = werte.pruefe_gefangene()
 	if fehler.is_empty():
 		fehler = werte.pruefe_gesinnung()
+	if fehler.is_empty() and werte.kern:
+		fehler = werte.pruefe_stockwerke()
 	if not fehler.is_empty():
 		push_error("Die Welt beginnt nicht: %s" % fehler)
 		ende = "werte"
@@ -238,7 +245,7 @@ func optionen_held() -> Array[Option]:
 	if not ende.is_empty() or held.regeneration > 0 or tag_offen:
 		return liste
 	liste.append(Option.new("warten"))
-	var tiefen: int = 3 if spieler != null else OHNE_BOT_TIEFE
+	var tiefen: int = 3 if spieler != null and not werte.kern else OHNE_BOT_TIEFE
 	for abschnitt in front.abschnitte:
 		if abschnitt.gefallen:
 			continue
@@ -266,6 +273,24 @@ func fuehre_aus(option: Option, gespielt: Ausgang = null) -> String:
 	if fehler.is_empty():
 		_einsatz(option, gespielt)
 	return fehler
+
+
+## Nur der Abstieg gilt sofort. Der Einsatz läuft im neuen Stockwerk weiter.
+func steige_ab(option: Option, stand: Hoelle) -> String:
+	if stand == null or option == null or option.art != "energie":
+		return "Der Abstieg braucht einen Hölleneinsatz mit Fortschritt."
+	var zwischenstand := Ausgang.new("erfolg")
+	zwischenstand.hoelle = stand
+	var fehler: String = _pruefe_einsatz(option, zwischenstand)
+	if not fehler.is_empty():
+		return fehler
+	if stand.waechter_bis != stand.stockwerk or stand.stockwerk >= werte.stockwerke:
+		return "Kein offener Abstieg in Stockwerk %d." % stand.stockwerk
+	hoelle = stand.kopie()
+	hoelle.stockwerk += 1
+	hoelle.tiefstes_stockwerk = hoelle.stockwerk
+	hoelle.tiefste_reihe = 0
+	return ""
 
 
 ## Der gemeinsame Abschluss jedes Einsatzes, ob Erfolg, Tod oder Abbruch. Mit den
@@ -1109,6 +1134,15 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 		return "" if spieler != null else "Ohne Bot braucht der Einsatz %s einen gespielten Ausgang." % option
 	if not gespielt.art in AUSGAENGE:
 		return "Unbekannter Ausgang: %s" % gespielt.art
+	if gespielt.hoelle != null:
+		if not werte.kern or option.art != "energie":
+			return "Höllenfortschritt außerhalb eines Hölleneinsatzes."
+		var stand: Hoelle = gespielt.hoelle
+		var grund: String = stand.pruefe(werte)
+		if not grund.is_empty():
+			return grund
+		if stand.stockwerk != hoelle.stockwerk or stand.tiefste_reihe < hoelle.tiefste_reihe or stand.waechter_bis < hoelle.waechter_bis:
+			return "Der Fortschritt passt nicht zu Stockwerk %d." % hoelle.stockwerk
 	if not (_ist_menge(gespielt.energie) and _ist_menge(gespielt.erz)):
 		return "Die Beute eines Ausgangs sind Mengen ab 0, nicht %s Energie und %s Erz." % [gespielt.energie, gespielt.erz]
 	if option.art == "verteidigen" and gespielt.erz > 0.0:
@@ -1242,7 +1276,9 @@ func _verteidigungsenergie(ausgang: String) -> float:
 
 
 func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
-	var tiefe: int = option.tiefe
+	if gespielt != null and gespielt.hoelle != null:
+		hoelle = gespielt.hoelle.kopie()
+	var tiefe: int = werte.bildtiefe(hoelle.stockwerk) if werte.kern else option.tiefe
 	var dauer: int = tiefe
 	if option.art == "portal":
 		dauer = werte.portal_tage

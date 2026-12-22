@@ -12,8 +12,8 @@ extends Node
 ##
 ## Die Welt hat einen einzigen Spielstand (sim/spielstand.gd). Das Spiel sichert
 ## ihn nach jeder Handlung in der Basis, bei Beginn eines Einsatzes und gleich
-## nach dessen Ausgang, noch auf dem Ergebnisbildschirm. Fensterschluss, Esc im
-## Einsatz und das Pausieren der Anwendung sichern auch die letzte Spielzeit.
+## nach dessen Ausgang, noch auf dem Ergebnisbildschirm. Fensterschluss, Beenden
+## aus der Pause und das Anhalten der Anwendung sichern auch die letzte Spielzeit.
 ## Beim regulären Start lädt das Spiel den Stand.
 ## Endet das Spiel in einem Einsatz, verarbeitet die Welt ihn beim Laden. Ein
 ## unlesbarer Spielstand steht mit Pfad im Bild und bleibt erhalten, bis der
@@ -91,8 +91,6 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if einsatz != null and Input.is_action_just_pressed("beenden"):
-		_sichere_spielzeit()
 	if einsatz != null and einsatz.ausgang != null and Input.is_action_just_pressed("weiter"):
 		_zur_basis()
 
@@ -118,7 +116,7 @@ func _notification(was: int) -> void:
 			_sichere_spielzeit()
 
 
-## Vor Fensterschluss, Suspend oder Esc auch die Zeit seit der letzten Handlung sichern.
+## Vor dem Beenden oder Suspend auch die Zeit seit der letzten Handlung sichern.
 func _sichere_spielzeit() -> void:
 	if schirm != null and welt.ende.is_empty() and _speicherfehler.is_empty():
 		_speichere(einsatz.option if einsatz != null and einsatz.ausgang == null else null)
@@ -238,6 +236,8 @@ func _starte_einsatz(option: Option) -> void:
 	var neuer := szene.instantiate() as Einsatz
 	neuer.welt = welt
 	neuer.option = option
+	if neuer is HoellenEinsatz:
+		(neuer as HoellenEinsatz).sichere_abstieg = _speichere
 	if neue_kampf_werte.is_valid():
 		neuer.werte = neue_kampf_werte.call()
 	neuer.beendet.connect(_einsatz_beendet)
@@ -268,7 +268,8 @@ func _einsatz_beendet(ausgang: Welt.Ausgang) -> void:
 		art = "weltende"
 	_zeiten.beende_einsatz(einsatz.option, art)
 	_weiter.text = WEITER_TEXT
-	if not _speichere():
+	einsatz.ungesichert = not _speichere()
+	if einsatz.ungesichert:
 		_weiter.text = "%s\nEingabetaste: zurück zur Basis und erneut sichern" % _speicherfehler
 	_schreibe_weltbericht()
 	if not _csv_fehler.is_empty():

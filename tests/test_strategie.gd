@@ -195,7 +195,7 @@ func _teste_anzeige() -> void:
 			+ "\nReiter kosten beim Start zusätzlich 5,0 Erz.\nJe Tag: Dorf 4,0 · Stadt 8,0 · Gestüt 0,0",
 			"Die Versorgung nennt die Schwelle für den Produktionsstart, die Dauer und den Erzpreis der Reiter")
 	pruefe(_text(schirm, "Kampfbericht") == "Keine neuen Ereignisse seit dem letzten Tag.", "Zu Beginn ist der Kampfbericht leer")
-	pruefe(_einsaetze(schirm) == PackedStringArray(["Energie und Erz gewinnen (Hölle, Tiefe 1)"])
+	pruefe(_einsaetze(schirm) == PackedStringArray(["Energie und Erz gewinnen (Hölle, Stockwerk 1)"])
 			and _text(schirm, "HeldStatus").contains("bereit"), "Ohne Durchbruch steht nur der Einsatz in der Hölle zur Wahl")
 	# Ein sichtbares Heer macht aus der Prognose eine Spanne.
 	var bedroht: Front.Abschnitt = welt.front.abschnitte[1]
@@ -3002,7 +3002,7 @@ func _teste_einsatz_und_regeneration() -> void:
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
 	schirm.aktualisiere()
-	pruefe(_einsaetze(schirm) == PackedStringArray(["Abschnitt 2 verteidigen (Durchbruch, bis 2,0 Energie)", "Energie und Erz gewinnen (Hölle, Tiefe 1)"])
+	pruefe(_einsaetze(schirm) == PackedStringArray(["Abschnitt 2 verteidigen (Durchbruch, bis 2,0 Energie)", "Energie und Erz gewinnen (Hölle, Stockwerk 1)"])
 			and _text(schirm, "Durchbruch1") == "Durchbruch offen noch 5 Tage",
 			"Ein offener Durchbruch steht im Bild und bietet den Verteidigungseinsatz an")
 	var energie_held: float = welt.held.energie

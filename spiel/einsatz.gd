@@ -28,6 +28,8 @@ var ausgang: Welt.Ausgang
 ## Leer, solange alles gilt. Sonst der Grund, aus dem der Einsatz nicht beginnt
 ## oder die Welt seinen Ausgang ablehnt.
 var fehler: String = ""
+## Das Ergebnis steht nicht im Spielstand, weil das Sichern scheiterte. Setzt Spiel.
+var ungesichert: bool = false
 ## Halten gegen Wellen: So viele Sekunden muss der Held den Kreis halten, und
 ## so viele hält er ihn schon.
 var halte_dauer: float = 0.0
@@ -37,6 +39,8 @@ var halte_welle: int = 0
 ## Anteil je Kernrolle nach Zusammenfassen der Ersatzarten.
 ## Leer: Die Wellen kommen ungewichtet.
 var halte_mischung: Dictionary[String, float] = {}
+
+const Pausentafel = preload("res://spiel/hud/pausentafel.gd")
 
 ## So weit darf eine Stückzahl unter einer ganzen Zahl liegen und zählt doch
 ## voll. Fängt die Rechengenauigkeit beim Aufsummieren der Reste ab.
@@ -54,6 +58,29 @@ var _kreis_fuellung: MeshInstance3D
 ## Halten die Shader für Funken und Ziellinie des Hexers. Godot verwirft sie sonst
 ## mit dem letzten Material ihrer Bauart und übersetzt sie beim nächsten neu.
 var _effektstoffe: Array[StandardMaterial3D] = []
+
+
+func _ready() -> void:
+	super()
+	add_child(Pausentafel.new(self))
+
+
+## Esc öffnet die Pause, sie liest die Taste selbst.
+func _beenden() -> void:
+	pass
+
+
+## Was es kostet, das Spiel jetzt zu beenden. Ein laufender Einsatz zählt beim
+## nächsten Laden als Tod ohne Beute (Spielstand).
+func folge_beim_beenden() -> String:
+	if _eigene_welt:
+		return "Dieser Einsatz wird nicht gesichert."
+	if ungesichert:
+		return "Das Ergebnis ist nicht gesichert und geht verloren. Der Einsatz zählt dann als Tod."
+	if ausgang != null:
+		return "Das Ergebnis des Einsatzes ist gesichert."
+	return "Der laufende Einsatz zählt dann als Tod, und %s verloren." % (
+			"seine Energie ist" if option.art == "verteidigen" else "die getragene Beute ist")
 
 
 ## Steht der Held im Kreis?
@@ -197,7 +224,7 @@ func _zahl(wert: float) -> String:
 
 
 func _hilfe_text() -> String:
-	return "%s%s · Esc: beenden" % [HILFE_KAMPF, " · R: neuer Einsatz" if _eigene_welt else ""]
+	return "%s%s · Esc: Pause" % [HILFE_KAMPF, " · R: neuer Einsatz" if _eigene_welt else ""]
 
 
 ## Die Zeile unter der Meldung: der Stand und das Ergebnis des Einsatzes.

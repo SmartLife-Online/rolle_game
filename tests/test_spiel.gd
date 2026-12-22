@@ -28,6 +28,7 @@ func _lauf() -> void:
 	await _teste_heldenbogen_im_spielstand()
 	await _teste_neustart_nach_tod_auf_dem_ergebnis()
 	await _teste_neustart_im_einsatz()
+	await _teste_abstieg()
 	await _teste_zeitsicherung_im_einsatz()
 	await _teste_messpausen()
 	await _teste_tageszeiten()
@@ -86,13 +87,6 @@ func _kampf_werte() -> KampfWerte:
 func _kampf_werte_mit_erz() -> KampfWerte:
 	var werte: KampfWerte = _kampf_werte()
 	werte.hoelle_erz_chance = 1.0
-	return werte
-
-
-## Werte, mit denen die Höllentiefe nicht beginnt.
-func _werte_ohne_raeume() -> KampfWerte:
-	var werte: KampfWerte = _kampf_werte()
-	werte.hoelle_spalten = 0
 	return werte
 
 
@@ -163,6 +157,41 @@ func _besiege_bis(einsatz: Einsatz, bedingung: Callable, sekunden: float) -> boo
 		return bedingung.call(), sekunden)
 
 
+func _durch_tor(h: HoellenEinsatz, seite: int) -> void:
+	var ort: Vector2 = h._raum().vor_wand(seite, -1.0)
+	h.held.position = Vector3(ort.x, 0.0, ort.y)
+	await warte(0.1)
+
+
+func _teste_abstieg() -> void:
+	var welt: Welt = _neue_welt()
+	welt.werte.hoelle_spalten = 1
+	welt.werte.hoelle_reihen = 3
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
+	var energie: float = welt.held.energie
+	_druecke(spiel, ENERGIE)
+	await warte(0.05)
+	var h := spiel.einsatz as HoellenEinsatz
+	for i in 2:
+		await _durch_tor(h, KampfProbe.Seite.HINTEN)
+		await _besiege_bis(h, func() -> bool: return h.phase == HoellenEinsatz.Phase.FREI, 3.0)
+	var abbruch: Spielstand.Geladen = Spielstand.lade(_pfad, welt.werte)
+	pruefe(h.geraeumt == 2 and h.energie > 0.0 and h.funde.size() >= 1 and welt.hoelle.waechter_bis == 0
+			and abbruch.welt != null and abbruch.welt.hoelle.waechter_bis == 0, "Ohne Abstieg geht der Sieg beim Abbruch verloren")
+	await _durch_tor(h, KampfProbe.Seite.HINTEN)
+	abbruch = Spielstand.lade(_pfad, welt.werte)
+	pruefe(abbruch.welt != null and abbruch.abgebrochen != null and abbruch.abgebrochen.tiefe == 1
+			and abbruch.welt.hoelle.stockwerk == 2 and abbruch.welt.hoelle.waechter_bis == 1,
+			"Direkt nach dem Abstieg enthält die Datei Stockwerk, Sieg und laufenden Einsatz")
+	spiel = await _neues_spiel(null, _kampf_werte)
+	for i in 2:
+		var neu: Welt = spiel.welt
+		pruefe(neu != null and neu.hoelle.stockwerk == 2 and neu.tag_offen and neu.held.tode == 1
+				and neu.held.energie == energie and neu.erz == 0.0 and neu.held.rucksack.is_empty()
+				and neu.statistik["energie"] == 1, "Neustart %d nach Abstieg: genau ein Tod ohne Beute, Tag offen" % (i + 1))
+		spiel = await _neues_spiel(null, _kampf_werte)
+
+
 ## Führt den laufenden Einsatz zum festen Ausgang. Bei „erfolg“ räumt der Held in
 ## der Hölle einen Raum und hält dann den Kreis, bei „tod“ fällt er sofort.
 func _spiele(spiel: Spiel, art: String) -> void:
@@ -172,6 +201,8 @@ func _spiele(spiel: Spiel, art: String) -> void:
 	else:
 		var hoelle := einsatz as HoellenEinsatz
 		if hoelle != null:
+			if hoelle.platz == hoelle.karte.start:
+				await _durch_tor(hoelle, KampfProbe.Seite.HINTEN)
 			await _besiege_bis(einsatz, func() -> bool: return hoelle.phase != HoellenEinsatz.Phase.KAMPF, 10.0)
 			await _klick("rueckkehr")
 		einsatz.held.position = Vector3.ZERO
@@ -635,7 +666,7 @@ func _teste_tod_in_der_hoelle_und_am_durchbruch() -> void:
 	await warte(0.05)
 	var einsatz := spiel.einsatz as HoellenEinsatz
 	pruefe(einsatz != null and einsatz.welt == welt and einsatz.option.art == "energie" and einsatz.fehler.is_empty()
-			and einsatz.phase == HoellenEinsatz.Phase.KAMPF and not spiel.schirm.visible and welt.tag == 0,
+			and einsatz.phase == HoellenEinsatz.Phase.FREI and not spiel.schirm.visible and welt.tag == 0,
 			"Ein gewählter Einsatz beginnt in der Welt des Spiels, der Strategie-Teil ist dabei nicht im Bild")
 	await _klick("weiter")
 	pruefe(spiel.einsatz == einsatz and einsatz.ausgang == null and not spiel.schirm.visible and not _sichtbar(spiel, "Weiter"),
@@ -1030,7 +1061,8 @@ func _teste_bericht_mit_einer_ursache() -> void:
 ## Ein Einsatz, der nicht beginnt, lässt die Basis im Bild und nennt den Grund.
 func _teste_fehlstart() -> void:
 	var welt: Welt = _neue_welt()
-	var spiel: Spiel = await _neues_spiel(welt, _werte_ohne_raeume)
+	welt.werte.hoelle_spalten = 0
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	var einsaetze: int = 0
@@ -1038,7 +1070,7 @@ func _teste_fehlstart() -> void:
 		if kind is Einsatz:
 			einsaetze += 1
 	pruefe(spiel.einsatz == null and einsaetze == 0 and spiel.schirm.visible and not _sichtbar(spiel, "Weiter")
-			and _text(spiel, "Meldung").begins_with("Der Einsatz beginnt nicht: ") and _text(spiel, "Meldung").contains("Raumkarte ist leer"),
+			and _text(spiel, "Meldung").begins_with("Der Einsatz beginnt nicht: ") and _text(spiel, "Meldung").contains("hoelle_spalten"),
 			"Beginnt ein Einsatz nicht, bleibt die Basis im Bild und nennt den Grund")
 	pruefe(welt.tag == 0 and welt.statistik["energie"] == 0 and _einsaetze(spiel).size() == 1,
 			"Die Welt bleibt dabei unverändert, der Einsatz steht weiter zur Wahl")
@@ -1128,17 +1160,16 @@ func _teste_talente_im_spiel() -> void:
 func _teste_funde_im_spiel() -> void:
 	var mit_funden: Callable = func() -> KampfWerte:
 		var werte: KampfWerte = _kampf_werte()
-		werte.hoelle_gegenstand_chance_je_reihe = 1.0
+		werte.hoelle_gegenstand_chance = 1.0
 		return werte
 	var welt: Welt = _neue_welt()
 	var spiel: Spiel = await _neues_spiel(welt, mit_funden)
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	var hoelle := spiel.einsatz as HoellenEinsatz
+	await _durch_tor(hoelle, KampfProbe.Seite.HINTEN)
 	await _besiege_bis(hoelle, func() -> bool: return hoelle.phase != HoellenEinsatz.Phase.KAMPF, 10.0)
-	var ort: Vector2 = hoelle.karte.raum(hoelle.platz).vor_wand(KampfProbe.Seite.HINTEN, -1.0)
-	hoelle.held.position = Vector3(ort.x, 0.0, ort.y)
-	await warte(0.1)
+	await _durch_tor(hoelle, KampfProbe.Seite.HINTEN)
 	await _besiege_bis(hoelle, func() -> bool: return hoelle.phase == HoellenEinsatz.Phase.FREI and hoelle.geraeumt == 2, 10.0)
 	hoelle.held.position = Vector3.ZERO
 	await _klick("rueckkehr")
@@ -1182,6 +1213,7 @@ func _teste_offizier_im_spiel() -> void:
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	var hoelle := spiel.einsatz as HoellenEinsatz
+	await _durch_tor(hoelle, KampfProbe.Seite.HINTEN)
 	var gezeigt: bool = hoelle != null and hoelle.karte.raum(hoelle.platz).offizier
 	await _spiele(spiel, "erfolg")
 	var gesichert: Welt = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt

@@ -1,20 +1,7 @@
 class_name Raumkarte
 extends RefCounted
-## Die Räume einer Höllentiefe für einen Einsatz als Karte ohne Ende, gewürfelt
-## aus einem Seed: nebeneinander KampfWerte.hoelle_spalten Räume, nach hinten
-## beliebig viele Reihen. Benachbarte Räume verbindet ein Ausgang. So hat jeder
-## Raum mehrere Ausgänge, und jeder Weg führt zu anderen Gegnern und anderer
-## Beute: Jeder Raum bringt Energie für den Helden. In manchen liegt als Fund
-## Erz für die Basis, in manchen ein Gegenstand, weiter hinten häufiger und
-## bessere, in manchen Gefangene in Ketten, sehr selten ein Offizier oder eine Legende in Ketten. Jede Reihe ist stärker als die davor, ohne Grenze. Ihre Stärke
-## teilt sich auf Imps, Brecher und Hexer auf (teile_auf()). Ein Paar
-## Brecher wird im Raum zu einem Glutwächter gleicher Gesamtstärke.
-##
-## Ein Raum entsteht, sobald er gebraucht wird, allein aus dem Seed der Karte
-## und seinem Platz. Derselbe Seed liefert so dieselbe Karte, gleich auf
-## welchem Weg. Die Karte nutzt nie den Zufall der Welt. Alle Zahlen kommen aus
-## dem Abschnitt „Höllentiefe“ in kampf_werte.gd, die Gegenstände erzeugt
-## Gegenstand.erzeuge() mit den Werten der Welt und der Höllentiefe des Einsatzes.
+## Ein Stockwerk. Die festen Raumdaten folgen nur aus Weltseed, Stockwerk
+## und Platz. Die Karte hält Räumungen nur für diesen Einsatz.
 
 ## Versuche, ein Säulenpaar zu setzen. Findet sich kein freier Platz, entfällt das Paar.
 const VERSUCHE_JE_PAAR: int = 20
@@ -45,9 +32,12 @@ class Raum:
 	var saeulen: Array[Vector2] = []
 	## Ausgänge: Seite (KampfProbe.Seite) → Platz des Raums dahinter.
 	var nachbarn: Dictionary[int, Vector2i] = {}
+	var am_abstieg: bool = false
+
 	## Stärke der Gegner: ein Imp zählt 1, ein Brecher
 	## KampfWerte.hoelle_brecher_staerke, ein Hexer hoelle_hexer_staerke.
 	var staerke: int
+	var zufallsfaktor: float
 	var imps: int
 	var brecher: int
 	var hexer: int
@@ -76,6 +66,9 @@ class Raum:
 	## Der Einsatz setzt das, sobald alle Gegner des Raums besiegt sind.
 	var geraeumt: bool = false
 
+	func hat_tor(seite: int) -> bool:
+		return nachbarn.has(seite) or (am_abstieg and seite == KampfProbe.Seite.HINTEN)
+
 	## Der Punkt `abstand` vor der Mitte der Wand einer Seite, x und z. Dort
 	## liegt ihr Ausgang.
 	func vor_wand(seite: int, abstand: float) -> Vector2:
@@ -91,31 +84,38 @@ class Raum:
 
 ## Platz des Raums, in dem der Einsatz beginnt: vorn in der Mitte.
 var start: Vector2i
+var abstieg: Vector2i
+var stockwerk: int
 var seed_wert: int
 
 var _werte: KampfWerte
 var _sim_werte: SimWerte
 var _tiefe: int
+var _waechter_besiegt: bool
 var _raeume: Dictionary[Vector2i, Raum] = {}
 
 
-## `sim_werte` sind die Werte der Welt, `tiefe` die Höllentiefe des Einsatzes.
-## Beide bestimmen die Gegenstände.
-func _init(werte: KampfWerte, sim_werte: SimWerte, tiefe: int, karten_seed: int) -> void:
+func _init(werte: KampfWerte, sim_werte: SimWerte, nummer: int, welt_seed: int, waechter_besiegt: bool = false) -> void:
 	_werte = werte
+	_waechter_besiegt = waechter_besiegt
 	_sim_werte = sim_werte
-	_tiefe = tiefe
-	seed_wert = karten_seed
-	start = Vector2i(floori(werte.hoelle_spalten / 2.0), 0)
+	stockwerk = nummer
+	_tiefe = sim_werte.bildtiefe(nummer)
+	seed_wert = hash([welt_seed, nummer])
+	start = Hoelle.eingang(sim_werte)
+	abstieg = Hoelle.abstieg(sim_werte, welt_seed, nummer)
 
 
-## Liegt an diesem Platz ein Raum? Nach hinten hat die Karte kein Ende.
 func gibt_es(platz: Vector2i) -> bool:
-	return platz.x >= 0 and platz.x < _werte.hoelle_spalten and platz.y >= 0
+	return platz.x >= 0 and platz.x < _sim_werte.hoelle_spalten and platz.y >= 0 and platz.y < _sim_werte.hoelle_reihen
 
 
 ## Der Raum an einem Platz, für den gibt_es() gilt.
 func raum(platz: Vector2i) -> Raum:
+	if not gibt_es(platz):
+		push_error("Raum %s liegt außerhalb von Stockwerk %d (%d × %d)." % [
+				platz, stockwerk, _sim_werte.hoelle_spalten, _sim_werte.hoelle_reihen])
+		return null
 	if not _raeume.has(platz):
 		_raeume[platz] = _wuerfle(platz)
 	return _raeume[platz]
@@ -132,8 +132,24 @@ func _wuerfle(platz: Vector2i) -> Raum:
 		if gibt_es(platz + SCHRITT[seite]):
 			neuer.nachbarn[seite] = platz + SCHRITT[seite]
 	_setze_saeulen(neuer, rng)
-	neuer.staerke = _werte.hoelle_staerke_erste_reihe + platz.y * _werte.hoelle_staerke_je_reihe \
-			+ rng.randi_range(0, _werte.hoelle_staerke_streuung)
+	neuer.am_abstieg = platz == abstieg
+	if platz == start or (neuer.am_abstieg and _waechter_besiegt):
+		neuer.geraeumt = true
+		return neuer
+	if neuer.am_abstieg:
+		neuer.glutwaechter = 1
+		neuer.staerke = 2 * _werte.hoelle_brecher_staerke
+		neuer.energie = _werte.hoelle_energie_je_staerke * neuer.staerke * _sim_werte.massstab(stockwerk + 1)
+		if _sim_werte.ausruestung_aktiv:
+			neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, _tiefe, platz.y)
+		return neuer
+	var minimum: float = _werte.hoelle_faktor_min
+	if _sim_werte.ausruestung_aktiv and rng.randf() < _werte.hoelle_gegenstand_chance:
+		neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, _tiefe, platz.y)
+		if not neuer.gegenstand.is_empty() and neuer.gegenstand["seltenheit"] != "gewoehnlich":
+			minimum = _werte.hoelle_faktor_wichtig
+	neuer.zufallsfaktor = rng.randf_range(minimum, _werte.hoelle_faktor_max)
+	neuer.staerke = roundi(_werte.hoelle_grundstaerke * neuer.zufallsfaktor)
 	var trupp: Vector3i = teile_auf(_werte, rng, neuer.staerke, platz.y > 0)
 	neuer.imps = trupp.x
 	neuer.brecher = trupp.y
@@ -142,19 +158,11 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	if neuer.brecher >= 2:
 		neuer.brecher -= 2
 		neuer.glutwaechter = 1
-	neuer.energie = _werte.hoelle_energie_je_staerke * neuer.staerke
+	neuer.energie = _werte.hoelle_energie_je_staerke * neuer.staerke * _sim_werte.massstab(stockwerk)
 	if rng.randf() < _werte.hoelle_erz_chance:
-		neuer.erz = _werte.hoelle_erz_je_staerke * neuer.staerke
-	# Der Gegenstand kommt nach allen anderen Würfen, so bleibt der Rest des Raums gleich.
-	var chance: float = minf(1.0, _werte.hoelle_gegenstand_chance_je_reihe * (platz.y + 1))
-	if _sim_werte.ausruestung_aktiv and rng.randf() < chance:
-		# Ungültige Werte meldet erzeuge(), der Raum bleibt dann ohne Gegenstand.
-		neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, _tiefe, platz.y)
-	# Gefangene zuletzt und nur mit einer Chance über 0: So bleiben alle
-	# übrigen Würfe der Räume, auch die alter Seeds.
+		neuer.erz = _werte.hoelle_erz_je_staerke * neuer.staerke * _sim_werte.front_massstab(stockwerk)
 	if _werte.hoelle_gefangene_chance > 0.0:
 		neuer.gefangenen_fund = rng.randf() < _werte.hoelle_gefangene_chance
-	# Der Offizier nach den Gefangenen, aus demselben Grund.
 	if _werte.hoelle_offizier_chance > 0.0:
 		neuer.offizier_fund = rng.randf() < _werte.hoelle_offizier_chance
 	# Die Legende zuletzt, nur mit Chance über 0 und Legenden in der Welt.

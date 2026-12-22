@@ -101,6 +101,7 @@ var _hieb_nachlauf: float
 var _hieb_reichweite: float
 var _hieb_winkel: float
 var _hieb_schaden: float
+var _zauber_schaden: float
 var _hieb_rueckstoss: float
 var _hieb_abklingzeit: float
 
@@ -221,6 +222,7 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 		# der Zauber, die Ankündigung dessen Wirkzeit.
 		name = "Hexer"
 		max_leben = werte.hexer_leben
+		_zauber_schaden = werte.hexer_zauber_schaden
 		radius = werte.hexer_radius
 		_tempo = werte.hexer_tempo
 		_ankuendigung = werte.hexer_wirkzeit
@@ -429,6 +431,15 @@ func rolle() -> String:
 ## Überspringt die Ankündigung des Erscheinens, etwa für Tests.
 func sofort_erscheinen() -> void:
 	_erscheinen()
+
+
+## Einmal beim Erscheinen, auch für Verstärkung und Ritualwellen.
+func skaliere(faktor: float) -> void:
+	max_leben *= faktor
+	leben = max_leben
+	_schaden *= faktor
+	_hieb_schaden *= faktor
+	_zauber_schaden *= faktor
 
 
 func nimm_treffer(schaden: float, richtung: Vector3, rueckstoss: float, wucht: int) -> void:
@@ -863,7 +874,7 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 	probe.zeige_strahl(_zauber_effekt.global_position, ziel, ZAUBER_FARBE)
 	if hindernis.is_empty():
 		probe.geraeusche.spiele("zauber_entladen")
-		if held.nimm_schaden(werte.hexer_zauber_schaden, position, werte.hexer_zauber_rueckstoss, true, "zauber_einschlag"):
+		if held.nimm_schaden(_zauber_schaden, position, werte.hexer_zauber_rueckstoss, true, "zauber_einschlag"):
 			Daemonenspur.neu(probe, ziel, 0.46).zaubertreffer()
 	else:
 		probe.geraeusche.spiele("zauber_entladen", 1.0, -6.0)
@@ -1181,6 +1192,18 @@ func _aktualisiere_aussehen(delta: float) -> void:
 		if _nachlauf <= 0.0:
 			_vorher = move_toward(_vorher, anteil, 1.8 * delta)
 		_balken.set_instance_shader_parameter(&"zustand", Vector3(anteil, _vorher, 1.0 if elite else 0.0))
+
+
+## Projektion von Körper und Lebensbalken für die Minikarte.
+func im_bild(kamera: Camera3D) -> Rect2:
+	var fuss: Vector2 = kamera.unproject_position(global_position)
+	var kopf: Vector2 = kamera.unproject_position(global_position + Vector3.UP * _hoehe)
+	var breite: float = (_balken.mesh as QuadMesh).size.x * 0.6
+	var rand: float = fuss.distance_to(kamera.unproject_position(global_position + kamera.global_basis.x * breite))
+	var feld := Rect2(fuss, Vector2.ZERO).expand(kopf)
+	if _balken.visible:
+		feld = feld.expand(kamera.unproject_position(_balken.global_position))
+	return feld.grow(rand)
 
 
 ## Das Bildfeld in Kamerakoordinaten ist unabhängig von der Auflösung.

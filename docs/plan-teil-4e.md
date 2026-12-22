@@ -29,7 +29,7 @@ Stand nach T102:
 - **Beenden mitten im Einsatz:** Das Laden verbucht jeden abgebrochenen Einsatz als Tod, auch eine Verteidigung.
 - **Account:** `Spiel.neue_welt()` beginnt jede Welt mit Stufe 0, über die Welten speichert das Spiel nichts. `Welt` nimmt eine Stufe an, rechnet aber mit alten Platzhaltern: 12 Energie und 12 Erz je Stufe und dazu Kraft. Das widerspricht den Entscheidungen oben. Der Rabatt auf Übergänge wirkt mit den Regeln des Kerns schon nicht mehr.
 - **Kirche:** Bitten rechnet das Zahlenmodell, im Spiel fehlen sie.
-- **Esc im Einsatz:** Es beendet das Spiel sofort und ohne Rückfrage, in der Hölle zählt das als Tod. Eine Pause gibt es nicht.
+- **Esc im Einsatz:** Es hält den Einsatz an und fragt, ob das Spiel enden soll. Das Beenden zählt einen laufenden Einsatz als Tod, die Tafel nennt das vorher. In der Basis hat Esc keine Wirkung.
 
 Neue Regeln in `sim/` kommen hinter denselben Schalter wie der Kern (`SimWerte.kern`). So bleibt das Zahlenmodell vergleichbar.
 
@@ -125,13 +125,13 @@ Umfang und Reihenfolge. Die Ausarbeitung folgt jeweils vor den Tickets.
 - **Paket 8, Prolog:** Standbilder, dann das spielbare Ende vor dem Thron. Er nutzt „Halten gegen Wellen“ und führt damit ins Spiel ein. Gespielt nur in der ersten Welt.
 - **Paket 9, Endkämpfe:** Der Kampf um den Thron wird gespielt statt gewürfelt. Dazu der Kampf gegen den Fürsten in Stockwerk 21 mit Siegeln, Hochmut und Abspann. Das Bild vom Weltende nach einem Hölleneinsatz (`spiel/funde/thronkehr.gd`) ist seit T102 nicht mehr erreichbar. Hier wird es für den Sieg genutzt oder entfernt.
 - **Paket 10, Weitere Inhalte:** Körperveränderungen, die zwei übrigen Kameraden, die übrigen fünf Freischaltungen.
-- **Paket 11, Rahmen des Spiels:** Pause im Einsatz mit Rückfrage vor dem Beenden, Hauptmenü, Lautstärke, Auflösung und Vollbild. Die Pause ist klein, hängt an nichts und kommt vor allen anderen Paketen, denn heute kostet ein versehentliches Esc den Einsatz.
+- **Paket 11, Rahmen des Spiels:** Hauptmenü, Lautstärke, Auflösung und Vollbild. Die Pause im Einsatz mit Rückfrage vor dem Beenden ist gebaut, ihre Abnahme steht aus.
 
-Neue Gegnerarten und Elitegegner plant Teil 4b.
+Neue Gegnerarten, Elitegegner und den Ausbau der Talente plant der [Plan für Teil 4b](plan-teil-4b.md).
 
 ## Reihenfolge
 
-1. Pause aus Paket 11, jederzeit neben dem Kern.
+1. Pause aus Paket 11: gebaut.
 2. Kern von Teil 4c mit Abnahme und Überschlagsrechnung. T102 ist erledigt, es folgen T103 bis T112.
 3. Paket 1, dann Paket 2, dann 4, dann 3. Nach jedem lässt sich das Spiel starten. Paket 1 kommt zuerst, weil der Account ein einheitliches Weltende braucht.
 4. Abnahme des Fortschritts (unten).

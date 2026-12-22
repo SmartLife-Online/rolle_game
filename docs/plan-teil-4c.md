@@ -309,8 +309,7 @@ Die Aufmerksamkeit besteht schon (T48), ihr Wachstum je Stockwerk kommt mit den 
 
 - Werte, Zielkurve der Fähigkeiten und das Zahlenmodell. Hier stehen nur Richtwerte.
 - Weitere Tiefen über die ersten drei hinaus.
-- Neue Gegnerarten und eigenes Verhalten je Stufe (Teile 4b und 4e).
-- Der Umbau der Talente.
+- Neue Gegnerarten, eigenes Verhalten je Stufe und der Umbau der Talente ([Plan für Teil 4b](plan-teil-4b.md)).
 - Rekorde am Ende einer Welt, das Angebot zum Aufgeben und die Account-Erfahrung, sie gehören zur Account-Stufe (Teil 4e).
 - Der Prolog in der Hölle und der Endkampf gegen den Fürsten (Teil 4e, Punkt 6).
 - Story, Stimme und Namen. Sie stehen im Spielkonzept und in der Story.

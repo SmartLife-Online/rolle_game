@@ -117,7 +117,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T46](T46.md) | Räume der Hölle verbergen ihren Inhalt | 4c | P1 | done |
 | [T48](T48.md) | Verstärkung nach Zeit in der Hölle | 4c | P1 | done |
 | [T102](T102.md) | Ein Tag je Einsatz und offener Tag am Thron | 4c | P1 | done |
-| [T103](T103.md) | Stockwerke mit Wächter und Abstieg | 4c | P1 | todo |
+| [T103](T103.md) | Stockwerke mit Wächter und Abstieg | 4c | P1 | done |
 | [T104](T104.md) | Maßstab des Helden und Schalter für Tests | 4c | P1 | todo |
 | [T105](T105.md) | Verteidigung und Strategie-Teil im Maßstab | 4c | P1 | todo |
 | [T106](T106.md) | Sicht auf die Nachbarräume und Ritual im Maßstab | 4c | P1 | todo |

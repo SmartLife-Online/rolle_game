@@ -114,7 +114,7 @@ func _ready() -> void:
 	_flaechendeckend(_abdunklung)
 
 	_hilfe_links = Hilfe.new(false, [["Rechts halten", "schwerer Schlag"], ["Linksklick", "schlagen"], ["Maus", "zielen"], ["WASD", "bewegen"]])
-	var rechts: Array[PackedStringArray] = [["Esc", "beenden"], ["Leertaste", "ausweichen"], ["E", "blocken"], ["F", "Rückkehr-Ritual"]]
+	var rechts: Array[PackedStringArray] = [["Esc", "Pause"], ["Leertaste", "ausweichen"], ["E", "blocken"], ["F", "Rückkehr-Ritual"]]
 	if _einsatz.hat_eigene_welt():
 		rechts.insert(1, ["R", "neuer Einsatz"])
 	_hilfe_rechts = Hilfe.new(true, rechts)
@@ -139,7 +139,8 @@ func _ready() -> void:
 	_flaeche.add_child(status)
 	_flaeche.add_child(fundnotiz)
 	if _einsatz.fehler.is_empty():
-		karte = Karte.new(_einsatz.werte.hoelle_spalten, HoellenEinsatz.KARTEN_REIHEN)
+		var groesse: Vector2i = _einsatz.kartengroesse()
+		karte = Karte.new(groesse.x, groesse.y)
 		karte.set_anchors_preset(Control.PRESET_TOP_RIGHT, true)
 		karte.position = Vector2(_flaeche.size.x - RAND - karte.size.x, RAND - 4.0)
 		_flaeche.add_child(karte)
@@ -256,6 +257,7 @@ func aktualisiere(echt: float, rest: float, wartet: float) -> void:
 	fundnotiz.aktualisiere(echt, minf(status.size.x, meldung.linker_rand() - fundnotiz.position.x - 12.0))
 	if karte != null:
 		karte.aktualisiere(echt)
+		halte_kampf_frei(echt)
 	hinweis.frei_von = status.position.x + status.size.x + 12.0
 	hinweis.frei_bis = karte.position.x - 12.0 if karte != null else _flaeche.size.x
 	meldung.frei_von = hinweis.frei_von
@@ -385,6 +387,20 @@ func _zeige_hilfe(echt: float) -> void:
 	# Am Ende gehen die Zeilen mit der Fähigkeitenleiste.
 	for hilfe: Hilfe in [_hilfe_links, _hilfe_rechts]:
 		hilfe.aktualisiere(echt, gilt, 1.0 / LEISTE_GEHT if _ergebnis else 0.2, _leiste.modulate.a)
+
+
+## Die Karte bleibt an ihrem Platz. Betritt ein Gegner ihren Bereich, gibt
+## sie ihn sofort frei und blendet erst nach seinem Weggang wieder ein.
+func halte_kampf_frei(echt: float) -> void:
+	if _ergebnis:
+		return
+	var kamera: Camera3D = get_viewport().get_camera_3d()
+	var rand: Rect2 = karte.get_global_rect()
+	for einer: Gegner in _einsatz.gegner:
+		if einer.im_bild(kamera).intersects(rand):
+			karte.modulate.a = 0.0
+			return
+	karte.modulate.a = move_toward(karte.modulate.a, 1.0, echt * 6.0)
 
 
 ## Ein Schild der Welt, das hinter einer Anzeige liegt, ragt nicht halb hervor.
