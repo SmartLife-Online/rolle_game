@@ -1220,6 +1220,11 @@ func _teste_kampfbericht() -> void:
 	var anzeige_vorher: String = _text(schirm, "Gefangene")
 	var keine: Array[Dictionary] = []
 	var ausgang := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 20)
+	ausgang.hoelle = welt.hoelle.kopie()
+	var raum := Vector3i(7, 0, 1)
+	ausgang.hoelle.raeume[raum] = Hoelle.Zustand.GERAEUMT
+	ausgang.hoelle.gruppen[raum] = 20
+	ausgang.gruppen[raum] = 20
 	var fehler: String = welt.fuehre_aus(Option.new("energie", -1, 1), ausgang)
 	fehler += welt.beende_tag()
 	schirm.aktualisiere()
@@ -2353,7 +2358,14 @@ func _teste_legende() -> void:
 	pruefe(_text(schirm, "GeisterLeer").begins_with("Noch kein Geist befreit") and _knopf(schirm, "Legende_Alvar") == null,
 			"Vor dem ersten Fund nennt die Geisteransicht keinen Geist")
 	var keine: Array[Dictionary] = []
-	pruefe(welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 1, SimWerte.LEGENDE)).is_empty(),
+	var ausgang := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 1, SimWerte.LEGENDE)
+	ausgang.hoelle = welt.hoelle.kopie()
+	ausgang.hoelle.tiefste_reihe = 7
+	ausgang.legendenraum = welt.hoelle.legendenraum
+	ausgang.offiziersraeume.append(Hoelle.ursprung(welt.werte, welt.seed_wert, 1))
+	ausgang.hoelle.raeume[ausgang.legendenraum] = Hoelle.Zustand.GERAEUMT
+	ausgang.hoelle.raeume[ausgang.offiziersraeume[0]] = Hoelle.Zustand.GERAEUMT
+	pruefe(welt.fuehre_aus(Option.new("energie", -1, 1), ausgang).is_empty(),
 			"Der gespielte Einsatz bringt Offizier und Legende")
 	schirm.aktualisiere()
 	var marke: Button = _knopf(schirm, "Legende_Alvar")

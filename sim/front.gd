@@ -205,6 +205,8 @@ var offiziere: Array[Offizier] = []
 class Legende extends Reisender:
 	var name: String = SimWerte.LEGENDE
 	var schutztage: int = 0
+	var fundstockwerk: int = 1
+	var staerke: float
 
 	func _init() -> void:
 		tempo = SimWerte.LEGENDEN_TEMPO
@@ -229,6 +231,7 @@ var _werte: SimWerte
 
 func _init(werte: SimWerte) -> void:
 	_werte = werte
+	legende.staerke = werte.legenden_staerke
 	rollen = werte.aktive_rollen()
 	var menschen: Array = SimWerte.ausgangsfaktoren(false)
 	var daemonen: Array = SimWerte.ausgangsfaktoren(true)
@@ -496,16 +499,22 @@ func _zur_basis(offizier: Offizier) -> void:
 	offizier.weg.append_array(route)
 
 
-## Ein befreiter Offizier kommt am Thron an: zuerst einer, der wieder in Ketten
-## liegt, mit seiner Identität, sonst ein neuer.
-func befreie_offizier() -> Offizier:
+## Im Kern bezeichnet das ursprüngliche Stockwerk genau einen Offizier.
+## Das Zahlenmodell nimmt weiter den ersten, der wieder in Ketten liegt.
+func befreie_offizier(herkunft: int = 0, stockwerk: int = 1) -> Offizier:
+	var gefunden: Offizier
 	for offizier in offiziere:
-		if offizier.in_ketten:
-			offizier.befreie()
-			return offizier
-	var neu := Offizier.new(offiziere.size() + 1, _werte.offizier_tempo)
-	offiziere.append(neu)
-	return neu
+		if offizier.in_ketten and (herkunft == 0 or offizier.herkunft == herkunft):
+			gefunden = offizier
+			gefunden.befreie()
+			break
+	if gefunden == null:
+		gefunden = Offizier.new(offiziere.size() + 1, _werte.offizier_tempo)
+		gefunden.herkunft = herkunft
+		offiziere.append(gefunden)
+	gefunden.fundstockwerk = stockwerk
+	gefunden.bonus = _werte.offizier_bonus * _werte.front_massstab(stockwerk)
+	return gefunden
 
 
 ## Fällt die Linie, liegt ihr Offizier wieder in Ketten. Liefert ihn, sonst null.
@@ -538,9 +547,10 @@ func belegt_von(ort: String, ausser: Offizier = null) -> Offizier:
 
 
 ## Faktor auf die wirksame Stärke aller eigenen Trupps an einem Ort: mit Offizier
-## um SimWerte.offizier_bonus höher. Je Ort wirkt höchstens einer.
+## um seinen Bonus höher. Je Ort wirkt höchstens einer.
 func fuehrung(ort: String) -> float:
-	return 1.0 + _werte.offizier_bonus if offizier_in(ort) != null else 1.0
+	var offizier: Offizier = offizier_in(ort)
+	return 1.0 + offizier.bonus if offizier != null else 1.0
 
 
 func _kuerze_marsch(trupp: Reisender, gefallene: Array[String]) -> void:
@@ -956,7 +966,7 @@ func _verteidigung_mit(abschnitt: Abschnitt, eigene: float, schlachttag: bool = 
 	var truppen: float = eigene * fuehrung(abschnitt.ort)
 	var staerke: float = truppen + abschnitt.truppen_kirche + bau + abschnitt.held_heute
 	if legende.steht_in(abschnitt.ort):
-		staerke += _werte.legenden_staerke
+		staerke += legende.staerke
 	if schlachttag:
 		abschnitt.schutz = truppen / staerke if staerke > 0.0 else 0.0
 	return maxf(staerke * _kurze_front(abschnitt), 1.0)

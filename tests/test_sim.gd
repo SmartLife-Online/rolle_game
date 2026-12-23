@@ -114,6 +114,9 @@ func _lauf() -> void:
 	_teste_stockwerke()
 	_teste_kern_abbruch()
 	_teste_kern_tod_in_der_hoelle()
+	_teste_freier_vorrat()
+	_teste_gemeinsame_befreiung()
+	_teste_raumzustand()
 	_teste_kern_aufruf()
 	_teste_aufruf()
 
@@ -5682,6 +5685,11 @@ func _teste_kern_tod_in_der_hoelle() -> void:
 		var getragen: Array[Dictionary] = []
 		getragen.assign(drei if i % 2 == 0 else drei.slice(0, 1))
 		var ausgang := Welt.Ausgang.new("tod", 0.0, 0.0, getragen, 3, 1, SimWerte.LEGENDE)
+		ausgang.hoelle = welt.hoelle.kopie()
+		ausgang.legendenraum = welt.hoelle.legendenraum
+		ausgang.hoelle.raeume[ausgang.legendenraum] = Hoelle.Zustand.GERAEUMT
+		_trage_offizier(welt, ausgang, 1)
+		_trage_gruppe(ausgang, Vector3i(0, 1, 1), 3)
 		gilt = gilt and welt.fuehre_aus(Option.new("energie", -1, 1), ausgang).is_empty()
 		if i % 2 == 0:
 			von_dreien += welt.held.rucksack.size()
@@ -5694,6 +5702,8 @@ func _teste_kern_tod_in_der_hoelle() -> void:
 		# Dieselbe Welt trägt den nächsten Tod, ihr Zufall läuft weiter.
 		welt.held.rucksack.clear()
 		welt.front.offiziere.clear()
+		welt.hoelle = Hoelle.new()
+		welt.hoelle.legendenraum = Hoelle.alvar(welt.werte, welt.seed_wert)
 		welt.front.legende.ort = ""
 		welt.tag_offen = false
 	pruefe(gilt and welt.held.tode == TODE and welt.held.energie == energie and welt.held.regeneration == 0 and welt.tag == 0,
@@ -5706,6 +5716,199 @@ func _teste_kern_tod_in_der_hoelle() -> void:
 	welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("tod", 4.0, 6.0))
 	pruefe(is_equal_approx(welt.held.energie, energie + 2.0) and is_equal_approx(welt.erz, 3.0),
 			"Kern: Von getragener Energie und getragenem Erz kommt die Hälfte an")
+
+
+func _trage_offizier(welt: Welt, a: Welt.Ausgang, nummer: int) -> void:
+	var ort: Vector3i = Hoelle.ursprung(welt.werte, welt.seed_wert, nummer)
+	a.offiziersraeume.append(ort)
+	a.hoelle.raeume[ort] = Hoelle.Zustand.GERAEUMT
+	a.hoelle.tiefste_reihe = welt.werte.hoelle_reihen - 1
+
+
+func _trage_gruppe(a: Welt.Ausgang, ort: Vector3i, zahl: int) -> void:
+	a.hoelle.raeume[ort] = Hoelle.Zustand.GERAEUMT
+	a.hoelle.gruppen[ort] = zahl
+	a.gruppen[ort] = zahl
+
+
+func _teste_freier_vorrat() -> void:
+	var pfad: String = _spielstand_pfad("vorrat")
+	var welt: Welt = _kernwelt()
+	# Bei der Addition zu 5000 wird 0,15 etwas kleiner als im Wartebestand.
+	welt._verschleppe(0.15, "A1L1")
+	welt._befreie(4999)
+	pruefe(welt.befreibare() == 1, "Der letzte freie Gefangene bleibt trotz Rundungsrest befreibar")
+	welt._befreie(1)
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.hoelle.wartende == 0.15 and geladen.freier_vorrat() == 0.0
+			and geladen.befreibare() == 0, "Leerer Vorrat mit kleinem Wartebestand lädt nach der letzten Befreiung")
+	welt._befreie(0.001)
+	var gespeichert: String = Spielstand.speichere(welt, pfad)
+	var ungueltig: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+	pruefe(gespeichert.is_empty() and ungueltig.welt == null and ungueltig.fehler.contains("Ungültiger freier Vorrat"),
+			"Eine echte Unterdeckung um 0,001 verhindert das Laden")
+	_entferne(pfad)
+
+	var knapp: Welt = _kernwelt()
+	knapp._verschleppe(1.0, "A1L1")
+	knapp._befreie(4999.001)
+	pruefe(knapp.befreibare() == 0, "Echte Bruchteile im freien Vorrat werden nicht aufgerundet")
+	var grenze: Welt = _kernwelt()
+	grenze._befreie(4999.0 + 1e-12)
+	pruefe(grenze.befreibare() == 0, "Eine Befreiung darf den Gesamtbestand nicht unter null drücken")
+
+
+func _teste_gemeinsame_befreiung() -> void:
+	var welt: Welt = _kernwelt()
+	# Die drei Verschleppungen ergeben zusammen 1, zum Startvorrat addiert
+	# aber knapp weniger als 5001. Nach dem Abstieg bleiben zwei Menschen.
+	for menge: float in [0.4, 0.4, 0.2]:
+		welt._verschleppe(menge, "A1L1")
+	welt._befreie(4999)
+	var option := Option.new("energie", -1, 1)
+	var stand: Hoelle = welt.hoelle.kopie()
+	stand.tiefste_reihe = welt.werte.hoelle_reihen - 1
+	stand.waechter_bis = 1
+	pruefe(welt.steige_ab(option, stand).is_empty(), "Abstieg gibt die Verschleppten frei")
+	var reserviert := Vector3i(7, 0, 2)
+	welt.hoelle.raeume[reserviert] = Hoelle.Zustand.BETRETEN
+	welt.hoelle.gruppen[reserviert] = 1
+	var a := Welt.Ausgang.new("erfolg")
+	a.hoelle = welt.hoelle.kopie()
+	_trage_gruppe(a, reserviert, 1)
+	_trage_gruppe(a, Vector3i(5, 0, 2), 1)
+	a.befreite = 2
+	var fehler: String = welt.fuehre_aus(option, a)
+	pruefe(fehler.is_empty() and a.befreite_angekommen == 2 and welt.gefangene == 0.0,
+			"Reservierte und neue Gruppe leeren den Gesamtbestand (Rest %s) %s" % [welt.gefangene, fehler])
+	var pfad: String = _spielstand_pfad("gemeinsame_befreiung")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.gefangene == 0.0 and geladen.befreite == 5001 and geladen.hoelle.gruppen.is_empty(),
+			"Spielstand nach gemeinsamer Befreiung lädt mit leerem Gesamtbestand")
+	welt._befreie(0.001)
+	var gespeichert: String = Spielstand.speichere(welt, pfad)
+	var ungueltig: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+	pruefe(gespeichert.is_empty() and ungueltig.welt == null and ungueltig.fehler.contains("Negative Zahl Gefangener"),
+			"Echte Unterdeckung im Gesamtbestand verhindert das Laden")
+	_entferne(pfad)
+
+
+func _teste_raumzustand() -> void:
+	var pfad: String = _spielstand_pfad("raumzustand")
+	# Die letzten 500 Menschen sind reserviert. Der Bruchteil der Verschleppten
+	# rundet sich beim Addieren zu 5000 anders als im getrennten Wartebestand.
+	var leer: Welt = _kernwelt()
+	leer._verschleppe(3100.4, "A1L1")
+	leer._befreie(4500)
+	var raum := Vector3i(7, 0, 1)
+	leer.hoelle.raeume[raum] = Hoelle.Zustand.BETRETEN
+	leer.hoelle.gruppen[raum] = 500
+	pruefe(leer.freier_vorrat() == 0.0 and leer.befreibare() == 0, "Kein negativer Rundungsrest bei leerem Vorrat")
+	var geladen_leer: Welt = _gesichert_und_geladen(leer, pfad)
+	pruefe(geladen_leer != null and geladen_leer.freier_vorrat() == 0.0 and geladen_leer.befreibare() == 0,
+			"Ein leerer Vorrat mit Rundungsrest lädt und bleibt leer")
+
+	var option := Option.new("energie", -1, 1)
+	var welt: Welt = _kernwelt()
+	welt._verschleppe(123.0, "A1L1")
+	var budget: float = welt.budgetzuwachs()
+	pruefe(welt.freier_vorrat() == 5000 and welt.hoelle.wartende == 123 and budget > _kernwelt().budgetzuwachs(),
+			"Verschleppte stärken den Fürsten sofort, warten aber unten")
+	var stand: Hoelle = welt.hoelle.kopie()
+	stand.tiefste_reihe = 7
+	stand.waechter_bis = 1
+	stand.raeume[Vector3i(3, 3, 1)] = Hoelle.Zustand.GERAEUMT
+	pruefe(welt.steige_ab(option, stand).is_empty() and welt.freier_vorrat() == 5123 and welt.budgetzuwachs() == budget
+			and welt.hoelle.raeume.is_empty(), "Beim Abstieg wird nur der Vorrat sofort frei")
+	for tod: bool in [true, false]:
+		var probe: Welt = _kernwelt()
+		probe.hoelle = welt.hoelle.kopie()
+		var a := Welt.Ausgang.new("tod" if tod else "erfolg")
+		a.hoelle = probe.hoelle.kopie()
+		a.offiziere = 2
+		_trage_offizier(probe, a, 1)
+		_trage_offizier(probe, a, 2)
+		a.befreite = 300
+		_trage_gruppe(a, Vector3i(0, 1, 1), 100)
+		_trage_gruppe(a, Vector3i(0, 2, 2), 200)
+		var fehler: String = probe.fuehre_aus(option, a)
+		var geladen: Welt = _gesichert_und_geladen(probe, pfad)
+		pruefe(fehler.is_empty() and geladen != null and a.offiziere_angekommen.size() == (1 if tod else 2)
+				and geladen.front.offiziere.size() == a.offiziere_angekommen.size()
+				and geladen.freier_vorrat() == 4700 and geladen.gefangene == (4850 if tod else 4700)
+				and geladen.hoelle.gruppen == ({Vector3i(0, 1, 1): 50, Vector3i(0, 2, 2): 100} if tod else {}),
+				"Zwei Gruppen und zwei Offiziere mit Fundräumen nach %s und Laden: %s" % [a.art, fehler])
+	var erster := Welt.Ausgang.new("erfolg")
+	erster.hoelle = welt.hoelle.kopie()
+	erster.offiziere = 1
+	_trage_offizier(welt, erster, 2)
+	pruefe(welt.fuehre_aus(option, erster).is_empty() and erster.offizier_angekommen == 1, "Stockwerk 2 zuerst befreit")
+	welt = _gesichert_und_geladen(welt, pfad)
+	if welt == null:
+		pruefe(false, "Offizier aus Stockwerk 2 lädt als erster")
+		return
+	welt.beende_tag()
+	stand = welt.hoelle.kopie()
+	stand.waechter_bis = 2
+	welt.steige_ab(option, stand)
+	var zweiter := Welt.Ausgang.new("erfolg")
+	zweiter.hoelle = welt.hoelle.kopie()
+	zweiter.offiziere = 1
+	_trage_offizier(welt, zweiter, 3)
+	pruefe(welt.fuehre_aus(option, zweiter).is_empty(), "Offizier aus Stockwerk 3 befreit")
+	var neu: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(neu != null and neu.front.offiziere.size() == 2 and neu.front.offiziere[0].herkunft == 2
+			and neu.front.offiziere[1].bonus == 1.2 * neu.werte.offizier_bonus, "Herkunft und Bonus nach Laden")
+	if neu != null and neu.front.offiziere.size() == 2:
+		# Zwei Gefallene. Nur den zweiten aus seinem neuen Raum zurückholen.
+		for o in neu.front.offiziere:
+			o.kette()
+			neu.hoelle.fessle(neu.werte, neu.seed_wert, neu.rng, o.herkunft)
+		neu = _gesichert_und_geladen(neu, pfad)
+		pruefe(neu != null, "Die wartenden Offiziere laden mit ihren Räumen")
+		if neu != null:
+			var ziel: Vector3i = neu.hoelle.offiziersorte[3]
+			neu.beende_tag()
+			neu.hoelle.stockwerk = ziel.z
+			neu.hoelle.tiefstes_stockwerk = ziel.z
+			neu.hoelle.tiefste_reihe = ziel.y
+			neu.hoelle.waechter_bis = ziel.z - 1
+			var wieder := Welt.Ausgang.new("erfolg")
+			wieder.hoelle = neu.hoelle.kopie()
+			wieder.hoelle.raeume[ziel] = Hoelle.Zustand.GERAEUMT
+			wieder.offiziere = 1
+			wieder.offiziersraeume.append(ziel)
+			pruefe(neu.fuehre_aus(option, wieder).is_empty() and wieder.offizier_angekommen == 2
+					and neu.front.offiziere[0].in_ketten and neu.front.offiziere[1].fuehrt(SimWerte.BASIS)
+					and neu.front.offiziere[1].fundstockwerk == ziel.z, "Genau der zweite Gefallene kehrt mit seiner Nummer heim")
+	for nummer: int in [5, 20, 21]:
+		for i in 100:
+			var h := Hoelle.new()
+			h.tiefstes_stockwerk = nummer
+			h.fessle(welt.werte, i, welt.rng, 1)
+			h.fessle(welt.werte, i, welt.rng, 2)
+			h.fessle(welt.werte, i, welt.rng)
+			var ziel: Vector3i = h.offiziersorte[1]
+			if ziel.z not in ([6, 7] if nummer == 5 else [21]) or not Hoelle.abseits(welt.werte, i, ziel) \
+					or not Hoelle.abseits(welt.werte, i, h.legendenraum) or ziel == h.offiziersorte[2] \
+					or ziel == Hoelle.ursprung(welt.werte, i, ziel.z):
+				pruefe(false, "Ungültiger Ort nach Linienfall bei Stockwerk %d, Seed %d" % [nummer, i])
+				break
+	for fall in 5:
+		var falsch: Welt = _kernwelt()
+		var ort := Vector3i(0, 0, 1)
+		match fall:
+			0: falsch.hoelle.raeume[Vector3i(12, 0, 1)] = Hoelle.Zustand.GESEHEN
+			1: falsch.hoelle.raeume[ort] = 77
+			2:
+				falsch.hoelle.raeume[ort] = Hoelle.Zustand.BETRETEN
+				falsch.hoelle.gruppen[ort] = 5001
+			3: falsch.hoelle.legendenraum = Vector3i(6, 0, 1)
+			4: falsch.hoelle.raeume[ort] = Hoelle.Zustand.NEU_BEWACHT
+		var ok: bool = Spielstand.speichere(falsch, pfad).is_empty()
+		var abgelehnt: Spielstand.Geladen = Spielstand.lade(pfad, falsch.werte)
+		pruefe(ok and abgelehnt.welt == null and not abgelehnt.fehler.is_empty(), "Ungültiger Raumstand %d abgelehnt" % fall)
+	_entferne(pfad)
 
 
 ## Der Bot kennt die Regeln des Kerns nicht: Nur „untaetig“ läuft, alles andere endet mit Code 2.

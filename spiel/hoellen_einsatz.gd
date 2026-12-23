@@ -3,8 +3,7 @@ extends Einsatz
 ## Der Einsatz „Energie und Erz gewinnen“. Sobald alle Gegner besiegt sind,
 ## öffnen sich die Tore eines Raums. Jeder Sieg bringt Energie für den Helden.
 ## In manchen liegt ein Fund: Erz für die Basis, ein Gegenstand oder Gefangene
-## in Ketten, die der Held als Befreite mitnimmt, sehr selten ein Offizier oder
-## eine Legende in Ketten, je Einsatz höchstens einer und höchstens eine.
+## in Ketten, die der Held als Befreite mitnimmt, ein Offizier oder Alvar.
 ## Schilder und Karte zeigen Gefahr und Funde der Nachbarräume.
 ## Die Gegner eines Raums stehen schon darin, wenn der Held
 ## ihn betritt. Je länger er in der Hölle ist, desto aufmerksamer wird sie:
@@ -55,13 +54,14 @@ var erz: float = 0.0
 var _ritual_beute: float = 0.0
 ## Gegenstände, die der Held trägt, aus den geräumten Räumen.
 var funde: Array[Dictionary] = []
-## Ganze Menschen, die zu Einsatzbeginn in Ketten liegen (Welt.befreibare()).
-## Mehr kann der Einsatz nicht befreien.
+## Freier Vorrat vor der Zuteilung neuer Gruppen, beim Abstieg ergänzt.
 var gefangene_zu_beginn: int = 0
 ## Befreite, die der Held trägt, und die Zahl ihrer Gruppen.
 var befreite: int = 0
 var gruppen: int = 0
-## Befreite Offiziere, die der Held trägt: 0 oder 1.
+var _gruppen: Dictionary[Vector3i, int] = {}
+var _offiziersraeume: Array[Vector3i] = []
+var _legendenraum: Vector3i
 var offiziere: int = 0
 ## Name der befreiten Legende, die der Held trägt. Leer ohne.
 var legende: String = ""
@@ -94,15 +94,8 @@ var _vergeben: int = 0
 var _gefangenen_szene: PackedScene
 ## Die Darstellung der Gruppe im Raum, bis der Held sie mitnimmt.
 var _gefangene_im_raum: Node3D
-## Zeigt sich ein Offizier? Nur mit Geistern in der Welt (SimWerte.geister).
-var _offizier_moeglich: bool = false
-## Hat sich in diesem Einsatz schon ein Offizier gezeigt? Dann zeigt sich keiner mehr.
-var _offizier_vergeben: bool = false
 ## Der Geisteroffizier im Raum, bis der Held ihn mitnimmt.
 var _offizier_im_raum: Node3D
-## Hat der erste Raum mit Legendenfund die verfügbare Legende schon bestimmt?
-## Dann zeigt sich keine mehr, auch wenn die Welt keine verfügbar hatte.
-var _legende_vergeben: bool = false
 ## Die Legende in Ketten im Raum, bis der Held sie mitnimmt.
 var _legende_im_raum: Node3D
 ## Zeigt, wie die Funde hervortreten und auf den Helden übergehen.
@@ -125,8 +118,6 @@ func _ready() -> void:
 	fehler = _pruefe_auftrag()
 	if fehler.is_empty():
 		_betrete_stockwerk()
-		gefangene_zu_beginn = welt.befreibare()
-		_offizier_moeglich = welt.werte.geister
 	super()
 	_baue_haltekreis(werte.ritual_radius)
 	beutezug = Beutezug.new(self)
@@ -136,7 +127,7 @@ func _ready() -> void:
 		phase = Phase.ENDE
 		_melde_fehlstart()
 		return
-	if gefangene_zu_beginn > 0 and werte.hoelle_gefangene_chance > 0.0:
+	if welt.werte.befreite_aktiv and (werte.hoelle_gefangene_chance > 0.0 or not _fortschritt.gruppen.is_empty()):
 		_gefangenen_szene = _lade_kettenszene(werte.hoelle_gefangene_figur)
 	geraeusche.tiefe = Hoellenklang.new(self)
 	geraeusche.add_child(geraeusche.tiefe)
@@ -226,12 +217,6 @@ func _pruefe_auftrag() -> String:
 		if werte.hoelle_gefangene_anteil_gross <= werte.hoelle_gefangene_anteil:
 			return "hoelle_gefangene_anteil_gross (%s) muss größer als hoelle_gefangene_anteil (%s) sein." % [
 					werte.hoelle_gefangene_anteil_gross, werte.hoelle_gefangene_anteil]
-	var offizier_chance: float = werte.hoelle_offizier_chance
-	if not (offizier_chance >= 0.0 and offizier_chance <= 1.0):
-		return "KampfWerte.hoelle_offizier_chance muss zwischen 0 und 1 liegen, nicht %s." % offizier_chance
-	var legenden_chance: float = werte.hoelle_legenden_chance
-	if not (legenden_chance >= 0.0 and legenden_chance <= 1.0):
-		return "KampfWerte.hoelle_legenden_chance muss zwischen 0 und 1 liegen, nicht %s." % legenden_chance
 	for name: String in ["hoelle_aufmerksamkeit_alle", "hoelle_verstaerkung_abstand"]:
 		var sekunden: float = werte.get(name)
 		if not is_finite(sekunden) or sekunden <= 0.0:
@@ -290,9 +275,16 @@ func _spielablauf(delta: float) -> void:
 
 
 func _betrete_stockwerk() -> void:
-	_fortschritt = welt.hoelle.kopie()
+	if _fortschritt == null:
+		_fortschritt = welt.hoelle.kopie()
+	else:
+		_fortschritt.stockwerk = welt.hoelle.stockwerk
+		_fortschritt.tiefstes_stockwerk = welt.hoelle.tiefstes_stockwerk
+		_fortschritt.tiefste_reihe = 0
+		_fortschritt.wartende = welt.hoelle.wartende
+	gefangene_zu_beginn = welt.befreibare()
 	var nummer: int = _fortschritt.stockwerk
-	karte = Raumkarte.new(werte, welt.werte, nummer, welt.seed_wert, _fortschritt.waechter_bis == nummer)
+	karte = Raumkarte.new(werte, welt.werte, nummer, welt.seed_wert, _fortschritt)
 	platz = karte.start
 	_stockwerk_seit = _spielzeit
 	_planvorrat = null
@@ -321,6 +313,10 @@ func _steige_ab() -> void:
 	baue_raum_neu()
 	_stelle_held(Seite.VORN)
 	_beginne_raum()
+
+
+func _ort() -> Vector3i:
+	return Vector3i(platz.x, platz.y, karte.stockwerk)
 
 
 func _raum() -> Raumkarte.Raum:
@@ -367,6 +363,10 @@ func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Geg
 func _beginne_raum() -> void:
 	var raum: Raumkarte.Raum = _raum()
 	_fortschritt.tiefste_reihe = maxi(_fortschritt.tiefste_reihe, platz.y)
+	if _fortschritt.raeume.get(_ort(), -1) != Hoelle.Zustand.NEU_BEWACHT:
+		_fortschritt.raeume[_ort()] = Hoelle.Zustand.GERAEUMT if raum.geraeumt else Hoelle.Zustand.BETRETEN
+	for nachbar: Vector2i in raum.nachbarn.values():
+		_fortschritt.raeume.get_or_add(Vector3i(nachbar.x, nachbar.y, karte.stockwerk), Hoelle.Zustand.GESEHEN)
 	_befreiungen.clear()
 	if raum.geraeumt:
 		_stelle_fesseln(raum)
@@ -400,12 +400,15 @@ func _beginne_raum() -> void:
 ## an den Gefangenen zu Einsatzbeginn, mindestens ein Mensch, höchstens die
 ## noch nicht vergebenen. Schilder und Karte belegen so keinen Vorrat.
 func _teile_gefangene_zu(raum: Raumkarte.Raum) -> void:
-	if not raum.gefangenen_fund or raum.gefangene > 0:
+	if not raum.gefangenen_fund:
 		return
-	raum.gefangene = karte.gruppengroesse(raum, gefangene_zu_beginn, gefangene_zu_beginn - _vergeben)
-	_vergeben += raum.gefangene
-	if raum.gefangene < 1:
-		return
+	if raum.gefangene == 0:
+		raum.gefangene = karte.gruppengroesse(raum, gefangene_zu_beginn, gefangene_zu_beginn - _vergeben)
+		if raum.gefangene == 0:
+			raum.gefangenen_fund = false
+			return
+		_vergeben += raum.gefangene
+		_fortschritt.gruppen[_ort()] = raum.gefangene
 	_gefangene_im_raum = _figur_der_gefangenen()
 	_gefangene_im_raum.name = "Gefangene"
 	# An der Wand stehen keine Säulen, die Feuerschale steht in der Ecke.
@@ -468,13 +471,9 @@ func _figur_der_gefangenen() -> Node3D:
 	return grundform
 
 
-## Der Offizier erscheint höchstens einmal je Einsatz, rechts vom Ausgang.
-## Seine Szene wird erst beim Betreten des ersten Raums mit diesem Fund geladen.
 func _zeige_offizier(raum: Raumkarte.Raum) -> void:
-	if not raum.offizier_fund or not _offizier_moeglich or _offizier_vergeben:
+	if not raum.offizier:
 		return
-	_offizier_vergeben = true
-	raum.offizier = true
 	var szene: PackedScene = _lade_kettenszene(werte.hoelle_offizier_figur)
 	_offizier_im_raum = _figur_in_ketten(szene)
 	if _offizier_im_raum == null:
@@ -516,15 +515,7 @@ func _grundform_offizier() -> Node3D:
 	return grundform
 
 
-## Erst beim Betreten des ersten Raums mit Legendenfund bestimmt die Welt, welche
-## Legende verfügbar ist (Welt.verfuegbare_legende()). Ist keine verfügbar, zeigt
-## sich keine, auch nicht in späteren Räumen. Schilder und Karte zeigen keine.
-## Erst bei einem Fund laden wir die Figur für den Platz rechts neben dem Offizier.
 func _zeige_legende(raum: Raumkarte.Raum) -> void:
-	if not raum.legenden_fund or _legende_vergeben:
-		return
-	_legende_vergeben = true
-	raum.legende = welt.verfuegbare_legende()
 	if raum.legende.is_empty():
 		return
 	var szene: PackedScene = _lade_kettenszene(werte.hoelle_legende_figur)
@@ -628,6 +619,7 @@ func _raum_geraeumt() -> void:
 	if raum.am_abstieg:
 		_fortschritt.waechter_bis = karte.stockwerk
 	raum.geraeumt = true
+	_fortschritt.raeume[_ort()] = Hoelle.Zustand.GERAEUMT
 	geraeumt += 1
 	energie += raum.energie
 	erz += raum.erz
@@ -639,6 +631,7 @@ func _raum_geraeumt() -> void:
 		funde.append(raum.gegenstand.duplicate(true))
 	# Die Gruppe geht wie das Erz von selbst mit dem Helden.
 	if raum.gefangene > 0:
+		_gruppen[_ort()] = raum.gefangene
 		befreite += raum.gefangene
 		gruppen += 1
 		if is_instance_valid(_gefangene_im_raum):
@@ -646,12 +639,14 @@ func _raum_geraeumt() -> void:
 			_gefangene_im_raum.process_mode = Node.PROCESS_MODE_DISABLED
 	# Ebenso der Offizier.
 	if raum.offizier:
-		offiziere = 1
+		_offiziersraeume.append(_ort())
+		offiziere += 1
 		if is_instance_valid(_offizier_im_raum):
 			_offizier_im_raum.visible = false
 			_offizier_im_raum.process_mode = Node.PROCESS_MODE_DISABLED
 	# Ebenso die Legende.
 	if not raum.legende.is_empty():
+		_legendenraum = _ort()
 		legende = raum.legende
 		if is_instance_valid(_legende_im_raum):
 			_legende_im_raum.visible = false
@@ -732,7 +727,7 @@ func _gib_raum_frei() -> void:
 	hud.hinweis.setze_art(HoellenHud.Hinweis.Art.ANGEBOT)
 	_zeige_hinweis("Getragene Beute: Energie %s · Erz %s%s%s%s%s%s\nF – Rückkehr-Ritual: den Kreis %d Sekunden gegen Wellen halten" % [
 			_zahl(energie), _zahl(erz), "" if befreite == 0 else " · Befreite: %d" % befreite,
-			"" if offiziere == 0 else " · Offizier befreit", "" if legende.is_empty() else " · %s befreit" % legende,
+			"" if offiziere == 0 else (" · Offizier befreit" if offiziere == 1 else " · %d Offiziere" % offiziere), "" if legende.is_empty() else " · %s befreit" % legende,
 			"" if funde.is_empty() else " · Funde: %d" % funde.size(),
 			"" if tore.is_empty() else " · Die Ausgänge sind offen", ceili(ritual_dauer_jetzt())])
 
@@ -841,6 +836,9 @@ func _schliesse_ab(art: String) -> void:
 	_beende_halten()
 	ausgang = Welt.Ausgang.new(art, energie, erz, funde, befreite, offiziere, legende)
 	ausgang.hoelle = _fortschritt
+	ausgang.gruppen = _gruppen
+	ausgang.offiziersraeume = _offiziersraeume
+	ausgang.legendenraum = _legendenraum
 	var rucksack_vorher: int = welt.held.rucksack.size()
 	var zurueck: String = "Die Beute bleibt in der Hölle." if funde.is_empty() else "Beute und Funde bleiben in der Hölle."
 	fehler = welt.fuehre_aus(option, ausgang)
@@ -875,7 +873,12 @@ func _schliesse_ab(art: String) -> void:
 	# Nach einem Tod liegen Offizier und Legende mit halber Chance wieder in Ketten.
 	if fehler.is_empty() and offiziere > 0:
 		zeichen.append("offizier")
-		if ausgang.offizier_angekommen > 0:
+		if offiziere > 1:
+			var nummern: PackedStringArray = []
+			for nummer: int in ausgang.offiziere_angekommen:
+				nummern.append(str(nummer))
+			zeilen.append("Offiziere am Thron: %s · In Ketten: %d" % [", ".join(nummern), offiziere - nummern.size()])
+		elif ausgang.offizier_angekommen > 0:
 			zeilen.append("Offizier %d ist befreit und wartet am Thron auf seinen Befehl." % ausgang.offizier_angekommen)
 		else:
 			zeilen.append("Der befreite Offizier bleibt in der Hölle in Ketten.")
@@ -927,8 +930,12 @@ func _raum_text(raum: Raumkarte.Raum) -> String:
 	var gefahr: String = welt.held.gefahr(karte.stockwerk + 1) if raum.am_abstieg \
 			else welt.held.gefahr(karte.stockwerk, raum.zufallsfaktor)
 	var zeilen: PackedStringArray = [gefahr + (" · Erz" if raum.erz > 0.0 else "")]
-	if raum.gefangenen_fund and _vergeben < gefangene_zu_beginn:
+	if raum.gefangene > 0 or (raum.gefangenen_fund and _vergeben < gefangene_zu_beginn):
 		zeilen.append("viele Gefangene" if raum.viele_gefangene else "wenige Gefangene")
+	if raum.offizier:
+		zeilen.append("Offizier" if raum.legende.is_empty() else "Offizier · " + raum.legende)
+	elif not raum.legende.is_empty():
+		zeilen.append(raum.legende)
 	if not raum.gegenstand.is_empty():
 		zeilen.append(gegenstand_text(raum.gegenstand).replace(", ", "\n"))
 	return "\n".join(zeilen)
@@ -973,7 +980,7 @@ func _info_text() -> String:
 	if befreite > 0:
 		text += "   Befreite %d" % befreite
 	if offiziere > 0:
-		text += "   Offizier"
+		text += "   Offizier %d" % offiziere
 	if not legende.is_empty():
 		text += "   " + legende
 	if fehler.is_empty():
@@ -1056,6 +1063,20 @@ func _baue_ansicht(koerper: StaticBody3D, groesse: Vector3, material: Material, 
 		super(koerper, groesse, material, teil)
 
 
+func _zurueckbleibende() -> String:
+	var zurueck: PackedStringArray = []
+	for ort: Vector3i in karte.offiziere:
+		if ort not in _offiziersraeume:
+			var name_figur: String = "Offizier"
+			for o in welt.front.offiziere:
+				if o.herkunft == karte.offiziere[ort]:
+					name_figur += " %d" % o.nummer
+			zurueck.append(name_figur)
+	if welt.werte.legenden and _fortschritt.legendenraum.z == karte.stockwerk and legende.is_empty():
+		zurueck.append(SimWerte.LEGENDE)
+	return ", ".join(zurueck)
+
+
 ## Eine Wand mit Nachbarraum bekommt in der Mitte einen Ausgang: zwei
 ## Wandstücke, dazwischen ein Tor und darüber ein Schild, das einen geräumten
 ## Raum dahinter nennt. Das Tor ist zu, bis der Raum freigegeben wird.
@@ -1075,6 +1096,9 @@ func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material
 	if _raum().am_abstieg and seite == Seite.HINTEN:
 		schild.text = "Abstieg %d · %s\nAugenhöhe %s" % [
 				karte.stockwerk + 1, welt.held.gefahr(karte.stockwerk + 1), _zahl(welt.held.augenhoehe())]
+		var zurueck: String = _zurueckbleibende()
+		if not zurueck.is_empty():
+			schild.text += "\nZurück bleiben: " + zurueck
 	else:
 		_torschilder[seite] = schild
 	schild.font = HoellenHud.THEMA.default_font

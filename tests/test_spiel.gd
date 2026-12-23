@@ -165,23 +165,26 @@ func _durch_tor(h: HoellenEinsatz, seite: int) -> void:
 
 func _teste_abstieg() -> void:
 	var welt: Welt = _neue_welt()
-	welt.werte.hoelle_spalten = 1
-	welt.werte.hoelle_reihen = 3
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	var energie: float = welt.held.energie
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	var h := spiel.einsatz as HoellenEinsatz
-	for i in 2:
-		await _durch_tor(h, KampfProbe.Seite.HINTEN)
+	var weg: int = h.karte.abstieg.y + absi(h.karte.abstieg.x - h.platz.x)
+	for i in weg:
+		var richtung: int = KampfProbe.Seite.HINTEN
+		if h.platz.y == h.karte.abstieg.y:
+			richtung = KampfProbe.Seite.LINKS if h.platz.x > h.karte.abstieg.x else KampfProbe.Seite.RECHTS
+		await _durch_tor(h, richtung)
 		await _besiege_bis(h, func() -> bool: return h.phase == HoellenEinsatz.Phase.FREI, 3.0)
 	var abbruch: Spielstand.Geladen = Spielstand.lade(_pfad, welt.werte)
-	pruefe(h.geraeumt == 2 and h.energie > 0.0 and h.funde.size() >= 1 and welt.hoelle.waechter_bis == 0
+	pruefe(h.geraeumt == weg and h.energie > 0.0 and h.funde.size() >= 1 and welt.hoelle.waechter_bis == 0
 			and abbruch.welt != null and abbruch.welt.hoelle.waechter_bis == 0, "Ohne Abstieg geht der Sieg beim Abbruch verloren")
 	await _durch_tor(h, KampfProbe.Seite.HINTEN)
 	abbruch = Spielstand.lade(_pfad, welt.werte)
 	pruefe(abbruch.welt != null and abbruch.abgebrochen != null and abbruch.abgebrochen.tiefe == 1
-			and abbruch.welt.hoelle.stockwerk == 2 and abbruch.welt.hoelle.waechter_bis == 1,
+			and abbruch.welt.hoelle.stockwerk == 2 and abbruch.welt.hoelle.waechter_bis == 1
+			and abbruch.welt.hoelle.raeume.is_empty() and abbruch.welt.hoelle.gruppen.is_empty(),
 			"Direkt nach dem Abstieg enthält die Datei Stockwerk, Sieg und laufenden Einsatz")
 	spiel = await _neues_spiel(null, _kampf_werte)
 	for i in 2:
@@ -1203,19 +1206,15 @@ func _teste_funde_im_spiel() -> void:
 			"Nach einem Neustart übernimmt das Spiel die Spielzeiten mit dem abgelehnten Einsatz")
 
 
-## Happy Path: Im Startraum liegt ein Offizier in Ketten. Der Held befreit ihn
+## Happy Path: Rechts neben dem Eingang liegt ein Offizier in Ketten. Der Held befreit ihn
 ## und kehrt zurück. Danach steht er am Thron auf der Karte und im Spielstand.
 func _teste_offizier_im_spiel() -> void:
-	var mit_offizier: Callable = func() -> KampfWerte:
-		var werte: KampfWerte = _kampf_werte()
-		werte.hoelle_offizier_chance = 1.0
-		return werte
-	var welt: Welt = _neue_welt()
-	var spiel: Spiel = await _neues_spiel(welt, mit_offizier)
+	var welt := Welt.new(SimWerte.fuer_spiel(), 261, "mittel", Welt.OHNE_BOT, 0)
+	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	var hoelle := spiel.einsatz as HoellenEinsatz
-	await _durch_tor(hoelle, KampfProbe.Seite.HINTEN)
+	await _durch_tor(hoelle, KampfProbe.Seite.RECHTS)
 	var gezeigt: bool = hoelle != null and hoelle.karte.raum(hoelle.platz).offizier
 	await _spiele(spiel, "erfolg")
 	var gesichert: Welt = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt

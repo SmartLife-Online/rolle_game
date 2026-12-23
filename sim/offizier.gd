@@ -8,6 +8,9 @@ extends Reisender
 
 ## Identität: laufende Nummer in der Reihenfolge der ersten Befreiung, ab 1.
 var nummer: int
+var herkunft: int = 0
+var fundstockwerk: int = 1
+var bonus: float = 0.0
 ## In Ketten hat er keinen Ort und keinen Weg.
 var in_ketten: bool = false
 

@@ -1,7 +1,7 @@
 class_name Raumkarte
 extends RefCounted
 ## Ein Stockwerk. Die festen Raumdaten folgen nur aus Weltseed, Stockwerk
-## und Platz. Die Karte hält Räumungen nur für diesen Einsatz.
+## und Platz. Die Karte übernimmt die bisherigen Räumungen der Welt.
 
 ## Versuche, ein Säulenpaar zu setzen. Findet sich kein freier Platz, entfällt das Paar.
 const VERSUCHE_JE_PAAR: int = 20
@@ -54,15 +54,8 @@ class Raum:
 	var viele_gefangene: bool = false
 	## Menschen der Gruppe, die der Einsatz beim Betreten zuteilt. 0 ohne.
 	var gefangene: int = 0
-	## Liegt ein Offizier in Ketten im Raum? Ob er sich zeigt, legt der Einsatz
-	## beim Betreten fest: je Einsatz höchstens einer.
-	var offizier_fund: bool = false
-	## Der Offizier, den der Einsatz beim Betreten zuteilt.
+	## Fundorte aus der Hölle, einschließlich gefallener Geister.
 	var offizier: bool = false
-	## Liegt eine Legende in Ketten im Raum? Welche, legt der Einsatz beim
-	## Betreten fest: je Einsatz höchstens eine, nur eine verfügbare der Welt.
-	var legenden_fund: bool = false
-	## Name der Legende, die der Einsatz beim Betreten zuteilt. Leer ohne.
 	var legende: String = ""
 	## Der Einsatz setzt das, sobald alle Gegner des Raums besiegt sind.
 	var geraeumt: bool = false
@@ -91,13 +84,23 @@ var seed_wert: int
 
 var _werte: KampfWerte
 var _sim_werte: SimWerte
-var _waechter_besiegt: bool
+var offiziere: Dictionary[Vector3i, int]
+var _ursprung: Vector3i
+var _alvar: Vector3i
+var _stand: Hoelle
 var _raeume: Dictionary[Vector2i, Raum] = {}
 
 
-func _init(werte: KampfWerte, sim_werte: SimWerte, nummer: int, welt_seed: int, waechter_besiegt: bool = false) -> void:
+func _init(werte: KampfWerte, sim_werte: SimWerte, nummer: int, welt_seed: int, stand: Hoelle = null) -> void:
 	_werte = werte
-	_waechter_besiegt = waechter_besiegt
+	_stand = stand if stand != null else Hoelle.new()
+	offiziere = _stand.offiziere_in(sim_werte, welt_seed, nummer)
+	if sim_werte.geister:
+		_ursprung = Hoelle.ursprung(sim_werte, welt_seed, nummer)
+	if sim_werte.legenden:
+		_alvar = Hoelle.alvar(sim_werte, welt_seed)
+		if stand == null:
+			_stand.legendenraum = _alvar
 	_sim_werte = sim_werte
 	stockwerk = nummer
 	seed_wert = hash([welt_seed, nummer])
@@ -132,7 +135,9 @@ func _wuerfle(platz: Vector2i) -> Raum:
 			neuer.nachbarn[seite] = platz + SCHRITT[seite]
 	_setze_saeulen(neuer, rng)
 	neuer.am_abstieg = platz == abstieg
-	if platz == start or (neuer.am_abstieg and _waechter_besiegt):
+	var ort := Vector3i(platz.x, platz.y, stockwerk)
+	var zustand: int = _stand.raeume.get(ort, -1)
+	if platz == start or (neuer.am_abstieg and _stand.waechter_bis >= stockwerk) or zustand == Hoelle.Zustand.GERAEUMT:
 		neuer.geraeumt = true
 		return neuer
 	if neuer.am_abstieg:
@@ -152,7 +157,7 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	gruppen.seed = hash([seed_wert, platz, "gefangene"])
 	neuer.gefangenen_fund = gruppen.randf() < _werte.hoelle_gefangene_chance
 	neuer.viele_gefangene = neuer.gefangenen_fund and gruppen.randf() < _werte.hoelle_gefangene_gross_chance
-	if neuer.viele_gefangene:
+	if neuer.viele_gefangene or ort == _ursprung or ort == _alvar:
 		minimum = _werte.hoelle_faktor_wichtig
 	neuer.zufallsfaktor = rng.randf_range(minimum, _werte.hoelle_faktor_max)
 	neuer.staerke = roundi(_werte.hoelle_grundstaerke * neuer.zufallsfaktor)
@@ -167,17 +172,22 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	neuer.energie = _werte.hoelle_energie_je_staerke * neuer.staerke * _sim_werte.massstab(stockwerk)
 	if rng.randf() < _werte.hoelle_erz_chance:
 		neuer.erz = _werte.hoelle_erz_je_staerke * neuer.staerke * _sim_werte.front_massstab(stockwerk)
-	if _werte.hoelle_offizier_chance > 0.0:
-		neuer.offizier_fund = rng.randf() < _werte.hoelle_offizier_chance
-	# Die Legende zuletzt, nur mit Chance über 0 und Legenden in der Welt.
-	if _werte.hoelle_legenden_chance > 0.0 and _sim_werte.legenden:
-		neuer.legenden_fund = rng.randf() < _werte.hoelle_legenden_chance
+	# Erst nach der Erzeugung aus dem Seed den veränderlichen Zustand anwenden.
+	if zustand == Hoelle.Zustand.NEU_BEWACHT:
+		neuer.erz = 0.0
+		neuer.gegenstand = {}
+	if zustand in [Hoelle.Zustand.BETRETEN, Hoelle.Zustand.NEU_BEWACHT]:
+		neuer.gefangene = _stand.gruppen.get(ort, 0)
+		neuer.gefangenen_fund = neuer.gefangene > 0
+	neuer.offizier = offiziere.has(ort)
+	if _sim_werte.legenden and _stand.legendenraum == ort:
+		neuer.legende = SimWerte.LEGENDE
 	return neuer
 
 
 ## Erst beim Betreten wird aus der angekündigten Gruppe eine konkrete Zahl.
 func gruppengroesse(raum: Raum, vorrat: int, rest: int) -> int:
-	if not raum.gefangenen_fund or rest == 0:
+	if not raum.gefangenen_fund or rest <= 0:
 		return 0
 	var anteil: float = _werte.hoelle_gefangene_anteil_gross if raum.viele_gefangene else _werte.hoelle_gefangene_anteil
 	return clampi(roundi(anteil * vorrat * _sim_werte.front_massstab(stockwerk)), 1, rest)

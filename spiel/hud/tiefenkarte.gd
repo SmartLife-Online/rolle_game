@@ -8,7 +8,7 @@ const Platte = preload("res://spiel/hud/platte.gd")
 
 enum Zustand { UNBEKANNT, ERREICHBAR, KAMPF, GERAEUMT }
 
-## Gefahr und Erz, Gefangene, Platz und Seltenheit belegen bis zu vier Zeilen.
+## Gefahr und Erz, Gefangene, Geister, Platz und Seltenheit belegen bis zu fünf Zeilen.
 const FELD := Vector2(124.0, 76.0)
 const ABSTAND: int = 9
 const SCHRITT := Vector2(FELD.x + ABSTAND, FELD.y + ABSTAND)
@@ -128,6 +128,7 @@ func _neuer_grund() -> ColorRect:
 ## hat, die Räume hinter seinen Ausgängen.
 func setze(nr: int, platz: Vector2i, text: String, zustand: Zustand, nachbarn: Array[Vector2i]) -> void:
 	felder[nr].text = text
+	felder[nr].add_theme_font_size_override("font_size", 11 if text.count("\n") >= 4 else 14)
 	felder[nr].add_theme_color_override("font_color", FARBEN[zustand])
 	if _bekannt.get(platz, zustand) != zustand:
 		_frisch[platz] = 1.0

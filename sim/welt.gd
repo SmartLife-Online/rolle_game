@@ -31,8 +31,12 @@ const LAGEBILD_WERTE: int = LAGEBILD_ROLLEN + 6
 
 ## Ausgang eines gespielten Einsatzes, wie ihn das Spiel meldet.
 class Ausgang:
-	## Fortschritt seit dem letzten Abstieg. Bei einem Abbruch fehlt er.
+	## Erst beim Abschluss werden die Raumänderungen und Befreiungen verbindlich.
 	var hoelle: Hoelle
+	var gruppen: Dictionary[Vector3i, int] = {}
+	var offiziersraeume: Array[Vector3i] = []
+	var legendenraum: Vector3i
+	var offiziere_angekommen: Array[int] = []
 	## "erfolg", "misserfolg" oder "tod".
 	var art: String
 	## Beute, die der Held bei der Rückkehr oder beim Tod trägt: Energie für ihn
@@ -45,8 +49,6 @@ class Ausgang:
 	## Befreite Menschen, die der Held aus der Hölle mitbringt. Höchstens die
 	## Gefangenen zu Einsatzbeginn, ein Verteidigungseinsatz bringt keine.
 	var befreite: int = 0
-	## Befreite Offiziere, die der Held mitbringt: 0 oder 1. Welcher es ist, legt
-	## die Welt bei der Ankunft fest (Front.befreie_offizier). Ein Verteidigungseinsatz bringt keinen.
 	var offiziere: int = 0
 	## Kennung der befreiten Legende, die der Held mitbringt, leer ohne. Die Welt
 	## nimmt nur eine verfügbare an (verfuegbare_legende()). Ein Verteidigungseinsatz bringt keine.
@@ -216,6 +218,8 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 		ursache = fehler
 	elif werte.gefangene_aktiv:
 		gefangene = werte.gefangene_start
+	if werte.kern and fehler.is_empty() and werte.legenden:
+		hoelle.legendenraum = Hoelle.alvar(werte, seed_wert)
 	if werte.kern and fehler.is_empty() and held.kraft > 0:
 		_rechne_augenhoehe_ab()
 	_lagebild_merken()
@@ -283,14 +287,20 @@ func fuehre_aus(option: Option, gespielt: Ausgang = null) -> String:
 func steige_ab(option: Option, stand: Hoelle) -> String:
 	if stand == null or option == null or option.art != "energie":
 		return "Der Abstieg braucht einen Hölleneinsatz mit Fortschritt."
+	if not werte.kern or stand.stockwerk != hoelle.stockwerk or stand.tiefstes_stockwerk != hoelle.tiefstes_stockwerk:
+		return "Falsches Stockwerk beim Abstieg: %d." % stand.stockwerk
+	# Der laufende Einsatz behält seine Raumänderungen bis zum Abschluss.
 	var zwischenstand := Ausgang.new("erfolg")
-	zwischenstand.hoelle = stand
+	zwischenstand.hoelle = hoelle.kopie()
+	zwischenstand.hoelle.waechter_bis = stand.waechter_bis
+	zwischenstand.hoelle.tiefste_reihe = stand.tiefste_reihe
 	var fehler: String = _pruefe_einsatz(option, zwischenstand)
 	if not fehler.is_empty():
 		return fehler
 	if stand.waechter_bis != stand.stockwerk or stand.stockwerk >= werte.stockwerke:
 		return "Kein offener Abstieg in Stockwerk %d." % stand.stockwerk
-	hoelle = stand.kopie()
+	hoelle = zwischenstand.hoelle
+	hoelle.wartende = 0.0
 	hoelle.stockwerk += 1
 	hoelle.tiefstes_stockwerk = hoelle.stockwerk
 	hoelle.tiefste_reihe = 0
@@ -479,12 +489,34 @@ func budgetzuwachs() -> float:
 	return werte.fuerst_budget_je_tag * (werte.fuerst_budget_fest + werte.fuerst_budget_variabel * gefangene / werte.gefangene_start)
 
 
-## Ganze Menschen in Ketten, die ein gespielter Einsatz heute höchstens
-## befreien kann. 0 ohne Gefangenenmodell oder ohne Befreiung.
+## Rundungsreste aus früheren Verschleppungen bleiben auch nach Befreiungen
+## erhalten. Deshalb zählt für die Toleranz der gesamte bisherige Bestand.
+func _vorratstoleranz() -> float:
+	return maxf(gefangene, werte.gefangene_start + verschleppte) * 1e-12
+
+
+## Gruppen bleiben reserviert, auch wenn der Held ihren Raum nicht räumt.
+func freier_vorrat() -> float:
+	var frei: float = gefangene
+	if werte.kern:
+		frei -= hoelle.wartende
+		for anzahl: int in hoelle.gruppen.values():
+			frei -= anzahl
+		if frei < 0.0 and frei >= -_vorratstoleranz():
+			return 0.0
+	return frei
+
+
+## Ganze Menschen für neue Gruppen.
 func befreibare() -> int:
 	if not (werte.gefangene_aktiv and werte.befreite_aktiv):
 		return 0
-	return floori(gefangene)
+	var frei: float = freier_vorrat()
+	if werte.kern:
+		var grenze: int = ceili(frei)
+		if grenze - frei <= _vorratstoleranz():
+			return mini(grenze, floori(gefangene))
+	return floori(frei)
 
 
 ## Stärke der Trupps, die aus der Versorgung dieser Zahl befreiter Menschen entstehen können.
@@ -1132,6 +1164,64 @@ func _erlaubt(art: String) -> bool:
 	return spieler.erlaubt(art) if spieler != null else art in OHNE_BOT_EINSAETZE
 
 
+## Vor jeder Buchung die Herkunft prüfen. Ein Abbruch hat weder Räume noch Befreite.
+func _pruefe_befreiungen(a: Ausgang) -> String:
+	var stand: Hoelle = a.hoelle
+	if a.offiziere != a.offiziersraeume.size() or a.legende.is_empty() != (a.legendenraum == Vector3i.ZERO):
+		return "Offizier oder Kamerad ohne passenden Fundraum."
+	if stand == null:
+		return "" if a.gruppen.is_empty() and a.befreite == 0 and a.offiziere == 0 and a.legende.is_empty() \
+				else "Befreite ohne Raumzustand."
+	if stand.offiziersorte != hoelle.offiziersorte or stand.legendenraum != hoelle.legendenraum or stand.wartende != hoelle.wartende:
+		return "Der Einsatz verändert die wartenden Gefangenen oder Geister."
+	for ort: Vector3i in hoelle.raeume:
+		if stand.raeume.get(ort, -1) != Hoelle.Zustand.GERAEUMT and stand.raeume.get(ort, -1) < hoelle.raeume[ort]:
+			return "Der Raum %s verliert seinen Zustand." % ort
+	for ort: Vector3i in stand.raeume:
+		if stand.raeume[ort] == Hoelle.Zustand.NEU_BEWACHT and hoelle.raeume.get(ort, -1) != Hoelle.Zustand.NEU_BEWACHT:
+			return "Der Einsatz meldet vor der Todesabrechnung eine neue Wache in Raum %s." % ort
+	var torfehler: String = stand.pruefe_tore(werte, seed_wert)
+	if not torfehler.is_empty():
+		return torfehler
+	for ort: Vector3i in hoelle.gruppen:
+		if stand.gruppen.get(ort, 0) != hoelle.gruppen[ort]:
+			return "Veränderte Gruppe in Raum %s." % ort
+	var frei: int = befreibare()
+	var getragen: int = 0
+	for ort: Vector3i in stand.gruppen:
+		var zahl: int = stand.gruppen[ort]
+		if not hoelle.gruppen.has(ort):
+			if zahl <= 0 or zahl > frei or hoelle.raeume.get(ort, -1) >= Hoelle.Zustand.BETRETEN:
+				return "Ungültige neue Gruppe in Raum %s: %d bei %d freien Gefangenen." % [ort, zahl, frei]
+			frei -= zahl
+		if stand.raeume.get(ort, -1) == Hoelle.Zustand.GERAEUMT:
+			if a.gruppen.get(ort, 0) != zahl:
+				return "Fehlende oder falsche Gruppe aus Raum %s." % ort
+			getragen += zahl
+		elif stand.raeume.get(ort, -1) not in [Hoelle.Zustand.BETRETEN, Hoelle.Zustand.NEU_BEWACHT]:
+			return "Gruppe ohne betretenen Raum %s." % ort
+	for ort: Vector3i in a.gruppen:
+		if stand.raeume.get(ort, -1) != Hoelle.Zustand.GERAEUMT or not stand.gruppen.has(ort):
+			return "Keine Gruppe aus Raum %s." % ort
+	if getragen != a.befreite:
+		return "Die Gruppen ergeben %d statt %d Befreite." % [getragen, a.befreite]
+	var erwartet: Array[Vector3i] = []
+	for nummer in range(1, stand.stockwerk + 1):
+		for ort: Vector3i in hoelle.offiziere_in(werte, seed_wert, nummer):
+			if stand.raeume.get(ort, -1) == Hoelle.Zustand.GERAEUMT:
+				erwartet.append(ort)
+	for ort: Vector3i in a.offiziersraeume:
+		if ort not in erwartet:
+			return "Kein Offizier aus Raum %s." % ort
+		erwartet.erase(ort)
+	if not erwartet.is_empty():
+		return "Offizier fehlt in Raum %s." % erwartet[0]
+	var alvar: Vector3i = hoelle.legendenraum
+	if a.legendenraum != (alvar if werte.legenden and stand.raeume.get(alvar, -1) == Hoelle.Zustand.GERAEUMT else Vector3i.ZERO):
+		return "Falscher Fundraum für %s." % SimWerte.LEGENDE
+	return ""
+
+
 ## Leer, wenn die Option heute gilt und ihr Ausgang zu ihr passt.
 func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 	if option == null:
@@ -1174,9 +1264,11 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 		return "Befreite eines Ausgangs sind eine Zahl Menschen ab 0, nicht %d." % gespielt.befreite
 	if gespielt.befreite > 0 and option.art == "verteidigen":
 		return "Ein Verteidigungseinsatz befreit keine Gefangenen."
-	if gespielt.befreite > befreibare():
+	if not werte.kern and gespielt.befreite > befreibare():
 		return "Der Einsatz meldet %d Befreite, befreien lassen sich heute höchstens %d." % [gespielt.befreite, befreibare()]
-	if gespielt.offiziere < 0 or gespielt.offiziere > 1:
+	if gespielt.offiziere < 0:
+		return "Ungültige Zahl befreiter Offiziere: %d." % gespielt.offiziere
+	if not werte.kern and gespielt.offiziere > 1:
 		return "Ein Einsatz bringt höchstens einen Offizier, gemeldet sind %d." % gespielt.offiziere
 	if gespielt.offiziere > 0 and option.art == "verteidigen":
 		return "Ein Verteidigungseinsatz befreit keinen Offizier."
@@ -1191,6 +1283,12 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 			return "Unbekannte Legende: %s." % gespielt.legende
 		if verfuegbare_legende() != gespielt.legende:
 			return "%s liegt nicht in Ketten und lässt sich nicht befreien." % gespielt.legende
+	if werte.kern:
+		var mangel: String = _pruefe_befreiungen(gespielt)
+		if not mangel.is_empty():
+			return mangel
+	elif not gespielt.gruppen.is_empty() or not gespielt.offiziersraeume.is_empty() or gespielt.legendenraum != Vector3i.ZERO:
+		return "Fundräume ohne Stockwerke."
 	for i in gespielt.funde.size():
 		var mangel: String = Gegenstand.pruefe(gespielt.funde[i])
 		if not mangel.is_empty():
@@ -1358,7 +1456,9 @@ func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:
 		return
 	_liefere_ab(energie, getragenes_erz, gespielt)
 	_funde_abliefern(funde)
-	if gespielt != null:
+	if gespielt != null and werte.kern:
+		_befreiungen_abliefern(gespielt, false)
+	elif gespielt != null:
 		_befreite_abliefern(gespielt.befreite, gespielt)
 		_offizier_abliefern(gespielt)
 		_legende_abliefern(gespielt)
@@ -1444,11 +1544,43 @@ func _verliere_getragenes(gespielt: Ausgang, energie: float, getragenes_erz: flo
 	_funde_abliefern(funde)
 	if gespielt == null:
 		return
-	_befreite_abliefern(gespielt.befreite - _todesverlust(gespielt.befreite), gespielt)
-	if _todesverlust(gespielt.offiziere) == 0:
-		_offizier_abliefern(gespielt)
-	if _todesverlust(0 if gespielt.legende.is_empty() else 1) == 0:
-		_legende_abliefern(gespielt)
+	_befreiungen_abliefern(gespielt, true)
+
+
+func _befreiungen_abliefern(a: Ausgang, tod: bool) -> void:
+	var heim: int = 0
+	for ort: Vector3i in a.gruppen:
+		var rest: int = _todesverlust(a.gruppen[ort]) if tod else 0
+		heim += a.gruppen[ort] - rest
+		if rest > 0:
+			hoelle.gruppen[ort] = rest
+			hoelle.raeume[ort] = Hoelle.Zustand.NEU_BEWACHT
+		else:
+			hoelle.gruppen.erase(ort)
+	_befreite_abliefern(heim, a)
+	var verloren: int = _todesverlust(a.offiziere) if tod else 0
+	for i in a.offiziere:
+		var ort: Vector3i = a.offiziersraeume[i]
+		var rest: int = a.offiziere - i
+		if verloren == rest or (verloren > 0 and rng.randi_range(1, rest) <= verloren):
+			verloren -= 1
+			hoelle.raeume[ort] = Hoelle.Zustand.NEU_BEWACHT
+			continue
+		var herkunft: int = hoelle.offiziere_in(werte, seed_wert, ort.z)[ort]
+		var offizier: Offizier = front.befreie_offizier(herkunft, ort.z)
+		hoelle.offiziersorte[herkunft] = Vector3i.ZERO
+		a.offiziere_angekommen.append(offizier.nummer)
+		statistik["offiziere"] += 1
+	if not a.offiziere_angekommen.is_empty():
+		a.offizier_angekommen = a.offiziere_angekommen[0]
+	if not a.legende.is_empty():
+		if tod and _todesverlust(1) > 0:
+			hoelle.raeume[a.legendenraum] = Hoelle.Zustand.NEU_BEWACHT
+		else:
+			hoelle.legendenraum = Vector3i.ZERO
+			front.legende.fundstockwerk = a.legendenraum.z
+			front.legende.staerke = werte.legenden_staerke * werte.front_massstab(a.legendenraum.z)
+			_legende_abliefern(a)
 
 
 ## Wie viele von `anzahl` getragenen Stücken einer Art ein Tod kostet: der
@@ -1516,6 +1648,8 @@ func _befreie(menge: float) -> void:
 	if menge <= 0.0:
 		return
 	gefangene -= menge
+	if werte.kern and gefangene < 0.0 and gefangene >= -_vorratstoleranz():
+		gefangene = 0.0
 	befreite += menge
 	if not werte.gefangene_aktiv:
 		_neuer_trupp(menge)
@@ -1532,6 +1666,8 @@ func _befreie(menge: float) -> void:
 func _verschleppe(menschen: float, ort: String) -> void:
 	gefangene += menschen
 	verschleppte += menschen
+	if werte.kern:
+		hoelle.wartende += menschen
 	verschleppte_heute += menschen
 	_verschleppt_je_ort[ort] = _verschleppt_je_ort.get(ort, 0.0) + menschen
 
@@ -1597,10 +1733,14 @@ func _linien_fallen(gefallene: Array[Front.Abschnitt], falltag: int = tag) -> vo
 		if front.legende.steht_in(abschnitt.ort):
 			front.legende.schutztage = 0
 			front.legende.ankommen("")
+			if werte.kern:
+				hoelle.fessle(werte, seed_wert, rng)
 			front.melde("legendenfall", abschnitt.ort)
 			front.ereignisse[-1]["name"] = front.legende.name
 		var gefesselt: Offizier = front.kette_offizier(abschnitt.ort)
 		if gefesselt != null:
+			if werte.kern:
+				hoelle.fessle(werte, seed_wert, rng, gefesselt.herkunft)
 			front.melde("offizier", abschnitt.ort, gefesselt.nummer)
 	for abschnitt in gefallene:
 		orte.append(abschnitt.ort)

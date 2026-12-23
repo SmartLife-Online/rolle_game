@@ -532,6 +532,15 @@ func pruefe_stockwerke(aenderungen: Dictionary[String, Variant] = {}) -> String:
 		if zahl < minimum or zahl > 2147483647:
 			return "%s muss zwischen %d und 2147483647 liegen, nicht %d." % [name_wert, minimum, zahl]
 	var anzahl: int = aenderungen.get("stockwerke", stockwerke)
+	var spalten: int = aenderungen.get("hoelle_spalten", hoelle_spalten)
+	var reihen: int = aenderungen.get("hoelle_reihen", hoelle_reihen)
+	# Selbst am äußersten Abstieg muss neben dem Weg Platz für die Geister bleiben.
+	if (geister or legenden) and spalten < 2 + int(anzahl > 1):
+		return "Zu wenige hoelle_spalten für Seitenräume: %d." % spalten
+	@warning_ignore("integer_division")
+	var seitlich: int = (spalten - 1) / 2
+	if geister and ((spalten - 1) * reihen < anzahl or seitlich * reihen < anzahl - 1):
+		return "Zu wenig Seitenräume für %d Offiziere bei hoelle_spalten=%d, hoelle_reihen=%d." % [anzahl, spalten, reihen]
 	var je_tiefe: int = aenderungen.get("stockwerke_je_tiefe", stockwerke_je_tiefe)
 	if anzahl > GEGENSTAND_SPANNEN.size():
 		return "Für %d Stockwerke reichen %d Gegenstandsgüten nicht." % [anzahl, GEGENSTAND_SPANNEN.size()]
@@ -571,6 +580,10 @@ func pruefe_stockwerke(aenderungen: Dictionary[String, Variant] = {}) -> String:
 	var zuwachs: float = aenderungen.get("stockwerk_front_zuwachs", stockwerk_front_zuwachs)
 	if not is_finite(zuwachs) or zuwachs <= 0.0 or not is_finite(zuwachs * anzahl):
 		return "Ungültiger stockwerk_front_zuwachs %s." % zuwachs
+	for feld: String in ["legenden_staerke", "offizier_bonus"]:
+		var wert: float = aenderungen.get(feld, get(feld))
+		if wert < 0 or (feld == "legenden_staerke" and wert == 0) or not is_finite(wert * (1.0 + zuwachs * (anzahl - 1))):
+			return "Ungültiger Wert für %s: %s." % [feld, wert]
 	return ""
 
 

@@ -16,8 +16,9 @@ extends RefCounted
 ## der Einsatz als Tod ohne getragene Beute gemeldet. Die Welt verarbeitet ihn
 ## nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 24
-const FELDER_HOELLE: Array[String] = ["stockwerk", "tiefstes_stockwerk", "tiefste_reihe", "waechter_bis"]
+const VERSION: int = 25
+const FELDER_HOELLE: Array[String] = ["stockwerk", "tiefstes_stockwerk", "tiefste_reihe", "waechter_bis", "raeume",
+		"gruppen", "wartende", "offiziersorte", "legendenraum"]
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
 const PFAD: String = "user://welt.spielstand"
@@ -36,8 +37,8 @@ const FELDER_FRONT: Array[String] = ["durchbrueche", "stuerme", "gewinntag", "ve
 const FELDER_STELLUNG: Array[String] = ["stufe", "zustand", "bautage"]
 const FELDER_MAUER: Array[String] = ["stufe", "zustand", "bautage", "reparatur", "haltung"]
 const FELDER_TRUPP: Array[String] = ["ort", "staerke", "art", "tempo", "weg", "marsch_tage", "rueckweg", "flugziel_verloren", "vom_vorfeld"]
-const FELDER_LEGENDE: Array[String] = ["name", "schutztage", "ort", "weg", "marsch_tage", "rueckweg"]
-const FELDER_OFFIZIER: Array[String] = ["nummer", "in_ketten", "ort", "weg", "marsch_tage", "rueckweg"]
+const FELDER_LEGENDE: Array[String] = ["name", "schutztage", "fundstockwerk", "staerke", "ort", "weg", "marsch_tage", "rueckweg"]
+const FELDER_OFFIZIER: Array[String] = ["nummer", "herkunft", "fundstockwerk", "bonus", "in_ketten", "ort", "weg", "marsch_tage", "rueckweg"]
 const FELDER_ABSCHNITT: Array[String] = ["nummer", "linie", "zustand", "wiederhergestellt", "truppen_kirche", "befestigung",
 		"mischung", "aufmarsch", "sturm_tage", "sturm_druck", "portale", "bevoelkerung", "gefallen", "held_heute",
 		"durchbruch_tage", "sturm_messung", "vorbereitet", "abzug_in", "ursachen", "gesinnung", "gewarnter_schub"]
@@ -411,6 +412,9 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 		if leser.fehler.is_empty():
 			var mangel: String = _pruefe_legende(welt)
 			leser.pruefe(mangel.is_empty(), "Legende: " + mangel)
+	if leser.fehler.is_empty() and werte.kern:
+		var mangel: String = _pruefe_raeume(welt)
+		leser.pruefe(mangel.is_empty(), mangel)
 	if leser.fehler.is_empty():
 		var mangel: String = _pruefe_produktion(welt)
 		leser.pruefe(mangel.is_empty(), mangel)
@@ -518,6 +522,70 @@ static func _lade_trupps(welt: Welt, daten: Dictionary, leser: _Leser) -> void:
 			leser.pruefe(false, "Trupp %d: %s" % [i, fehler])
 			return
 		welt.front.trupps.append(trupp)
+
+
+## Raumdaten werden erst nach dem Einlesen der zugehörigen Personen geprüft.
+static func _pruefe_raeume(welt: Welt) -> String:
+	var h: Hoelle = welt.hoelle
+	var w: SimWerte = welt.werte
+	var saat: int = welt.seed_wert
+	if h.wartende < 0.0 or h.wartende > welt.verschleppte or welt.freier_vorrat() < 0.0:
+		return "Ungültiger freier Vorrat %s bei %s wartenden Verschleppten." % [welt.freier_vorrat(), h.wartende]
+	for ort: Vector3i in h.gruppen:
+		if h.gruppen[ort] <= 0 or not w.befreite_aktiv or not w.gefangene_aktiv \
+				or h.raeume.get(ort, -1) not in [Hoelle.Zustand.BETRETEN, Hoelle.Zustand.NEU_BEWACHT]:
+			return "Ungültige Gruppe von %d Menschen in Raum %s." % [h.gruppen[ort], ort]
+	var belegt: Array[Vector3i] = []
+	if h.offiziersorte.size() != welt.front.offiziere.size():
+		return "Zahl der Offiziersorte passt nicht zu den Befreiungen."
+	var bekannte: Array[int] = []
+	for o in welt.front.offiziere:
+		if o.herkunft in bekannte or not h.offiziersorte.has(o.herkunft) or o.herkunft < 1 \
+				or o.herkunft > o.fundstockwerk or o.fundstockwerk > h.stockwerk \
+				or o.bonus != w.offizier_bonus * w.front_massstab(o.fundstockwerk):
+			return "Ungültige Herkunft oder Wirkung von Offizier %d." % o.nummer
+		var ursprung: Vector3i = Hoelle.ursprung(w, saat, o.herkunft)
+		if h.raeume.get(ursprung, -1) not in [Hoelle.Zustand.GERAEUMT, Hoelle.Zustand.NEU_BEWACHT]:
+			return "Offizier %d ohne geräumten Ursprungsraum %s." % [o.nummer, ursprung]
+		bekannte.append(o.herkunft)
+		var ort: Vector3i = h.offiziersorte[o.herkunft]
+		if o.in_ketten:
+			if not Hoelle.abseits(w, saat, ort) or ort in belegt or ort.z > h.stockwerk + 2 \
+					or ort.z < mini(w.stockwerke, o.fundstockwerk + 1):
+				return "Ungültiger Raum %s für Offizier %d." % [ort, o.nummer]
+			belegt.append(ort)
+		elif ort != Vector3i.ZERO:
+			return "Freier Offizier %d in Raum %s." % [o.nummer, ort]
+	for nummer in range(1, w.stockwerke + 1):
+		if w.geister and not h.offiziersorte.has(nummer):
+			var ort: Vector3i = Hoelle.ursprung(w, saat, nummer)
+			if ort in belegt:
+				return "Zwei Offiziere in Raum %s." % ort
+			belegt.append(ort)
+	var l: Front.Legende = welt.front.legende
+	if l.fundstockwerk < 1 or l.fundstockwerk > h.stockwerk or l.staerke != w.legenden_staerke * w.front_massstab(l.fundstockwerk):
+		return "Ungültige Stärke oder Fundstockwerk für %s." % l.name
+	if welt.front.legendenfunde > 0:
+		var ursprung: Vector3i = Hoelle.alvar(w, saat)
+		if l.fundstockwerk < ursprung.z or h.raeume.get(ursprung, -1) not in [Hoelle.Zustand.GERAEUMT, Hoelle.Zustand.NEU_BEWACHT]:
+			return "Ungültiger Ursprungsraum %s für %s." % [ursprung, l.name]
+	if w.legenden and l.ort.is_empty():
+		if welt.front.legendenfunde == 0:
+			if h.legendenraum != Hoelle.alvar(w, saat) or l.fundstockwerk != 1:
+				return "Falscher ursprünglicher Raum für %s." % l.name
+		elif not Hoelle.abseits(w, saat, h.legendenraum) or h.legendenraum.z > h.stockwerk + 2 \
+				or h.legendenraum.z < mini(w.stockwerke, l.fundstockwerk + 1):
+			return "Ungültiger Raum %s für %s." % [h.legendenraum, l.name]
+		belegt.append(h.legendenraum)
+	elif h.legendenraum != Vector3i.ZERO:
+		return "Unerwarteter Kamerad in Raum %s." % h.legendenraum
+	for ort: Vector3i in h.raeume:
+		var zustand: int = h.raeume[ort]
+		if zustand == Hoelle.Zustand.GERAEUMT and ort in belegt:
+			return "Geist in geräumtem Raum %s." % ort
+		if zustand == Hoelle.Zustand.NEU_BEWACHT and ort not in belegt and not h.gruppen.has(ort):
+			return "Neu bewachter Raum %s ohne Gefangene." % ort
+	return h.pruefe_tore(w, saat)
 
 
 static func _pruefe_legende(welt: Welt) -> String:
@@ -1183,7 +1251,7 @@ class _Leser:
 			elif gleich and typeof(alt) == TYPE_FLOAT:
 				gleich = is_finite(neu as float)
 			pruefe(gleich, "Das Feld %s.%s fehlt oder hat den falschen Typ." % [ort, feld])
-			if gleich and typeof(alt) == TYPE_DICTIONARY:
+			if gleich and typeof(alt) == TYPE_DICTIONARY and not ziel is Hoelle:
 				var schluessel: Array = (alt as Dictionary).keys()
 				var tabelle: Dictionary = neu as Dictionary
 				pruefe(tabelle.size() == schluessel.size() and tabelle.has_all(schluessel),

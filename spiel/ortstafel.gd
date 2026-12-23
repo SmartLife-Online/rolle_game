@@ -205,7 +205,7 @@ func _legenden_text(gehalten: bool) -> String:
 				legende.name, welt.tag + legende.resttage(welt.werte)]
 	var text: String = ("Legende %s kämpft hier mit %s Stärke, ohne Platz und Verschleiß. Die Prognose rechnet mit ihm. "
 			+ "Fähigkeit: Steht er beim Öffnen eines Durchbruchs hier, entfallen an seinen ersten %d Schadenstagen "
-			+ "Zusatzverlust und Verschleppung.") % [legende.name, String.num(welt.werte.legenden_staerke).trim_suffix(".0").replace(".", ","),
+			+ "Zusatzverlust und Verschleppung.") % [legende.name, String.num(legende.staerke).trim_suffix(".0").replace(".", ","),
 			SimWerte.SCHUTZTAGE]
 	if legende.schutztage > 0:
 		text += " Er hält den offenen Durchbruch noch %s auf." % _tage(legende.schutztage)

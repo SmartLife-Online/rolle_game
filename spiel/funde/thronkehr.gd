@@ -103,8 +103,9 @@ func bereite_vor() -> void:
 	if _einsatz.befreite > 0:
 		for ort: Vector3 in [Vector3(-4.35, 0, -0.55), Vector3(-5.05, 0, 0.35), Vector3(-5.3, 0, -0.95)]:
 			_bauplan.append(_stelle_bereit.bind("gefangene", ort, 0.95 + 0.08 * _saat[roundi(absf(ort.x))]))
-	if _einsatz.offiziere > 0:
-		_bauplan.append(_stelle_bereit.bind("offizier", Vector3(2.15, 0, -1.55), 1.0))
+	for i in _einsatz.offiziere:
+		var ort := Vector3(2.15 + 1.25 * (i % 4), 0, -1.55 - 1.25 * floori(i / 4.0))
+		_bauplan.append(_stelle_bereit.bind("offizier", ort, 1.0))
 	if not _einsatz.legende.is_empty():
 		_bauplan.append(_stelle_bereit.bind("legende", Vector3(-2.15, 0, -1.55), 1.04))
 
@@ -233,9 +234,10 @@ func beginne(art: String, weltende: String, stuecke_angekommen: int) -> void:
 	if ausgang.befreite_angekommen > 0:
 		_heimkehrer.append_array(_vorrat.get("gefangene", []))
 		_seelen = mini(9, 3 + floori(ausgang.befreite_angekommen / 120.0))
-	if ausgang.offizier_angekommen > 0:
-		_heimkehrer.append_array(_vorrat.get("offizier", []))
-		_geister += 1
+	if not ausgang.offiziere_angekommen.is_empty():
+		var offiziere: Array = _vorrat.get("offizier", [])
+		_heimkehrer.append_array(offiziere.slice(0, ausgang.offiziere_angekommen.size()))
+		_geister += ausgang.offiziere_angekommen.size()
 	if not ausgang.legende_angekommen.is_empty():
 		_heimkehrer.append_array(_vorrat.get("legende", []))
 		_geister += 1
@@ -670,8 +672,8 @@ func _loese_befreite(t: float, weite: float) -> void:
 		gerettet = roundi(6.0 * _einsatz.ausgang.befreite_angekommen / _einsatz.befreite)
 		for i: int in 6:
 			lichter.append(Befreiung.GOLD)
-	if _einsatz.offiziere > 0:
-		geister_heim.append(_einsatz.ausgang.offizier_angekommen > 0)
+	for i in _einsatz.offiziere:
+		geister_heim.append(i < _einsatz.ausgang.offiziere_angekommen.size())
 	if not _einsatz.legende.is_empty():
 		geister_heim.append(not _einsatz.ausgang.legende_angekommen.is_empty())
 	var menschen: int = lichter.size()

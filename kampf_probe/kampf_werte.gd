@@ -485,21 +485,9 @@ var hoelle_gefangene_anteil_gross: float = 0.24
 ## Eine Figur für die ganze Gruppe. Die Szene enthält Ketten, Pfeiler und
 ## die automatisch laufende Atemschleife. Ein leerer Pfad lässt die Grundformen.
 var hoelle_gefangene_figur: String = "res://assets/figuren/gefangener/gefangener.scn"
-## Ein Offizier in Ketten ist ein sehr seltener Fund: Mit dieser Chance liegt
-## einer in einem Raum, je Einsatz zeigt sich höchstens einer. Ein Einsatz der
-## Tiefe 1 mit 6 bis 7 Räumen findet damit in etwa 9 bis 10 % einen, das Zahlenmodell
-## in 10 % der erfolgreichen Einsätze (offizier_chance in sim_werte.gd).
-## Ohne Geister (SimWerte.geister) zeigt sich keiner.
-var hoelle_offizier_chance: float = 0.015
 ## Der Geisteroffizier mit Ketten, Pfeilern und automatisch laufender
 ## Geisterwacht. Ein leerer Pfad lässt die Grundform mit goldenem Reif.
 var hoelle_offizier_figur: String = "res://assets/figuren/offizier_tripo/offizier.scn"
-## Eine Legende in Ketten ist noch seltener: Mit dieser Chance liegt eine in
-## einem Raum, je Einsatz zeigt sich höchstens eine und nur, solange die Welt
-## eine verfügbar hat. Ein Einsatz mit 6 bis 7 Räumen findet damit in etwa 1 %
-## eine, wie das Zahlenmodell in Tiefe 1 (legenden_chance in sim_werte.gd).
-## Ohne Legenden (SimWerte.legenden) würfelt die Karte keine.
-var hoelle_legenden_chance: float = 0.0015
 ## Alvar in Ketten mit Flügelschwert und automatisch laufender Seelenwacht.
 ## Ein leerer Pfad lässt die Grundform mit leuchtender Klinge.
 var hoelle_legende_figur: String = "res://assets/figuren/alvar_tripo/alvar.scn"

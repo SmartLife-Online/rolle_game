@@ -168,7 +168,8 @@ func _ordne_funde() -> void:
 				break
 		if zeilen.size() <= hoechstens:
 			break
-	while zeilen.size() > 1 and _umbrich(breiten, grenze - 10.0).size() == zeilen.size():
+	# Bei einem Fund je Zeile kann eine kleinere Breite nichts mehr ändern.
+	while zeilen.size() > 1 and zeilen.size() < breiten.size() and _umbrich(breiten, grenze - 10.0).size() == zeilen.size():
 		grenze -= 10.0
 		zeilen = _umbrich(breiten, grenze)
 	var laengste: float = 0.0

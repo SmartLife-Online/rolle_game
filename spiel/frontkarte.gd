@@ -320,7 +320,7 @@ func _offiziersmarken(stand: HBoxContainer, ort: String) -> void:
 		knopf.add_theme_font_size_override("font_size", 16)
 		knopf.tooltip_text = "Offizier %d · wartet am Thron auf seinen Befehl" % offizier.nummer \
 				if ort == SimWerte.BASIS else "Offizier %d · führt %s: eigene Trupps +%d %%" % [
-				offizier.nummer, ort, roundi(_welt.werte.offizier_bonus * 100.0)]
+				offizier.nummer, ort, roundi(offizier.bonus * 100.0)]
 		knopf.pressed.connect(offizier_gewaehlt.emit.bind(offizier))
 		stand.add_child(knopf)
 
@@ -347,7 +347,7 @@ func _legendenmarke(stand: HBoxContainer, ort: String) -> void:
 	knopf.add_theme_font_size_override("font_size", 16)
 	knopf.tooltip_text = "%s · Legende · %s" % [legende.name, "wartet am Thron auf seinen Befehl" if ort == SimWerte.BASIS
 			else "kämpft in %s mit %s Stärke und hält hier einen Durchbruch %d Tage auf" % [
-			ort, String.num(_welt.werte.legenden_staerke).trim_suffix(".0").replace(".", ","), SimWerte.SCHUTZTAGE]]
+			ort, String.num(_welt.front.legende.staerke).trim_suffix(".0").replace(".", ","), SimWerte.SCHUTZTAGE]]
 	knopf.pressed.connect(legende_gewaehlt.emit.bind(legende))
 	stand.add_child(knopf)
 

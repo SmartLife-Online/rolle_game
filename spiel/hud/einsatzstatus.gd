@@ -7,10 +7,10 @@ extends Label
 const Platte = preload("res://spiel/hud/platte.gd")
 const Zeichen = preload("res://spiel/hud/hudzeichen.gd")
 
-## Eintrag mit Wert → Zeile. Offizier und Legende haben keinen Wert. Was in der
+## Eintrag mit Wert → Zeile. Der Kamerad steht mit seinem Namen allein. Was in der
 ## zweiten Zeile nicht mehr neben die Beute passt, beginnt die dritte.
 const ZEILEN: Dictionary[String, int] = {
-	"Reihe": 0, "Geräumt": 0, "Zeit": 0, "Aufmerksamkeit": 0, "Energie": 1, "Erz": 1, "Funde": 1, "Befreite": 1,
+	"Reihe": 0, "Geräumt": 0, "Zeit": 0, "Aufmerksamkeit": 0, "Energie": 1, "Erz": 1, "Funde": 1, "Befreite": 1, "Offizier": 1,
 }
 const ZEICHEN: Dictionary[String, String] = {
 	"Reihe": "reihe", "Geräumt": "geraeumt", "Zeit": "zeit", "Aufmerksamkeit": "aufmerksamkeit",
