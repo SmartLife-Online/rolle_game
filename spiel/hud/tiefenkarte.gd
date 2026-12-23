@@ -8,7 +8,8 @@ const Platte = preload("res://spiel/hud/platte.gd")
 
 enum Zustand { UNBEKANNT, ERREICHBAR, KAMPF, GERAEUMT }
 
-const FELD := Vector2(84.0, 38.0)
+## Gefahr und Erz, Gefangene, Platz und Seltenheit belegen bis zu vier Zeilen.
+const FELD := Vector2(124.0, 76.0)
 const ABSTAND: int = 9
 const SCHRITT := Vector2(FELD.x + ABSTAND, FELD.y + ABSTAND)
 const RAND: float = 17.0
@@ -33,7 +34,6 @@ var _ecke := Vector2i(-1, -1)
 var _held := Vector2i(-1, -1)
 var _plaetze: Array[Vector2i] = []
 var _bekannt: Dictionary[Vector2i, int] = {}
-var _texte: Dictionary[Vector2i, String] = {}
 ## Räume, deren Zustand sich gerade geändert hat, mit dem Rest des Leuchtens.
 var _frisch: Dictionary[Vector2i, float] = {}
 var _nachbarn: Dictionary[Vector2i, Array] = {}
@@ -105,7 +105,8 @@ func _neues_schild() -> Label:
 	var feld := Label.new()
 	feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	feld.custom_minimum_size = FELD
-	feld.add_theme_font_size_override("font_size", 16)
+	feld.add_theme_font_size_override("font_size", 14)
+	feld.add_theme_constant_override("line_spacing", 0)
 	feld.add_theme_constant_override("outline_size", 6)
 	feld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	feld.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -133,7 +134,6 @@ func setze(nr: int, platz: Vector2i, text: String, zustand: Zustand, nachbarn: A
 	_plaetze[nr] = platz
 	_faerbe(_grund[nr], platz, zustand)
 	_bekannt[platz] = zustand
-	_texte[platz] = text
 	_nachbarn[platz] = nachbarn
 
 
@@ -175,7 +175,6 @@ func neues_stockwerk() -> void:
 	_ecke = Vector2i(-1, -1)
 	_held = _ecke
 	_bekannt.clear()
-	_texte.clear()
 	_nachbarn.clear()
 	_frisch.clear()
 
@@ -229,7 +228,8 @@ func _zeige_abgang(schritt: Vector2i) -> void:
 		var zustand: int = _bekannt.get(platz, Zustand.UNBEKANNT)
 		_faerbe(grund, platz, zustand)
 		var schild := grund.get_child(0) as Label
-		schild.text = _texte.get(platz, "")
+		# Die auslaufende Reihe enthält keine Nachbarn des neuen Heldenraums.
+		schild.text = "geräumt" if zustand == Zustand.GERAEUMT else "?"
 		schild.add_theme_color_override("font_color", FARBEN[zustand])
 
 

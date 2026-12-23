@@ -20,6 +20,8 @@ func _lauf() -> void:
 	_teste_raumkarte()
 	_teste_gegenstaende_der_karte()
 	_teste_gefangene_der_karte()
+	_teste_gruppengroessen()
+	await _teste_nachbarn()
 	_teste_offizier_der_karte()
 	await _teste_zwei_raeume_und_rueckkehr()
 	await _teste_fund_im_zweiten_raum()
@@ -34,6 +36,7 @@ func _lauf() -> void:
 	await _teste_glutwaechter()
 	await _teste_gegner_umgehen_saeule()
 	await _teste_verstaerkung()
+	await _teste_ritual_verstaerkung()
 	await _teste_gemeinsamer_termin()
 	await _teste_verstaerkung_mit_hexern()
 	await _teste_ohne_aufmerksamkeit()
@@ -203,6 +206,11 @@ func _pruefe_kartenfelder(einsatz: HoellenEinsatz, heldenraum: Vector2i, geraeum
 		var platz: Vector2i = einsatz.karten_raum(i).platz
 		var beim_helden: bool = platz == heldenraum
 		var erwartet: String = "?"
+		var raum: Raumkarte.Raum = einsatz.karten_raum(i)
+		if platz in _raum(einsatz).nachbarn.values() and not raum.geraeumt:
+			erwartet = einsatz.welt.held.gefahr(einsatz.karte.stockwerk, raum.zufallsfaktor)
+			if raum.erz > 0.0:
+				erwartet += " · Erz"
 		if beim_helden:
 			heldenfelder += 1
 			erwartet = "Kampf"
@@ -468,8 +476,8 @@ func _teste_gegenstaende_der_karte() -> void:
 			"Jeder Platz und jede Seltenheit hat einen Namen im Bild")
 
 
-## Gefangene als Fund der Karte: Der Seed bestimmt, wo eine Gruppe liegt, die
-## übrigen Würfe eines Raums bleiben dieselben. Mit Chance 0 liegt nirgends eine
+## Gefangene als Fund der Karte: Nur große Gruppen heben die Untergrenze der
+## Stärke an. Mit Chance 0 liegt nirgends eine
 ## Gruppe. Die Karte selbst teilt niemandem Menschen zu.
 func _teste_gefangene_der_karte() -> void:
 	var sim := SimWerte.fuer_spiel()
@@ -497,9 +505,12 @@ func _teste_gefangene_der_karte() -> void:
 				var raum: Raumkarte.Raum = karte.raum(platz)
 				if platz == karte.start or platz == karte.abstieg:
 					continue
-				gleich = gleich and raum.gefangenen_fund == zweite.raum(platz).gefangenen_fund
+				gleich = gleich and raum.gefangenen_fund == zweite.raum(platz).gefangenen_fund \
+						and raum.viele_gefangene == zweite.raum(platz).viele_gefangene
 				for andere: Raumkarte.Raum in [ohne.raum(platz), alle.raum(platz)]:
-					raeume_gleich = raeume_gleich and _abdruck(andere) == _abdruck(raum) and andere.gegenstand == raum.gegenstand
+					raeume_gleich = raeume_gleich and andere.saeulen == raum.saeulen and andere.gegenstand == raum.gegenstand
+					if andere.viele_gefangene == raum.viele_gefangene:
+						raeume_gleich = raeume_gleich and _abdruck(andere) == _abdruck(raum)
 					ohne_menschen = ohne_menschen and andere.gefangene == 0
 				raeume_gleich = raeume_gleich and not ohne.raum(platz).gefangenen_fund and alle.raum(platz).gefangenen_fund
 				ohne_menschen = ohne_menschen and raum.gefangene == 0
@@ -507,7 +518,7 @@ func _teste_gefangene_der_karte() -> void:
 				if raum.gefangenen_fund:
 					funde += 1
 	pruefe(gleich, "Derselbe Seed ergibt dieselben Gefangenen, gleich in welcher Folge die Räume entstehen")
-	pruefe(raeume_gleich, "Mit Chance 0 und 1 für Gefangene sind Maße, Säulen, Ausgänge, Gegner, Beute und Gegenstände der Karte gleich, nur die Gefangenen nicht")
+	pruefe(raeume_gleich, "Die Fundchance lässt Säulen und Gegenstände gleich, nur große Gruppen können Gegner und Ertrag ändern")
 	pruefe(absf(float(funde) / raeume - werte.hoelle_gefangene_chance) < 0.03,
 			"Etwa jeder Raum mit der Chance aus den Werten hat Gefangene (%d von %d)" % [funde, raeume])
 	pruefe(ohne_menschen, "Die Karte allein teilt keinem Raum Menschen zu, auch nicht in der Vorschau")
@@ -519,6 +530,76 @@ func _teste_gefangene_der_karte() -> void:
 			karte.raum(Vector2i(spalte, reihe))
 	pruefe(welt.rng.state == zufall and welt.gefangene == welt.werte.gefangene_start,
 			"Die Karte würfelt ihre Gefangenen ohne den Zufall der Welt und belegt keinen Vorrat")
+
+
+func _teste_gruppengroessen() -> void:
+	var werte := KampfWerte.new()
+	var sim := SimWerte.fuer_spiel()
+	for stockwerk: int in [1, 3]:
+		var gruppen: int = 0
+		var grosse: int = 0
+		var menschen: int = 0
+		var passt: bool = true
+		for karten_seed in 100:
+			var karte := Raumkarte.new(werte, sim, stockwerk, karten_seed)
+			for y in REIHEN:
+				for x in SPALTEN:
+					var raum: Raumkarte.Raum = karte.raum(Vector2i(x, y))
+					if not raum.gefangenen_fund:
+						continue
+					gruppen += 1
+					if raum.viele_gefangene:
+						grosse += 1
+						passt = passt and raum.zufallsfaktor >= 1.0
+					var zahl: int = karte.gruppengroesse(raum, 1000, 1000)
+					menschen += zahl
+					passt = passt and zahl == (240 if raum.viele_gefangene else 80) * (1.2 if stockwerk == 3 else 1.0) \
+							and karte.gruppengroesse(raum, 1000, 7) == 7
+		pruefe(passt and gruppen > 2000 and absf(float(grosse) / gruppen - 0.25) < 0.03 \
+				and absf(float(menschen) / gruppen - (144 if stockwerk == 3 else 120)) < 6,
+				"Stockwerk %d: %d von %d Gruppen groß und gut bewacht, %d Menschen bei je 1000 Vorrat" % [
+				stockwerk, grosse, gruppen, menschen])
+
+
+func _teste_nachbarn() -> void:
+	for stufe: int in [0, 7, 14]:
+		var welt: Welt = _neue_welt()
+		welt.hoelle.stockwerk = 2
+		welt.hoelle.tiefstes_stockwerk = 2
+		welt.hoelle.waechter_bis = 1
+		welt.held.kraft = stufe
+		if stufe > 0:
+			if stufe == 7:
+				welt.held.attribute = {"staerke": 5, "zaehigkeit": 5, "macht": 4}
+			else:
+				welt.held.attribute = {"staerke": 10, "zaehigkeit": 9, "macht": 9}
+			for platz: String in welt.held.plaetze:
+				welt.held.plaetze[platz] = Gegenstand.gewoehnlich(platz, 2 if stufe == 7 else 3)
+		var w: KampfWerte = _werte()
+		w.hoelle_faktor_min = 1.4
+		w.hoelle_faktor_wichtig = 1.4
+		w.hoelle_faktor_max = 1.4
+		w.hoelle_gefangene_chance = 1.0
+		w.hoelle_gefangene_gross_chance = 1.0 if stufe == 7 else 0.0
+		w.hoelle_gegenstand_chance = 1.0
+		w.hoelle_erz_chance = 1.0
+		var h: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), w)
+		var gefahr: String = {0: "sehr hoch", 7: "hoch", 14: "mittel"}[stufe]
+		var gruppe: String = "viele Gefangene" if stufe == 7 else "wenige Gefangene"
+		for seite: int in _raum(h).nachbarn:
+			var raum: Raumkarte.Raum = h.karte.raum(_raum(h).nachbarn[seite])
+			var text: String = "%s · Erz\n%s\n%s" % [gefahr, gruppe, HoellenEinsatz.gegenstand_text(raum.gegenstand).replace(", ", "\n")]
+			pruefe(_schild(h, seite) == text and _feld(h, raum.platz) == text and raum.gefangene == 0,
+					"Stockwerk 2, Augenhöhe %.2f, Tor %d und Karte zeigen %s" % [welt.held.augenhoehe(), seite, text.replace("\n", " ")])
+		pruefe(h.tore.size() == 3 and _feld(h, h.platz + Vector2i.ONE) == "?", "Drei Ausgänge, keine Sicht auf die Diagonale")
+		await _gehe_durch(h, RECHTS)
+		var abgang: ColorRect = h.hud.karte._abgang.back()
+		pruefe(abgang.visible and (abgang.get_child(0) as Label).text == "?",
+				"Bei der Kartenbewegung verschwindet die Vorschau des bisherigen linken Nachbarn sofort")
+		var r: Raumkarte.Raum = _raum(h)
+		pruefe(h._meldung.text == h._gegner_text(r.imps, r.brecher, r.hexer, r.glutwaechter)
+				and r.gefangene == roundi(h.gefangene_zu_beginn * (0.24 if stufe == 7 else 0.08) * 1.1),
+				"Erst beim Eintritt erscheinen die Gegnerarten und die angekündigte Gruppe wird zugeteilt")
 
 
 ## Der Offizier ist ein Fund nach allen anderen Würfen. Die Karte allein teilt
@@ -659,7 +740,7 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 			"Der Held steht hinter dem durchschrittenen Tor des ersten Kampfraums")
 	_pruefe_kartenfelder(einsatz, erster.platz, [])
 	for seite: int in erster.nachbarn:
-		pruefe(_schild(einsatz, seite) == ("geräumt" if seite == KampfProbe.Seite.LINKS else "?"), "Das Schild an Seite %d nennt nur den Zustand" % seite)
+		pruefe(_schild(einsatz, seite) == _feld(einsatz, erster.nachbarn[seite]), "Schild und Kartenfeld an Seite %d stimmen überein" % seite)
 	pruefe(einsatz._karten_felder.size() == 9,
 			"Die Karte zeigt alle Felder")
 
@@ -680,7 +761,7 @@ func _teste_zwei_raeume_und_rueckkehr() -> void:
 			and welt.tag == 0 and welt.erz == erz_vorher and welt.held.energie == energie_vorher,
 			"Der Held trägt die Energie des Raums, die Welt ist noch unverändert")
 	_pruefe_kartenfelder(einsatz, erster.platz, [erster.platz])
-	pruefe(_schild(einsatz, HINTEN) == "?", "Das hintere Schild verbirgt den ungeräumten Nachbarraum")
+	pruefe(_schild(einsatz, HINTEN).ends_with(" · Erz"), "Das hintere Schild kündigt Erz an")
 	pruefe(_tore_offen(einsatz, true) and _hinweis(einsatz).contains("Die Ausgänge sind offen")
 			and _hinweis(einsatz).contains("Getragene Beute: Energie %s · Erz 0,0" % einsatz._zahl(erster.energie))
 			and _hinweis(einsatz).contains("F – Rückkehr-Ritual: den Kreis %d Sekunden" % ceili(einsatz.ritual_dauer_jetzt())),
@@ -795,8 +876,9 @@ func _teste_fund_im_zweiten_raum() -> void:
 	var zweiter: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[HINTEN])
 	var text: String = HoellenEinsatz.gegenstand_text(zweiter.gegenstand)
 	pruefe(text == "%s, %s" % [HoellenEinsatz.PLATZ_TEXTE[zweiter.gegenstand["platz"]], HoellenEinsatz.SELTENHEIT_TEXTE[zweiter.gegenstand["seltenheit"]]]
-			and _schild(einsatz, HINTEN) == "?" and _feld(einsatz, zweiter.platz) == "?" and _schild(einsatz, RECHTS) == "?",
-			"Schild und Karte kündigen den Gegenstand im Raum dahinter nicht an (%s)" % text)
+			and _schild(einsatz, HINTEN) == _feld(einsatz, zweiter.platz)
+			and _schild(einsatz, HINTEN).ends_with(" · Erz\n" + text.replace(", ", "\n")),
+			"Schild und Karte kündigen Erz und den Gegenstand an (%s)" % text)
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	pruefe(einsatz.funde.is_empty() and einsatz.erz == 0.0 and not einsatz._meldung.text.contains("Fund")
 			and not _hinweis(einsatz).contains("Funde"),
@@ -878,6 +960,8 @@ func _teste_gefangene_befreien() -> void:
 	var erster: Raumkarte.Raum = _raum(einsatz)
 	var zweiter: Raumkarte.Raum = einsatz.karte.raum(erster.nachbarn[HINTEN])
 	var gruppe: Node3D = einsatz._gefangene_im_raum
+	pruefe(not _schild(einsatz, HINTEN).contains("Gefangene") and not _feld(einsatz, zweiter.platz).contains("Gefangene"),
+			"Nach Zuteilung des letzten Gefangenen kündigen Schild und Karte keine weitere Gruppe an")
 	pruefe(einsatz.gefangene_zu_beginn == 1 and erster.gefangene == 1 and zweiter.gefangenen_fund and zweiter.gefangene == 0
 			and is_instance_valid(gruppe) and gruppe.is_inside_tree() and gruppe.visible and einsatz.befreite == 0,
 			"Beim Betreten ist der letzte Gefangene im ersten Kampfraum sichtbar, der Raum dahinter ist noch nicht zugeteilt")
@@ -1341,9 +1425,33 @@ func _teste_verstaerkung() -> void:
 	await _klick("rueckkehr")
 	var dauer: float = einsatz.halte_dauer
 	var zurueck: bool = await _raeume(einsatz, HoellenEinsatz.Phase.RITUAL, dauer + 3.0)
-	pruefe(zurueck and dauer > werte.hoelle_verstaerkung_abstand and einsatz.verstaerkungen == 2 and einsatz.halte_welle >= 1
+	pruefe(zurueck and dauer > werte.hoelle_verstaerkung_abstand and einsatz.verstaerkungen > 2 and einsatz.halte_welle >= 1
 			and einsatz.ausgang != null and einsatz.ausgang.art == "erfolg",
-			"Im Rückkehr-Ritual kommen nur seine Wellen, keine Verstärkung (%.1f s gehalten)" % dauer)
+			"Im Ritual kommen Wellen und Verstärkung zusammen (%.1f s gehalten)" % dauer)
+
+
+func _teste_ritual_verstaerkung() -> void:
+	for faktor: float in [0.5, 0.25, 0.0]:
+		var w: KampfWerte = _werte()
+		w.ritual_verstaerkung_faktor = faktor
+		w.hoelle_verstaerkung_abstand = 1.0
+		w.erste_welle_nach = 10.0
+		var welt: Welt = _neue_welt()
+		var h: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), w)
+		await _raeume(h, HoellenEinsatz.Phase.KAMPF, 2.0)
+		h._spielzeit += 8.0 * w.hoelle_aufmerksamkeit_alle
+		await _gehe_durch(h, KampfProbe.Seite.LINKS)
+		await _klick("rueckkehr")
+		await warte(0.9)
+		pruefe(h.aufmerksamkeit() == 8 and h.verstaerkungen == 0 and h.phase == HoellenEinsatz.Phase.RITUAL,
+				"Kein Nachholen nach langem Rückweg durch geräumte Räume")
+		for i: int in [1, 2]:
+			await warte(0.2)
+			var anzahl: int = i if faktor > 0 else 0
+			pruefe(h.verstaerkungen == anzahl and _staerke_im_raum(h) == i * roundi(8 * faktor) and h.halte_welle == 0,
+					"Ritual außerhalb des Kreises, Abstand %d, Faktor %s" % [i, faktor])
+			await warte(0.8)
+			pruefe(h.verstaerkungen == anzahl, "Höchstens eine Verstärkung je Abstand")
 
 
 ## Die erste Welle und die erste Stufe der Aufmerksamkeit haben denselben Termin.
@@ -1382,6 +1490,11 @@ func _teste_ohne_aufmerksamkeit() -> void:
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.KAMPF and einsatz.aufmerksamkeit() == 0 and einsatz.verstaerkungen == 0
 			and _staerke_im_raum(einsatz) == raum.staerke and einsatz._warteschlange.is_empty(),
 			"Bei Aufmerksamkeit 0 kommt keine Verstärkung, auch nach mehreren Abständen im Kampf")
+	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 2.0)
+	await _klick("rueckkehr")
+	await warte(1.2)
+	pruefe(einsatz.phase == HoellenEinsatz.Phase.RITUAL and einsatz.halte_welle > 0 and einsatz.verstaerkungen == 0,
+			"Bei Aufmerksamkeit 0 kommen im Ritual nur die regulären Wellen")
 
 
 ## Fehlerfall: Tod im zweiten Raum, ein Teil der Beute geht verloren, die Welt zählt einen Tod.
@@ -1473,7 +1586,7 @@ func _teste_tod_mit_befreiten() -> void:
 	var vorrat: float = welt.gefangene
 	var verschleppte_vorher: float = welt.verschleppte
 	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
-	var gruppe: int = roundi(werte.hoelle_gefangene_anteil * vorrat)
+	var gruppe: int = roundi((0.24 if _raum(einsatz).viele_gefangene else 0.08) * vorrat)
 	await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
 	await _gehe_durch(einsatz, HINTEN)
 	var zweiter: Raumkarte.Raum = _raum(einsatz)
@@ -1481,7 +1594,8 @@ func _teste_tod_mit_befreiten() -> void:
 	await warte(0.2)
 	var angekommen: int = gruppe - ceili(gruppe * welt.werte.tod_beute_verlust)
 	var verschleppt: float = welt.verschleppte - verschleppte_vorher
-	pruefe(gruppe > 1 and einsatz.gefangene_zu_beginn == int(vorrat) and zweiter.gefangene == gruppe and einsatz.befreite == gruppe
+	pruefe(gruppe > 1 and einsatz.gefangene_zu_beginn == int(vorrat) and einsatz.befreite == gruppe
+			and zweiter.gefangene == roundi((0.24 if zweiter.viele_gefangene else 0.08) * vorrat)
 			and einsatz.ausgang != null and einsatz.ausgang.art == "tod" and einsatz.ausgang.befreite == gruppe
 			and einsatz.ausgang.befreite_angekommen == angekommen and angekommen < gruppe
 			and is_equal_approx(welt.gefangene, vorrat + verschleppt - angekommen),
@@ -1608,7 +1722,8 @@ func _teste_stockwerke() -> void:
 					passt = passt and h.karten_raum(i).platz == h.platz
 			passt = passt and markiert == 1 and h.hud.karte.get_global_rect() == rahmen \
 					and h.karten_raum(0).platz == Vector2i(clampi(x - 1, 0, 9), clampi(y + 1, 2, 7))
-	pruefe(passt and rahmen.position.x > 1200 and rahmen.end.y < 225, "Alle 96 Positionen halten den Ausschnitt am Rand und markieren genau einen Raum")
+	pruefe(passt and rahmen.end.x == 1580 and rahmen.position.y == 16 and rahmen.end.y < 330,
+			"Alle 96 Positionen halten den Ausschnitt oben rechts und markieren genau einen Raum")
 	var alt: String = _abdruck(h.karte.raum(Vector2i(1, 4)))
 	welt.beende_tag()
 	h = await _neuer_einsatz(welt, _energie(welt), _werte())
@@ -1625,7 +1740,9 @@ func _teste_stockwerke() -> void:
 	h = await _neuer_einsatz(welt, _energie(welt), werte)
 	pruefe(h._tiefenlicht == Tiefenlicht.der_tiefe(1), "Licht in Stockwerk 7")
 	for nummer: int in [7, 8]:
+		pruefe(_schild(h, HINTEN).begins_with(welt.held.gefahr(nummer + 1) + "\n"), "Wächter zeigt Gefahr des nächsten Stockwerks")
 		await _gehe_durch(h, HINTEN)
+		pruefe(_schild(h, HINTEN) == "Abstieg %d · sehr hoch\nAugenhöhe 1,0" % (nummer + 1), "Abstieg zeigt Ziel, Gefahr und Augenhöhe")
 		await warte(0.2)
 		pruefe(h.gegner.size() == 1 and h.gegner[0].art == Gegner.Art.GLUTWAECHTER and h.verstaerkungen == 0
 				and is_equal_approx(h.gegner[0].leben, werte.glutwaechter_leben * welt.werte.massstab(nummer + 1))
@@ -1636,7 +1753,10 @@ func _teste_stockwerke() -> void:
 		pruefe(_tore_offen(h, true) and h.funde.size() == nummer - 6 and h.erz == 0.0
 				and h.geraeumt == nummer - 6 and is_equal_approx(_raum(h).energie, 6 * werte.hoelle_energie_je_staerke * welt.werte.massstab(nummer + 1)),
 				"Sieg bringt genau einen Gegenstand und die Energie des Wächters")
+		var dauer: float = h.ritual_dauer_jetzt()
 		await _gehe_durch(h, HINTEN)
+		pruefe(h.ritual_dauer_jetzt() == dauer and dauer == 1.0 + (nummer - 6) * (1.0 + 0.5 * 0.75),
+				"Abstieg ohne neue Beute erhält die Dauer samt bisherigen Wächterfunden")
 		pruefe(welt.hoelle.stockwerk == nummer + 1 and welt.hoelle.waechter_bis == nummer and h.platz == h.karte.start
 				and h.phase == HoellenEinsatz.Phase.FREI and h.aufmerksamkeit() == 0 and h.option.tiefe == 1
 				and h._umgebung.environment == Tiefenlicht.der_tiefe(2).umgebung and not welt.tag_offen, "Abstieg ins freie Stockwerk %d mit neuer Umgebung und ohne Aufmerksamkeit" % (nummer + 1))
@@ -1711,10 +1831,14 @@ func _teste_massstab() -> void:
 	var werte: KampfWerte = _werte()
 	werte.hoelle_erz_chance = 1.0
 	werte.hoelle_gefangene_chance = 1.0
+	werte.hoelle_gefangene_gross_chance = 0.0
+	werte.hoelle_energie_je_staerke = 1.0 / 6.0
 	werte.hoelle_faktor_min = 1.0
 	werte.hoelle_faktor_max = 1.0
 	var h: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var basis: Raumkarte.Raum = _raum(h)
+	await _raeume(h, HoellenEinsatz.Phase.KAMPF, 2.0)
+	var dauer: float = h.ritual_dauer_jetzt()
 	welt.hoelle.stockwerk = 3
 	welt.hoelle.tiefstes_stockwerk = 3
 	welt.hoelle.waechter_bis = 2
@@ -1723,6 +1847,8 @@ func _teste_massstab() -> void:
 	pruefe(raum.staerke == basis.staerke and raum.energie == basis.energie * 2.25 and raum.erz == basis.erz * 1.2
 			and raum.gefangene == roundi(basis.gefangene * 1.2), "Stärke, Energie, Erz und Gefangene in Stockwerk 3")
 	await _raeume(h, HoellenEinsatz.Phase.KAMPF, 2.0)
+	pruefe(h.energie == 2.25 and is_equal_approx(h.erz, 3.6) and is_equal_approx(h.ritual_dauer_jetzt(), dauer)
+			and dauer == 4.0, "2,25 Energie und 3,6 Erz zählen im Ritual wie 1 Energie und 3 Erz mit derselben Gruppe")
 	for art: Gegner.Art in [Gegner.Art.IMP, Gegner.Art.BRECHER, Gegner.Art.GLUTWAECHTER, Gegner.Art.HEXER]:
 		var einer: Gegner = h.gegner_erzeugen(art, Vector3.ZERO, true)
 		var grund := Gegner.new(art, werte, h, 1.0)
@@ -1873,6 +1999,15 @@ func _teste_ungueltiger_auftrag() -> void:
 	pruefe(ungueltige_zeiten and welt.tag == 0 and welt.statistik["energie"] == 0,
 			"Mit einer Zeitspanne der Aufmerksamkeit oder einem Abstand der Verstärkung von 0 oder weniger beginnt der Einsatz nicht und nennt den Wert")
 	var ungueltige_gefangene: bool = true
+	for name: String in ["ritual_verstaerkung_faktor", "hoelle_gefangene_gross_chance", "hoelle_gefangene_anteil_gross"]:
+		for wert: float in [-0.5, NAN, INF]:
+			werte = _werte()
+			werte.hoelle_gefangene_chance = 1.0
+			werte.set(name, wert)
+			einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+			pruefe(einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains(name)
+					and einsatz.fehler.contains(str(wert)) and _hinweis(einsatz) == einsatz.fehler,
+					"Kein Start mit %s = %s, der Hinweis nennt den Wert" % [name, wert])
 	for chance: float in [-0.1, 1.5, NAN]:
 		werte = _werte()
 		werte.hoelle_gefangene_chance = chance
@@ -2067,6 +2202,7 @@ func _teste_talente_im_einsatz() -> void:
 	var grund := KampfWerte.new()
 	var welt: Welt = _neue_welt()
 	welt.held.kraft = 2
+	welt.abgerechnete_augenhoehe = welt.held.augenhoehe()
 	pruefe(welt.waehle_talent("bollwerk").is_empty() and welt.waehle_talent("bollwerk").is_empty()
 			and welt.held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and welt.held.freie_talentpunkte() == 0,
 			"Zwei Talentpunkte kaufen die ersten zwei Talente des Bollwerks")

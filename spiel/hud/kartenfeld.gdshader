@@ -28,7 +28,8 @@ void fragment() {
 		vec2 g = abs(fract((p + vec2(6.5, 5.5)) / vec2(13.0, 13.0)) - 0.5) * 13.0;
 		float gitter = min(g.x, g.y + 1.2) - 1.7;
 		bild = ueber(bild, vec3(0.055, 0.042, 0.042) + vec3(0.12, 0.05, 0.02) * (1.0 - UV.y), voll(gitter, w) * voll(d, w) * 0.94);
-		float mitte = 1.0 - smoothstep(7.0, 15.0, length(p * vec2(0.85, 1.0)));
+		// Unter der mehrzeiligen Vorschau bleibt das Gitter im Schatten.
+		float mitte = 1.0 - smoothstep(-10.0, -1.0, d);
 		bild = ueber(bild, vec3(0.1, 0.022, 0.012), mitte * 0.86);
 		bild = ueber(bild, vec3(0.98, 0.42, 0.12), voll(abs(d + 1.2) - 0.75, w));
 	} else if (zustand == 2) {

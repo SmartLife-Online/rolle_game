@@ -51,6 +51,7 @@ class Raum:
 	## Liegen Gefangene in Ketten im Raum? Wie viele, legt der Einsatz erst
 	## fest, wenn der Held den Raum betritt.
 	var gefangenen_fund: bool = false
+	var viele_gefangene: bool = false
 	## Menschen der Gruppe, die der Einsatz beim Betreten zuteilt. 0 ohne.
 	var gefangene: int = 0
 	## Liegt ein Offizier in Ketten im Raum? Ob er sich zeigt, legt der Einsatz
@@ -146,6 +147,13 @@ func _wuerfle(platz: Vector2i) -> Raum:
 		neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, stockwerk, platz.y)
 		if not neuer.gegenstand.is_empty() and neuer.gegenstand["seltenheit"] != "gewoehnlich":
 			minimum = _werte.hoelle_faktor_wichtig
+	# Eigener Wurf vor der Stärke. Nur große Gruppen ändern deren Untergrenze.
+	var gruppen := RandomNumberGenerator.new()
+	gruppen.seed = hash([seed_wert, platz, "gefangene"])
+	neuer.gefangenen_fund = gruppen.randf() < _werte.hoelle_gefangene_chance
+	neuer.viele_gefangene = neuer.gefangenen_fund and gruppen.randf() < _werte.hoelle_gefangene_gross_chance
+	if neuer.viele_gefangene:
+		minimum = _werte.hoelle_faktor_wichtig
 	neuer.zufallsfaktor = rng.randf_range(minimum, _werte.hoelle_faktor_max)
 	neuer.staerke = roundi(_werte.hoelle_grundstaerke * neuer.zufallsfaktor)
 	var trupp: Vector3i = teile_auf(_werte, rng, neuer.staerke, platz.y > 0)
@@ -159,14 +167,20 @@ func _wuerfle(platz: Vector2i) -> Raum:
 	neuer.energie = _werte.hoelle_energie_je_staerke * neuer.staerke * _sim_werte.massstab(stockwerk)
 	if rng.randf() < _werte.hoelle_erz_chance:
 		neuer.erz = _werte.hoelle_erz_je_staerke * neuer.staerke * _sim_werte.front_massstab(stockwerk)
-	if _werte.hoelle_gefangene_chance > 0.0:
-		neuer.gefangenen_fund = rng.randf() < _werte.hoelle_gefangene_chance
 	if _werte.hoelle_offizier_chance > 0.0:
 		neuer.offizier_fund = rng.randf() < _werte.hoelle_offizier_chance
 	# Die Legende zuletzt, nur mit Chance über 0 und Legenden in der Welt.
 	if _werte.hoelle_legenden_chance > 0.0 and _sim_werte.legenden:
 		neuer.legenden_fund = rng.randf() < _werte.hoelle_legenden_chance
 	return neuer
+
+
+## Erst beim Betreten wird aus der angekündigten Gruppe eine konkrete Zahl.
+func gruppengroesse(raum: Raum, vorrat: int, rest: int) -> int:
+	if not raum.gefangenen_fund or rest == 0:
+		return 0
+	var anteil: float = _werte.hoelle_gefangene_anteil_gross if raum.viele_gefangene else _werte.hoelle_gefangene_anteil
+	return clampi(roundi(anteil * vorrat * _sim_werte.front_massstab(stockwerk)), 1, rest)
 
 
 ## Teilt eine Stärke mit dem Zufall aus `rng` auf die Arten auf, für die Gegner

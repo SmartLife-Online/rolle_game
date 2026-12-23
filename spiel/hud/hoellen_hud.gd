@@ -419,7 +419,8 @@ func _blende_torschilder(echt: float) -> void:
 		var kasten: AABB = eines.get_aabb()
 		var flaeche := Rect2(kamera.unproject_position(eines.global_transform * kasten.position), Vector2.ZERO)
 		flaeche = flaeche.expand(kamera.unproject_position(eines.global_transform * kasten.end))
-		var verdeckt: bool = belegt.any(func(platz: Rect2) -> bool: return platz.intersects(flaeche))
+		var verdeckt: bool = not get_viewport().get_visible_rect().encloses(flaeche.grow(4.0)) \
+				or belegt.any(func(platz: Rect2) -> bool: return platz.intersects(flaeche))
 		eines.transparency = move_toward(eines.transparency, 1.0 if verdeckt else 0.0, echt / 0.15)
 
 

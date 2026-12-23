@@ -475,11 +475,13 @@ var hoelle_energie_je_staerke: float = 0.125
 var hoelle_erz_chance: float = 0.25
 var hoelle_erz_je_staerke: float = 0.5
 ## Gefangene in Ketten sind ein Fund: Mit dieser Chance liegt eine Gruppe in
-## einem Raum. Betritt der Held ihn, umfasst sie diesen Anteil der Gefangenen
+## einem Raum. Betritt der Held ihn, umfasst sie je nach Größe einen Anteil der Gefangenen
 ## zu Einsatzbeginn, gerundet und mindestens einen Menschen, höchstens die noch
 ## nicht vergebenen. Erz und Gruppengröße wachsen mit SimWerte.front_massstab().
 var hoelle_gefangene_chance: float = 0.25
-var hoelle_gefangene_anteil: float = 0.12
+var hoelle_gefangene_gross_chance: float = 0.25
+var hoelle_gefangene_anteil: float = 0.08
+var hoelle_gefangene_anteil_gross: float = 0.24
 ## Eine Figur für die ganze Gruppe. Die Szene enthält Ketten, Pfeiler und
 ## die automatisch laufende Atemschleife. Ein leerer Pfad lässt die Grundformen.
 var hoelle_gefangene_figur: String = "res://assets/figuren/gefangener/gefangener.scn"
@@ -511,7 +513,9 @@ var hoelle_gegenstand_chance: float = 0.08
 ## ausweichen_tempo × ausweichen_dauer weit, der Bodenschlag des Brechers hat
 ## brecher_schlag_radius.
 var ritual_radius: float = 4.5
-## Dauer ohne Beute und Funde, dazu ritual_dauer_je_beute je Einheit getragener Beute, Energie wie Erz.
+## Stärke der zusätzlichen Verstärkung im Ritual als Anteil der Aufmerksamkeit.
+var ritual_verstaerkung_faktor: float = 0.5
+## Dauer ohne Beute und Funde, dazu ritual_dauer_je_beute je Einheit Energie oder Erz aus Stockwerk 1.
 var ritual_grunddauer: float = 20.0
 var ritual_dauer_je_beute: float = 4.0
 ## Dazu je getragenem Fund, je Gruppe Befreiter, je befreitem Offizier und je befreiter Legende, so viel wie 2 Einheiten Beute.

@@ -4,11 +4,11 @@ extends Einsatz
 ## öffnen sich die Tore eines Raums. Jeder Sieg bringt Energie für den Helden.
 ## In manchen liegt ein Fund: Erz für die Basis, ein Gegenstand oder Gefangene
 ## in Ketten, die der Held als Befreite mitnimmt, sehr selten ein Offizier oder
-## eine Legende in Ketten, je Einsatz höchstens einer und höchstens eine. Was in
-## einem Raum wartet, sieht der Held erst darin: Schilder und Karte nennen nur
-## geräumte Räume. Die Gegner eines Raums stehen schon darin, wenn der Held
+## eine Legende in Ketten, je Einsatz höchstens einer und höchstens eine.
+## Schilder und Karte zeigen Gefahr und Funde der Nachbarräume.
+## Die Gegner eines Raums stehen schon darin, wenn der Held
 ## ihn betritt. Je länger er in der Hölle ist, desto aufmerksamer wird sie:
-## Solange er in einem gewöhnlichen Raum kämpft, schickt sie Verstärkung nach.
+## In gewöhnlichen Kämpfen und im Ritual schickt sie Verstärkung nach.
 ## In jedem geräumten Raum kann er zurückkehren. Dafür hält er einen Kreis gegen
 ## Wellen, umso länger, je mehr Beute, Funde, Befreite und Geister er trägt. Der Tod ist der
 ## Notrückruf.
@@ -51,6 +51,8 @@ var geraeumt: int = 0
 ## Gegenstand.
 var energie: float = 0.0
 var erz: float = 0.0
+## Energie und Erz in Einheiten von Stockwerk 1, auch nach einem Abstieg.
+var _ritual_beute: float = 0.0
 ## Gegenstände, die der Held trägt, aus den geräumten Räumen.
 var funde: Array[Dictionary] = []
 ## Ganze Menschen, die zu Einsatzbeginn in Ketten liegen (Welt.befreibare()).
@@ -80,6 +82,7 @@ var _mit_kulisse: bool = false
 var _planvorrat: Planvorrat
 
 var _karten_felder: Array[Label] = []
+var _torschilder: Dictionary[int, Label3D] = {}
 var _beute_einblenden: float = 0.0
 var _fundnotiz: Label
 var _fundnotiz_rest: float = 0.0
@@ -149,12 +152,12 @@ func beute() -> float:
 
 ## Dauer des Rituals mit der Beute, den Funden, den Gruppen Befreiter, dem Offizier und der Legende, die der Held jetzt trägt.
 func ritual_dauer_jetzt() -> float:
-	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * beute() \
+	return werte.ritual_grunddauer + werte.ritual_dauer_je_beute * _ritual_beute \
 			+ werte.ritual_dauer_je_fund * (funde.size() + gruppen + offiziere + (0 if legende.is_empty() else 1))
 
 
 ## Wie aufmerksam die Hölle auf den Helden ist: 1 mehr je
-## hoelle_aufmerksamkeit_alle Sekunden im Stockwerk. So stark ist jede Verstärkung.
+## hoelle_aufmerksamkeit_alle Sekunden im Stockwerk.
 func aufmerksamkeit() -> int:
 	return floori((_spielzeit - _stockwerk_seit) / werte.hoelle_aufmerksamkeit_alle)
 
@@ -212,9 +215,17 @@ func _pruefe_auftrag() -> String:
 	var gefangene_chance: float = werte.hoelle_gefangene_chance
 	if not (gefangene_chance >= 0.0 and gefangene_chance <= 1.0):
 		return "KampfWerte.hoelle_gefangene_chance muss zwischen 0 und 1 liegen, nicht %s." % gefangene_chance
-	var anteil: float = werte.hoelle_gefangene_anteil
-	if gefangene_chance > 0.0 and not (anteil > 0.0 and anteil <= 1.0):
-		return "KampfWerte.hoelle_gefangene_anteil muss größer als 0 und höchstens 1 sein, nicht %s." % anteil
+	var gross: float = werte.hoelle_gefangene_gross_chance
+	if not (gross >= 0.0 and gross <= 1.0):
+		return "KampfWerte.hoelle_gefangene_gross_chance muss zwischen 0 und 1 liegen, nicht %s." % gross
+	if gefangene_chance > 0.0:
+		for name: String in ["hoelle_gefangene_anteil", "hoelle_gefangene_anteil_gross"]:
+			var anteil: float = werte.get(name)
+			if not (anteil > 0.0 and anteil <= 1.0):
+				return "KampfWerte.%s muss größer als 0 und höchstens 1 sein, nicht %s." % [name, anteil]
+		if werte.hoelle_gefangene_anteil_gross <= werte.hoelle_gefangene_anteil:
+			return "hoelle_gefangene_anteil_gross (%s) muss größer als hoelle_gefangene_anteil (%s) sein." % [
+					werte.hoelle_gefangene_anteil_gross, werte.hoelle_gefangene_anteil]
 	var offizier_chance: float = werte.hoelle_offizier_chance
 	if not (offizier_chance >= 0.0 and offizier_chance <= 1.0):
 		return "KampfWerte.hoelle_offizier_chance muss zwischen 0 und 1 liegen, nicht %s." % offizier_chance
@@ -223,8 +234,11 @@ func _pruefe_auftrag() -> String:
 		return "KampfWerte.hoelle_legenden_chance muss zwischen 0 und 1 liegen, nicht %s." % legenden_chance
 	for name: String in ["hoelle_aufmerksamkeit_alle", "hoelle_verstaerkung_abstand"]:
 		var sekunden: float = werte.get(name)
-		if not sekunden > 0.0:
-			return "KampfWerte.%s muss größer als 0 sein, nicht %s." % [name, sekunden]
+		if not is_finite(sekunden) or sekunden <= 0.0:
+			return "KampfWerte.%s muss endlich und größer als 0 sein, nicht %s." % [name, sekunden]
+	var faktor: float = werte.ritual_verstaerkung_faktor
+	if not is_finite(faktor) or faktor < 0.0:
+		return "KampfWerte.ritual_verstaerkung_faktor muss endlich und mindestens 0 sein, nicht %s." % faktor
 	var angebot: String = _pruefe_angebot()
 	if not angebot.is_empty():
 		return angebot
@@ -376,6 +390,9 @@ func _beginne_raum() -> void:
 		_zeige_legende(raum)
 		_fundort = Vector3.ZERO
 		Beutezug.bereite_vor(raum)
+	# Erst nach der Zuteilung des Vorrats stehen die sichtbaren Funde fest.
+	for seite: int in raum.nachbarn:
+		_torschilder[seite].text = _raum_text(karte.raum(raum.nachbarn[seite]))
 	_aktualisiere_karte()
 
 
@@ -385,9 +402,7 @@ func _beginne_raum() -> void:
 func _teile_gefangene_zu(raum: Raumkarte.Raum) -> void:
 	if not raum.gefangenen_fund or raum.gefangene > 0:
 		return
-	var gruppe: int = maxi(1, roundi(werte.hoelle_gefangene_anteil * gefangene_zu_beginn
-			* welt.werte.front_massstab(karte.stockwerk)))
-	raum.gefangene = mini(gruppe, gefangene_zu_beginn - _vergeben)
+	raum.gefangene = karte.gruppengroesse(raum, gefangene_zu_beginn, gefangene_zu_beginn - _vergeben)
 	_vergeben += raum.gefangene
 	if raum.gefangene < 1:
 		return
@@ -437,7 +452,8 @@ func _figur_der_gefangenen() -> Node3D:
 	pfahl_netz.bottom_radius = 0.15
 	pfahl_netz.height = 1.6
 	pfahl.mesh = pfahl_netz
-	pfahl.material_override = leuchtmaterial(Color(0.25, 0.2, 0.18), 0.0)
+	# Die Befreiung liest die Materialien direkt vom Netz.
+	pfahl_netz.material = leuchtmaterial(Color(0.25, 0.2, 0.18), 0.0)
 	pfahl.position.y = 0.8
 	grundform.add_child(pfahl)
 	for i in 3:
@@ -446,7 +462,7 @@ func _figur_der_gefangenen() -> Node3D:
 		netz.radius = 0.25
 		netz.height = 1.0
 		mensch.mesh = netz
-		mensch.material_override = leuchtmaterial(Color(0.7, 0.65, 0.58), 0.0)
+		netz.material = leuchtmaterial(Color(0.7, 0.65, 0.58), 0.0)
 		mensch.position = Vector3((i - 1) * 0.7, 0.5, 0.45)
 		grundform.add_child(mensch)
 	return grundform
@@ -582,15 +598,17 @@ func _grundform_legende() -> Node3D:
 	return grundform
 
 
-## Solange im Raum gekämpft wird, schickt die Hölle im Abstand
-## hoelle_verstaerkung_abstand Verstärkung mit der Stärke ihrer Aufmerksamkeit,
+## Im Kampf und im Ritual schickt die Hölle im Abstand
+## hoelle_verstaerkung_abstand Verstärkung nach ihrer Aufmerksamkeit,
 ## aufgeteilt auf Imps, Brecher und Hexer wie die Gegner eines Raums
 ## (Raumkarte.teile_auf()). Sie kündigt sich am Boden an und bringt keine Beute.
 func _verstaerke() -> void:
 	if _spielzeit < _naechste_verstaerkung:
 		return
-	_naechste_verstaerkung += werte.hoelle_verstaerkung_abstand
+	_naechste_verstaerkung = _spielzeit + werte.hoelle_verstaerkung_abstand
 	var staerke: int = aufmerksamkeit()
+	if phase == Phase.RITUAL:
+		staerke = roundi(staerke * werte.ritual_verstaerkung_faktor)
 	if staerke < 1:
 		return
 	var trupp: Vector3i = Raumkarte.teile_auf(werte, rng, staerke)
@@ -613,6 +631,9 @@ func _raum_geraeumt() -> void:
 	geraeumt += 1
 	energie += raum.energie
 	erz += raum.erz
+	# Die Energie des Wächters wächst schon wie im nächsten Stockwerk.
+	_ritual_beute += raum.energie / welt.werte.massstab(karte.stockwerk + (1 if raum.am_abstieg else 0))
+	_ritual_beute += raum.erz / welt.werte.front_massstab(karte.stockwerk)
 	held.heilen(werte.held_leben * werte.hoelle_heilung_nach_raum)
 	if not raum.gegenstand.is_empty():
 		funde.append(raum.gegenstand.duplicate(true))
@@ -729,6 +750,7 @@ func _setze_tore(offen: bool) -> void:
 func _beginne_ritual() -> void:
 	_beende_raumhinweis()
 	phase = Phase.RITUAL
+	_naechste_verstaerkung = _spielzeit + werte.hoelle_verstaerkung_abstand
 	beutezug.eile()
 	for befreiung: Befreiung in _befreiungen:
 		befreiung.eile()
@@ -788,6 +810,7 @@ func _ritual(delta: float) -> void:
 			werte.ritual_brecher_jede_welle, werte.ritual_hexer_jede_welle)
 	_zeige_hinweis("Rückkehr-Ritual: %s" % _halte_text())
 	if not gehalten_bis_zum_ende:
+		_verstaerke()
 		geraeusche.tiefe.ritual()
 	if gehalten_bis_zum_ende:
 		_schliesse_ab("erfolg")
@@ -892,13 +915,23 @@ func _gegner_text(imps: int, brecher: int, hexer: int, glutwaechter: int = 0) ->
 	return text
 
 
-## Was das Schild über einem Ausgang und die Karte von einem Raum zeigen: nur,
-## ob er geräumt ist oder der Held darin kämpft. Gegner, Beute und Gegenstand
-## eines Raums sieht der Held erst darin.
+## Nur direkte Nachbarn verraten Gefahr und Funde. Die Mischung der Gegner
+## nennt erst die Meldung beim Betreten.
 func _raum_text(raum: Raumkarte.Raum) -> String:
 	if raum.geraeumt:
 		return "geräumt"
-	return "Kampf" if raum.platz == platz else "?"
+	if raum.platz == platz:
+		return "Kampf"
+	if not raum.nachbarn.values().has(platz):
+		return "?"
+	var gefahr: String = welt.held.gefahr(karte.stockwerk + 1) if raum.am_abstieg \
+			else welt.held.gefahr(karte.stockwerk, raum.zufallsfaktor)
+	var zeilen: PackedStringArray = [gefahr + (" · Erz" if raum.erz > 0.0 else "")]
+	if raum.gefangenen_fund and _vergeben < gefangene_zu_beginn:
+		zeilen.append("viele Gefangene" if raum.viele_gefangene else "wenige Gefangene")
+	if not raum.gegenstand.is_empty():
+		zeilen.append(gegenstand_text(raum.gegenstand).replace(", ", "\n"))
+	return "\n".join(zeilen)
 
 
 ## Die Funde eines Raums für die Meldung, etwa „Erz +1,5 · Befreite +600 · Offizier · Alvar · Helm, selten“. Leer ohne Fund.
@@ -992,6 +1025,7 @@ func _bildtiefe() -> int:
 
 func _baue_raum() -> void:
 	tore.clear()
+	_torschilder.clear()
 	kulisse = null
 	_mit_kulisse = fehler.is_empty() and _tiefenlicht != null and raum_szenen.size() == RAUM_TEILE.size() and Steinwerk.lade(werte.hoelle_stoffe)
 	super()
@@ -1039,21 +1073,31 @@ func _baue_wand(seite: Seite, ort: Vector3, groesse: Vector3, material: Material
 			leuchtmaterial(Color(0.5, 0.06, 0.03), 0.5), "")
 	var schild := Label3D.new()
 	if _raum().am_abstieg and seite == Seite.HINTEN:
-		schild.text = "Abstieg %d" % (karte.stockwerk + 1)
+		schild.text = "Abstieg %d · %s\nAugenhöhe %s" % [
+				karte.stockwerk + 1, welt.held.gefahr(karte.stockwerk + 1), _zahl(welt.held.augenhoehe())]
 	else:
-		schild.text = _raum_text(karte.raum(_raum().nachbarn[seite]))
+		_torschilder[seite] = schild
 	schild.font = HoellenHud.THEMA.default_font
 	schild.font_size = 40
 	schild.outline_size = 10
 	schild.pixel_size = 0.012
 	schild.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	schild.no_depth_test = true
 	schild.modulate = Color(1.0, 0.85, 0.6)
 	schild.position = Vector3(ort.x, WAND_HOEHE + 1.2, ort.z)
 	if _mit_kulisse:
 		Hoellentor.haenge_schild(schild, seite, Basis.looking_at(-_kamera_versatz))
 		# Die Schrift der Anzeige sitzt höher in ihrer Zeile als die übliche.
 		schild.offset.y -= 5.0
+	schild.no_depth_test = true
+	schild.line_spacing = -4
+	# Mehrzeilige Vorschauen wachsen zum Rauminneren hin.
+	match seite:
+		Seite.HINTEN:
+			schild.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		Seite.LINKS:
+			schild.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		Seite.RECHTS:
+			schild.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	schild.add_to_group(HoellenHud.TORSCHILDER)
 	_raum_teil(schild)
 
@@ -1090,9 +1134,7 @@ func karten_raum(feld: int) -> Raumkarte.Raum:
 	return karte.raum(Vector2i(links + feld % groesse.x, unten + groesse.y - 1 - feld / groesse.x))
 
 
-## Die Karte zeigt die Lage der Räume, nicht ihren Inhalt: die geräumten, die
-## Räume, in die ein Ausgang aus einem betretenen Raum führt, und umrahmt den
-## Raum des Helden. Durchgänge zeigt sie nur aus betretenen Räumen.
+## Durchgänge zeigt die Karte nur aus betretenen Räumen.
 func _aktualisiere_karte() -> void:
 	for i in _karten_felder.size():
 		var raum: Raumkarte.Raum = karten_raum(i)
