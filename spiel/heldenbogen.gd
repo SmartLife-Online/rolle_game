@@ -89,8 +89,9 @@ func aktualisiere() -> void:
 	_kosten.text = "Nächste Stufe: %s Energie" % ("%.2f" % kosten).replace(".", ",")
 	if held.hat_aufstiegsenergie(kosten):
 		_kosten.text += " (verfügbar)"
-	_rueckhalt.text = "Jeder Aufstieg senkt den Rückhalt der Kirche um %s, höchstens bis 0. Er steht bei %s." % [
-			str(welt.werte.kraft_rueckhalt).replace(".", ","), _zahl(welt.rueckhalt)]
+	_rueckhalt.text = "Erst über Augenhöhe %s sinkt der Rückhalt der Kirche wieder. Jedes weitere Stockwerk kostet %s Rückhalt, auch anteilig. Aktuell %s, mindestens 0." % [
+			_zahl(welt.abgerechnete_augenhoehe), str(welt.werte.kraft_rueckhalt * welt.werte.front_stufen_je_stockwerk).replace(".", ","),
+			_zahl(welt.rueckhalt)]
 	_frei.text = "Freie Attributpunkte: %d" % held.freie_attributpunkte()
 	var wirksam: Dictionary[String, int] = held.wirksame_attribute()
 	var jetzt: Dictionary[String, String] = _kampfwerte(wirksam)

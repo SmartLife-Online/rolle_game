@@ -52,7 +52,7 @@ func ausruestungswert() -> int:
 	return punkte
 
 
-## Kraft für die Würfel des Zahlenmodells, den Endkampf und die Verteidigung:
+## Kraft für die Würfel des Zahlenmodells:
 ## die Heldenstufe und, solange die Regel gilt, die angelegte Ausrüstung. Stufe,
 ## freie Punkte und Aufstiegskosten hängen nur an `kraft`.
 func wirksame_kraft() -> float:
@@ -91,11 +91,20 @@ func fuerst_chance() -> float:
 	return clampf(_profil.fuerst + _werte.kraft_erfolg * wirksame_kraft(), 0.0, 0.95)
 
 
+func _frontkraft() -> float:
+	if not _werte.kern:
+		return wirksame_kraft()
+	return maxf(0.0, augenhoehe() - 1.0) * _werte.front_stufen_je_stockwerk
+
+
 func endkampf_chance(endkaempfe_bisher: int) -> float:
-	var chance: float = _profil.endkampf + _werte.kraft_erfolg * wirksame_kraft() - _werte.endkampf_abnahme * endkaempfe_bisher
+	var chance: float = _profil.endkampf + _werte.kraft_erfolg * _frontkraft()
+	if _werte.kern:
+		chance = minf(chance, SimWerte.ENDKAMPF_MAX)
+	chance -= _werte.endkampf_abnahme * endkaempfe_bisher
 	if regeneration > 0:
 		chance *= _werte.endkampf_geschwaecht
-	return clampf(chance, 0.02, 0.95)
+	return clampf(chance, 0.02, SimWerte.ENDKAMPF_MAX)
 
 
 ## Faktoren ohne Einheit und ohne Talente. Die Vorschau darf einen Punkt mehr einsetzen.
@@ -167,4 +176,4 @@ func freie_talentpunkte() -> int:
 
 
 func verteidigungsstaerke() -> float:
-	return _werte.held_verteidigung * (1.0 + _werte.kraft_verteidigung * wirksame_kraft())
+	return _werte.held_verteidigung * (1.0 + _werte.kraft_verteidigung * _frontkraft())

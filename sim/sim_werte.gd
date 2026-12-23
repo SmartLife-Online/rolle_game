@@ -365,6 +365,7 @@ var artefakt_chance: float = 0.35
 var taten_fuer_sieg: int = 9
 ## Endkampf um den Thron, wenn die letzte Linie eines Abschnitts fällt.
 var endkampf_geschwaecht: float = 0.6
+const ENDKAMPF_MAX: float = 0.95
 var endkampf_abnahme: float = 0.15
 var endkampf_wiederherstellung: float = 40.0
 
@@ -451,6 +452,8 @@ var gefahr_hoch: float = 1.2
 var gefahr_sehr_hoch: float = 1.6
 ## Erz und Gefangene wachsen linear, je Stockwerk um diesen Anteil des Startwerts.
 var stockwerk_front_zuwachs: float = 0.1
+## So viele bisherige Heldenstufen zählt ein Stockwerk Augenhöhe an der Front und am Thron.
+var front_stufen_je_stockwerk: float = 5.0
 
 # --- Bot ----------------------------------------------------------------
 # Wie der Bot den Spieler spielt. Er bewertet Einsätze in Linienpunkten je
@@ -542,6 +545,15 @@ func pruefe_stockwerke(aenderungen: Dictionary[String, Variant] = {}) -> String:
 	var ende: float = pow(faktor, anzahl - 1)
 	if not is_finite(faktor) or faktor <= 1.0 or not is_finite(ende) or ende <= 0.0:
 		return "Ungültiger stockwerk_faktor %s für %d Stockwerke." % [faktor, anzahl]
+	var energie: float = aenderungen.get("verteidigung_energie", verteidigung_energie)
+	if energie < 0.0 or not is_finite(energie * ende):
+		return "Ungültige verteidigung_energie %s bei Maßstab %s." % [energie, ende]
+	var stufen: float = aenderungen.get("front_stufen_je_stockwerk", front_stufen_je_stockwerk)
+	if stufen <= 0.0 or not is_finite(stufen * anzahl):
+		return "Ungültige front_stufen_je_stockwerk %s." % stufen
+	var abzug: float = aenderungen.get("kraft_rueckhalt", kraft_rueckhalt)
+	if abzug < 0.0 or not is_finite(abzug * stufen * anzahl):
+		return "Ungültiger kraft_rueckhalt %s bei %s Stufen je Stockwerk." % [abzug, stufen]
 	for name_wert: String in ["held_stufenzuwachs", "held_punktanteil", "held_kostenzuwachs",
 			"gegenstand_schaden", "gegenstand_leben"]:
 		var anteil: float = aenderungen.get(name_wert, get(name_wert))

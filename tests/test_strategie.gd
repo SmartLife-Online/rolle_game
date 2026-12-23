@@ -2569,7 +2569,8 @@ func _teste_heldenbogen() -> void:
 			and _text(schirm, "HeldKosten") == "Nächste Stufe: 4,60 Energie (verfügbar)"
 			and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 0" and _attribute(schirm) == "Stärke: 0 +2 Ausrüstung, Zähigkeit: 0 +2 Ausrüstung, Macht: 0 +2 Ausrüstung",
 			"Der Heldenbogen zeigt Stufe, eigene Energie, Kosten der nächsten Stufe, freie Punkte und drei Attribute")
-	pruefe(_text(schirm, "HeldRueckhalt").contains("um 0,375, höchstens bis 0."), "Der Hinweis nennt den genauen Rückhaltverlust und seine Untergrenze")
+	pruefe(_text(schirm, "HeldRueckhalt").contains("über Augenhöhe 1,0") and _text(schirm, "HeldRueckhalt").contains("1,875 Rückhalt, auch anteilig")
+			and _text(schirm, "HeldRueckhalt").contains("mindestens 0"), "Der Hinweis nennt Höchststand, anteilige Kosten und Untergrenze")
 	var namen: bool = true
 	for schluessel: String in welt.held.attribute:
 		namen = namen and Heldenbogen.ATTRIBUT_NAMEN.has(schluessel)
@@ -2580,7 +2581,8 @@ func _teste_heldenbogen() -> void:
 			and _text(schirm, "HeldEnergie") == "Eigene Energie: 1,0"
 			and _text(schirm, "HeldKosten") == "Nächste Stufe: 4,83 Energie"
 			and welt.held.aufstiegskosten() > kosten and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 2"
-			and _text(schirm, "HeldRueckhalt").ends_with(" %s." % _zahl(welt.rueckhalt)) and _text(schirm, "Meldung").is_empty(),
+			and _text(schirm, "HeldRueckhalt").contains("Aktuell %s," % _zahl(welt.rueckhalt))
+			and _text(schirm, "HeldRueckhalt").contains("über Augenhöhe %s " % _zahl(welt.held.augenhoehe())) and _text(schirm, "Meldung").is_empty(),
 			"Nach dem Aufstieg zeigt der Heldenbogen die neue Stufe, die Restenergie, die Kosten der nächsten Stufe und die freien Punkte")
 	_druecke(schirm, "Verteilen_staerke")
 	pruefe(welt.held.attribute["staerke"] == 1 and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 1"
@@ -3010,9 +3012,15 @@ func _teste_einsatz_und_regeneration() -> void:
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
 	schirm.aktualisiere()
-	pruefe(_einsaetze(schirm) == PackedStringArray(["Abschnitt 2 verteidigen (Durchbruch, bis 2,0 Energie)", "Energie und Erz gewinnen (Hölle, Stockwerk 1)"])
+	pruefe(_einsaetze(schirm) == PackedStringArray(["Abschnitt 2 verteidigen (Durchbruch, Gefahr mittel, bis 2,0 Energie)", "Energie und Erz gewinnen (Hölle, Stockwerk 1)"])
 			and _text(schirm, "Durchbruch1") == "Durchbruch offen noch 5 Tage",
 			"Ein offener Durchbruch steht im Bild und bietet den Verteidigungseinsatz an")
+	welt.hoelle.stockwerk = 2
+	welt.hoelle.tiefstes_stockwerk = 2
+	welt.hoelle.waechter_bis = 1
+	schirm.aktualisiere()
+	pruefe(_einsaetze(schirm)[0].contains("Gefahr hoch, bis 3,0 Energie"),
+			"Ein Stockwerk unter Augenhöhe ist die Gefahr hoch und der volle Lohn steigt auf 3 Energie")
 	var energie_held: float = welt.held.energie
 	var bleibt: float = 1.0 - welt.werte.tod_beute_verlust
 	welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("tod", 10.0, 6.0))

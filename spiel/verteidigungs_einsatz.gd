@@ -23,6 +23,7 @@ extends Einsatz
 ## ausgewogenen Heer. Leer, wenn keine Rolle das Heer führt.
 var _verstaerkt: String = ""
 var _salve: Mauersalve
+var _massstab: float
 
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func _ready() -> void:
 	if not fehler.is_empty():
 		_melde_fehlstart()
 		return
+	_massstab = welt.werte.massstab(welt.hoelle.tiefstes_stockwerk)
 	_besetze_mauer(welt.front.abschnitte[option.ziel].ort)
 	# Erst die Ersatzarten zusammenfassen. Hinweis und Rest je Welle
 	# beziehen sich beide auf diese drei Summen.
@@ -74,7 +76,7 @@ func _besetze_mauer(ort: String) -> void:
 			staerke += trupp.staerke
 	_stelle_soldaten_auf(mini(2, wachen), mini(2, schuetzen))
 	if schuetzen > 0:
-		_salve = Mauersalve.new(self, mini(2, schuetzen), staerke)
+		_salve = Mauersalve.new(self, mini(2, schuetzen), staerke, _massstab)
 
 
 func _stelle_soldaten_auf(paare: int, bogenpaare: int) -> void:
@@ -110,12 +112,17 @@ func _stelle_soldaten_auf(paare: int, bogenpaare: int) -> void:
 		bewegung.seek(bewegung.current_animation_length * i / (paare * 2), true)
 
 
-## Energie, die der Held bis jetzt gewonnen hat. Sie wächst mit der gehaltenen
-## Zeit bis SimWerte.verteidigung_energie für den ganz gehaltenen Kreis.
+func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Gegner:
+	var einer: Gegner = super(art, ort, sofort)
+	einer.skaliere(_massstab)
+	return einer
+
+
+## Energie bis jetzt, anteilig nach der gehaltenen Zeit.
 func energie() -> float:
 	if halte_dauer <= 0.0:
 		return 0.0
-	return welt.werte.verteidigung_energie * clampf(gehalten / halte_dauer, 0.0, 1.0)
+	return welt.verteidigungsenergie() * clampf(gehalten / halte_dauer, 0.0, 1.0)
 
 
 func _starte_zufall() -> void:
@@ -128,8 +135,8 @@ func _starte_zufall() -> void:
 func _pruefe_auftrag() -> String:
 	if option != null and option.art != "verteidigen":
 		return "Der Verteidigungseinsatz spielt nur den Einsatz „verteidigen“, nicht %s." % option
-	if werte.verteidigung_salven_abstand <= 0.0 or werte.verteidigung_pfeil_tempo <= 0.0 or werte.verteidigung_salven_schaden < 0.0:
-		return "Salvenabstand und Pfeiltempo müssen positiv sein, der Salvenschaden darf nicht negativ sein."
+	if werte.verteidigung_salven_abstand <= 0.0 or werte.verteidigung_pfeil_tempo <= 0.0:
+		return "Salvenabstand und Pfeiltempo müssen positiv sein."
 	if werte.verteidigung_dauer <= 0.0 or werte.verteidigung_wellen_abstand <= 0.0 or werte.verteidigung_imps_je_welle < 1:
 		return "Der Verteidigungseinsatz braucht eine Dauer und einen Wellenabstand über 0 und mindestens einen Imp je Welle " \
 				+ "(KampfWerte.verteidigung_dauer = %s, verteidigung_wellen_abstand = %s, verteidigung_imps_je_welle = %d)." % [
@@ -137,6 +144,12 @@ func _pruefe_auftrag() -> String:
 	var grund: String = _pruefe_angebot()
 	if not grund.is_empty():
 		return grund
+	grund = welt.hoelle.pruefe(welt.werte)
+	if not grund.is_empty():
+		return grund
+	var faktor: float = welt.werte.massstab(welt.hoelle.tiefstes_stockwerk)
+	if werte.verteidigung_salven_schaden < 0.0 or not is_finite(werte.verteidigung_salven_schaden * faktor):
+		return "Ungültiger Salvenschaden %s bei Maßstab %s." % [werte.verteidigung_salven_schaden, faktor]
 	grund = welt.front.pruefe_mischung(welt.front.abschnitte[option.ziel].mischung)
 	if not grund.is_empty():
 		return "Das Heer am Durchbruch in Abschnitt %d hat keine gültige Mischung. %s" % [option.ziel + 1, grund]
@@ -157,7 +170,7 @@ func _spielablauf(delta: float) -> void:
 	var gehalten_bis_zum_ende: bool = _halte(delta, werte.verteidigung_wellen_abstand, werte.verteidigung_imps_je_welle,
 			werte.verteidigung_brecher_jede_welle, werte.verteidigung_hexer_jede_welle, werte.held_leben * werte.verteidigung_heilung_je_welle)
 	_zeige_hinweis("Durchbruch in Abschnitt %d: %s · Energie %s von %s%s" % [
-			option.ziel + 1, _halte_text(), _zahl(energie()), _zahl(welt.werte.verteidigung_energie),
+			option.ziel + 1, _halte_text(), _zahl(energie()), _zahl(welt.verteidigungsenergie()),
 			"" if _verstaerkt.is_empty() else "\n" + _verstaerkt])
 	if gehalten_bis_zum_ende:
 		_schliesse_ab("erfolg")

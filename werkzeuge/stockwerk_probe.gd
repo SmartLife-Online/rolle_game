@@ -56,6 +56,7 @@ func _initialize() -> void:
 			_setze_stufe(held, held.kraft - 1)
 			break
 		abstand = neu
+	welt.abgerechnete_augenhoehe = held.augenhoehe()
 	var fehler: String = Spielstand.speichere(welt, PFAD)
 	if not fehler.is_empty():
 		printerr(fehler)

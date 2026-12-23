@@ -37,7 +37,7 @@ class Ausgang:
 	var art: String
 	## Beute, die der Held bei der Rückkehr oder beim Tod trägt: Energie für ihn
 	## selbst und Erz für die Basis. Ein Verteidigungseinsatz bringt nur Energie,
-	## höchstens SimWerte.verteidigung_energie.
+	## höchstens Welt.verteidigungsenergie().
 	var energie: float
 	var erz: float
 	## Gegenstände, die der Held trägt (sim/gegenstand.gd). Ein Verteidigungseinsatz bringt keine.
@@ -124,6 +124,8 @@ var abbrueche: Array[String] = []
 var gewinnkosten: Dictionary[String, float] = {}
 var versorgung_kirchendorf: float = 0.0
 var rueckhalt: float
+## Nur ein neuer Höchststand kostet Rückhalt, auch beim Ausrüstungstausch.
+var abgerechnete_augenhoehe: float = 1.0
 var gerettete: float = 0.0
 var verlorene: float = 0.0
 ## Menschen in Ketten in der Hölle. Sie speisen das Budget des Fürsten (budgetzuwachs()).
@@ -214,6 +216,8 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 		ursache = fehler
 	elif werte.gefangene_aktiv:
 		gefangene = werte.gefangene_start
+	if werte.kern and fehler.is_empty() and held.kraft > 0:
+		_rechne_augenhoehe_ab()
 	_lagebild_merken()
 	fuerst.mische(self)
 	# Die Verteidigung im ersten Lagebild gilt gegen die erste Mischung.
@@ -1051,7 +1055,10 @@ func steige_auf(reserve: float = 0.0) -> String:
 		return "Die Attributpunkte einer weiteren Heldenstufe sind zu groß."
 	held.energie = maxf(reserve, held.energie - kosten)
 	held.kraft += 1
-	rueckhalt = maxf(0.0, rueckhalt - werte.kraft_rueckhalt)
+	if werte.kern:
+		_rechne_augenhoehe_ab()
+	else:
+		rueckhalt = maxf(0.0, rueckhalt - werte.kraft_rueckhalt)
 	statistik["aufstiege"] += 1
 	return ""
 
@@ -1064,6 +1071,8 @@ func verteile_attribut(name_attribut: String) -> String:
 	if held.freie_attributpunkte() <= 0:
 		return "Der Held hat keinen freien Attributpunkt."
 	held.attribute[name_attribut] += 1
+	if werte.kern:
+		_rechne_augenhoehe_ab()
 	return ""
 
 
@@ -1106,7 +1115,17 @@ func lege_an(index: int) -> String:
 		held.rucksack.remove_at(index)
 	else:
 		held.rucksack[index] = bisher
+	if werte.kern:
+		_rechne_augenhoehe_ab()
 	return ""
+
+
+func _rechne_augenhoehe_ab() -> void:
+	var hoehe: float = held.augenhoehe()
+	if hoehe > abgerechnete_augenhoehe:
+		var stufen: float = (hoehe - abgerechnete_augenhoehe) * werte.front_stufen_je_stockwerk
+		rueckhalt = maxf(0.0, rueckhalt - stufen * werte.kraft_rueckhalt)
+		abgerechnete_augenhoehe = hoehe
 
 
 func _erlaubt(art: String) -> bool:
@@ -1147,8 +1166,8 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 		return "Die Beute eines Ausgangs sind Mengen ab 0, nicht %s Energie und %s Erz." % [gespielt.energie, gespielt.erz]
 	if option.art == "verteidigen" and gespielt.erz > 0.0:
 		return "Ein Verteidigungseinsatz bringt kein Erz."
-	if option.art == "verteidigen" and gespielt.energie > werte.verteidigung_energie:
-		return "Ein Verteidigungseinsatz bringt höchstens %s Energie, nicht %s." % [werte.verteidigung_energie, gespielt.energie]
+	if option.art == "verteidigen" and gespielt.energie > verteidigungsenergie():
+		return "Ein Verteidigungseinsatz bringt höchstens %s Energie, nicht %s." % [verteidigungsenergie(), gespielt.energie]
 	if option.art == "verteidigen" and not gespielt.funde.is_empty():
 		return "Ein Verteidigungseinsatz bringt keine Funde."
 	if gespielt.befreite < 0:
@@ -1263,16 +1282,24 @@ func _schliesse_verteidigten_durchbruch(abschnitt: Front.Abschnitt) -> void:
 	front.schliesse_durchbruch(abschnitt)
 
 
+## Energie für einen ganz gehaltenen Durchbruch.
+func verteidigungsenergie() -> float:
+	if werte.kern:
+		return werte.verteidigung_energie * werte.massstab(hoelle.tiefstes_stockwerk)
+	return werte.verteidigung_energie
+
+
 ## Energie des Helden aus einem Verteidigungseinsatz im Bot-Lauf: voll bei
 ## Erfolg, gemindert nach einem Misserfolg, beim Tod ein zufälliger Teil, wie
 ## bei der Beute der Hölle. Ohne Energie aus der Verteidigung gibt der Zufall
 ## der Welt dafür keine Zahl her.
 func _verteidigungsenergie(ausgang: String) -> float:
-	if werte.verteidigung_energie <= 0.0:
+	var voll: float = verteidigungsenergie()
+	if voll <= 0.0:
 		return 0.0
 	if ausgang == "tod":
-		return werte.verteidigung_energie * rng.randf()
-	return werte.verteidigung_energie * (1.0 if ausgang == "erfolg" else werte.misserfolg_beute)
+		return voll * rng.randf()
+	return voll * (1.0 if ausgang == "erfolg" else werte.misserfolg_beute)
 
 
 func _hoellen_einsatz(option: Option, gespielt: Ausgang) -> void:

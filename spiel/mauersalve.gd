@@ -17,14 +17,14 @@ var _loesen: float
 var _spannt: bool = false
 
 
-func _init(kampf: KampfProbe, paare: int, staerke: float) -> void:
+func _init(kampf: KampfProbe, paare: int, staerke: float, massstab: float) -> void:
 	var werte: KampfWerte = kampf.werte
+	_schaden = staerke * werte.verteidigung_salven_schaden * massstab / (2 * paare)
 	var pfad: String = werte.verteidigung_bogenschuetze_figur
 	var szene := load(pfad) as PackedScene if ResourceLoader.exists(pfad) else null
 	if szene == null:
 		push_error("Bogenschütze am Durchbruch nicht ladbar: %s" % pfad)
 		return
-	_schaden = staerke * werte.verteidigung_salven_schaden / (2 * paare)
 	for i: int in paare * 2:
 		var knoten: Node = szene.instantiate()
 		if not knoten is Node3D:

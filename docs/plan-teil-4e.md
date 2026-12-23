@@ -132,13 +132,13 @@ Neue Gegnerarten, Elitegegner und den Ausbau der Talente plant der [Plan für Te
 ## Reihenfolge
 
 1. Pause aus Paket 11: gebaut.
-2. Kern von Teil 4c mit Abnahme und Überschlagsrechnung. T102 und T103 sind erledigt, es folgen T104 bis T112 und T113 für die Talente ([Plan für Teil 4b](plan-teil-4b.md)).
+2. Kern von Teil 4c mit Abnahme und Überschlagsrechnung. T102 bis T104 sind erledigt, es folgen T113 für die Talente ([Plan für Teil 4b](plan-teil-4b.md)) und T105 bis T112.
 3. Paket 1, dann Paket 2, dann 4, dann 3. Nach jedem lässt sich das Spiel starten. Paket 1 kommt zuerst, weil der Account ein einheitliches Weltende braucht.
 4. Abnahme des Fortschritts (unten).
 5. Teil 4c, Schritt 2: Ziele der Front. Ab dann zählen Portale. Danach die Thronkraft aus Teil 4c.
 6. Pakete 5 bis 10 und der Rest von Paket 11. Vorschlag: Paket 7 vor 8 und 9, denn Prolog und Endkämpfe brauchen Stimme und Texte.
 
-**Vorschlag, Schritt 3 vor Schritt 5:** Der Plan für Teil 4c lässt nach dem Kern zuerst die Ziele der Front folgen. Sie sind der größte Brocken, und bis sie fertig sind, bliebe jede Welt ohne Fortschritt. Die Pakete 1 bis 4 sind kleiner und brauchen die Portale nicht. Der Inhaber entscheidet darüber in T111, wo die Reihenfolge ohnehin ansteht.
+**Vorschlag, Schritt 3 vor Schritt 5:** Der Plan für Teil 4c lässt nach dem Kern zuerst die Ziele der Front folgen. Sie sind der größte Brocken, und bis sie fertig sind, bliebe jede Welt ohne Fortschritt. Die Pakete 1 bis 4 sind kleiner und brauchen die Portale nicht. Der [Plan für Teil 4b](plan-teil-4b.md#reihenfolge) schlägt vor, auch Gruppen, Anführer und die erste Gabelung der Talente vor die Ziele der Front zu ziehen. Der Inhaber entscheidet über beides in T111, wo die Reihenfolge ohnehin ansteht.
 
 ## Abnahme
 

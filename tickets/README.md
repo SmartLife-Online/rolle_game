@@ -120,7 +120,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T102](T102.md) | Ein Tag je Einsatz und offener Tag am Thron | 4c | P1 | done |
 | [T103](T103.md) | Stockwerke mit Wächter und Abstieg | 4c | P1 | done |
 | [T104](T104.md) | Maßstab des Helden und Schalter für Tests | 4c | P1 | done |
-| [T105](T105.md) | Verteidigung und Strategie-Teil im Maßstab | 4c | P1 | todo |
+| [T105](T105.md) | Verteidigung und Strategie-Teil im Maßstab | 4c | P1 | done |
 | [T106](T106.md) | Sicht auf die Nachbarräume und Ritual im Maßstab | 4c | P1 | todo |
 | [T107](T107.md) | Bleibender Zustand der Räume | 4c | P1 | todo |
 | [T108](T108.md) | Pforte als zweiter Einstieg | 4c | P1 | todo |

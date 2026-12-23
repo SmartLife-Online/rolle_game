@@ -1083,6 +1083,7 @@ func _teste_attribute_im_einsatz() -> void:
 	var welt: Welt = _neue_welt()
 	welt.held.kraft = 3
 	welt.held.attribute = {"staerke": 1, "zaehigkeit": 2, "macht": 3}
+	welt.abgerechnete_augenhoehe = welt.held.augenhoehe()
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	var gezeigt: String = _text(spiel, "Kampfwerte")
 	_druecke(spiel, ENERGIE)
@@ -1118,6 +1119,7 @@ func _teste_talente_im_spiel() -> void:
 	var grund := KampfWerte.new()
 	var welt: Welt = _neue_welt()
 	welt.held.kraft = 2
+	welt.abgerechnete_augenhoehe = welt.held.augenhoehe()
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	_druecke(spiel, "Ansicht")
 	_druecke(spiel, "Waehlen_bollwerk")

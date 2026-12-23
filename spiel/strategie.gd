@@ -893,7 +893,8 @@ func _art_name(art: String) -> String:
 func _einsatz_text(option: Option) -> String:
 	match option.art:
 		"verteidigen":
-			return "Abschnitt %d verteidigen (Durchbruch, bis %s Energie)" % [option.ziel + 1, _zahl(welt.werte.verteidigung_energie)]
+			return "Abschnitt %d verteidigen (Durchbruch, Gefahr %s, bis %s Energie)" % [
+					option.ziel + 1, welt.held.gefahr(welt.hoelle.tiefstes_stockwerk), _zahl(welt.verteidigungsenergie())]
 		"energie":
 			return "Energie und Erz gewinnen (Hölle, Stockwerk %d)" % welt.hoelle.stockwerk
 	return str(option)

@@ -16,7 +16,7 @@ extends RefCounted
 ## der Einsatz als Tod ohne getragene Beute gemeldet. Die Welt verarbeitet ihn
 ## nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 23
+const VERSION: int = 24
 const FELDER_HOELLE: Array[String] = ["stockwerk", "tiefstes_stockwerk", "tiefste_reihe", "waechter_bis"]
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
@@ -30,7 +30,7 @@ const FELDER_WELT: Array[String] = ["seed_wert", "stufe", "tag", "erz", "erz_ert
 		"versorgung", "produktion_art", "produktion_sammelpunkt", "produktion_herkunft", "abbrueche", "rueckhalt", "gerettete", "verlorene", "gefangene",
 		"verschleppte", "verschleppte_heute", "befreite", "ende", "ursache", "ursachen", "statistik", "verlauf_linien", "_produktion", "_produktion_folge",
 		"_lagebilder", "_linien_gefallen", "bericht", "gewinnkosten", "versorgung_kirchendorf",
-		"tag_offen", "verteidigt_ziel", "verteidigt_ausgang", "verteidigt_staerke"]
+		"tag_offen", "verteidigt_ziel", "verteidigt_ausgang", "verteidigt_staerke", "abgerechnete_augenhoehe"]
 const FELDER_FRONT: Array[String] = ["durchbrueche", "stuerme", "gewinntag", "verlusttag", "beschuss",
 		"geheilt", "beschworen", "unterbunden", "flugschaden", "legendenfunde", "schutzeinsaetze"]
 const FELDER_STELLUNG: Array[String] = ["stufe", "zustand", "bautage"]
@@ -444,8 +444,12 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 		leser.pruefe(not mangel.is_empty() or angelegt["platz"] == platz,
 				"Auf dem Platz %s liegt ein Gegenstand für den Platz %s." % [platz, angelegt.get("platz")])
 	if werte.kern and leser.fehler.is_empty():
-		leser.pruefe(is_finite(welt.held.aufstiegskosten()) and is_finite(welt.held.augenhoehe()),
+		var hoehe: float = welt.held.augenhoehe()
+		leser.pruefe(is_finite(welt.held.aufstiegskosten()) and is_finite(hoehe),
 				"Heldenstufe %d ergibt keine endlichen Kosten oder Kampfwerte." % welt.held.kraft)
+		var bezahlt: float = welt.abgerechnete_augenhoehe
+		leser.pruefe(is_finite(bezahlt) and bezahlt >= 1.0 and bezahlt >= hoehe,
+				"Ungültige abgerechnete Augenhöhe %s (mindestens 1 und aktuelle Augenhöhe %s)." % [bezahlt, hoehe])
 	var lagebilder: bool = not welt._lagebilder.is_empty()
 	for bild in welt._lagebilder:
 		lagebilder = lagebilder and bild.size() == werte.abschnitte * Welt.LAGEBILD_WERTE

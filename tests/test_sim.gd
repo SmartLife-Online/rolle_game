@@ -106,6 +106,8 @@ func _lauf() -> void:
 	_teste_spielstand_nebendatei()
 	_teste_spielstand_fehler()
 	_teste_heldenmassstab()
+	_teste_frontmassstab()
+	_teste_rueckhalt_augenhoehe()
 	_teste_kern_offener_tag()
 	_teste_kern_verteidigung()
 	_teste_kern_laden()
@@ -5403,6 +5405,74 @@ func _teste_heldenmassstab() -> void:
 	var ungueltig: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
 	pruefe(gesichert.is_empty() and ungueltig.welt == null and ungueltig.fehler.contains("100000"),
 			"Ein Überlauf des Stufenfaktors verhindert das Laden und nennt die Heldenstufe")
+	_entferne(pfad)
+
+
+func _teste_frontmassstab() -> void:
+	var werte := SimWerte.fuer_spiel()
+	pruefe(werte.setze("front_stufen_je_stockwerk=-2").contains("-2") and werte.front_stufen_je_stockwerk == 5.0,
+			"Ungültige Stufen je Stockwerk werden mit Wert abgelehnt")
+	# Ohne Gegenstände entspricht hier jeder Aufstieg genau einem Stockwerk.
+	werte.ausruestung_aktiv = false
+	werte.held_stufenzuwachs = 0.5
+	var welt := Welt.new(werte, 3, "mittel", Welt.OHNE_BOT, 0)
+	welt.held.energie = 20.0
+	var alt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	alt.held.energie = 100.0
+	for i: int in 10:
+		alt.steige_auf()
+	pruefe(welt.steige_auf().is_empty() and welt.steige_auf().is_empty() and is_equal_approx(welt.held.augenhoehe(), 3.0)
+			and is_equal_approx(welt.held.verteidigungsstaerke(), alt.held.verteidigungsstaerke())
+			and is_equal_approx(welt.held.endkampf_chance(0), alt.held.endkampf_chance(0))
+			and is_equal_approx(welt.rueckhalt, alt.rueckhalt), "Augenhöhe 3 zählt an Front, Thron und bei der Kirche wie zehn Stufen")
+	welt.held.kraft = 100
+	alt.held.kraft = 200
+	pruefe(welt.held.endkampf_chance(0) == 0.95 and is_equal_approx(welt.held.endkampf_chance(2), 0.65)
+			and alt.held.endkampf_chance(2) == 0.95, "Nur im Kern begrenzt der Thron die Chance vor dem Abschlag")
+
+	welt = _kernwelt()
+	welt.hoelle.stockwerk = 3
+	welt.hoelle.tiefstes_stockwerk = 3
+	welt.hoelle.waechter_bis = 2
+	welt.front.oeffne_durchbruch(welt.front.abschnitte[1])
+	var option := Option.new("verteidigen", 1)
+	var zu_viel := Welt.Ausgang.new("erfolg", 4.51)
+	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(option, zu_viel)) and welt.fuehre_aus(option, zu_viel).contains("4.5")
+			and welt.fuehre_aus(option, Welt.Ausgang.new("erfolg", 4.5)).is_empty() and welt.held.energie == 4.5,
+			"In Stockwerk 3 lehnt die Welt mehr als 4,5 Energie ohne Folgen ab und nimmt den Höchstwert an")
+
+
+func _teste_rueckhalt_augenhoehe() -> void:
+	var welt: Welt = _kernwelt()
+	var held: SimHeld = welt.held
+	held.energie = 20.0
+	held.rucksack.append(Gegenstand.gewoehnlich("waffe", 5))
+	for aktion: Callable in [welt.steige_auf, welt.verteile_attribut.bind("staerke"), welt.lege_an.bind(0)]:
+		var vorher: float = held.augenhoehe()
+		var meldung: String = aktion.call()
+		var stufen: float = (held.augenhoehe() - 1.0) * 5.0
+		pruefe(meldung.is_empty() and held.augenhoehe() > vorher and welt.abgerechnete_augenhoehe == held.augenhoehe()
+				and is_equal_approx(welt.rueckhalt, welt.werte.rueckhalt_start - stufen * 0.375)
+				and is_equal_approx(held.verteidigungsstaerke(), 40.0 * (1.0 + stufen * 0.02))
+				and is_equal_approx(held.endkampf_chance(0), welt.profil.endkampf + stufen * 0.0075),
+				"%s zählt mit Bruchteilen für Rückhalt, Verteidigung und Thron" % aktion.get_method())
+	var pfad: String = _spielstand_pfad("augenhoehe")
+	var bezahlt: float = welt.rueckhalt
+	var maximum: float = held.augenhoehe()
+	pruefe(welt.lege_an(0).is_empty() and held.augenhoehe() < maximum and welt.rueckhalt == bezahlt,
+			"Ein schwächerer Gegenstand gibt keinen Rückhalt zurück")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and geladen.abgerechnete_augenhoehe == maximum and geladen.lege_an(0).is_empty()
+			and welt.lege_an(0).is_empty() and geladen.rueckhalt == bezahlt and _abdruck(geladen) == _abdruck(welt)
+			and geladen.verteile_attribut("zaehigkeit").is_empty() and welt.verteile_attribut("zaehigkeit").is_empty()
+			and geladen.rueckhalt < bezahlt and _abdruck(geladen) == _abdruck(welt),
+			"Erneutes Anlegen bleibt auch nach Laden kostenlos und nur der nächste Zuwachs zählt")
+	for falsch: float in [0.5, 1.0, INF, NAN]:
+		welt.abgerechnete_augenhoehe = falsch
+		var fehler: String = Spielstand.speichere(welt, pfad)
+		var stand: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+		pruefe(fehler.is_empty() and stand.welt == null and (stand.fehler.contains("Augenhöhe") or stand.fehler.contains("abgerechnete_augenhoehe")),
+				"Ungültige abgerechnete Augenhöhe %s verhindert das Laden mit Meldung" % falsch)
 	_entferne(pfad)
 
 

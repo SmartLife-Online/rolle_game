@@ -10,6 +10,7 @@ var _gesehen: Dictionary[int, Gegner.Art] = {}
 
 
 func _lauf() -> void:
+	await _teste_massstab()
 	await _teste_halten_schliesst_durchbruch()
 	await _teste_halten_mit_lebendem_gegner()
 	await _teste_tod_laesst_durchbruch_offen()
@@ -109,6 +110,41 @@ func _spiele_bis(einsatz: VerteidigungsEinsatz, art: String) -> void:
 ## Die Zeile des Ergebnisses nach einem ganz gehaltenen Kreis: die volle Energie aus den Werten der Welt.
 func _volle_energie(welt: Welt) -> String:
 	return "\nDer Held gewinnt %s Energie." % ("%.1f" % welt.werte.verteidigung_energie).replace(".", ",")
+
+
+func _teste_massstab() -> void:
+	for nummer: int in [1, 2, 3]:
+		var welt: Welt = _welt_mit_durchbruch(1)
+		for stockwerk: int in range(1, nummer):
+			var stand: Hoelle = welt.hoelle.kopie()
+			stand.waechter_bis = stockwerk
+			stand.tiefste_reihe = welt.werte.hoelle_reihen - 1
+			pruefe(welt.steige_ab(Option.new("energie", -1, 1), stand).is_empty(), "Abstieg aus Stockwerk %d" % stockwerk)
+		welt.front.trupps.append(Trupp.new(welt.front.abschnitte[1].ort, 10.0, "bogenschuetzen"))
+		welt.held.kraft = (nummer - 1) * 7
+		welt.abgerechnete_augenhoehe = welt.held.augenhoehe()
+		var werte: KampfWerte = _werte()
+		var faktor: float = pow(1.5, nummer - 1)
+		var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
+		einsatz.held.position = Vector3.ZERO
+		einsatz.held.leben = werte.held_leben * 0.5
+		var erschienen: bool = await warte_bis(func() -> bool: return not einsatz.gegner.is_empty(), 1.0)
+		pruefe(erschienen and einsatz._salve != null, "Erste Welle und Mauersalve in Stockwerk %d" % nummer)
+		if not erschienen or einsatz._salve == null:
+			continue
+		var imp: Gegner = einsatz.gegner[0]
+		pruefe(imp.art == Gegner.Art.IMP and imp.leben == werte.imp_leben * faktor
+				and imp._schaden == werte.imp_schaden * faktor and imp._hieb_schaden == werte.imp_hieb_schaden * faktor,
+				"Leben, Sprung und Hieb im Maßstab von Stockwerk %d" % nummer)
+		pruefe(is_equal_approx(einsatz._salve._schaden / imp.max_leben, 5.0 * werte.verteidigung_salven_schaden / werte.imp_leben),
+				"Ein Pfeil nimmt in Stockwerk %d denselben Lebensanteil" % nummer)
+		var zweite: bool = await _halte_durch(einsatz, func() -> bool: return einsatz.halte_welle == 2, 1.0)
+		pruefe(zweite and is_equal_approx(einsatz.held.leben / werte.held_leben, 0.65)
+				and is_equal_approx(einsatz.energie(), 2.0 * faktor * einsatz.gehalten / einsatz.halte_dauer),
+				"Zweite Welle heilt 15 %% und die Energie wächst mit der Zeit in Stockwerk %d" % nummer)
+		await _spiele_bis(einsatz, "erfolg")
+		pruefe(einsatz.ausgang != null and einsatz.ausgang.art == "erfolg" and einsatz.fehler.is_empty()
+				and welt.held.energie == 2.0 * faktor and welt.tag_offen, "Voller Lohn in Stockwerk %d" % nummer)
 
 
 func _gesehene(art: Gegner.Art) -> int:
