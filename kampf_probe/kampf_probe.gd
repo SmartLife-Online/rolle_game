@@ -608,7 +608,7 @@ func _wellen(delta: float) -> void:
 		if _warteschlange.is_empty() and gegner.is_empty():
 			_welle_laeuft = false
 			_pause_rest = werte.wellen_pause
-			held.heilen(werte.heilung_nach_welle)
+			held.heilen(werte.held_leben * werte.heilung_nach_welle)
 			zeige_meldung("Welle %d überstanden" % welle, werte.wellen_pause * 0.6)
 		return
 	_pause_rest -= delta

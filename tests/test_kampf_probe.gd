@@ -477,7 +477,7 @@ func _teste_rundumschlag_mit_staerke() -> void:
 	await _klick("rundumschlag")
 	await warte_bis(func() -> bool: return nah.leben < nah.max_leben, werte.rundumschlag_ausholen + 0.2)
 	var schaden: float = nah.max_leben - nah.leben
-	pruefe(is_equal_approx(schaden, grund.rundumschlag_schaden * (1.0 + 2.0 * grund.staerke_schaden_je_punkt))
+	pruefe(is_equal_approx(schaden, grund.rundumschlag_schaden * (1.0 + 2.0 * SimWerte.fuer_spiel().held_punktanteil))
 			and schaden > grund.rundumschlag_schaden,
 			"Mit zwei Punkten in Stärke trifft der Rundumschlag stärker (Schaden %.1f statt %.1f)" % [schaden, grund.rundumschlag_schaden])
 
@@ -949,7 +949,7 @@ func _teste_feuerlanze_mit_macht() -> void:
 	await _klick("feuerlanze")
 	await warte_bis(func() -> bool: return vorn.leben < vorn.max_leben, werte.feuerlanze_ausholen + 0.5)
 	var schaden: float = vorn.max_leben - vorn.leben
-	pruefe(is_equal_approx(schaden, grund.feuerlanze_schaden * (1.0 + 2.0 * grund.macht_zauber_schaden_je_punkt))
+	pruefe(is_equal_approx(schaden, grund.feuerlanze_schaden * (1.0 + 2.0 * SimWerte.fuer_spiel().held_punktanteil))
 			and schaden > grund.feuerlanze_schaden,
 			"Mit zwei Punkten in Macht trifft die Feuerlanze stärker (Schaden %.1f statt %.1f)" % [schaden, grund.feuerlanze_schaden])
 
@@ -1057,7 +1057,7 @@ func _teste_heldenwerte() -> void:
 	var stand: Dictionary[String, int] = {"staerke": 1, "zaehigkeit": 2, "macht": 3}
 	var ohne_talente: Dictionary[String, int] = {}
 	var meldung: String = HeldWerte.wende_an(werte, stand, ohne_talente)
-	var schlaege: float = 1.0 + grund.staerke_schaden_je_punkt
+	var schlaege: float = 1.0 + SimWerte.fuer_spiel().held_punktanteil
 	var staerke: bool = werte.schlag_schaden.size() == grund.schlag_schaden.size() and schlaege > 1.0
 	for nr in grund.schlag_schaden.size():
 		staerke = staerke and is_equal_approx(werte.schlag_schaden[nr], grund.schlag_schaden[nr] * schlaege)
@@ -1065,13 +1065,13 @@ func _teste_heldenwerte() -> void:
 			and is_equal_approx(werte.schwer_schaden_max, grund.schwer_schaden_max * schlaege)
 			and is_equal_approx(werte.rundumschlag_schaden, grund.rundumschlag_schaden * schlaege),
 			"Stärke hebt jeden Treffer der Schlagfolge, den schweren Schlag und den Rundumschlag (1 Punkt: %s)" % [werte.schlag_schaden])
-	pruefe(grund.zaehigkeit_leben_je_punkt > 0.0
-			and is_equal_approx(werte.held_leben, grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt),
+	pruefe(SimWerte.fuer_spiel().held_punktanteil == 0.02
+			and is_equal_approx(werte.held_leben, grund.held_leben * 1.04),
 			"Zähigkeit hebt das Leben (2 Punkte: %.0f)" % werte.held_leben)
-	pruefe(grund.macht_glut_je_punkt > 0.0 and grund.macht_zauber_schaden_je_punkt > 0.0
+	pruefe(grund.macht_glut_je_punkt > 0.0 and SimWerte.fuer_spiel().held_punktanteil > 0.0
 			and is_equal_approx(werte.glut_max, grund.glut_max + 3.0 * grund.macht_glut_je_punkt)
-			and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt))
-			and is_equal_approx(werte.feuerlanze_schaden, grund.feuerlanze_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt)),
+			and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * (1.0 + 3.0 * SimWerte.fuer_spiel().held_punktanteil))
+			and is_equal_approx(werte.feuerlanze_schaden, grund.feuerlanze_schaden * (1.0 + 3.0 * SimWerte.fuer_spiel().held_punktanteil)),
 			"Macht hebt die Glut und den Schaden von Stoß und Feuerlanze (3 Punkte: Glut %.0f, Stoß %.1f, Feuerlanze %.1f)" % [
 			werte.glut_max, werte.stoss_schaden, werte.feuerlanze_schaden])
 
@@ -1137,7 +1137,7 @@ func _teste_talente() -> void:
 			"Jedes Talent hat Name und Beschreibung, jeder Rang ändert einen Kampfwert (ohne Wirkung: %s)" % [ohne_wirkung])
 	pruefe(_beschreibung(grund, "klinge", 0).contains(" %s " % KampfWerte._prozent(grund.klinge_nachlauf_kuerzer))
 			and _beschreibung(grund, "klinge", 1).contains(" %s m " % KampfWerte._zahl(grund.klinge_reichweite))
-			and _beschreibung(grund, "bollwerk", 0) == "%s mehr Leben." % KampfWerte._zahl(grund.bollwerk_leben),
+			and _beschreibung(grund, "bollwerk", 0) == "25 % mehr Leben.",
 			"Die Beschreibungen nennen die Zahlen aus den Werten (%s)" % _beschreibung(grund, "klinge", 1))
 	pruefe(KampfWerte._prozent(0.25) == "25 %" and KampfWerte._prozent(0.3) == "30 %" and KampfWerte._zahl(0.4) == "0,4"
 			and KampfWerte._zahl(25.0) == "25" and KampfWerte._zahl(1.25) == "1,25" and KampfWerte._zahl(10.0) == "10",
@@ -1164,8 +1164,8 @@ func _teste_talente() -> void:
 	var attribute: Dictionary[String, int] = {"staerke": 1, "macht": 1}
 	var alle: Dictionary[String, int] = {"klinge": 4, "bollwerk": 4, "hoellenmacht": 4}
 	meldung = HeldWerte.wende_an(werte, attribute, alle)
-	var staerke: float = 1.0 + grund.staerke_schaden_je_punkt
-	var macht: float = 1.0 + grund.macht_zauber_schaden_je_punkt
+	var staerke: float = 1.0 + SimWerte.fuer_spiel().held_punktanteil
+	var macht: float = 1.0 + SimWerte.fuer_spiel().held_punktanteil
 	pruefe(meldung.is_empty() and is_equal_approx(werte.schlag_schaden[0], grund.schlag_schaden[0] * staerke)
 			and is_equal_approx(werte.schlag_schaden[1], grund.schlag_schaden[1] * staerke)
 			and is_equal_approx(werte.schlag_schaden[2], grund.schlag_schaden[2] * staerke * (1.0 + grund.klinge_abschluss_schaden))
@@ -1180,7 +1180,7 @@ func _teste_talente() -> void:
 			and _beschreibung(grund, "klinge", 4).contains(" %s m " % KampfWerte._zahl(grund.rundumschlag_radius))
 			and _beschreibung(grund, "klinge", 4).contains(" %s Glut" % KampfWerte._zahl(grund.rundumschlag_glut)),
 			"Klinge 5 schaltet den Rundumschlag frei, vier Talente noch nicht (%s)" % _beschreibung(grund, "klinge", 4))
-	pruefe(grund.bollwerk_leben > 0.0 and is_equal_approx(werte.held_leben, grund.held_leben + grund.bollwerk_leben)
+	pruefe(grund.bollwerk_leben > 0.0 and is_equal_approx(werte.held_leben, grund.held_leben * (1.0 + grund.bollwerk_leben))
 			and grund.bollwerk_heilung > 0.0 and is_equal_approx(werte.heilung_nach_welle, grund.heilung_nach_welle + grund.bollwerk_heilung)
 			and is_equal_approx(werte.hoelle_heilung_nach_raum, grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung)
 			and is_equal_approx(werte.verteidigung_heilung_je_welle, grund.verteidigung_heilung_je_welle + grund.bollwerk_heilung)
@@ -1258,7 +1258,7 @@ func _teste_probestand() -> void:
 	werte.probe_attribute = {"staerke": 1, "zaehigkeit": 2, "macht": 3}
 	probe = await _neue_probe(false, werte)
 	var held := probe.held
-	var leben: float = grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt
+	var leben: float = grund.held_leben * 1.04
 	var glut: float = grund.glut_max + 3.0 * grund.macht_glut_je_punkt
 	pruefe(is_equal_approx(held.leben, leben) and held.leben > grund.held_leben and is_equal_approx(held.glut, glut)
 			and held.glut > grund.glut_max, "Mit Probestand beginnt der Held mit mehr Leben und mehr Glut (%.0f und %.0f)" % [
@@ -1266,7 +1266,7 @@ func _teste_probestand() -> void:
 	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.0, true)
 	await _klick("stoss")
 	var stoss: float = brecher.max_leben - brecher.leben
-	pruefe(is_equal_approx(stoss, grund.stoss_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt)) and stoss > grund.stoss_schaden
+	pruefe(is_equal_approx(stoss, grund.stoss_schaden * (1.0 + 3.0 * SimWerte.fuer_spiel().held_punktanteil)) and stoss > grund.stoss_schaden
 			and is_equal_approx(held.glut, glut - werte.stoss_glut) and _balken_zeigt_glut(probe),
 			"Der Stoß trifft stärker, der Balken zeigt die Glut am höheren Höchstwert (Schaden %.1f)" % stoss)
 	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
@@ -1274,7 +1274,7 @@ func _teste_probestand() -> void:
 	await _klick("angriff_leicht")
 	await warte_bis(func() -> bool: return brecher.leben < brecher.max_leben, 0.4)
 	var schlag: float = brecher.max_leben - brecher.leben
-	pruefe(is_equal_approx(schlag, grund.schlag_schaden[0] * (1.0 + grund.staerke_schaden_je_punkt)) and schlag > grund.schlag_schaden[0],
+	pruefe(is_equal_approx(schlag, grund.schlag_schaden[0] * (1.0 + SimWerte.fuer_spiel().held_punktanteil)) and schlag > grund.schlag_schaden[0],
 			"Der erste Schlag der Folge trifft stärker (Schaden %.1f)" % schlag)
 	held.heilen(1000.0)
 	pruefe(is_equal_approx(held.leben, leben), "Heilung füllt bis zum höheren Leben")
@@ -1302,7 +1302,7 @@ func _teste_probestand_talente() -> void:
 	werte.probe_talente = {"bollwerk": 4, "hoellenmacht": 1}
 	probe = await _neue_probe(false, werte)
 	var held := probe.held
-	var leben: float = grund.held_leben + grund.bollwerk_leben
+	var leben: float = grund.held_leben * (1.0 + grund.bollwerk_leben)
 	pruefe(is_equal_approx(held.leben, leben) and is_equal_approx(held.glut, grund.glut_max + grund.hoellenmacht_glut),
 			"Mit Talenten im Probestand beginnt der Held mit mehr Leben und mehr Glut (%.0f und %.0f)" % [held.leben, held.glut])
 	var imp := probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 1.0, true)

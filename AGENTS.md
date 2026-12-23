@@ -63,7 +63,7 @@ Dieses Repo enth채lt Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 | Test des Import-Skripts f체r Figuren | `godot --headless --path . --script res://tests/test_figuren_einrichten.gd` | etwa 1 Sekunde |
 | Import von Figuren und Animationen einrichten, braucht die Assets, danach `--import` (README) | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd` | etwa 1 Sekunde |
 | Eingerichteten Import pr체fen, nach `--import` | `godot --headless --path . --script res://werkzeuge/figuren_einrichten.gd -- --pruefen` | etwa 1 Sekunde |
-| Spielst채nde mit und ohne Legende f체r T101 anlegen oder zur체cksetzen, spielen mit `--path . --script res://werkzeuge/legenden_probe.gd -- --spielen mit` oder `ohne` (README) | `godot --headless --path . --script res://werkzeuge/legenden_probe.gd` | etwa 1 Sekunde |
+| Stockwerk-Probe anlegen oder zur체cksetzen, optional mit `--augenhoehe 2` und zum Spielen ohne `--headless` mit `--spielen` (README) | `godot --headless --path . --script res://werkzeuge/stockwerk_probe.gd -- --stockwerk 3` | etwa 1 Sekunde |
 | Simulation kurz | `godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile mittel --stufen 0` | wenige Sekunden |
 | Simulation voll | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000` | etwa 2 Minuten |
 | Wirkung der bremsenden Regeln | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --vergleich` | knapp 1 Minute |

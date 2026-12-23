@@ -16,7 +16,7 @@ extends RefCounted
 ## der Einsatz als Tod ohne getragene Beute gemeldet. Die Welt verarbeitet ihn
 ## nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 22
+const VERSION: int = 23
 const FELDER_HOELLE: Array[String] = ["stockwerk", "tiefstes_stockwerk", "tiefste_reihe", "waechter_bis"]
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
@@ -443,6 +443,9 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 		leser.pruefe(mangel.is_empty(), "Der Gegenstand auf dem Platz %s ist ungültig. %s" % [platz, mangel])
 		leser.pruefe(not mangel.is_empty() or angelegt["platz"] == platz,
 				"Auf dem Platz %s liegt ein Gegenstand für den Platz %s." % [platz, angelegt.get("platz")])
+	if werte.kern and leser.fehler.is_empty():
+		leser.pruefe(is_finite(welt.held.aufstiegskosten()) and is_finite(welt.held.augenhoehe()),
+				"Heldenstufe %d ergibt keine endlichen Kosten oder Kampfwerte." % welt.held.kraft)
 	var lagebilder: bool = not welt._lagebilder.is_empty()
 	for bild in welt._lagebilder:
 		lagebilder = lagebilder and bild.size() == werte.abschnitte * Welt.LAGEBILD_WERTE

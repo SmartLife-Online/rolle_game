@@ -184,7 +184,7 @@ func _teste_anzeige() -> void:
 			and _text(schirm, "Wert_kirche") == "Kirche 100" and _knopf(schirm, "Trupp_A2L1_*") == null,
 			"Eigene Truppen, Truppen der Kirche stehen je Abschnitt")
 	pruefe(_text(schirm, "Kopf") == "Basis · Tag 1 · Seed 3" and _text(schirm, "Erz") == "Erz der Basis: 0,0"
-			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: 10,0 · Heldenstufe: 0"
+			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: 0,0 · Heldenstufe: 0"
 			and _text(schirm, "Reserve").contains(": 0 ")
 			and _text(schirm, "Rueckhalt").contains(" 50,0 "), "Tag, Seed, Erz der Basis, Energie des Helden, Reserve und Rückhalt stehen im Bild")
 	pruefe(_text(schirm, "ErzHinweis").contains("Mauern") and _text(schirm, "EnergieHinweis").contains("Stufen") and _text(schirm, "EnergieHinweis").contains("beim Verteidigen")
@@ -1266,11 +1266,11 @@ func _teste_aktionen() -> void:
 			"Ein gewählter Einsatz geht als Option nach außen, die Welt bleibt bis zum Ausgang unverändert")
 	# Den Einsatz spielt später das Spiel. Hier meldet der Test den Ausgang.
 	var energie_held: float = welt.held.energie
-	welt.fuehre_aus(gewaehlt[0], Welt.Ausgang.new("erfolg", 4.0, 13.0))
+	welt.fuehre_aus(gewaehlt[0], Welt.Ausgang.new("erfolg", 5.0, 13.0))
 	schirm.aktualisiere()
-	pruefe(is_equal_approx(welt.erz, 13.0) and is_equal_approx(welt.held.energie, energie_held + 4.0)
+	pruefe(is_equal_approx(welt.erz, 13.0) and is_equal_approx(welt.held.energie, energie_held + 5.0)
 			and _text(schirm, "Erz") == "Erz der Basis: 13,0"
-			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: %s · Heldenstufe: 0" % _zahl(energie_held + 4.0)
+			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: %s · Heldenstufe: 0" % _zahl(energie_held + 5.0)
 			and _text(schirm, "Kopf").contains("Tag 1 ") and _text(schirm, "Meldung").is_empty()
 			and _einsaetze(schirm).is_empty()
 			and _text(schirm, "HeldStatus") == "Der Einsatz dieses Tages ist vorbei, der Held steht am Thron.",
@@ -2565,9 +2565,9 @@ func _teste_heldenbogen() -> void:
 	pruefe(bogen.visible and not basis.visible and ansicht.text == "Zur Basis" and _text(schirm, "Kopf") == "Heldenbogen · Tag 1 · Seed 3"
 			and _text(schirm, "Meldung").is_empty() and _abdruck(welt) == vorher,
 			"Der Knopf oben wechselt zum Heldenbogen, die Welt bleibt dabei unverändert")
-	pruefe(_text(schirm, "HeldStufe") == "Heldenstufe: 0" and _text(schirm, "HeldEnergie") == "Eigene Energie: %s" % _zahl(kosten + 1.0)
-			and _text(schirm, "HeldKosten") == "Nächste Stufe: %s Energie" % _zahl(kosten)
-			and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 0" and _attribute(schirm) == "Stärke: 0, Zähigkeit: 0, Macht: 0",
+	pruefe(_text(schirm, "Augenhoehe") == "Augenhöhe: 1,0" and _text(schirm, "HeldStufe") == "Heldenstufe: 0" and _text(schirm, "HeldEnergie") == "Eigene Energie: %s" % _zahl(kosten + 1.0)
+			and _text(schirm, "HeldKosten") == "Nächste Stufe: 4,60 Energie (verfügbar)"
+			and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 0" and _attribute(schirm) == "Stärke: 0 +2 Ausrüstung, Zähigkeit: 0 +2 Ausrüstung, Macht: 0 +2 Ausrüstung",
 			"Der Heldenbogen zeigt Stufe, eigene Energie, Kosten der nächsten Stufe, freie Punkte und drei Attribute")
 	pruefe(_text(schirm, "HeldRueckhalt").contains("um 0,375, höchstens bis 0."), "Der Hinweis nennt den genauen Rückhaltverlust und seine Untergrenze")
 	var namen: bool = true
@@ -2578,29 +2578,25 @@ func _teste_heldenbogen() -> void:
 	_druecke(schirm, "Aufsteigen")
 	pruefe(welt.held.kraft == 1 and is_equal_approx(welt.held.energie, 1.0) and _text(schirm, "HeldStufe") == "Heldenstufe: 1"
 			and _text(schirm, "HeldEnergie") == "Eigene Energie: 1,0"
-			and _text(schirm, "HeldKosten") == "Nächste Stufe: %s Energie" % _zahl(welt.held.aufstiegskosten())
+			and _text(schirm, "HeldKosten") == "Nächste Stufe: 4,83 Energie"
 			and welt.held.aufstiegskosten() > kosten and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 2"
 			and _text(schirm, "HeldRueckhalt").ends_with(" %s." % _zahl(welt.rueckhalt)) and _text(schirm, "Meldung").is_empty(),
 			"Nach dem Aufstieg zeigt der Heldenbogen die neue Stufe, die Restenergie, die Kosten der nächsten Stufe und die freien Punkte")
 	_druecke(schirm, "Verteilen_staerke")
 	pruefe(welt.held.attribute["staerke"] == 1 and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 1"
-			and _attribute(schirm) == "Stärke: 1, Zähigkeit: 0, Macht: 0", "Ein verteilter Punkt erscheint sofort")
+			and _attribute(schirm) == "Stärke: 1 +2 Ausrüstung, Zähigkeit: 0 +2 Ausrüstung, Macht: 0 +2 Ausrüstung", "Ein verteilter Punkt erscheint sofort")
 	_druecke(schirm, "Verteilen_macht")
 	pruefe(welt.held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 1} and welt.held.freie_attributpunkte() == 0
-			and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 0" and _attribute(schirm) == "Stärke: 1, Zähigkeit: 0, Macht: 1"
+			and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 0" and _attribute(schirm) == "Stärke: 1 +2 Ausrüstung, Zähigkeit: 0 +2 Ausrüstung, Macht: 1 +2 Ausrüstung"
 			and _text(schirm, "Meldung").is_empty(), "Nach zwei Punkten zeigt die Ansicht die Attribute der Welt, ohne Meldung")
 
 	welt.held.energie = welt.held.aufstiegskosten() - 0.025
 	schirm.aktualisiere()
-	var verfuegbar: String = _zahl(welt.held.aufstiegskosten() - 0.1)
+	var verfuegbar: String = "4,8"
 	pruefe(_text(schirm, "HeldEnergie") == "Eigene Energie: %s" % verfuegbar
 			and _text(schirm, "EnergieHeld") == "Eigene Energie des Helden: %s · Heldenstufe: 1" % verfuegbar
-			and _text(schirm, "HeldKosten") == "Nächste Stufe: %s Energie" % _zahl(welt.held.aufstiegskosten()),
+			and _text(schirm, "HeldKosten") == "Nächste Stufe: 4,83 Energie",
 			"Knapp unter den Aufstiegskosten zeigen Basis und Heldenbogen das niedrigere Zehntel")
-	var spielwerte := SimWerte.fuer_spiel()
-	pruefe(_auf_zehnteln(spielwerte.kraft_kosten) and _auf_zehnteln(spielwerte.kraft_kostenanstieg),
-			"Die Aufstiegskosten liegen auf Zehnteln. Sonst passen Heldenbogen.energie_text() und die Kostenzeile "
-			+ "im Heldenbogen nicht mehr zur Regel der Welt und müssen angepasst werden")
 	var texte: PackedStringArray = _texte(bogen)
 	var aufsteigen := bogen.find_child("Aufsteigen", true, false) as Button
 	pruefe(aufsteigen.is_visible_in_tree() and not aufsteigen.disabled, "Aufsteigen bleibt bei fehlender Energie bedienbar")
@@ -2627,20 +2623,23 @@ func _teste_kampfwerte_im_heldenbogen() -> void:
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	_druecke(schirm, "Ansicht")
 	var ohne_punkte: String = _text(schirm, "Kampfwerte")
-	pruefe(ohne_punkte == _kampfwerte(grund) and ohne_punkte.begins_with("Leben: ") and ohne_punkte.contains("\nGlut: ")
-			and ohne_punkte.contains(" Schaden"), "Ohne Punkte zeigt der Heldenbogen die Grundwerte für Leben, Schaden und Glut")
+	var start := KampfWerte.new()
+	HeldWerte.wende_an(start, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
+	var faktor: float = 1.045 * 1.06 + 1.0 / 3.0
+	pruefe(ohne_punkte == _kampfwerte(start) and ohne_punkte.begins_with("Leben: ") and ohne_punkte.contains("\nGlut: ")
+			and ohne_punkte.contains(" Schaden"), "Ohne verteilte Punkte zeigt der Heldenbogen Stufe und Ausrüstung für Leben, Schaden und Glut")
 	var staerke: String = _text(schirm, "Naechster_staerke")
-	pruefe(_text(schirm, "Naechster_zaehigkeit") == "Nächster Punkt: Leben %s" % _wert(grund.held_leben + grund.zaehigkeit_leben_je_punkt)
+	pruefe(_text(schirm, "Naechster_zaehigkeit") == "Nächster Punkt: Leben %s" % _wert(grund.held_leben * faktor)
 			and _text(schirm, "Naechster_macht") == "Nächster Punkt: Glut %s, Dämonischer Stoß %s Schaden" % [
-			_wert(grund.glut_max + grund.macht_glut_je_punkt), _wert(grund.stoss_schaden * (1.0 + grund.macht_zauber_schaden_je_punkt))]
+			_wert(start.glut_max + grund.macht_glut_je_punkt), _wert(grund.stoss_schaden * faktor)]
 			and staerke.begins_with("Nächster Punkt: Schlagfolge ") and staerke.contains(", Schwerer Schlag %s bis " % _wert(
-			grund.schwer_schaden_min * (1.0 + grund.staerke_schaden_je_punkt))) and not staerke.contains("Leben")
+			grund.schwer_schaden_min * faktor)) and not staerke.contains("Leben")
 			and not staerke.contains("Glut"), "Je Attribut steht, was der nächste Punkt bewirkt (%s)" % staerke)
 
 	_druecke(schirm, "Verteilen_staerke")
 	_druecke(schirm, "Verteilen_macht")
 	var erwartet := KampfWerte.new()
-	var abgelehnt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
+	var abgelehnt: String = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
 	pruefe(abgelehnt.is_empty() and welt.held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 1}
 			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet) and _text(schirm, "Kampfwerte") != ohne_punkte
 			and _text(schirm, "Naechster_staerke") != staerke,
@@ -2703,13 +2702,13 @@ func _teste_talente_im_heldenbogen() -> void:
 			"Ein gewähltes Talent erscheint sofort, das nächste des Zweigs wird wählbar")
 	_druecke(schirm, "Waehlen_bollwerk")
 	var erwartet := KampfWerte.new()
-	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
+	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
 	pruefe(welt.held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0"
 			and _staende(schirm, "bollwerk") == "Gewählt, Gewählt, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "klinge") == "Gesperrt, Gesperrt, Gesperrt, Gesperrt, Gesperrt",
 			"Nach zwei Talenten sind die Punkte verbraucht, alle übrigen Talente sind gesperrt")
 	pruefe(gilt.is_empty() and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
-			and _text(schirm, "Kampfwerte").begins_with("Leben: %s\n" % _wert(grund.held_leben + grund.bollwerk_leben)),
+			and _text(schirm, "Kampfwerte").begins_with("Leben: %s\n" % _wert(grund.held_leben * (pow(1.045, 2) * 1.04 + 1.0 / 3.0) * 1.25)),
 			"Die Kampfwerte im Heldenbogen rechnen die Talente ein (%s)" % _text(schirm, "Kampfwerte").get_slice("\n", 0))
 
 	welt.held.kraft = 12
@@ -2741,18 +2740,18 @@ func _teste_rundumschlag_im_heldenbogen() -> void:
 	for nr: int in 4:
 		_druecke(schirm, "Waehlen_klinge")
 	var erwartet := KampfWerte.new()
-	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
+	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
 	pruefe(gilt.is_empty() and welt.held.talente["klinge"] == 4 and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
 			and not _text(schirm, "Kampfwerte").contains("Rundumschlag") and not _text(schirm, "Naechster_staerke").contains("Rundumschlag"),
 			"Mit vier Talenten der Klinge nennt der Heldenbogen den Rundumschlag nicht unter den Kampfwerten")
 
 	_druecke(schirm, "Waehlen_klinge")
 	erwartet = KampfWerte.new()
-	gilt = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
-	var mehr: float = grund.rundumschlag_schaden * (1.0 + grund.staerke_schaden_je_punkt)
+	gilt = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
+	var mehr: float = grund.rundumschlag_schaden * (pow(1.045, 5) * 1.06 + 1.0 / 3.0)
 	pruefe(gilt.is_empty() and welt.held.talente["klinge"] == 5 and erwartet.rundumschlag_frei
 			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
-			and _text(schirm, "Kampfwerte").ends_with("\nRundumschlag: %s Schaden" % _wert(grund.rundumschlag_schaden)),
+			and _text(schirm, "Kampfwerte").ends_with("\nRundumschlag: %s Schaden" % _wert(erwartet.rundumschlag_schaden)),
 			"Mit dem fünften Talent der Klinge zeigt der Heldenbogen den Schaden des Rundumschlags (%s)" % _text(
 			schirm, "Kampfwerte").get_slice("\n", 5))
 	pruefe(_text(schirm, "Naechster_staerke").begins_with("Nächster Punkt: Schlagfolge ")
@@ -2778,7 +2777,7 @@ func _teste_feuerlanze_im_heldenbogen() -> void:
 	for nr: int in 4:
 		_druecke(schirm, "Waehlen_hoellenmacht")
 	var erwartet := KampfWerte.new()
-	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
+	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
 	pruefe(gilt.is_empty() and welt.held.talente["hoellenmacht"] == 4 and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
 			and _staende(schirm, "hoellenmacht") == "Gewählt, Gewählt, Gewählt, Gewählt, Wählbar"
 			and not _text(schirm, "Kampfwerte").contains("Feuerlanze") and not _text(schirm, "Naechster_macht").contains("Feuerlanze"),
@@ -2786,11 +2785,11 @@ func _teste_feuerlanze_im_heldenbogen() -> void:
 
 	_druecke(schirm, "Waehlen_hoellenmacht")
 	erwartet = KampfWerte.new()
-	gilt = HeldWerte.wende_an(erwartet, welt.held.attribute, welt.held.talente)
-	var mehr: float = grund.feuerlanze_schaden * (1.0 + grund.macht_zauber_schaden_je_punkt)
+	gilt = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
+	var mehr: float = grund.feuerlanze_schaden * (pow(1.045, 5) * 1.06 + 1.0 / 3.0)
 	pruefe(gilt.is_empty() and welt.held.talente["hoellenmacht"] == 5 and erwartet.feuerlanze_frei
 			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
-			and _text(schirm, "Kampfwerte").ends_with("\nFeuerlanze: %s Schaden" % _wert(grund.feuerlanze_schaden)),
+			and _text(schirm, "Kampfwerte").ends_with("\nFeuerlanze: %s Schaden" % _wert(erwartet.feuerlanze_schaden)),
 			"Mit dem fünften Talent der Höllenmacht zeigt der Heldenbogen den Schaden der Feuerlanze (%s)" % _text(
 			schirm, "Kampfwerte").get_slice("\n", 5))
 	pruefe(_text(schirm, "Naechster_macht").begins_with("Nächster Punkt: Glut ")
@@ -2833,6 +2832,19 @@ func _teste_ausruestung_im_heldenbogen() -> void:
 			and Heldenbogen.gegenstand_name({"platz": "amulett", "seltenheit": "selten", "guete": 5, "boni": []}) == "Seltenes Amulett der Güte 5",
 			"Der Name eines Gegenstands entsteht aus Seltenheit, Platz und Güte")
 
+	# Der Grundwert hängt allein an der Güte, auch gegen eine höhere Seltenheit.
+	welt.held.plaetze["waffe"] = {"platz": "waffe", "guete": 1, "seltenheit": "selten",
+			"boni": [{"attribut": "staerke", "betrag": 2}, {"attribut": "macht", "betrag": 1}]}
+	welt.held.rucksack.append(Gegenstand.gewoehnlich("waffe", 2))
+	schirm.aktualisiere()
+	pruefe(_text(schirm, "AngelegtBoni_waffe").contains("+33,3 % Schlagschaden")
+			and _text(schirm, "Boni_0").contains("+50,0 % Schlagschaden")
+			and _text(schirm, "Unterschied_0").contains("Grundwert +16,7 Prozentpunkte"),
+			"Die gewöhnliche Waffe aus Stockwerk 2 hat mehr Grundwert als die seltene aus Stockwerk 1")
+	welt.held.rucksack.clear()
+	for platz: String in welt.held.plaetze:
+		welt.held.plaetze[platz] = {}
+	schirm.aktualisiere()
 	var frei: bool = _text(schirm, "RucksackStand") == "Im Rucksack: 0 Gegenstände" and welt.held.plaetze.size() == 4
 	for platz: String in welt.held.plaetze:
 		frei = frei and _text(schirm, "Angelegt_%s" % platz) == "Angelegt: nichts" and _fach(schirm, platz).is_empty()
@@ -2855,18 +2867,18 @@ func _teste_ausruestung_im_heldenbogen() -> void:
 		welt.held.rucksack.append(gegenstand.duplicate(true))
 	schirm.aktualisiere()
 	var nur_punkte := KampfWerte.new()
-	var gilt: String = HeldWerte.wende_an(nur_punkte, welt.held.attribute, welt.held.talente)
+	var gilt: String = HeldWerte.wende_an(nur_punkte, welt.held.attribute, welt.held.talente, welt.held)
 	pruefe(_text(schirm, "RucksackStand") == "Im Rucksack: 3 Gegenstände" and _fach(schirm, "ruestung") == PackedStringArray([
 			"Gegenstand_0", "Boni_0", "Unterschied_0", "Anlegen_0", "Gegenstand_2", "Boni_2", "Unterschied_2", "Anlegen_2"])
 			and _fach(schirm, "helm") == PackedStringArray(["Gegenstand_1", "Boni_1", "Unterschied_1", "Anlegen_1"])
 			and _fach(schirm, "waffe").is_empty() and _fach(schirm, "amulett").is_empty(),
 			"Der Rucksack steht je Platz im Bild, jeder Gegenstand mit einem Knopf zum Anlegen")
 	pruefe(_text(schirm, "Gegenstand_0") == "Seltene Rüstung der Güte 2" and _label(schirm, "Gegenstand_0").theme_type_variation == &"Selten"
-			and _text(schirm, "Boni_0") == "Stärke +1, Zähigkeit +3"
+			and _text(schirm, "Boni_0").ends_with("Stärke +1, Zähigkeit +3")
 			and _text(schirm, "Gegenstand_1") == "Außergewöhnlicher Helm der Güte 3"
-			and _label(schirm, "Gegenstand_1").theme_type_variation == &"Aussergewoehnlich" and _text(schirm, "Boni_1") == "Zähigkeit +2, Macht +5"
+			and _label(schirm, "Gegenstand_1").theme_type_variation == &"Aussergewoehnlich" and _text(schirm, "Boni_1").ends_with("Zähigkeit +2, Macht +5")
 			and _text(schirm, "Gegenstand_2") == "Gewöhnliche Rüstung der Güte 1"
-			and _label(schirm, "Gegenstand_2").theme_type_variation == &"Gewoehnlich" and _text(schirm, "Boni_2") == "Zähigkeit +2",
+			and _label(schirm, "Gegenstand_2").theme_type_variation == &"Gewoehnlich" and _text(schirm, "Boni_2").ends_with("Zähigkeit +2"),
 			"Je Gegenstand stehen der Name, die Seltenheit als Farbe und die Boni je Attribut da")
 	pruefe(gilt.is_empty() and _text(schirm, "Unterschied_0") == "Der Platz ist frei." and _text(schirm, "Kampfwerte") == _kampfwerte(nur_punkte)
 			and _attribute(schirm) == "Stärke: 1, Zähigkeit: 0, Macht: 0",
@@ -2876,28 +2888,28 @@ func _teste_ausruestung_im_heldenbogen() -> void:
 	_druecke(schirm, "Anlegen_0")
 	var erwartet := KampfWerte.new()
 	var stand: Dictionary[String, int] = {"staerke": 2, "zaehigkeit": 3, "macht": 0}
-	gilt = HeldWerte.wende_an(erwartet, stand, welt.held.talente)
+	gilt = HeldWerte.wende_an(erwartet, stand, welt.held.talente, welt.held)
 	pruefe(welt.held.plaetze["ruestung"] == ruestung and welt.held.rucksack == [helm, schwache] and _text(schirm, "Meldung").is_empty()
 			and _text(schirm, "Angelegt_ruestung") == "Angelegt: Seltene Rüstung der Güte 2"
 			and _label(schirm, "Angelegt_ruestung").theme_type_variation == &"Selten"
-			and _text(schirm, "AngelegtBoni_ruestung") == "Stärke +1, Zähigkeit +3" and _text(schirm, "RucksackStand") == "Im Rucksack: 2 Gegenstände",
+			and _text(schirm, "AngelegtBoni_ruestung").ends_with("Stärke +1, Zähigkeit +3") and _text(schirm, "RucksackStand") == "Im Rucksack: 2 Gegenstände",
 			"„Anlegen“ legt den Gegenstand über die Welt auf seinen Platz, der Heldenbogen zeigt ihn dort")
 	pruefe(gilt.is_empty() and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet) and _text(schirm, "Kampfwerte") != _kampfwerte(nur_punkte)
-			and _text(schirm, "Kampfwerte").begins_with("Leben: %s\n" % _wert(grund.held_leben + 3.0 * grund.zaehigkeit_leben_je_punkt))
-			and _text(schirm, "Naechster_zaehigkeit") == "Nächster Punkt: Leben %s" % _wert(grund.held_leben + 4.0 * grund.zaehigkeit_leben_je_punkt),
+			and _text(schirm, "Kampfwerte").begins_with("Leben: %s\n" % _wert(grund.held_leben * (1.045 * 1.06 + 0.25)))
+			and _text(schirm, "Naechster_zaehigkeit") == "Nächster Punkt: Leben %s" % _wert(grund.held_leben * (1.045 * 1.08 + 0.25)),
 			"Der angelegte Gegenstand ändert die Kampfwerte nach seinen Boni und der Wirkung je Punkt (%s)" % _text(
 			schirm, "Kampfwerte").get_slice("\n", 0))
 	pruefe(welt.held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 0} and _text(schirm, "FreiePunkte") == "Freie Attributpunkte: 1"
 			and _attribute(schirm) == "Stärke: 1 +1 Ausrüstung, Zähigkeit: 0 +3 Ausrüstung, Macht: 0",
 			"Die verteilten Punkte bleiben, die Boni der Ausrüstung stehen daneben")
-	pruefe(_text(schirm, "Unterschied_1") == "Zum angelegten: Stärke -1, Zähigkeit -1" and _text(schirm, "Unterschied_0") == "Der Platz ist frei.",
+	pruefe(_text(schirm, "Unterschied_1") == "Zum angelegten: Grundwert -8,3 Prozentpunkte, Stärke -1, Zähigkeit -1" and _text(schirm, "Unterschied_0") == "Der Platz ist frei.",
 			"Im Rucksack steht der Unterschied zum angelegten Gegenstand desselben Platzes")
 
 	# Tausch: Die Boni des alten Gegenstands gelten nicht mehr.
 	_druecke(schirm, "Anlegen_1")
 	erwartet = KampfWerte.new()
 	stand = {"staerke": 1, "zaehigkeit": 2, "macht": 0}
-	gilt = HeldWerte.wende_an(erwartet, stand, welt.held.talente)
+	gilt = HeldWerte.wende_an(erwartet, stand, welt.held.talente, welt.held)
 	welt.held.rucksack.append(schwache.duplicate(true))
 	schirm.aktualisiere()
 	pruefe(gilt.is_empty() and welt.held.plaetze["ruestung"] == schwache and welt.held.rucksack == [helm, ruestung, schwache]
@@ -2905,7 +2917,7 @@ func _teste_ausruestung_im_heldenbogen() -> void:
 			and _text(schirm, "Angelegt_ruestung") == "Angelegt: Gewöhnliche Rüstung der Güte 1"
 			and _attribute(schirm) == "Stärke: 1, Zähigkeit: 0 +2 Ausrüstung, Macht: 0",
 			"Ein Tausch nimmt die Boni des alten Gegenstands zurück, er liegt wieder im Rucksack")
-	pruefe(_text(schirm, "Unterschied_1") == "Zum angelegten: Stärke +1, Zähigkeit +1"
+	pruefe(_text(schirm, "Unterschied_1") == "Zum angelegten: Grundwert +8,3 Prozentpunkte, Stärke +1, Zähigkeit +1"
 			and _text(schirm, "Unterschied_2") == "Zum angelegten: kein Unterschied",
 			"Der Unterschied gilt dem neuen angelegten Gegenstand, ein gleicher zeigt keinen")
 
@@ -2973,10 +2985,6 @@ func _wert(wert: float) -> String:
 
 func _zahl(wert: float) -> String:
 	return ("%.1f" % wert).replace(".", ",")
-
-
-func _auf_zehnteln(wert: float) -> bool:
-	return absf(wert * 10.0 - roundf(wert * 10.0)) <= SimWerte.KRAFT_ENERGIE_TOLERANZ * 10.0
 
 
 ## Die Zeilen der Attribute im Heldenbogen, in der Reihenfolge im Bild.

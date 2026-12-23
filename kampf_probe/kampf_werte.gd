@@ -153,19 +153,8 @@ var ausweichen_unverwundbar: float = 0.28
 var ausweichen_abklingzeit: float = 0.45
 
 # --- Heldenausbau -------------------------------------------------------
-# Was ein Punkt je Attribut und jedes Talent im Kampf bringt. held_werte.gd
-# rechnet damit die Werte der Datei um, bevor der Held entsteht.
-
-## Stärke: Anteil je Punkt, um den jeder Eintrag von schlag_schaden,
-## schwer_schaden_min/max und rundumschlag_schaden wächst (0,1 = 10 %).
-var staerke_schaden_je_punkt: float = 0.1
-## Zähigkeit: Lebenspunkte je Punkt auf held_leben.
-var zaehigkeit_leben_je_punkt: float = 10.0
-## Macht: Glut je Punkt auf glut_max.
+# Leben und Schaden folgen den Faktoren in SimHeld, Glut bleibt ein fester Betrag.
 var macht_glut_je_punkt: float = 10.0
-## Macht: Anteil je Punkt, um den der Schaden der Zauber wächst, hier
-## stoss_schaden und feuerlanze_schaden (0,1 = 10 %).
-var macht_zauber_schaden_je_punkt: float = 0.1
 
 # Talente: Was jedes im Kampf ändert. held_werte.gd rechnet damit je Rang.
 # Ein Anteil von 0,25 steht für 25 %.
@@ -180,11 +169,9 @@ var klinge_abschluss_schaden: float = 0.5
 var klinge_ladezeit_kuerzer: float = 0.3
 # Klinge 5 schaltet den Rundumschlag frei (rundumschlag_frei, Werte oben beim Helden).
 
-## Bollwerk 1: Lebenspunkte auf held_leben.
-var bollwerk_leben: float = 25.0
-## Bollwerk 2: Lebenspunkte auf heilung_nach_welle, hoelle_heilung_nach_raum
-## und verteidigung_heilung_je_welle.
-var bollwerk_heilung: float = 10.0
+## Bollwerk 1 hebt das größte Leben, Bollwerk 2 erhöht den Heilungsanteil.
+var bollwerk_leben: float = 0.25
+var bollwerk_heilung: float = 0.10
 ## Bollwerk 3: Sekunden auf ausweichen_unverwundbar.
 var bollwerk_ausweichen_unverwundbar: float = 0.1
 ## Bollwerk 4: Anteil, um den held_hieb_schaden_faktor sinkt.
@@ -215,8 +202,8 @@ var talente: Dictionary[String, Array] = {
 				_zahl(rundumschlag_radius), _zahl(rundumschlag_schaden), _zahl(rundumschlag_glut)]),
 	],
 	"bollwerk": [
-		Talent.new("Zäher Leib", "%s mehr Leben." % _zahl(bollwerk_leben)),
-		Talent.new("Kurze Rast", "Nach einem geräumten Raum der Hölle und nach jeder Welle der Verteidigung und der Kampf-Probe heilt der Held %s Leben mehr." % _zahl(bollwerk_heilung)),
+		Talent.new("Zäher Leib", "%s mehr Leben." % _prozent(bollwerk_leben)),
+		Talent.new("Kurze Rast", "Nach jedem geräumten Raum und jeder Welle heilt der Held zusätzlich %s seines maximalen Lebens." % _prozent(bollwerk_heilung)),
 		Talent.new("Sicherer Schritt", "Beim Ausweichen bleibt der Held %s s länger unverwundbar." % _zahl(bollwerk_ausweichen_unverwundbar)),
 		Talent.new("Feste Deckung", "Hiebe der Gegner machen %s weniger Schaden." % _prozent(bollwerk_hieb_schaden_weniger)),
 		Talent.new("Glutbastion", "Schaltet die Glutbastion frei: %s s lang nimmt der Held %s weniger Schaden und wird nicht zurückgeworfen. Sie kostet %s Glut." % [
@@ -402,7 +389,7 @@ var erscheinen_mindestabstand_zum_held: float = 7.0
 ## Höchstens so viele Gegner kündigen gleichzeitig an oder greifen an. Der
 ## Zauber des Hexers zählt nicht dazu.
 var max_gleichzeitige_angriffe: int = 2
-var heilung_nach_welle: float = 15.0
+var heilung_nach_welle: float = 0.15
 
 # --- Arena --------------------------------------------------------------
 
@@ -514,7 +501,7 @@ var hoelle_legenden_chance: float = 0.0015
 ## Alvar in Ketten mit Flügelschwert und automatisch laufender Seelenwacht.
 ## Ein leerer Pfad lässt die Grundform mit leuchtender Klinge.
 var hoelle_legende_figur: String = "res://assets/figuren/alvar_tripo/alvar.scn"
-var hoelle_heilung_nach_raum: float = 15.0
+var hoelle_heilung_nach_raum: float = 0.15
 ## Chance je gewöhnlichem Raum, unabhängig von der Reihe.
 var hoelle_gegenstand_chance: float = 0.08
 
@@ -569,8 +556,8 @@ var verteidigung_imps_je_welle: int = 4
 var verteidigung_brecher_jede_welle: int = 2
 ## Jede so vielte Welle bringt zusätzlich einen Hexer, 0 bringt nie einen.
 var verteidigung_hexer_jede_welle: int = 3
-## Jede Welle nach der ersten heilt den Helden um so viel.
-var verteidigung_heilung_je_welle: float = 15.0
+## Anteil des maximalen Lebens je Welle nach der ersten.
+var verteidigung_heilung_je_welle: float = 0.15
 
 # --- Geräusche ----------------------------------------------------------
 

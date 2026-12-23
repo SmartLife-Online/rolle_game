@@ -195,7 +195,7 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 	if strategie != OHNE_BOT:
 		spieler = Bot.new(rng, werte, strategie, frontvariante)
 	rueckhalt = werte.rueckhalt_start
-	held.energie = werte.start_energie_held + stufe * werte.stufe_energie
+	held.energie = 0.0 if werte.kern else werte.start_energie_held + stufe * werte.stufe_energie
 	held.kraft = floori(stufe * werte.kraft_je_account_stufe)
 	erz = stufe * werte.stufe_energie
 	# "portal_tage" zählt an jedem Spieltag die offenen Portale, "offiziere" jeden Fund eines Offiziers.

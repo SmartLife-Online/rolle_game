@@ -337,8 +337,8 @@ func _teste_heldenbogen_im_spielstand() -> void:
 	_druecke(spiel, "Ansicht")
 	pruefe(spiel.welt != welt and _abdruck(spiel.welt) == vorher and _texte(spiel) == texte
 			and _text(spiel, "HeldStufe") == "Heldenstufe: 1" and _text(spiel, "HeldEnergie") == "Eigene Energie: 1,0"
-			and _text(spiel, "Attribut_staerke") == "Stärke: 1" and _text(spiel, "Attribut_zaehigkeit") == "Zähigkeit: 1"
-			and _text(spiel, "Attribut_macht") == "Macht: 0" and _text(spiel, "FreiePunkte") == "Freie Attributpunkte: 0",
+			and _text(spiel, "Attribut_staerke") == "Stärke: 1 +2 Ausrüstung" and _text(spiel, "Attribut_zaehigkeit") == "Zähigkeit: 1 +2 Ausrüstung"
+			and _text(spiel, "Attribut_macht") == "Macht: 0 +2 Ausrüstung" and _text(spiel, "FreiePunkte") == "Freie Attributpunkte: 0",
 			"Nach dem Neustart zeigt der Heldenbogen dieselbe Stufe, Energie und dieselben Attribute")
 
 
@@ -1141,13 +1141,13 @@ func _teste_talente_im_spiel() -> void:
 	pruefe(spiel.welt != welt and _abdruck(spiel.welt) == vorher and _texte(spiel) == texte
 			and _text(spiel, "Talent_bollwerk_1").begins_with("Gewählt: ") and _text(spiel, "Talent_bollwerk_2").begins_with("Gewählt: ")
 			and _text(spiel, "Talent_bollwerk_3").begins_with("Gesperrt: ") and _text(spiel, "FreieTalentpunkte") == "Freie Talentpunkte: 0"
-			and _text(spiel, "Kampfwerte").begins_with("Leben: %s\n" % _kampfwert(grund.held_leben + grund.bollwerk_leben)),
+			and _text(spiel, "Kampfwerte").begins_with("Leben: %s\n" % _kampfwert(grund.held_leben * (pow(1.045, 2) * 1.04 + 1.0 / 3.0) * 1.25)),
 			"Nach dem Neustart zeigt der Heldenbogen dieselben Talente und Kampfwerte")
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	var einsatz: Einsatz = spiel.einsatz
 	var werte: KampfWerte = einsatz.werte if einsatz != null else grund
-	pruefe(einsatz != null and einsatz.fehler.is_empty() and is_equal_approx(einsatz.held.leben, grund.held_leben + grund.bollwerk_leben)
+	pruefe(einsatz != null and einsatz.fehler.is_empty() and is_equal_approx(einsatz.held.leben, grund.held_leben * (pow(1.045, 2) * 1.04 + 1.0 / 3.0) * 1.25)
 			and is_equal_approx(werte.hoelle_heilung_nach_raum, grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung)
 			and werte.ausweichen_unverwundbar == grund.ausweichen_unverwundbar and werte.held_hieb_schaden_faktor == 1.0,
 			"Nach dem Neustart gelten im Einsatz die ersten zwei Talente des Bollwerks, die weiteren nicht (Leben %.0f)" % (
@@ -1229,7 +1229,7 @@ func _teste_offizier_im_spiel() -> void:
 
 
 ## Ausrüstung im Spiel: Ein angelegter Gegenstand steht direkt nach dem Anlegen im
-## Spielstand, ohne Namen. Anlegen aus dem leeren Rucksack zeigt die Meldung der
+## Spielstand, ohne Namen. Anlegen mit ungültigem Index zeigt die Meldung der
 ## Welt und ändert nichts. Nach einem Neustart zeigt der Heldenbogen ihn wieder,
 ## und der Held beginnt den Einsatz mit dem Leben, das der Heldenbogen nennt.
 func _teste_ausruestung_im_spiel() -> void:
@@ -1242,8 +1242,8 @@ func _teste_ausruestung_im_spiel() -> void:
 	var ohne: String = _text(spiel, "Kampfwerte")
 	_druecke(spiel, "Anlegen_0")
 	var held: SimHeld = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt.held
-	pruefe(welt.held.plaetze["ruestung"] == ruestung and welt.held.rucksack.is_empty() and held.plaetze == welt.held.plaetze
-			and held.rucksack.is_empty() and _text(spiel, "Meldung").is_empty(),
+	pruefe(welt.held.plaetze["ruestung"] == ruestung and welt.held.rucksack == [Gegenstand.gewoehnlich("ruestung", 1)] and held.plaetze == welt.held.plaetze
+			and held.rucksack == welt.held.rucksack and _text(spiel, "Meldung").is_empty(),
 			"Der angelegte Gegenstand steht direkt nach dem Anlegen im Spielstand")
 	var datei: String = FileAccess.get_file_as_bytes(_pfad).hex_encode()
 	pruefe(_text(spiel, "Angelegt_ruestung") == "Angelegt: Gewöhnliche Rüstung der Güte 2" and held.plaetze["ruestung"] == ruestung
@@ -1251,16 +1251,16 @@ func _teste_ausruestung_im_spiel() -> void:
 			and not datei.contains("Güte".to_utf8_buffer().hex_encode()),
 			"Der Name des Gegenstands steht im Bild, im Spielstand steht keiner")
 	var gezeigt: String = _text(spiel, "Kampfwerte")
-	var leben: float = grund.held_leben + 3.0 * grund.zaehigkeit_leben_je_punkt
-	pruefe(gezeigt != ohne and gezeigt.begins_with("Leben: %s\n" % _kampfwert(leben)) and ohne.begins_with("Leben: %s\n" % _kampfwert(grund.held_leben))
+	var leben: float = grund.held_leben * (1.08 + 0.25 + 1.0 / 6.0)
+	pruefe(gezeigt != ohne and gezeigt.begins_with("Leben: %s\n" % _kampfwert(leben)) and ohne.begins_with("Leben: %s\n" % _kampfwert(grund.held_leben * (1.04 + 1.0 / 3.0)))
 			and gezeigt.get_slice("\n", 1) == ohne.get_slice("\n", 1),
 			"Der Heldenbogen zeigt das Leben mit dem Bonus der Rüstung, der Schaden bleibt (%s)" % gezeigt.get_slice("\n", 0))
 
 	var vorher: Array = _abdruck(welt)
-	spiel.schirm.lege_an(0)
-	pruefe(_text(spiel, "Meldung") == "Im Rucksack liegt kein Gegenstand an Stelle 0, er enthält 0." and _abdruck(welt) == vorher
+	spiel.schirm.lege_an(1)
+	pruefe(_text(spiel, "Meldung") == "Im Rucksack liegt kein Gegenstand an Stelle 1, er enthält 1." and _abdruck(welt) == vorher
 			and _abdruck(Spielstand.lade(_pfad, SimWerte.fuer_spiel()).welt) == vorher and _text(spiel, "Kampfwerte") == gezeigt,
-			"Anlegen aus dem leeren Rucksack zeigt die Meldung der Welt, Plätze, Kampfwerte und Spielstand bleiben")
+			"Anlegen mit ungültigem Index zeigt die Meldung der Welt, Plätze, Kampfwerte und Spielstand bleiben")
 
 	spiel = await _neues_spiel(null, _kampf_werte)
 	pruefe(spiel.welt != welt and _abdruck(spiel.welt) == vorher and _text(spiel, "Angelegt_ruestung") == "Angelegt: Gewöhnliche Rüstung der Güte 2"

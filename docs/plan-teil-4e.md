@@ -132,7 +132,7 @@ Neue Gegnerarten, Elitegegner und den Ausbau der Talente plant der [Plan für Te
 ## Reihenfolge
 
 1. Pause aus Paket 11: gebaut.
-2. Kern von Teil 4c mit Abnahme und Überschlagsrechnung. T102 ist erledigt, es folgen T103 bis T112.
+2. Kern von Teil 4c mit Abnahme und Überschlagsrechnung. T102 und T103 sind erledigt, es folgen T104 bis T112 und T113 für die Talente ([Plan für Teil 4b](plan-teil-4b.md)).
 3. Paket 1, dann Paket 2, dann 4, dann 3. Nach jedem lässt sich das Spiel starten. Paket 1 kommt zuerst, weil der Account ein einheitliches Weltende braucht.
 4. Abnahme des Fortschritts (unten).
 5. Teil 4c, Schritt 2: Ziele der Front. Ab dann zählen Portale. Danach die Thronkraft aus Teil 4c.

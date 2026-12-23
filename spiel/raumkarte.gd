@@ -90,7 +90,6 @@ var seed_wert: int
 
 var _werte: KampfWerte
 var _sim_werte: SimWerte
-var _tiefe: int
 var _waechter_besiegt: bool
 var _raeume: Dictionary[Vector2i, Raum] = {}
 
@@ -100,7 +99,6 @@ func _init(werte: KampfWerte, sim_werte: SimWerte, nummer: int, welt_seed: int, 
 	_waechter_besiegt = waechter_besiegt
 	_sim_werte = sim_werte
 	stockwerk = nummer
-	_tiefe = sim_werte.bildtiefe(nummer)
 	seed_wert = hash([welt_seed, nummer])
 	start = Hoelle.eingang(sim_werte)
 	abstieg = Hoelle.abstieg(sim_werte, welt_seed, nummer)
@@ -141,11 +139,11 @@ func _wuerfle(platz: Vector2i) -> Raum:
 		neuer.staerke = 2 * _werte.hoelle_brecher_staerke
 		neuer.energie = _werte.hoelle_energie_je_staerke * neuer.staerke * _sim_werte.massstab(stockwerk + 1)
 		if _sim_werte.ausruestung_aktiv:
-			neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, _tiefe, platz.y)
+			neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, stockwerk, platz.y)
 		return neuer
 	var minimum: float = _werte.hoelle_faktor_min
 	if _sim_werte.ausruestung_aktiv and rng.randf() < _werte.hoelle_gegenstand_chance:
-		neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, _tiefe, platz.y)
+		neuer.gegenstand = Gegenstand.erzeuge(_sim_werte, rng, stockwerk, platz.y)
 		if not neuer.gegenstand.is_empty() and neuer.gegenstand["seltenheit"] != "gewoehnlich":
 			minimum = _werte.hoelle_faktor_wichtig
 	neuer.zufallsfaktor = rng.randf_range(minimum, _werte.hoelle_faktor_max)

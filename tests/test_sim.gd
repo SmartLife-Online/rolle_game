@@ -105,6 +105,7 @@ func _lauf() -> void:
 	_teste_spielstand_abbruch_am_thron()
 	_teste_spielstand_nebendatei()
 	_teste_spielstand_fehler()
+	_teste_heldenmassstab()
 	_teste_kern_offener_tag()
 	_teste_kern_verteidigung()
 	_teste_kern_laden()
@@ -5352,6 +5353,59 @@ func _kernwelt(seed_wert: int = 3) -> Welt:
 	return Welt.new(SimWerte.fuer_spiel(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
 
 
+func _teste_heldenmassstab() -> void:
+	var alt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	pruefe(alt.held.energie == 10.0 and alt.held.aufstiegskosten() == 2.3 and alt.steige_auf().is_empty()
+			and is_equal_approx(alt.held.aufstiegskosten(), 2.7) and is_equal_approx(alt.held.energie, 7.7)
+			and alt.held.wirksame_kraft() == 1.0, "Ohne Kern bleiben Startenergie, Kosten und Kraft unverändert")
+	var welt: Welt = _kernwelt()
+	var held: SimHeld = welt.held
+	var start: bool = held.energie == 0.0 and held.aufstiegskosten() == 4.6 and held.augenhoehe() == 1.0
+	for platz: String in held.plaetze:
+		var ding: Dictionary = held.plaetze[platz]
+		start = start and Gegenstand.pruefe(ding).is_empty() and ding["guete"] == 1 and ding["seltenheit"] == "gewoehnlich"
+	held.talente["bollwerk"] = 2
+	pruefe(start and held.augenhoehe() == 1.0 and held.plaetze == _kernwelt(42).held.plaetze,
+			"Vier feste Startgegenstände, Augenhöhe 1 unabhängig von Talenten und Seed, keine Startenergie")
+	pruefe(held.gefahr(1, 0.79) == "gering" and held.gefahr(1, 0.8) == "mittel" and held.gefahr(1, 1.2) == "mittel"
+			and held.gefahr(2) == "hoch" and held.gefahr(1, 1.6) == "hoch" and held.gefahr(3) == "sehr hoch",
+			"Die vier Gefahrenstufen beziehen sich auf die Augenhöhe, einschließlich der Grenzwerte")
+	held.talente["bollwerk"] = 0
+	held.energie = 4.6
+	pruefe(welt.steige_auf().is_empty() and held.energie == 0.0 and is_equal_approx(held.aufstiegskosten(), 4.83)
+			and held.augenhoehe() > 1.0 and held.augenhoehe() < 2.0, "Die nächste Stufe kostet 5 % mehr, Augenhöhe hat Bruchteile")
+	held.kraft = 14
+	held.attribute = {"staerke": 10, "zaehigkeit": 9, "macht": 9}
+	for platz: String in held.plaetze:
+		held.plaetze[platz] = Gegenstand.gewoehnlich(platz, 3)
+	var hoehe: float = held.augenhoehe()
+	held.attribute["staerke"] = 9
+	held.attribute["macht"] = 10
+	pruefe(absf(hoehe - 3.0) <= 0.2 and is_equal_approx(hoehe, held.augenhoehe()) and held.gefahr(3) == "mittel"
+			and is_equal_approx(held.aufstiegskosten(), 4.6 * pow(1.05, 14)), "Stockwerk 3 auf Augenhöhe, der stärkere Schaden zählt")
+	var pfad: String = _spielstand_pfad("massstab")
+	for nummer: int in [9, 21]:
+		welt = _kernwelt()
+		welt.hoelle.stockwerk = nummer
+		welt.hoelle.tiefstes_stockwerk = nummer
+		welt.hoelle.waechter_bis = nummer - 1
+		var fund: Dictionary = Gegenstand.erzeuge(welt.werte, welt.rng, nummer, 0)
+		var funde: Array[Dictionary] = [fund]
+		var gilt: bool = fund.get("guete") == nummer and Gegenstand.pruefe(fund).is_empty() \
+				and welt.fuehre_aus(Option.new("energie", -1, 1), Welt.Ausgang.new("erfolg", 1.0, 0.0, funde)).is_empty() \
+				and welt.lege_an(0).is_empty()
+		var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+		pruefe(gilt and geladen != null and geladen.held.plaetze[fund["platz"]] == fund
+				and geladen.held.augenhoehe() == welt.held.augenhoehe() and _abdruck(geladen) == _abdruck(welt),
+				"Güte %d übersteht Abrechnung, Tausch, Speichern und Laden" % nummer)
+	welt.held.kraft = 100000
+	var gesichert: String = Spielstand.speichere(welt, pfad)
+	var ungueltig: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+	pruefe(gesichert.is_empty() and ungueltig.welt == null and ungueltig.fehler.contains("100000"),
+			"Ein Überlauf des Stufenfaktors verhindert das Laden und nennt die Heldenstufe")
+	_entferne(pfad)
+
+
 ## Happy Path und Fehlerfall des Kerns: Die Beute ist vor der Front da, im offenen Tag lässt
 ## sie sich ausgeben, ein zweiter Einsatz wird abgelehnt, und „Tag beenden“ lässt genau einen Tag vergehen.
 func _teste_kern_offener_tag() -> void:
@@ -5370,7 +5424,8 @@ func _teste_kern_offener_tag() -> void:
 			and Spielstand._daten(welt, null)["front"] == front and welt._lagebilder == lagebilder,
 			"Kern: Nach dem Einsatz ist die Beute da, der Tag ist offen und die Front hat nicht gerechnet")
 	pruefe(welt.steige_auf().is_empty() and welt.lege_an(0).is_empty() and welt.held.kraft == 1
-			and is_equal_approx(welt.held.energie, energie + 5.0) and welt.held.rucksack.is_empty(),
+			and is_equal_approx(welt.held.energie, energie + 5.0)
+			and welt.held.rucksack == [Gegenstand.gewoehnlich(funde[0]["platz"], 1)],
 			"Kern: Im offenen Tag lassen sich eine Stufe kaufen und ein Gegenstand anlegen")
 	pruefe(welt.optionen_held().is_empty()
 			and _abgelehnt(welt, func() -> String: return welt.fuehre_aus(hoelle, Welt.Ausgang.new("erfolg", 5.0)))
@@ -5484,7 +5539,8 @@ func _teste_stockwerke() -> void:
 				"Ungültiger Höllenstand %s = %s wird abgelehnt" % fall)
 	_entferne(pfad)
 	for feld: String in ["hoelle_spalten", "hoelle_reihen", "stockwerke", "stockwerke_je_tiefe",
-			"stockwerk_faktor", "stockwerk_front_zuwachs"]:
+			"stockwerk_faktor", "stockwerk_front_zuwachs", "held_stufenzuwachs", "held_punktanteil", "held_erste_kosten",
+			"held_kostenzuwachs", "gefahr_mittel", "gefahr_hoch", "gefahr_sehr_hoch", "gegenstand_leben", "gegenstand_schaden"]:
 		var werte := SimWerte.fuer_spiel()
 		var grund: String = werte.setze(feld + "=0")
 		pruefe(grund.contains(feld) and grund.contains("0") and werte.get(feld) > 0, "Ungültiger Wert abgelehnt: " + feld)

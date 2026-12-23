@@ -46,6 +46,7 @@ func _lauf() -> void:
 	await _teste_stockwerke()
 	await _teste_spaeteren_abstieg()
 	await _teste_massstab()
+	await _teste_heilung_auf_augenhoehe()
 	await _teste_fehlende_teile()
 	await _teste_ungueltiger_auftrag()
 	await _teste_eigene_welt()
@@ -396,7 +397,7 @@ func _teste_raumkarte() -> void:
 			"Im Mittel bringt ein Raum so viel Erz wie Energie")
 
 
-## Gleiche Chance je Raum. Nur die Güte folgt noch der Tiefe und der Reihe.
+## Gleiche Chance je Raum. Die Güte folgt dem Stockwerk.
 func _teste_gegenstaende_der_karte() -> void:
 	var sim := SimWerte.fuer_spiel()
 	var werte := KampfWerte.new()
@@ -429,7 +430,7 @@ func _teste_gegenstaende_der_karte() -> void:
 				for mit: Raumkarte.Raum in [raum, alle.raum(platz)]:
 					if not mit.gegenstand.is_empty():
 						gueltig = gueltig and Gegenstand.pruefe(mit.gegenstand).is_empty() \
-								and mit.gegenstand["guete"] == Gegenstand.guete(sim, 2, reihe)
+								and mit.gegenstand["guete"] == 8
 					if mit.gegenstand.get("seltenheit", "gewoehnlich") != "gewoehnlich":
 						wichtig += 1
 						gueltig = gueltig and mit.zufallsfaktor >= 1.0
@@ -440,13 +441,13 @@ func _teste_gegenstaende_der_karte() -> void:
 					vorn += 1 if reihe == 0 else 0
 					hinten += 1 if reihe == REIHEN - 1 else 0
 	pruefe(gleich, "Derselbe Seed ergibt dieselben Gegenstände, gleich in welcher Folge die Räume entstehen")
-	pruefe(gueltig, "Jeder Gegenstand der Karte ist gültig, seine Güte folgt aus Tiefe und Reihe")
+	pruefe(gueltig, "Jeder Gegenstand der Karte ist gültig, seine Güte folgt dem Stockwerk")
 	var rate: float = float(anzahl) / (300 * (SPALTEN * REIHEN - 2))
 	pruefe(wichtig > 0 and absf(rate - 0.08) < 0.01 and absf(vorn / 3300.0 - 0.08) < 0.02 and absf(hinten / 3300.0 - 0.08) < 0.02,
 			"Etwa 8 %% Gegenstände (%.3f, vorn %d, hinten %d) und mindestens Faktor 1 bei wichtigen Funden" % [rate, vorn, hinten])
 	var tief := Raumkarte.new(alle_werte, sim, 8, 1)
-	pruefe(tief.raum(Vector2i(0, REIHEN - 1)).gegenstand["guete"] > tief.raum(Vector2i(0, 0)).gegenstand["guete"],
-			"Weiter hinten liegen bessere Gegenstände")
+	pruefe(tief.raum(tief.abstieg).gegenstand["guete"] == 8 and tief.raum(Vector2i(0, 0)).gegenstand["guete"] == 8,
+			"Der Wächter und ein gewöhnlicher Raum geben Gegenstände desselben Stockwerks")
 	pruefe(raeume_gleich, "Chance 0 und 1 wirken in jedem gewöhnlichen Raum und lassen die Säulen unverändert")
 	var abgeschaltet := SimWerte.fuer_spiel()
 	abgeschaltet.schalte_ab("ausruestung")
@@ -1683,6 +1684,28 @@ func _teste_spaeteren_abstieg() -> void:
 	pruefe(welt.hoelle.stockwerk == 2 and welt.held.rucksack.size() == 1, "Am Folgetag geht es ohne Kampf hinab")
 
 
+func _teste_heilung_auf_augenhoehe() -> void:
+	for nummer: int in [1, 3]:
+		for rang: int in [0, 2]:
+			var welt: Welt = _neue_welt()
+			welt.hoelle.stockwerk = nummer
+			welt.hoelle.tiefstes_stockwerk = nummer
+			welt.hoelle.waechter_bis = nummer - 1
+			if nummer == 3:
+				welt.held.kraft = 14
+				welt.held.attribute = {"staerke": 10, "zaehigkeit": 9, "macht": 9}
+				for platz: String in welt.held.plaetze:
+					welt.held.plaetze[platz] = Gegenstand.gewoehnlich(platz, nummer)
+			welt.held.talente["bollwerk"] = rang
+			var h: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), _werte())
+			var maximum: float = h.werte.held_leben
+			h.held.leben = maximum * 0.5
+			var frei: bool = await _raeume(h, HoellenEinsatz.Phase.KAMPF, 8.0)
+			pruefe(frei and absf(welt.held.augenhoehe() - nummer) < 0.2
+					and is_equal_approx(h.held.leben / maximum, 0.75 if rang == 2 else 0.65),
+					"Heilung auf Augenhöhe in Stockwerk %d mit Bollwerk %d" % [nummer, rang])
+
+
 func _teste_massstab() -> void:
 	var welt: Welt = _neue_welt()
 	var werte: KampfWerte = _werte()
@@ -1892,11 +1915,11 @@ func _teste_ungueltiger_auftrag() -> void:
 	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
 	pruefe(einsatz.phase == HoellenEinsatz.Phase.FREI and einsatz.fehler.is_empty(),
 			"Ohne Gefangene als Fund beginnt der Einsatz auch mit Anteil 0")
-	welt.werte.gegenstand_reihen_je_guete = 0
+	welt.werte.stockwerke = 22
 	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
-	pruefe(ungueltige_chance and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("kein Gegenstand")
+	pruefe(ungueltige_chance and einsatz.phase == HoellenEinsatz.Phase.ENDE and einsatz.fehler.contains("22")
 			and welt.tag == 0 and welt.statistik["energie"] == 0,
-			"Mit einer Chance auf Gegenstände außerhalb von 0 bis 1 oder ohne gültige Güte beginnt der Einsatz nicht und nennt den Grund")
+			"Ungültige Fundchance oder mehr Stockwerke als Güten verhindern den Einsatz mit Meldung")
 
 
 ## Als eigene Szene gestartet legt der Einsatz eine Welt an, und R startet einen neuen.
@@ -1955,9 +1978,9 @@ func _teste_attribute_im_einsatz() -> void:
 	werte.probe_attribute = {"staerke": 9, "zaehigkeit": 9, "macht": 9}
 	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var held: Held = einsatz.held
-	var leben: float = grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt
-	var glut: float = grund.glut_max + 3.0 * grund.macht_glut_je_punkt
-	var schlaege: float = 1.0 + grund.staerke_schaden_je_punkt
+	var leben: float = grund.held_leben * (pow(1.045, 3) * 1.08 + 1.0 / 3.0)
+	var glut: float = grund.glut_max + 5.0 * grund.macht_glut_je_punkt
+	var schlaege: float = pow(1.045, 3) * 1.06 + 1.0 / 3.0
 	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF and is_equal_approx(held.leben, leben)
 			and leben > grund.held_leben and is_equal_approx(held.glut, glut) and glut > grund.glut_max,
 			"Im Einsatz beginnt der Held mit dem Leben und der Glut seiner Attribute (%.0f und %.0f), der Probestand zählt nicht" % [
@@ -1970,7 +1993,7 @@ func _teste_attribute_im_einsatz() -> void:
 	var brecher: Gegner = einsatz.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.0, true)
 	await _klick("stoss")
 	var stoss: float = brecher.max_leben - brecher.leben
-	pruefe(is_equal_approx(stoss, grund.stoss_schaden * (1.0 + 3.0 * grund.macht_zauber_schaden_je_punkt)) and stoss > grund.stoss_schaden
+	pruefe(is_equal_approx(stoss, grund.stoss_schaden * (pow(1.045, 3) * 1.10 + 1.0 / 3.0)) and stoss > grund.stoss_schaden
 			and is_equal_approx(held.glut, glut - werte.stoss_glut), "Der Stoß trifft mit dem Schaden der Macht (%.1f)" % stoss)
 	await warte_bis(func() -> bool: return held.zustand == Held.Zustand.FREI, 1.0)
 	brecher = einsatz.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.0, true)
@@ -1983,6 +2006,7 @@ func _teste_attribute_im_einsatz() -> void:
 	# Regression: ohne verteilte Punkte wie vor den Attributen, Werte des Tests bleiben.
 	welt = _neue_welt()
 	werte = _werte()
+	welt.werte.ausruestung_aktiv = false
 	werte.held_leben = 70.0
 	werte.probe_attribute = {"staerke": 9, "zaehigkeit": 9, "macht": 9}
 	var erwartet: Array = _heldenwerte(werte)
@@ -2026,7 +2050,7 @@ func _teste_probestand() -> void:
 	werte.probe_attribute = {"zaehigkeit": 2}
 	einsatz = await _neuer_einsatz(null, null, werte)
 	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.FREI
-			and is_equal_approx(einsatz.held.leben, grund.held_leben + 2.0 * grund.zaehigkeit_leben_je_punkt)
+			and is_equal_approx(einsatz.held.leben, grund.held_leben * 1.04)
 			and einsatz.held.leben > grund.held_leben and einsatz.welt.held.attribute["zaehigkeit"] == 0,
 			"Ohne übergebene Welt gilt der Probestand (Leben %.0f)" % einsatz.held.leben)
 	werte = _werte()
@@ -2060,20 +2084,21 @@ func _teste_talente_im_einsatz() -> void:
 		werte.probe_talente = {"klinge": 4, "hoellenmacht": 4}
 		var einsatz: HoellenEinsatz = await _im_kampfraum(welten[wann], _energie(welten[wann]), werte)
 		var held: Held = einsatz.held
-		var leben: float = grund.held_leben + grund.bollwerk_leben
+		var faktor: float = pow(1.045, 2) * 1.04 + 1.0 / 3.0
+		var leben: float = grund.held_leben * faktor * 1.25
 		var heilung: float = grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung
 		pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF and is_equal_approx(held.leben, leben)
 				and leben > grund.held_leben and is_equal_approx(werte.hoelle_heilung_nach_raum, heilung),
-				"Im Einsatz %s gelten die ersten zwei Talente des Bollwerks (Leben %.0f, Heilung %.0f)" % [
+				"Im Einsatz %s gelten die ersten zwei Talente des Bollwerks (Leben %.0f, Heilungsanteil %.2f)" % [
 				wann, held.leben, werte.hoelle_heilung_nach_raum])
 		pruefe(werte.ausweichen_unverwundbar == grund.ausweichen_unverwundbar and werte.held_hieb_schaden_faktor == 1.0
 				and werte.schlag_nachlauf == grund.schlag_nachlauf and werte.schwer_ladezeit == grund.schwer_ladezeit
-				and werte.glut_max == grund.glut_max and werte.stoss_schaden == grund.stoss_schaden,
+				and werte.glut_max == grund.glut_max + 2 * grund.macht_glut_je_punkt and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * faktor),
 				"Die Talente danach und der Probestand wirken %s nicht" % wann)
 		held.nimm_schaden(60.0, held.position + Vector3.RIGHT, 0.0)
 		var verletzt: float = held.leben
 		var geraeumt: bool = await _raeume(einsatz, HoellenEinsatz.Phase.KAMPF, 8.0)
-		pruefe(geraeumt and is_equal_approx(verletzt, leben - 60.0) and is_equal_approx(held.leben, verletzt + heilung)
+		pruefe(geraeumt and is_equal_approx(verletzt, leben - 60.0) and is_equal_approx(held.leben, verletzt + leben * heilung)
 				and heilung > grund.hoelle_heilung_nach_raum,
 				"Der geräumte Raum heilt %s um die höhere Heilung (%.0f auf %.0f)" % [wann, verletzt, held.leben])
 
@@ -2084,6 +2109,7 @@ func _teste_talente_im_einsatz() -> void:
 func _teste_talente_ohne_geltung() -> void:
 	var grund := KampfWerte.new()
 	var welt: Welt = _neue_welt()
+	welt.werte.ausruestung_aktiv = false
 	var werte: KampfWerte = _werte()
 	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
 	pruefe(einsatz.fehler.is_empty() and _talentwerte(werte) == _talentwerte(grund) and _heldenwerte(werte) == _heldenwerte(grund)
@@ -2153,8 +2179,8 @@ func _teste_rundumschlag_im_einsatz() -> void:
 		var nah: Gegner = einsatz.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3(2.0, 0.0, 0.0), true)
 		await _klick("rundumschlag")
 		var getroffen: bool = await warte_bis(func() -> bool: return nah.leben < nah.max_leben, werte.rundumschlag_ausholen + 0.2)
-		pruefe(getroffen and is_equal_approx(nah.max_leben - nah.leben, grund.rundumschlag_schaden)
-				and is_equal_approx(held.glut, grund.glut_max - grund.rundumschlag_glut),
+		pruefe(getroffen and is_equal_approx(nah.max_leben - nah.leben, grund.rundumschlag_schaden * (pow(1.045, 5) * 1.04 + 1.0 / 3.0))
+				and is_equal_approx(held.glut, werte.glut_max - grund.rundumschlag_glut),
 				"Ohne %s: Der Rundumschlag trifft und kostet Glut (Schaden %.1f)" % [fehlt, nah.max_leben - nah.leben])
 		if fehlt == "Figur":
 			pruefe(held.figur == null and _meldungen.mit("Figur des Helden nicht ladbar: " + ohne_pfad) == 1,
@@ -2190,7 +2216,7 @@ func _teste_glutbastion_im_einsatz() -> void:
 	var leben: float = held.leben
 	var zaehlt: bool = held.nimm_schaden(20.0, held.position + Vector3.RIGHT, 0.0)
 	pruefe(held.hat_glutbastion() and zaehlt and is_equal_approx(leben - held.leben, 20.0 * grund.glutbastion_schaden_faktor)
-			and grund.glutbastion_schaden_faktor < 1.0 and is_equal_approx(held.glut, grund.glut_max - grund.glutbastion_glut),
+			and grund.glutbastion_schaden_faktor < 1.0 and is_equal_approx(held.glut, werte.glut_max - grund.glutbastion_glut),
 			"Die Glutbastion kostet Glut und senkt den Schaden (Schaden %.1f)" % (leben - held.leben))
 
 
@@ -2304,30 +2330,32 @@ func _teste_ausruestung_im_einsatz() -> void:
 	var schwache: Dictionary = {"platz": "waffe", "seltenheit": "gewoehnlich", "guete": 1, "boni": [{"attribut": "staerke", "betrag": 1}]}
 	for gegenstand: Dictionary in [ruestung, waffe, schwache]:
 		welt.held.rucksack.append(gegenstand.duplicate(true))
+	for platz: String in welt.held.plaetze:
+		welt.held.plaetze[platz] = {}
 	var nur_punkte: KampfWerte = _werte()
-	var gilt: String = HeldWerte.wende_an(nur_punkte, welt.held.attribute, welt.held.talente)
+	var gilt: String = HeldWerte.wende_an(nur_punkte, welt.held.attribute, welt.held.talente, welt.held)
 	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
 	pruefe(gilt.is_empty() and einsatz.fehler.is_empty() and _heldenwerte(einsatz.werte) == _heldenwerte(nur_punkte)
-			and _talentwerte(einsatz.werte) == _talentwerte(grund) and einsatz.held.leben == grund.held_leben,
+			and _talentwerte(einsatz.werte) == _talentwerte(grund) and einsatz.held.leben == grund.held_leben * 1.045,
 			"Mit Attributen und ohne angelegte Gegenstände sind die Kampfwerte wie zuvor, der Rucksack zählt nicht")
 
 	pruefe(welt.lege_an(0).is_empty() and welt.lege_an(0).is_empty() and welt.held.plaetze["ruestung"] == ruestung
 			and welt.held.plaetze["waffe"] == waffe, "Die Welt legt Rüstung und Waffe an")
 	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
-	var leben: float = grund.held_leben + 3.0 * grund.zaehigkeit_leben_je_punkt
+	var leben: float = grund.held_leben * (1.045 * 1.06 + 0.25)
 	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.FREI and is_equal_approx(einsatz.held.leben, leben)
-			and leben > grund.held_leben, "Mit der angelegten Rüstung beginnt der Held mit so viel mehr Leben, wie Bonus und Wirkung je Punkt ergeben (%.0f)"
+			and leben > grund.held_leben, "Mit der angelegten Rüstung beginnt der Held mit mehr Leben aus Grundwert und Bonus (%.0f)"
 			% einsatz.held.leben)
-	pruefe(is_equal_approx(einsatz.werte.schlag_schaden[0], grund.schlag_schaden[0] * (1.0 + 3.0 * grund.staerke_schaden_je_punkt))
+	pruefe(is_equal_approx(einsatz.werte.schlag_schaden[0], grund.schlag_schaden[0] * (1.045 * 1.06 + 0.5))
 			and is_equal_approx(einsatz.held.glut, grund.glut_max + 2.0 * grund.macht_glut_je_punkt)
-			and is_equal_approx(einsatz.werte.stoss_schaden, grund.stoss_schaden * (1.0 + 2.0 * grund.macht_zauber_schaden_je_punkt))
+			and is_equal_approx(einsatz.werte.stoss_schaden, grund.stoss_schaden * (1.045 * 1.04))
 			and welt.held.attribute == {"staerke": 1, "zaehigkeit": 0, "macht": 1} and welt.held.freie_attributpunkte() == 0,
 			"Die Boni der Waffe zählen zu den verteilten Punkten in Stärke und Macht, die verteilten Punkte bleiben")
 
 	pruefe(welt.lege_an(0).is_empty() and welt.held.plaetze["waffe"] == schwache and welt.held.rucksack == [waffe],
 			"Die Welt tauscht die Waffe gegen die schwächere")
 	einsatz = await _neuer_einsatz(welt, _energie(welt), _werte())
-	pruefe(einsatz.fehler.is_empty() and is_equal_approx(einsatz.werte.schlag_schaden[0], grund.schlag_schaden[0] * (1.0 + 2.0 * grund.staerke_schaden_je_punkt))
+	pruefe(einsatz.fehler.is_empty() and is_equal_approx(einsatz.werte.schlag_schaden[0], grund.schlag_schaden[0] * (1.045 * 1.04 + 1.0 / 3.0))
 			and is_equal_approx(einsatz.held.glut, grund.glut_max + grund.macht_glut_je_punkt) and is_equal_approx(einsatz.held.leben, leben),
 			"Nach dem Tausch gelten die Boni der alten Waffe nicht mehr, die der Rüstung bleiben")
 

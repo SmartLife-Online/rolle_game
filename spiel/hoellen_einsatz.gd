@@ -228,8 +228,6 @@ func _pruefe_auftrag() -> String:
 	var angebot: String = _pruefe_angebot()
 	if not angebot.is_empty():
 		return angebot
-	if Gegenstand.guete(welt.werte, _bildtiefe(), 0) == 0:
-		return "Für die Tiefe %d entsteht kein Gegenstand (SimWerte.gegenstand_…)." % _bildtiefe()
 	return ""
 
 
@@ -615,7 +613,7 @@ func _raum_geraeumt() -> void:
 	geraeumt += 1
 	energie += raum.energie
 	erz += raum.erz
-	held.heilen(werte.hoelle_heilung_nach_raum)
+	held.heilen(werte.held_leben * werte.hoelle_heilung_nach_raum)
 	if not raum.gegenstand.is_empty():
 		funde.append(raum.gegenstand.duplicate(true))
 	# Die Gruppe geht wie das Erz von selbst mit dem Helden.

@@ -49,6 +49,7 @@ const SELTENHEIT_VARIANTEN: Dictionary[String, StringName] = {
 var welt: Welt
 
 var _stufe: Label
+var _augenhoehe: Label
 var _energie: Label
 var _kosten: Label
 var _rueckhalt: Label
@@ -84,7 +85,10 @@ func aktualisiere() -> void:
 	var held: SimHeld = welt.held
 	_stufe.text = "Heldenstufe: %d" % held.kraft
 	_energie.text = "Eigene Energie: %s" % energie_text(held.energie)
-	_kosten.text = "Nächste Stufe: %s Energie" % _zahl(held.aufstiegskosten())
+	var kosten: float = held.aufstiegskosten()
+	_kosten.text = "Nächste Stufe: %s Energie" % ("%.2f" % kosten).replace(".", ",")
+	if held.hat_aufstiegsenergie(kosten):
+		_kosten.text += " (verfügbar)"
 	_rueckhalt.text = "Jeder Aufstieg senkt den Rückhalt der Kirche um %s, höchstens bis 0. Er steht bei %s." % [
 			str(welt.werte.kraft_rueckhalt).replace(".", ","), _zahl(welt.rueckhalt)]
 	_frei.text = "Freie Attributpunkte: %d" % held.freie_attributpunkte()
@@ -95,6 +99,7 @@ func aktualisiere() -> void:
 		zeilen.append("%s: %s" % [kampfwert, jetzt[kampfwert]])
 	# Die Vorschau fragt HeldWerte erneut und überschreibt _kampf_fehler.
 	var fehler_jetzt: String = _kampf_fehler
+	_augenhoehe.text = "" if jetzt.is_empty() else "Augenhöhe: %s" % _zahl(held.augenhoehe())
 	_kampfwerte_text.text = fehler_jetzt if jetzt.is_empty() else "\n".join(zeilen)
 	for schluessel: String in _attribute:
 		var bonus: int = wirksam[schluessel] - held.attribute[schluessel]
@@ -119,7 +124,7 @@ func aktualisiere() -> void:
 ## in der Ausgabe.
 func _kampfwerte(attribute: Dictionary[String, int]) -> Dictionary[String, String]:
 	var werte := KampfWerte.new()
-	_kampf_fehler = HeldWerte.wende_an(werte, attribute, welt.held.talente)
+	_kampf_fehler = HeldWerte.wende_an(werte, attribute, welt.held.talente, welt.held)
 	if not _kampf_fehler.is_empty():
 		if _kampf_fehler != _gemeldet:
 			_gemeldet = _kampf_fehler
@@ -169,7 +174,7 @@ func _zeige_ausruestung() -> void:
 		var angelegt: Dictionary = held.plaetze[platz]
 		_angelegt[platz].text = "Angelegt: %s" % ("nichts" if angelegt.is_empty() else gegenstand_name(angelegt))
 		_angelegt[platz].theme_type_variation = &"Hinweis" if angelegt.is_empty() else SELTENHEIT_VARIANTEN[angelegt["seltenheit"]]
-		_angelegt_boni[platz].text = _boni_text(boni_je_attribut(angelegt))
+		_angelegt_boni[platz].text = "" if angelegt.is_empty() else _gegenstandswerte(angelegt)
 		_angelegt_boni[platz].visible = not angelegt.is_empty()
 		for knoten: Node in _faecher[platz].get_children():
 			_faecher[platz].remove_child(knoten)
@@ -183,7 +188,7 @@ func _zeige_ausruestung() -> void:
 			continue
 		var fach: VBoxContainer = _faecher[gegenstand["platz"]]
 		_text(fach, "Gegenstand_%d" % index, SELTENHEIT_VARIANTEN[gegenstand["seltenheit"]]).text = gegenstand_name(gegenstand)
-		_text(fach, "Boni_%d" % index).text = _boni_text(boni_je_attribut(gegenstand))
+		_text(fach, "Boni_%d" % index).text = _gegenstandswerte(gegenstand)
 		_text(fach, "Unterschied_%d" % index, &"Hinweis").text = _unterschied(gegenstand, held.plaetze[gegenstand["platz"]])
 		_knopf(fach, "Anlegen_%d" % index, "Anlegen", func() -> void: anlegen_gewaehlt.emit(index))
 	_rucksack_fehler.text = "\n".join(ungueltig)
@@ -221,6 +226,13 @@ func _boni_text(punkte: Dictionary[String, int]) -> String:
 	return ", ".join(teile)
 
 
+func _gegenstandswerte(gegenstand: Dictionary) -> String:
+	var art: String = SimWerte.GEGENSTAND_ATTRIBUT[gegenstand["platz"]]
+	var name_wert: String = {"staerke": "Schlagschaden", "zaehigkeit": "Leben", "macht": "Zauberschaden"}[art]
+	return "Grundwert: +%s %% %s\n%s" % [_zahl(100.0 * Gegenstand.grundwert(welt.werte, gegenstand)),
+			name_wert, _boni_text(boni_je_attribut(gegenstand))]
+
+
 ## Was sich je Attribut ändert, wenn dieser Gegenstand den angelegten ersetzt.
 func _unterschied(gegenstand: Dictionary, angelegt: Dictionary) -> String:
 	if angelegt.is_empty():
@@ -231,6 +243,10 @@ func _unterschied(gegenstand: Dictionary, angelegt: Dictionary) -> String:
 	for schluessel: String in _namen:
 		unterschied[schluessel] = neu.get(schluessel, 0) - bisher.get(schluessel, 0)
 	var text: String = _boni_text(unterschied)
+	var delta: float = Gegenstand.grundwert(welt.werte, gegenstand) - Gegenstand.grundwert(welt.werte, angelegt)
+	if delta != 0.0:
+		var vergleich: String = ("Grundwert %+.1f Prozentpunkte" % (100.0 * delta)).replace(".", ",")
+		text = vergleich if text.is_empty() else vergleich + ", " + text
 	return "Zum angelegten: %s" % ("kein Unterschied" if text.is_empty() else text)
 
 
@@ -261,6 +277,7 @@ func _baue() -> void:
 
 	var stufe: VBoxContainer = _feld(oben, "Stufe")
 	_stufe = _text(stufe, "HeldStufe")
+	_augenhoehe = _text(stufe, "Augenhoehe")
 	_energie = _text(stufe, "HeldEnergie")
 	_kosten = _text(stufe, "HeldKosten")
 	_knopf(stufe, "Aufsteigen", "Aufsteigen", func() -> void: aufstieg_gewaehlt.emit())

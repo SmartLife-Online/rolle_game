@@ -4,23 +4,22 @@ extends RefCounted
 ## Talenten: Stärke hebt den Schaden der Schläge, Zähigkeit das Leben, Macht die
 ## Glut und den Schaden der Zauber. Was der Rang eines Zweigs ändert, steht
 ## unten in wende_an(). Der letzte Rang eines Zweigs schaltet eine Fähigkeit
-## über ihren Kampfwert frei, etwa rundumschlag_frei. Wie viel ein Punkt und ein
-## Talent bringen, steht in kampf_werte.gd im Abschnitt „Heldenausbau“.
-##
-## Der Stand kommt als Daten. Die Funktion kennt weder die Welt noch den Helden
-## der Weltsimulation. Die Kampf-Probe ruft sie vor Held.new() auf
-## (KampfProbe._bilde_heldenwerte()), der Heldenbogen für seine Anzeige.
+## über ihren Kampfwert frei, etwa rundumschlag_frei. Für die Kampf-Probe
+## gelten die Punkte allein, im Spiel dazu Stufe und Ausrüstung des Helden.
 
 ## Die Attribute mit Wirkung im Kampf, Schlüssel wie im Stand des Helden.
 const ATTRIBUTE: Array[String] = ["staerke", "zaehigkeit", "macht"]
 
 
-## Ändert die übergebenen Werte nach den Attributen, Schlüssel → Punkte, und
-## nach den Talenten, Zweig → Zahl der gewählten Talente. Ein Attribut oder ein
-## Zweig ohne Eintrag hat 0. Ohne Punkte und Talente bleiben alle Werte gleich.
-## Liefert eine leere Meldung, wenn der Stand gilt. Sonst nennt sie den Grund,
-## und die Werte bleiben unverändert.
-static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], talente: Dictionary[String, int]) -> String:
+## Attribute enthalten bereits die Boni, in der Vorschau auch den nächsten Punkt.
+## Bei Fehlern bleiben die Werte unverändert.
+static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], talente: Dictionary[String, int],
+		held: SimHeld = null) -> String:
+	for name_wert: String in ["bollwerk_leben", "bollwerk_heilung", "heilung_nach_welle",
+			"hoelle_heilung_nach_raum", "verteidigung_heilung_je_welle"]:
+		var anteil: float = werte.get(name_wert)
+		if not is_finite(anteil) or anteil < 0.0 or anteil > 1.0:
+			return "KampfWerte.%s muss zwischen 0 und 1 liegen, nicht %s." % [name_wert, anteil]
 	for name_attribut: String in attribute:
 		if not name_attribut in ATTRIBUTE:
 			return "Das Attribut %s hat keine Wirkung im Kampf (HeldWerte.ATTRIBUTE)." % name_attribut
@@ -32,24 +31,27 @@ static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], tale
 		if talente[zweig] < 0 or talente[zweig] > werte.talente[zweig].size():
 			return "Der Zweig %s hat %d gewählte Talente, möglich sind 0 bis %d." % [
 					zweig, talente[zweig], werte.talente[zweig].size()]
-	var staerke: int = attribute.get("staerke", 0)
-	var zaehigkeit: int = attribute.get("zaehigkeit", 0)
+	var faktoren: Dictionary[String, float] = SimHeld.grundfaktoren(SimWerte.fuer_spiel(), 0, attribute) \
+			if held == null else held.faktoren(attribute)
+	for faktor: float in faktoren.values():
+		if not is_finite(faktor) or faktor <= 0.0:
+			return "Ungültiger Faktor für den Helden: %s." % faktor
 	var macht: int = attribute.get("macht", 0)
 	var klinge: int = talente.get("klinge", 0)
 	var bollwerk: int = talente.get("bollwerk", 0)
 	var hoellenmacht: int = talente.get("hoellenmacht", 0)
 
-	var schlaege: float = 1.0 + werte.staerke_schaden_je_punkt * staerke
+	var schlaege: float = faktoren["staerke"]
 	for nr: int in werte.schlag_schaden.size():
 		werte.schlag_schaden[nr] *= schlaege
 	werte.schwer_schaden_min *= schlaege
 	werte.schwer_schaden_max *= schlaege
 	werte.rundumschlag_schaden *= schlaege
 
-	werte.held_leben += werte.zaehigkeit_leben_je_punkt * zaehigkeit
+	werte.held_leben *= faktoren["zaehigkeit"]
 
 	werte.glut_max += werte.macht_glut_je_punkt * macht
-	var zauber: float = 1.0 + werte.macht_zauber_schaden_je_punkt * macht
+	var zauber: float = faktoren["macht"]
 	werte.stoss_schaden *= zauber
 	werte.feuerlanze_schaden *= zauber
 
@@ -71,7 +73,7 @@ static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], tale
 		werte.rundumschlag_frei = true
 
 	if bollwerk >= 1:
-		werte.held_leben += werte.bollwerk_leben
+		werte.held_leben *= 1.0 + werte.bollwerk_leben
 	if bollwerk >= 2:
 		werte.heilung_nach_welle += werte.bollwerk_heilung
 		werte.hoelle_heilung_nach_raum += werte.bollwerk_heilung

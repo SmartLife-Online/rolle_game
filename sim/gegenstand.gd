@@ -14,10 +14,32 @@ const FELDER: Array[String] = ["platz", "seltenheit", "guete", "boni"]
 const FELDER_BONUS: Array[String] = ["attribut", "betrag"]
 
 
-## Güte eines Gegenstands aus dieser Höllentiefe und Reihe der Raumkarte, Reihe 0
+## Feste Ausrüstung ohne Wurf. Zwei Punkte je Attribut zum Start, später mindestens die Untergrenze der Güte.
+static func gewoehnlich(platz: String, stockwerk: int) -> Dictionary:
+	if not SimWerte.GEGENSTAND_ATTRIBUT.has(platz) or stockwerk < 1 or stockwerk > SimWerte.GEGENSTAND_SPANNEN.size():
+		push_error("Kein gewöhnlicher Gegenstand für Platz %s in Stockwerk %d." % [platz, stockwerk])
+		return {}
+	var art: String = SimWerte.GEGENSTAND_ATTRIBUT[platz]
+	var spanne: Vector2i = SimWerte.GEGENSTAND_SPANNEN[stockwerk - 1]
+	var bonus: int = maxi(SimWerte.STARTBONUS[platz], spanne.x)
+	return {"platz": platz, "guete": stockwerk, "seltenheit": "gewoehnlich",
+			"boni": [{"attribut": art, "betrag": bonus}]}
+
+
+## Anteil am unverbesserten Grundwert. Nur die Güte muss gespeichert werden.
+static func grundwert(werte: SimWerte, gegenstand: Dictionary) -> float:
+	if gegenstand.is_empty():
+		return 0.0
+	var leben: bool = SimWerte.GEGENSTAND_ATTRIBUT[gegenstand["platz"]] == "zaehigkeit"
+	return (werte.gegenstand_leben if leben else werte.gegenstand_schaden) * werte.massstab(gegenstand["guete"])
+
+
+## Im Kern ist die Güte das Stockwerk. Sonst zählen Tiefe und Reihe, Reihe 0
 ## ist die vorderste. Tiefer und weiter hinten liegen bessere, bis zur höchsten
 ## Güte der Tabelle. Liefert 0, wenn Tiefe, Reihe oder die Werte dazu nicht gelten.
 static func guete(werte: SimWerte, tiefe: int, reihe: int) -> int:
+	if werte.kern:
+		return tiefe if reihe >= 0 and tiefe >= 1 and tiefe <= mini(werte.stockwerke, SimWerte.GEGENSTAND_SPANNEN.size()) else 0
 	if tiefe < 1 or tiefe > SimWerte.GEGENSTAND_TIEFEN or reihe < 0 \
 			or werte.gegenstand_guete_je_tiefe < 0 or werte.gegenstand_reihen_je_guete < 1:
 		return 0
@@ -28,13 +50,16 @@ static func guete(werte: SimWerte, tiefe: int, reihe: int) -> int:
 	return mini(hoechste, 1 + (tiefe - 1) * mini(hoechste, werte.gegenstand_guete_je_tiefe) + aus_reihe)
 
 
-## Erzeugt einen Gegenstand aus dem übergebenen Zufall. Tiefe und Reihe bestimmen
+## Im Kern steht in tiefe das Stockwerk. Sonst bestimmen Tiefe und Reihe
 ## die Güte, Platz, Seltenheit und Boni werden gewürfelt. Gelten Tiefe, Reihe
 ## oder die Werte nicht, meldet die Funktion den Fehler und liefert ein leeres
 ## Dictionary, ohne zu würfeln.
 static func erzeuge(werte: SimWerte, rng: RandomNumberGenerator, tiefe: int, reihe: int) -> Dictionary:
 	var stufe: int = guete(werte, tiefe, reihe)
 	if stufe == 0:
+		if werte.kern:
+			push_error("Kein Gegenstand für Stockwerk %d und Reihe %d." % [tiefe, reihe])
+			return {}
 		push_error("Kein Gegenstand für Tiefe %d und Reihe %d: Tiefe 1 bis %d, Reihe ab 0, gegenstand_guete_je_tiefe ab 0 (%d), gegenstand_reihen_je_guete ab 1 (%d)."
 				% [tiefe, reihe, SimWerte.GEGENSTAND_TIEFEN, werte.gegenstand_guete_je_tiefe, werte.gegenstand_reihen_je_guete])
 		return {}

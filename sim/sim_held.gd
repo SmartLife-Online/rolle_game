@@ -41,7 +41,7 @@ func _init(werte: SimWerte, profil: SimWerte.Profil) -> void:
 	for zweig: String in werte.held_talente_je_zweig:
 		talente[zweig] = 0
 	for platz: String in SimWerte.GEGENSTAND_PLAETZE:
-		plaetze[platz] = {}
+		plaetze[platz] = Gegenstand.gewoehnlich(platz, 1) if werte.kern and werte.ausruestung_aktiv else {}
 
 
 ## Summe der Werte aller angelegten Gegenstände in Bonuspunkten.
@@ -98,7 +98,51 @@ func endkampf_chance(endkaempfe_bisher: int) -> float:
 	return clampf(chance, 0.02, 0.95)
 
 
+## Faktoren ohne Einheit und ohne Talente. Die Vorschau darf einen Punkt mehr einsetzen.
+func faktoren(punkte: Dictionary[String, int]) -> Dictionary[String, float]:
+	var ergebnis: Dictionary[String, float] = grundfaktoren(_werte, kraft, punkte)
+	if _werte.ausruestung_aktiv:
+		for platz: String in plaetze:
+			ergebnis[SimWerte.GEGENSTAND_ATTRIBUT[platz]] += Gegenstand.grundwert(_werte, plaetze[platz])
+	return ergebnis
+
+
+static func grundfaktoren(werte: SimWerte, stufen: int, punkte: Dictionary[String, int]) -> Dictionary[String, float]:
+	var basis: float = pow(1.0 + werte.held_stufenzuwachs, stufen)
+	var ergebnis: Dictionary[String, float] = {}
+	for art: String in ["staerke", "zaehigkeit", "macht"]:
+		ergebnis[art] = basis * (1.0 + werte.held_punktanteil * punkte.get(art, 0))
+	return ergebnis
+
+
+func _staerke() -> float:
+	var werte: Dictionary[String, float] = faktoren(wirksame_attribute())
+	return sqrt(werte["zaehigkeit"] * maxf(werte["staerke"], werte["macht"]))
+
+
+func augenhoehe() -> float:
+	var frisch := SimHeld.new(_werte, _profil)
+	return 1.0 + log(_staerke() / frisch._staerke()) / log(_werte.stockwerk_faktor)
+
+
+## Der Zufallsfaktor 1 steht für einen mittleren Raum, auch am Abstieg.
+func gefahr(stockwerk: int, zufallsfaktor: float = 1.0) -> String:
+	if stockwerk < 1 or stockwerk > _werte.stockwerke or not is_finite(zufallsfaktor) or zufallsfaktor <= 0.0:
+		push_error("Ungültiges Stockwerk %d oder Raumfaktor %s." % [stockwerk, zufallsfaktor])
+		return ""
+	var relativ: float = zufallsfaktor * pow(_werte.stockwerk_faktor, stockwerk - augenhoehe())
+	if relativ < _werte.gefahr_mittel:
+		return "gering"
+	if relativ <= _werte.gefahr_hoch:
+		return "mittel"
+	if relativ <= _werte.gefahr_sehr_hoch:
+		return "hoch"
+	return "sehr hoch"
+
+
 func aufstiegskosten() -> float:
+	if _werte.kern:
+		return _werte.held_erste_kosten * pow(1.0 + _werte.held_kostenzuwachs, kraft)
 	return _werte.kraft_kosten + _werte.kraft_kostenanstieg * kraft
 
 

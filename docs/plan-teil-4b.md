@@ -1,6 +1,6 @@
 # Hellbound – Plan für Teil 4b: Kampfsystem
 
-> **Status:** Entwurf vom 23. Dezember 2026, Stand nach [T102](../tickets/T102.md), T103 im Review. Alles außerhalb der Grundlage ist ein Vorschlag, drei Fragen entscheidet der Inhaber (Offene Fragen). Eine davon betrifft [T104](../tickets/T104.md) und eilt. Tickets entstehen nach dem Kern von Teil 4c, die meisten erst nach seiner Abnahme ([T111](../tickets/T111.md), Reihenfolge). Der Plan gehört zu Teil 4b des [Umsetzungsplans](umsetzungsplan.md).
+> **Status:** Entwurf vom 23. Dezember 2026, Stand nach [T103](../tickets/T103.md). Am selben Tag hat der Inhaber vier Punkte entschieden (Grundlage), alles andere ist ein Vorschlag. Das Ticket für die Talente liegt bereit ([T113](../tickets/T113.md)). Vor der Abnahme des Kerns von Teil 4c ([T111](../tickets/T111.md)) entsteht sonst nur das Verhalten des Beschwörers, alle übrigen Tickets folgen danach. Der Plan gehört zu Teil 4b des [Umsetzungsplans](umsetzungsplan.md).
 
 **Ziel:** Kämpfe bleiben über viele Welten abwechslungsreich, und die Wahl der Talente macht aus zwei Helden zwei Spielweisen.
 
@@ -12,215 +12,223 @@
 
 ## Grundlage
 
-Entschieden vom Inhaber ([Spielkonzept](spielkonzept.md), Abschnitte 2, 4, 6 und 9, [Plan für Teil 4c](plan-teil-4c.md)):
+Entschieden vom Inhaber ([Spielkonzept](spielkonzept.md), Abschnitte 2, 4, 5, 6 und 9, [Plan für Teil 4c](plan-teil-4c.md)):
 
 - **Aufgaben der neuen Dämonen:** Der Flugdämon wirft vor dem Sturz einen Schatten auf den Boden. Der Belagerungsdämon beschießt langsam eine Fläche, eine Marke zeigt sie vorher. Der Beschwörer ruft Verstärkung, solange er lebt. Was er ruft, zählt zur Obergrenze der Gegner.
 - **Wann sie kommen:** Eine neue Art kommt zuerst an die Front. In der Verteidigung springt bis zu ihrer Figur eine bekannte Art für sie ein. In der Hölle bringt jede Tiefe eine neue Art, die erste schon ab Stockwerk 4.
-- **Wächter:** Jede Tiefe hat einen eigenen, am Ende jeder Tiefe steht ein stärkerer Tiefenwächter.
-- **Elitegegner:** in der Regel größere, umgefärbte Fassungen. Ausnahme ist der Glutwächter.
+- **Wächter:** Den Abstieg jedes Stockwerks bewacht ein Elitegegner, zuerst der Glutwächter. Jede Tiefe bekommt ihren eigenen Wächter und am Ende einen stärkeren Tiefenwächter.
+- **Elitegegner** sind in der Regel größere, umgefärbte Fassungen. Eigenes Verhalten bringt ihnen erst Teil 4b.
 - **Marken am Boden** gibt es nur für große Angriffe, denen der Held ausweicht.
-- **Ziele in der Hölle:** Es gibt nur noch eine Art Einsatz, seine Ziele liegen in Räumen. Anker, Lager und Siegel lassen sich erst nach dem Sieg über die Bewachung zerstören und lösen Alarm aus.
-- **Talente:** Der Spieler passt den Helden damit seiner Spielweise an. Die heutigen sind Beispiele und werden deutlich ausgebaut. Feste Beträge werden Anteile.
+- **Talente:** Der Spieler passt den Helden damit seiner Spielweise an. Die heutigen sind Beispiele und werden deutlich ausgebaut.
+
+Entschieden am 23. Dezember 2026:
+
+- **Weniger Talentpunkte, frühere Fähigkeit, noch vor T111:** Einen Talentpunkt bringt nur jede dritte Heldenstufe. Die Fähigkeit jedes Zweigs rückt von Platz 5 auf Platz 2 (Paket 1, Schritt A).
+- **Beschwörer neben T111:** Er entsteht zuerst in der Kampf-Probe, nur sein Verhalten, ohne Figur. Die Hölle bleibt dabei unverändert.
+- **Glutwächter nur am Abstieg:** In den Räumen ersetzt ihn ein großer Brecher (Paket 3).
+- **Heimische Art:** Ab Account-Stufe 1 zeigt jede Welt eine der fertigen neuen Arten schon ab Stockwerk 2. Welche, entscheidet der Seed. Dass jede Tiefe eine neue Art bringt, gilt daneben weiter (Paket 5).
 
 ## Ausgangslage
 
 | Befund | Zahlen | Folge |
 |---|---|---|
-| **Räume ähneln sich.** | 2 bis 9 Gegner, im Mittel 4,5, frei gemischt aus Imp, Brecher, Hexer und selten Glutwächter. Gut ein Viertel der Räume hat nur Imps. | Der Raum ändert die Menge, kaum die Aufgabe. |
-| **Gegnerstufen blieben unsichtbar.** | Höhere Stufen entstehen erst über 10 Gegnern, ein Raum beginnt aber mit höchstens 9. | Man sähe sie fast nur mit Verstärkung und im Ritual. |
-| **Jedes Stockwerk endet gleich.** | In den ersten zehn Welten besiegt der Held 30- bis 50-mal denselben Glutwächter. | Der wichtigste Kampf nutzt sich am schnellsten ab. |
-| **Neue Dämonen kämen spät.** | Stockwerk 4 erreicht der Spieler ab Welt 3 bis 5, Stockwerk 8 ab Welt 8 bis 12, Stockwerk 15 ab Welt 26. Jede Welt beginnt in Stockwerk 1. | Zwei der drei teuren Figuren sähe man in der Hölle erst nach Dutzenden Stunden. |
-| **Talente sind keine Wahl.** | Mit T104 hat der Held am Ende der ersten Welt etwa 15 Heldenstufen und damit alle 15 Talente. | Alle Helden werden gleich, weitere Punkte verfallen. |
-
-An der Front hat jedes Heer alle sechs Arten vom ersten Tag an. In der Verteidigung ersetzen Imp, Brecher und Hexer die drei neuen noch.
+| **Räume ähneln sich.** | 2 bis 9 Gegner, im Mittel 4,5: rund 40 % Brecher mit Imps, 30 % nur Imps, 20 % Hexer mit Imps. Alle greifen sofort an. | Der Raum ändert die Menge, kaum die Aufgabe. |
+| **Oben wird am meisten gespielt.** | In Stockwerk 1 liegt in der ersten Welt jeder zweite Einsatz, in den ersten zehn Welten etwa jeder vierte. | Was erst ab Stockwerk 2 gilt, fehlt dort, wo der Spieler am häufigsten ist. |
+| **Jedes Stockwerk endet gleich.** | In den ersten zehn Welten besiegt der Held 30- bis 50-mal denselben Wächter. | Der wichtigste Kampf nutzt sich am schnellsten ab. |
+| **Neue Dämonen kämen spät.** | Stockwerk 4 erreicht der Spieler ab Welt 3 bis 5, Stockwerk 8 ab Welt 8 bis 12, Stockwerk 15 ab Welt 26. | Zwei der drei teuren Figuren sähe man in der Hölle erst nach Dutzenden Stunden. |
+| **Talente sind keine Wahl.** | Mit [T104](../tickets/T104.md) hat der Held am Ende der ersten Welt etwa 15 Heldenstufen und damit alle 15 Talente. | Alle Helden werden gleich, weitere Punkte verfallen. Geplant war in Teil 4a, dass eine Welt nicht für alle reicht. |
 
 ## Pakete
 
 ### Paket 1: Talente
 
-**Schritt A, zwei kleine Änderungen, am besten schon mit T104:**
+**Schritt A, vor T111 ([T113](../tickets/T113.md)), entschieden:**
 
-- Einen Talentpunkt bringt nur jede dritte Heldenstufe, der erste kommt mit Stufe 2, dann 5, 8 und so weiter.
+- Einen Talentpunkt bringt nur jede dritte Heldenstufe: Stufe 2, 5, 8 und so weiter.
 - In jedem Zweig rückt die Fähigkeit von Platz 5 auf Platz 2. Die erste kommt damit wie heute mit Stufe 5, nach etwa fünf Einsätzen.
 
-| Ende der Welt | Heldenstufe, heute zugleich Talentpunkte | Punkte je zweite Stufe | **Punkte je dritte Stufe** |
-|---|---|---|---|
-| Welt 1 | 14 bis 18 | 7 bis 9 | **5 bis 6** |
-| Welt 5 | 24 bis 42 | 12 bis 20 | **8 bis 14** |
-| Welt 10 | 44 bis 75 | 21 bis 37 | **14 bis 25** |
-| Fürst | etwa 158 | 79 | **53** |
+| Ende der Welt | Heldenstufe, heute zugleich Talentpunkte | **Talentpunkte mit Schritt A** |
+|---|---|---|
+| Welt 1 | 14 bis 18 | **5 bis 6** |
+| Welt 5 | 24 bis 42 | **8 bis 14** |
+| Welt 10 | 44 bis 75 | **15 bis 25** |
+| Fürst | etwa 158 | **53** |
 
-Mit den 15 Talenten von heute zählt die Wahl so bis etwa Stockwerk 7. Ohne Schritt A spielt der Inhaber T111 mit einem Helden, der alle Talente hat. Die Messwerte zeigten ihn dann stärker, als er später ist.
+**Grenze von Schritt A:** Eine echte Wahl entsteht damit noch nicht. Die sechs Punkte der ersten Welt reichen für alle drei Fähigkeiten, und fast jeder wird sie nehmen. Erst eine Gabelung macht daraus zwei Spielweisen. Deshalb kommt die erste als eigener Schritt schon mit den Paketen 2 und 3.
 
-**Schritt B, Ausbau nach T111:** Jeder Zweig bekommt acht Plätze. Die vier Talente, die heute Werte ändern, bleiben.
+**Ausbau nach T111:** Jeder Zweig bekommt acht Plätze. Die heutigen Talente bleiben, neu sind zwei Gabelungen und eine zweite Fähigkeit.
 
 | Platz | Klinge | Bollwerk | Höllenmacht |
 |---|---|---|---|
 | 1 | Schnelle Hand | Zäher Leib | Tiefe Glut |
 | 2, Fähigkeit | Rundumschlag | Glutbastion | Feuerlanze |
-| 3 | Lange Klinge | Kurze Rast | Glutfang |
-| 4, Gabelung | zieht Gegner heran **oder** bringt je Treffer Glut zurück | wirft am Ende gefangenen Schaden zurück **oder** schützt von allen Seiten | explodiert beim Einschlag **oder** hält Getroffene fest |
+| 3, Gabelung (**Schritt B**) | zieht Gegner heran **oder** bringt je Treffer Glut zurück | wirft am Ende den abgefangenen Schaden zurück **oder** lässt den Schild rundum decken | explodiert am ersten Gegner **oder** durchschlägt alle und hält sie kurz fest |
+| 4 | Lange Klinge | Kurze Rast | Glutfang |
 | 5 | Harter Abschluss | Sicherer Schritt | Weiter Stoß |
-| 6, neue Fähigkeit | **Ausfall:** ein Stoß über 5 m durch eine Reihe Gegner | **Kettenzug:** zieht einen Gegner aus bis zu 12 m heran und bricht seinen Angriff ab | **Glutfeld:** eine Fläche brennt einige Sekunden |
-| 7, Gabelung | zwei Fassungen des Ausfalls | zwei Fassungen des Kettenzugs | zwei Fassungen des Glutfelds |
+| 6, neue Fähigkeit (**Schritt C**) | **Ausfall:** stürmt 5 m durch eine Reihe Gegner | **Kettenzug:** zieht einen Gegner aus bis zu 12 m heran und bricht seinen Angriff ab | **Glutfeld:** eine Fläche brennt einige Sekunden |
+| 7, Gabelung (**Schritt C**) | zwei Fassungen des Ausfalls | zwei Fassungen des Kettenzugs | zwei Fassungen des Glutfelds |
 | 8 | Rasche Wucht | Feste Deckung | Sengender Stoß |
 
-- **Gabelung:** Der Spieler nimmt eine der beiden Fassungen, die andere ist für diese Welt verloren. So unterscheiden sich Helden auch, wenn tief unten alle Punkte vergeben sind.
-- **Antwort auf die hinteren Reihen:** Beschwörer, Belagerungsdämon und Hexer stehen hinten. Die Klinge kommt zu ihnen, das Bollwerk holt sie heran, die Höllenmacht trifft sie aus der Ferne. Ist ein Gegner zu schwer für den Kettenzug, zieht er den Helden zu ihm.
-- **Kein Punkt verfällt:** Nach Platz 8 bringt jeder weitere Punkt im Zweig so viel wie zwei Attributpunkte, ohne Ende.
-- **Drei Tasten:** Der Held nimmt höchstens drei Fähigkeiten mit, gewählt in der Basis. Die Tasten 1 bis 3 und die Anzeige bleiben.
-- Bewegungen für die neuen Fähigkeiten hat die Bibliothek, etwa `Sword_Dash` für den Ausfall. Effekte und Klänge entstehen über die Projekt-Skills.
-- Umlernen gibt es nicht, denn jede Welt beginnt mit einem neuen Helden.
+- **Gabelung:** Der Spieler nimmt eine der beiden Fassungen, die andere ist für diese Welt verloren. Mit den sechs Punkten der ersten Welt wählt er dann zwischen drei einfachen Fähigkeiten und zwei verbesserten.
+- **Schritt B** ändert nur die drei vorhandenen Fähigkeiten. Er braucht keine Figur und keinen neuen Clip.
+- **Schritt C** gibt jedem Zweig eine Antwort auf die hinteren Reihen, denn Beschwörer, Belagerungsdämon und Hexer stehen hinten: Die Klinge kommt zu ihnen, das Bollwerk holt sie heran, die Höllenmacht trifft sie aus der Ferne. Für den Ausfall ist der Clip `Shield_Dash` noch frei, `Sword_Dash` nutzt schon der Rundumschlag.
+- **Drei Tasten:** Mit Schritt C nimmt der Held höchstens drei Fähigkeiten mit, gewählt in der Basis.
+- **Kein Punkt verfällt:** Den letzten der 24 Talentpunkte bringt Heldenstufe 71, etwa in Stockwerk 10. Danach bringt jede dritte Stufe stattdessen zwei Attributpunkte mehr.
 
-### Paket 2: Begegnungen
+### Paket 2: Gruppen, die zusammen kämpfen
 
-Ein Raum zieht aus dem Seed eine feste Begegnung statt einer freien Mischung: wer dort steht und wie er steht. Stärke, Gefahr und Beute bleiben gleich.
+Stärke, Besetzung und Beute eines Raums bleiben. Neu ist, wie die Gruppe kämpft:
 
-| Begegnung | Wer und wie | Stärke ab | Was sie verlangt |
+| Verhalten | Passt zu | Wirkung | Was es verlangt |
 |---|---|---|---|
-| Rudel | Imps von allen Seiten | 3 | sich nicht umzingeln lassen |
-| Wall | Brecher vorn, Imps dahinter | 4 | ausweichen und in die Lücke schlagen |
-| Feuerschutz | zwei Hexer hinter Imps | 6 | durchbrechen |
-| Zwinger | Glutwächter, fast allein | 6, selten | Zweikampf |
-| Nest | Beschwörer hinter Imps | 5 | zuerst die Quelle |
-| Batterie | Belagerungsdämon hinter einem Brecher | 6 | in Bewegung bleiben |
-| Sturzflug | Flugdämon über Imps | 4 | den Schatten lesen |
-| Gemischt | wie heute | 3 | – |
+| **Geleit** | Brecher oder Hexer mit Imps, 70 % der Räume | Die Imps bleiben bei ihm, bis der Held auf 5 m an die Gruppe heran ist oder einen von ihnen trifft. | die Gruppe umgehen, aufbrechen oder aus der Ferne reizen |
+| **Hinterhalt** | nur Imps, mindestens vier, gut 20 % der Räume | Fällt der erste, erscheint die andere Hälfte auf einen Schlag in einem Ring um den Helden. | sofort ausbrechen, statt weiter zuzuschlagen, oder eine Wand im Rücken haben |
 
-- Die ersten vier und „Gemischt“ brauchen keine neue Figur und kommen zuerst.
-- Die vorderste Reihe eines Stockwerks bleibt wie heute ohne Hexer und bekommt auch keine neue Art.
-- Die Räume einer laufenden Welt ändern sich dadurch, der Spielstand bekommt eine neue Version.
-- Ein Wert in `kampf_werte.gd` wählt die Begegnung der Kampf-Probe. So lässt sich jede einzeln spielen.
+- In etwa der Hälfte der passenden Räume gilt das Verhalten, der Seed entscheidet. Mit den Anführern aus Paket 3 kämpfen dann knapp zwei Drittel der Räume anders als heute.
+- **Ring:** 5 m Abstand und die übliche Ankündigung von 0,8 s. Mit den 7 m der Verstärkung wäre der Hinterhalt nur eine geteilte Gruppe und leichter als heute.
+- Hat ein Raum mit Hinterhalt einen Anführer, kommt er mit dem Ring.
+- Geleit nutzen auch Beschwörer und Belagerungsdämon.
+- Beim Hinterhalt nennt die Meldung beim Betreten nur die sichtbaren Gegner. Die Gefahr am Schild zählt alle, ein aufmerksamer Spieler ist also gewarnt.
 
 ### Paket 3: Anführer und Wächter
 
-**Anführer:** In etwa jedem dritten Raum ab Stockwerk 2 und in jedem Raum mit wichtigem Fund steckt ein Teil der Stärke in einem Gegner der Stufe 2. Er zählt doppelt und ist 20 % größer (Plan 4c, Paket 6), dafür stehen weniger andere dort. Fällt er, taumeln die übrigen einmal. Der Spieler entscheidet also: zuerst den Anführer oder zuerst die Menge.
+**Anführer** stehen in etwa jedem dritten Raum, bei wichtigen Funden immer. Frei von ihnen bleiben die ersten beiden Reihen von Stockwerk 1, dort begegnet der Spieler nur den Grundgegnern. Verstärkung, Ritual und Verteidigung bringen keine Anführer.
 
-Jeder Anführer hat genau eine **Eigenheit**, je Art immer dieselbe, damit der Spieler sie lernt:
+- **Tausch:** Ein Anführer zählt doppelt, dafür fallen Imps weg. Mindestens zwei Begleiter bleiben. Stärke, Gefahr und Beute ändern sich nicht.
+- **Art:** Es führt die stärkste im Raum, bei der dieser Tausch aufgeht. So ist gut die Hälfte Imps, knapp ein Drittel Brecher, der Rest Hexer.
+- **Werte:** doppeltes Leben und anderthalbfacher Schaden, wie heute der Glutwächter gegenüber dem Brecher. Dazu 20 % größer und eine eigene Farbe.
+- **Entscheidung für den Spieler:** Fällt der Anführer, taumeln seine Begleiter zwei Sekunden. Zuerst ihn oder zuerst die Menge?
+- **Eigenheit:** Jede Art hat genau eine, immer dieselbe, damit der Spieler sie lernt.
 
-| Eigenheit | Anführer | Wirkung |
+| Anführer | Eigenheit | Wirkung |
 |---|---|---|
-| Doppelsprung | Imp | springt nach der Landung ein zweites Mal, neu angekündigt |
-| Zweiter Strahl | Hexer | ein zweiter Strahl folgt auf die neue Stelle des Helden |
-| Nachbeben | Glutwächter | nach dem Bodenschlag läuft ein Ring nach außen |
-| Ruf | Beschwörer | ruft einen Brecher statt zweier Imps |
-| Brandfläche | Belagerungsdämon | die getroffene Fläche brennt nach |
-| Zweiter Sturz | Flugdämon | stürzt zweimal hintereinander |
+| Imp | Doppelsprung | springt nach der Landung noch einmal |
+| Brecher | Nachbeben | nach dem Bodenschlag läuft ein Ring nach außen, der Held rollt hindurch |
+| Hexer | Zweiter Strahl | wirkt sofort einen zweiten Strahl auf die neue Stelle des Helden |
+| Beschwörer | Ruf | ruft einen Brecher statt zweier Imps |
+| Belagerungsdämon | Salve | drei Geschosse in einer Reihe |
+| Flugdämon | Zweiter Sturz | stürzt gleich noch einmal |
 
-Der Glutwächter ist schon der Anführer der Brecher: Er zählt wie zwei und hat doppelt so viel Leben.
+Die letzten drei kommen mit ihren Dämonen. Folgt ein Angriff direkt auf den vorigen, hat er eine eigene Warnung von mindestens 0,7 s. Denn nach einer Rolle kann der Held 0,45 s lang nicht noch einmal ausweichen.
 
-**Wächter:** Jedes Stockwerk zieht für seinen Wächter eine von drei Eigenheiten: Nachbeben, Brandfläche oder Ruf. Das Schild am Tor davor nennt sie, der Spieler kann sich also vorbereiten. Brandfläche und Ruf nutzen später auch Belagerungsdämon und Beschwörer.
+**Wächter:**
 
-- **Tiefenwächter:** zwei Eigenheiten, die zweite ab halbem Leben. Er kommt mit Schritt 6 aus Plan 4c.
-- **Eigener Wächter je Tiefe:** In Tiefe 1 bleibt es der Glutwächter. Für Tiefe 2 und 3 bieten sich große Fassungen von Belagerungs- und Flugdämon an, mit Gefolge, denn allein sind beide zu leicht. So braucht kein Wächter ein eigenes Modell.
+- **Der Glutwächter steht nur noch am Abstieg** (entschieden). Heute ersetzt er auch in Räumen ein Paar Brecher. Dort kommt mit diesem Paket der große Brecher als Anführer, und der Wächter bleibt etwas Besonderes.
+- **Jeder Wächter hat eine von drei Eigenheiten,** nie dieselbe wie im Stockwerk darüber. Nur der allererste, in Stockwerk 1 der ersten Welt, kämpft wie heute. Die Höllenkarte am Thron nennt die Eigenheit, der Spieler kann sich also vorbereiten.
+
+| Eigenheit | Wirkung |
+|---|---|
+| Nachbeben | wie beim Brecher |
+| Brandfläche | Der Boden brennt nach dem Bodenschlag vier Sekunden. |
+| Ruf | Bei zwei Dritteln und bei einem Drittel seines Lebens kommen je zwei Imps. Dafür beginnt er mit einem Drittel weniger Leben. |
+
+- **Warum weniger Leben beim Ruf:** Der Wächter steht allein. Vier Imps zusätzlich würden seinen Raum deutlich stärker machen als entschieden, denn er soll einem mittleren Raum des nächsten Stockwerks entsprechen.
+- **Tiefenwächter** haben zwei Eigenheiten, die zweite ab halbem Leben. Sie kommen mit Schritt 6 aus Plan 4c.
+- **Eigener Wächter je Tiefe:** In Tiefe 1 bleibt es der Glutwächter. Für Tiefe 2 und 3 bieten sich große Fassungen von Belagerungs- und Flugdämon mit Gefolge an. So braucht kein Wächter ein eigenes Modell.
+
+**Technik:** Anführer ändern die Besetzung der Räume, deren Zustand ab [T107](../tickets/T107.md) im Spielstand steht, die Gabelung ändert die gespeicherten Talente. Beides braucht eine neue Spielstandversion, und die beendet eine laufende Welt. Deshalb entstehen die Pakete 2 und 3 und Schritt B der Talente in einem Schub, und der Inhaber beginnt seine nächste Welt erst danach. Dazu gehört auch eine Liste je Art statt der vier festen Zahlen im Raum, die später die neuen Dämonen brauchen. Das Spiel schreibt je Raum eine Messzeile mit Stärke, Besetzung, Verhalten und Dauer, denn [T109](../tickets/T109.md) misst nur ein Mittel je Einsatz.
 
 ### Paket 4: Drei neue Dämonen
 
-**Reihenfolge nach Aufwand:** Beschwörer, Belagerungsdämon, Flugdämon. Der Beschwörer nutzt den Abstand des Hexers und das Erscheinen von Gegnern, der Belagerungsdämon den Flächenschaden des Brechers. Der Flugdämon ist der einzige, der ein Skelett mit Schwingen und eine Höhe über dem Boden braucht.
+**Der Beschwörer kommt zuerst, und zwar ganz bis ins Spiel.** Er braucht am wenigsten Neues, denn den Abstand des Hexers und das Erscheinen von Gegnern gibt es schon. Danach ist bekannt, was ein Dämon kostet, und der Inhaber entscheidet über die beiden anderen. Der Flugdämon kommt zuletzt, denn nur er braucht Schwingen und eine Höhe über dem Boden.
 
-Startwerte im Maßstab von Stockwerk 1:
+Startwerte im Maßstab von Stockwerk 1, gerechnet mit der Startausrüstung aus T104:
 
 | | Beschwörer | Belagerungsdämon | Flugdämon |
 |---|---|---|---|
-| **Antwort des Helden** | zu ihm durchbrechen | in Bewegung bleiben, dann heran | Schatten lesen, nach dem Sturz zuschlagen |
-| **Angriff** | ruft nach 2,5 s zwei Imps, alle 8 s, höchstens vier leben | Geschoss im Bogen über Säulen, Marke 1,6 s, Radius 2,5 m, 26 Schaden, alle 6 s | Schatten 0,9 s, Sturz mit Radius 1,4 m, 20 Schaden, alle 4 s |
+| **Antwort des Helden** | zu ihm durchbrechen | die Fläche räumen, dann heran | Schatten lesen, nach dem Sturz zuschlagen |
+| **Angriff** | ruft nach 2,5 s zwei Imps, alle 8 s, höchstens vier leben | Geschoss im Bogen über Säulen: Marke 1,6 s, Radius 2,5 m, 26 Schaden. Danach brennt die Fläche 4 s. Alle 6 s. | Schatten 0,9 s, Sturz mit Radius 1,4 m, 20 Schaden, alle 4 s |
 | **Schwäche** | Jeder Treffer bricht den Ruf ab. Fällt er, zerfallen seine Imps. | trifft unter 5 m nicht und schlägt dann nur langsam | liegt nach dem Sturz 1,3 s am Boden, nach einer Parade 2,5 s |
-| **Leben** | 45, vier Treffer | 110, drei volle Schlagfolgen | 38, eine volle Schlagfolge |
+| **Leben** | 45, eine Schlagfolge | 110, gut zwei Schlagfolgen | 38, eine Schlagfolge |
 | **Tempo** | 3,5 m/s, hält 7 bis 13 m Abstand | 1,5 m/s, standfest wie der Brecher | 6 m/s, kreist 3 m hoch |
 | **Stärke** | 3 | 3 | 2 |
+| **Kommt mit** | Imps im Geleit | einem Brecher | Imps |
 | **Marke** | zwei kleine Runenkreise | ein großer Ring, der sich schließt | ein Schatten, der schärfer wird |
 | **Umriss** | hoch und schmal, mit Kettenbanner | breit und niedrig, Krater auf dem Rücken | Schwingen |
 
-- **Höchstens einer:** Von jeder neuen Art lebt höchstens einer zugleich, ein Raum hat höchstens eine neue Art. Das hält Marken lesbar und verhindert Beschwörer in Kette.
-- **Beschwörer:** Ein Glutfaden verbindet ihn mit seinen Imps, so sieht der Spieler die Quelle. Gerufene bringen keine Beute.
-- **Belagerungsdämon:** Sein Geschoss trifft auch Dämonen. Wer es in die Menge lockt, gewinnt Zeit. Im Ritualkreis von 4,5 m bleibt Platz zum Ausweichen.
+- **Beschwörer:** Seine ersten Imps stehen im Geleit, die gerufenen greifen sofort an. Ein Glutfaden verbindet ihn mit ihnen, so sieht der Spieler die Quelle. Gerufene bringen keine Beute.
+- **Belagerungsdämon:** Sein Geschoss trifft auch Dämonen. Wer es in die Menge lockt, gewinnt Zeit. Im Kreis der Verteidigung und des Rituals sperrt eine Brandfläche etwa ein Drittel, zwei brennen nie zugleich.
 - **Flugdämon:** Feuerlanze und Stoß holen ihn aus der Luft. Ist er der letzte Gegner, stürzt er öfter, damit sich jeder Raum räumen lässt.
 - **Erstes Treffen:** Eine Zeile nennt Name und Aufgabe, etwa „Beschwörer: ruft Imps, solange er lebt“.
-- **Code:** Jede neue Art bekommt ein eigenes Skript, das von `Gegner` erbt, denn `gegner.gd` hat schon rund 1.500 Zeilen mit Zweigen je Art. Die Zusammensetzung eines Raums wird eine Liste je Art statt vier fester Zahlen.
-- Der Hexer nutzt heute einen Clip namens `Beschwoerer`. Er wird umbenannt, bevor der echte kommt.
+- **Code:** Jede neue Art bekommt ein eigenes Skript, das von `Gegner` erbt, denn `gegner.gd` hat schon rund 1.500 Zeilen. Der Clip `Beschwoerer` gehört heute dem Hexer und wird vorher umbenannt.
+- **Kampf-Probe:** Sie bekommt einen Helden mit Startausrüstung und einen Wert, der die Gegner wählt. Heute ist er dort gut ein Viertel schwächer als in der Hölle. Mit dem Beschwörer entsteht dort auch das Geleit aus Paket 2, denn erst dann muss der Held zu ihm durchbrechen.
 
 ### Paket 5: Wo sie auftreten
 
-- **Verteidigung, ab der ersten Welt:** In jedem Einsatz tritt die neue Art mit dem größten Anteil am Durchbruch selbst auf, mit der Stärke ihrer Vertretung. Lebt schon einer, kommt die Vertretung, ebenso für die beiden anderen Arten. Bei gleichen Anteilen sind das ein bis zwei Beschwörer, vier Belagerungsdämonen oder je Welle ein Flugdämon. So hat jede Verteidigung einen eigenen Charakter, und niemand trifft drei Neue auf einmal.
-- **Hölle:** der Beschwörer ab Stockwerk 4, der Belagerungsdämon ab 8, der Flugdämon ab 15, jeweils in etwa jedem vierten Raum.
-- **Heimische Art:** Ab der zweiten Welt hat jedes Gebiet eine neue Art, die dort schon ab Stockwerk 2 lebt. Welt 2 bis 4 bringen die drei der Reihe nach, danach entscheidet der Seed, immer nur unter fertigen Figuren. Die Zahl der Welten steht in der Account-Datei (Plan 4e, Paket 2). So sieht der Spieler jede Figur in den ersten vier Welten statt in der sechsundzwanzigsten, und jede Welt spielt sich anders. Die Stimme bekommt damit etwas, das sie zu Beginn einer Welt sagen kann.
-- **Ritual:** höchstens einer, mit der vierten Welle. Die Verstärkung bringt keine neue Art.
-- **Neues je Welt:** Welt 1 bringt Begegnungen, Anführer, wechselnde Wächter und die ersten neuen Dämonen in der Verteidigung, Welt 2 bis 4 je eine heimische Art. Ab Stockwerk 8 mischen sich zwei neue Arten, ab 15 alle drei.
-
-### Paket 6: Besonderheit je Ziel
-
-Das Spielkonzept schlägt einen Regelkniff je Einsatzart vor. Seit die Hölle nur noch eine Art Einsatz kennt, trägt ihn das Ziel:
-
-| Ziel | Besonderheit | Wo |
-|---|---|---|
-| Wächter | Eigenheit je Stockwerk | Paket 3 |
-| Anker eines Portals | ruft wie ein Beschwörer, bis er fällt. Zerstören lässt er sich, sobald die erste Bewachung besiegt ist. | Vorschlag für Plan 4c, Schritt 2 |
-| Siegel und Lager | Alarm | Plan 4c |
-| Verteidigung | Kreis halten, der Belagerungsdämon vertreibt den Helden von der Stelle | Pakete 4 und 5 |
-| Energie | mehr Beute verlängert das Ritual | gebaut |
+- **Eine Regel für alle Orte:** Es lebt höchstens ein neuer Dämon zugleich. In der Verteidigung kommt er frühestens mit der vierten Welle, im Ritual ebenso und nur einmal. Die Verstärkung in Räumen bringt keinen.
+- **Verteidigung, ab der ersten Welt:** Was kommt, bestimmt wie heute die Mischung des Heers. Jede Art mit fertiger Figur tritt selbst auf und ersetzt Gegner gleicher Stärke, ein Flugdämon also zwei Imps. Lebt schon ein neuer Dämon, springt die bekannte Art ein. Jede fertige Art kommt mindestens einmal je Einsatz, sonst sähe man den Beschwörer nur in jedem dritten bis sechsten.
+- **Hölle:** In etwa jedem vierten Raum steht einer der neuen Dämonen, die es in diesem Stockwerk schon gibt. Das sind der Beschwörer ab Stockwerk 4, die zweite Art ab 8 und die dritte ab 15, dazu die heimische Art. Die vorderste Reihe bleibt frei davon.
+- **Heimische Art** (entschieden): ab Account-Stufe 1, also meist ab der zweiten Welt, schon ab Stockwerk 2. Solange nur der Beschwörer fertig ist, ist er in jedem Gebiet heimisch. Mit allen dreien sieht der Spieler jede Figur nach wenigen Welten, und jede Welt spielt sich etwas anders. Die Stimme kann es zu Beginn der Welt ankündigen.
+- **Anker eines Portals:** Er ruft wie ein Beschwörer, bis er fällt. Zerstören lässt er sich, sobald die Gegner besiegt sind, die beim Betreten dort standen. Das ist ein Vorschlag für Plan 4c, Schritt 2.
 
 ## Reihenfolge
 
-1. **Vor T104:** Entscheidung über Schritt A der Talente. Der Kern läuft sonst unverändert weiter bis T110.
-2. **Nach T110, während der Inhaber T111 spielt:** Die drei neuen Dämonen und die Eigenheiten entstehen als Grundformen in der Kampf-Probe. Die Hölle bleibt unberührt, die Messwerte aus T111 also auch. Danach urteilt der Inhaber über jedes Verhalten. Die Tickets der übrigen Schritte entstehen nach T111.
+1. **Vor T111:** Schritt A der Talente ([T113](../tickets/T113.md)), direkt nach T104.
+2. **Nach T110, neben T111:** Beschwörer und Geleit als Grundformen in der Kampf-Probe. Die Hölle bleibt unverändert, die Messung in T111 also auch. Sein Urteil über den Beschwörer kann der Inhaber nach T111 fällen.
 3. **Teil 4e, Pakete 1 bis 4:** Fortschritt über Welten.
-4. **Pakete 2 und 3:** Begegnungen, Anführer und Wächter. Sie brauchen keine Figur und bringen am meisten je Aufwand. Die Gegnerstufen aus Plan 4c, Schritt 6 kommen dafür früher.
-5. **Teil 4c, Schritt 2:** Ziele der Front, der Anker als Quelle.
-6. **Paket 1, Schritt B:** Ausbau der Talente.
+4. **Pakete 2 und 3 mit Schritt B der Talente:** Gruppen, Anführer, Wächter und die erste Gabelung. Sie brauchen keine neue Figur und machen jeden Einsatz abwechslungsreicher.
+5. **Beschwörer:** Figur, Animationen, Effekte und Klang, dann sein Auftreten nach Paket 5. Danach die Entscheidung über die beiden anderen.
+6. **Teil 4c, Schritt 2:** Ziele der Front.
+7. **Schritt C der Talente:** die zweite Fähigkeit je Zweig.
+8. **Belagerungsdämon, dann Flugdämon.**
 
-**Die Dämonen halten nichts auf:** Jeder rückt mit Paket 5 ein, sobald seine Figur abgenommen ist. Mit dem Charakterblatt des Beschwörers kann der Inhaber sofort beginnen, denn seine Aufgabe ist entschieden.
+Mit dem Charakterblatt des Beschwörers kann der Inhaber beginnen, sobald ihm das Verhalten gefällt. Über den Platz von Schritt 3 entscheidet er in T111, wo die Reihenfolge ohnehin ansteht.
 
-**Umfang, überschlagen:** etwa 20 Tickets, davon zwölf für die drei Dämonen, je vier wie beim Hexer (T49 bis T52).
+**Umfang, geschätzt:** rund zwölf Tickets für die Pakete 1 bis 3. Ein Dämon kostet mehr: Der Hexer brauchte mit allen Nacharbeiten elf.
 
 ## Abnahme
 
-**Verhalten in der Kampf-Probe**, vor der Figur: Der Inhaber spielt jeden Dämon allein und mit Imps. Macht einer keinen Spaß, ändert sich sein Verhalten, oder er bleibt vertreten.
+**Talente in T111:** Der Inhaber sagt in einem Satz, ob oft genug ein Talent kommt. Wenn nicht, bringt jede zweite Stufe einen Punkt, das ändert nur einen Wert.
 
-**Nach den Paketen** spielt er mit dem Schalter für Tests aus T104 zwei Helden derselben Stufe mit verschiedenen Talenten in Stockwerk 5, je zwei Einsätze, dazu eine Verteidigung:
+**Verhalten in der Kampf-Probe**, vor der Figur: Der Inhaber spielt den Dämon allein und mit Imps. Macht er keinen Spaß, ändert sich sein Verhalten, oder die bekannte Art springt weiter für ihn ein.
+
+**Nach den Paketen 2 und 3 mit Schritt B** spielt der Inhaber mit dem Schalter für Tests aus T104 zwei Helden derselben Stufe mit verschiedenen Talenten in Stockwerk 5, je zwei Einsätze:
 
 - Er weiß in jedem Raum, wen er zuerst angreifen will und warum.
 - Er erkennt jede Warnung, auch wenn mehrere zugleich zu sehen sind.
 - Er erinnert sich an mindestens vier verschiedene Kämpfe aus zehn Räumen.
-- Zwei Wächter hintereinander verlangen Verschiedenes.
 - Die beiden Helden lösen denselben Raum verschieden.
 - Kein Kampf zieht sich, weil ein Gegner nicht zu erreichen ist.
 
+**Nach jedem neuen Dämon** spielt er einen Einsatz in der Hölle und eine Verteidigung mit ihm. Er erkennt den Dämon und seine Warnung auch im Gedränge und weiß, was dagegen hilft.
+
 ## Risiken
 
-- **Figuren als Engpass:** Modell, Animationen, Effekte und Klang kosten je Dämon weit mehr als sein Verhalten. Deshalb kommt das Verhalten zuerst, und die Pakete 1 bis 3 brauchen keine neue Figur.
-- **Schwächerer Held:** Mit einem Drittel der Talentpunkte wird er schwächer als heute. Kommt Schritt A mit T104, misst T111 das gleich mit. Schafft er zu wenig Räume, sinkt zuerst die Grundstärke.
-- **Falsch geschätzte Stärke:** Ob ein Beschwörer so viel wiegt wie drei Imps, ist geraten. T109 misst die Räumzeit je Raum. Dauert ein Raum mit neuer Art, Anführer oder Begegnung je Stärke deutlich länger, steigt ihr Wert.
-- **Schwerer ohne mehr Stärke:** Eigenheiten machen den Wächter schwerer, ohne dass die Gefahr es zeigt. Braucht der Held deutlich mehr Versuche als in T111, bekommt der Wächter weniger Leben.
-- **Zu viele Marken:** Dagegen stehen eine neue Art und ein Anführer je Raum und eine eigene Form je Marke. Die beiden gleichzeitigen Nahkampfangriffe bleiben.
+- **Figuren als Engpass:** Rund 30 Tickets für drei Dämonen wären viel. Deshalb kommt einer nach dem anderen, und die Pakete 1 bis 3 brauchen keine neue Figur.
+- **Schwächerer Held:** Am Ende der ersten Welt ist er mit Schritt A grob geschätzt ein Viertel schwächer als mit allen 15 Talenten. Das liegt näher am Maßstab, denn die Augenhöhe zählt Talente nicht mit. T111 misst es gleich mit. Schafft er zu wenig Räume, sinkt zuerst die Grundstärke der Räume.
+- **Falsch geschätzte Stärke:** Ob ein Beschwörer so viel wiegt wie drei Imps, ist geraten. Dauert ein Raum mit Anführer, Gruppe oder neuer Art je Stärke deutlich länger, steigt ihr Wert.
+- **Schwerer ohne mehr Gefahr:** Eigenheiten machen Kämpfe schwerer, ohne dass das Schild es zeigt. Braucht der Held am Wächter deutlich mehr Versuche als in T111, bekommt der Wächter weniger Leben.
+- **Zu viele Marken:** Dagegen stehen ein neuer Dämon und ein Anführer je Raum und eine eigene Form je Marke. Mehr als zwei Nahkampfangriffe zugleich gibt es weiter nicht.
 - **Hexer und Beschwörer verwechselt:** Beide sind schmale Zauberer im Hintergrund. Der Umriss muss sie aus der Spielkamera trennen, das prüft schon die Grundform.
-- **Kamera und Flugdämon:** Er fliegt zwischen Kamera und Held. Verdeckt er den Kampf, kreist er tiefer oder weiter außen.
 
 ## Nicht enthalten
 
+- Gefahren im Raum selbst, etwa brennender Boden. Ähneln sich die Räume auch nach den Paketen 2 und 3, ist das der günstigste nächste Schritt, denn die Brandfläche aus Paket 3 gibt es dann schon.
 - Weitere Dämonenarten, zufällige Eigenschaften für Gegner und Gegner, die sich an den Helden erinnern.
-- Neue Waffenarten und Umlernen.
+- Neue Waffenarten. Umlernen, denn jede Welt beginnt mit einem neuen Helden.
 - Körperveränderungen (Teil 4e, Paket 10).
-- Überfälle, Gegnerstufe 3 und Obergrenze (Plan 4c, Schritte 5 und 6).
+- Obergrenze, höhere Gegnerstufen und Überfälle (Plan 4c, Schritte 5 und 6). Wer nur wegen der Obergrenze eine höhere Stufe hat, bekommt keine Eigenheit.
 
 ## Offene Fragen
 
-1. **Talente schon mit T104 ändern?** Empfehlung: ja, ein Punkt je dritte Heldenstufe und die Fähigkeit auf Platz 2 (Paket 1, Schritt A). Es sind zwei kleine Änderungen an Stellen, die T104 ohnehin berührt.
-2. **Heimische Art ab der zweiten Welt?** Empfehlung: ja (Paket 5). Die Regel, dass jede Tiefe eine neue Art bringt, bleibt daneben bestehen.
-3. **Reihenfolge der Dämonen?** Empfehlung: Beschwörer, Belagerungsdämon, Flugdämon (Paket 4).
-
-Über den Platz nach Teil 4e entscheidet der Inhaber in T111, wo die Reihenfolge ohnehin ansteht. Stimmt er dem Plan zu, ändern sich im Spielkonzept die Zahl der Gegnertypen (Abschnitt 2), der Regelkniff (Abschnitt 4) und die Talente (Abschnitt 6).
+Keine. Die vier Fragen des ersten Entwurfs sind entschieden (Grundlage). Stimmt der Inhaber nach T111 den übrigen Vorschlägen zu, ändern sich im Spielkonzept noch die Zahl der Gegnertypen (Abschnitt 2), der Regelkniff je Einsatzart (Abschnitt 4), die Vertretung in der Verteidigung (Abschnitt 5) und die Parade, die dann auch gegen den Sturz hilft (Abschnitt 6).
 
 ## Prüfungen
 
 **Grundlage der Zahlen, 23. Dezember 2026**
 
-- Räume: 400.000 Würfe mit den Regeln aus T103. Stärke 3 bis 9, im Mittel 4,5 Gegner, 28 % nur Imps, 8 % mit Glutwächter, 25 verschiedene Mischungen.
+- Räume: 400.000 Würfe mit den Regeln aus T103. Ein Anführer steht in 36 % der Räume, davon 53 % Imps, 30 % Brecher und 17 % Hexer. Anführer, Geleit oder Hinterhalt gibt es zusammen in 64 % der Räume.
+- Anteil von Stockwerk 1: Jedes Stockwerk dauert etwa gleich viele Einsätze (Plan 4c, „Tempo im Kern“). Über die ersten zehn Welten sind es 23 bis 30 %.
+- Wirkung der Talente: Überschlag aus Schaden und Leben in einem mittleren Raum. Alle 15 heben die Stärke auf etwa das 1,95-Fache, je zwei in jedem Zweig mit der neuen Reihenfolge auf das 1,45-Fache.
 - Heldenstufen: 4,5 % je Stufe und zwei Punkte zu je 2 %, gleichmäßig verteilt (T104). Augenhöhe mit Stockwerk 3 verlangt Stufe 14, mit Stockwerk 7 Stufe 45, mit Stockwerk 21 Stufe 158.
 - Welten: beide Kurven aus [Plan 4e](plan-teil-4e.md), Paket 2. Die Spannen nennen 17 % und 30 % Zuschlag.
-- Leben der neuen Dämonen: gemessen an der Schlagfolge aus drei Treffern mit zusammen 38 Schaden in 0,9 Sekunden.
+- Leben der neuen Dämonen: Eine Schlagfolge macht mit Startausrüstung 52 Schaden statt 38.
+- Verteidigung: 20.000 Einsätze je Persönlichkeit des Fürsten. Ohne die Zusage „mindestens einmal“ käme der Beschwörer in 16 bis 33 % der Einsätze.
 
 **Verworfen**
 
+- Feste Aufstellungen je Raum: Fast alle Räume sind schon so besetzt, und eine Aufstellung hielte keine Sekunde, weil alle sofort loslaufen.
 - Talentpunkte nur für besiegte Wächter: Das belohnte frühes Absteigen zusätzlich, und zwischen zwei Wächtern gäbe es nichts zu wählen.
 - Zufällige Eigenschaften je Elitegegner: Der Spieler könnte sie nicht lernen, und das Vorbild wäre zu nah.
-- Alle drei neuen Arten zugleich in der Verteidigung: zu viel auf einmal, gerade in der ersten Welt.
+- Anführer zufällig aus den Arten des Raums: Zwei Drittel wären nur große Imps.
+- Hinterhalt erst in der Raummitte: Die sichtbaren Imps stürmen sofort auf den Helden zu, der Kampf bliebe am Eingang, und der Hinterhalt käme fast nie.

@@ -110,7 +110,7 @@ func _lege_welt_an() -> void:
 ## den Stand ab, beginnt der Einsatz nicht. Ein früherer Fehler bleibt stehen.
 func _bilde_heldenwerte() -> void:
 	var grund: String = HeldWerte.wende_an(werte, werte.probe_attribute if _eigene_welt else welt.held.wirksame_attribute(),
-			werte.probe_talente if _eigene_welt else welt.held.talente)
+			werte.probe_talente if _eigene_welt else welt.held.talente, null if _eigene_welt else welt.held)
 	if fehler.is_empty():
 		fehler = grund
 

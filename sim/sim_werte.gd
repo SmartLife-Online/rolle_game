@@ -382,10 +382,20 @@ const GEGENSTAND_PLAETZE: Dictionary[String, Array] = {
 }
 ## Seltenheiten mit der Zahl ihrer Boni. Zwei Boni dürfen dasselbe Attribut treffen.
 const GEGENSTAND_SELTENHEITEN: Dictionary[String, int] = {"gewoehnlich": 1, "selten": 2, "aussergewoehnlich": 3}
+## Grundwert und fester Bonus der gewöhnlichen Startgegenstände wirken auf dasselbe Attribut.
+const GEGENSTAND_ATTRIBUT: Dictionary[String, String] = {
+	"waffe": "staerke", "ruestung": "zaehigkeit", "helm": "zaehigkeit", "amulett": "macht",
+}
+const STARTBONUS: Dictionary[String, int] = {"waffe": 2, "ruestung": 1, "helm": 1, "amulett": 2}
+var gegenstand_schaden: float = 1.0 / 3.0
+var gegenstand_leben: float = 1.0 / 6.0
 ## Kleinste und größte Punktzahl eines Bonus je Güte, Güte 1 zuerst.
 const GEGENSTAND_SPANNEN: Array[Vector2i] = [
 	Vector2i(1, 2), Vector2i(1, 3), Vector2i(2, 3), Vector2i(2, 4),
 	Vector2i(3, 4), Vector2i(3, 5), Vector2i(4, 5), Vector2i(4, 6),
+	Vector2i(5, 6), Vector2i(5, 7), Vector2i(6, 7), Vector2i(6, 8),
+	Vector2i(7, 8), Vector2i(7, 9), Vector2i(8, 9), Vector2i(8, 10),
+	Vector2i(9, 10), Vector2i(9, 11), Vector2i(10, 11), Vector2i(10, 12), Vector2i(11, 12),
 ]
 
 ## Aus: Kein Gegenstand entsteht, und angelegte Ausrüstung wirkt nicht auf die Kraft.
@@ -430,6 +440,15 @@ var hoelle_reihen: int = 8
 var stockwerke: int = 21
 var stockwerke_je_tiefe: int = 7
 var stockwerk_faktor: float = 1.5
+## Maßstab des Helden im Kern. Stufen wirken aufeinander, Punkte addieren sich.
+var held_stufenzuwachs: float = 0.045
+var held_punktanteil: float = 0.02
+var held_erste_kosten: float = 4.6
+var held_kostenzuwachs: float = 0.05
+## Grenzen relativ zur mittleren Raumstärke auf Augenhöhe.
+var gefahr_mittel: float = 0.8
+var gefahr_hoch: float = 1.2
+var gefahr_sehr_hoch: float = 1.6
 ## Erz und Gefangene wachsen linear, je Stockwerk um diesen Anteil des Startwerts.
 var stockwerk_front_zuwachs: float = 0.1
 
@@ -511,12 +530,32 @@ func pruefe_stockwerke(aenderungen: Dictionary[String, Variant] = {}) -> String:
 			return "%s muss zwischen %d und 2147483647 liegen, nicht %d." % [name_wert, minimum, zahl]
 	var anzahl: int = aenderungen.get("stockwerke", stockwerke)
 	var je_tiefe: int = aenderungen.get("stockwerke_je_tiefe", stockwerke_je_tiefe)
+	if anzahl > GEGENSTAND_SPANNEN.size():
+		return "Für %d Stockwerke reichen %d Gegenstandsgüten nicht." % [anzahl, GEGENSTAND_SPANNEN.size()]
 	if anzahl > GEGENSTAND_TIEFEN * je_tiefe:
 		return "%d Stockwerke zu je %d pro Tiefe überschreiten die %d Tiefen." % [anzahl, je_tiefe, GEGENSTAND_TIEFEN]
+	for platz: String in GEGENSTAND_PLAETZE:
+		var bonus: int = STARTBONUS[platz]
+		if bonus < GEGENSTAND_SPANNEN[0].x or bonus > GEGENSTAND_SPANNEN[0].y:
+			return "Ungültiger Startbonus für %s: %d." % [platz, bonus]
 	var faktor: float = aenderungen.get("stockwerk_faktor", stockwerk_faktor)
 	var ende: float = pow(faktor, anzahl - 1)
-	if not is_finite(faktor) or faktor <= 0.0 or not is_finite(ende) or ende <= 0.0:
+	if not is_finite(faktor) or faktor <= 1.0 or not is_finite(ende) or ende <= 0.0:
 		return "Ungültiger stockwerk_faktor %s für %d Stockwerke." % [faktor, anzahl]
+	for name_wert: String in ["held_stufenzuwachs", "held_punktanteil", "held_kostenzuwachs",
+			"gegenstand_schaden", "gegenstand_leben"]:
+		var anteil: float = aenderungen.get(name_wert, get(name_wert))
+		if not is_finite(anteil) or 1.0 + anteil <= 1.0 or anteil > 1.0:
+			return "Ungültiger Anteil %s = %s (über 0 bis 1)." % [name_wert, anteil]
+	var kosten: float = aenderungen.get("held_erste_kosten", held_erste_kosten)
+	if not is_finite(kosten) or kosten < KRAFT_MIN_KOSTEN:
+		return "Ungültige held_erste_kosten %s." % kosten
+	var vorige: float = 0.0
+	for name_wert: String in ["gefahr_mittel", "gefahr_hoch", "gefahr_sehr_hoch"]:
+		var grenze: float = aenderungen.get(name_wert, get(name_wert))
+		if not is_finite(grenze) or grenze <= vorige:
+			return "%s muss größer als %s sein, nicht %s." % [name_wert, vorige, grenze]
+		vorige = grenze
 	var zuwachs: float = aenderungen.get("stockwerk_front_zuwachs", stockwerk_front_zuwachs)
 	if not is_finite(zuwachs) or zuwachs <= 0.0 or not is_finite(zuwachs * anzahl):
 		return "Ungültiger stockwerk_front_zuwachs %s." % zuwachs

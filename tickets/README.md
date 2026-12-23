@@ -7,7 +7,7 @@ Teile, etwa 4a. Phase 0 sammelt Arbeitsweise und Werkzeuge.
 Die ersten Tickets entstanden am 6. Dezember 2026 aus dem Umsetzungsplan, den Ergebnissen des Zahlenmodells, den
 Notizen zur Kampf-Probe und dem Bericht zu Technik und Assets. Sie reichen bis zur Abnahme von Teil 2a. Die Tickets
 für Teil 2b, T14 bis T19, entstanden am 8. Dezember 2026 nach der Entscheidung in T10, T20 und T21 am selben Tag
-aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T49 für den Hexer entstand am 10. Dezember 2026 auf Wunsch des Inhabers, ebenso T50 bis T52 für seine Figur, seine Animationen und den Effekt seines Zaubers. T53 entstand am 10. Dezember 2026 aus dem Urteil des Inhabers in T51. T54 bis T71 für Stufe A von Teil 4d entstanden am 11. Dezember 2026 aus dem [Plan für Teil 4d](../docs/plan-teil-4d.md). T90 bis T101 für Stufe B entstanden am 14. Dezember 2026 nach der Entscheidung in T70. T102 bis T112 für den Kern von Teil 4c entstanden am 21. Dezember 2026 aus dem [Plan für Teil 4c](../docs/plan-teil-4c.md).
+aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8. Dezember 2026 nach der Entscheidung in T19. T30 entstand am 9. Dezember 2026 auf Wunsch des Inhabers. T31 entstand am 9. Dezember 2026 aus der Entscheidung in T26. Die Tickets für Teil 4a, T32 bis T41, entstanden am 9. Dezember 2026 nach der Entscheidung in T29, T42 und T43 am 10. Dezember 2026 durch Teilung von T37. T44 und T45 für Teil 4d entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T46 bis T48 für die Räume der Hölle entstanden am 10. Dezember 2026 auf Wunsch des Inhabers. T49 für den Hexer entstand am 10. Dezember 2026 auf Wunsch des Inhabers, ebenso T50 bis T52 für seine Figur, seine Animationen und den Effekt seines Zaubers. T53 entstand am 10. Dezember 2026 aus dem Urteil des Inhabers in T51. T54 bis T71 für Stufe A von Teil 4d entstanden am 11. Dezember 2026 aus dem [Plan für Teil 4d](../docs/plan-teil-4d.md). T90 bis T101 für Stufe B entstanden am 14. Dezember 2026 nach der Entscheidung in T70. T102 bis T112 für den Kern von Teil 4c entstanden am 21. Dezember 2026 aus dem [Plan für Teil 4c](../docs/plan-teil-4c.md). T113 für die Talente entstand am 23. Dezember 2026 nach der Entscheidung des Inhabers im [Plan für Teil 4b](../docs/plan-teil-4b.md).
 
 ## Übersicht Phase 0: Arbeitsweise und Werkzeuge
 
@@ -109,6 +109,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T87](T87.md) | Entladung des Hexers mit Feuerstoß und Nachhall | 4b | P2 | done |
 | [T88](T88.md) | Brecher mit mattem Basaltpanzer und aufglühenden Fäusten | 4b | P2 | done |
 | [T89](T89.md) | Glutrisse und Flammen an den Schwingen des Glutwächters | 4b | P2 | done |
+| [T113](T113.md) | Weniger Talentpunkte und frühere Fähigkeiten | 4b | P1 | todo |
 
 ## Übersicht Phase 4c: Höllenräume
 
@@ -118,7 +119,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T48](T48.md) | Verstärkung nach Zeit in der Hölle | 4c | P1 | done |
 | [T102](T102.md) | Ein Tag je Einsatz und offener Tag am Thron | 4c | P1 | done |
 | [T103](T103.md) | Stockwerke mit Wächter und Abstieg | 4c | P1 | done |
-| [T104](T104.md) | Maßstab des Helden und Schalter für Tests | 4c | P1 | todo |
+| [T104](T104.md) | Maßstab des Helden und Schalter für Tests | 4c | P1 | done |
 | [T105](T105.md) | Verteidigung und Strategie-Teil im Maßstab | 4c | P1 | todo |
 | [T106](T106.md) | Sicht auf die Nachbarräume und Ritual im Maßstab | 4c | P1 | todo |
 | [T107](T107.md) | Bleibender Zustand der Räume | 4c | P1 | todo |
@@ -213,10 +214,11 @@ T90 ──► T95                       T92 + T95 ──► T97
 T91 ──► T96                       T93 + T95 ──► T98
 T94 ──► T99                       T95 + T96 + T97 + T98 + T99 ──► T100 ──► T101
 
-T102 ──► T103 ──► T104 ──┬──► T105
+T102 ──► T103 ──► T104 ──┬──► T113
+                         ├──► T105
                          └──► T106 ──► T107 ──► T108 ──► T109
 
-T105 + T107 ──► T110              T109 + T110 ──► T111 ──► T112
+T105 + T107 ──► T110              T109 + T110 + T113 ──► T111 ──► T112
 
 T03
 T13
@@ -235,7 +237,7 @@ T46 folgt auf T44, weil die Schilder seither die Währung nennen. T47 und T48 fo
 T49 folgt auf T48, weil Hexer auch in den Räumen der Hölle stehen und mit der Verstärkung kommen. T51 folgt auf T50, weil Clips an der Figur gemessen werden. T52 hängt nur an T49 und kann neben T50 laufen. T53 hängt ebenfalls nur an T49.
 In Stufe A von Teil 4d laufen T54 bis T61 nacheinander. T62 kann ab T55 parallel laufen. T63 wartet auf den Messpunkt in T58, weil eine einfachere Front die Befehle ändern würde. T64 und T65 bauen auf der Karte auf. T69 prüft die Bilder mit den Siedlungen aus T66 und dem Offizier aus T68. T70 beurteilt den gesamten Kern. Erst danach eicht T71 die Zielwerte. Die Tickets für Stufe B folgen der Entscheidung in T70.
 In Stufe B folgen T90 bis T94 auf T71 und messen jeweils am Vorgänger. Die Beschwörung ist entschieden ([Frage 3](../docs/plan-teil-4d.md#offene-fragen)). Für die Legende gilt der zweitägige Schutz nach Frage 4. T95 bis T99 bringen jeweils ein fertiges Modellpaket ins Spiel. T97 und T98 brauchen dazu die Siedlungen der Kirche aus T95. T100 prüft die Bilder aller neuen Marken, T101 nimmt Teil 4d ab.
-Im Kern von Teil 4c laufen T102 bis T104 nacheinander, denn der Tagesablauf, die Stockwerke und der Maßstab des Helden tragen alles Weitere. T105 und T106 bauen auf dem Maßstab auf und können nebeneinander laufen. T107 bis T109 folgen auf T106 nacheinander. T110 stellt die Front ein, wenn Verteidigung und Gefangene im neuen Maßstab stehen. Der Inhaber spielt erst in T111, deshalb zählt die Reihenfolge davor nur für die Arbeit. T112 rechnet mit den Messwerten aus T111. Die Tickets für die Schritte nach dem Kern folgen der Entscheidung in T111.
+Im Kern von Teil 4c laufen T102 bis T104 nacheinander, denn der Tagesablauf, die Stockwerke und der Maßstab des Helden tragen alles Weitere. T113 stellt danach die Talente um. Es ändert dieselben Dateien wie T105 und läuft deshalb am besten davor. T105 und T106 bauen auf dem Maßstab auf und können nebeneinander laufen. T107 bis T109 folgen auf T106 nacheinander. T110 stellt die Front ein, wenn Verteidigung und Gefangene im neuen Maßstab stehen. Der Inhaber spielt erst in T111, deshalb zählt die Reihenfolge davor nur für die Arbeit. T112 rechnet mit den Messwerten aus T111. Die Tickets für die Schritte nach dem Kern folgen der Entscheidung in T111, nur das Verhalten des Beschwörers in der Kampf-Probe darf ab T110 beginnen ([Plan für Teil 4b](../docs/plan-teil-4b.md#reihenfolge)).
 
 ## Prüfungen für Stufe A von Teil 4d
 
@@ -260,7 +262,7 @@ Für T90 bis T94 gelten die Prüfungen für Stufe A mit den folgenden Änderunge
 
 ## Prüfungen für den Kern von Teil 4c
 
-Gelten für T102 bis T110 (Plan 4c, Reihenfolge).
+Gelten für T102 bis T110 (Plan 4c, Reihenfolge) und für T113.
 
 - **Schalter** – Die Regeln des Kerns stehen hinter einem Wert in `sim/sim_werte.gd`. Er trennt nur die Regeln in `sim/`. Das Spiel schaltet ihn immer ein: `spiel/` bekommt die neuen Regeln ohne Verzweigung, und seine Tests werden umgestellt statt verdoppelt. Eine Funktion in `SimWerte` liefert die Werte des Spiels mit Schalter, Spiel, Werkzeuge und Spieltests nutzen nur sie (T102). `sim/lauf.gd` und die bestehenden Fälle in `tests/test_sim.gd` laufen ohne ihn. Neue Fälle für Regeln des Kerns in `sim/` kommen in dieselbe Testdatei und nutzen die Werte des Spiels. Die alten Regeln bekommen nichts Neues. Jedes Ticket nennt unter „Umsetzungshinweise“, was es hinter den Schalter stellt.
 - **Lauf mit Schalter** – Das Zahlenmodell bildet die Hölle des Kerns noch nicht nach (Plan 4c, Balance und Zahlenmodell). `sim/lauf.gd` schaltet den Schalter über `--setze` ein und läuft dann nur ohne Helden, mit `--strategien untaetig` (T102, T110).
