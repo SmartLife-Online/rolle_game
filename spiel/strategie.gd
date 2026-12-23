@@ -18,7 +18,7 @@ extends PanelContainer
 ## Ohne gesetzte Welt beginnt eine neue. Im Spiel bettet spiel.gd den Bildschirm ein.
 
 ## Der Spieler hat einen Einsatz aus Welt.optionen_held() gewählt. Die Welt ist noch unverändert.
-signal einsatz_gewaehlt(option: Option)
+signal einsatz_gewaehlt(option: Option, durch_pforte: bool)
 ## Das Bild zeigt einen neuen Stand der Welt, etwa nach einer Handlung oder einem beendeten Tag.
 signal aktualisiert
 
@@ -150,10 +150,9 @@ func aktualisiere() -> void:
 	for option in welt.optionen_held():
 		# Warten ist „Tag beenden“.
 		if option.art != "warten":
-			var einsatz: Button = _knopf(_einsaetze, "%s%d" % [option.art, option.ziel],
-					_einsatz_text(option), waehle_einsatz.bind(option))
-			einsatz.add_theme_font_size_override("font_size", 18)
-			einsatz.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_einsatzknopf(option, false)
+			if option.art == "energie" and welt.hoelle.pforte != Vector3i.ZERO:
+				_einsatzknopf(option, true)
 	_heldenbogen.aktualisiere()
 	aktualisiert.emit()
 
@@ -408,12 +407,15 @@ func beende_tag() -> void:
 
 
 ## Meldet die Wahl nach außen. Gespielt wird der Einsatz dort, die Welt bleibt bis dahin unverändert.
-func waehle_einsatz(option: Option) -> void:
+func waehle_einsatz(option: Option, durch_pforte: bool = false) -> void:
+	if durch_pforte and (option.art != "energie" or welt.hoelle.pforte == Vector3i.ZERO):
+		melde("Für diesen Einsatz steht keine Pforte zur Verfügung.")
+		return
 	if einsatz_gewaehlt.get_connections().is_empty():
-		melde("An diesen Bildschirm ist kein Einsatz angebunden, „%s“ lässt sich hier nicht spielen." % _einsatz_text(option))
+		melde("An diesen Bildschirm ist kein Einsatz angebunden, „%s“ lässt sich hier nicht spielen." % _einsatz_text(option, durch_pforte))
 		return
 	melde("")
-	einsatz_gewaehlt.emit(option)
+	einsatz_gewaehlt.emit(option, durch_pforte)
 
 
 ## Zeigt die Meldung der Welt, leer nach einer Handlung, die galt, und danach den neuen Stand.
@@ -890,13 +892,22 @@ func _art_name(art: String) -> String:
 	return ARTEN_NAMEN.get(art, art)
 
 
-func _einsatz_text(option: Option) -> String:
+func _einsatzknopf(option: Option, durch_pforte: bool) -> void:
+	var knoten: String = "Pforte" if durch_pforte else "%s%d" % [option.art, option.ziel]
+	var einsatz: Button = _knopf(_einsaetze, knoten, _einsatz_text(option, durch_pforte),
+			waehle_einsatz.bind(option, durch_pforte))
+	einsatz.add_theme_font_size_override("font_size", 18)
+	einsatz.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _einsatz_text(option: Option, durch_pforte: bool) -> String:
 	match option.art:
 		"verteidigen":
 			return "Abschnitt %d verteidigen (Durchbruch, Gefahr %s, bis %s Energie)" % [
 					option.ziel + 1, welt.held.gefahr(welt.hoelle.tiefstes_stockwerk), _zahl(welt.verteidigungsenergie())]
 		"energie":
-			return "Energie und Erz gewinnen (Hölle, Stockwerk %d)" % welt.hoelle.stockwerk
+			var einstieg: String = "Pforte in Reihe %d" % (welt.hoelle.pforte.y + 1) if durch_pforte else "Eingang"
+			return "Hölle, Stockwerk %d, %s" % [welt.hoelle.stockwerk, einstieg]
 	return str(option)
 
 

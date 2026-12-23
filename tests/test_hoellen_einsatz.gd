@@ -651,6 +651,10 @@ func _teste_bleibende_raeume() -> void:
 			pruefe(h.phase == HoellenEinsatz.Phase.FREI and h.gegner.is_empty() and h.beute() == 0.0
 					and h.funde.is_empty() and h.gruppen == 0 and h.geraeumt == 0, "Freier Weg durch %s ohne erneute Beute" % h.platz)
 		pruefe(h.platz == Vector2i(7, 2), "Drei leere Räume zu Fuß durchquert")
+		await _gehe_durch(h, VORN)
+		h._schliesse_ab("erfolg")
+		pruefe(h.fehler.is_empty() and weiter.hoelle.pforte == Vector3i(7, 1, 1),
+				"Eine Rückkehr aus einem früher geräumten Raum ersetzt die Pforte")
 	var sim := SimWerte.fuer_spiel()
 	sim.gefangene_start = 1250
 	welt = Welt.new(sim, 3, "mittel", Welt.OHNE_BOT, 0)
@@ -1092,6 +1096,7 @@ func _teste_legende_befreien() -> void:
 	welt.hoelle.stockwerk = ziel.z
 	welt.hoelle.tiefstes_stockwerk = ziel.z
 	welt.hoelle.waechter_bis = ziel.z - 1
+	welt.hoelle.pforte = Vector3i.ZERO
 	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
 	einsatz.platz = Vector2i(ziel.x, ziel.y)
 	einsatz._uebernimm_masse()
@@ -1778,8 +1783,18 @@ func _teste_spaeteren_abstieg() -> void:
 	await _gehe_durch(h, HINTEN)
 	pruefe(h.phase == HoellenEinsatz.Phase.FREI and h.gegner.is_empty() and h.funde.is_empty()
 			and h.beute() == 0.0 and h.geraeumt == 0 and _tore_offen(h, true), "Der leere Wächterraum gibt nichts erneut")
+	h.sichere_abstieg = func(_option: Option) -> bool: return false
 	await _gehe_durch(h, HINTEN)
-	pruefe(welt.hoelle.stockwerk == 2 and welt.held.rucksack.size() == 1, "Am Folgetag geht es ohne Kampf hinab")
+	pruefe(welt.hoelle.pforte == h._ort() and welt.hoelle.stockwerk == 1, "Bei einem Speicherfehler bleibt die Pforte am Wächter")
+	h.sichere_abstieg = Callable()
+	await _gehe_durch(h, HINTEN)
+	pruefe(welt.hoelle.stockwerk == 2 and welt.held.rucksack.size() == 1 and welt.hoelle.pforte == Vector3i.ZERO,
+			"Am Folgetag geht es ohne Kampf hinab und die Pforte schließt sich")
+	h.held.position = Vector3.ZERO
+	await _klick("rueckkehr")
+	await _raeume(h, HoellenEinsatz.Phase.RITUAL, 6.0)
+	pruefe(h.fehler.is_empty() and welt.tag_offen and welt.hoelle.pforte == Vector3i.ZERO,
+			"Das Ritual im Eingang des neuen Stockwerks setzt keine Pforte")
 
 
 func _teste_heilung_auf_augenhoehe() -> void:
@@ -1885,6 +1900,9 @@ func _waende_aus_grundformen(einsatz: HoellenEinsatz) -> bool:
 func _teste_ungueltiger_auftrag() -> void:
 	var welt: Welt = _neue_welt()
 	var option: Option = _energie(welt)
+	var ohne: HoellenEinsatz = await _neuer_einsatz(welt, option, _werte(), func(h: HoellenEinsatz) -> void: h.durch_pforte = true)
+	pruefe(ohne.fehler.contains("keine Pforte") and ohne.phase == HoellenEinsatz.Phase.ENDE and not welt.tag_offen,
+			"Kein stiller Einstieg am Eingang bei fehlender Pforte")
 	welt.held.regeneration = 2
 	_meldungen.leere()
 	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, option, _werte())

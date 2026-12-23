@@ -34,6 +34,8 @@ const SELTENHEIT_TEXTE: Dictionary[String, String] = {
 }
 
 var karte: Raumkarte
+## Gilt nur für den ersten Einstieg. Ein Abstieg führt immer zum Eingang.
+var durch_pforte: bool = false
 ## Nur das eingebettete Spiel hat einen Spielstand.
 var sichere_abstieg: Callable
 var _fortschritt: Hoelle
@@ -117,7 +119,7 @@ func _ready() -> void:
 		option = Option.new("energie", -1, Welt.OHNE_BOT_TIEFE)
 	fehler = _pruefe_auftrag()
 	if fehler.is_empty():
-		_betrete_stockwerk()
+		_betrete_stockwerk(durch_pforte)
 	super()
 	_baue_haltekreis(werte.ritual_radius)
 	beutezug = Beutezug.new(self)
@@ -179,6 +181,8 @@ func _pruefe_auftrag() -> String:
 	grund = welt.hoelle.pruefe(welt.werte)
 	if not grund.is_empty():
 		return grund
+	if durch_pforte and welt.hoelle.pforte == Vector3i.ZERO:
+		return "In Stockwerk %d steht keine Pforte." % welt.hoelle.stockwerk
 	for name_wert: String in ["hoelle_grundstaerke", "hoelle_faktor_min", "hoelle_faktor_wichtig", "hoelle_faktor_max"]:
 		var wert: float = werte.get(name_wert)
 		if not is_finite(wert) or wert <= 0.0:
@@ -274,18 +278,20 @@ func _spielablauf(delta: float) -> void:
 			_ritual(delta)
 
 
-func _betrete_stockwerk() -> void:
+func _betrete_stockwerk(an_pforte: bool = false) -> void:
 	if _fortschritt == null:
 		_fortschritt = welt.hoelle.kopie()
 	else:
 		_fortschritt.stockwerk = welt.hoelle.stockwerk
 		_fortschritt.tiefstes_stockwerk = welt.hoelle.tiefstes_stockwerk
 		_fortschritt.tiefste_reihe = 0
+		_fortschritt.pforte = welt.hoelle.pforte
 		_fortschritt.wartende = welt.hoelle.wartende
 	gefangene_zu_beginn = welt.befreibare()
 	var nummer: int = _fortschritt.stockwerk
 	karte = Raumkarte.new(werte, welt.werte, nummer, welt.seed_wert, _fortschritt)
-	platz = karte.start
+	var pforte: Vector3i = _fortschritt.pforte
+	platz = Vector2i(pforte.x, pforte.y) if an_pforte else karte.start
 	_stockwerk_seit = _spielzeit
 	_planvorrat = null
 	_uebernimm_masse()
@@ -835,6 +841,8 @@ func _schliesse_ab(art: String) -> void:
 	phase = Phase.ENDE
 	_beende_halten()
 	ausgang = Welt.Ausgang.new(art, energie, erz, funde, befreite, offiziere, legende)
+	if art == "erfolg" and platz != karte.start:
+		_fortschritt.pforte = _ort()
 	ausgang.hoelle = _fortschritt
 	ausgang.gruppen = _gruppen
 	ausgang.offiziersraeume = _offiziersraeume

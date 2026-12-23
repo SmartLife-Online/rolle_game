@@ -112,6 +112,7 @@ func _lauf() -> void:
 	_teste_kern_verteidigung()
 	_teste_kern_laden()
 	_teste_stockwerke()
+	_teste_pforte()
 	_teste_kern_abbruch()
 	_teste_kern_tod_in_der_hoelle()
 	_teste_freier_vorrat()
@@ -5617,6 +5618,54 @@ func _teste_stockwerke() -> void:
 		var werte := SimWerte.fuer_spiel()
 		var grund: String = werte.setze(feld + "=0")
 		pruefe(grund.contains(feld) and grund.contains("0") and werte.get(feld) > 0, "Ungültiger Wert abgelehnt: " + feld)
+
+
+func _teste_pforte() -> void:
+	var welt: Welt = _kernwelt()
+	var pfad: String = _spielstand_pfad("pforte")
+	var option := Option.new("energie", -1, 1)
+	var ort := Vector3i(6, 4, 1)
+	var erfolg := Welt.Ausgang.new("erfolg")
+	erfolg.hoelle = welt.hoelle.kopie()
+	erfolg.hoelle.tiefste_reihe = ort.y
+	erfolg.hoelle.raeume[ort] = Hoelle.Zustand.GERAEUMT
+	erfolg.hoelle.pforte = ort
+	pruefe(welt.fuehre_aus(option, erfolg).is_empty() and welt.hoelle.pforte == ort, "Pforte nach Erfolg")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	if geladen != null:
+		for weiter: Welt in [welt, geladen]:
+			weiter.beende_tag()
+			var tod := Welt.Ausgang.new("tod")
+			tod.hoelle = weiter.hoelle.kopie()
+			tod.hoelle.pforte = Vector3i.ZERO
+			pruefe(weiter.fuehre_aus(option, tod).contains("Pforte") and not weiter.tag_offen, "Tod darf die Pforte nicht schließen")
+			tod.hoelle.pforte = ort
+			pruefe(weiter.fuehre_aus(option, tod).is_empty() and weiter.hoelle.pforte == ort, "Die Pforte übersteht den Tod")
+	pruefe(geladen != null and _abdruck(geladen) == _abdruck(welt), "Mit Pforte läuft die geladene Welt wie die durchgehende")
+	welt.hoelle.raeume[Vector3i(6, 0, 1)] = Hoelle.Zustand.GERAEUMT
+	welt.hoelle.raeume[Vector3i(5, 4, 1)] = Hoelle.Zustand.GESEHEN
+	for falsch: Vector3i in [Vector3i(12, 4, 1), Vector3i(6, 8, 1), Vector3i(6, 4, 2), Vector3i(6, 0, 1), Vector3i(5, 4, 1)]:
+		welt.hoelle.pforte = falsch
+		var ok: bool = Spielstand.speichere(welt, pfad).is_empty()
+		var abgelehnt: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+		pruefe(ok and abgelehnt.welt == null and abgelehnt.fehler.contains("Pforte") and abgelehnt.fehler.contains(str(falsch)),
+				"Ungültige Pforte %s beim Laden abgelehnt" % falsch)
+	_entferne(pfad)
+	# Im letzten Stockwerk genau den Raum schützen, den der Gefallene sonst bekäme.
+	for herkunft: int in [0, 1]:
+		var h := Hoelle.new()
+		h.stockwerk = welt.werte.stockwerke
+		h.tiefstes_stockwerk = h.stockwerk
+		var probe: Hoelle = h.kopie()
+		var zustand: int = welt.rng.state
+		probe.fessle(welt.werte, welt.seed_wert, welt.rng, herkunft)
+		h.pforte = probe.legendenraum if herkunft == 0 else probe.offiziersorte[herkunft]
+		h.raeume[h.pforte] = Hoelle.Zustand.GERAEUMT
+		welt.rng.state = zustand
+		h.fessle(welt.werte, welt.seed_wert, welt.rng, herkunft)
+		var ziel: Vector3i = h.legendenraum if herkunft == 0 else h.offiziersorte[herkunft]
+		pruefe(ziel != h.pforte and h.raeume[h.pforte] == Hoelle.Zustand.GERAEUMT,
+				"Gefallene lassen die Pforte auch im letzten Stockwerk frei")
 
 
 ## Ein Einsatz, in dem das Spiel endet, zählt genau einmal als Tod ohne Beute. Ungültige

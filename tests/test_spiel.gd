@@ -28,6 +28,7 @@ func _lauf() -> void:
 	await _teste_heldenbogen_im_spielstand()
 	await _teste_neustart_nach_tod_auf_dem_ergebnis()
 	await _teste_neustart_im_einsatz()
+	await _teste_pforte()
 	await _teste_abstieg()
 	await _teste_zeitsicherung_im_einsatz()
 	await _teste_messpausen()
@@ -163,14 +164,58 @@ func _durch_tor(h: HoellenEinsatz, seite: int) -> void:
 	await warte(0.1)
 
 
+func _teste_pforte() -> void:
+	var spiel: Spiel = await _neues_spiel(_neue_welt(), _kampf_werte)
+	_druecke(spiel, ENERGIE)
+	var h := spiel.einsatz as HoellenEinsatz
+	for seite: int in [KampfProbe.Seite.RECHTS, KampfProbe.Seite.HINTEN, KampfProbe.Seite.HINTEN,
+			KampfProbe.Seite.HINTEN, KampfProbe.Seite.HINTEN]:
+		await _durch_tor(h, seite)
+		await _besiege_bis(h, func() -> bool: return h.phase == HoellenEinsatz.Phase.FREI, 3.0)
+	await _spiele(spiel, "erfolg")
+	var ort := Vector3i(7, 4, 1)
+	pruefe(spiel.welt.hoelle.pforte == ort and spiel.welt.tag_offen, "Das Ritual in Reihe 5 setzt die Pforte")
+	spiel = await _neues_spiel(null, _kampf_werte)
+	_druecke(spiel, "TagBeenden")
+	var eingang := spiel.schirm.find_child(ENERGIE, true, false) as Button
+	var pforte := spiel.schirm.find_child("Pforte", true, false) as Button
+	pruefe(eingang != null and eingang.text == "Hölle, Stockwerk 1, Eingang"
+			and pforte != null and pforte.text == "Hölle, Stockwerk 1, Pforte in Reihe 5",
+			"Nach dem Laden stehen am nächsten Tag beide Einstiege zur Wahl")
+	if pforte == null:
+		return
+	pforte.pressed.emit()
+	h = spiel.einsatz as HoellenEinsatz
+	pruefe(h != null and h._ort() == ort and h.phase == HoellenEinsatz.Phase.FREI and h.gegner.is_empty()
+			and h.geraeumt == 0 and h.beute() == 0.0, "Die Pforte führt in den freien Ritualraum ohne neue Beute")
+	await _durch_tor(h, KampfProbe.Seite.HINTEN)
+	await _spiele(spiel, "tod")
+	await _klick("weiter")
+	_druecke(spiel, "TagBeenden")
+	pruefe(spiel.welt.held.tode == 1 and spiel.welt.hoelle.pforte == ort and _sichtbar(spiel, "Pforte"),
+			"Der Tod im nächsten Raum lässt die Pforte stehen")
+	_druecke(spiel, ENERGIE)
+	h = spiel.einsatz as HoellenEinsatz
+	pruefe(h.platz == h.karte.start, "Auch mit Pforte ist der Eingang wählbar")
+	h.held.position = Vector3.ZERO
+	await _klick("rueckkehr")
+	await _besiege_bis(h, func() -> bool: return h.ausgang != null, 5.0)
+	pruefe(h.ausgang != null and h.ausgang.art == "erfolg" and spiel.welt.hoelle.pforte == ort,
+			"Das Ritual im Eingang lässt die Pforte stehen")
+
+
 func _teste_abstieg() -> void:
 	var welt: Welt = _neue_welt()
+	welt.hoelle.pforte = Vector3i(6, 4, 1)
+	welt.hoelle.tiefste_reihe = 4
+	welt.hoelle.raeume[welt.hoelle.pforte] = Hoelle.Zustand.GERAEUMT
+	var vorher: Dictionary = welt.hoelle.raeume.duplicate()
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	var energie: float = welt.held.energie
-	_druecke(spiel, ENERGIE)
+	_druecke(spiel, "Pforte")
 	await warte(0.05)
 	var h := spiel.einsatz as HoellenEinsatz
-	var weg: int = h.karte.abstieg.y + absi(h.karte.abstieg.x - h.platz.x)
+	var weg: int = h.karte.abstieg.y - h.platz.y + absi(h.karte.abstieg.x - h.platz.x)
 	for i in weg:
 		var richtung: int = KampfProbe.Seite.HINTEN
 		if h.platz.y == h.karte.abstieg.y:
@@ -179,13 +224,15 @@ func _teste_abstieg() -> void:
 		await _besiege_bis(h, func() -> bool: return h.phase == HoellenEinsatz.Phase.FREI, 3.0)
 	var abbruch: Spielstand.Geladen = Spielstand.lade(_pfad, welt.werte)
 	pruefe(h.geraeumt == weg and h.energie > 0.0 and h.funde.size() >= 1 and welt.hoelle.waechter_bis == 0
-			and abbruch.welt != null and abbruch.welt.hoelle.waechter_bis == 0, "Ohne Abstieg geht der Sieg beim Abbruch verloren")
+			and abbruch.welt != null and abbruch.welt.hoelle.waechter_bis == 0 and abbruch.welt.hoelle.pforte == welt.hoelle.pforte,
+			"Ohne Abstieg geht beim Abbruch nur der Sieg verloren, die Pforte bleibt")
 	await _durch_tor(h, KampfProbe.Seite.HINTEN)
 	abbruch = Spielstand.lade(_pfad, welt.werte)
 	pruefe(abbruch.welt != null and abbruch.abgebrochen != null and abbruch.abgebrochen.tiefe == 1
 			and abbruch.welt.hoelle.stockwerk == 2 and abbruch.welt.hoelle.waechter_bis == 1
-			and abbruch.welt.hoelle.raeume.is_empty() and abbruch.welt.hoelle.gruppen.is_empty(),
-			"Direkt nach dem Abstieg enthält die Datei Stockwerk, Sieg und laufenden Einsatz")
+			and abbruch.welt.hoelle.pforte == Vector3i.ZERO and h.platz == h.karte.start
+			and abbruch.welt.hoelle.raeume == vorher and abbruch.welt.hoelle.gruppen.is_empty(),
+			"Direkt beim Abstieg sind Stockwerk, Sieg und laufender Einsatz ohne Pforte gespeichert")
 	spiel = await _neues_spiel(null, _kampf_werte)
 	for i in 2:
 		var neu: Welt = spiel.welt
@@ -193,6 +240,11 @@ func _teste_abstieg() -> void:
 				and neu.held.energie == energie and neu.erz == 0.0 and neu.held.rucksack.is_empty()
 				and neu.statistik["energie"] == 1, "Neustart %d nach Abstieg: genau ein Tod ohne Beute, Tag offen" % (i + 1))
 		spiel = await _neues_spiel(null, _kampf_werte)
+	_druecke(spiel, "TagBeenden")
+	pruefe(spiel.schirm.find_child("Pforte", true, false) == null, "Nach Neustart und Abstieg fehlt der Pfortenknopf")
+	_druecke(spiel, ENERGIE)
+	h = spiel.einsatz as HoellenEinsatz
+	pruefe(h.karte.stockwerk == 2 and h.platz == h.karte.start, "Neuer Einsatz am Eingang von Stockwerk 2")
 
 
 ## Führt den laufenden Einsatz zum festen Ausgang. Bei „erfolg“ räumt der Held in

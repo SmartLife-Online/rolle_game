@@ -300,6 +300,7 @@ func steige_ab(option: Option, stand: Hoelle) -> String:
 	if stand.waechter_bis != stand.stockwerk or stand.stockwerk >= werte.stockwerke:
 		return "Kein offener Abstieg in Stockwerk %d." % stand.stockwerk
 	hoelle = zwischenstand.hoelle
+	hoelle.pforte = Vector3i.ZERO
 	hoelle.wartende = 0.0
 	hoelle.stockwerk += 1
 	hoelle.tiefstes_stockwerk = hoelle.stockwerk
@@ -1252,6 +1253,8 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 			return grund
 		if stand.stockwerk != hoelle.stockwerk or stand.tiefste_reihe < hoelle.tiefste_reihe or stand.waechter_bis < hoelle.waechter_bis:
 			return "Der Fortschritt passt nicht zu Stockwerk %d." % hoelle.stockwerk
+		if stand.pforte != hoelle.pforte and (gespielt.art != "erfolg" or stand.pforte == Vector3i.ZERO):
+			return "Unzulässige Änderung der Pforte von %s auf %s bei %s." % [hoelle.pforte, stand.pforte, gespielt.art]
 	if not (_ist_menge(gespielt.energie) and _ist_menge(gespielt.erz)):
 		return "Die Beute eines Ausgangs sind Mengen ab 0, nicht %s Energie und %s Erz." % [gespielt.energie, gespielt.erz]
 	if option.art == "verteidigen" and gespielt.erz > 0.0:

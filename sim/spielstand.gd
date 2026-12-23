@@ -16,9 +16,9 @@ extends RefCounted
 ## der Einsatz als Tod ohne getragene Beute gemeldet. Die Welt verarbeitet ihn
 ## nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 25
+const VERSION: int = 26
 const FELDER_HOELLE: Array[String] = ["stockwerk", "tiefstes_stockwerk", "tiefste_reihe", "waechter_bis", "raeume",
-		"gruppen", "wartende", "offiziersorte", "legendenraum"]
+		"gruppen", "wartende", "offiziersorte", "legendenraum", "pforte"]
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
 ## Der Spielstand des Spiels, außerhalb des Repos.
 const PFAD: String = "user://welt.spielstand"

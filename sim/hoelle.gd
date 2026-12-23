@@ -6,6 +6,8 @@ enum Zustand { GESEHEN, BETRETEN, GERAEUMT, NEU_BEWACHT }
 
 ## x und y sind der Platz, z ist das Stockwerk. Unbekannte Räume fehlen.
 var raeume: Dictionary[Vector3i, int] = {}
+## Raum der letzten gelungenen Rückkehr außerhalb des Eingangs, ZERO ohne Pforte.
+var pforte: Vector3i
 var gruppen: Dictionary[Vector3i, int] = {}
 var wartende: float = 0.0
 ## Erst nach der ersten Befreiung weicht der Ort vom Seed ab. Schlüssel ist
@@ -23,6 +25,7 @@ var waechter_bis: int = 0
 func kopie() -> Hoelle:
 	var stand := Hoelle.new()
 	stand.raeume = raeume.duplicate()
+	stand.pforte = pforte
 	stand.gruppen = gruppen.duplicate()
 	stand.wartende = wartende
 	stand.offiziersorte = offiziersorte.duplicate()
@@ -42,6 +45,9 @@ func pruefe(werte: SimWerte) -> String:
 	if waechter_bis < stockwerk - 1 or waechter_bis > stockwerk or waechter_bis >= werte.stockwerke \
 			or (waechter_bis == stockwerk and tiefste_reihe != werte.hoelle_reihen - 1):
 		return "Ungültiger Wächterstand %d in Stockwerk %d, Reihe %d." % [waechter_bis, stockwerk, tiefste_reihe]
+	if pforte != Vector3i.ZERO and (pforte.z != stockwerk or not enthaelt(werte, pforte)
+			or Vector2i(pforte.x, pforte.y) == eingang(werte) or raeume.get(pforte, -1) != Zustand.GERAEUMT):
+		return "Ungültige Pforte %s in Stockwerk %d. Sie braucht einen geräumten Raum außerhalb des Eingangs." % [pforte, stockwerk]
 	for ort: Vector3i in raeume:
 		if not enthaelt(werte, ort) or ort.z > tiefstes_stockwerk or not Zustand.values().has(raeume[ort]):
 			return "Ungültiger Raum %s mit Zustand %d." % [ort, raeume[ort]]
@@ -145,6 +151,9 @@ func fessle(werte: SimWerte, welt_seed: int, rng: RandomNumberGenerator, herkunf
 	var belegt: Array[Vector3i] = []
 	if herkunft > 0:
 		belegt = offiziere_in(werte, welt_seed, nummer).keys()
+	# Im letzten Stockwerk können Gefallene wieder im Stockwerk des Helden landen.
+	if pforte.z == nummer:
+		belegt.append(pforte)
 	var ort: Vector3i = _seitenraum(werte, welt_seed, nummer, rng, belegt)
 	if herkunft > 0:
 		offiziersorte[herkunft] = ort

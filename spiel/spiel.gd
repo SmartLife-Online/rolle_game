@@ -224,7 +224,7 @@ func _schreibe_weltbericht() -> void:
 
 ## Der Spieler hat im Strategie-Teil einen Einsatz gewählt. Beginnt er nicht,
 ## bleibt die Basis im Bild und nennt den Grund.
-func _starte_einsatz(option: Option) -> void:
+func _starte_einsatz(option: Option, durch_pforte: bool) -> void:
 	if einsatz != null:
 		push_error("Der Einsatz %s beginnt nicht: Es läuft schon ein Einsatz." % option)
 		return
@@ -238,6 +238,7 @@ func _starte_einsatz(option: Option) -> void:
 	neuer.option = option
 	if neuer is HoellenEinsatz:
 		(neuer as HoellenEinsatz).sichere_abstieg = _speichere
+		(neuer as HoellenEinsatz).durch_pforte = durch_pforte
 	if neue_kampf_werte.is_valid():
 		neuer.werte = neue_kampf_werte.call()
 	neuer.beendet.connect(_einsatz_beendet)
