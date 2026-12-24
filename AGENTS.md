@@ -68,9 +68,10 @@ Dieses Repo enthält Konzept, Umsetzungsplan und Godot-Code des Spiels. Es ist �
 | Simulation kurz | `godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile mittel --stufen 0` | wenige Sekunden |
 | Simulation voll | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000` | etwa 2 Minuten |
 | Wirkung der bremsenden Regeln | `godot --headless --path . --script res://sim/lauf.gd -- --welten 1000 --vergleich` | knapp 1 Minute |
+| Überschlagsrechnung für Teil 4c aus den Spielzeiten einer gespielten Welt und den beiden Wegen ihrer Kopie (T112) | `godot --headless --path . --script res://werkzeuge/ueberschlag.gd -- welt.csv bleiben.csv absteigen.csv` | etwa 7 Sekunden |
 | Bild über Higgsfield erzeugen, kostet Guthaben (README) | `python werkzeuge/bild.py "Auftragstext" --ordner umgebungen --name name` | etwa 1 Minute je Bild |
 
-Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript während des Tests mit einem Laufzeitfehler (`SCRIPT ERROR`) abbricht. `sim/lauf.gd` endet mit Code 2 bei falschen Argumenten und mit 1, wenn die CSV nicht geschrieben werden kann. Alle Schalter der Simulation stehen am Anfang von `sim/lauf.gd`. `werkzeuge/figuren_einrichten.gd` endet mit Code 1, sobald eine Datei einen Fehler meldet, also auch in einem Klon ohne Assets, und mit 2 bei einem unbekannten Schalter.
+Tests enden mit Exit-Code 1, sobald eine Prüfung fehlschlägt oder ein Skript während des Tests mit einem Laufzeitfehler (`SCRIPT ERROR`) abbricht. `sim/lauf.gd` endet mit Code 2 bei falschen Argumenten und mit 1, wenn die CSV nicht geschrieben werden kann. Alle Schalter der Simulation stehen am Anfang von `sim/lauf.gd`. `werkzeuge/figuren_einrichten.gd` endet mit Code 1, sobald eine Datei einen Fehler meldet, also auch in einem Klon ohne Assets, und mit 2 bei einem unbekannten Schalter. `werkzeuge/ueberschlag.gd` endet mit Code 1, wenn eine CSV, eine Spalte oder ein nötiger Messwert fehlt oder ein Wert ungültig ist, und mit 2 bei falschen Argumenten.
 
 ## Zahlenmodell
 
