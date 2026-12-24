@@ -123,6 +123,36 @@ func raum(platz: Vector2i) -> Raum:
 	return _raeume[platz]
 
 
+func ist_pforte(platz: Vector2i) -> bool:
+	return _stand.pforte == Vector3i(platz.x, platz.y, stockwerk)
+
+
+func bekannt(platz: Vector2i) -> bool:
+	return platz == start or _stand.raeume.has(Vector3i(platz.x, platz.y, stockwerk)) \
+			or (platz == abstieg and _stand.waechter_bis >= stockwerk)
+
+
+## Karte und Zählung beim Abstieg nutzen dieselbe Sicht, ohne Gruppen zuzuteilen.
+func sichtbare_funde(platz: Vector2i, vorrat: bool, kurz: bool = false) -> PackedStringArray:
+	var funde: PackedStringArray = []
+	if not bekannt(platz):
+		return funde
+	var r: Raum = raum(platz)
+	if r.geraeumt:
+		return funde
+	if r.erz > 0.0:
+		funde.append("E" if kurz else "Erz")
+	if r.gefangene > 0 or (r.gefangenen_fund and vorrat):
+		funde.append("G" if kurz else ("viele Gefangene" if r.viele_gefangene else "wenige Gefangene"))
+	if r.offizier:
+		funde.append("O" if kurz else "Offizier")
+	if not r.legende.is_empty():
+		funde.append("A" if kurz else r.legende)
+	if not r.gegenstand.is_empty():
+		funde.append("F" if kurz else HoellenEinsatz.gegenstand_text(r.gegenstand).replace(", ", "\n"))
+	return funde
+
+
 func _wuerfle(platz: Vector2i) -> Raum:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_wert, platz.x, platz.y])

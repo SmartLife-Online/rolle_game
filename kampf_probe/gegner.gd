@@ -874,7 +874,7 @@ func _zaubern_fortsetzen(richtung: Vector3, abstand: float, held: Held) -> void:
 	probe.zeige_strahl(_zauber_effekt.global_position, ziel, ZAUBER_FARBE)
 	if hindernis.is_empty():
 		probe.geraeusche.spiele("zauber_entladen")
-		if held.nimm_schaden(_zauber_schaden, position, werte.hexer_zauber_rueckstoss, true, "zauber_einschlag"):
+		if held.nimm_schaden(_zauber_schaden, position, werte.hexer_zauber_rueckstoss, true, "zauber_einschlag", self):
 			Daemonenspur.neu(probe, ziel, 0.46).zaubertreffer()
 	else:
 		probe.geraeusche.spiele("zauber_entladen", 1.0, -6.0)
@@ -1036,7 +1036,7 @@ func _bodenschlag() -> void:
 	var held: Held = probe.held
 	var abstand: float = Vector2(held.position.x - mitte.x, held.position.z - mitte.z).length()
 	if abstand <= werte.brecher_schlag_radius + werte.held_radius * 0.5:
-		held.nimm_schaden(_schaden, mitte, _rueckstoss_auf_held)
+		held.nimm_schaden(_schaden, mitte, _rueckstoss_auf_held, true, "schwer", self)
 	for arm in _arme:
 		arm.position.y = 0.45
 	var faeuste: Array[Vector3] = []

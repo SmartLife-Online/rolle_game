@@ -34,6 +34,7 @@ const SELTENHEIT_TEXTE: Dictionary[String, String] = {
 }
 
 var karte: Raumkarte
+var hoellenkarte := preload("res://spiel/hud/hoellenkarte.gd").new()
 ## Gilt nur für den ersten Einstieg. Ein Abstieg führt immer zum Eingang.
 var durch_pforte: bool = false
 ## Nur das eingebettete Spiel hat einen Spielstand.
@@ -47,6 +48,15 @@ var phase: Phase = Phase.KAMPF
 var platz: Vector2i
 ## Zahl der geräumten Räume.
 var geraeumt: int = 0
+var einstieg: int
+var _raum_seit: float
+var _raeumzeit: float = 0.0
+var _ritual_seit: float = -1.0
+var _aufmerksamkeit_ritual: int
+var _verstaerkungen_ritual: int = 0
+var _zurueckgelassen: int = 0
+var _waechter_kaempfe: int = 0
+var _waechter_siege: int = 0
 ## Beute, die der Held trägt: Energie für ihn selbst aus jedem geräumten Raum
 ## und Erz für die Basis aus seinen Erzfunden. Erz zählt als Menge, nicht als
 ## Gegenstand.
@@ -121,6 +131,7 @@ func _ready() -> void:
 	if fehler.is_empty():
 		_betrete_stockwerk(durch_pforte)
 	super()
+	add_child(hoellenkarte)
 	_baue_haltekreis(werte.ritual_radius)
 	beutezug = Beutezug.new(self)
 	add_child(beutezug)
@@ -280,6 +291,7 @@ func _spielablauf(delta: float) -> void:
 
 func _betrete_stockwerk(an_pforte: bool = false) -> void:
 	if _fortschritt == null:
+		einstieg = welt.hoelle.stockwerk
 		_fortschritt = welt.hoelle.kopie()
 	else:
 		_fortschritt.stockwerk = welt.hoelle.stockwerk
@@ -308,6 +320,9 @@ func _steige_ab() -> void:
 		push_error(grund)
 		zeige_meldung(grund, 5.0)
 		return
+	for ort: Vector3i in _fortschritt.raeume:
+		if ort.z == karte.stockwerk and not karte.sichtbare_funde(Vector2i(ort.x, ort.y), gefangene_zu_beginn > _vergeben).is_empty():
+			_zurueckgelassen += 1
 	_beende_raumhinweis()
 	beutezug.raumwechsel()
 	if kulisse != null:
@@ -379,6 +394,9 @@ func _beginne_raum() -> void:
 		_gib_raum_frei()
 	else:
 		phase = Phase.KAMPF
+		_raum_seit = _spielzeit
+		if raum.am_abstieg:
+			_waechter_kaempfe += 1
 		# Die Gegner des Raums stehen schon darin, mit Abstand zum Helden.
 		for i in raum.imps:
 			gegner_erzeugen(Gegner.Art.IMP, _erscheinungsort(), true)
@@ -611,6 +629,8 @@ func _verstaerke() -> void:
 	var trupp: Vector3i = Raumkarte.teile_auf(werte, rng, staerke)
 	_stelle_gegner_bereit(trupp.x, trupp.y, trupp.z)
 	verstaerkungen += 1
+	if phase == Phase.RITUAL:
+		_verstaerkungen_ritual += 1
 	geraeusche.tiefe.verstaerkung()
 	_melde("Verstärkung: %s" % _gegner_text(trupp.x, trupp.y, trupp.z), 1.5, HoellenHud.Meldung.Art.VERSTAERKUNG)
 
@@ -623,7 +643,9 @@ func _gegner_besiegt(einer: Gegner) -> void:
 func _raum_geraeumt() -> void:
 	var raum: Raumkarte.Raum = _raum()
 	if raum.am_abstieg:
+		_waechter_siege += 1
 		_fortschritt.waechter_bis = karte.stockwerk
+	_raeumzeit += _spielzeit - _raum_seit
 	raum.geraeumt = true
 	_fortschritt.raeume[_ort()] = Hoelle.Zustand.GERAEUMT
 	geraeumt += 1
@@ -751,6 +773,8 @@ func _setze_tore(offen: bool) -> void:
 func _beginne_ritual() -> void:
 	_beende_raumhinweis()
 	phase = Phase.RITUAL
+	_ritual_seit = _spielzeit
+	_aufmerksamkeit_ritual = aufmerksamkeit()
 	_naechste_verstaerkung = _spielzeit + werte.hoelle_verstaerkung_abstand
 	beutezug.eile()
 	for befreiung: Befreiung in _befreiungen:
@@ -831,6 +855,30 @@ func hat_eigene_welt() -> bool:
 	return _eigene_welt
 
 
+## Spielzeit ruht auf der Karte. Das Ritual zählt bis zum Ausgang, auch
+## außerhalb des Kreises. Nur abgeschlossene Kämpfe zählen zur Räumzeit.
+func messwerte() -> Dictionary:
+	var daten: Dictionary = super()
+	daten.merge({
+		"stockwerk": einstieg, "abstiege": karte.stockwerk - einstieg, "geraeumt": geraeumt,
+		"erz": ausgang.erz_angekommen, "befreite": ausgang.befreite_angekommen,
+		"verstaerkungen_raum": verstaerkungen - _verstaerkungen_ritual,
+		"waechter_kaempfe": _waechter_kaempfe, "waechter_siege": _waechter_siege,
+	})
+	if karte.stockwerk > einstieg:
+		daten["funde_zurueck"] = _zurueckgelassen
+	if geraeumt > 0:
+		daten["raeumzeit_s"] = _raeumzeit / geraeumt
+	if _ritual_seit >= 0.0:
+		daten["ritual_s"] = _spielzeit - _ritual_seit
+		daten["aufmerksamkeit_ritual"] = _aufmerksamkeit_ritual
+		daten["verstaerkungen_ritual"] = _verstaerkungen_ritual
+	if ausgang.art == "tod":
+		daten["aufmerksamkeit_tod"] = aufmerksamkeit()
+		daten["tod_im_ritual"] = int(_ritual_seit >= 0.0)
+	return daten
+
+
 ## Meldet den Ausgang der Welt. Was vom Getragenen ankommt, etwa nach einem
 ## Tod, rechnet die Welt.
 func _schliesse_ab(art: String) -> void:
@@ -839,6 +887,7 @@ func _schliesse_ab(art: String) -> void:
 	var meldung: String = "Zurück am Thron" if art == "erfolg" else (
 			"Gefallen im Ritual" if phase == Phase.RITUAL else "Gefallen im Kampf")
 	phase = Phase.ENDE
+	hud.karte.beende_einsatz()
 	_beende_halten()
 	ausgang = Welt.Ausgang.new(art, energie, erz, funde, befreite, offiziere, legende)
 	if art == "erfolg" and platz != karte.start:

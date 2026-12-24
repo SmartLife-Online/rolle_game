@@ -30,6 +30,7 @@ var ausgang: Welt.Ausgang
 var fehler: String = ""
 ## Das Ergebnis steht nicht im Spielstand, weil das Sichern scheiterte. Setzt Spiel.
 var ungesichert: bool = false
+var gegner_max: int = 0
 ## Halten gegen Wellen: So viele Sekunden muss der Held den Kreis halten, und
 ## so viele hält er ihn schon.
 var halte_dauer: float = 0.0
@@ -63,6 +64,21 @@ var _effektstoffe: Array[StandardMaterial3D] = []
 func _ready() -> void:
 	super()
 	add_child(Pausentafel.new(self))
+
+
+## Erst erzeugte Gegner zählen, die Warteschlange bleibt außen vor.
+func gegner_erzeugen(art: Gegner.Art, ort: Vector3, sofort: bool = false) -> Gegner:
+	var einer: Gegner = super(art, ort, sofort)
+	gegner_max = maxi(gegner_max, gegner.size())
+	return einer
+
+
+func messwerte() -> Dictionary:
+	var daten: Dictionary = {"augenhoehe": welt.held.augenhoehe(), "gegner_max": gegner_max,
+			"energie": ausgang.energie_angekommen}
+	if ausgang.art == "tod" and not held.todesursache.is_empty():
+		daten["todesursache"] = held.todesursache
+	return daten
 
 
 ## Esc öffnet die Pause, sie liest die Taste selbst.

@@ -47,12 +47,39 @@ Starten mit F5 im Editor oder mit `godot --path .`. Die Hauptszene `spiel/spiel.
 - Nach dem Einsatz bleibt sein Ergebnis im Bild. Die **Eingabetaste** führt zurück in die Basis.
 - Am Tag gibt es höchstens einen Einsatz. Er endet vor dem Tageswechsel: Die Beute ist sofort da und lässt sich noch am selben Tag ausgeben. Erst „Tag beenden“ lässt die Front rechnen.
 - Nach einem Tod in der Hölle gibt es am nächsten Tag wieder Einsätze. Nach einem Tod am Durchbruch regeneriert der Held einen Tag, der mit dem Tageswechsel beginnt.
-- Endet die Welt, steht das Ende mit Grund und Spieltagen über der Basis. „Neue Welt“ beginnt die nächste.
-- Jede Welt hat einen einzigen Spielstand, `welt.spielstand` im Datenordner von Godot, unter Windows `%APPDATA%\Godot\app_userdata\Hellbound`. Das Spiel sichert ihn nach jeder Handlung in der Basis, beim Abstieg mit laufendem Einsatz und gleich nach jedem Einsatz, noch auf dem Ergebnisbildschirm. Endet das Spiel mitten in einem Einsatz, zählt er beim nächsten Start einmal als Einsatz des Tages und als gemeldeter Tod ohne Beute und Funde, der Tag ist danach offen. Fehlt der Hauptstand, prüft das Spiel die Nebendatei `welt.spielstand.neu`. Ist der Spielstand unlesbar, zeigt das Spiel den Fehler mit Pfad und wartet auf „Neue Welt“, bevor es ihn ersetzt. Das Spiel lädt nur Spielstände der Version 26.
+- Endet die Welt, zeigt der Bericht über der Basis den Grund, die Spieltage und den tiefsten Punkt nach Stockwerk und Reihe. „Neue Welt“ beginnt die nächste.
+- Jede Welt hat einen einzigen Spielstand, `welt.spielstand` im Datenordner von Godot, unter Windows `%APPDATA%\Godot\app_userdata\Hellbound`. Das Spiel sichert ihn nach jeder Handlung in der Basis, beim Abstieg mit laufendem Einsatz und gleich nach jedem Einsatz, noch auf dem Ergebnisbildschirm. Endet das Spiel mitten in einem Einsatz, zählt er beim nächsten Start einmal als Einsatz des Tages und als gemeldeter Tod ohne Beute und Funde, der Tag ist danach offen. Fehlt der Hauptstand, prüft das Spiel die Nebendatei `welt.spielstand.neu`. Ist der Spielstand unlesbar, zeigt das Spiel den Fehler mit Pfad und wartet auf „Neue Welt“, bevor es ihn ersetzt. Das Spiel lädt nur Spielstände der Version 27.
 - **Esc** hält einen Einsatz an und fragt, ob das Spiel enden soll. Noch einmal Esc oder „Weiterspielen“ setzt ihn fort. „Spiel beenden“ zählt einen laufenden Einsatz als Tod, die Tafel sagt das vorher.
-- Beim Schließen des Fensters, beim Beenden aus der Pause und beim Anhalten der Anwendung sichert das Spiel auch die zuletzt gemessene Spielzeit. Am Ende jeder aufgezeichneten Welt liegt im Unterordner `spielzeiten\` des Godot-Datenordners die Datei `welt_<seed>_<kennung>.spielzeiten.csv`. Sie enthält je Einsatz eine Zeile mit Art, Tiefe, Dauer und Ausgang, `abgelehnt`, wenn die Welt den Ausgang nicht annimmt, sowie eine Weltzeile mit Einsatzzahlen, Verteidigungserfolgsquote, Strategiezeit und aktiver Gesamtzeit.
+- Beim Schließen des Fensters, beim Beenden aus der Pause und beim Anhalten der Anwendung sichert das Spiel auch die zuletzt gemessene Spielzeit. Nach jedem Einsatz und am Ende der Welt aktualisiert das Spiel im Unterordner `spielzeiten\` des Godot-Datenordners die Datei `welt_<seed>_<kennung>.spielzeiten.csv`. Sie enthält je Einsatz eine Zeile mit Spieltag, Art, Tiefe, Dauer und Ausgang, `abgelehnt`, wenn die Welt den Ausgang nicht annimmt, sowie eine Weltzeile mit Einsatzzahlen, Verteidigungserfolgsquote, Strategiezeit und aktiver Gesamtzeit.
 - Je besuchtem Strategietag steht dazu eine Zeile `tag` mit der Basiszeit des Tags in `strategie_s`, dem Spieltag und der Tagesart: `sturm_oder_durchbruch` für den Tag, an dem der Spieler erstmals auf einen neuen Sturm oder Durchbruch reagieren kann, sonst `gewoehnlich`. Ein schon offener Durchbruch allein macht einen Tag nicht dazu. Alle Handlungen und Neustarts eines Tags zählen in eine Zeile, Pausen zählen nicht, Tage ohne Besuch der Basis fehlen. Zusammen ergeben die Tageszeilen die Strategiezeit der Weltzeile.
 - Im Kopfmodus, etwa mit `godot --headless --path . --quit-after 300`, startet die Hauptszene jedes Mal eine neue Welt und sichert sie in `user://kopfmodus.spielstand`.
+
+### Höllenkarte und Spielzeiten
+
+Am Thron öffnet **Höllenkarte (M)** die Übersicht. Im Hölleneinsatz öffnet **M** die Umgebung des Helden neben der kleinen Karte. Norden ist oben. Ziehe mit der linken Maustaste oder nutze die Pfeiltasten. Mausrad oder **Tab** wechseln zwischen Übersicht und Nahansicht mit ausgeschriebenen Funden. **M** oder **Esc** schließt die Karte. Der Kampf ruht, die Aufmerksamkeit bleibt stehen. Die Kartenzeit zählt zur Einsatzdauer, eine normale Pause oder Zeit im Hintergrund bleibt außen vor.
+
+Die Karte zeigt Eingang, Pforte und Abstieg, soweit vorhanden. Der goldene Rahmen mit „Held“ markiert den aktuellen Raum. Geräumte Räume bleiben erkennbar, bei gesehenen stehen die verfügbaren Funde. Am Thron wählst du den Einstieg weiter mit den Knöpfen für Eingang und Pforte.
+
+Die neuen Spalten folgen auf `tagesart`. Leere Felder bedeuten, dass der Wert entfällt oder unbekannt ist. Eine gemessene Null steht als Zahl in der CSV.
+
+| Spalten | Bedeutung |
+|---|---|
+| `stockwerk`, `abstiege`, `geraeumt` | Stockwerk beim Einstieg in die Hölle, Zahl der Abstiege und der in diesem Einsatz neu geräumten Räume |
+| `energie`, `erz`, `befreite` | Am Thron angekommen, nach Abzug der Verluste. Die Verteidigung bringt nur Energie. |
+| `ritual_s`, `augenhoehe`, `raeumzeit_s` | Sekunden vom Ritualbeginn bis zur Rückkehr oder zum Tod, Augenhöhe des Helden und mittlere Kampfzeit je geräumtem Raum. Beide Zeiten laufen in Spielsekunden ohne Karte. |
+| `verstaerkungen_raum`, `aufmerksamkeit_ritual`, `verstaerkungen_ritual` | Verstärkungen in Raumkämpfen, Aufmerksamkeit bei Ritualbeginn und Verstärkungen während des Rituals. Eine Verstärkung zählt als ein Trupp. Die regulären Ritualwellen zählen dabei nicht mit. |
+| `gegner_max`, `funde_zurueck` | Höchstzahl gleichzeitig lebender Gegner und Summe der beim Abstieg zurückgelassenen Räume mit gesehenen Funden, jeder Raum einmal. Ohne Abstieg leer. |
+| `waechter_kaempfe`, `waechter_siege` | Begonnene und gewonnene Kämpfe am Abstieg |
+| `todesursache`, `aufmerksamkeit_tod`, `tod_im_ritual` | Gegnerart des letzten Treffers, Aufmerksamkeit beim Tod und Tod im Ritual (1 für ja, 0 für nein) |
+
+Bei einem Abbruch bleiben die bisherigen Angaben einschließlich der gesicherten Dauer erhalten. Hinzu kommen nur Spieltag, bei einem Hölleneinsatz das Einstiegsstockwerk, Augenhöhe und `abbruch` als Ursache.
+
+**Zwei Wege aus demselben Spielstand vergleichen**
+
+1. Nach dem Wächtersieg mit gesicherter Beute am Thron das Spiel schließen. Im Godot-Datenordner `welt.spielstand` unter eigenem Namen in einen Sicherungsordner kopieren. Den Spieltag für die Verzweigung notieren.
+2. Den ersten Weg spielen, am Thron schließen und die passende `spielzeiten\welt_<seed>_<kennung>.spielzeiten.csv` als `bleiben.csv` sichern.
+3. Bei geschlossenem Spiel die gesicherte Ausgangsdatei als `welt.spielstand` zurückkopieren. Den zweiten Weg mit sofortigem Abstieg spielen, wieder am Thron schließen und die CSV als `absteigen.csv` sichern.
+4. Beide Wege verwenden denselben Seed und dieselbe Kennung. Jeder Einsatz und schon das Laden überschreiben deshalb dieselbe CSV. Die Einsätze vor der Verzweigung anhand von `spieltag` nur einmal zählen.
 
 ### Stockwerk-Probe (T104)
 

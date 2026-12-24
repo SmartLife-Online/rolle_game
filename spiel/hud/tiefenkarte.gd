@@ -8,6 +8,7 @@ const Platte = preload("res://spiel/hud/platte.gd")
 
 enum Zustand { UNBEKANNT, ERREICHBAR, KAMPF, GERAEUMT }
 
+const KARTENTASTE: String = "M · Karte     "
 ## Gefahr und Erz, Gefangene, Geister, Platz und Seltenheit belegen bis zu fünf Zeilen.
 const FELD := Vector2(124.0, 76.0)
 const ABSTAND: int = 9
@@ -138,9 +139,13 @@ func setze(nr: int, platz: Vector2i, text: String, zustand: Zustand, nachbarn: A
 	_nachbarn[platz] = nachbarn
 
 
+func beende_einsatz() -> void:
+	_ziel.text = _ziel.text.trim_prefix(KARTENTASTE)
+
+
 ## Der linke obere Platz bestimmt den Ausschnitt, auch beim seitlichen Wechsel.
 func setze_held(held: Vector2i, stockwerk: int, abstieg: Vector2i) -> void:
-	_ziel.text = "Stockwerk %d" % stockwerk
+	_ziel.text = KARTENTASTE + "Stockwerk %d" % stockwerk
 	if abstieg.x >= 0:
 		var weg: Vector2i = abstieg - held
 		_ziel.text += " · Abstieg"

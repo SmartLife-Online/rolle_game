@@ -45,6 +45,7 @@ var welt: Welt
 var werte := StrategieWerte.new()
 
 var _kopf: Label
+var hoellenkarte := preload("res://spiel/hud/hoellenkarte.gd").new()
 var _ansicht: Button
 var _basis: HBoxContainer
 var _heldenbogen: Heldenbogen
@@ -430,7 +431,7 @@ func melde(meldung: String) -> void:
 	_zeige_meldungen()
 
 
-## Ein erfolgreicher Schreibversuch entfernt nur die Meldung über den Spielstand.
+## Ein erfolgreicher Schreibversuch entfernt nur die Meldung über Spielstand und CSV.
 func melde_speicherfehler(fehler: String) -> void:
 	_speicherfehler = fehler
 	_zeige_meldungen()
@@ -949,6 +950,8 @@ func _baue() -> void:
 	_meldung = _text(_meldungen, "Meldung", &"Meldung")
 	_meldung.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_meldung.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(hoellenkarte)
+	_knopf(kopfzeile, "KarteHoelle", "Höllenkarte (M)", hoellenkarte.oeffne)
 	_ansicht = _knopf(kopfzeile, "Ansicht", "", func() -> void: zeige_heldenbogen(not _heldenbogen.visible))
 	_ansicht.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 

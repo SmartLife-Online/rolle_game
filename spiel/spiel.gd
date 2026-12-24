@@ -95,6 +95,12 @@ func _process(_delta: float) -> void:
 		_zur_basis()
 
 
+func _messpause() -> bool:
+	var karte_offen: bool = (einsatz is HoellenEinsatz and (einsatz as HoellenEinsatz).hoellenkarte.visible) \
+			or (schirm != null and schirm.hoellenkarte.visible)
+	return _im_hintergrund or _anwendung_pausiert or (get_tree().paused and not karte_offen)
+
+
 func _notification(was: int) -> void:
 	match was:
 		NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -111,7 +117,7 @@ func _notification(was: int) -> void:
 		_:
 			return
 	if is_inside_tree():
-		_zeiten.pausiere(_im_hintergrund or _anwendung_pausiert or get_tree().paused)
+		_zeiten.pausiere(_messpause())
 		if was == NOTIFICATION_APPLICATION_PAUSED:
 			_sichere_spielzeit()
 
@@ -126,7 +132,7 @@ func _beginne_messung() -> void:
 	_zeiten = Spielzeiten.new()
 	_zeiten.ab_spieltag = welt.tag + 1
 	_setze_strategietag()
-	_zeiten.pausiere(_im_hintergrund or _anwendung_pausiert or get_tree().paused)
+	_zeiten.pausiere(_messpause())
 	_csv_geschrieben = false
 	_welt_ohne_messdaten = false
 	_csv_fehler = ""
@@ -151,25 +157,36 @@ func _lade() -> void:
 		neue_welt()
 		return
 	var geladen: Spielstand.Geladen = Spielstand.lade(spielstand_pfad, SimWerte.fuer_spiel())
+	if geladen.fehler.is_empty():
+		welt = geladen.welt
+		_beginne_messung()
+		if geladen.spielzeiten == null:
+			_welt_ohne_messdaten = not welt.ende.is_empty()
+		elif not _zeiten.uebernimm(geladen.spielzeiten, welt):
+			geladen.fehler = "Ungültige Spielzeiten oder Einsatzfelder in %s." % ProjectSettings.globalize_path(spielstand_pfad)
 	if not geladen.fehler.is_empty():
 		_ladefehler = geladen.fehler
 		push_error(_ladefehler)
 		_ende_titel.text = "Spielstand nicht geladen"
 		_ende_text.text = "%s\n\nDie Datei bleibt unverändert, bis du eine neue Welt beginnst." % _ladefehler
+		if welt != null and not welt.ende.is_empty():
+			_ende_titel.text = "Die Welt ist beendet · Ungültige Spielzeiten"
+			_ende_text.text = abschlussbericht(welt)
+		welt = null
 		_ende.visible = true
 		return
-	welt = geladen.welt
-	_beginne_messung()
-	if not _zeiten.uebernimm(geladen.spielzeiten):
-		_welt_ohne_messdaten = not welt.ende.is_empty()
-		if geladen.spielzeiten != null:
-			push_error("Ungültige Spielzeiten in %s." % ProjectSettings.globalize_path(spielstand_pfad))
-	elif geladen.abgebrochen != null:
-		_zeiten.beende_einsatz(geladen.abgebrochen, "tod")
+	if geladen.abgebrochen != null:
+		var daten: Dictionary = {"augenhoehe": welt.held.augenhoehe(), "todesursache": "abbruch"}
+		if geladen.abgebrochen.art == "energie":
+			daten["stockwerk"] = geladen.einstieg
+		_zeiten.beende_einsatz(geladen.abgebrochen, "tod", welt.tag + 1, daten)
 	print("Spielstand geladen: Welt mit Seed %d, Tag %d" % [welt.seed_wert, welt.tag + 1])
 	_baue_basis()
 	if geladen.abgebrochen != null:
 		schirm.melde("Das Spiel endete im Einsatz, er zählt als Tod.")
+	# Holt auch eine CSV nach, die vor dem Neustart nicht zu schreiben war.
+	if _zeiten.hat_einsaetze():
+		_schreibe_weltbericht(true)
 
 
 ## Sichert die Welt und meldet das Ergebnis. Ein Fehler steht auch in der Ausgabe.
@@ -177,8 +194,9 @@ func _speichere(laufend: Option = null) -> bool:
 	if not _ladefehler.is_empty():
 		return false
 	var messdaten: Dictionary = {} if _welt_ohne_messdaten else _zeiten.stand()
-	_speicherfehler = Spielstand.speichere(welt, spielstand_pfad, laufend, messdaten, einsatz != null)
-	schirm.melde_speicherfehler(_speicherfehler)
+	var einstieg: int = (einsatz as HoellenEinsatz).einstieg if laufend != null and einsatz is HoellenEinsatz else 0
+	_speicherfehler = Spielstand.speichere(welt, spielstand_pfad, laufend, messdaten, einsatz != null, einstieg)
+	_zeige_schreibfehler()
 	if not _speicherfehler.is_empty():
 		push_error(_speicherfehler)
 	return _speicherfehler.is_empty()
@@ -191,6 +209,7 @@ func _baue_basis() -> void:
 		schirm.queue_free()
 	schirm = STRATEGIE.instantiate()
 	schirm.welt = welt
+	schirm.hoellenkarte.neue_kampf_werte = neue_kampf_werte
 	if strategie_werte != null:
 		schirm.werte = strategie_werte
 	schirm.einsatz_gewaehlt.connect(_starte_einsatz)
@@ -203,7 +222,8 @@ func _neuer_stand() -> void:
 	_setze_strategietag()
 	_zeiten.wechsle(Spielzeiten.Phase.BASIS if welt.ende.is_empty() else Spielzeiten.Phase.INAKTIV)
 	_speichere()
-	_schreibe_weltbericht()
+	# Ein gescheiterter Export wird mit jedem neuen Stand erneut versucht.
+	_schreibe_weltbericht(not _csv_fehler.is_empty())
 	_zeige_ende()
 
 
@@ -213,13 +233,19 @@ func _setze_strategietag() -> void:
 		_zeiten.setze_tag(welt.tag + 1, welt.bericht_mit_sturm_oder_durchbruch())
 
 
-func _schreibe_weltbericht() -> void:
-	if welt.ende.is_empty() or _welt_ohne_messdaten or _csv_geschrieben:
+func _schreibe_weltbericht(nach_einsatz: bool = false) -> void:
+	if (welt.ende.is_empty() and not nach_einsatz) or _welt_ohne_messdaten or _csv_geschrieben:
 		return
 	_csv_fehler = _zeiten.schreibe_csv(messordner_name, welt.seed_wert)
-	_csv_geschrieben = _csv_fehler.is_empty()
-	if not _csv_geschrieben:
+	_csv_geschrieben = not welt.ende.is_empty() and _csv_fehler.is_empty()
+	_zeige_schreibfehler()
+	if not _csv_fehler.is_empty():
 		push_error(_csv_fehler)
+
+
+## Offene Fehler von Spielstand und CSV stehen neben der Meldung der letzten Handlung.
+func _zeige_schreibfehler() -> void:
+	schirm.melde_speicherfehler("\n".join([_speicherfehler, _csv_fehler]).strip_edges())
 
 
 ## Der Spieler hat im Strategie-Teil einen Einsatz gewählt. Beginnt er nicht,
@@ -267,12 +293,12 @@ func _einsatz_beendet(ausgang: Welt.Ausgang) -> void:
 		art = "abgelehnt"
 	elif not welt.ende.is_empty():
 		art = "weltende"
-	_zeiten.beende_einsatz(einsatz.option, art)
+	_zeiten.beende_einsatz(einsatz.option, art, welt.tag + 1, einsatz.messwerte())
 	_weiter.text = WEITER_TEXT
 	einsatz.ungesichert = not _speichere()
 	if einsatz.ungesichert:
 		_weiter.text = "%s\nEingabetaste: zurück zur Basis und erneut sichern" % _speicherfehler
-	_schreibe_weltbericht()
+	_schreibe_weltbericht(true)
 	if not _csv_fehler.is_empty():
 		_weiter.text += "\n" + _csv_fehler
 	# In der Hölle kommt die Zeile nicht vor der Tafel des Ergebnisses.
@@ -312,6 +338,7 @@ static func abschlussbericht(beendet: Welt) -> String:
 	var zeilen: PackedStringArray = [
 		"Grund: %s." % StrategieTeil.ENDE_TEXTE.get(beendet.ende, beendet.ende),
 		"Spieltage: %d" % beendet.tag,
+		"Tiefster Punkt: Stockwerk %d, Reihe %d" % [beendet.hoelle.tiefstes_stockwerk, beendet.hoelle.tiefste_reihe + 1],
 		"Tode des Helden: %d" % beendet.held.tode,
 		"Gerettete: %d" % roundi(beendet.gerettete),
 	]

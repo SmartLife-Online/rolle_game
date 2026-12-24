@@ -5682,6 +5682,17 @@ func _teste_kern_abbruch() -> void:
 			and geladen.welt.held.regeneration == 0 and geladen.welt.tag == 0 and geladen.welt.tag_offen
 			and geladen.welt.optionen_held().is_empty(),
 			"Kern: Der abgebrochene Einsatz zählt als Einsatz des Tages und als Tod ohne Beute, danach ist der Tag offen")
+	pruefe(geladen.einstieg == 1, "Kern: Der Abbruch kennt den Einstieg")
+	var original: PackedByteArray = FileAccess.get_file_as_bytes(pfad)
+	for einstieg: Variant in [0, 2, "1", null]:
+		var falsch: Dictionary = bytes_to_var(original.slice(Spielstand.KENNUNG.length() + 8))
+		falsch["einsatz"]["einstieg"] = einstieg
+		var ausgabe := FileAccess.open(pfad, FileAccess.WRITE)
+		ausgabe.store_buffer(_mit_spielstand_daten(original, falsch))
+		ausgabe.close()
+		var defekt: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+		pruefe(defekt.welt == null and defekt.fehler.to_lower().contains("einstieg"),
+				"Kern: Ungültiger Einstieg %s wird abgelehnt" % str(einstieg))
 	if geladen.welt != null:
 		var erneut: Welt = _gesichert_und_geladen(geladen.welt, pfad)
 		pruefe(erneut != null and erneut.held.tode == 1 and _abdruck(erneut) == _abdruck(geladen.welt),

@@ -29,12 +29,14 @@ func _lauf() -> void:
 	await _teste_neustart_nach_tod_auf_dem_ergebnis()
 	await _teste_neustart_im_einsatz()
 	await _teste_pforte()
+	await _teste_karte_und_messwerte()
 	await _teste_abstieg()
 	await _teste_zeitsicherung_im_einsatz()
 	await _teste_messpausen()
 	await _teste_tageszeiten()
 	await _teste_kampfbericht_nach_neustart()
 	await _teste_csv_schreibfehler()
+	await _teste_csv_nachholen()
 	await _teste_neustart_vor_endkampf()
 	await _teste_csv_nach_endkampf()
 	await _teste_verteidigung_am_letzten_tag()
@@ -164,6 +166,88 @@ func _durch_tor(h: HoellenEinsatz, seite: int) -> void:
 	await warte(0.1)
 
 
+func _kartentaste(taste: Key) -> void:
+	for gedrueckt: bool in [true, false]:
+		var ereignis := InputEventKey.new()
+		ereignis.keycode = taste
+		ereignis.physical_keycode = taste
+		ereignis.pressed = gedrueckt
+		root.push_input(ereignis)
+
+
+func _teste_karte_und_messwerte() -> void:
+	var welt: Welt = _neue_welt()
+	var spiel: Spiel = await _neues_spiel(welt, func() -> KampfWerte:
+		var werte: KampfWerte = _kampf_werte_mit_erz()
+		werte.hoelle_gefangene_chance = 1.0
+		werte.hoelle_aufmerksamkeit_alle = 0.1
+		return werte)
+	_druecke(spiel, "KarteHoelle")
+	pruefe(spiel.schirm.hoellenkarte.visible and spiel.schirm.hoellenkarte._karte.start == Hoelle.eingang(welt.werte)
+			and spiel.schirm.hoellenkarte._karte.abstieg == Hoelle.abstieg(welt.werte, welt.seed_wert, 1),
+			"Am Thron zeigt die Karte Eingang und Abstieg")
+	_kartentaste(KEY_M)
+	_druecke(spiel, ENERGIE)
+	var h := spiel.einsatz as HoellenEinsatz
+	for i in 3:
+		await _durch_tor(h, KampfProbe.Seite.HINTEN)
+		await _besiege_bis(h, func() -> bool: return h.phase == HoellenEinsatz.Phase.FREI, 2.0)
+	h.held.position = Vector3.ZERO
+	h._beginne_ritual()
+	await warte(0.1)
+	var zeit: int = spiel._zeiten.stand()["einsatz_us"]
+	var stand: float = h.gehalten
+	var fokus: int = h.aufmerksamkeit()
+	var uhr: float = h._spielzeit
+	h.hud.karte.modulate.a = 0.0
+	_kartentaste(KEY_M)
+	var vorher: Vector2 = h.hoellenkarte._versatz
+	_kartentaste(KEY_RIGHT)
+	await warte(0.2)
+	OS.delay_msec(12)
+	pruefe(paused and h.hoellenkarte.visible and h.hoellenkarte._fokus == h.platz and h.hud.karte.modulate.a == 1.0
+			and h.hoellenkarte._versatz != vorher and h._spielzeit == uhr and h.gehalten == stand and h.aufmerksamkeit() == fokus
+			and spiel._zeiten.stand()["einsatz_us"] - zeit >= 10000, "Kartenpause hält Ritual und Aufmerksamkeit an, die Einsatzdauer läuft weiter")
+	_kartentaste(KEY_ESCAPE)
+	pruefe(not paused and not h.hoellenkarte.visible, "Esc schließt die Karte ohne weitere Pause")
+	await _besiege_bis(h, func() -> bool: return h.ausgang != null, 10.0)
+	var zeilen: Array[PackedStringArray] = _csv_zeilen(welt, spiel._zeiten.kennung)
+	pruefe(not h.hud.karte._ziel.text.contains("M · Karte") and zeilen.size() == 4 and zeilen[1].size() == 34 and zeilen[1][6] == "erfolg" and zeilen[1][13] == "1"
+			and zeilen[1][15] == "1" and zeilen[1][16] == "0" and zeilen[1][17] == "3"
+			and zeilen[1][18].to_float() == h.ausgang.energie_angekommen and zeilen[1][19].to_float() == h.ausgang.erz_angekommen
+			and zeilen[1][20].to_int() == h.ausgang.befreite_angekommen and h.befreite > 0
+			and zeilen[1][21].to_float() > 0 and zeilen[1][22].to_float() == 1.0 and zeilen[1][23].to_float() > 0
+			and zeilen[1][28].is_empty() and zeilen[1][31].is_empty() and zeilen[1][32].is_empty() and zeilen[1][33].is_empty(),
+			"Noch auf dem Ergebnisbildschirm stehen drei Räume, getrennte Beute, Ritual und Augenhöhe in der CSV")
+	var ort: Vector2i = h.platz
+	await _klick("weiter")
+	_kartentaste(KEY_M)
+	var karte: Raumkarte = spiel.schirm.hoellenkarte._karte
+	pruefe(karte.ist_pforte(ort) and karte.raum(ort).geraeumt and karte.sichtbare_funde(ort, true).is_empty()
+			and karte.sichtbare_funde(ort + Vector2i.RIGHT, true).size() > 0
+			and karte.sichtbare_funde(ort + 2 * Vector2i.RIGHT, true).is_empty(),
+			"Am Thron sind die Pforte und nur gesehene, noch verfügbare Funde markiert")
+	_kartentaste(KEY_M)
+	pruefe(Spiel.abschlussbericht(welt).contains("Stockwerk 1, Reihe 4"), "Der tiefste Punkt zählt Reihen wie die Pforte ab 1")
+	var daten: Dictionary = spiel._zeiten.stand().duplicate(true)
+	for fall: Array in [["abstiege", 1], ["energie", NAN], ["geraeumt", -1], ["waechter_siege", 2], ["funde_zurueck", 0], ["todesursache", "imp,erz"]]:
+		var falsch: Dictionary = daten.duplicate(true)
+		falsch["einsaetze"][0][5][fall[0]] = fall[1]
+		pruefe(not Spielzeiten.new().uebernimm(falsch, welt), "Ungültiges Messfeld %s = %s wird abgelehnt" % fall)
+	var tod: Dictionary = daten.duplicate(true)
+	tod["einsaetze"][0][3] = "tod"
+	(tod["einsaetze"][0][5] as Dictionary).merge({"todesursache": "imp", "aufmerksamkeit_tod": 100000, "tod_im_ritual": 1})
+	pruefe(Spielzeiten.new().uebernimm(tod.duplicate(true), welt), "Ein Tod mit Ursache wird geladen")
+	(tod["einsaetze"][0][5] as Dictionary).erase("todesursache")
+	pruefe(not Spielzeiten.new().uebernimm(tod, welt), "Ein Tod ohne Ursache wird abgelehnt")
+	(daten["einsaetze"][0] as Array).pop_back()
+	Spielstand.speichere(welt, _pfad, null, daten)
+	var original: PackedByteArray = FileAccess.get_file_as_bytes(_pfad)
+	spiel = await _neues_spiel(null, _kampf_werte)
+	pruefe(spiel.schirm == null and _text(spiel, "EndeText").contains("Spielzeiten")
+			and FileAccess.get_file_as_bytes(_pfad) == original, "Eine zu kurze Messzeile lehnt das Spiel mit Meldung und ohne Überschreiben ab")
+
+
 func _teste_pforte() -> void:
 	var spiel: Spiel = await _neues_spiel(_neue_welt(), _kampf_werte)
 	_druecke(spiel, ENERGIE)
@@ -228,12 +312,36 @@ func _teste_abstieg() -> void:
 			"Ohne Abstieg geht beim Abbruch nur der Sieg verloren, die Pforte bleibt")
 	await _durch_tor(h, KampfProbe.Seite.HINTEN)
 	abbruch = Spielstand.lade(_pfad, welt.werte)
-	pruefe(abbruch.welt != null and abbruch.abgebrochen != null and abbruch.abgebrochen.tiefe == 1
+	pruefe(abbruch.welt != null and abbruch.einstieg == 1 and abbruch.abgebrochen != null and abbruch.abgebrochen.tiefe == 1
 			and abbruch.welt.hoelle.stockwerk == 2 and abbruch.welt.hoelle.waechter_bis == 1
 			and abbruch.welt.hoelle.pforte == Vector3i.ZERO and h.platz == h.karte.start
 			and abbruch.welt.hoelle.raeume == vorher and abbruch.welt.hoelle.gruppen.is_empty(),
 			"Direkt beim Abstieg sind Stockwerk, Sieg und laufender Einsatz ohne Pforte gespeichert")
+	# Derselbe Stand führt einmal zum Tod im Ritual und einmal zum Abbruch.
+	var stand: PackedByteArray = FileAccess.get_file_as_bytes(_pfad)
+	h.werte.hoelle_aufmerksamkeit_alle = 0.1
+	h.werte.hoelle_verstaerkung_abstand = 0.1
+	await warte(0.2)
+	var fokus: int = h.aufmerksamkeit()
+	h._beginne_ritual()
+	await warte(0.25)
+	var hexer: Gegner = h.gegner_erzeugen(Gegner.Art.HEXER, Vector3.RIGHT, true)
+	h.held.nimm_schaden(10000.0, hexer.position, 0.0, true, "zauber_einschlag", hexer)
+	var csv: Array[PackedStringArray] = _csv_zeilen(welt, spiel._zeiten.kennung)
+	pruefe(csv.size() == 4 and csv[1].size() == 34 and not csv[1].slice(15).has("")
+			and csv[1][15] == "1" and csv[1][16] == "1" and csv[1][17].to_int() == weg
+			and csv[1][25].to_int() == fokus and csv[1][26].to_int() > 0 and csv[1][27].to_int() >= 1
+			and csv[1][28].to_int() > 0 and csv[1][29] == "1" and csv[1][30] == "1" and csv[1][31] == "hexer"
+			and csv[1][32].to_int() == h.aufmerksamkeit() and csv[1][33] == "1",
+			"Abstieg und Tod im Ritual füllen alle neuen Messspalten")
+	var datei := FileAccess.open(_pfad, FileAccess.WRITE)
+	datei.store_buffer(stand)
+	datei.close()
 	spiel = await _neues_spiel(null, _kampf_werte)
+	csv = _csv_zeilen(spiel.welt, spiel._zeiten.kennung)
+	pruefe(csv.size() == 4 and csv[1][13] == "1" and csv[1][15] == "1" and csv[1][22].to_float() == 1.0
+			and csv[1][31] == "abbruch" and csv[1].slice(15).count("") == 16,
+			"Nach Abbruch bleiben unbekannte Werte leer und der Einstieg bleibt Stockwerk 1")
 	for i in 2:
 		var neu: Welt = spiel.welt
 		pruefe(neu != null and neu.hoelle.stockwerk == 2 and neu.tag_offen and neu.held.tode == 1
@@ -252,7 +360,8 @@ func _teste_abstieg() -> void:
 func _spiele(spiel: Spiel, art: String) -> void:
 	var einsatz: Einsatz = spiel.einsatz
 	if art == "tod":
-		einsatz.held.nimm_schaden(1000.0, einsatz.held.position + Vector3.RIGHT, 0.0)
+		var imp: Gegner = einsatz.gegner_erzeugen(Gegner.Art.IMP, einsatz.held.position + Vector3.RIGHT, true)
+		einsatz.held.nimm_nahkampftreffer(imp, 1000.0, 0.0)
 	else:
 		var hoelle := einsatz as HoellenEinsatz
 		if hoelle != null:
@@ -443,7 +552,8 @@ func _teste_neustart_im_einsatz() -> void:
 			"Ein weiterer Neustart verbucht den Tod nicht noch einmal")
 	var fortgesetzt: Dictionary = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten
 	pruefe(zeiten["einsatz_us"] > 0 and fortgesetzt["kennung"] == zeiten["kennung"]
-			and fortgesetzt["einsaetze"] == [[option.art, option.tiefe, zeiten["einsatz_us"], "tod"]],
+			and fortgesetzt["einsaetze"] == [[option.art, option.tiefe, zeiten["einsatz_us"], "tod", 1,
+					{"augenhoehe": welt.held.augenhoehe(), "stockwerk": 1, "todesursache": "abbruch"}]],
 			"Der abgebrochene Einsatz behält seine aktive Dauer und steht nach zwei Neustarts genau einmal im Messstand")
 
 
@@ -502,6 +612,31 @@ func _teste_csv_schreibfehler() -> void:
 			"Nach einem CSV-Schreibfehler lässt sich die nächste Welt spielen")
 
 
+## Scheitert die CSV am Ende eines Einsatzes, holt sie die Rückkehr in die Basis
+## oder ein Neustart nach. Ein bleibender Fehler steht in der Basis.
+func _teste_csv_nachholen() -> void:
+	for neustart: bool in [false, true]:
+		var spiel: Spiel = await _neues_spiel(_neue_welt(), _kampf_werte)
+		_druecke(spiel, ENERGIE)
+		await warte(0.05)
+		spiel.messordner_name = _pfad.get_file()
+		await _spiele(spiel, "tod")
+		var kennung: int = spiel._zeiten.kennung
+		pruefe(_text(spiel, "Weiter").contains(".spielzeiten.csv") and _csv_zeilen(spiel.welt, kennung).is_empty(),
+				"Der Ergebnisbildschirm nennt den gescheiterten CSV-Export")
+		if neustart:
+			spiel = await _neues_spiel(null, _kampf_werte)
+		else:
+			await _klick("weiter")
+			pruefe(_text(spiel, "Meldung").contains(".spielzeiten.csv"), "Ein bleibender CSV-Fehler steht in der Basis")
+			spiel.messordner_name = _messordner
+			_druecke(spiel, "TagBeenden")
+		var zeilen: Array[PackedStringArray] = _csv_zeilen(spiel.welt, kennung)
+		pruefe(zeilen.size() >= 4 and zeilen[1][6] == "tod" and spiel.welt.ende.is_empty()
+				and not _text(spiel, "Meldung").contains(".spielzeiten.csv"),
+				"Die CSV der laufenden Welt wird nachgeholt (%s)" % ("Neustart" if neustart else "Basis"))
+
+
 ## Die erste Linie fällt an Tag 1. Am nächsten Tag hält Seed 3 den Thron, Seed 2 verliert ihn.
 func _welt_vor_endkampf(seed_wert: int) -> Welt:
 	var welt := Welt.new(SimWerte.fuer_spiel(), seed_wert, "mittel", Welt.OHNE_BOT, 0)
@@ -551,7 +686,7 @@ func _teste_csv_nach_endkampf() -> void:
 		if datei != null:
 			datei.get_csv_line()
 			zeile = datei.get_csv_line()
-		pruefe(zeile.size() == 15 and zeile[0] == "einsatz" and zeile[3] == "energie" and zeile[6] == "erfolg",
+		pruefe(zeile.size() == 34 and zeile[0] == "einsatz" and zeile[3] == "energie" and zeile[6] == "erfolg",
 				"Die CSV nennt den Ausgang des Hölleneinsatzes vor dem Endkampf: erfolg")
 
 
@@ -744,6 +879,11 @@ func _teste_tod_in_der_hoelle_und_am_durchbruch() -> void:
 	await warte(0.05)
 	var verteidigung: bool = spiel.einsatz is VerteidigungsEinsatz
 	await _spiele(spiel, "tod")
+	var csv: Array[PackedStringArray] = _csv_zeilen(welt, spiel._zeiten.kennung)
+	pruefe(csv.size() >= 3 and csv[1][3] == "energie" and csv[1][13] == "1" and csv[1][31] == "imp"
+			and csv[2][3] == "verteidigen" and csv[2][13] == "2" and csv[2][31] == "imp"
+			and csv[2][15].is_empty() and csv[2][21].is_empty() and csv[2][32].is_empty(),
+			"Hölle und Verteidigung behalten Spieltag und Todesursache, die Verteidigung hat keine Höllenwerte")
 	await _klick("weiter")
 	pruefe(verteidigung and welt.held.tode == 2 and welt.tag == 1
 			and _text(spiel, "HeldStatus") == TAG_OFFEN + " Nach dem Tageswechsel regeneriert er 1 Tag.",
@@ -843,7 +983,7 @@ func _pruefe_csv(welt: Welt, erwartet: Array[PackedStringArray], verteidigt: int
 	if datei == null:
 		return
 	var kopf: PackedStringArray = datei.get_csv_line()
-	pruefe(",".join(kopf) == "zeile,seed,ab_spieltag,art,tiefe,dauer_s,ausgang,einsaetze,verteidigungen,verteidigungen_erfolgreich,verteidigung_erfolgsquote,strategie_s,aktiv_s,spieltag,tagesart",
+	pruefe(",".join(kopf) == "zeile,seed,ab_spieltag,art,tiefe,dauer_s,ausgang,einsaetze,verteidigungen,verteidigungen_erfolgreich,verteidigung_erfolgsquote,strategie_s,aktiv_s,spieltag,tagesart,stockwerk,abstiege,geraeumt,energie,erz,befreite,ritual_s,augenhoehe,raeumzeit_s,verstaerkungen_raum,aufmerksamkeit_ritual,verstaerkungen_ritual,gegner_max,funde_zurueck,waechter_kaempfe,waechter_siege,todesursache,aufmerksamkeit_tod,tod_im_ritual",
 			"Die CSV benennt alle Einsatz-, Tages- und Weltspalten mit Zeiteinheit")
 	var richtig: bool = true
 	var dauer: float = 0.0
@@ -853,6 +993,7 @@ func _pruefe_csv(welt: Welt, erwartet: Array[PackedStringArray], verteidigt: int
 			richtig = false
 			break
 		richtig = richtig and zeile[0] == "einsatz" and zeile[1] == str(welt.seed_wert) and zeile[2] == "1" \
+				and zeile[13].to_int() >= 1 and zeile[14].is_empty() and zeile.slice(7, 13).count("") == 6 \
 				and [zeile[3], zeile[4], zeile[6]] == Array(soll) and zeile[5].to_float() > 0.0
 		dauer += zeile[5].to_float()
 	pruefe(richtig, "Je gespieltem Einsatz stimmen Art, Tiefe, Dauer und Ausgang in der CSV, auch über einen Neustart")
@@ -882,7 +1023,7 @@ func _tageszeilen(datei: FileAccess, spalten: int) -> Array[PackedStringArray]:
 		if zeile[0] != "tag":
 			datei.seek(anfang)
 			break
-		var leer: bool = true
+		var leer: bool = zeile.slice(15).count("") == 19
 		for spalte: int in [3, 4, 5, 6, 7, 8, 9, 10, 12]:
 			leer = leer and zeile[spalte].is_empty()
 		if zeile.size() != spalten or not leer or zeile[14] not in [Spielzeiten.GEWOEHNLICH, Spielzeiten.STURM_ODER_DURCHBRUCH]:
@@ -929,7 +1070,7 @@ func _teste_tageszeiten() -> void:
 	var zeilen: Array[PackedStringArray] = _csv_zeilen(spiel.welt, kennung)
 	var tage: Array[PackedStringArray] = []
 	for zeile in zeilen:
-		if zeile.size() == 15 and zeile[0] == "tag":
+		if zeile.size() == 34 and zeile[0] == "tag":
 			tage.append(zeile)
 	pruefe(spiel.welt.ende == "zeitlimit" and tage.size() == 2 and tage[0][13] == "1" and tage[1][13] == "2"
 			and tage[0][14] == Spielzeiten.GEWOEHNLICH and tage[0][11].to_float() > vor_pause[0][2] / 1e6,
@@ -982,7 +1123,7 @@ func _teste_kampfbericht_nach_neustart() -> void:
 	var kennung: int = Spielstand.lade(_pfad, SimWerte.fuer_spiel()).spielzeiten["kennung"]
 	var arten: PackedStringArray = []
 	for zeile in _csv_zeilen(geladen, kennung):
-		if zeile.size() == 15 and zeile[0] == "tag":
+		if zeile.size() == 34 and zeile[0] == "tag":
 			arten.append("%s:%s" % [zeile[13], zeile[14]])
 	pruefe(geladen.ende == "zeitlimit" and arten == PackedStringArray(["1:gewoehnlich", "2:sturm_oder_durchbruch", "3:gewoehnlich"]),
 			"Die CSV trennt gewöhnliche Tage vom Tag, an dem der Spieler auf den Sturm reagieren kann: %s" % [arten])
@@ -1002,7 +1143,7 @@ func _teste_ende_nach_dem_einsatz_und_neue_welt() -> void:
 	pruefe(spiel.schirm.visible and not _sichtbar(spiel, "Ende"), "Zurück in der Basis ist der letzte Tag noch offen")
 	_druecke(spiel, "TagBeenden")
 	pruefe(welt.ende == "zeitlimit" and spiel.einsatz == null and spiel.schirm.visible and _sichtbar(spiel, "Ende")
-			and _text(spiel, "EndeText") == "Grund: das Zeitlimit ist erreicht.\nSpieltage: 1\nTode des Helden: 0\nGerettete: %d\nSeed der Welt: 3"
+			and _text(spiel, "EndeText") == "Grund: das Zeitlimit ist erreicht.\nSpieltage: 1\nTiefster Punkt: Stockwerk 1, Reihe 2\nTode des Helden: 0\nGerettete: %d\nSeed der Welt: 3"
 					% roundi(welt.gerettete),
 			"„Tag beenden“ bringt das Ende der Welt ins Bild")
 	await _klick("weiter")
@@ -1062,8 +1203,8 @@ func _teste_ende_in_der_basis() -> void:
 		datei.get_csv_line()
 		var tag: PackedStringArray = datei.get_csv_line()
 		var summe: PackedStringArray = datei.get_csv_line()
-		pruefe(tag.size() == 15 and tag[0] == "tag" and tag[13] == "1" and tag[11] == summe[11]
-				and summe.size() == 15 and summe[0] == "welt" and summe[7] == "0" and summe[8] == "0"
+		pruefe(tag.size() == 34 and tag[0] == "tag" and tag[13] == "1" and tag[11] == summe[11]
+				and summe.size() == 34 and summe[0] == "welt" and summe[7] == "0" and summe[8] == "0"
 				and summe[10].is_empty() and summe[11] == summe[12],
 				"Ohne Einsätze bleibt die Verteidigungsquote offen, die Strategiezeit des einen Tags ist die gesamte aktive Spielzeit")
 		datei.close()
@@ -1249,7 +1390,7 @@ func _teste_funde_im_spiel() -> void:
 	pruefe(hoelle.fehler.begins_with("Fund 1 des Ausgangs ist ungültig.") and hoelle._meldung.text == "Ausgang abgelehnt"
 			and _abdruck(welt) == vorher and welt.held.rucksack.is_empty() and _sichtbar(spiel, "Weiter"),
 			"Einen ungültigen Fund lehnt die Welt mit einer Meldung ab und bleibt unverändert")
-	var eintrag: Array = [["energie", 1, zeiten["einsaetze"][0][2], "abgelehnt"]]
+	var eintrag: Array = [["energie", 1, zeiten["einsaetze"][0][2], "abgelehnt", 1, hoelle.messwerte()]]
 	pruefe(zeiten["einsaetze"] == eintrag, "Die Spielzeiten führen den abgelehnten Einsatz als „abgelehnt“")
 	spiel = await _neues_spiel(null, _kampf_werte)
 	var neu: Dictionary = spiel._zeiten.stand()

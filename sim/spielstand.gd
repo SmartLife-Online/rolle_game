@@ -16,7 +16,7 @@ extends RefCounted
 ## der Einsatz als Tod ohne getragene Beute gemeldet. Die Welt verarbeitet ihn
 ## nach ihren Regeln (Konzept 7).
 
-const VERSION: int = 26
+const VERSION: int = 27
 const FELDER_HOELLE: Array[String] = ["stockwerk", "tiefstes_stockwerk", "tiefste_reihe", "waechter_bis", "raeume",
 		"gruppen", "wartende", "offiziersorte", "legendenraum", "pforte"]
 const KENNUNG: String = "HELLBOUND-SPIELSTAND"
@@ -121,6 +121,7 @@ class Geladen:
 	var fehler: String = ""
 	## Der Einsatz, in dem das Spiel endete, sonst null.
 	var abgebrochen: Option
+	var einstieg: int = 0
 	## Der Held starb beim Verbuchen des abgebrochenen Einsatzes.
 	var abbruch_als_tod: bool = false
 
@@ -132,7 +133,7 @@ class Geladen:
 ## Bei `einsatz_laeuft_bereits` bleibt der Einsatz in der Nebendatei erhalten,
 ## wenn die Übernahme als Hauptstand scheitert.
 static func speichere(welt: Welt, pfad: String, einsatz: Option = null, spielzeiten: Dictionary = {},
-		einsatz_laeuft_bereits: bool = false) -> String:
+		einsatz_laeuft_bereits: bool = false, einstieg: int = 0) -> String:
 	if welt == null:
 		return "Spielstand %s: Es fehlt die Welt." % _zeige(pfad)
 	if welt.held.im_einsatz:
@@ -142,7 +143,11 @@ static func speichere(welt: Welt, pfad: String, einsatz: Option = null, spielzei
 		var uebernahme: String = uebernehme_nebendatei(pfad)
 		if not uebernahme.is_empty():
 			return uebernahme
-	var fehler: String = _schreibe_nebendatei(welt, neu, einsatz, spielzeiten)
+	if welt.werte.kern and einsatz != null and einsatz.art == "energie" and einstieg == 0:
+		if einsatz_laeuft_bereits:
+			return "Spielstand %s: Das Stockwerk des Einstiegs fehlt." % _zeige(pfad)
+		einstieg = welt.hoelle.stockwerk
+	var fehler: String = _schreibe_nebendatei(welt, neu, einsatz, spielzeiten, einstieg)
 	if not fehler.is_empty():
 		return fehler
 	fehler = uebernehme_nebendatei(pfad)
@@ -159,8 +164,10 @@ static func speichere(welt: Welt, pfad: String, einsatz: Option = null, spielzei
 	return fehler
 
 
-static func _schreibe_nebendatei(welt: Welt, neu: String, einsatz: Option, spielzeiten: Dictionary) -> String:
+static func _schreibe_nebendatei(welt: Welt, neu: String, einsatz: Option, spielzeiten: Dictionary, einstieg: int = 0) -> String:
 	var daten: Dictionary = _daten(welt, einsatz)
+	if welt.werte.kern and einsatz != null and einsatz.art == "energie":
+		daten["einsatz"]["einstieg"] = einstieg
 	if not spielzeiten.is_empty():
 		daten["spielzeiten"] = spielzeiten
 	var inhalt: PackedByteArray = var_to_bytes(daten)
@@ -1212,6 +1219,14 @@ static func _verbuche_abbruch(welt: Welt, einsatz: Dictionary, geladen: Geladen,
 		return
 	var option := Option.new(leser.wert(einsatz, "art", TYPE_STRING), leser.wert(einsatz, "ziel", TYPE_INT),
 			leser.wert(einsatz, "tiefe", TYPE_INT))
+	if not leser.fehler.is_empty():
+		return
+	if welt.werte.kern and option.art == "energie":
+		geladen.einstieg = leser.wert(einsatz, "einstieg", TYPE_INT)
+		leser.pruefe(geladen.einstieg >= 1 and geladen.einstieg <= welt.hoelle.stockwerk,
+				"Ungültiger Einstieg in Stockwerk %d bei Stand %d." % [geladen.einstieg, welt.hoelle.stockwerk])
+	else:
+		leser.pruefe(not einsatz.has("einstieg"), "Unerwartetes Stockwerk des Einstiegs.")
 	if not leser.fehler.is_empty():
 		return
 	var tode_vorher: int = welt.held.tode

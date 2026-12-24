@@ -41,6 +41,8 @@ const OHNE_WEITERSPIELEN: Array[String] = []
 var werte: KampfWerte
 var probe: KampfProbe
 var leben: float
+## Art des tödlichen Treffers, leer bei direktem Schaden ohne Gegner.
+var todesursache: String = ""
 ## Vorrat für Zauber, 0 bis KampfWerte.glut_max. Ändern nur über aendere_glut().
 var glut: float
 var zustand: Zustand = Zustand.FREI
@@ -498,7 +500,7 @@ func nimm_nahkampftreffer(angreifer: Gegner, schaden: float, rueckstoss: float, 
 	if ist_unverwundbar():
 		return false
 	if not deckt_ab(angreifer.position):
-		return nimm_schaden(schaden, angreifer.position, rueckstoss, sprung)
+		return nimm_schaden(schaden, angreifer.position, rueckstoss, sprung, "schwer", angreifer)
 
 	var parade: bool = kann_parieren()
 	if parade:
@@ -510,7 +512,7 @@ func nimm_nahkampftreffer(angreifer: Gegner, schaden: float, rueckstoss: float, 
 	else:
 		# Kein Trefferstopp und keine Unverwundbarkeit durch den Restschaden.
 		# Sonst könnte der Schild auch einen folgenden Bodenschlag abfangen.
-		_verliere_leben(schaden * werte.block_schaden_faktor, angreifer.position, true)
+		_verliere_leben(schaden * werte.block_schaden_faktor, angreifer.position, true, angreifer)
 	if _nachhut != null:
 		_nachhut.schildtreffer(parade, angreifer)
 	var ort: Vector3 = schildkontakt(angreifer.art == Gegner.Art.IMP and not sprung)
@@ -520,7 +522,7 @@ func nimm_nahkampftreffer(angreifer: Gegner, schaden: float, rueckstoss: float, 
 	return true
 
 
-func _verliere_leben(menge: float, quelle: Vector3, block: bool = false) -> void:
+func _verliere_leben(menge: float, quelle: Vector3, block: bool, angreifer: Gegner) -> void:
 	if hat_glutbastion():
 		menge *= werte.glutbastion_schaden_faktor
 	if menge > 0.0:
@@ -529,6 +531,8 @@ func _verliere_leben(menge: float, quelle: Vector3, block: bool = false) -> void
 	leben = maxf(0.0, leben - menge)
 	leben_geaendert.emit(leben, werte.held_leben)
 	if leben <= 0.0:
+		if angreifer != null:
+			todesursache = str(Gegner.Art.keys()[angreifer.art]).to_lower()
 		_sterben()
 
 
@@ -537,7 +541,7 @@ func _verliere_leben(menge: float, quelle: Vector3, block: bool = false) -> void
 ## Solange die Glutbastion wirkt, sinkt der Schaden um ihren Faktor, und der
 ## Treffer wirft den Helden nicht zurück.
 func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar_danach: bool = true,
-		trefferklang: String = "schwer") -> bool:
+		trefferklang: String = "schwer", angreifer: Gegner = null) -> bool:
 	if ist_unverwundbar():
 		return false
 	if unverwundbar_danach:
@@ -552,7 +556,7 @@ func nimm_schaden(menge: float, quelle: Vector3, rueckstoss: float, unverwundbar
 	probe.trefferstopp(werte.trefferstopp_held)
 	probe.wackeln(werte.wackeln_held)
 	probe.geraeusche.spiele(trefferklang, 1.25, 0.0, "schaden" if trefferklang == "schwer" else "")
-	_verliere_leben(menge, quelle)
+	_verliere_leben(menge, quelle, false, angreifer)
 	return true
 
 

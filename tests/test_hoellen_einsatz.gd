@@ -1741,6 +1741,11 @@ func _teste_stockwerke() -> void:
 				and h.phase == HoellenEinsatz.Phase.FREI and h.aufmerksamkeit() == 0 and h.option.tiefe == 1
 				and h._umgebung.environment == Tiefenlicht.der_tiefe(2).umgebung and not welt.tag_offen, "Abstieg ins freie Stockwerk %d mit neuer Umgebung und ohne Aufmerksamkeit" % (nummer + 1))
 	h._schliesse_ab("tod")
+	var messung: Dictionary = h.messwerte()
+	pruefe(messung["stockwerk"] == 7 and messung["abstiege"] == 2 and messung["waechter_kaempfe"] == 2
+			and messung["waechter_siege"] == 2 and messung["geraeumt"] == 2 and messung["gegner_max"] == 1
+			and messung["raeumzeit_s"] >= 0.2 and messung["tod_im_ritual"] == 0 and not messung.has("ritual_s"),
+			"Zwei Wächterkämpfe und Siege, maximal ein Gegner, kein Ritual")
 	pruefe(welt.tag_offen and welt.statistik["tiefe_2"] == 1 and welt.hoelle.stockwerk == 9, "Zwei Abstiege zählen als ein Einsatz")
 	for nummer: int in [8, 15, 21]:
 		welt = _neue_welt()
