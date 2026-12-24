@@ -1712,3 +1712,32 @@ Magier entstehen bei keinem Bot nennenswert, Aufklärung bringt in höchstens 28
 **Haltung und Konter gegenüber dem Spielurteil.** Aus dem Regelvergleich bei T94, Tage für die Seeds 1 / 7001 / 20001:
 - Konter: Ohne Rollenfaktoren hält „kontert“ −0,2 / −0,2 / +0,1 Tage länger, die Faktoren bringen ihm weiter keinen Vorsprung. Der Inhaber hat Konter und Kampfbericht in T70 im Spiel als erfüllt beurteilt.
 - Haltung: Ohne Reserve hält „kontert“ 2,0 / 1,9 / 1,8 Tage länger, in T70 waren es 4,1 bis 4,5. Das Urteil des Inhabers zur Reserve steht aus.
+
+## 24. Dezember 2026 – Front für den Kern (T110)
+
+**Grund.** Mit Schalter soll die Front ohne Helden in der ersten Welt nach etwa 14 Tagen fallen (Plan 4c, Grundlage). Ohne Schalter ändert sich nichts, die CSV der Simulation kurz ist bytegleich.
+
+```text
+godot --headless --path . --script res://sim/lauf.gd -- --welten 200 --profile mittel --stufen 0 --strategien untaetig --seed 1 --setze kern=true
+```
+
+| Wert | bisher | mit Schalter |
+|---|---|---|
+| Haltetage bei Gleichstand (`kern_haltetage`) | 14 | 6,5 |
+| Durchbruchchance je Tag (`kern_durchbruch_chance`) | 0,07 | 0,14 |
+| Budget des Fürsten je Tag (`kern_fuerst_budget_je_tag`) | 1,0 | 1,4 |
+
+Mittel je Welt über 200 Welten, Seeds 1 / 7001 / 20001, mit dem Kampf am Thron:
+
+| Kennzahl | vor der Einstellung | nach der Einstellung | Änderung in % |
+|---|---|---|---|
+| Tage | 22,95 / 23,29 / 23,34 | 13,85 / 13,83 / 14,04 | −40 / −41 / −40 |
+| Durchbrüche | 6,17 / 6,14 / 6,07 | 4,93 / 4,69 / 4,84 | −20 / −24 / −20 |
+| Geöffnete Portale | 2,72 / 2,81 / 2,75 | 2,40 / 2,36 / 2,30 | −12 / −16 / −16 |
+| Stürme | 3,20 / 3,18 / 3,21 | 1,46 / 1,32 / 1,42 | −54 / −59 / −56 |
+| Anteil der Tage mit Bremse der Rivalen in % | 39,9 / 39,5 / 40,4 | 46,7 / 45,9 / 47,6 | |
+
+- Durchbrüche und Portale sinken um weniger als ein Viertel. Bei Seed 7001 bleibt bei den Durchbrüchen nur ein knapper Abstand.
+- Kürzere Haltetage allein reichen nicht: Mit 6,5 Tagen und den bisherigen Takten sinken die Durchbrüche um 39 bis 40 % und die Portale um 27 bis 30 %, die Welt dauert 14,7 bis 14,9 Tage.
+- Durchbrüche enthalten die Stürme. Diese gehen um mehr als die Hälfte zurück, weil das Heer für einen Sturm gleich lange sammelt. Die übrigen Durchbrüche nehmen dafür zu.
+- `rivalen_tage_je_linie` bleibt bei 14: Der Anteil der Tage mit Bremse steigt etwas, je Welt greift sie an weniger Tagen, etwa 6,5 statt 9. Mit 8,5 wäre ihr Anteil in einem Versuch bei Seed 1 nur von 46,7 auf 43,3 % gesunken.

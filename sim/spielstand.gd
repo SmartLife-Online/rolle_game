@@ -340,6 +340,8 @@ static func _baue_welt(werte: SimWerte, daten: Dictionary, leser: _Leser) -> Wel
 	if werte.kern:
 		var grund: String = werte.pruefe_stockwerke()
 		leser.pruefe(grund.is_empty(), grund)
+		grund = werte.pruefe_kernfront()
+		leser.pruefe(grund.is_empty(), grund)
 	else:
 		leser.pruefe(not teil_welt.has("hoelle"), "Stockwerke ohne die Regeln des Kerns.")
 	if not leser.fehler.is_empty():

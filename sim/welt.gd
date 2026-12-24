@@ -212,6 +212,8 @@ func _init(sim_werte: SimWerte, welt_seed: int, profil_name: String, strategie: 
 		fehler = werte.pruefe_gesinnung()
 	if fehler.is_empty() and werte.kern:
 		fehler = werte.pruefe_stockwerke()
+		if fehler.is_empty():
+			fehler = werte.pruefe_kernfront()
 	if not fehler.is_empty():
 		push_error("Die Welt beginnt nicht: %s" % fehler)
 		ende = "werte"
@@ -486,8 +488,8 @@ func _warnungen_erfassen() -> void:
 ## mit den Gefangenen, gemessen am Anfangsvorrat (Plan 4d, Budget des Fürsten).
 func budgetzuwachs() -> float:
 	if not werte.gefangene_aktiv:
-		return werte.fuerst_budget_je_tag
-	return werte.fuerst_budget_je_tag * (werte.fuerst_budget_fest + werte.fuerst_budget_variabel * gefangene / werte.gefangene_start)
+		return werte.fuerst_budgettakt()
+	return werte.fuerst_budgettakt() * (werte.fuerst_budget_fest + werte.fuerst_budget_variabel * gefangene / werte.gefangene_start)
 
 
 ## Rundungsreste aus früheren Verschleppungen bleiben auch nach Befreiungen

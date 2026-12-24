@@ -76,6 +76,11 @@ func _neue_welt() -> Welt:
 	return Welt.new(SimWerte.fuer_spiel(), 3, "mittel", Welt.OHNE_BOT, 0)
 
 
+## Für Abläufe über mehrere Tage, in denen keine Linie von selbst fallen soll.
+func _langsame_front(welt: Welt) -> void:
+	welt.werte.kern_haltetage = 14.0
+
+
 func _ohne_bilder() -> StrategieWerte:
 	var werte := StrategieWerte.new()
 	for art in werte.marken:
@@ -779,6 +784,7 @@ func _teste_produktion() -> void:
 ## Happy Path und Fehlerfälle der Wahl von Art und Sammelpunkt über die Listen der Ansicht.
 func _teste_produktionswahl() -> void:
 	var welt: Welt = _neue_welt()
+	_langsame_front(welt)
 	var werte: SimWerte = welt.werte
 	welt.versorgung = werte.einheit_kosten
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
@@ -873,6 +879,7 @@ func _teste_produktionswahl() -> void:
 
 func _teste_siedlungen() -> void:
 	var welt: Welt = _neue_welt()
+	_langsame_front(welt)
 	welt.erz = 20.0
 	welt.versorgung = welt.werte.einheit_kosten
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
@@ -951,7 +958,7 @@ func _teste_siedlungen() -> void:
 
 func _teste_kirchendorf() -> void:
 	var welt: Welt = _neue_welt()
-	welt.werte.durchbruch_chance = 0.0
+	welt.werte.kern_durchbruch_chance = 0.0
 	welt.front.abschnitte[1].gesinnung = 49.0
 	welt.front.stelle_auf("A2L1", 100.0, SimWerte.SOLDATEN)
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
@@ -1033,7 +1040,7 @@ func _welt_mit_kirchendorf() -> Welt:
 	werte.aufmarsch_je_tag = 0.0
 	werte.kirche_schritt = 0.0
 	werte.verschleiss_truppen = 0.0
-	werte.durchbruch_chance = 0.0
+	werte.kern_durchbruch_chance = 0.0
 	var welt := Welt.new(werte, 2, "mittel", Welt.OHNE_BOT, 0)
 	for abschnitt in welt.front.abschnitte:
 		abschnitt.bevoelkerung = 0.0
@@ -1070,9 +1077,9 @@ func _teste_gesinnung_nach_laden() -> void:
 	_waehle(schirm, "Herkunft", "Kirchendorf")
 	welt.versorgung = welt.werte.einheit_kosten
 	welt.trupps_in("A2L1")[0].staerke = 200.0
-	welt.werte.durchbruch_chance = 100.0
+	welt.werte.kern_durchbruch_chance = 100.0
 	_druecke(schirm, "TagBeenden")
-	welt.werte.durchbruch_chance = 0.0
+	welt.werte.kern_durchbruch_chance = 0.0
 	welt.trupps_in("A2L1")[0].staerke = 20.0
 	welt = _lade_siedlungen(welt)
 	if welt == null:
@@ -1169,7 +1176,7 @@ func _teste_kampfbericht() -> void:
 	kern.schalte_ab("magie")
 	kern.schalte_ab("flieger")
 	var welt := Welt.new(kern, 3, "mittel", Welt.OHNE_BOT, 0)
-	welt.werte.durchbruch_chance = 0.0
+	welt.werte.kern_durchbruch_chance = 0.0
 	for trupp in welt.trupps_in("A1L1"):
 		if trupp.art == SimWerte.REITER:
 			welt.front.trupps.erase(trupp)
@@ -1211,7 +1218,7 @@ func _teste_kampfbericht() -> void:
 	# Am selben Tag 50 Menschen verschleppt und 20 befreit: Der Bericht nennt alle
 	# Verschleppten, die Karte zeigt den neuen Bestand.
 	welt = _neue_welt()
-	welt.werte.durchbruch_chance = 0.0
+	welt.werte.kern_durchbruch_chance = 0.0
 	var linie: Front.Abschnitt = welt.front.abschnitte[2]
 	linie.bevoelkerung = 1000.0
 	welt.front.oeffne_durchbruch(linie)
@@ -1261,6 +1268,7 @@ func _verschleppt_text(welt: Welt) -> String:
 ## Happy Path: Einsatz wählen, Energie und Erz kommen getrennt an, befestigen, aufsteigen, Einheit zuweisen, Tag beenden.
 func _teste_aktionen() -> void:
 	var welt: Welt = _neue_welt()
+	_langsame_front(welt)
 	var werte: SimWerte = welt.werte
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	var gewaehlt: Array[Option] = []
@@ -1364,6 +1372,7 @@ func _teste_rueckmarsch() -> void:
 
 func _teste_werkstatt() -> void:
 	var welt: Welt = _neue_welt()
+	_langsame_front(welt)
 	welt.erz = welt.werte.werkstatt_erz - 2.5
 	welt.versorgung = welt.werte.einheit_kosten
 	var schirm: StrategieTeil = await _neuer_schirm(welt)

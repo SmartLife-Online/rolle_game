@@ -1109,7 +1109,7 @@ func _teste_kampfbericht_nach_neustart() -> void:
 			and _text(spiel, "Ertrag_Dorf") == "verloren" and geladen.produktion_herkunft == "Dorf"
 			and _text(spiel, "Produktion").contains("Die Produktion pausiert. Dorf ist verloren."),
 			"Nach dem Neustart bleiben Dorfverlust, Kampfbericht und pausierte Herkunft sichtbar")
-	geladen.werte.durchbruch_chance = 0.0
+	geladen.werte.kern_durchbruch_chance = 0.0
 	geladen.werte.max_tage = 3
 	for abschnitt in geladen.front.abschnitte:
 		for rolle in geladen.front.rollen:

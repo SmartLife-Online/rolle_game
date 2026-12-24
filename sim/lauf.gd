@@ -28,6 +28,7 @@ extends SceneTree
 ##   Referenz vor T54:  dazu reisezeit abschalten und bot_verlegt=false setzen
 ##   --setze a=1,b=2    ändert Zahlen aus sim_werte.gd für diesen Lauf, Listen als beute=0/8/32/70
 ##   --setze kern=true  rechnet mit den Regeln des Kerns, nur zusammen mit --strategien untaetig
+##                      Die Front stellen dort kern_haltetage, kern_durchbruch_chance und kern_fuerst_budget_je_tag ein.
 ##   Die Strategie "untaetig" (nur per --strategien) zeigt die Front ohne Helden.
 ##   --csv pfad         Ausgabe je Welt (Standard: sim/ergebnisse/lauf.csv)
 ##   --vergleich        schaltet jede Regel einzeln ab und zeigt die Wirkung beim mittleren Profil auf Stufe 0

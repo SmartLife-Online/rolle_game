@@ -3,7 +3,7 @@ extends RefCounted
 ## Die Frontabschnitte und ihre tägliche Schlacht.
 ##
 ## Je Abschnitt und Tag verliert die aktive Linie
-##     100 / haltetage_bei_gleichstand × (Druck / Verteidigung) ^ verlust_exponent
+##     100 / haltetage() × (Druck / Verteidigung) ^ verlust_exponent
 ## Zustandspunkte. Fällt der Zustand auf 0, fällt die Linie.
 ##
 ## Jeder eigene Trupp zählt in der Verteidigung mit dem Faktor seiner Rolle
@@ -978,7 +978,7 @@ func druck(abschnitt: Abschnitt, grunddruck: float, faktor: float) -> float:
 
 
 func verlust(druck_wert: float, verteidigung_wert: float) -> float:
-	return 100.0 / _werte.haltetage_bei_gleichstand * pow(maxf(druck_wert, 0.0) / verteidigung_wert, _werte.verlust_exponent)
+	return 100.0 / _werte.haltetage() * pow(maxf(druck_wert, 0.0) / verteidigung_wert, _werte.verlust_exponent)
 
 
 ## Tage, bis die aktive Linie fällt, wenn alles bleibt, wie es die Menschen
@@ -1090,7 +1090,7 @@ func schlacht(grunddruck: float, grunddruck_anfang: float, faktor: float, rng: R
 			if abschnitt.durchbruch_tage == 0 or abschnitt.zustand <= 0.0:
 				messende(abschnitt)
 				mauern[abschnitt.ort].berechtigt.clear()
-		elif rng.randf() < _werte.durchbruch_chance * gesamt / staerke:
+		elif rng.randf() < _werte.chance_durchbruch() * gesamt / staerke:
 			oeffne_durchbruch(abschnitt)
 		# Ursachen: Mehrverlust gegenüber demselben Tag ohne die jeweilige Ursache.
 		var soll: float = _werte.start_truppen * _kurze_front(abschnitt)

@@ -118,6 +118,7 @@ func _lauf() -> void:
 	_teste_freier_vorrat()
 	_teste_gemeinsame_befreiung()
 	_teste_raumzustand()
+	_teste_kern_front()
 	_teste_kern_aufruf()
 	_teste_aufruf()
 
@@ -5971,6 +5972,35 @@ func _teste_raumzustand() -> void:
 	_entferne(pfad)
 
 
+## Haltetage, Durchbruchchance und Budget des Fürsten haben im Kern eigene Werte, ohne Schalter gelten die alten.
+func _teste_kern_front() -> void:
+	var alt := SimWerte.new()
+	var neu := SimWerte.fuer_spiel()
+	pruefe(is_equal_approx(Front.new(alt).verlust(50.0, 50.0), 100.0 / alt.haltetage_bei_gleichstand)
+			and is_equal_approx(Front.new(neu).verlust(50.0, 50.0), 100.0 / neu.kern_haltetage)
+			and neu.kern_haltetage < alt.haltetage_bei_gleichstand, "Kern: Eine Linie fällt schneller, nur mit Schalter")
+	var vorher := Welt.new(alt, 3, "mittel", Welt.OHNE_BOT, 0)
+	var welt: Welt = _kernwelt()
+	pruefe(is_equal_approx(welt.budgetzuwachs() / neu.kern_fuerst_budget_je_tag, vorher.budgetzuwachs() / alt.fuerst_budget_je_tag)
+			and welt.budgetzuwachs() > vorher.budgetzuwachs(), "Kern: Das Budget des Fürsten wächst schneller, nur mit Schalter")
+	for kern: bool in [false, true]:
+		var werte: SimWerte = SimWerte.fuer_spiel() if kern else SimWerte.new()
+		werte.durchbruch_chance = 1000.0
+		werte.kern_durchbruch_chance = 0.0
+		var front := Front.new(werte)
+		var zufall := RandomNumberGenerator.new()
+		zufall.seed = 3
+		front.schlacht(werte.grunddruck, werte.grunddruck, 1.0, zufall)
+		pruefe((front.abschnitte[0].durchbruch_tage > 0) == not kern, "Durchbruchchance folgt dem Schalter, kern=%s" % kern)
+	for falsch: String in ["kern_haltetage=0", "kern_haltetage=-1", "kern_haltetage=1e-320", "kern_durchbruch_chance=-0.1",
+			"kern_fuerst_budget_je_tag=-1", "haltetage_bei_gleichstand=7", "durchbruch_chance=0.1", "fuerst_budget_je_tag=1"]:
+		var werte := SimWerte.new()
+		var fehler: String = werte.setze("kern=true," + falsch)
+		pruefe(falsch.get_slice("=", 0) in fehler and not werte.kern, "Kern: --setze lehnt %s mit Meldung ab" % falsch)
+	pruefe("kern_haltetage" in SimWerte.new().setze("kern_haltetage=0"), "Kern: --setze lehnt kern_haltetage=0 auch ohne Schalter ab")
+	pruefe(SimWerte.new().setze("kern=true,kern_haltetage=7").is_empty(), "Kern: --setze nimmt gültige Haltetage an")
+
+
 ## Der Bot kennt die Regeln des Kerns nicht: Nur „untaetig“ läuft, alles andere endet mit Code 2.
 func _teste_kern_aufruf() -> void:
 	var csv: String = "user://test_sim_%d_kern.csv" % OS.get_process_id()
@@ -5990,6 +6020,16 @@ func _teste_kern_aufruf() -> void:
 		ausgabe.clear()
 		code = OS.execute(OS.get_executable_path(), _aufruf(grund + zusatz), ausgabe, true)
 		pruefe(code == 2 and "kern=true" in "".join(ausgabe), "Kern: sim/lauf.gd lehnt %s mit Meldung und Code 2 ab" % [zusatz])
+	ausgabe.clear()
+	code = OS.execute(OS.get_executable_path(), _aufruf(grund + ["--strategien", "untaetig", "--setze", "kern_haltetage=0"]), ausgabe, true)
+	pruefe(code == 2 and "kern_haltetage" in "".join(ausgabe), "Kern: sim/lauf.gd lehnt kern_haltetage=0 mit Meldung und Code 2 ab")
+	# Kleine Stichprobe des Ziels aus T110, 12 bis 16 Tage gelten im Mittel über 200 Welten.
+	var summe: float = 0.0
+	for seed_wert in range(1, 41):
+		var welt := Welt.new(SimWerte.fuer_spiel(), seed_wert, "mittel", "untaetig", 0)
+		welt.spiele()
+		summe += welt.tag
+	pruefe(summe / 40.0 >= 12.0 and summe / 40.0 <= 16.0, "Kern: Ohne Helden fällt die erste Welt nach 12 bis 16 Tagen, hier %.1f" % (summe / 40.0))
 	DirAccess.remove_absolute(csv)
 
 

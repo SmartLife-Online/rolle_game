@@ -244,7 +244,7 @@ var menschen_je_staerke: float = 10.0
 var durchbruch_verschleppt: float = 0.05
 ## Anteil des Rückzugsverlusts eigener und kirchlicher Truppen, der in Ketten gerät.
 var rueckzug_gefangen: float = 0.5
-## Das Budget wächst je Tag um fuerst_budget_je_tag mal
+## Das Budget wächst je Tag um fuerst_budgettakt() mal
 ## (fester Anteil + variabler Anteil × Gefangene / gefangene_start).
 var fuerst_budget_fest: float = 0.6
 var fuerst_budget_variabel: float = 0.5
@@ -454,6 +454,17 @@ var gefahr_sehr_hoch: float = 1.6
 var stockwerk_front_zuwachs: float = 0.1
 ## So viele bisherige Heldenstufen zählt ein Stockwerk Augenhöhe an der Front und am Thron.
 var front_stufen_je_stockwerk: float = 5.0
+## Die Front des Kerns entscheidet schneller (T110). Diese Werte ersetzen mit Schalter
+## haltetage_bei_gleichstand, durchbruch_chance und fuerst_budget_je_tag. Die Takte sind
+## dichter, damit die kürzere Welt ähnlich viele Durchbrüche und Portale bringt.
+var kern_haltetage: float = 6.5
+var kern_durchbruch_chance: float = 0.14
+var kern_fuerst_budget_je_tag: float = 1.4
+const KERN_ERSATZ: Dictionary[String, String] = {
+	"haltetage_bei_gleichstand": "kern_haltetage",
+	"durchbruch_chance": "kern_durchbruch_chance",
+	"fuerst_budget_je_tag": "kern_fuerst_budget_je_tag",
+}
 
 # --- Bot ----------------------------------------------------------------
 # Wie der Bot den Spieler spielt. Er bewertet Einsätze in Linienpunkten je
@@ -510,6 +521,30 @@ static func fuer_spiel() -> SimWerte:
 	var werte := SimWerte.new()
 	werte.kern = true
 	return werte
+
+
+func haltetage() -> float:
+	return kern_haltetage if kern else haltetage_bei_gleichstand
+
+
+func chance_durchbruch() -> float:
+	return kern_durchbruch_chance if kern else durchbruch_chance
+
+
+func fuerst_budgettakt() -> float:
+	return kern_fuerst_budget_je_tag if kern else fuerst_budget_je_tag
+
+
+## Leer, wenn die Werte der Front mit den Regeln des Kerns gelten.
+func pruefe_kernfront(aenderungen: Dictionary[String, Variant] = {}) -> String:
+	var tage: float = aenderungen.get("kern_haltetage", kern_haltetage)
+	if not is_finite(tage) or tage <= 0.0 or not is_finite(100.0 / tage):
+		return "kern_haltetage muss positiv sein, nicht %s." % tage
+	for name_wert: String in ["kern_durchbruch_chance", "kern_fuerst_budget_je_tag"]:
+		var wert: float = aenderungen.get(name_wert, get(name_wert))
+		if not is_finite(wert) or wert < 0.0:
+			return "%s braucht einen Wert ab 0, nicht %s." % [name_wert, wert]
+	return ""
 
 
 func bildtiefe(stockwerk: int) -> int:
@@ -715,10 +750,16 @@ func setze(zuweisungen: String) -> String:
 	fehler = pruefe_gesinnung(aenderungen)
 	if not fehler.is_empty():
 		return fehler
+	fehler = pruefe_kernfront(aenderungen)
+	if not fehler.is_empty():
+		return fehler
 	if aenderungen.get("kern", kern):
 		fehler = pruefe_stockwerke(aenderungen)
 		if not fehler.is_empty():
 			return fehler
+		for ersetzt: String in KERN_ERSATZ:
+			if aenderungen.has(ersetzt):
+				return "%s wirkt mit den Regeln des Kerns nicht, dort gilt %s." % [ersetzt, KERN_ERSATZ[ersetzt]]
 	if aenderungen.get("durchbruch_dauer", durchbruch_dauer) < 1:
 		return "durchbruch_dauer braucht mindestens einen Tag."
 	if aenderungen.get("abschnitte", abschnitte) != LINIEN.size() \
