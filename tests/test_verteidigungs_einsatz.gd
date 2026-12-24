@@ -677,13 +677,15 @@ func _teste_talente() -> void:
 	var grund := KampfWerte.new()
 	var heilung: float = grund.verteidigung_heilung_je_welle + grund.bollwerk_heilung
 	var welt: Welt = _welt_mit_durchbruch(1)
-	welt.held.kraft = 2
-	var gewaehlt: bool = welt.waehle_talent("bollwerk").is_empty() and welt.waehle_talent("bollwerk").is_empty()
+	welt.held.kraft = 8
+	var gewaehlt: bool = true
+	for nr: int in 3:
+		gewaehlt = gewaehlt and welt.waehle_talent("bollwerk").is_empty()
 	var werte: KampfWerte = _werte()
-	werte.probe_talente = {"klinge": 4}
+	werte.probe_talente = {"klinge": 5}
 	var einsatz: VerteidigungsEinsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
 	pruefe(gewaehlt and einsatz.fehler.is_empty() and einsatz._kreis.visible
-			and is_equal_approx(einsatz.held.leben, grund.held_leben * (pow(1.045, 2) * 1.04 + 1.0 / 3.0) * 1.25) and grund.bollwerk_leben > 0.0
+			and is_equal_approx(einsatz.held.leben, grund.held_leben * (pow(1.045, 8) * 1.04 + 1.0 / 3.0) * 1.25) and grund.bollwerk_leben > 0.0
 			and is_equal_approx(werte.verteidigung_heilung_je_welle, heilung) and werte.schlag_nachlauf == grund.schlag_nachlauf
 			and werte.schwer_ladezeit == grund.schwer_ladezeit,
 			"Der Held verteidigt mit den Talenten der Welt, der Probestand zählt nicht (Leben %.0f)" % einsatz.held.leben)
@@ -694,4 +696,4 @@ func _teste_talente() -> void:
 	var zweite: bool = await _halte_durch(einsatz, func() -> bool: return einsatz.halte_welle == 2, 2.0)
 	pruefe(erste and zweite and is_equal_approx(leben_erste, 50.0) and is_equal_approx(einsatz.held.leben, 50.0 + werte.held_leben * heilung)
 			and heilung > grund.verteidigung_heilung_je_welle,
-			"Mit dem zweiten Talent des Bollwerks heilt die Welle stärker (Leben %.0f nach %.0f)" % [einsatz.held.leben, leben_erste])
+			"Mit dem dritten Talent des Bollwerks heilt die Welle stärker (Leben %.0f nach %.0f)" % [einsatz.held.leben, leben_erste])

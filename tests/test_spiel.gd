@@ -1314,7 +1314,7 @@ func _teste_attribute_im_einsatz() -> void:
 func _teste_talente_im_spiel() -> void:
 	var grund := KampfWerte.new()
 	var welt: Welt = _neue_welt()
-	welt.held.kraft = 2
+	welt.held.kraft = 5
 	welt.abgerechnete_augenhoehe = welt.held.augenhoehe()
 	var spiel: Spiel = await _neues_spiel(welt, _kampf_werte)
 	_druecke(spiel, "Ansicht")
@@ -1338,15 +1338,15 @@ func _teste_talente_im_spiel() -> void:
 	_druecke(spiel, "Ansicht")
 	pruefe(spiel.welt != welt and _abdruck(spiel.welt) == vorher and _texte(spiel) == texte
 			and _text(spiel, "Talent_bollwerk_1").begins_with("Gewählt: ") and _text(spiel, "Talent_bollwerk_2").begins_with("Gewählt: ")
-			and _text(spiel, "Talent_bollwerk_3").begins_with("Gesperrt: ") and _text(spiel, "FreieTalentpunkte") == "Freie Talentpunkte: 0"
-			and _text(spiel, "Kampfwerte").begins_with("Leben: %s\n" % _kampfwert(grund.held_leben * (pow(1.045, 2) * 1.04 + 1.0 / 3.0) * 1.25)),
+			and _text(spiel, "Talent_bollwerk_3").begins_with("Gesperrt: ") and _text(spiel, "FreieTalentpunkte") == "Freie Talentpunkte: 0, den nächsten bringt Heldenstufe 8"
+			and _text(spiel, "Kampfwerte").begins_with("Leben: %s\n" % _kampfwert(grund.held_leben * (pow(1.045, 5) * 1.04 + 1.0 / 3.0) * 1.25)),
 			"Nach dem Neustart zeigt der Heldenbogen dieselben Talente und Kampfwerte")
 	_druecke(spiel, ENERGIE)
 	await warte(0.05)
 	var einsatz: Einsatz = spiel.einsatz
 	var werte: KampfWerte = einsatz.werte if einsatz != null else grund
-	pruefe(einsatz != null and einsatz.fehler.is_empty() and is_equal_approx(einsatz.held.leben, grund.held_leben * (pow(1.045, 2) * 1.04 + 1.0 / 3.0) * 1.25)
-			and is_equal_approx(werte.hoelle_heilung_nach_raum, grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung)
+	pruefe(einsatz != null and einsatz.fehler.is_empty() and is_equal_approx(einsatz.held.leben, grund.held_leben * (pow(1.045, 5) * 1.04 + 1.0 / 3.0) * 1.25)
+			and werte.glutbastion_frei and werte.hoelle_heilung_nach_raum == grund.hoelle_heilung_nach_raum
 			and werte.ausweichen_unverwundbar == grund.ausweichen_unverwundbar and werte.held_hieb_schaden_faktor == 1.0,
 			"Nach dem Neustart gelten im Einsatz die ersten zwei Talente des Bollwerks, die weiteren nicht (Leben %.0f)" % (
 			einsatz.held.leben if einsatz != null else 0.0))

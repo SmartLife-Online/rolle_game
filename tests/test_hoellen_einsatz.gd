@@ -1804,7 +1804,7 @@ func _teste_spaeteren_abstieg() -> void:
 
 func _teste_heilung_auf_augenhoehe() -> void:
 	for nummer: int in [1, 3]:
-		for rang: int in [0, 2]:
+		for rang: int in [0, 3]:
 			var welt: Welt = _neue_welt()
 			welt.hoelle.stockwerk = nummer
 			welt.hoelle.tiefstes_stockwerk = nummer
@@ -1820,7 +1820,7 @@ func _teste_heilung_auf_augenhoehe() -> void:
 			h.held.leben = maximum * 0.5
 			var frei: bool = await _raeume(h, HoellenEinsatz.Phase.KAMPF, 8.0)
 			pruefe(frei and absf(welt.held.augenhoehe() - nummer) < 0.2
-					and is_equal_approx(h.held.leben / maximum, 0.75 if rang == 2 else 0.65),
+					and is_equal_approx(h.held.leben / maximum, 0.75 if rang == 3 else 0.65),
 					"Heilung auf Augenhöhe in Stockwerk %d mit Bollwerk %d" % [nummer, rang])
 
 
@@ -2176,17 +2176,19 @@ func _teste_probestand() -> void:
 			"Ein Probestand mit einem Attribut ohne Wirkung lässt den Einsatz nicht beginnen")
 
 
-## Happy Path: Ein Held mit zwei Talentpunkten wählt zweimal im selben Zweig. Die
-## ersten zwei Talente wirken im Einsatz, gleich nach der Wahl und nach Sichern
+## Happy Path: Ein Held mit drei Talentpunkten wählt dreimal im selben Zweig. Die
+## ersten drei Talente wirken im Einsatz, gleich nach der Wahl und nach Sichern
 ## und Laden. Der Probestand zählt in einer Welt nicht.
 func _teste_talente_im_einsatz() -> void:
 	var grund := KampfWerte.new()
 	var welt: Welt = _neue_welt()
-	welt.held.kraft = 2
+	welt.held.kraft = 8
 	welt.abgerechnete_augenhoehe = welt.held.augenhoehe()
-	pruefe(welt.waehle_talent("bollwerk").is_empty() and welt.waehle_talent("bollwerk").is_empty()
-			and welt.held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and welt.held.freie_talentpunkte() == 0,
-			"Zwei Talentpunkte kaufen die ersten zwei Talente des Bollwerks")
+	var gewaehlt: bool = true
+	for nr: int in 3:
+		gewaehlt = gewaehlt and welt.waehle_talent("bollwerk").is_empty()
+	pruefe(gewaehlt and welt.held.talente == {"klinge": 0, "bollwerk": 3, "hoellenmacht": 0} and welt.held.freie_talentpunkte() == 0,
+			"Drei Talentpunkte kaufen die ersten drei Talente des Bollwerks")
 	var pfad: String = "user://test_hoellen_einsatz_%d_talente.spielstand" % OS.get_process_id()
 	var gesichert: String = Spielstand.speichere(welt, pfad)
 	var geladen: Spielstand.Geladen = Spielstand.lade(pfad, SimWerte.fuer_spiel())
@@ -2198,15 +2200,15 @@ func _teste_talente_im_einsatz() -> void:
 		if welten[wann] == null:
 			continue
 		var werte: KampfWerte = _werte()
-		werte.probe_talente = {"klinge": 4, "hoellenmacht": 4}
+		werte.probe_talente = {"klinge": 5, "hoellenmacht": 5}
 		var einsatz: HoellenEinsatz = await _im_kampfraum(welten[wann], _energie(welten[wann]), werte)
 		var held: Held = einsatz.held
-		var faktor: float = pow(1.045, 2) * 1.04 + 1.0 / 3.0
+		var faktor: float = pow(1.045, 8) * 1.04 + 1.0 / 3.0
 		var leben: float = grund.held_leben * faktor * 1.25
 		var heilung: float = grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung
 		pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.KAMPF and is_equal_approx(held.leben, leben)
-				and leben > grund.held_leben and is_equal_approx(werte.hoelle_heilung_nach_raum, heilung),
-				"Im Einsatz %s gelten die ersten zwei Talente des Bollwerks (Leben %.0f, Heilungsanteil %.2f)" % [
+				and leben > grund.held_leben and werte.glutbastion_frei and is_equal_approx(werte.hoelle_heilung_nach_raum, heilung),
+				"Im Einsatz %s gelten die ersten drei Talente des Bollwerks (Leben %.0f, Heilungsanteil %.2f)" % [
 				wann, held.leben, werte.hoelle_heilung_nach_raum])
 		pruefe(werte.ausweichen_unverwundbar == grund.ausweichen_unverwundbar and werte.held_hieb_schaden_faktor == 1.0
 				and werte.schlag_nachlauf == grund.schlag_nachlauf and werte.schwer_ladezeit == grund.schwer_ladezeit
@@ -2237,8 +2239,8 @@ func _teste_talente_ohne_geltung() -> void:
 	einsatz = await _neuer_einsatz(null, null, werte)
 	pruefe(einsatz.fehler.is_empty() and einsatz.phase == HoellenEinsatz.Phase.FREI
 			and is_equal_approx(einsatz.held.glut, grund.glut_max + grund.hoellenmacht_glut) and einsatz.held.glut > grund.glut_max
-			and einsatz.welt.held.talente["hoellenmacht"] == 0,
-			"Ohne übergebene Welt gilt der Probestand der Talente (Glut %.0f)" % einsatz.held.glut)
+			and einsatz.welt.held.talente["hoellenmacht"] == 0 and einsatz.held.faehigkeiten.is_empty(),
+			"Ohne übergebene Welt gilt der Probestand der Talente, das erste schaltet keine Fähigkeit frei (Glut %.0f)" % einsatz.held.glut)
 
 	welt = _neue_welt()
 	var option: Option = _energie(welt)
@@ -2266,7 +2268,7 @@ func _talentwerte(werte: KampfWerte) -> Array:
 			werte.glut_je_treffer, werte.stoss_radius]
 
 
-## Der Rundumschlag im Einsatz: Ein Held der Welt mit dem fünften Talent der
+## Der Rundumschlag im Einsatz: Ein Held der Welt mit dem zweiten Talent der
 ## Klinge löst ihn aus. Fehlt die Figur, spielen Held und Fähigkeit aus
 ## Grundformen, und der Pfad steht in der Ausgabe. Fehlt nur der Clip, bleibt die
 ## Figur, die Meldung nennt Clip und Rolle, und die Fähigkeit wirkt trotzdem.
@@ -2279,7 +2281,7 @@ func _teste_rundumschlag_im_einsatz() -> void:
 		var welt: Welt = _neue_welt()
 		welt.held.kraft = 5
 		var gewaehlt: bool = true
-		for nr: int in 5:
+		for nr: int in 2:
 			gewaehlt = gewaehlt and welt.waehle_talent("klinge").is_empty()
 		var werte: KampfWerte = _werte()
 		werte.glut_je_sekunde = 0.0
@@ -2292,7 +2294,7 @@ func _teste_rundumschlag_im_einsatz() -> void:
 		var held: Held = einsatz.held
 		pruefe(gewaehlt and einsatz.fehler.is_empty() and werte.rundumschlag_frei and held.faehigkeiten.size() == 1
 				and einsatz._faehigkeit_texte.size() == 1,
-				"Ohne %s: Im Einsatz hat der Held der Welt den Rundumschlag aus dem fünften Talent der Klinge" % fehlt)
+				"Ohne %s: Im Einsatz hat der Held der Welt den Rundumschlag aus dem zweiten Talent der Klinge" % fehlt)
 		var nah: Gegner = einsatz.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3(2.0, 0.0, 0.0), true)
 		await _klick("rundumschlag")
 		var getroffen: bool = await warte_bis(func() -> bool: return nah.leben < nah.max_leben, werte.rundumschlag_ausholen + 0.2)
@@ -2312,22 +2314,25 @@ func _teste_rundumschlag_im_einsatz() -> void:
 					"Ohne Clip und ohne Assets: Der Held besteht aus Grundformen, die Meldung nennt den Pfad")
 
 
-## Die Glutbastion im Einsatz: Ein Held der Welt wählt alle fünf Talente des
-## Bollwerks, löst sie aus und nimmt weniger Schaden.
+## Die Glutbastion im Einsatz: Mit einem Talent des Bollwerks fehlt sie noch. Ein
+## Held der Welt wählt das zweite, löst sie aus und nimmt weniger Schaden.
 func _teste_glutbastion_im_einsatz() -> void:
 	var grund := KampfWerte.new()
 	var welt: Welt = _neue_welt()
 	welt.held.kraft = 5
-	var gewaehlt: bool = true
-	for nr: int in 5:
-		gewaehlt = gewaehlt and welt.waehle_talent("bollwerk").is_empty()
+	var gewaehlt: bool = welt.waehle_talent("bollwerk").is_empty()
 	var werte: KampfWerte = _werte()
-	werte.glut_je_sekunde = 0.0
 	var einsatz: HoellenEinsatz = await _neuer_einsatz(welt, _energie(welt), werte)
+	pruefe(gewaehlt and einsatz.fehler.is_empty() and not werte.glutbastion_frei and einsatz.held.faehigkeiten.is_empty()
+			and einsatz._faehigkeit_texte.is_empty(), "Im Einsatz schaltet das erste Talent des Bollwerks keine Fähigkeit frei")
+	gewaehlt = welt.waehle_talent("bollwerk").is_empty()
+	werte = _werte()
+	werte.glut_je_sekunde = 0.0
+	einsatz = await _neuer_einsatz(welt, _energie(welt), werte)
 	var held: Held = einsatz.held
-	pruefe(gewaehlt and welt.held.talente["bollwerk"] == 5 and einsatz.fehler.is_empty() and werte.glutbastion_frei
+	pruefe(gewaehlt and welt.held.talente["bollwerk"] == 2 and einsatz.fehler.is_empty() and werte.glutbastion_frei
 			and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Glutbastion" and einsatz._faehigkeit_texte.size() == 1,
-			"Im Einsatz hat der Held der Welt die Glutbastion aus dem fünften Talent des Bollwerks")
+			"Im Einsatz hat der Held der Welt die Glutbastion aus dem zweiten Talent des Bollwerks")
 	await _klick("glutbastion")
 	await physics_frame
 	var leben: float = held.leben
@@ -2379,7 +2384,7 @@ func _teste_feuerlanze_am_tor(einsatz: HoellenEinsatz) -> void:
 	ziel.queue_free()
 
 
-## Die Feuerlanze im Einsatz: Ein Held der Welt wählt alle fünf Talente der
+## Die Feuerlanze im Einsatz: Ein Held der Welt wählt zwei Talente der
 ## Höllenmacht und löst sie aus. Regression: Ein Geschoss, das beim Raumwechsel
 ## noch fliegt, verschwindet mit dem Raum. Fehlerfall: Mit einem Tempo von 0
 ## bekommt der Held die Fähigkeit nicht, und die Meldung nennt den Wert.
@@ -2388,17 +2393,17 @@ func _teste_feuerlanze_im_einsatz() -> void:
 	var welt: Welt = _neue_welt()
 	welt.held.kraft = 5
 	var gewaehlt: bool = true
-	for nr: int in 5:
+	for nr: int in 2:
 		gewaehlt = gewaehlt and welt.waehle_talent("hoellenmacht").is_empty()
 	var werte: KampfWerte = _werte()
 	werte.glut_je_sekunde = 0.0
 	_meldungen.leere()
 	var einsatz: HoellenEinsatz = await _im_kampfraum(welt, _energie(welt), werte)
 	var held: Held = einsatz.held
-	pruefe(gewaehlt and welt.held.talente["hoellenmacht"] == 5 and einsatz.fehler.is_empty() and werte.feuerlanze_frei
+	pruefe(gewaehlt and welt.held.talente["hoellenmacht"] == 2 and einsatz.fehler.is_empty() and werte.feuerlanze_frei
 			and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Feuerlanze" and einsatz._faehigkeit_texte.size() == 1
 			and _meldungen.mit("Feuerlanze") == 0,
-			"Im Einsatz hat der Held der Welt die Feuerlanze aus dem fünften Talent der Höllenmacht")
+			"Im Einsatz hat der Held der Welt die Feuerlanze aus dem zweiten Talent der Höllenmacht")
 	await _teste_feuerlanze_am_tor(einsatz)
 	# Langsam und weit: Das nächste Geschoss fliegt beim Raumwechsel noch.
 	werte.feuerlanze_tempo = 1.0
@@ -2416,7 +2421,7 @@ func _teste_feuerlanze_im_einsatz() -> void:
 
 	welt = _neue_welt()
 	welt.held.kraft = 5
-	for nr: int in 5:
+	for nr: int in 2:
 		welt.waehle_talent("hoellenmacht")
 	werte = _werte()
 	werte.feuerlanze_tempo = 0.0

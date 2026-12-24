@@ -334,6 +334,7 @@ var uebergang_kosten: Array[float] = [0.0, 0.0, 3.0, 8.0]
 # --- Held ---------------------------------------------------------------
 
 const HELD_ATTRIBUTPUNKTE_JE_STUFE: int = 2
+## Gilt ohne die Regeln des Kerns. Mit ihnen zählen held_talentpunkt_erste_stufe und held_talentpunkt_abstand.
 const HELD_TALENTPUNKTE_JE_STUFE: int = 1
 ## Begrenzt bei konstantem Preis die Zahl der Käufe je Energieeinheit im Bot-Lauf.
 const KRAFT_MIN_KOSTEN: float = 0.01
@@ -446,6 +447,9 @@ var held_stufenzuwachs: float = 0.045
 var held_punktanteil: float = 0.02
 var held_erste_kosten: float = 4.6
 var held_kostenzuwachs: float = 0.05
+## Den ersten Talentpunkt bringt diese Heldenstufe, jeden weiteren die Stufe im festen Abstand danach.
+var held_talentpunkt_erste_stufe: int = 2
+var held_talentpunkt_abstand: int = 3
 ## Grenzen relativ zur mittleren Raumstärke auf Augenhöhe.
 var gefahr_mittel: float = 0.8
 var gefahr_hoch: float = 1.2
@@ -606,6 +610,10 @@ func pruefe_stockwerke(aenderungen: Dictionary[String, Variant] = {}) -> String:
 	var kosten: float = aenderungen.get("held_erste_kosten", held_erste_kosten)
 	if not is_finite(kosten) or kosten < KRAFT_MIN_KOSTEN:
 		return "Ungültige held_erste_kosten %s." % kosten
+	for name_wert: String in ["held_talentpunkt_erste_stufe", "held_talentpunkt_abstand"]:
+		var stufe: int = aenderungen.get(name_wert, get(name_wert))
+		if stufe < 1 or stufe > 2147483647:
+			return "%s muss zwischen 1 und 2147483647 liegen, nicht %d." % [name_wert, stufe]
 	var vorige: float = 0.0
 	for name_wert: String in ["gefahr_mittel", "gefahr_hoch", "gefahr_sehr_hoch"]:
 		var grenze: float = aenderungen.get(name_wert, get(name_wert))

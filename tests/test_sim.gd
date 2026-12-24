@@ -106,6 +106,7 @@ func _lauf() -> void:
 	_teste_spielstand_nebendatei()
 	_teste_spielstand_fehler()
 	_teste_heldenmassstab()
+	_teste_talentpunkte_im_kern()
 	_teste_frontmassstab()
 	_teste_rueckhalt_augenhoehe()
 	_teste_kern_offener_tag()
@@ -5413,6 +5414,52 @@ func _teste_heldenmassstab() -> void:
 	_entferne(pfad)
 
 
+## Mit dem Schalter bringen nur die Heldenstufen 2, 5, 8 und jede weitere dritte einen
+## Talentpunkt, ohne ihn jede. Zu viele gewählte Talente lehnt das Laden ab.
+func _teste_talentpunkte_im_kern() -> void:
+	var welt: Welt = _kernwelt()
+	var held: SimHeld = welt.held
+	# Heldenstufe → Talentpunkte und die Stufe des nächsten.
+	var erwartet: Dictionary[int, Vector2i] = {0: Vector2i(0, 2), 1: Vector2i(0, 2), 2: Vector2i(1, 5), 3: Vector2i(1, 5),
+			4: Vector2i(1, 5), 5: Vector2i(2, 8), 7: Vector2i(2, 8), 8: Vector2i(3, 11), 17: Vector2i(6, 20)}
+	for stufe: int in erwartet:
+		held.kraft = stufe
+		var ist := Vector2i(held.freie_talentpunkte(), held.naechste_talentstufe())
+		pruefe(ist == erwartet[stufe], "Kern: Heldenstufe %d bringt %d Talentpunkte, den nächsten Stufe %d" % [stufe, ist.x, ist.y])
+	var alt := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
+	alt.held.kraft = 4
+	pruefe(alt.held.freie_talentpunkte() == 4, "Ohne Kern bringt weiter jede Heldenstufe einen Talentpunkt")
+
+	held.kraft = 5
+	welt.abgerechnete_augenhoehe = held.augenhoehe()
+	pruefe(welt.waehle_talent("klinge").is_empty() and welt.waehle_talent("klinge").is_empty() and held.freie_talentpunkte() == 0
+			and _abgelehnt(welt, welt.waehle_talent.bind("klinge")), "Kern: Heldenstufe 5 reicht für zwei Talente, ein drittes wird abgelehnt")
+	var pfad: String = _spielstand_pfad("talentpunkte")
+	var geladen: Welt = _gesichert_und_geladen(welt, pfad)
+	pruefe(geladen != null and _abdruck(geladen) == _abdruck(welt) and geladen.held.freie_talentpunkte() == 0,
+			"Kern: Zwei Talente auf Heldenstufe 5 überstehen das Laden")
+	held.talente["klinge"] = 3
+	var gesichert: String = Spielstand.speichere(welt, pfad)
+	var ungueltig: Spielstand.Geladen = Spielstand.lade(pfad, welt.werte)
+	pruefe(gesichert.is_empty() and ungueltig.welt == null and ungueltig.fehler.contains("Mehr Talente gewählt als durch Stufen erworben."),
+			"Kern: Drei Talente auf Heldenstufe 5 lehnt das Laden mit Meldung ab")
+	_entferne(pfad)
+	held.kraft = 44
+	for zweig: String in held.talente:
+		held.talente[zweig] = welt.werte.held_talente_je_zweig[zweig]
+	pruefe(held.freie_talentpunkte() == 0 and held.naechste_talentstufe() == 0,
+			"Kern: Heldenstufe 44 reicht für alle 15 Talente, danach bringt keine Stufe mehr einen Talentpunkt")
+
+	# Fehlerfall: Mit ungültigen Werten hat der Held keinen Talentpunkt, statt durch 0 zu teilen.
+	var ungueltige: Welt = _kernwelt()
+	ungueltige.held.kraft = 5
+	ungueltige.werte.held_talentpunkt_erste_stufe = 0
+	ungueltige.werte.held_talentpunkt_abstand = 0
+	pruefe(ungueltige.werte.pruefe_stockwerke().contains("held_talentpunkt_erste_stufe") and ungueltige.held.freie_talentpunkte() == 0
+			and ungueltige.held.naechste_talentstufe() == 0,
+			"Kern: Ungültige Talentwerte meldet die Prüfung der Werte, der Held hat dann keinen Talentpunkt")
+
+
 func _teste_frontmassstab() -> void:
 	var werte := SimWerte.fuer_spiel()
 	pruefe(werte.setze("front_stufen_je_stockwerk=-2").contains("-2") and werte.front_stufen_je_stockwerk == 5.0,
@@ -5615,7 +5662,8 @@ func _teste_stockwerke() -> void:
 	_entferne(pfad)
 	for feld: String in ["hoelle_spalten", "hoelle_reihen", "stockwerke", "stockwerke_je_tiefe",
 			"stockwerk_faktor", "stockwerk_front_zuwachs", "held_stufenzuwachs", "held_punktanteil", "held_erste_kosten",
-			"held_kostenzuwachs", "gefahr_mittel", "gefahr_hoch", "gefahr_sehr_hoch", "gegenstand_leben", "gegenstand_schaden"]:
+			"held_kostenzuwachs", "held_talentpunkt_erste_stufe", "held_talentpunkt_abstand",
+			"gefahr_mittel", "gefahr_hoch", "gefahr_sehr_hoch", "gegenstand_leben", "gegenstand_schaden"]:
 		var werte := SimWerte.fuer_spiel()
 		var grund: String = werte.setze(feld + "=0")
 		pruefe(grund.contains(feld) and grund.contains("0") and werte.get(feld) > 0, "Ungültiger Wert abgelehnt: " + feld)

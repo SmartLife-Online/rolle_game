@@ -312,13 +312,13 @@ func _teste_stoss_ohne_glut() -> void:
 	pruefe(probe._glut_text.text.contains("Stoß (Q)"), "Nach dem Stoß kehrt der überholte Hinweis nicht zurück")
 
 
-## Werte für den Rundumschlag: Der Probestand wählt alle fünf Talente der
+## Werte für den Rundumschlag: Der Probestand wählt zwei Talente der
 ## Klinge. Die Glut wechselt nur durch die Fähigkeit, und kein Gegner greift an.
 ## Kosten und Abklingzeit stehen fest, damit die Tests nicht an den Startwerten
 ## in kampf_werte.gd hängen.
 func _werte_mit_rundumschlag() -> KampfWerte:
 	var werte := _werte_ohne_glut_ueber_zeit()
-	werte.probe_talente = {"klinge": 5}
+	werte.probe_talente = {"klinge": 2}
 	werte.rundumschlag_glut = 30.0
 	werte.rundumschlag_abklingzeit = 1.5
 	werte.max_gleichzeitige_angriffe = 0
@@ -330,7 +330,7 @@ func _zeile_der_faehigkeit(probe: KampfProbe) -> Label:
 	return probe._faehigkeit_texte[0]
 
 
-## Happy Path: Mit dem fünften Talent der Klinge trifft der Rundumschlag nach
+## Happy Path: Mit dem zweiten Talent der Klinge trifft der Rundumschlag nach
 ## seinem Ausholen jeden Gegner im Umkreis und keinen außerhalb. Er kostet Glut
 ## und sperrt sich für die Abklingzeit. Die Anzeige nennt Taste, Kosten und
 ## Bereitschaft.
@@ -351,7 +351,7 @@ func _teste_rundumschlag() -> void:
 	var aussen_stoss: float = werte.stoss_radius + werte.brecher_radius
 	var fern := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + Vector3((aussen + aussen_stoss) * 0.5, 0.0, 0.0), true)
 	pruefe(werte.rundumschlag_frei and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Rundumschlag"
-			and held.ist_bereit(held.faehigkeiten[0]), "Das fünfte Talent der Klinge schaltet den Rundumschlag frei")
+			and held.ist_bereit(held.faehigkeiten[0]), "Das zweite Talent der Klinge schaltet den Rundumschlag frei")
 	pruefe(probe._faehigkeit_texte.size() == 1 and _zeile_der_faehigkeit(probe).text == "1: Rundumschlag · kostet 30 Glut · bereit"
 			and _zeile_der_faehigkeit(probe).modulate == Color.WHITE,
 			"Die Anzeige zeigt die Fähigkeit mit Taste, Kosten und Bereitschaft (%s)" % _zeile_der_faehigkeit(probe).text)
@@ -406,8 +406,8 @@ func _teste_rundumschlag() -> void:
 ## Zustand des Helden bleiben. Fehlt die Glut, meldet die Anzeige das, bis sie
 ## für die Kosten der Fähigkeit reicht, auch in der Abklingzeit.
 func _teste_rundumschlag_ohne_wirkung() -> void:
-	# Ohne das Talent, auch mit vier Talenten der Klinge.
-	for talente: int in [0, 4]:
+	# Ohne das Talent, auch mit dem ersten Talent der Klinge.
+	for talente: int in [0, 1]:
 		var ohne := _werte_mit_rundumschlag()
 		ohne.probe_talente = {"klinge": talente}
 		var probe := await _neue_probe(false, ohne)
@@ -418,7 +418,7 @@ func _teste_rundumschlag_ohne_wirkung() -> void:
 		pruefe(not ohne.rundumschlag_frei and held.faehigkeiten.is_empty() and probe._faehigkeit_texte.is_empty()
 				and held.zustand == Held.Zustand.FREI and held.rolle() != "rundumschlag" and held.glut == ohne.glut_max
 				and nah.leben == nah.max_leben and probe._glut_fehlt_rest == 0.0,
-				"Mit %d Talenten der Klinge bewirkt die Taste nichts, und die Anzeige zeigt keine Fähigkeit" % talente)
+				"Klinge %d: Die Taste bewirkt nichts, und die Anzeige zeigt keine Fähigkeit" % talente)
 
 	# Ohne genug Glut. Die Kosten liegen über denen des Stoßes.
 	var werte := _werte_mit_rundumschlag()
@@ -482,13 +482,13 @@ func _teste_rundumschlag_mit_staerke() -> void:
 			"Mit zwei Punkten in Stärke trifft der Rundumschlag stärker (Schaden %.1f statt %.1f)" % [schaden, grund.rundumschlag_schaden])
 
 
-## Werte für die Glutbastion: Der Probestand wählt alle fünf Talente des
+## Werte für die Glutbastion: Der Probestand wählt zwei Talente des
 ## Bollwerks. Die Glut wechselt nur durch die Fähigkeit. Kosten, Dauer,
 ## Abklingzeit, Faktor und Zeiten stehen fest, damit die Tests nicht an den
 ## Startwerten in kampf_werte.gd hängen.
 func _werte_mit_glutbastion() -> KampfWerte:
 	var werte := _werte_ohne_glut_ueber_zeit()
-	werte.probe_talente = {"bollwerk": 5}
+	werte.probe_talente = {"bollwerk": 2}
 	werte.glutbastion_glut = 30.0
 	werte.glutbastion_dauer = 1.0
 	werte.glutbastion_abklingzeit = 1.5
@@ -520,7 +520,7 @@ func _teste_glutbastion_sofort() -> void:
 			and held._rueckstoss == Vector3.ZERO, "Ein Treffer beim Auslösen macht verringerten Schaden ohne Rückstoß")
 
 
-## Happy Path: Mit Bollwerk 5 löst die Taste die Glutbastion aus. Sie kostet
+## Happy Path: Mit Bollwerk 2 löst die Taste die Glutbastion aus. Sie kostet
 ## Glut und verringert den Schaden eines Brechers ohne Rückstoß.
 func _teste_glutbastion() -> void:
 	var werte := _werte_mit_glutbastion()
@@ -529,7 +529,7 @@ func _teste_glutbastion() -> void:
 	var held := probe.held
 	pruefe(werte.glutbastion_frei and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Glutbastion"
 			and held.ist_bereit(held.faehigkeiten[0]) and not held.hat_glutbastion() and not held._glutbastion_huelle.visible,
-			"Das fünfte Talent des Bollwerks schaltet die Glutbastion frei")
+			"Das zweite Talent des Bollwerks schaltet die Glutbastion frei")
 	pruefe(probe._faehigkeit_texte.size() == 1 and _zeile_der_faehigkeit(probe).text == "2: Glutbastion · kostet 30 Glut · bereit"
 			and _zeile_der_faehigkeit(probe).modulate == Color.WHITE,
 			"Die Anzeige zeigt die Fähigkeit mit Taste, Kosten und Bereitschaft (%s)" % _zeile_der_faehigkeit(probe).text)
@@ -604,8 +604,8 @@ func _teste_glutbastion_ende() -> void:
 ## Fehlerfälle: Ohne das Talent und ohne genug Glut passiert nichts, Glut und
 ## Zustand des Helden bleiben, und ein Treffer macht vollen Schaden mit Rückstoß.
 func _teste_glutbastion_ohne_wirkung() -> void:
-	# Ohne das Talent, auch mit vier Talenten des Bollwerks.
-	for talente: int in [0, 4]:
+	# Ohne das Talent, auch mit dem ersten Talent des Bollwerks.
+	for talente: int in [0, 1]:
 		var ohne := _werte_mit_glutbastion()
 		ohne.probe_talente = {"bollwerk": talente}
 		var probe := await _neue_probe(false, ohne)
@@ -615,13 +615,13 @@ func _teste_glutbastion_ohne_wirkung() -> void:
 		pruefe(not ohne.glutbastion_frei and held.faehigkeiten.is_empty() and probe._faehigkeit_texte.is_empty()
 				and held.zustand == Held.Zustand.FREI and held.rolle() != "glutbastion" and held.glut == ohne.glut_max
 				and not held.hat_glutbastion() and not held._glutbastion_huelle.visible and probe._glut_fehlt_rest == 0.0,
-				"Mit %d Talenten des Bollwerks bewirkt die Taste nichts, und die Anzeige zeigt keine Fähigkeit" % talente)
+				"Bollwerk %d: Die Taste bewirkt nichts, und die Anzeige zeigt keine Fähigkeit" % talente)
 		var leben: float = held.leben
 		var ort: Vector3 = held.position
 		var zaehlt: bool = held.nimm_schaden(20.0, held.position + Vector3.RIGHT, 10.0)
 		var weg: float = await _weg_nach(held, ort, 0.3)
 		pruefe(zaehlt and is_equal_approx(leben - held.leben, 20.0) and weg > 0.3,
-				"Mit %d Talenten des Bollwerks macht ein Treffer vollen Schaden mit Rückstoß (Weg %.2f m)" % [talente, weg])
+				"Bollwerk %d: Ein Treffer macht vollen Schaden mit Rückstoß (Weg %.2f m)" % [talente, weg])
 
 	# Ohne genug Glut. Die Kosten liegen über denen des Stoßes.
 	var werte := _werte_mit_glutbastion()
@@ -690,14 +690,14 @@ func _teste_glutbastion_neben_rundumschlag() -> void:
 			"Der Tod beendet die Glutbastion")
 
 
-## Werte für die Feuerlanze: Der Probestand wählt alle fünf Talente der
+## Werte für die Feuerlanze: Der Probestand wählt zwei Talente der
 ## Höllenmacht. Die Glut wechselt nur durch die Fähigkeit, die Brecher stehen
 ## still und greifen nicht an, und der Raum hat keine Säulen. Kosten, Zeiten und
 ## Flug stehen fest, damit die Tests nicht an den Startwerten in kampf_werte.gd
 ## hängen.
 func _werte_mit_feuerlanze() -> KampfWerte:
 	var werte := _werte_ohne_glut_ueber_zeit()
-	werte.probe_talente = {"hoellenmacht": 5}
+	werte.probe_talente = {"hoellenmacht": 2}
 	werte.feuerlanze_glut = 25.0
 	werte.feuerlanze_abklingzeit = 2.0
 	werte.feuerlanze_ausholen = 0.2
@@ -749,7 +749,7 @@ func _bis_zur_wand(held: Held) -> float:
 	return weite
 
 
-## Happy Path: Mit dem fünften Talent der Höllenmacht fliegt nach dem Ausholen
+## Happy Path: Mit dem zweiten Talent der Höllenmacht fliegt nach dem Ausholen
 ## ein Geschoss in Blickrichtung und trifft zwei Gegner hintereinander je
 ## einmal. Gegner neben der Linie und im Rücken des Helden bleiben unversehrt.
 ## Die Feuerlanze kostet Glut und sperrt sich für die Abklingzeit.
@@ -766,7 +766,7 @@ func _teste_feuerlanze() -> void:
 			held.position + blick * 4.5 + Vector3(-blick.z, 0.0, blick.x) * abseits, true)
 	var im_ruecken := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position - blick * 2.5, true)
 	pruefe(werte.feuerlanze_frei and held.faehigkeiten.size() == 1 and held.faehigkeiten[0].name == "Feuerlanze"
-			and held.ist_bereit(held.faehigkeiten[0]), "Das fünfte Talent der Höllenmacht schaltet die Feuerlanze frei")
+			and held.ist_bereit(held.faehigkeiten[0]), "Das zweite Talent der Höllenmacht schaltet die Feuerlanze frei")
 	pruefe(probe._faehigkeit_texte.size() == 1 and _zeile_der_faehigkeit(probe).text == "3: Feuerlanze · kostet 25 Glut · bereit"
 			and _zeile_der_faehigkeit(probe).modulate == Color.WHITE,
 			"Die Anzeige zeigt die Feuerlanze mit Taste, Kosten und Bereitschaft (%s)" % _zeile_der_faehigkeit(probe).text)
@@ -902,8 +902,8 @@ func _teste_feuerlanze_saeulenecke() -> void:
 ## Fehlerfälle: Ohne das Talent und ohne genug Glut passiert nichts, Glut und
 ## Zustand des Helden bleiben. Fehlt die Glut, meldet die Anzeige das.
 func _teste_feuerlanze_ohne_wirkung() -> void:
-	# Ohne das Talent, auch mit vier Talenten der Höllenmacht.
-	for talente: int in [0, 4]:
+	# Ohne das Talent, auch mit dem ersten Talent der Höllenmacht.
+	for talente: int in [0, 1]:
 		var ohne := _werte_mit_feuerlanze()
 		ohne.probe_talente = {"hoellenmacht": talente}
 		var probe := await _neue_probe(false, ohne)
@@ -914,7 +914,7 @@ func _teste_feuerlanze_ohne_wirkung() -> void:
 		pruefe(not ohne.feuerlanze_frei and held.faehigkeiten.is_empty() and probe._faehigkeit_texte.is_empty()
 				and held.zustand == Held.Zustand.FREI and held.rolle() != "feuerlanze" and held.glut == ohne.glut_max
 				and vorn.leben == vorn.max_leben and _geschosse(probe).is_empty() and probe._glut_fehlt_rest == 0.0,
-				"Mit %d Talenten der Höllenmacht bewirkt die Taste nichts, und die Anzeige zeigt keine Fähigkeit" % talente)
+				"Höllenmacht %d: Die Taste bewirkt nichts, und die Anzeige zeigt keine Fähigkeit" % talente)
 
 	# Ohne genug Glut.
 	var werte := _werte_mit_feuerlanze()
@@ -1136,17 +1136,17 @@ func _teste_talente() -> void:
 	pruefe(gleich and benannt and ohne_wirkung.is_empty(),
 			"Jedes Talent hat Name und Beschreibung, jeder Rang ändert einen Kampfwert (ohne Wirkung: %s)" % [ohne_wirkung])
 	pruefe(_beschreibung(grund, "klinge", 0).contains(" %s " % KampfWerte._prozent(grund.klinge_nachlauf_kuerzer))
-			and _beschreibung(grund, "klinge", 1).contains(" %s m " % KampfWerte._zahl(grund.klinge_reichweite))
+			and _beschreibung(grund, "klinge", 2).contains(" %s m " % KampfWerte._zahl(grund.klinge_reichweite))
 			and _beschreibung(grund, "bollwerk", 0) == "25 % mehr Leben.",
-			"Die Beschreibungen nennen die Zahlen aus den Werten (%s)" % _beschreibung(grund, "klinge", 1))
+			"Die Beschreibungen nennen die Zahlen aus den Werten (%s)" % _beschreibung(grund, "klinge", 2))
 	pruefe(KampfWerte._prozent(0.25) == "25 %" and KampfWerte._prozent(0.3) == "30 %" and KampfWerte._zahl(0.4) == "0,4"
 			and KampfWerte._zahl(25.0) == "25" and KampfWerte._zahl(1.25) == "1,25" and KampfWerte._zahl(10.0) == "10",
 			"Beschreibungen schreiben Anteile in Prozent und Zahlen mit Komma, ohne Nullen am Ende")
 
-	# Happy Path: Zwei Talente der Klinge wirken, das dritte und vierte noch nicht.
+	# Happy Path: Drei Talente der Klinge wirken, das vierte und fünfte noch nicht.
 	var werte := KampfWerte.new()
-	var zwei: Dictionary[String, int] = {"klinge": 2}
-	var meldung: String = HeldWerte.wende_an(werte, ohne, zwei)
+	var drei: Dictionary[String, int] = {"klinge": 3}
+	var meldung: String = HeldWerte.wende_an(werte, ohne, drei)
 	var nachlauf: bool = grund.klinge_nachlauf_kuerzer > 0.0 and grund.klinge_nachlauf_kuerzer < 1.0
 	var reichweite: bool = grund.klinge_reichweite > 0.0
 	for nr in grund.schlag_nachlauf.size():
@@ -1154,15 +1154,15 @@ func _teste_talente() -> void:
 		reichweite = reichweite and is_equal_approx(werte.schlag_reichweite[nr], grund.schlag_reichweite[nr] + grund.klinge_reichweite)
 	reichweite = reichweite and is_equal_approx(werte.schwer_reichweite_min, grund.schwer_reichweite_min + grund.klinge_reichweite) \
 			and is_equal_approx(werte.schwer_reichweite_max, grund.schwer_reichweite_max + grund.klinge_reichweite)
-	pruefe(meldung.is_empty() and nachlauf and reichweite and werte.schlag_schaden == grund.schlag_schaden
+	pruefe(meldung.is_empty() and nachlauf and reichweite and werte.rundumschlag_frei and werte.schlag_schaden == grund.schlag_schaden
 			and werte.schwer_ladezeit == grund.schwer_ladezeit,
-			"Zwei Talente der Klinge kürzen den Nachlauf und verlängern die Reichweite, mehr nicht (Nachlauf %s, Reichweite %s)" % [
+			"Drei Talente der Klinge kürzen den Nachlauf, bringen den Rundumschlag und verlängern die Reichweite, mehr nicht (Nachlauf %s, Reichweite %s)" % [
 			werte.schlag_nachlauf, werte.schlag_reichweite])
 
 	# Alle Ränge, dazu Attribute: Beides wirkt zusammen.
 	werte = KampfWerte.new()
 	var attribute: Dictionary[String, int] = {"staerke": 1, "macht": 1}
-	var alle: Dictionary[String, int] = {"klinge": 4, "bollwerk": 4, "hoellenmacht": 4}
+	var alle: Dictionary[String, int] = {"klinge": 5, "bollwerk": 5, "hoellenmacht": 5}
 	meldung = HeldWerte.wende_an(werte, attribute, alle)
 	var staerke: float = 1.0 + SimWerte.fuer_spiel().held_punktanteil
 	var macht: float = 1.0 + SimWerte.fuer_spiel().held_punktanteil
@@ -1171,15 +1171,24 @@ func _teste_talente() -> void:
 			and is_equal_approx(werte.schlag_schaden[2], grund.schlag_schaden[2] * staerke * (1.0 + grund.klinge_abschluss_schaden))
 			and grund.klinge_abschluss_schaden > 0.0 and grund.klinge_ladezeit_kuerzer > 0.0 and grund.klinge_ladezeit_kuerzer < 1.0
 			and is_equal_approx(werte.schwer_ladezeit, grund.schwer_ladezeit * (1.0 - grund.klinge_ladezeit_kuerzer)),
-			"Klinge 3 und 4: Der dritte Treffer ist stärker, der schwere Schlag lädt schneller (%s, %.2f s)" % [
+			"Klinge 4 und 5: Der dritte Treffer ist stärker, der schwere Schlag lädt schneller (%s, %.2f s)" % [
 			werte.schlag_schaden, werte.schwer_ladezeit])
-	var mit_fuenf := KampfWerte.new()
-	var fuenf: Dictionary[String, int] = {"klinge": 5}
-	pruefe(not grund.rundumschlag_frei and not werte.rundumschlag_frei and HeldWerte.wende_an(mit_fuenf, ohne, fuenf).is_empty()
-			and mit_fuenf.rundumschlag_frei and mit_fuenf.schwer_ladezeit == werte.schwer_ladezeit
-			and _beschreibung(grund, "klinge", 4).contains(" %s m " % KampfWerte._zahl(grund.rundumschlag_radius))
-			and _beschreibung(grund, "klinge", 4).contains(" %s Glut" % KampfWerte._zahl(grund.rundumschlag_glut)),
-			"Klinge 5 schaltet den Rundumschlag frei, vier Talente noch nicht (%s)" % _beschreibung(grund, "klinge", 4))
+	# Das erste Talent jedes Zweigs schaltet noch keine Fähigkeit frei, das zweite schaltet sie frei und ändert sonst nichts.
+	var mit_einem := KampfWerte.new()
+	var eins: Dictionary[String, int] = {"klinge": 1, "bollwerk": 1, "hoellenmacht": 1}
+	var mit_zwei := KampfWerte.new()
+	var zwei: Dictionary[String, int] = {"klinge": 2, "bollwerk": 2, "hoellenmacht": 2}
+	var nur_frei: bool = HeldWerte.wende_an(mit_einem, ohne, eins).is_empty() and HeldWerte.wende_an(mit_zwei, ohne, zwei).is_empty()
+	var bild_eins: Dictionary[String, String] = _alle_werte(mit_einem)
+	var bild_zwei: Dictionary[String, String] = _alle_werte(mit_zwei)
+	for feld: String in bild_eins:
+		var schaltet: bool = feld in ["rundumschlag_frei", "glutbastion_frei", "feuerlanze_frei"]
+		nur_frei = nur_frei and (bild_eins[feld] == "false" and bild_zwei[feld] == "true" if schaltet else bild_eins[feld] == bild_zwei[feld])
+	pruefe(nur_frei, "Das erste Talent jedes Zweigs schaltet keine Fähigkeit frei, das zweite schaltet sie frei und ändert sonst nichts")
+	pruefe(not grund.rundumschlag_frei and werte.rundumschlag_frei
+			and _beschreibung(grund, "klinge", 1).contains(" %s m " % KampfWerte._zahl(grund.rundumschlag_radius))
+			and _beschreibung(grund, "klinge", 1).contains(" %s Glut" % KampfWerte._zahl(grund.rundumschlag_glut)),
+			"Klinge 2 beschreibt den Rundumschlag, mit allen Talenten bleibt er frei (%s)" % _beschreibung(grund, "klinge", 1))
 	pruefe(grund.bollwerk_leben > 0.0 and is_equal_approx(werte.held_leben, grund.held_leben * (1.0 + grund.bollwerk_leben))
 			and grund.bollwerk_heilung > 0.0 and is_equal_approx(werte.heilung_nach_welle, grund.heilung_nach_welle + grund.bollwerk_heilung)
 			and is_equal_approx(werte.hoelle_heilung_nach_raum, grund.hoelle_heilung_nach_raum + grund.bollwerk_heilung)
@@ -1191,16 +1200,13 @@ func _teste_talente() -> void:
 			and werte.imp_hieb_schaden == grund.imp_hieb_schaden and werte.brecher_hieb_schaden == grund.brecher_hieb_schaden,
 			"Bollwerk: mehr Leben, mehr Heilung nach Raum und Welle, längere Unverwundbarkeit, Faktor auf Hiebe (Leben %.0f, Faktor %.2f)" % [
 			werte.held_leben, werte.held_hieb_schaden_faktor])
-	var mit_haut := KampfWerte.new()
-	var bollwerk_voll: Dictionary[String, int] = {"bollwerk": 5}
-	pruefe(not grund.glutbastion_frei and not werte.glutbastion_frei and HeldWerte.wende_an(mit_haut, ohne, bollwerk_voll).is_empty()
-			and mit_haut.glutbastion_frei and is_equal_approx(mit_haut.held_hieb_schaden_faktor, 1.0 - grund.bollwerk_hieb_schaden_weniger)
+	pruefe(not grund.glutbastion_frei and werte.glutbastion_frei
 			and grund.glutbastion_dauer > 0.0 and grund.glutbastion_schaden_faktor > 0.0 and grund.glutbastion_schaden_faktor < 1.0
 			and grund.glutbastion_abklingzeit >= grund.glutbastion_dauer and grund.glutbastion_glut <= grund.glut_max
-			and _beschreibung(grund, "bollwerk", 4).contains(" %s s lang " % KampfWerte._zahl(grund.glutbastion_dauer))
-			and _beschreibung(grund, "bollwerk", 4).contains(" %s weniger Schaden " % KampfWerte._prozent(1.0 - grund.glutbastion_schaden_faktor))
-			and _beschreibung(grund, "bollwerk", 4).contains(" %s Glut" % KampfWerte._zahl(grund.glutbastion_glut)),
-			"Bollwerk 5 schaltet die Glutbastion frei, vier Talente noch nicht (%s)" % _beschreibung(grund, "bollwerk", 4))
+			and _beschreibung(grund, "bollwerk", 1).contains(" %s s lang " % KampfWerte._zahl(grund.glutbastion_dauer))
+			and _beschreibung(grund, "bollwerk", 1).contains(" %s weniger Schaden " % KampfWerte._prozent(1.0 - grund.glutbastion_schaden_faktor))
+			and _beschreibung(grund, "bollwerk", 1).contains(" %s Glut" % KampfWerte._zahl(grund.glutbastion_glut)),
+			"Bollwerk 2 beschreibt die Glutbastion, mit allen Talenten bleibt sie frei (%s)" % _beschreibung(grund, "bollwerk", 1))
 	pruefe(grund.hoellenmacht_glut > 0.0 and is_equal_approx(werte.glut_max, grund.glut_max + grund.macht_glut_je_punkt + grund.hoellenmacht_glut)
 			and grund.hoellenmacht_glut_je_treffer > 0.0
 			and is_equal_approx(werte.glut_je_treffer, grund.glut_je_treffer + grund.hoellenmacht_glut_je_treffer)
@@ -1209,16 +1215,13 @@ func _teste_talente() -> void:
 			and is_equal_approx(werte.stoss_schaden, grund.stoss_schaden * macht * (1.0 + grund.hoellenmacht_stoss_schaden)),
 			"Höllenmacht: mehr Glut, mehr Glut je Treffer, größerer und stärkerer Stoß (Glut %.0f, Stoß %.1f im Umkreis %.1f m)" % [
 			werte.glut_max, werte.stoss_schaden, werte.stoss_radius])
-	var mit_lanze := KampfWerte.new()
-	var hoellenmacht_voll: Dictionary[String, int] = {"hoellenmacht": 5}
-	pruefe(not grund.feuerlanze_frei and not werte.feuerlanze_frei and HeldWerte.wende_an(mit_lanze, ohne, hoellenmacht_voll).is_empty()
-			and mit_lanze.feuerlanze_frei and is_equal_approx(mit_lanze.stoss_schaden, grund.stoss_schaden * (1.0 + grund.hoellenmacht_stoss_schaden))
-			and is_equal_approx(mit_lanze.feuerlanze_schaden, grund.feuerlanze_schaden) and grund.feuerlanze_schaden > 0.0
+	pruefe(not grund.feuerlanze_frei and werte.feuerlanze_frei
+			and is_equal_approx(werte.feuerlanze_schaden, grund.feuerlanze_schaden * macht) and grund.feuerlanze_schaden > 0.0
 			and grund.feuerlanze_tempo > 0.0 and grund.feuerlanze_reichweite > 0.0 and grund.feuerlanze_glut <= grund.glut_max
-			and _beschreibung(grund, "hoellenmacht", 4).contains(" %s m weit " % KampfWerte._zahl(grund.feuerlanze_reichweite))
-			and _beschreibung(grund, "hoellenmacht", 4).contains(" %s Schaden" % KampfWerte._zahl(grund.feuerlanze_schaden))
-			and _beschreibung(grund, "hoellenmacht", 4).contains(" %s Glut" % KampfWerte._zahl(grund.feuerlanze_glut)),
-			"Höllenmacht 5 schaltet die Feuerlanze frei, vier Talente noch nicht (%s)" % _beschreibung(grund, "hoellenmacht", 4))
+			and _beschreibung(grund, "hoellenmacht", 1).contains(" %s m weit " % KampfWerte._zahl(grund.feuerlanze_reichweite))
+			and _beschreibung(grund, "hoellenmacht", 1).contains(" %s Schaden" % KampfWerte._zahl(grund.feuerlanze_schaden))
+			and _beschreibung(grund, "hoellenmacht", 1).contains(" %s Glut" % KampfWerte._zahl(grund.feuerlanze_glut)),
+			"Höllenmacht 2 beschreibt die Feuerlanze, mit allen Talenten bleibt sie frei (%s)" % _beschreibung(grund, "hoellenmacht", 1))
 
 	werte = KampfWerte.new()
 	var keine: Dictionary[String, int] = {"klinge": 0, "bollwerk": 0, "hoellenmacht": 0}
@@ -1299,7 +1302,7 @@ func _teste_probestand_talente() -> void:
 			"Mit leerem Probestand spielt die Probe ohne Talente mit allen Grundwerten")
 
 	var werte := KampfWerte.new()
-	werte.probe_talente = {"bollwerk": 4, "hoellenmacht": 1}
+	werte.probe_talente = {"bollwerk": 5, "hoellenmacht": 1}
 	probe = await _neue_probe(false, werte)
 	var held := probe.held
 	var leben: float = grund.held_leben * (1.0 + grund.bollwerk_leben)
@@ -1311,10 +1314,10 @@ func _teste_probestand_talente() -> void:
 	var schaden: float = leben - held.leben
 	pruefe(hieb and nach >= 0.0 and werte.imp_hieb_schaden == grund.imp_hieb_schaden
 			and is_equal_approx(schaden, grund.imp_hieb_schaden * (1.0 - grund.bollwerk_hieb_schaden_weniger)) and schaden < grund.imp_hieb_schaden,
-			"Mit dem vierten Talent des Bollwerks macht ein Hieb weniger Schaden, der Wert des Gegners bleibt (Schaden %.1f)" % schaden)
+			"Mit dem fünften Talent des Bollwerks macht ein Hieb weniger Schaden, der Wert des Gegners bleibt (Schaden %.1f)" % schaden)
 
 	werte = KampfWerte.new()
-	werte.probe_talente = {"bollwerk": 4}
+	werte.probe_talente = {"bollwerk": 5}
 	probe = await _neue_probe(false, werte)
 	held = probe.held
 	imp = probe.gegner_erzeugen(Gegner.Art.IMP, held.position + held.blick * 3.5, true)

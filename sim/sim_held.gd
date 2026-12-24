@@ -168,8 +168,35 @@ func freie_attributpunkte() -> int:
 	return frei
 
 
+## Alle Talentpunkte, die die Heldenstufe bisher gebracht hat, auch die ausgegebenen.
+func talentpunkte() -> int:
+	if not _werte.kern:
+		return kraft * SimWerte.HELD_TALENTPUNKTE_JE_STUFE
+	if not _talentwerte_gelten() or kraft < _werte.held_talentpunkt_erste_stufe:
+		return 0
+	@warning_ignore("integer_division")
+	return 1 + (kraft - _werte.held_talentpunkt_erste_stufe) / _werte.held_talentpunkt_abstand
+
+
+## Ungültige Werte meldet SimWerte.pruefe_stockwerke(), die Welt beginnt dann nicht.
+## Ihr Held hat keinen Talentpunkt, statt durch 0 zu teilen.
+func _talentwerte_gelten() -> bool:
+	return _werte.held_talentpunkt_erste_stufe >= 1 and _werte.held_talentpunkt_abstand >= 1
+
+
+## Die Heldenstufe, die im Kern den nächsten Talentpunkt bringt. 0, wenn alle Talente
+## gewählt sind oder die Werte nicht gelten.
+func naechste_talentstufe() -> int:
+	if not _talentwerte_gelten():
+		return 0
+	for zweig: String in talente:
+		if talente[zweig] < _werte.held_talente_je_zweig[zweig]:
+			return _werte.held_talentpunkt_erste_stufe + talentpunkte() * _werte.held_talentpunkt_abstand
+	return 0
+
+
 func freie_talentpunkte() -> int:
-	var frei: int = kraft * SimWerte.HELD_TALENTPUNKTE_JE_STUFE
+	var frei: int = talentpunkte()
 	for zweig: String in talente:
 		frei -= talente[zweig]
 	return frei

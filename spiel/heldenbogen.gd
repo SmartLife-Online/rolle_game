@@ -109,6 +109,9 @@ func aktualisiere() -> void:
 		_naechster[schluessel].text = fehler_jetzt if jetzt.is_empty() else _naechster_punkt(wirksam, schluessel, jetzt)
 	_zeige_ausruestung()
 	_frei_talente.text = "Freie Talentpunkte: %d" % held.freie_talentpunkte()
+	var talentstufe: int = held.naechste_talentstufe()
+	if talentstufe > 0:
+		_frei_talente.text += ", den nächsten bringt Heldenstufe %d" % talentstufe
 	for zweig: String in _talente:
 		var gewaehlt: int = held.talente[zweig]
 		var waehlbar: bool = welt.pruefe_talent(zweig).is_empty()

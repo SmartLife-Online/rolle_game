@@ -84,7 +84,7 @@ var stoss_glut: float = 40.0
 var stoss_abklingzeit: float = 1.0
 var stoss_nachlauf: float = 0.3
 
-# Rundumschlag: die Fähigkeit aus dem fünften Talent der Klinge. Ein Hieb im
+# Rundumschlag: die Fähigkeit aus dem zweiten Talent der Klinge. Ein Hieb im
 # Kreis trifft alle Gegner im Umkreis der Klinge.
 ## Schaltet die Fähigkeit frei. held_werte.gd setzt den Wert mit dem Talent.
 var rundumschlag_frei: bool = false
@@ -102,7 +102,7 @@ var rundumschlag_ausholen: float = 0.18
 ## Zeit nach dem Treffermoment, bis der Held wieder frei ist.
 var rundumschlag_nachlauf: float = 0.35
 
-# Glutbastion: die Fähigkeit aus dem fünften Talent des Bollwerks. Für kurze
+# Glutbastion: die Fähigkeit aus dem zweiten Talent des Bollwerks. Für kurze
 # Zeit nimmt der Held weniger Schaden und wird nicht zurückgeworfen.
 ## Schaltet die Fähigkeit frei. held_werte.gd setzt den Wert mit dem Talent.
 var glutbastion_frei: bool = false
@@ -120,7 +120,7 @@ var glutbastion_ausholen: float = 0.0
 ## Zeit danach, bis der Held wieder frei ist.
 var glutbastion_nachlauf: float = 0.3
 
-# Feuerlanze: die Fähigkeit aus dem fünften Talent der Höllenmacht. Ein Geschoss
+# Feuerlanze: die Fähigkeit aus dem zweiten Talent der Höllenmacht. Ein Geschoss
 # fliegt in Blickrichtung und trifft jeden Gegner auf seiner Linie einmal. Wände,
 # Säulen und geschlossene Tore halten es auf (feuerlanze.gd).
 ## Schaltet die Fähigkeit frei. held_werte.gd setzt den Wert mit dem Talent.
@@ -161,32 +161,33 @@ var macht_glut_je_punkt: float = 10.0
 
 ## Klinge 1: Anteil, um den jeder Eintrag von schlag_nachlauf kürzer wird.
 var klinge_nachlauf_kuerzer: float = 0.25
-## Klinge 2: Meter auf jeden Eintrag von schlag_reichweite und auf schwer_reichweite_min/max.
+# Klinge 2 schaltet den Rundumschlag frei (rundumschlag_frei, Werte oben beim Helden).
+## Klinge 3: Meter auf jeden Eintrag von schlag_reichweite und auf schwer_reichweite_min/max.
 var klinge_reichweite: float = 0.4
-## Klinge 3: Anteil, um den der letzte Eintrag von schlag_schaden wächst.
+## Klinge 4: Anteil, um den der letzte Eintrag von schlag_schaden wächst.
 var klinge_abschluss_schaden: float = 0.5
-## Klinge 4: Anteil, um den schwer_ladezeit kürzer wird.
+## Klinge 5: Anteil, um den schwer_ladezeit kürzer wird.
 var klinge_ladezeit_kuerzer: float = 0.3
-# Klinge 5 schaltet den Rundumschlag frei (rundumschlag_frei, Werte oben beim Helden).
 
-## Bollwerk 1 hebt das größte Leben, Bollwerk 2 erhöht den Heilungsanteil.
+## Bollwerk 1: Anteil, um den das größte Leben wächst.
 var bollwerk_leben: float = 0.25
+# Bollwerk 2 schaltet die Glutbastion frei (glutbastion_frei, Werte oben beim Helden).
+## Bollwerk 3: Anteil des größten Lebens, den der Held nach Raum und Welle zusätzlich heilt.
 var bollwerk_heilung: float = 0.10
-## Bollwerk 3: Sekunden auf ausweichen_unverwundbar.
+## Bollwerk 4: Sekunden auf ausweichen_unverwundbar.
 var bollwerk_ausweichen_unverwundbar: float = 0.1
-## Bollwerk 4: Anteil, um den held_hieb_schaden_faktor sinkt.
+## Bollwerk 5: Anteil, um den held_hieb_schaden_faktor sinkt.
 var bollwerk_hieb_schaden_weniger: float = 0.3
-# Bollwerk 5 schaltet die Glutbastion frei (glutbastion_frei, Werte oben beim Helden).
 
 ## Höllenmacht 1: Glut auf glut_max.
 var hoellenmacht_glut: float = 30.0
-## Höllenmacht 2: Glut auf glut_je_treffer.
+# Höllenmacht 2 schaltet die Feuerlanze frei (feuerlanze_frei, Werte oben beim Helden).
+## Höllenmacht 3: Glut auf glut_je_treffer.
 var hoellenmacht_glut_je_treffer: float = 2.0
-## Höllenmacht 3: Meter auf stoss_radius.
+## Höllenmacht 4: Meter auf stoss_radius.
 var hoellenmacht_stoss_radius: float = 1.5
-## Höllenmacht 4: Anteil, um den stoss_schaden wächst.
+## Höllenmacht 5: Anteil, um den stoss_schaden wächst.
 var hoellenmacht_stoss_schaden: float = 0.5
-# Höllenmacht 5 schaltet die Feuerlanze frei (feuerlanze_frei, Werte oben beim Helden).
 
 ## Die Talente je Zweig in der Reihenfolge, in der der Held sie wählt, mit Name
 ## und Beschreibung für den Heldenbogen. Die Zahl je Zweig steht auch in
@@ -195,27 +196,27 @@ var hoellenmacht_stoss_schaden: float = 0.5
 var talente: Dictionary[String, Array] = {
 	"klinge": [
 		Talent.new("Schnelle Hand", "Der Nachlauf der Schlagfolge ist %s kürzer." % _prozent(klinge_nachlauf_kuerzer)),
+		Talent.new("Rundumschlag", "Schaltet den Rundumschlag frei: Ein Hieb im Kreis trifft alle Gegner im Umkreis von %s m mit %s Schaden, mehr mit Stärke. Er kostet %s Glut." % [
+				_zahl(rundumschlag_radius), _zahl(rundumschlag_schaden), _zahl(rundumschlag_glut)]),
 		Talent.new("Lange Klinge", "Schlagfolge und schwerer Schlag reichen %s m weiter." % _zahl(klinge_reichweite)),
 		Talent.new("Harter Abschluss", "Der dritte Treffer der Schlagfolge macht %s mehr Schaden." % _prozent(klinge_abschluss_schaden)),
 		Talent.new("Rasche Wucht", "Die Ladezeit des schweren Schlags ist %s kürzer." % _prozent(klinge_ladezeit_kuerzer)),
-		Talent.new("Rundumschlag", "Schaltet den Rundumschlag frei: Ein Hieb im Kreis trifft alle Gegner im Umkreis von %s m mit %s Schaden, mehr mit Stärke. Er kostet %s Glut." % [
-				_zahl(rundumschlag_radius), _zahl(rundumschlag_schaden), _zahl(rundumschlag_glut)]),
 	],
 	"bollwerk": [
 		Talent.new("Zäher Leib", "%s mehr Leben." % _prozent(bollwerk_leben)),
+		Talent.new("Glutbastion", "Schaltet die Glutbastion frei: %s s lang nimmt der Held %s weniger Schaden und wird nicht zurückgeworfen. Sie kostet %s Glut." % [
+				_zahl(glutbastion_dauer), _prozent(1.0 - glutbastion_schaden_faktor), _zahl(glutbastion_glut)]),
 		Talent.new("Kurze Rast", "Nach jedem geräumten Raum und jeder Welle heilt der Held zusätzlich %s seines maximalen Lebens." % _prozent(bollwerk_heilung)),
 		Talent.new("Sicherer Schritt", "Beim Ausweichen bleibt der Held %s s länger unverwundbar." % _zahl(bollwerk_ausweichen_unverwundbar)),
 		Talent.new("Feste Deckung", "Hiebe der Gegner machen %s weniger Schaden." % _prozent(bollwerk_hieb_schaden_weniger)),
-		Talent.new("Glutbastion", "Schaltet die Glutbastion frei: %s s lang nimmt der Held %s weniger Schaden und wird nicht zurückgeworfen. Sie kostet %s Glut." % [
-				_zahl(glutbastion_dauer), _prozent(1.0 - glutbastion_schaden_faktor), _zahl(glutbastion_glut)]),
 	],
 	"hoellenmacht": [
 		Talent.new("Tiefe Glut", "%s mehr Glut." % _zahl(hoellenmacht_glut)),
+		Talent.new("Feuerlanze", "Schaltet die Feuerlanze frei: Ein Geschoss fliegt bis zu %s m weit in Blickrichtung und trifft jeden Gegner auf seiner Linie mit %s Schaden, mehr mit Macht. Wände und Säulen halten es auf. Sie kostet %s Glut." % [
+				_zahl(feuerlanze_reichweite), _zahl(feuerlanze_schaden), _zahl(feuerlanze_glut)]),
 		Talent.new("Glutfang", "Jeder Treffer der Schlagfolge und des schweren Schlags bringt %s Glut mehr." % _zahl(hoellenmacht_glut_je_treffer)),
 		Talent.new("Weiter Stoß", "Der Dämonische Stoß reicht %s m weiter." % _zahl(hoellenmacht_stoss_radius)),
 		Talent.new("Sengender Stoß", "Der Dämonische Stoß macht %s mehr Schaden." % _prozent(hoellenmacht_stoss_schaden)),
-		Talent.new("Feuerlanze", "Schaltet die Feuerlanze frei: Ein Geschoss fliegt bis zu %s m weit in Blickrichtung und trifft jeden Gegner auf seiner Linie mit %s Schaden, mehr mit Macht. Wände und Säulen halten es auf. Sie kostet %s Glut." % [
-				_zahl(feuerlanze_reichweite), _zahl(feuerlanze_schaden), _zahl(feuerlanze_glut)]),
 	],
 }
 

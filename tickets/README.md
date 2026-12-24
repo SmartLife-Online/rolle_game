@@ -109,7 +109,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T87](T87.md) | Entladung des Hexers mit Feuerstoß und Nachhall | 4b | P2 | done |
 | [T88](T88.md) | Brecher mit mattem Basaltpanzer und aufglühenden Fäusten | 4b | P2 | done |
 | [T89](T89.md) | Glutrisse und Flammen an den Schwingen des Glutwächters | 4b | P2 | done |
-| [T113](T113.md) | Weniger Talentpunkte und frühere Fähigkeiten | 4b | P1 | todo |
+| [T113](T113.md) | Weniger Talentpunkte und frühere Fähigkeiten | 4b | P1 | done |
 
 ## Übersicht Phase 4c: Höllenräume
 

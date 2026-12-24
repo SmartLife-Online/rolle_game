@@ -3,7 +3,7 @@ extends RefCounted
 ## Bildet die Kampfwerte des Helden aus seinem Stand, den Attributen und den
 ## Talenten: Stärke hebt den Schaden der Schläge, Zähigkeit das Leben, Macht die
 ## Glut und den Schaden der Zauber. Was der Rang eines Zweigs ändert, steht
-## unten in wende_an(). Der letzte Rang eines Zweigs schaltet eine Fähigkeit
+## unten in wende_an(). Der zweite Rang eines Zweigs schaltet eine Fähigkeit
 ## über ihren Kampfwert frei, etwa rundumschlag_frei. Für die Kampf-Probe
 ## gelten die Punkte allein, im Spiel dazu Stufe und Ausrüstung des Helden.
 
@@ -61,38 +61,38 @@ static func wende_an(werte: KampfWerte, attribute: Dictionary[String, int], tale
 		for nr: int in werte.schlag_nachlauf.size():
 			werte.schlag_nachlauf[nr] *= 1.0 - werte.klinge_nachlauf_kuerzer
 	if klinge >= 2:
+		werte.rundumschlag_frei = true
+	if klinge >= 3:
 		for nr: int in werte.schlag_reichweite.size():
 			werte.schlag_reichweite[nr] += werte.klinge_reichweite
 		werte.schwer_reichweite_min += werte.klinge_reichweite
 		werte.schwer_reichweite_max += werte.klinge_reichweite
-	if klinge >= 3:
-		werte.schlag_schaden[-1] *= 1.0 + werte.klinge_abschluss_schaden
 	if klinge >= 4:
-		werte.schwer_ladezeit *= 1.0 - werte.klinge_ladezeit_kuerzer
+		werte.schlag_schaden[-1] *= 1.0 + werte.klinge_abschluss_schaden
 	if klinge >= 5:
-		werte.rundumschlag_frei = true
+		werte.schwer_ladezeit *= 1.0 - werte.klinge_ladezeit_kuerzer
 
 	if bollwerk >= 1:
 		werte.held_leben *= 1.0 + werte.bollwerk_leben
 	if bollwerk >= 2:
+		werte.glutbastion_frei = true
+	if bollwerk >= 3:
 		werte.heilung_nach_welle += werte.bollwerk_heilung
 		werte.hoelle_heilung_nach_raum += werte.bollwerk_heilung
 		werte.verteidigung_heilung_je_welle += werte.bollwerk_heilung
-	if bollwerk >= 3:
-		werte.ausweichen_unverwundbar += werte.bollwerk_ausweichen_unverwundbar
 	if bollwerk >= 4:
-		werte.held_hieb_schaden_faktor *= 1.0 - werte.bollwerk_hieb_schaden_weniger
+		werte.ausweichen_unverwundbar += werte.bollwerk_ausweichen_unverwundbar
 	if bollwerk >= 5:
-		werte.glutbastion_frei = true
+		werte.held_hieb_schaden_faktor *= 1.0 - werte.bollwerk_hieb_schaden_weniger
 
 	if hoellenmacht >= 1:
 		werte.glut_max += werte.hoellenmacht_glut
 	if hoellenmacht >= 2:
-		werte.glut_je_treffer += werte.hoellenmacht_glut_je_treffer
-	if hoellenmacht >= 3:
-		werte.stoss_radius += werte.hoellenmacht_stoss_radius
-	if hoellenmacht >= 4:
-		werte.stoss_schaden *= 1.0 + werte.hoellenmacht_stoss_schaden
-	if hoellenmacht >= 5:
 		werte.feuerlanze_frei = true
+	if hoellenmacht >= 3:
+		werte.glut_je_treffer += werte.hoellenmacht_glut_je_treffer
+	if hoellenmacht >= 4:
+		werte.stoss_radius += werte.hoellenmacht_stoss_radius
+	if hoellenmacht >= 5:
+		werte.stoss_schaden *= 1.0 + werte.hoellenmacht_stoss_schaden
 	return ""

@@ -2705,8 +2705,8 @@ func _teste_talente_im_heldenbogen() -> void:
 			beschrieben = beschrieben and _text(schirm, "Talent_%s_%d" % [zweig, nr + 1]) == "Gesperrt: %s" % talent.name \
 					and _text(schirm, "Beschreibung_%s_%d" % [zweig, nr + 1]) == talent.beschreibung
 	pruefe(namen and welt.held.talente.size() == 3, "Jeder der drei Zweige hat einen Namen im Bild")
-	pruefe(beschrieben and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0",
-			"Ohne Talentpunkt zeigt der Heldenbogen jedes Talent gesperrt, mit Name und Beschreibung")
+	pruefe(beschrieben and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0, den nächsten bringt Heldenstufe 2",
+			"Ohne Talentpunkt zeigt der Heldenbogen jedes Talent gesperrt, mit Name und Beschreibung, und die Stufe des ersten Punkts")
 	var texte: PackedStringArray = _texte(bogen)
 	var waehlen := bogen.find_child("Waehlen_bollwerk", true, false) as Button
 	pruefe(waehlen.is_visible_in_tree() and not waehlen.disabled, "„Nächstes Talent wählen“ bleibt ohne freien Punkt bedienbar")
@@ -2714,29 +2714,29 @@ func _teste_talente_im_heldenbogen() -> void:
 			and _text(schirm, "Meldung") == "Der Held hat keinen freien Talentpunkt." and _texte(bogen) == texte,
 			"Wählen ohne freien Talentpunkt ändert nichts, der Grund steht im Bild")
 
-	welt.held.kraft = 2
+	welt.held.kraft = 5
 	schirm.aktualisiere()
-	pruefe(_text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 2" and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt"
+	pruefe(_text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 2, den nächsten bringt Heldenstufe 8" and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "bollwerk") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "hoellenmacht") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt",
 			"Mit freien Talentpunkten ist das erste Talent jedes Zweigs wählbar")
 	_druecke(schirm, "Waehlen_bollwerk")
-	pruefe(welt.held.talente["bollwerk"] == 1 and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 1"
+	pruefe(welt.held.talente["bollwerk"] == 1 and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 1, den nächsten bringt Heldenstufe 8"
 			and _staende(schirm, "bollwerk") == "Gewählt, Wählbar, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "klinge") == "Wählbar, Gesperrt, Gesperrt, Gesperrt, Gesperrt" and _text(schirm, "Meldung").is_empty(),
 			"Ein gewähltes Talent erscheint sofort, das nächste des Zweigs wird wählbar")
 	_druecke(schirm, "Waehlen_bollwerk")
 	var erwartet := KampfWerte.new()
 	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
-	pruefe(welt.held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0"
+	pruefe(welt.held.talente == {"klinge": 0, "bollwerk": 2, "hoellenmacht": 0} and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0, den nächsten bringt Heldenstufe 8"
 			and _staende(schirm, "bollwerk") == "Gewählt, Gewählt, Gesperrt, Gesperrt, Gesperrt"
 			and _staende(schirm, "klinge") == "Gesperrt, Gesperrt, Gesperrt, Gesperrt, Gesperrt",
 			"Nach zwei Talenten sind die Punkte verbraucht, alle übrigen Talente sind gesperrt")
 	pruefe(gilt.is_empty() and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
-			and _text(schirm, "Kampfwerte").begins_with("Leben: %s\n" % _wert(grund.held_leben * (pow(1.045, 2) * 1.04 + 1.0 / 3.0) * 1.25)),
+			and _text(schirm, "Kampfwerte").begins_with("Leben: %s\n" % _wert(grund.held_leben * (pow(1.045, 5) * 1.04 + 1.0 / 3.0) * 1.25)),
 			"Die Kampfwerte im Heldenbogen rechnen die Talente ein (%s)" % _text(schirm, "Kampfwerte").get_slice("\n", 0))
 
-	welt.held.kraft = 12
+	welt.held.kraft = 17
 	var voll: int = welt.werte.held_talente_je_zweig["bollwerk"]
 	for nr: int in voll - 2:
 		_druecke(schirm, "Waehlen_bollwerk")
@@ -2747,6 +2747,13 @@ func _teste_talente_im_heldenbogen() -> void:
 	pruefe(_abgelehnt(schirm, schirm.waehle_talent.bind("glueck")) and _text(schirm, "Meldung").contains("glueck"),
 			"Einen unbekannten Zweig lehnt die Welt mit Meldung ab")
 
+	welt.held.kraft = 44
+	for zweig: String in ["klinge", "hoellenmacht"]:
+		for nr: int in voll:
+			_druecke(schirm, "Waehlen_%s" % zweig)
+	pruefe(welt.held.talente == {"klinge": 5, "bollwerk": 5, "hoellenmacht": 5} and _text(schirm, "FreieTalentpunkte") == "Freie Talentpunkte: 0",
+			"Sind alle 15 Talente gewählt, nennt der Heldenbogen keine Stufe für einen weiteren Talentpunkt")
+
 	welt.held.talente["klinge"] = grund.talente["klinge"].size() + 1
 	schirm.aktualisiere()
 	pruefe(_text(schirm, "Kampfwerte").contains("Zweig klinge")
@@ -2754,7 +2761,7 @@ func _teste_talente_im_heldenbogen() -> void:
 			"Gilt der Stand der Talente im Kampf nicht, steht die Meldung statt der Kampfwerte im Bild")
 
 
-## Erst das fünfte Talent der Klinge bringt den Rundumschlag in die Kampfwerte.
+## Erst das zweite Talent der Klinge bringt den Rundumschlag in die Kampfwerte.
 ## Dann nennt „Nächster Punkt“ bei Stärke auch seinen Schaden.
 func _teste_rundumschlag_im_heldenbogen() -> void:
 	var grund := KampfWerte.new()
@@ -2762,22 +2769,21 @@ func _teste_rundumschlag_im_heldenbogen() -> void:
 	welt.held.kraft = 5
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	_druecke(schirm, "Ansicht")
-	for nr: int in 4:
-		_druecke(schirm, "Waehlen_klinge")
+	_druecke(schirm, "Waehlen_klinge")
 	var erwartet := KampfWerte.new()
 	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
-	pruefe(gilt.is_empty() and welt.held.talente["klinge"] == 4 and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
+	pruefe(gilt.is_empty() and welt.held.talente["klinge"] == 1 and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
 			and not _text(schirm, "Kampfwerte").contains("Rundumschlag") and not _text(schirm, "Naechster_staerke").contains("Rundumschlag"),
-			"Mit vier Talenten der Klinge nennt der Heldenbogen den Rundumschlag nicht unter den Kampfwerten")
+			"Mit einem Talent der Klinge nennt der Heldenbogen den Rundumschlag nicht unter den Kampfwerten")
 
 	_druecke(schirm, "Waehlen_klinge")
 	erwartet = KampfWerte.new()
 	gilt = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
 	var mehr: float = grund.rundumschlag_schaden * (pow(1.045, 5) * 1.06 + 1.0 / 3.0)
-	pruefe(gilt.is_empty() and welt.held.talente["klinge"] == 5 and erwartet.rundumschlag_frei
+	pruefe(gilt.is_empty() and welt.held.talente["klinge"] == 2 and erwartet.rundumschlag_frei
 			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
 			and _text(schirm, "Kampfwerte").ends_with("\nRundumschlag: %s Schaden" % _wert(erwartet.rundumschlag_schaden)),
-			"Mit dem fünften Talent der Klinge zeigt der Heldenbogen den Schaden des Rundumschlags (%s)" % _text(
+			"Mit dem zweiten Talent der Klinge zeigt der Heldenbogen den Schaden des Rundumschlags (%s)" % _text(
 			schirm, "Kampfwerte").get_slice("\n", 5))
 	pruefe(_text(schirm, "Naechster_staerke").begins_with("Nächster Punkt: Schlagfolge ")
 			and _text(schirm, "Naechster_staerke").ends_with(", Rundumschlag %s Schaden" % _wert(mehr)) and mehr > grund.rundumschlag_schaden
@@ -2791,7 +2797,7 @@ func _teste_rundumschlag_im_heldenbogen() -> void:
 			"Ein Punkt in Stärke hebt den gezeigten Schaden des Rundumschlags")
 
 
-## Erst das fünfte Talent der Höllenmacht bringt die Feuerlanze in die
+## Erst das zweite Talent der Höllenmacht bringt die Feuerlanze in die
 ## Kampfwerte. Dann nennt „Nächster Punkt“ bei Macht auch ihren Schaden.
 func _teste_feuerlanze_im_heldenbogen() -> void:
 	var grund := KampfWerte.new()
@@ -2799,23 +2805,22 @@ func _teste_feuerlanze_im_heldenbogen() -> void:
 	welt.held.kraft = 5
 	var schirm: StrategieTeil = await _neuer_schirm(welt)
 	_druecke(schirm, "Ansicht")
-	for nr: int in 4:
-		_druecke(schirm, "Waehlen_hoellenmacht")
+	_druecke(schirm, "Waehlen_hoellenmacht")
 	var erwartet := KampfWerte.new()
 	var gilt: String = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
-	pruefe(gilt.is_empty() and welt.held.talente["hoellenmacht"] == 4 and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
-			and _staende(schirm, "hoellenmacht") == "Gewählt, Gewählt, Gewählt, Gewählt, Wählbar"
+	pruefe(gilt.is_empty() and welt.held.talente["hoellenmacht"] == 1 and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
+			and _staende(schirm, "hoellenmacht") == "Gewählt, Wählbar, Gesperrt, Gesperrt, Gesperrt"
 			and not _text(schirm, "Kampfwerte").contains("Feuerlanze") and not _text(schirm, "Naechster_macht").contains("Feuerlanze"),
-			"Mit vier Talenten der Höllenmacht nennt der Heldenbogen die Feuerlanze nicht unter den Kampfwerten")
+			"Mit einem Talent der Höllenmacht nennt der Heldenbogen die Feuerlanze nicht unter den Kampfwerten")
 
 	_druecke(schirm, "Waehlen_hoellenmacht")
 	erwartet = KampfWerte.new()
 	gilt = HeldWerte.wende_an(erwartet, welt.held.wirksame_attribute(), welt.held.talente, welt.held)
 	var mehr: float = grund.feuerlanze_schaden * (pow(1.045, 5) * 1.06 + 1.0 / 3.0)
-	pruefe(gilt.is_empty() and welt.held.talente["hoellenmacht"] == 5 and erwartet.feuerlanze_frei
+	pruefe(gilt.is_empty() and welt.held.talente["hoellenmacht"] == 2 and erwartet.feuerlanze_frei
 			and _text(schirm, "Kampfwerte") == _kampfwerte(erwartet)
 			and _text(schirm, "Kampfwerte").ends_with("\nFeuerlanze: %s Schaden" % _wert(erwartet.feuerlanze_schaden)),
-			"Mit dem fünften Talent der Höllenmacht zeigt der Heldenbogen den Schaden der Feuerlanze (%s)" % _text(
+			"Mit dem zweiten Talent der Höllenmacht zeigt der Heldenbogen den Schaden der Feuerlanze (%s)" % _text(
 			schirm, "Kampfwerte").get_slice("\n", 5))
 	pruefe(_text(schirm, "Naechster_macht").begins_with("Nächster Punkt: Glut ")
 			and _text(schirm, "Naechster_macht").ends_with(", Feuerlanze %s Schaden" % _wert(mehr)) and mehr > grund.feuerlanze_schaden
