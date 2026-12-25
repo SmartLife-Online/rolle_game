@@ -3,6 +3,8 @@
 > **Status:** Frühes Konzept. Viele Details sind bewusst noch offen. Dieses Dokument hält den aktuellen Stand als Grundlage für weiteres Brainstorming fest.
 >
 > Entscheidungen aus dem Spieldesign, die die Story berühren, etwa der Standort des Throns, der Zugang zur Hölle und die Parallelwelten, stehen im [Spielkonzept](spielkonzept.md).
+>
+> Die Grundregeln des Universums, also Welten, Hölle, Magie und Kirche, werden seit dem 25. Dezember 2026 in einem eigenen Ordner außerhalb dieses Repos gepflegt (`AGENTS.md`). Hier steht, was Hellbound daraus erzählt.
 
 ## 1. Grundprämisse
 
