@@ -201,9 +201,9 @@ Abgeschlossen am 9. Dezember 2026 (Ticket T29), Entscheidung des Inhabers: Der P
 
 | Teil | Bereich | Stand |
 |---|---|---|
-| 4a | Heldenausbau: Stufen, Attribute, Talente und Ausrüstung | Tickets T32 bis T43 |
+| 4a | Heldenausbau: Stufen, Attribute, Talente und Ausrüstung | abgeschlossen am 25. Dezember 2026 (T41), drei Spielurteile folgen in T111 |
 | 4b | Kampfsystem | Entwurf im [Plan für Teil 4b](plan-teil-4b.md) |
-| 4c | Höllenräume | Konzeptentwurf im [Plan für Teil 4c](plan-teil-4c.md), geprüft, Tickets als Nächstes |
+| 4c | Höllenräume | folgt auf Teil 4a: Kern nach dem [Plan für Teil 4c](plan-teil-4c.md) gebaut (T102 bis T110), Abnahme in T111 |
 | 4d | Einheiten, Karte, Befestigungen und Ressourcensystem | Umfang festgelegt, Tickets T44, T45 und T47, weitere folgen |
 | 4e | Inhalte von Version 1 | Entwurf im [Plan für Teil 4e](plan-teil-4e.md), Reihenfolge unten |
 
@@ -238,6 +238,12 @@ Jeder Inhalt kommt einzeln dazu. Was Front, Energie oder die Stärke des Helden 
 - Zwei Helden mit verschiedenen Talenten spielen sich verschieden.
 - Ein angelegter Gegenstand ändert die Werte des Helden sichtbar.
 - Voller Lauf und `--vergleich` sind gelaufen, verfehlte Zielwerte stehen in den Ergebnissen.
+
+Abgeschlossen am 25. Dezember 2026 (Ticket T41). Entscheidung des Inhabers:
+- Die ersten drei Kriterien sind noch nicht beurteilt, die Urteile fallen in [T111](../tickets/T111.md).
+- Das vierte Kriterium ist erfüllt: Voller Lauf und `--vergleich` liefen für T38, T42 und T43, die verfehlten Zielwerte stehen in den [Ergebnissen](ergebnisse-zahlenmodell.md#10-dezember-2026--gegenstände-und-ausrüstung-t38).
+- Die Vorschläge zum Heldenausbau sind bestätigt ([Spielkonzept, Abschnitt 6](spielkonzept.md#6-held-thron-und-tod)). Über Welten hinweg bleibt nichts davon.
+- Als Nächstes folgt der Kern von Teil 4c. Er umfasst noch die Abnahme (T111) und danach den Lauf der Überschlagsrechnung mit ihren Messwerten (T112). Was danach kommt, entscheidet der Inhaber in T111.
 
 ### Teile 4b und 4c
 
