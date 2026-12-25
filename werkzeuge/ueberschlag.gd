@@ -43,11 +43,14 @@ const ANNAHMEN: Dictionary[String, Array] = {
 	"punkte_tag_max": [15.0, "höchstens so viele Punkte für Tage (Plan 4e, Paket 2)"],
 	"kamerad_1_bis": [3.0, "der erste Kamerad liegt in den Stockwerken 1 bis zu diesem, die übrigen je Tiefe (Plan 4c, Paket 4)"],
 }
-## Zuschlag der ersten Account-Stufe, Anteil jeder weiteren am vorigen Zuschlag,
-## Mindestwert und Punkte je Stufe (Plan 4e, Paket 2).
+## Anteil jedes Dämonenkerns ohne Account-Stufe in Prozent. Mit ihm gelten die Energiewerte des Spiels.
+const ANTEIL_START: float = 1.0
+const ANTEIL_MAX: float = 100.0
+## Prozentpunkte je Account-Stufe, Punkte für die erste Stufe und Anteil, um den jede
+## weitere teurer ist (Plan 4e, Paket 2). Entschieden sind die Prozentpunkte, die Preise sind Platzhalter.
 const KURVEN: Dictionary[String, Array] = {
-	"entschieden": [0.17, 0.98, 0.02, 60.0],
-	"Gegenvorschlag": [0.30, 0.94, 0.02, 50.0],
+	"entschieden": [0.25, 60.0, 0.08],
+	"Vergleich": [1.0, 100.0, 0.40],
 }
 ## Chance je Welt, den erreichten Fürsten zu besiegen. Eine Regel gibt es noch nicht.
 const SIEGCHANCEN: Array[float] = [0.01, 0.1]
@@ -603,14 +606,20 @@ func _thronkosten(thronstufen: int) -> float:
 	return _a("thronstufe_vielfaches") * _stufenkosten[ceili(_stufe_fuer[_ausgeglichen(thronstufen)])]
 
 
-## Zuschlag auf die Energie, die Zuschläge aller Account-Stufen addieren sich.
-static func _zuschlag(kurve: String, stufe: int) -> float:
-	var stufenzuschlag: float = KURVEN[kurve][0]
-	var summe: float = 0.0
-	for i in stufe:
-		summe += maxf(stufenzuschlag, KURVEN[kurve][2])
-		stufenzuschlag *= KURVEN[kurve][1]
-	return summe
+## Anteil jedes Dämonenkerns in Prozent, den der Held auf dieser Account-Stufe behält.
+static func _anteil(kurve: String, stufe: int) -> float:
+	return minf(ANTEIL_START + KURVEN[kurve][0] * stufe, ANTEIL_MAX)
+
+
+## Account-Stufe, für die so viele Punkte aus allen Welten zusammen reichen.
+static func _account_stufe(kurve: String, punkte: float) -> int:
+	var stufe: int = 0
+	var preis: float = KURVEN[kurve][1]
+	while punkte >= preis and _anteil(kurve, stufe) < ANTEIL_MAX:
+		punkte -= preis
+		preis *= 1.0 + KURVEN[kurve][2]
+		stufe += 1
+	return stufe
 
 
 # --- Eine Welt ------------------------------------------------------------
@@ -645,7 +654,7 @@ func _spiele(weise: Spielweise, account: int, kurve: String, tage: int, grenzen:
 	var v := Verlauf.new()
 	v.tage = tage
 	v.account = account
-	var faktor: float = 1.0 + _zuschlag(kurve, account)
+	var faktor: float = _anteil(kurve, account) / ANTEIL_START
 	v.konto = minf(_a("start_energie") + account - 1, _a("start_energie_max")) if account > 0 else 0.0
 	var thronkraft: float = 0.0
 	var geplant: float = 0.0
@@ -817,7 +826,7 @@ func _spiele_folge(weise: Spielweise, kurve: String, laenge: float, grenzen: Arr
 	var folge: Array[Verlauf] = []
 	var punkte: float = 0.0
 	while folge.size() < WELTEN_MAX and _fehler.is_empty():
-		var account: int = floori(punkte / KURVEN[kurve][3])
+		var account: int = _account_stufe(kurve, punkte)
 		var tage: int = roundi(_gemessen.tage * (laenge if account > 0 else 1.0))
 		var v: Verlauf = _spiele(weise, account, kurve, tage, grenzen)
 		folge.append(v)
@@ -897,8 +906,8 @@ func _drucke_grundlagen() -> void:
 	for name_wert: String in ANNAHMEN:
 		print("%-22s %7s  %s" % [name_wert, String.num(_a(name_wert)), ANNAHMEN[name_wert][1]])
 	for kurve: String in KURVEN:
-		print("Account-Stufe, %s: +%.0f %% Energie, jede weitere %.0f %% des vorigen Zuschlags, mindestens %.0f %%, %.0f Punkte je Stufe" % [
-				kurve, KURVEN[kurve][0] * 100.0, KURVEN[kurve][1] * 100.0, KURVEN[kurve][2] * 100.0, KURVEN[kurve][3]])
+		print("Account-Stufe, %s: +%.2f Prozentpunkte je Stufe ab %.0f %%, höchstens %.0f %%, erste Stufe %.0f Punkte, jede weitere %.0f %% teurer" % [
+				kurve, KURVEN[kurve][0], ANTEIL_START, ANTEIL_MAX, KURVEN[kurve][1], KURVEN[kurve][2] * 100.0])
 	print("Chance auf den Sieg je Welt am Fürsten: %s. Länge späterer Welten: %s-mal die gemessene." % [
 			" oder ".join(SIEGCHANCEN.map(func(p: float) -> String: return "%.0f %%" % (p * 100.0))),
 			", ".join(LAENGEN.map(func(l: float) -> String: return "%.1f" % l))])
@@ -943,7 +952,7 @@ func _drucke_raeume() -> void:
 			var energie: float = _energie_bis(stockwerk + 1) - _energie_bis(stockwerk)
 			var je_einsatz: float = _raeume_bei(0.5) * _energie_je_raum * _werte.massstab(stockwerk) * _ankunft
 			zeile.append("%d: %.1f" % [stockwerk, energie / je_einsatz])
-	print("Einsätze bis zur Augenhöhe mit dem nächsten Stockwerk, ohne Zuschlag (Richtwert 7 bis 8), je Stockwerk: %s" % ", ".join(zeile))
+	print("Einsätze bis zur Augenhöhe mit dem nächsten Stockwerk, ohne Account-Stufe (Richtwert 7 bis 8), je Stockwerk: %s" % ", ".join(zeile))
 
 
 func _gruppe(abstand: int) -> Array:
@@ -988,10 +997,10 @@ func _drucke_grenzen() -> Dictionary[String, Array]:
 	var meiste: float = 0.0
 	for punkt: Array in _stufen_raeume:
 		meiste = maxf(meiste, punkt[1])
-	print("Gerechnet mit Account-Stufe %d (Welt %d der Folge mit allen Grenzen, Zuschlag %.0f %%), %d Tagen und %.0f Einsätzen in der Hölle je Welt." % [
-			account, mini(ZIEL_WELTEN, folgen["entschieden/alle/1.0"].size()), _zuschlag("entschieden", account) * 100.0, tage, einsaetze])
-	print("Energie: Augenhöhe mit Stockwerk %d kostet %.0f Energie. Bremst nur sie, erreicht der Held den Fürsten: %s, Zuschlag dort %.0f %%." % [
-			_werte.stockwerke, _energie_bis(_werte.stockwerke), _fuerst_text(energie_folge), _zuschlag("entschieden", energie_folge[-1].account) * 100.0])
+	print("Gerechnet mit Account-Stufe %d (Welt %d der Folge mit allen Grenzen, Anteil %.2f %%), %d Tagen und %.0f Einsätzen in der Hölle je Welt." % [
+			account, mini(ZIEL_WELTEN, folgen["entschieden/alle/1.0"].size()), _anteil("entschieden", account), tage, einsaetze])
+	print("Energie: Augenhöhe mit Stockwerk %d kostet %.0f Energie. Bremst nur sie, erreicht der Held den Fürsten: %s, Anteil dort %.2f %%." % [
+			_werte.stockwerke, _energie_bis(_werte.stockwerke), _fuerst_text(energie_folge), _anteil("entschieden", energie_folge[-1].account)])
 	var geschafft: int = floori(einsaetze * meiste / _weg)
 	print("Räume je Einsatz: Der direkte Weg verlangt %.1f, gemessen sind höchstens %.1f. Sie reichen für den Weg durch %d Stockwerke%s." % [
 			_weg * _werte.stockwerke / einsaetze, meiste, mini(geschafft, _werte.stockwerke),
@@ -1015,7 +1024,7 @@ func _drucke_grenzen() -> Dictionary[String, Array]:
 	_titel("Die Grenzen zusammen: Wann erreicht der Held den Fürsten?")
 	print("Spielweise gemischt mit %.0f %% der Einsätze in der Hölle, wie gemessen. Höchstens %d Welten." % [weise.hoelle * 100.0, WELTEN_MAX])
 	_drucke_zellenlegende()
-	print("%-46s  %-42s  %s" % ["Es bremsen Energie und Tage, dazu", "Kurve entschieden", "Gegenvorschlag"])
+	print("%-46s  %-42s  %s" % ["Es bremsen Energie und Tage, dazu", "Kurve entschieden", "Vergleich"])
 	var namen: Dictionary[String, String] = {"energie": "nichts", "staerke": "Stärke nur vom Thron", "kraft": "Thronkraft", "weg": "der Weg", "ohne/1.0": "Weg und Stärke nur vom Thron"}
 	for laenge in LAENGEN:
 		if laenge != 1.0:
@@ -1024,7 +1033,7 @@ func _drucke_grenzen() -> Dictionary[String, Array]:
 		namen["alle/%.1f" % laenge] = "alles mit Thronkraft" + ("" if laenge == 1.0 else ", Welten %.1f-mal so lang" % laenge)
 	for schluessel: String in namen:
 		print("%-46s  %-42s  %s" % [namen[schluessel], _fuerst_zelle(folgen["entschieden/" + schluessel]),
-				_fuerst_zelle(folgen["Gegenvorschlag/" + schluessel])])
+				_fuerst_zelle(folgen["Vergleich/" + schluessel])])
 	return folgen
 
 

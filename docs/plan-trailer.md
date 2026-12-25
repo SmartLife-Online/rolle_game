@@ -6,7 +6,7 @@ Fotorealistischer Storytrailer, 60 Sekunden, 16:9, Schnitt in 1080p mit 24 Bilde
 
 **Die Kirchenführung hat die Menschheit aufgegeben. Für den Helden ist ein einziger weiterer Tag den Abstieg in die Hölle wert.** Das verbindet die Eröffnung mit dem Spielziel. Ein Priester bittet für die Menschen. Die Führung verweigert ihm das Korn und lässt sich bedienen. So bleibt sichtbar, wer innerhalb der Kirche noch hilft.
 
-Grundlage sind [Spielkonzept, Abschnitte 1, 4 und 6](spielkonzept.md), [Story, Abschnitt 10](story.md) und der [Plan für Animationen und Figuren](plan-animationen.md#trailer). Die Szene, das Kirchenzeichen, die Dialoge und die Laufzeit sind Vorschläge. Rang und Namen bleiben offen.
+Grundlage sind [Spielkonzept, Abschnitte 1, 4 und 6](spielkonzept.md), [Story, Abschnitt 10](story.md) und der [Plan für Animationen und Figuren](plan-animationen.md#trailer). Die Szene, das Kirchenzeichen, die Dialoge und die Laufzeit sind Vorschläge. Rang und Namen bleiben offen, die Anführer der Kirche heißen die Hirten.
 
 ## Die ersten 20 Sekunden
 

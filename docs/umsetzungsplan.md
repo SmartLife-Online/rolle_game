@@ -274,7 +274,7 @@ Vorschlag für die Reihenfolge. Was ein früherer Teil schon liefert, entfällt 
 
 1. Portale schließen und das Portal-Budget des Fürsten.
 2. Die Kirche: Rückhalt, Bitten und Absichten in der Prognose.
-3. Account-Stufe ohne Obergrenze mit den ersten drei Freischaltungen, dazu das Aufgeben, der Rückzug am Durchbruch und das Ende der Welt durch einen Tod in der Menschenwelt (Spielkonzept, Abschnitt 6). Danach kommt die Thronkraft aus Teil 4c ([Plan für Teil 4c](plan-teil-4c.md), Reihenfolge).
+3. Account-Stufe, mit der der Held 1 bis 100 % jedes Dämonenkerns behält, mit den ersten drei Freischaltungen, dazu das Aufgeben, der Rückzug am Durchbruch und das Ende der Welt durch einen Tod in der Menschenwelt (Spielkonzept, Abschnitt 6). Danach kommt die Thronkraft aus Teil 4c ([Plan für Teil 4c](plan-teil-4c.md), Reihenfolge).
 4. Story-Phasen I bis V mit dem Lauschen am Thron, mit vorab geschriebenen Texten.
 5. Weitere Tiefen. Gegnertypen und Elitegegner stehen im [Plan für Teil 4b](plan-teil-4b.md).
 6. Prolog in der Hölle, Endkampf um den Thron und Kampf gegen den Fürsten.

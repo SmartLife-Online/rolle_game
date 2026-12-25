@@ -108,6 +108,8 @@ Der Protagonist wird auf noch ungeklärte Weise an ihn gebunden.
 
 *Entschieden am selben Tag:* Die Kunde kommt aus dem Ruf, der Rivale verrät den Angriff an den Fürsten, und der Held gibt sich die Schuld. Die Dämonen wollen den Thron aber nicht an sich bringen. Sie merken, wie stark er ist, und wollen ihn zerstören.
 
+*Entschieden am 26. Dezember 2026:* Im Thron steckt ein Artefakt, das Götterlicht und dämonische Energie einfangen und in Einklang bringen kann (Abschnitt 10). *Vorschlag:* Einklang gehört zu keiner Seite und reicht deshalb in beide Welten. So erklärt das Artefakt, warum der Thron in der Menschenwelt steht und in die Hölle führt.
+
 ### Funktion
 
 Wenn der Protagonist stirbt, kann der Thron ihn in der Welt der Lebenden wiederherstellen.
@@ -141,6 +143,8 @@ Der Protagonist sammelt in der Hölle dämonische Energie. Sie hilft der Menschh
 > **Hölle betreten → kämpfen → Energie gewinnen → zurückkehren → stärker werden → tiefer in die Hölle eindringen.**
 
 *Ergänzt am 19. Dezember 2026:* Die Macht des Helden ist unbegrenzt, aber extrem schwer zu erreichen. Erweiterungen sollen die Story später fortführen und ihn noch mächtiger machen ([Spielkonzept](spielkonzept.md), Abschnitt 7).
+
+*Geändert am 26. Dezember 2026:* Jeder Dämon hat einen Kern, und der Glutkern auf der Brust ist der des Helden. Von jedem besiegten Dämon behält er am Anfang nur 1 %, am Ende seines Wegs durch die Welten 100 %. Der Rest fließt in die Hölle zurück und wird wieder ein Dämon. Deshalb füllen sich geräumte Räume wieder, und in der nächsten Welt stehen die Wächter wieder da.
 
 Mögliche Konsequenzen wachsender Macht:
 - körperliche Veränderungen
@@ -232,13 +236,25 @@ Langfristig könnte er lernen, diese Rivalitäten selbst auszunutzen.
 
 *Entschieden am selben Tag:* Die Schwelle des Hochmuts gilt für das Leben, das dem Fürsten nach den Siegeln bleibt, und der Wechsel ist deutlich zu sehen und zu hören. Jede Welt beginnt in einem neuen Gebiet bei Stockwerk 1, und ein zerstörtes Siegel zählt nur in seiner Welt. Über die Welten zählen nur Rekorde, die Account-Stufe und die Stufe, die der Held für den Fürsten erreicht hat ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 5).
 
+*Entschieden am 26. Dezember 2026:* In jeder Welt führt ein anderer Feldherr den Krieg für den Fürsten. Deshalb kämpft der Gegner an der Front in jeder Welt anders, obwohl der Fürst überall derselbe ist. Der Held trifft ihn erst deutlich später in seiner Festung in der Hölle, vielleicht in einer Erweiterung. Sein Tod rettet keine Welt, entlastet die Front aber, bis ein neuer Feldherr angekommen ist und einen eigenen Plan hat ([Spielkonzept](spielkonzept.md), Abschnitt 5).
+
+*Entschieden am selben Tag:* Fürsten und Feldherren sind groß, stark und mächtig in der Magie, aber nur so klug wie ein menschlicher Stratege. Sie sehen nicht alles, sondern immer nur einen Ort zur selben Zeit. Mit Magie können sie durch ihre Dämonen sehen, hören und sprechen. So spricht, hört und sieht der Rivale durch den Thron.
+
+*Entschieden am selben Tag:* Dämonen haben keine eigene Technik. Waffen und Rüstungen haben sie eroberten Völkern anderer Welten geraubt. Deshalb liegt Ausrüstung in der Hölle, und Wächter lassen sie fallen. Hochtechnik gibt es nicht. Tiefere Bereiche zeigen Reste eroberter Welten.
+
+*Entschieden am selben Tag:* Selten findet der Held Spuren einer anderen Macht, etwa zugemauerte Kammern mit in den Stein gebrannten Umrissen, größer als Menschen. Das Spiel zeigt sie nur und erklärt nichts.
+
 ## 10. Die Kirche
 
 Die Kirche ist keine rein böse Organisation. Sie gibt Hoffnung, organisiert Widerstand und kann Gebiete, Armeen und Versorgung kontrollieren. Gleichzeitig besitzt ihre Führung politische Macht, die sie nicht verlieren möchte.
 
+*Entschieden am 26. Dezember 2026:* Die Anführer der Kirche heißen die Hirten. Die einfachen Priester glauben ehrlich an die Götter.
+
 Die Hellbound stellen ihre Lehre infrage:
 
 > Wenn dämonische Macht grundsätzlich verdorben ist – warum rettet ihre Verwendung menschliche Leben?
+
+*Entschieden am 25. Dezember 2026:* Weil sie im Grunde dieselbe Kraft ist wie das Götterlicht der Priester, nur gegensätzlich geladen. Für die Kirche ist das Ketzerei. Magier verbinden beide zu einer dritten, neutralen Kraft, dem Einklang, und leben deshalb gefährlich. Eine ganz in die andere umwandeln können fast nur die Dämonenfürsten. Ob die dämonische Macht den Helden verändert, bleibt offen (Abschnitt 16). *Vorschlag:* Die Magierschule liegt in einem Abschnitt der Kirche. Die Kirche duldet sie, weil sie im Krieg jeden braucht und nur Magier Portale in die Hölle öffnen können. Die Magier verschweigen, was sie wissen.
 
 Der Protagonist verschärft das Problem: Er nutzt Dämonenenergie, kehrt vom Tod zurück und wird immer mächtiger. Für manche wird er zum Retter; für andere zum Ketzer, Monster oder Vorboten einer Katastrophe.
 
@@ -330,10 +346,11 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 
 - Sind die Hellbound kirchlich, unabhängig oder ursprünglich kirchlich und später abgespalten?
 - Wie reisen sie in die Hölle: körperlich, geistig oder als Mischform?
-  *Teilweise geklärt:* Der Zugang führt über den Thron, und nur der Held kann hindurch. Für andere Menschen ist der Weg durch ein Dämonenportal fast immer tödlich ([Spielkonzept](spielkonzept.md), Abschnitt 6). Ob körperlich oder geistig, ist offen.
+  *Teilweise geklärt:* Der Zugang führt über den Thron, und nur der Held kann hindurch. Durch ein Dämonenportal kommen auch andere Menschen lebend hinunter, aber nicht einfach zurück, und die Hölle selbst ist für sie fast immer tödlich (geändert am 26. Dezember 2026, [Spielkonzept](spielkonzept.md), Abschnitt 6). Ob körperlich oder geistig, ist offen.
   *Offen seit dem 19. Dezember 2026:* Im Prolog steigt die Einheit des Helden ohne Thron hinab (Abschnitt 4). Vorschlag: Die Hellbound gehen durch Dämonenportale, wie in Abschnitt 2. Jeder Durchgang kostet einige das Leben, für andere Menschen ist er fast immer tödlich. Seit dem Thron schickt der Orden keine Einheit mehr hinab, der Held geht allein ([Plan für Teil 4c](plan-teil-4c.md)).
   *Geändert am selben Tag:* Die Nachhut stieg als Spezialeinheit für kurze Einsätze hinab und kam zurück, mit hoher Ausfallquote (Abschnitt 4). Warum seit dem Thron nur noch der Held geht, ist offen ([Plan für Teil 4c](plan-teil-4c.md)).
   *Geändert am selben Tag:* Die Hellbound selbst stiegen für kurze Einsätze hinab und kamen mit dem Rückkehr-Ritual zurück. Seit dem Prolog geht nur noch der Held, denn alle anderen sind gefallen (Abschnitt 4).
+  *Entschieden am 26. Dezember 2026:* Magier öffneten den Hellbound Portale in die Hölle und hielten sie eine Zeit lang offen. In dieser Zeit mussten sie ihre Mission abschließen und durch das Portal zurück sein. Wo es sich öffnet, können die Magier nur grob bestimmen. Durch die Portale der Dämonen kommt jeder hinunter, hinauf aber nur, wer dem Fürsten dient. *Vorschlag:* Das Ritual, das im Prolog scheitert, ist das der Magier: Ihr Portal schließt sich, bevor die Hellbound zurück sind. Das Rückkehr-Ritual des Helden zum Thron bleibt, wie es ist.
 - Warum bindet sich der Thron ausgerechnet an den Protagonisten?
   *Teilweise geklärt am 19. Dezember 2026:* Er ist der Letzte seiner Einheit und besteigt den Thron im letzten Augenblick (Abschnitt 4). Warum der Thron ihn annimmt, ist offen.
   *Vorschlag vom selben Tag:* Der Thron tötet jeden Menschen, der ihn besteigt. Der sterbende Held ist der erste, den er annimmt (Abschnitt 5).

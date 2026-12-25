@@ -1,6 +1,6 @@
 # Hellbound – Plan für Teil 4e: Account-Stufe, Weltende und Inhalte von Version 1
 
-> **Status:** Entwurf vom 22. Dezember 2026, Stand nach [T102](../tickets/T102.md). Am selben Tag hat der Inhaber die ersten drei Freischaltungen, ihren Zeitpunkt, den Ablauf der Story und den Zuschlag entschieden, danach ist der Plan kritisch geprüft (Prüfungen). Eine Frage ist daraus neu entstanden (Offene Fragen). Ausgearbeitet sind die Pakete 1 bis 4 (Weltende, Account-Stufe, Freischaltungen, Rekorde). Die Pakete 5 bis 11 sind ein Gerüst. Tickets entstehen erst nach der Abnahme des Kerns von Teil 4c ([T111](../tickets/T111.md)) und der Überschlagsrechnung ([T112](../tickets/T112.md)). Der Plan gehört zu Teil 4e des [Umsetzungsplans](umsetzungsplan.md).
+> **Status:** Entwurf vom 22. Dezember 2026, Stand nach [T102](../tickets/T102.md). Am selben Tag hat der Inhaber die ersten drei Freischaltungen, ihren Zeitpunkt, den Ablauf der Story und den Zuschlag entschieden, danach ist der Plan kritisch geprüft (Prüfungen). Den Zuschlag ersetzt seit dem 26. Dezember der Anteil von 1 bis 100 % in Schritten von 0,25 Prozentpunkten. Ausgearbeitet sind die Pakete 1 bis 4 (Weltende, Account-Stufe, Freischaltungen, Rekorde). Die Pakete 5 bis 11 sind ein Gerüst. Tickets entstehen erst nach der Abnahme des Kerns von Teil 4c ([T111](../tickets/T111.md)) und der Überschlagsrechnung ([T112](../tickets/T112.md)). Der Plan gehört zu Teil 4e des [Umsetzungsplans](umsetzungsplan.md).
 
 **Ziel:** Aus einzelnen Welten wird ein Spiel mit Fortschritt. Jede Welt zählt, auch eine verlorene, und der Held kommt mit den Welten tiefer.
 
@@ -11,12 +11,12 @@ Entschieden vom Inhaber ([Spielkonzept](spielkonzept.md), Abschnitte 4 bis 7):
 - **Tod in der Menschenwelt:** Er beendet die Welt. Der Held kann sich jederzeit zurückziehen, das dauert wenige Sekunden. Er erhält die Energie für die gehaltene Zeit, ein Durchbruch zahlt sie aber höchstens einmal ganz. Auch seine Stärke im Abschnitt und seine Hilfe beim Evakuieren zählen nur für die gehaltene Zeit.
 - **Beenden in der Verteidigung:** Es zählt als Rückzug ohne Energie.
 - **Aufgeben:** Eine aussichtslose Welt lässt sich aufgeben, dafür gibt es eine Teilbelohnung. Zeigt die Prognose, dass der Thron fällt, bietet das Spiel es an.
-- **Account-Stufe:** Sie hat keine Obergrenze. Der Held beginnt nur wenig stärker und sammelt je Stufe einen Anteil mehr Energie. Die Zuschläge addieren sich, werden kleiner und fallen nie unter einen Mindestwert. Jede Stufe kostet gleich viel Account-Erfahrung.
+- **Account-Stufe:** Sie bestimmt, welchen Anteil jedes Dämonenkerns der Held behält, am Anfang 1 %, am Ende 100 % (26. Dezember 2026). Die Schritte addieren sich als Prozentpunkte und wirken deshalb immer schwächer. Zu Beginn einer Welt ist der Held nur wenig stärker.
 - **Account-Erfahrung:** Sie entsteht aus Meilensteinen, nie aus Energie. Späte Meilensteine zählen mehr als frühe. Tiefe, geschlossene Portale und Gerettete zählen mehr als Überlebenstage. Kameraden zählen nur, wenn sie an der Front standen.
 - **Tempo:** Der Fürst in Stockwerk 21 kommt nach rund 45 Welten in Reichweite.
 - **Zwischen den Welten** bleiben nur die Account-Stufe, die Rekorde und die Stufe, die der Held für den Fürsten erreicht hat.
 - **Freischaltungen:** rund acht in Version 1. Sie ändern Regeln und Zahlen und brauchen keine neuen Modelle. Zuerst kommen „Vorbereitete Linie“, „Stilles Ritual“ und „Erinnerung an die Tiefe“, mit Account-Stufe 1, 3 und 6, danach eine mit jeder vierten Stufe (22. Dezember 2026).
-- **Zuschlag:** Stufe 1 bringt 17 % mehr Energie statt 30 % (22. Dezember 2026, siehe Offene Fragen).
+- **Schritt je Stufe:** 0,25 Prozentpunkte (26. Dezember 2026). Das ersetzt den Zuschlag von 17 %.
 - **Story:** In Version 1 läuft sie in jeder Welt gleich ab, nur einzelne Sätze reagieren auf Taten und Rekorde (22. Dezember 2026).
 
 ## Ausgangslage
@@ -64,24 +64,25 @@ Neue Regeln in `sim/` kommen hinter denselben Schalter wie der Kern (`SimWerte.k
 
 **Gehaltene Linien** nennt das Spielkonzept als Beispiel für einen Meilenstein. Sie bekommen hier keine eigenen Punkte, denn zu Beginn einer Welt stehen alle Linien, und sofortiges Aufgeben brächte die meisten. Sie zählen über Tage und Gerettete mit.
 
-**Stufe und Zuschlag** (Platzhalter)
+**Stufe und Anteil** (Schritt entschieden am 26. Dezember 2026, Preise sind Platzhalter)
 
-Eine mittlere erste Welt bringt etwa 60 Punkte. Überzählige Punkte bleiben stehen, eine Welt kann mehrere Stufen bringen. Die Tabelle zeigt, in welchem Stockwerk eine Welt etwa endet:
+Eine mittlere erste Welt bringt etwa 60 Punkte. Überzählige Punkte bleiben stehen, eine Welt kann mehrere Stufen bringen. Die heutigen Energiewerte gelten als 1 %. Die Tabelle zeigt, in welchem Stockwerk eine Welt etwa endet:
 
-| Welt | Entschieden: 17 %, jede weitere Stufe 98 % der vorigen, 60 Punkte je Stufe | Gegenvorschlag: 30 %, jede weitere 94 %, 50 Punkte je Stufe |
-|---|---|---|
-| 1 | 3,0 | 3,0 |
-| 2 | 3,3 | 3,6 |
-| 5 | 4,3 | 6,1 |
-| 10 | 6,9 | 10,3 |
-| 20 | 13,0 | 13,3 |
-| 30 | 17,6 | 15,6 |
-| Fürst in Reichweite | Welt 43 | Welt 48 |
+| Welt | Entschieden: 0,25 Prozentpunkte je Stufe, erste Stufe 60 Punkte, jede weitere 8 % mehr | 1 Prozentpunkt je Stufe, erste Stufe 100 Punkte, jede weitere 40 % mehr | 1 Prozentpunkt je Stufe, immer 60 Punkte |
+|---|---|---|---|
+| 1 | 3,0 | 3,0 | 3,0 |
+| 2 | 3,5 | 3,0 | 5,0 |
+| 5 | 5,0 | 7,0 | 17,0 |
+| 10 | 7,5 | 13,0 | Fürst |
+| 20 | 13,0 | 19,0 | |
+| 30 | 16,5 | Fürst | |
+| Fürst in Reichweite | Welt 45 | Welt 22 | Welt 6 |
 
-- **Schwäche der entschiedenen Kurve:** Beide Kurven treffen das Ziel von rund 45 Welten. Mit 17 % kommt der Held in den ersten Welten aber nur etwa ein Drittel Stockwerk je Welt tiefer, halb so viel wie um Welt 10 bis 20. Die zweite Welt endet so nur zwei bis drei Reihen unter der ersten. Der Plan für Teil 4c will es umgekehrt: anfangs gut ein halbes Stockwerk je Welt, später weniger. Der Gegenvorschlag bringt das und bremst erst ab etwa Welt 10. Auch eine schwächere erste Welt bis Stockwerk 2,5 reicht damit knapp für eine Stufe.
-- **Mindestwert:** 2 % je Stufe, in beiden Kurven.
-- **Grenzen der Rechnung:** Nur die Energie bremst, ohne Thronkraft und Freischaltungen. Ab etwa Stockwerk 10 bremst zusätzlich der Weg: 15 Einsätze in der Hölle schaffen rund 100 bis 195 Räume, ein Stockwerk verlangt 7 bis 13. Beide Kurven hängen stark an der ersten Welt: Endet sie in Stockwerk 2,5 oder 3,5 statt 3, kommt der Fürst mit 17 % in Welt 81 oder 24, mit dem Gegenvorschlag in Welt 85 oder 29. Fest werden die Werte deshalb erst mit T112.
-- **Wo der Zuschlag wirkt:** auf Energie aus der Hölle und aus der Verteidigung, nicht auf Erz. Die Dauer des Rückkehr-Rituals rechnet ohne ihn ([Plan für Teil 4c](plan-teil-4c.md), Paket 2).
+- **Warum 0,25:** Das hält das Ziel von rund 45 Welten. Der Held kommt anfangs ein halbes Stockwerk je Welt tiefer, und bis Welt 19 bringt jede Welt mindestens eine Stufe. Mit ganzen Prozentpunkten und 22 Welten bliebe gut jede zweite Welt ohne neue Stufe, dafür brächte jede Stufe zwei Stockwerke.
+- **Preis der Stufen:** Er steigt. Bei gleichem Preis käme der Fürst viel früher in Reichweite.
+- **100 %** erreicht der Held auf Stufe 396, also praktisch nie. Für den Fürsten reichen etwa 10 %.
+- **Grenzen der Rechnung:** Nur die Energie bremst, ohne Thronkraft und Freischaltungen. Ab etwa Stockwerk 10 bremst zusätzlich der Weg: 15 Einsätze in der Hölle schaffen rund 100 bis 195 Räume, ein Stockwerk verlangt 7 bis 13. Das Ergebnis hängt stark an der ersten Welt: Endet sie in Stockwerk 2,5 oder 3,5 statt 3, kommt der Fürst in Welt 117 oder 25. Fest werden die Werte deshalb erst mit einer gespielten Welt und `werkzeuge/ueberschlag.gd`. Das Skript rechnet seit dem 26. Dezember 2026 mit diesem Schritt und vergleicht ihn mit ganzen Prozentpunkten (dritte Spalte).
+- **Wo der Anteil wirkt:** auf Energie aus der Hölle und aus der Verteidigung, nicht auf Erz. Die Dauer des Rückkehr-Rituals rechnet ohne ihn ([Plan für Teil 4c](plan-teil-4c.md), Paket 2).
 - **Startenergie:** 5 ab Account-Stufe 1, danach 1 je Stufe mehr, höchstens 10. Ab [T104](../tickets/T104.md) beginnt der Held ohne Energie, und die erste Heldenstufe kostet 4,6. So reicht sie schon ab Account-Stufe 1 für eine Heldenstufe, mit 1 je Account-Stufe wäre es erst ab 5 so weit. Mehr als 10 gibt es nicht, sonst beginnt ein Held mit hoher Account-Stufe weit über Stockwerk 1.
 - Die übrigen alten Platzhalter für Kraft, Erz und die höchste Stufe entfallen mit dem Schalter des Kerns.
 
@@ -113,7 +114,7 @@ Eine mittlere erste Welt bringt etwa 60 Punkte. Überzählige Punkte bleiben ste
 
 - **Rekorde:** tiefster Punkt nach Stockwerk und Reihe, meiste Gerettete, längste Welt und meiste geschlossene Portale. Sie stehen in der Account-Datei. Den tiefsten Punkt einer Welt führt T103.
 - **Stufen des Fürsten:** Die Rekorde bei Stockwerk 8 und 15 machen den Helden zum Ärgernis und zur Bedrohung. Paket 2 speichert die Stufe, die Texte folgen mit Paket 7.
-- **Beginn einer Welt:** Ein Bild zeigt Account-Stufe, Zuschlag, letzten Rekord und die Wahl der Freischaltungen, im Stil der neuen Oberfläche aus `spiel/hud/`. Zwei bis drei Sätze der Stimme kommen mit Paket 7 dazu.
+- **Beginn einer Welt:** Ein Bild zeigt Account-Stufe, Anteil, letzten Rekord und die Wahl der Freischaltungen, im Stil der neuen Oberfläche aus `spiel/hud/`. Zwei bis drei Sätze der Stimme kommen mit Paket 7 dazu.
 
 ## Gerüst
 
@@ -156,14 +157,14 @@ Neue Gegnerarten, Elitegegner und den Ausbau der Talente plant der [Plan für Te
 
 - **Rund 200 Stunden bis zum Fürsten:** 45 Welten zu 4 bis 5 Stunden sind 180 bis 225 Stunden bis zum ersten Versuch. Version 1 hat dafür 21 Stockwerke, drei Kameraden und wenige Gegnerarten. Das ist das größte Risiko des Plans. Vorschlag: Nach T111 stehen echte Spielzeiten fest, dann legt der Inhaber das Ziel in Stunden fest, nicht nur in Welten. Kürzere Welten oder etwa 25 statt 45 sind die Hebel, beides ändert nur Werte.
 - **Kurze Welten als Trick:** Eine neue Welt nach ein bis zwei Einsätzen aufzugeben bringt etwa 13 bis 16 Punkte je Stunde, eine ganze erste Welt 14, eine Welt bis Stockwerk 10 schon 39. Der Trick lohnt sich also höchstens in den ersten Welten und kaum. Verschiebt die Abstimmung das, sinken die Punkte für Stockwerk 1 und 2.
-- **Tempo über Welten:** Schon kleine Abweichungen der ersten Welt verschieben den Fürsten um Dutzende Welten. Das Ziel von rund 45 bleibt, angepasst wird der Zuschlag.
-- **Viele Stufen spät:** Ab etwa Welt 10 bringt eine Welt zwei und mehr Stufen, und spätestens um Welt 15 sind alle acht Freischaltungen vergeben. Danach bringt eine Stufe nur noch Energie und ist kaum zu spüren. Bleibt es bei rund 45 Welten, brauchen spätere Freischaltungen größere Abstände.
+- **Tempo über Welten:** Schon kleine Abweichungen der ersten Welt verschieben den Fürsten um Dutzende Welten. Das Ziel von rund 45 bleibt, angepasst wird der Preis der Stufen.
+- **Wenig Neues spät:** Die achte Freischaltung kommt mit Stufe 26, also etwa nach Welt 27. Danach bringt eine Stufe nur noch Energie und ist kaum zu spüren, und ab etwa Welt 35 bringt nur noch jede zweite Welt eine. Fühlt sich das leer an, bekommen spätere Freischaltungen größere Abstände.
 - **Verteidigung wird gemieden:** Der Tod beendet die Welt. Verteidigt der Inhaber in der Abnahme kaum noch, steigt zuerst die Energie für einen ganz gehaltenen Durchbruch.
 - **Verlorene Welt durch ein Update:** Lehnt das Spiel einen alten Spielstand ab, endet diese Welt. Die Punkte bleiben (Paket 2, Speichern).
 
 ## Offene Fragen
 
-1. **Welche Kurve gilt für den Zuschlag?** Entschieden sind 17 % für Stufe 1. Die Prüfung zeigt, dass der Fortschritt damit gerade in den ersten Welten zu klein ist. Vorschlag: 30 % für Stufe 1, jede weitere 94 % der vorigen, 50 Punkte je Stufe (Paket 2). Das Ziel von rund 45 Welten hält auch diese Kurve.
+Derzeit keine.
 
 ## Prüfungen
 
