@@ -81,6 +81,13 @@ Bei einem Abbruch bleiben die bisherigen Angaben einschließlich der gesicherten
 3. Bei geschlossenem Spiel die gesicherte Ausgangsdatei als `welt.spielstand` zurückkopieren. Den zweiten Weg mit sofortigem Abstieg spielen, wieder am Thron schließen und die CSV als `absteigen.csv` sichern.
 4. Beide Wege verwenden denselben Seed und dieselbe Kennung. Jeder Einsatz und schon das Laden überschreiben deshalb dieselbe CSV. Die Einsätze vor der Verzweigung anhand von `spieltag` nur einmal zählen.
 
+Besiegt der Held in der Welt keinen Wächter, kommt der Ausgangsstand aus der Stockwerk-Probe (unten):
+
+1. Die Probe mit `--stockwerk 2 --spielen` starten, den Wächter besiegen, die Beute heimbringen und das Spiel am Thron schließen. Die Probe danach nicht erneut aufrufen, denn jeder Aufruf ersetzt ihren Stand.
+2. `stockwerk_probe.spielstand` in den Sicherungsordner kopieren und den Spieltag notieren. Den regulären `welt.spielstand` und, falls vorhanden, `welt.spielstand.neu` dorthin verschieben.
+3. Die Kopie der Probe als `welt.spielstand` in den Datenordner legen und das Spiel normal mit `godot --path .` starten. Beide Wege wie oben ab Schritt 2 spielen. Ausgangsdatei ist beide Male die Kopie der Probe, die CSV heißt `spielzeiten\welt_4104_<kennung>.spielzeiten.csv`.
+4. Nach dem zweiten Weg bei geschlossenem Spiel den `welt.spielstand` der Probe löschen und die regulären Dateien zurücklegen.
+
 ### Stockwerk-Probe (T104)
 
 Der erste Aufruf legt eine Welt in Stockwerk 3 auf Augenhöhe 3 an. Der zweite startet die Hauptszene in Stockwerk 3 mit einem Helden für Stockwerk 2.

@@ -126,7 +126,7 @@ aus dem Befund in T18. Die Tickets für Schritt 3, T22 bis T29, entstanden am 8.
 | [T108](T108.md) | Pforte als zweiter Einstieg | 4c | P1 | done |
 | [T109](T109.md) | Höllenkarte und Messwerte des Kerns | 4c | P1 | done |
 | [T110](T110.md) | Front für den Kern einstellen | 4c | P1 | done |
-| [T111](T111.md) | Kern von Teil 4c abnehmen | 4c | P1 | todo |
+| [T111](T111.md) | Kern von Teil 4c abnehmen | 4c | P1 | done |
 | [T112](T112.md) | Überschlagsrechnung für Teil 4c | 4c | P1 | done |
 
 ## Übersicht Phase 4d: Einheiten, Karte und Befestigungen
