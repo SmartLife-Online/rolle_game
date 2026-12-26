@@ -83,7 +83,7 @@ Am Code geprüft:
 - Wer stirbt, verliert im Zahlenmodell die Hälfte der getragenen Beute und Gefangenen und ein Fünftel seiner eigenen Energie. Dazu regeneriert er je nach Tiefe einen bis drei Tage. Beute, die am Todesort liegen bleibt, war bis nach Version 1 zurückgestellt, weil bleibende Orte fehlten (Spielkonzept, Abschnitt 2).
 - Eine Welt hat im Modell etwa 11 Einsätze in der Hölle mit je 6 bis 7 Räumen. Im Spiel dauert die erste Welt zwei bis vier Stunden, spätere bis sechs.
 - Offizier, Kamerad und Größe einer Gefangenengruppe legt der Einsatz erst beim Betreten fest. Ein Offizier liegt in 1,5 % der Räume, ein Kamerad in 0,15 %. Alle Gruppen sind gleich groß.
-- Es gibt einen Kameraden, Alvar, im Spiel noch Legende genannt. „Legende“ steht in vielen Skripten, Tests und Schlüsseln des Spielstands, im Spiel in etwa zehn Texten.
+- Es gibt einen Kameraden, Alvar. Die Texte im Spiel nennen ihn seit dem 26. Dezember 2026 so. „Legende“ steht weiter in vielen Skripten, Tests und Schlüsseln des Spielstands.
 - Schilder und Karte zeigen nur „?“, „geräumt“ und den Raum des Helden.
 - Der Verteidigungseinsatz schickt Wellen mit festen Werten. Der Held heilt je Welle 15 Leben, und ein ganz gehaltener Durchbruch bringt 2 Energie (`spiel/verteidigungs_einsatz.gd`).
 

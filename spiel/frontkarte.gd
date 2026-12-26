@@ -348,7 +348,7 @@ func _legendenmarke(stand: HBoxContainer, ort: String) -> void:
 	knopf.text = legende.name
 	knopf.add_theme_constant_override("icon_max_width", 22)
 	knopf.add_theme_font_size_override("font_size", 16)
-	knopf.tooltip_text = "%s · Legende · %s" % [legende.name, "wartet am Thron auf seinen Befehl" if ort == SimWerte.BASIS
+	knopf.tooltip_text = "%s · Kamerad · %s" % [legende.name, "wartet am Thron auf seinen Befehl" if ort == SimWerte.BASIS
 			else "kämpft in %s mit %s Stärke und hält hier einen Durchbruch %d Tage auf" % [
 			ort, String.num(_welt.front.legende.staerke).trim_suffix(".0").replace(".", ","), SimWerte.SCHUTZTAGE]]
 	knopf.pressed.connect(legende_gewaehlt.emit.bind(legende))
@@ -657,7 +657,7 @@ func _reisemarke(knoten: String, reisender: Reisender, text: String) -> TextureB
 	elif reisender is Front.Legende:
 		var legende: Front.Legende = reisender as Front.Legende
 		marke.texture_normal = bilder["legende"]
-		marke.tooltip_text = "%s · Legende · %s" % [legende.name, text]
+		marke.tooltip_text = "%s · Kamerad · %s" % [legende.name, text]
 		marke.pressed.connect(legende_gewaehlt.emit.bind(legende))
 	else:
 		var trupp: Trupp = reisender as Trupp

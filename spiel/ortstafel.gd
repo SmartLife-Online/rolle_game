@@ -203,7 +203,7 @@ func _legenden_text(gehalten: bool) -> String:
 	if legende.unterwegs():
 		return "%s zieht hierher, Ankunft Tag %d. Erst dann kämpft er hier." % [
 				legende.name, welt.tag + legende.resttage(welt.werte)]
-	var text: String = ("Legende %s kämpft hier mit %s Stärke, ohne Platz und Verschleiß. Die Prognose rechnet mit ihm. "
+	var text: String = ("Kamerad %s kämpft hier mit %s Stärke, ohne Platz und Verschleiß. Die Prognose rechnet mit ihm. "
 			+ "Fähigkeit: Steht er beim Öffnen eines Durchbruchs hier, entfallen an seinen ersten %d Schadenstagen "
 			+ "Zusatzverlust und Verschleppung.") % [legende.name, String.num(legende.staerke).trim_suffix(".0").replace(".", ","),
 			SimWerte.SCHUTZTAGE]

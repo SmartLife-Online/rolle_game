@@ -2381,7 +2381,7 @@ func _teste_legende() -> void:
 	schirm.aktualisiere()
 	var marke: Button = _knopf(schirm, "Legende_Alvar")
 	pruefe(marke != null and _knopf(schirm, "Ort_Basis").is_ancestor_of(marke) and marke.text == "Alvar"
-			and marke.tooltip_text.contains("wartet am Thron") and _knopf(schirm, "Geist_Alvar").text == "Alvar · Legende · wartet am Thron"
+			and marke.tooltip_text.contains("wartet am Thron") and _knopf(schirm, "Geist_Alvar").text == "Alvar · Kamerad · wartet am Thron"
 			and _knopf(schirm, "Geist_Offizier1").text == "Offizier 1 · wartet am Thron" and schirm.find_child("GeisterLeer", true, false) == null,
 			"Am Thron zeigen Karte und Geisteransicht Alvar und den Offizier")
 	# Happy Path: Alvar zieht mit Tempo 2 an die aktive Linie.
@@ -2400,7 +2400,7 @@ func _teste_legende() -> void:
 	pruefe(_text(schirm, "Meldung").is_empty() and legende.zielort() == "A1L1" and legende.unterwegs()
 			and _knopf(schirm, "Legendenmarsch").text.ends_with("Ankunft Tag %d" % ankunft)
 			and schirm.find_children("Unterwegs_*_legende", "TextureButton", true, false).size() == 1
-			and _knopf(schirm, "Geist_Alvar").text == "Alvar · Legende · unterwegs nach A1L1, Ankunft Tag %d" % ankunft
+			and _knopf(schirm, "Geist_Alvar").text == "Alvar · Kamerad · unterwegs nach A1L1, Ankunft Tag %d" % ankunft
 			and _text(schirm, "OrtLegende").begins_with("Alvar zieht hierher, Ankunft Tag %d" % ankunft),
 			"Alvar zieht los, Marsch, Marke am Weg, Geisteransicht und Ortstafel nennen ihn")
 	vorher = Spielstand._daten(welt, null).duplicate(true)
@@ -2411,7 +2411,7 @@ func _teste_legende() -> void:
 		_druecke(schirm, "TagBeenden")
 	marke = _knopf(schirm, "Legende_Alvar")
 	pruefe(legende.steht_in("A1L1") and marke != null and _knopf(schirm, "Ort_A1L1").is_ancestor_of(marke)
-			and _knopf(schirm, "Geist_Alvar").text == "Alvar · Legende · in A1L1" and _knopf(schirm, "Legendenmarsch") == null
+			and _knopf(schirm, "Geist_Alvar").text == "Alvar · Kamerad · in A1L1" and _knopf(schirm, "Legendenmarsch") == null
 			and _text(schirm, "OrtLegende").contains("kämpft hier mit 8 Stärke")
 			and _text(schirm, "OrtLegende").contains("ersten 2 Schadenstagen Zusatzverlust und Verschleppung")
 			and _ort_passt(_knopf(schirm, "Ort_A1L1")),
@@ -2422,7 +2422,7 @@ func _teste_legende() -> void:
 	var abschnitt: Front.Abschnitt = welt.front.abschnitte[0]
 	welt.front.oeffne_durchbruch(abschnitt, true)
 	_druecke(schirm, "TagBeenden")
-	pruefe(_text(schirm, "Kampfbericht").contains("A1L1: Legende Alvar hält den Durchbruch auf")
+	pruefe(_text(schirm, "Kampfbericht").contains("A1L1: Kamerad Alvar hält den Durchbruch auf")
 			and _text(schirm, "OrtLegende").ends_with("Er hält den offenen Durchbruch noch 1 Tag auf."),
 			"Bericht und Ortstafel nennen den Schutz: %s" % _text(schirm, "Kampfbericht").replace("\n", " / "))
 	pruefe(legende.schutztage == 1
@@ -2436,15 +2436,15 @@ func _teste_legende() -> void:
 	abschnitt.zustand = 0.01
 	_druecke(schirm, "TagBeenden")
 	var geist: Button = _knopf(schirm, "Geist_Alvar")
-	pruefe(legende.ort.is_empty() and _knopf(schirm, "Legende_Alvar") == null and geist.text == "Alvar · Legende · in Ketten"
-			and geist.disabled and _text(schirm, "Kampfbericht").contains("A1L1: Legende Alvar wieder in Ketten"),
+	pruefe(legende.ort.is_empty() and _knopf(schirm, "Legende_Alvar") == null and geist.text == "Alvar · Kamerad · in Ketten"
+			and geist.disabled and _text(schirm, "Kampfbericht").contains("A1L1: Kamerad Alvar wieder in Ketten"),
 			"Nach dem Fall seiner Linie nennen Bericht und Geisteransicht Alvar in Ketten")
 	var geladen: Welt = _lade_geister(welt)
 	if geladen == null:
 		return
 	schirm = await _neuer_schirm(geladen)
-	pruefe(_knopf(schirm, "Geist_Alvar").text == "Alvar · Legende · in Ketten"
-			and _text(schirm, "Kampfbericht").contains("A1L1: Legende Alvar wieder in Ketten") and _knopf(schirm, "Legende_Alvar") == null,
+	pruefe(_knopf(schirm, "Geist_Alvar").text == "Alvar · Kamerad · in Ketten"
+			and _text(schirm, "Kampfbericht").contains("A1L1: Kamerad Alvar wieder in Ketten") and _knopf(schirm, "Legende_Alvar") == null,
 			"Auch nach Laden nennen Bericht und Geisteransicht Alvar in Ketten")
 
 

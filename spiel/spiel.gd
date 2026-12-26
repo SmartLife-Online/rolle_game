@@ -34,7 +34,7 @@ const EINSAETZE: Dictionary[String, PackedScene] = {
 ## Ein Satz je Ursache aus Front.Abschnitt.ursachen für den Abschlussbericht.
 const URSACHEN_TEXTE: Dictionary[String, String] = {
 	"truppenmangel": "Zu wenige Verteidiger: Truppen, Befestigung und Held waren schwächer als zu Beginn der Welt.",
-	"schuebe": "Stärkere Dämonen: Mit jedem Schub hat der Fürst den Druck auf die Front erhöht.",
+	"schuebe": "Stärkere Dämonen: Mit jedem Schub hat der Feldherr den Druck auf die Front erhöht.",
 	"stuerme": "Stürme: Dämonenheere, die sich vor dem Abschnitt gesammelt hatten, haben ihn gestürmt.",
 	"portale": "Offene Portale: Durch Portale kamen zusätzliche Dämonen an den Abschnitt.",
 	"durchbrueche": "Durchbrüche: Solange ein Durchbruch offen war, hat er die Linie jeden Tag zusätzlich geschwächt.",

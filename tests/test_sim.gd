@@ -4943,18 +4943,18 @@ func _teste_legende_von_aussen() -> void:
 	var pruef := Welt.new(SimWerte.new(), 3, "mittel", Welt.OHNE_BOT, 0)
 	var unbekannt := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, "Unbekannt")
 	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(energie, unbekannt)) and pruef.tag == 0
-			and pruef.fuehre_aus(energie, unbekannt) == "Unbekannte Legende: Unbekannt.", "Eine unbekannte Legende lehnt die Welt ab")
+			and pruef.fuehre_aus(energie, unbekannt) == "Unbekannter Kamerad: Unbekannt.", "Eine unbekannte Legende lehnt die Welt ab")
 	pruef.front.oeffne_durchbruch(pruef.front.abschnitte[1])
 	var aus_verteidigung := Welt.Ausgang.new("erfolg", 0.0, 0.0, keine, 0, 0, alvar)
 	pruefe(_abgelehnt(pruef, pruef.fuehre_aus.bind(Option.new("verteidigen", 1), aus_verteidigung))
-			and pruef.fuehre_aus(Option.new("verteidigen", 1), aus_verteidigung) == "Ein Verteidigungseinsatz befreit keine Legende.",
+			and pruef.fuehre_aus(Option.new("verteidigen", 1), aus_verteidigung) == "Ein Verteidigungseinsatz befreit keinen Kameraden.",
 			"Eine Legende aus einem Verteidigungseinsatz lehnt die Welt ab")
 	var gesperrt_werte := SimWerte.new()
 	gesperrt_werte.schalte_ab("legenden")
 	var gesperrt := Welt.new(gesperrt_werte, 3, "mittel", Welt.OHNE_BOT, 0)
 	var gemeldet := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alvar)
 	pruefe(gesperrt.verfuegbare_legende().is_empty() and _abgelehnt(gesperrt, gesperrt.fuehre_aus.bind(energie, gemeldet))
-			and gesperrt.fuehre_aus(energie, gemeldet).contains("Ohne Legenden"), "Mit gesperrten Legenden lehnt die Welt eine gemeldete ab")
+			and gesperrt.fuehre_aus(energie, gemeldet).contains("Ohne Kameraden"), "Mit gesperrten Legenden lehnt die Welt eine gemeldete ab")
 	var doppelt := Welt.Ausgang.new("erfolg", 1.0, 0.0, keine, 0, 0, alvar)
 	pruefe(_abgelehnt(welt, welt.fuehre_aus.bind(energie, doppelt))
 			and welt.fuehre_aus(energie, doppelt) == "Alvar liegt nicht in Ketten und lässt sich nicht befreien."

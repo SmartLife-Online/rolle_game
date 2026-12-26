@@ -1010,7 +1010,7 @@ func sende_legende(ziel: String) -> String:
 	if not ende.is_empty():
 		return "Die Welt ist beendet."
 	if not werte.legenden or legende.ort.is_empty():
-		return "Keine Legende verfügbar."
+		return "Kein Kamerad verfügbar."
 	if legende.unterwegs() or legende.ort == ziel:
 		return "%s ist bereits unterwegs oder am Ziel." % legende.name
 	if ziel != SimWerte.BASIS and not (front.mauern.has(ziel) and front.gehalten(ziel)):
@@ -1281,11 +1281,11 @@ func _pruefe_einsatz(option: Option, gespielt: Ausgang) -> String:
 		return "Ohne Geister (SimWerte.geister) gibt es keine Offiziere."
 	if not gespielt.legende.is_empty():
 		if option.art == "verteidigen":
-			return "Ein Verteidigungseinsatz befreit keine Legende."
+			return "Ein Verteidigungseinsatz befreit keinen Kameraden."
 		if not werte.legenden:
-			return "Ohne Legenden (SimWerte.legenden) lässt sich %s nicht befreien." % gespielt.legende
+			return "Ohne Kameraden (SimWerte.legenden) lässt sich %s nicht befreien." % gespielt.legende
 		if gespielt.legende != SimWerte.LEGENDE:
-			return "Unbekannte Legende: %s." % gespielt.legende
+			return "Unbekannter Kamerad: %s." % gespielt.legende
 		if verfuegbare_legende() != gespielt.legende:
 			return "%s liegt nicht in Ketten und lässt sich nicht befreien." % gespielt.legende
 	if werte.kern:

@@ -98,18 +98,18 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Die Hellbound sind die Eliteeinheit der Menschen, nie groß: mehr als ein Trupp, aber nur einige hundert Soldaten. Magier öffneten ihnen für kurze Einsätze ein Portal in die Hölle und hielten es eine Zeit lang offen. Bis dahin mussten sie ihre Mission abschließen und zurück sein. Wo es sich öffnete, ließ sich nur grob bestimmen (entschieden am 26. Dezember 2026). Die Ausfallquote war hoch, weil die Einsätze so gefährlich und schwer waren.
 - Innerhalb der Hellbound gibt es noch einmal eine Eliteeinheit, wie SEAL Team 6 bei den SEALs. Der Held und seine drei Kameraden gehören zu ihr. Offiziere und Unteroffiziere sind die Besten der Hellbound, sie steigen als gute Kämpfer und Führer auf.
 - Weil die Menschheit am Ende steht, wagen die Hellbound einen großen Angriff. Sein Ziel ist der Thron. Sie wissen nicht, was er ist oder bewirkt, nur dass dort ein mächtiges Artefakt liegt, das den Krieg wenden kann. Die Kunde vom Thron kommt aus dem Ruf, den der Held schon vor dem Angriff hört.
-- Der Rivale verrät den Angriff an den Fürsten, denn er braucht den Helden allein am Thron. Die Hellbound geraten in eine Falle, das Ritual scheitert, und alle außer dem Helden fallen. Vorschlag: Mit diesem Ritual halten die Magier das Portal für den Rückweg offen, und es schließt sich zu früh. Der Held hält die Falle für die des Fürsten und gibt sich die Schuld.
+- Der Rivale verrät den Angriff an den Fürsten, denn er braucht den Helden allein am Thron. Die Hellbound geraten in eine Falle, das Portal ihrer Magier für den Rückweg schließt sich zu früh, und alle außer dem Helden fallen (entschieden am 26. Dezember 2026). Der Held hält die Falle für die des Fürsten und gibt sich die Schuld.
 - Als alle seine Kameraden gefallen sind, besteigt der Held im letzten Augenblick den Thron. Der Thron tötet jeden Menschen, der ihn besteigt, nur den Helden nimmt er an. Die Bindung reißt den Thron mit ihm aus der Hölle in die Basis der Hellbound, das ist der Raub des Throns. Seitdem ist der Held allein, steht aus der Hölle immer wieder auf und steigt immer wieder hinab ([Story](story.md), Abschnitt 4).
 - Die Dämonen des Fürsten merken, wie stark der Thron ist, und wollen ihn zerstören.
 - Ablauf:
   1. Standbilder erzählen, wie die Hellbound zum großen Angriff in die Hölle hinabsteigen und in die Falle geraten.
-  2. Spielbar ist nur das Ende: Der Held hält mit seinen drei Kameraden vor dem Thron die Wellen des gescheiterten Rituals, eine Schlacht, die man nicht gewinnen, nur verlängern kann. Sie lehrt das Halten gegen Wellen, das der Held danach bei jeder Rückkehr braucht.
+  2. Spielbar ist nur das Ende: Der Rückweg ist zu, und der Held hält mit seinen drei Kameraden vor dem Thron gegen die Wellen der Dämonen, eine Schlacht, die man nicht gewinnen, nur verlängern kann. Sie lehrt das Halten gegen Wellen, das der Held danach bei jeder Rückkehr braucht.
   3. Die Kameraden fallen, im letzten Augenblick besteigt der Held den Thron. Er erwacht an ihm in der Basis der Hellbound.
-- Der Orden heißt Hellbound, seine Eliteeinheit Tiefgänger. Zu ihr gehören der Held und seine drei Kameraden. Hellbound war ursprünglich ein Schimpfname der Kirche, den der Orden trotzig übernommen hat. Die Kirche schuf den Orden und verstieß ihn, als er die Kräfte der Hölle zu nutzen begann, erst dann nannte sie ihn so. Im Code bleiben alte Namen intern, etwa die Montur `held_nachhut` (entschieden am 20. Dezember 2026, [Story](story.md), Abschnitt 16).
+- Der Orden heißt Hellbound, seine Eliteeinheit Tiefgänger. Zu ihr gehören der Held und seine drei Kameraden. Hellbound war ursprünglich ein Schimpfname der Kirche, den der Orden trotzig übernommen hat. Die Kirche schuf den Orden und verstieß ihn, als er die Kräfte der Hölle zu nutzen begann, erst dann nannte sie ihn so. Im Code bleiben alte Namen intern, etwa die Montur `held_nachhut` (entschieden am 20. Dezember 2026, [Story](story.md), Abschnitt 2).
 
 *Thron und Rivale* (entschieden am 19. Dezember 2026)
-- Der Thron ist ein uraltes Artefakt, das die Dämonen korrumpiert haben (entschieden am 26. Dezember 2026). Ein anderer Dämonenfürst hat ihn dort hingestellt, ein Feind des Fürsten, gegen den der Held kämpft. Beide stehen auf derselben Ebene, der Fürst hat den anderen betrogen und ihm seine Macht genommen. Um sich zu rächen, zieht der Rivale mit dem Thron den Helden an, damit er den Fürsten schwächt, und will irgendwann dessen Platz.
-- Die Dämonenfürsten sind nicht die höchsten Mächte. Jeder ist einer von vielen Generälen mit mehreren hundert Welten.
+- Der Thron ist ein uraltes Artefakt, das die Dämonen korrumpiert haben (entschieden am 26. Dezember 2026). Hingestellt hat ihn dort der Rivale, ein gestürzter Dämonenfürst. Der Fürst, gegen den der Held kämpft, hat ihn zusammen mit einem anderen Fürsten betrogen und ihm seine Macht genommen. Um sich zu rächen, zieht der Rivale mit dem Thron den Helden an, damit er den Fürsten schwächt. Er will den Platz beider Fürsten (entschieden am 26. Dezember 2026).
+- Die Dämonenfürsten sind nicht die höchsten Mächte. Jeder ist einer von vielen Generälen und herrscht über Dutzende bis Hunderte Welten.
 - Der Thron ruft den Helden, und lange weiß der Held nicht, wer zu ihm spricht und was er tun soll. Er hält die Stimme für den Thron selbst. Wer spricht, erfährt er erst im Abspann des Siegs über den Fürsten (Abschnitt 5). Die genaue Story entsteht später.
 - Die Stimme:
   - Am Anfang des Spiels erklärt sie dem Helden seine neue Kraft, aber nur, was er sofort braucht: dass er am Thron wieder aufsteht, das Rückkehr-Ritual und die Energie. Alles Weitere erklärt sie in der ersten Welt einmal, wenn der Spieler es zum ersten Mal braucht, etwa beim ersten Abstieg, beim ersten Gefangenen und beim ersten Durchbruch, zusätzlich als Text auf dem Bildschirm.
@@ -170,7 +170,6 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - **Stimme** (Aufgabe oben unter *Thron und Rivale*):
   - Ihre Sätze zu einer neuen Welt entstehen aus Textbausteinen und den Daten der Welt. Damit sie etwas zu sagen hat, müssen sich die Welten sichtbar unterscheiden, etwa in der Lage der Front und in der Persönlichkeit der Kirche.
   - Dass sie nie auf Menschen zeigt, fällt aufmerksamen Spielern auf. So ist die Enthüllung im Abspann vorbereitet.
-  - Mit jeder Welt fließt mehr ihrer Macht durch den Thron, das ist in der Story die Account-Stufe.
 - Erreicht die Front die Basis, kämpft der Held um den Thron selbst. Dieser Endkampf spiegelt den Prolog und findet immer statt.
 - Der Kampf gegen den Fürsten entsteht aus vorhandenen Elitegegnern. Er wäre sonst der teuerste Einzelinhalt, und nur wenige Spieler sehen ihn.
 
@@ -207,7 +206,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
   - Die Menschheit steht fast vor der Vernichtung und verteidigt nur, ihre Niederlage ist absehbar.
   - Sinnvoll wird ein Angriff erst mit gut befestigten Linien und einem starken Heer. Dann kann er auch ein Portal zerstören, etwa eines, dessen Anker der Held in der Hölle zurückgelassen hat (Abschnitt 4).
   - Der Held selbst greift in der Menschenwelt vorerst nicht an, dafür ist die Hölle da. Den Hauptkampf in der Menschenwelt führen die Einheiten, nicht der Held.
-- Normale Einheiten sind Menschen, die der Held in der Menschenwelt für sich gewinnt. Dörfer, Städte und besondere Orte stehen als Siedlungen auf der Karte. Gewonnene Dörfer und Städte liefern Soldaten, Bogenschützen und Versorgung, besondere Orte nur ihre Art. Das Gestüt liegt im Abschnitt des Spielers, Kloster, Magierschule und Greifenhorst liegen in Abschnitten der Kirche. Nur Katapulte baut eine Werkstatt der Basis (entschieden am 11. Dezember 2026).
+- Normale Einheiten sind Menschen, die der Held in der Menschenwelt für sich gewinnt. Dörfer, Städte und besondere Orte stehen als Siedlungen auf der Karte. Gewonnene Dörfer und Städte liefern Soldaten, Bogenschützen und Versorgung, besondere Orte nur ihre Art. Das Gestüt liegt im Abschnitt des Spielers, Kloster, Magierschule und Greifenhorst liegen in Abschnitten der Kirche. Nur Katapulte baut eine Werkstatt der Basis (entschieden am 11. Dezember 2026). Magier gelten der Kirche als Ketzer. Ihre Schule duldet sie, weil sie im Krieg jeden braucht und nur Magier Portale in die Hölle öffnen können (entschieden am 26. Dezember 2026, [Story](story.md), Abschnitt 10).
 - Die aktive Linie schützt alle verbliebenen Siedlungen ihres Abschnitts. Eigene Trupps dort und zusätzlich Gerettete bei erfolgreicher Verteidigung heben deren Gesinnung zum Helden. Ein Durchbruch senkt sie. Bei 50 gewinnt der Held die Siedlung. Sinkt die Gesinnung unter 50, sinkt nur der Ertrag. Der Besitz bleibt bis zum Fall der zugehörigen Linie. Der Gewinn kostet einmal je Kirchensiedlung und Welt Rückhalt (entschieden am 14. Dezember 2026).
 - Gewinnt der Held den Endkampf um den Thron, steht die letzte Linie wieder und die Trupps bleiben dort. Die Mauer und die Siedlungen bleiben verloren, der Offizier kommt wieder in Ketten. Im eigenen Abschnitt endet damit die Produktion für diese Welt.
 - Der Kern von Teil 4d trägt: Konter, Verlegen und befreite Gefangene wirken im Spiel, und das Zeitbudget hält. Mauer, Reserve, Erz und Offiziere beurteilt der Inhaber in der Abnahme nach dem Ausbau. Der Ausbau folgt wie geplant mit Siedlungen der Kirche und Gesinnung, Katapulten mit Geschützstellung, Magiern, Priestern, Greifenreitern mit Turm und Aufklärung, den drei neuen Dämonen und den Kameraden (entschieden am 14. Dezember 2026, [Plan für Teil 4d](plan-teil-4d.md), Zwischenprüfung).
@@ -232,7 +231,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Die Prognose (Abschnitt 7) ist das Lagebild der Menschen. Sie rechnet nur mit sichtbaren Kräften und zeigt eine Spanne, etwa „4 bis 8 Tage, ohne neue Portale“. Sie zeigt auch die Absichten der Kirche, etwa „zieht in zwei Tagen aus Abschnitt 3 ab“. Gerüchte stehen als eigene Einträge daneben und werden später aufgelöst, etwa als „war wahr“ oder „war veraltet“.
 - Vor jedem Angriff zeigt die Vorschau die voraussichtlichen Verluste. Sonst opfert ein neuer Spieler Truppen, ohne zu ahnen, dass der Angriff sinnlos ist ([Plan für Teil 4d](plan-teil-4d.md), Risiken).
 - Später könnten Reiter und andere schnelle Einheiten vorstoßen und sich wieder hinter die eigenen Linien zurückziehen (Vorschlag des Inhabers).
-- Der Fürst kennt die Aufstellung der Menschen nur verzögert. Das erlaubt Finten und passt zur Story: Die Dämonen sind mächtig, aber nicht allwissend.
+- Der Feldherr kennt die Aufstellung der Menschen nur verzögert. Das erlaubt Finten und passt zur Story: Die Dämonen sind mächtig, aber nicht allwissend.
 - „Nahezu unschaffbar“ entsteht über die Stärke des Fürsten und über die Tage, die das Schwächen kostet, nicht über eine Mindestzahl an Taten (Abschnitt 4). Ein vollständiger Sieg soll extrem schwer bleiben, auch mit Teil 4d (bestätigt am 11. Dezember 2026).
 - Der Abschlussbericht jeder Welt nennt die drei größten Ursachen der Niederlage. Davon lebt ein Spiel, das man fast immer verliert.
 - Das Zahlenmodell prüft die Zielwerte mit drei Spielerprofilen (schwach, mittel und stark): Überlebensdauer und Siegchance je Account-Stufe, Tode je Welt und eine Aufholquote. Die Werte stehen im [Umsetzungsplan](umsetzungsplan.md).
@@ -241,7 +240,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 
 **Entschieden**
 - Der Thron steht in der eigenen Basis des Helden in der Menschenwelt.
-- Der Thron ist der Zugang der Hellbound zur Hölle. Nur der Held, der an ihn gebunden ist, kann hindurch.
+- Der Thron ist der Zugang des Helden zur Hölle. Nur er, der an ihn gebunden ist, kann hindurch.
 - Durch ein Dämonenportal kommt jeder Mensch lebend hinunter, hinauf aber nur, wer dem Fürsten dient. Zurück kamen die Hellbound durch die Portale ihrer Magier (Abschnitt 4). Tödlich ist die Hölle selbst, sie ist die Höhle des Löwen: Die Menschen verlieren schon als Verteidiger, obwohl sie dabei deutlich im Vorteil sind (entschieden am 26. Dezember 2026). Vor dem Raub des Throns haben die Hellbound dort viele Leben geopfert. Heute geht nur der Held hinunter, weil er nach dem Tod zurückkehrt. Deshalb kämpft er allein in der Hölle, und seine Truppen bleiben an der Front.
 - Stirbt der Held in der Hölle, kehrt er am Thron zurück. Das kostet ihn einen Teil der Beute, die er bei sich trägt, aber keine eigene Energie und keine Tage (entschieden am 18. Dezember 2026). Was der Menschheit schon zugutekommt, wird dafür nicht verbraucht: Das Erz in der Basis bleibt, verloren geht ein Teil des Transports (Begriffe in Abschnitt 10). Ohne diesen Verlust wäre der Tod der bequemste Heimweg. Der verlorene Teil bleibt im Raum des Todes liegen, und der Held kann ihn zurückholen (Abschnitt 4).
 - Die Kosten des Todes richten sich nach einer Zielzahl: Die erste Welt soll vier bis sechs Tode tragen, ohne zu kippen. Weil ein Tod nur kostet, was der Held trägt, trägt eine Welt deutlich mehr, wie es zu einem Soulslike passt.
@@ -252,7 +251,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Eingebaute Verbesserungen gehen nie verloren.
 - Jeder Tod bringt ein belauschtes Gespräch über diesen Tod.
 - Aussehen des Helden: ein Mann um 40, breitschultrig und muskulös, mit kahl geschorenem Kopf, kurzem Vollbart und einer Brandnarbe über einer Gesichtshälfte (vorgegeben vom Inhaber am 8. Dezember 2026), auf dem Charakterblatt die linke. Das Charakterblatt zeigt ihn in enger dunkler Unterkleidung, ohne Rüstung und ohne Waffe. Waffen sind eigene Modelle (Abschnitt 9).
-- Der Inhaber hat das Modell mit der Montur der Tiefgänger für die Einsätze gewählt. Das rote Tuch und die drei Marken am Gürtel erinnern an die Gefallenen, der Glutkern auf der Brust zeigt die Bindung an den Thron. Er ist zugleich der Kern des Helden, der die Energie besiegter Dämonen aufnimmt (entschieden am 26. Dezember 2026). Die Montur bleibt beim Wechsel angelegter Gegenstände gleich.
+- Der Inhaber hat das Modell mit der Montur der Tiefgänger für die Einsätze gewählt. Das rote Tuch und die drei Marken am Gürtel erinnern an die Gefallenen, der Glutkern auf der Brust zeigt die Bindung an den Thron. Er ist zugleich der Kern des Helden. Der Thron fügt ihm die Teile der Dämonenkerne hinzu, die der Held heimbringt (entschieden am 26. Dezember 2026, Abschnitt 10). Die Montur bleibt beim Wechsel angelegter Gegenstände gleich.
 - Der Held führt „Letzte Wacht“ einhändig rechts und trägt links „Glutwacht“, einen kompakten, unten spitz zulaufenden Schild aus dunklem Stahl mit Glutkern. Der große Turmschild bleibt als Entwurf für später erhalten (entschieden am 21. Dezember 2026).
 - Mit E hält der Held den Schild zur Maus und bewegt sich mit halbem Tempo. Die Deckung schützt im vorderen Bogen von 120° gegen Hiebe und Imp-Sprünge. Sie fängt 70 % des Schadens und den Rückstoß ab. Wer den Schild kurz vor dem Treffer hebt, pariert ohne Schaden, gewinnt 10 Glut und bringt den Gegner ins Taumeln. Ein Linksklick setzt mit einem 50 % stärkeren ersten Schlag nach. Gegen Bodenschläge, Hexerstrahlen und Angriffe außerhalb der Deckung bleibt die Rolle wichtig (entschieden am 21. Dezember 2026).
 - Der Held wird auf drei Wegen stärker, und der Spieler formt ihn dabei nach eigener Wahl (entschieden am 9. Dezember 2026). Vorbild sind klassische Rollenspiele, übernommen werden Grundsätze, keine Inhalte (Abschnitt 4).
@@ -285,8 +284,8 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 **Entschieden**
 
 *Welten*
-- Jede Spielwelt ist ein eigener Durchgang. Mit jedem Versuch erwacht der Held in einer neuen Welt. Die Welten sind sehr ähnliche Parallelwelten, jede mit Menschenwelt und Hölle. Zeitreisen gibt es in der Story nicht.
-- Die Welten des Helden sind die seines Fürsten, der über mehrere hundert herrscht. In jeder steht der Thron, deshalb erwacht der Held nach einer verlorenen Welt in der nächsten (entschieden am 19. Dezember 2026, Abschnitt 4).
+- Jede Spielwelt ist ein eigener Durchgang. Mit jedem Versuch erwacht der Held in einer neuen Welt. Die Welten sind sehr ähnliche Parallelwelten. Die Hölle ist eine für alle, unter jeder Welt liegt ein eigenes Gebiet (Abschnitt 4). Zeitreisen gibt es in der Story nicht.
+- Die Welten des Helden sind die seines Fürsten, der über Dutzende bis Hunderte herrscht. In jeder steht der Thron, deshalb erwacht der Held nach einer verlorenen Welt in der nächsten (entschieden am 19. Dezember 2026, Abschnitt 4).
 - Übergang (entschieden am 19. Dezember 2026): Fällt der Thron oder stirbt der Held in der Menschenwelt, zieht ihn die Bindung in die nächste Welt. Sie beginnt in dem Augenblick, in dem sein Gegenstück in der Hölle den Thron besteigt, und der Held nimmt dessen Platz ein. Deshalb wird der Prolog nur einmal gespielt. In jeder Welt liegen die Seelen der Kameraden in Ketten. Von den Menschen erinnert sich nur der Held an frühere Welten, für die Kameraden ist jede Befreiung die erste.
 - Jede Welt erzählt eine ähnliche Story, leicht verändert. In Version 1 bleibt der Ablauf gleich, nur einzelne Sätze reagieren auf Taten und Rekorde, denn jede eigene Story vervielfacht den Inhalt (entschieden am 22. Dezember 2026). Mit späteren Inhalten wird die Story tiefer, und es kommen mehr Bausteine hinzu, aus denen zufällige Varianten entstehen.
 - Das Spiel ist sehr schwer, wie typische Roguelikes und Soulslikes (entschieden am 18. Dezember 2026). Entscheidungen dürfen schwer wiegen, bis zur verlorenen Welt. Die Welt ist ein Roguelike: Wer sie verliert, beginnt neu. Die Hölle ist eher ein Soulslike: Ein Tod kostet, aber der Fortschritt im Stockwerk bleibt. Die Welt zu besiegen ist fast unmöglich, frühestens nach mehreren Dutzend Welten. Es geht vor allem darum, mit jeder Welt weiterzukommen und länger durchzuhalten: Der Held beginnt mit jedem Neustart stärker, und der Spieler lernt, welche Taktik trägt.
@@ -295,7 +294,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Eine aussichtslose Welt lässt sich aufgeben, dafür gibt es eine Teilbelohnung. So muss niemand eine verlorene Welt stundenlang zu Ende spielen.
 
 *Der Fürst über die Welten* (entschieden am 19. Dezember 2026)
-- Der Fürst erkennt den Helden wieder. Weil er über mehrere hundert Welten herrscht, ist der Held für ihn lange nur ein Mensch von vielen. Die Dämonenfürsten sind eitel und überheblich und glauben nicht, dass Menschen oder der Held ihnen gefährlich werden.
+- Der Fürst erkennt den Helden wieder. Weil er über Dutzende bis Hunderte Welten herrscht, ist der Held für ihn lange nur ein Mensch von vielen. Die Dämonenfürsten sind eitel und überheblich und glauben nicht, dass Menschen oder der Held ihnen gefährlich werden.
 - Die Dämonen einer neuen Welt kennen den Helden nicht, weil der Fürst sie aus Hochmut nicht warnt.
 - Die Wende zur Bedrohung zeigt sich in Worten und im Endkampf, nicht in schärferen Regeln. Über die Welten durchläuft der Fürst drei Stufen, ausgelöst durch Rekorde, die über alle Welten zählen:
   1. Zuerst erwähnt er den Helden beim Lauschen nicht, nur die Dämonen der Welt spotten über ihn.
@@ -344,7 +343,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 - Eine Freischaltung kommt nur mit manchen Account-Stufen (oben). Je Welt aktiviert man zwei bis drei davon, sonst bestimmt die Wahl am Ende nur die Reihenfolge. Nach den ersten drei leiten sich die übrigen aus den häufigsten Niederlagen ab. Freischaltungen bringen vor allem neue Möglichkeiten und Zeit statt pauschal höherer Werte.
 - Mit dem Platzhalter der Account-Stufe gelten die 10 % Siegchance für starke Spieler für eine feste Stufe (Abschnitt 5).
 - Aufgeben zahlt genau die bis dahin verdiente Account-Erfahrung aus, ohne Zuschlag. So lohnt sich frühes Aufgeben nie mehr als Weiterspielen.
-- Jede Welt unterscheidet sich durch Karte, Ereignisse und Eigenschaften des Fürsten, etwa „öffnet Portale schnell“ oder „schickt Jäger“.
+- Jede Welt unterscheidet sich durch Karte, Ereignisse und Eigenschaften des Feldherrn, etwa „öffnet Portale schnell“ oder „schickt Jäger“.
 - Der Held beginnt jede Welt stärker, weil er Erinnerungen und Kraft aus früheren Welten mitbringt. Jeder Wechsel bindet ihn enger an den Thron. Die Umkehr der Bindung aus Abschnitt 5 der Story bleibt eine Drohung für später.
 - Entscheidungen verzweigen über Weltzustand, Beziehungen und Enden statt über getrennte Handlungsstränge.
 
@@ -359,7 +358,7 @@ Jede Spielwelt ist ein Durchgang: Die Dämonen werden immer stärker, und das Zi
 
 **Vorschläge**
 
-Jede Art von KI übernimmt, was sie gut kann. Die Spalte „Später, falls nötig“ gilt erst, wenn Tests einen Mangel der Regeln zeigen, etwa einen berechenbaren Fürsten:
+Jede Art von KI übernimmt, was sie gut kann. Die Spalte „Später, falls nötig“ gilt erst, wenn Tests einen Mangel der Regeln zeigen, etwa einen berechenbaren Feldherrn:
 
 | Aufgabe | Beispiel | Häufigkeit | Zuerst | Später, falls nötig |
 |---|---|---|---|---|
@@ -402,9 +401,9 @@ Grundregeln:
 - Der schnelle, schwache Gegner heißt Imp statt Kriecher, weil der Name besser zum Modell passt (entschieden am 8. Dezember 2026). Ältere Berichte und Tickets sowie die Dateinamen der Assets, etwa `kriecher_tripo_p2.fbx`, behalten den alten Namen.
 - Beim Imp glimmen feine Risse unruhig über den ganzen Körper. Er lauert mit offenen Klauen, duckt sich vor dem Sprung und greift mit beiden Händen vor. Beim Ausholen leuchten die Risse gemeinsam auf. So unterscheidet er sich auch in der Gruppe von den glühenden Unterarmen des Höllengolems und den goldenen Schwingen des Glutwächters.
 - Die roten Augen des Imps liegen tief unter den Brauen, die Fangzähne greifen versetzt ineinander. Beim Hieb setzt der Imp den rechten Fuß je nach Abstand vor und schlägt mit der rechten Klaue nach dem Knieschutz des Helden. Die linke Klaue schwingt gegenläufig mit. Aus der Landung und zwischen den Schlägen geht er fließend ins Lauern über (entschieden am 21. Dezember 2026).
-- Der Höllengolem, bisher „Brecher“ genannt, ist ein Steingolem (entschieden am 26. Dezember 2026), den dämonische Höllenenergie von innen erfüllt. Er atmet ruhig mit leicht beweglichem Unterkiefer und läuft mit schweren Schritten (entschieden am 20. Dezember 2026).
+- Der Höllengolem, bisher „Brecher“ genannt, ist ein Steingolem (entschieden am 26. Dezember 2026), den Dämonenfeuer von innen erfüllt. Er atmet ruhig mit leicht beweglichem Unterkiefer und läuft mit schweren Schritten (entschieden am 20. Dezember 2026).
 - Nach einem wuchtigen Hieb zieht der Höllengolem die Fäuste versetzt in Deckung. Aus der Bewegung heraus schlägt er erneut zu, setzt nach oder kehrt zur ruhigen Atmung zurück (entschieden am 21. Dezember 2026).
-- Beim Tod knickt der Höllengolem ein und stützt sich auf die Fäuste. Glühende Risse ziehen sich durch den Basaltpanzer. Schwere Platten brechen ab und die Höllenenergie entweicht (entschieden am 21. Dezember 2026).
+- Beim Tod knickt der Höllengolem ein und stützt sich auf die Fäuste. Glühende Risse ziehen sich durch den Basaltpanzer. Schwere Platten brechen ab und das Dämonenfeuer entweicht (entschieden am 21. Dezember 2026).
 - Der Inhaber hat den knienden Gefangenen in Ketten mit seiner Atembewegung abgenommen (21. Dezember 2026).
 - Der Inhaber hat den Geisteroffizier in Ketten mit Rangwinkeln, gefasstem Kragen und Geisterwacht in der Fassung aus Higgsfield und Tripo P2 abgenommen (21. Dezember 2026).
 - Der Inhaber hat Alvar als Geist in Ketten mit Flügelschwert und Seelenwacht in der Fassung aus Higgsfield und Tripo P2 abgenommen (21. Dezember 2026).
@@ -468,7 +467,7 @@ Aus Suchergebnissen, nicht selbst geprüft. Die Seiten der Anbieter ließen sich
 Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge prüft das Zahlenmodell (Abschnitt 11).
 
 **Entschieden**
-- **Held:** Nur er gelangt in die Hölle (Abschnitt 6). Er kämpft dort, an Portalen und bei Durchbrüchen an der Front.
+- **Held:** Nur er kann durch den Thron in die Hölle und kehrt nach einem Tod dort zurück (Abschnitt 6). Er kämpft dort, an Portalen und bei Durchbrüchen an der Front.
 - **Eigene Truppen:** kämpfen nur in der Menschenwelt, in automatisch berechneten Schlachten (Abschnitte 3 und 6).
 - **Truppen der Kirche:** halten die übrigen Frontabschnitte, gesteuert von der KI (Abschnitte 3 und 8).
 - **Dämonen:** kämpfen in der Hölle und kommen über Portale an die Front (Abschnitt 5).
@@ -486,7 +485,7 @@ Dieses Glossar sammelt Währungen und Kämpfer an einer Stelle. Die Vorschläge 
 - **Ausrüstung:** Gegenstände aus der Hölle auf den Plätzen Waffe, Rüstung, Helm und Amulett. Jeder hat einen Grundwert im Maßstab seines Stockwerks und Bonuspunkte. Bis zur Rückkehr zählen Funde als Beute (Abschnitt 6).
 
 **Vorschläge**
-- **Energie:** die Währung des Helden, dämonische Energie, auch eigene Energie genannt. Er gewinnt sie in der Hölle und, weniger, bei Verteidigungseinsätzen (Abschnitt 4). Sie bezahlt seine Stufen (Abschnitt 6) und die Stufen des Throns (Abschnitt 4).
+- **Energie:** die Währung des Helden, auch eigene Energie genannt. In der Geschichte sind es die Teile besiegter Dämonenkerne, die er behält: Ein Kern speichert keine Energie, er zieht Dämonenfeuer an. Der Held trägt die Teile als Beute, und am Thron werden sie Teil seines Glutkerns oder stärken den Thron selbst (entschieden am 26. Dezember 2026). Er gewinnt sie in der Hölle und, weniger, bei Verteidigungseinsätzen (Abschnitt 4). Sie bezahlt seine Stufen (Abschnitt 6) und die Stufen des Throns (Abschnitt 4).
 - **Erz** (Arbeitsname): die Währung der Basis, Höllenerz, das der Held in manchen Räumen der Hölle findet. Es bezahlt Verteidigungsanlagen und Ausrüstung der Truppen, im Spiel bisher die Befestigung der Abschnitte. Mit Teil 4d bezahlt es die Werkstatt der Basis, Bau, Ausbau und Reparatur von Befestigungen und den Aufpreis besonderer Arten.
 - **Energie und Erz in der Hölle:** Jeder geräumte Raum bringt Energie. Startwerte: In einem Viertel der Räume liegt zusätzlich ein Erzfund, in Stockwerk 1 viermal so groß wie die Energie des Raums. Dort bringt ein Raum damit im Mittel so viel Erz wie Energie, wie im Zahlenmodell. Tiefer wächst die Energie mit dem Faktor des Stockwerks, das Erz nur leicht (Abschnitt 4). Wer absteigt, stärkt so vor allem den Helden, wer bleibt, holt die übrigen Erzfunde für die Front.
 - **Beute:** Energie, Erz und Funde, die der Held in der Hölle bei sich trägt. Bei der Rückkehr geht die Energie an den Helden und das Erz an die Basis. Beim Tod bleibt von allem ein Teil im Raum des Todes (Abschnitte 4 und 6).

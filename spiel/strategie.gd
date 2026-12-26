@@ -319,9 +319,9 @@ func bericht_text() -> String:
 			"offizier":
 				text = "Offizier %d wieder in Ketten" % roundi(ereignis["wert"])
 			"legendenfall":
-				text = "Legende %s wieder in Ketten" % ereignis["name"]
+				text = "Kamerad %s wieder in Ketten" % ereignis["name"]
 			"legendenschutz":
-				text = "Legende %s hält den Durchbruch auf · %s Linienpunkte eingespart" % [ereignis["name"], _abzug(ereignis["wert"])]
+				text = "Kamerad %s hält den Durchbruch auf · %s Linienpunkte eingespart" % [ereignis["name"], _abzug(ereignis["wert"])]
 			"konter":
 				var teile: PackedStringArray = []
 				if not (ereignis["vorteil"] as PackedStringArray).is_empty():
@@ -574,7 +574,7 @@ func _zeige_vorschau() -> void:
 		_zeige_geistervorschau(_legende.name, _legende, sende_legende.bind(_ziel))
 		return
 	if _auswahl.is_empty():
-		_vorschau.text = "Wähle eine Marke für einen Trupp, Offizier oder eine Legende oder den Ort für alle Trupps. Klicke dann auf das Ziel."
+		_vorschau.text = "Wähle eine Marke für einen Trupp, Offizier oder Kameraden oder den Ort für alle Trupps. Klicke dann auf das Ziel."
 		_karte.vorschau([])
 		return
 	var trupps: Array[Trupp] = _gewaehlt()
@@ -705,7 +705,7 @@ func _zeige_geister() -> void:
 		eintraege += 1
 	var legende: Front.Legende = welt.front.legende
 	if welt.werte.legenden and welt.front.legendenfunde > 0:
-		var knopf: Button = _knopf(_geister, "Geist_" + legende.name, "%s · Legende · %s" % [
+		var knopf: Button = _knopf(_geister, "Geist_" + legende.name, "%s · Kamerad · %s" % [
 				legende.name, _verbleib(legende, legende.ort.is_empty())], _waehle_legende.bind(legende))
 		knopf.icon = _karte.bilder["legende"]
 		knopf.disabled = legende.ort.is_empty()
@@ -715,7 +715,7 @@ func _zeige_geister() -> void:
 		knopf.add_theme_font_size_override("font_size", 16)
 		knopf.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if eintraege == 0:
-		_text(_geister, "GeisterLeer", &"Hinweis").text = "Noch kein Geist befreit. Offiziere und Legenden liegen selten in Ketten in der Hölle."
+		_text(_geister, "GeisterLeer", &"Hinweis").text = "Noch kein Geist befreit. Offiziere und Kameraden liegen in der Hölle in Ketten."
 
 
 ## Ort, Reiseziel mit Ankunft oder „in Ketten“ eines Geists.

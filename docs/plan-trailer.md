@@ -28,7 +28,7 @@ Grundlage sind [Spielkonzept, Abschnitte 1, 4 und 6](spielkonzept.md), [Story, A
 |---|---|---|
 | 20–24 | 06 · Der Ruf | Der Held steht mit seinen drei Kameraden vor dem Abstieg. Mitten in einem Einschlag verstummt die Welt. Nur er dreht sich um. Ganz nah, ruhig, ohne erkennbaren Sprecher „Komm zu mir.“ |
 | 24–32 | 07–08 · Der Angriff | Schnitt direkt in die Hölle. In der Totalen steigen die Hellbound zum Thron hinab. Im Gegenschuss schließt sich hinter den letzten Kämpfern die Falle. Der Schatten des Fürsten wandert über sie. |
-| 32–40 | 09–10 · Das Ritual | Vier Rücken vor dem Thron. Ein Höllengolem schlägt in den Boden, das Licht des Rückkehr-Rituals erlischt. Derselbe Blickwinkel nach einem Schwarzbild. Nur der Held ist noch auf den Beinen. |
+| 32–40 | 09–10 · Der Rückweg | Vier Rücken vor dem Thron. Ein Höllengolem schlägt in den Boden, das Portal der Magier schließt sich, sein Licht erlischt. Derselbe Blickwinkel nach einem Schwarzbild. Nur der Held ist noch auf den Beinen. |
 | 40–48 | 11–12 · Die Bindung | Er sinkt auf den Thron. Schnitt auf dieselbe Haltung in der kalten Basis der Menschenwelt. Ein Atemzug. Am Gürtel drei Marken, auf der Brust glimmt der Kern. |
 | 48–57 | 13–14 · Der gewonnene Tag | Allein in der Hölle zerstört er einen Portalanker. Auf der Mauer erlischt das zugehörige Portal in derselben Bildhälfte. Die Letzten schaffen es durchs Tor. Am Morgen bleibt es zum ersten Mal still, kein Einschlag. In der Holzschale des Priesters liegt Brot. |
 | 57–60 | Titel | **HELLBOUND** · „Noch ein Tag.“ Nur im Schnitt setzen. Die drei Marken klingen nach. |
