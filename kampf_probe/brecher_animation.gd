@@ -105,7 +105,7 @@ static func taumeln_einrichten(vorlage: Figur) -> bool:
 	var clip := vorlage.eigener_clip("treffer")
 	var spur: int = clip.find_track(^"%GeneralSkeleton:LeftUpperArm", Animation.TYPE_ROTATION_3D)
 	if spur < 0:
-		push_error("Dem Brecher fehlt die Drehspur des linken Oberarms in " + vorlage.clips["treffer"])
+		push_error("Dem Höllengolem fehlt die Drehspur des linken Oberarms in " + vorlage.clips["treffer"])
 		return false
 	# Im Raum des Schulterblatts seitlich öffnen. Sobald die Finger
 	# am Knie vorbei sind, den Arm wieder etwas näher herannehmen.

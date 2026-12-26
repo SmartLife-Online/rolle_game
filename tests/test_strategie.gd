@@ -210,7 +210,7 @@ func _teste_anzeige() -> void:
 	welt.front.abschnitte[2].linie = 1
 	schirm.aktualisiere()
 	pruefe(_prognose_stimmt(schirm, 1) and _text(schirm, "Prognose1").contains(" bis ")
-			and _lage(schirm, 1) == "Vor allem Brecher · Heer etwa 80", "Ein Heer vor dem Abschnitt macht die Prognose zur Spanne")
+			and _lage(schirm, 1) == "Vor allem Höllengolems · Heer etwa 80", "Ein Heer vor dem Abschnitt macht die Prognose zur Spanne")
 	pruefe(_text(schirm, "Linie_A3L1") == "Linie 1 · gefallen" and _text(schirm, "Linie_A3L2") == "Linie 2 · 40,0 / 100"
 			and _knopf(schirm, "Ort_A3L1").find_child("Lage2", true, false) != null and _prognose_stimmt(schirm, 2),
 			"Eine gefallene Linie steht im Bild, die Prognose gilt der Linie dahinter")
@@ -218,7 +218,7 @@ func _teste_anzeige() -> void:
 	bedroht.sturm_tage = 2
 	bedroht.sturm_druck = 79.6
 	schirm.aktualisiere()
-	pruefe(_lage(schirm, 1) == "Vor allem Brecher · Heer etwa 0 · Sturm 2 T. · Druck 80",
+	pruefe(_lage(schirm, 1) == "Vor allem Höllengolems · Heer etwa 0 · Sturm 2 T. · Druck 80",
 			"Ein laufender Sturm zeigt Restdauer und gerundeten Druck")
 	var eigene_themen: int = 0
 	for knoten in schirm.find_children("*", "Control", true, false):
@@ -270,7 +270,7 @@ func _teste_arten_und_sicht() -> void:
 		namen = namen and StrategieTeil.DAEMONEN_NAMEN.has(rolle)
 	pruefe(namen and _knopf(schirm, "Trupp_A2L1_*") == null,
 			"Je Abschnitt stehen die eigenen Arten mit ihrer Stärke im Bild, jede Art und Rolle hat einen Namen")
-	pruefe(_lage(schirm, 0) == "Vor allem Brecher · Heer etwa 80" and _text(schirm, "Legende").contains("Portale bleiben verborgen"),
+	pruefe(_lage(schirm, 0) == "Vor allem Höllengolems · Heer etwa 80" and _text(schirm, "Legende").contains("Portale bleiben verborgen"),
 			"Die Sicht nennt die Leitrolle und das gerundete Heer")
 	# Ohne Reiter ist die eigene Truppe nicht mehr ausgewogen, die Mischung zählt für die Prognose.
 	for trupp in welt.trupps_in("A1L1"):
@@ -302,7 +302,7 @@ func _teste_arten_und_sicht() -> void:
 	var texte: PackedStringArray = []
 	for knoten in _knopf(schirm, "Ort_Aufmarsch3").find_children("*", "Label", true, false):
 		texte.append((knoten as Label).text)
-	pruefe(kirche == "Vor allem Brecher · Heer etwa 60" and _lage(schirm, 2) == kirche and _prognose_stimmt(schirm, 2)
+	pruefe(kirche == "Vor allem Höllengolems · Heer etwa 60" and _lage(schirm, 2) == kirche and _prognose_stimmt(schirm, 2)
 			and not " ".join(texte).contains("%") and not " ".join(texte).contains("57"),
 			"Vor einer Linie der Kirche zeigt die Karte bei Heer 57 „etwa 60“ und die Leitrolle, auch nach neuer Prognose")
 
@@ -700,7 +700,7 @@ func _teste_markenprobe() -> void:
 	gezeigt.sort()
 	pruefe(marken.size() == 24 and gezeigt == marken, "Beide Lagen zeigen zusammen alle 24 Markentypen")
 	await process_frame
-	pruefe(_lage(probe.get_child(0) as StrategieTeil, 0).begins_with("Vor allem Brecher"), "Zurück zu Lage 1")
+	pruefe(_lage(probe.get_child(0) as StrategieTeil, 0).begins_with("Vor allem Höllengolems"), "Zurück zu Lage 1")
 	if not fehlend.is_empty():
 		print("  --      %d Bilder der Marken fehlen (%s), ihr Laden ist nur mit Assets prüfbar" % [
 				fehlend.size(), ", ".join(fehlend)])
@@ -1209,7 +1209,7 @@ func _teste_kampfbericht() -> void:
 	_druecke(schirm, "TagBeenden")
 	var verschleppt: String = _verschleppt_text(welt)
 	pruefe(welt.bericht[0].get("bau") == "mauer" and _text(schirm, "Kampfbericht")
-			== "Tag 4 · A2L1: Mauer verliert vor Reparatur %s Zustandspunkte durch Brecher\n" % _zahl(welt.bericht[0]["wert"])
+			== "Tag 4 · A2L1: Mauer verliert vor Reparatur %s Zustandspunkte durch Höllengolems\n" % _zahl(welt.bericht[0]["wert"])
 			+ "Tag 4 · A2L1: Linie gefallen\nTag 4 · A2L1: Mauer der Stufe 2 zerstört\n"
 			+ "Tag 4 · Kirchendorf: Siedlung hinter A2L1 verloren\n%s" % verschleppt
 			and verschleppt.begins_with("Tag 4 · A3L1: ") and verschleppt.contains("\nTag 4 · A2L1: ") and verschleppt.ends_with("Menschen verschleppt"),
@@ -1434,8 +1434,8 @@ func _teste_werkstatt() -> void:
 	var beschuss: int = bericht.find("Tag 10 · A1L1: Beschuss senkt den Aufmarsch um " + _zahl(abzug))
 	pruefe(abzug > 0.0 and beschuss >= 0 and bericht.find("Tag 10 · A1L1: Sturm mit Druck") > beschuss,
 			"Der tatsächliche Beschuss steht vor dem Sturm")
-	pruefe(schaden > 0.0 and bericht.contains("Geschützstellung verliert vor Reparatur %s Zustandspunkte durch Brecher und Belagerungsdämonen" % _zahl(schaden))
-			and bericht.contains("Mauer verliert vor Reparatur unter 0,1 Zustandspunkte durch Brecher und Belagerungsdämonen")
+	pruefe(schaden > 0.0 and bericht.contains("Geschützstellung verliert vor Reparatur %s Zustandspunkte durch Höllengolems und Belagerungsdämonen" % _zahl(schaden))
+			and bericht.contains("Mauer verliert vor Reparatur unter 0,1 Zustandspunkte durch Höllengolems und Belagerungsdämonen")
 			and bericht.contains("Mauer der Stufe 1 zerstört"), "Jedes Gebäude nennt seinen Verlust und beide Ursachen")
 	welt.setze_mischung(0, {"fussvolk": 0.0, "schnelle": 1.0, "fernkampf": 0.0,
 			"belagerung": 0.0, "unterstuetzung": 0.0, "flieger": 0.0})

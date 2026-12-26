@@ -967,7 +967,7 @@ func _gegner_text(imps: int, brecher: int, hexer: int, glutwaechter: int = 0) ->
 		return "1 Glutwächter"
 	var text: String = "1 Imp" if imps == 1 else "%d Imps" % imps
 	if brecher > 0:
-		text += ", %d Brecher" % brecher
+		text += ", 1 Höllengolem" if brecher == 1 else ", %d Höllengolems" % brecher
 	if hexer > 0:
 		text += ", %d Hexer" % hexer
 	if glutwaechter > 0:

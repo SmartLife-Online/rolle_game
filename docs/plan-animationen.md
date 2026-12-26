@@ -11,7 +11,7 @@
 - Zuerst entstehen die Modelle der Menschen in Ketten: Gefangene, Offiziere und Kameraden. Danach folgen Soldaten und Bogenschützen für die Mauer.
 - Einheiten der Menschenwelt erscheinen im Verteidigungseinsatz als wenige gescriptete Figuren am Durchbruch. Bogenschützen schießen von der Mauer in festen Salven.
 - Zuerst geht ein Modell durch den ganzen Ablauf, erst dann entstehen weitere.
-- Die bestehenden Modelle bekommen neue Animationen. Astra setzt zuerst bei den Dämonen an, wo die Bibliothek nicht passt, die Probe ist der Bodenschlag des Brechers. Menschen nutzen zuerst die Bibliothek.
+- Die bestehenden Modelle bekommen neue Animationen. Astra setzt zuerst bei den Dämonen an, wo die Bibliothek nicht passt, die Probe ist der Bodenschlag des Höllengolems. Menschen nutzen zuerst die Bibliothek.
 - Die Vorgaben unten gelten für jede Datei aus Astra. Nach der Probe werden sie angepasst.
 - Auf der Karte stehen vorerst Bilder aus dem Meistermodell. Karte und Basis in 3D kommen erst später, zuerst kommt die Mauer.
 - Der Inhaber erzeugt KI-Videos für den Trailer. Dafür lohnt es sich, Modelle grob zu bauen.
@@ -30,19 +30,19 @@
 
 ## Ausgangslage
 
-- **Figuren:** Held, Imp, Brecher, Hexer, Glutwächter, Gefangener, Offizier, Alvar, Soldat und Bogenschütze. Alle beruhen auf Modellen aus Tripo und sind lokal überarbeitet ([Quellen](../assets/QUELLEN.md)). Im Hölleneinsatz kniet ein Gefangener pro Gruppe in Ketten und atmet mit `InKetten_loop`. Der Geisteroffizier hebt und senkt den Kopf und bewegt den Mantel mit `Geisterwacht_loop`. Alvar steht am gegabelten Kettenpfahl neben seinem Flügelschwert. Bei `Seelenwacht_loop` hebt und senkt er den Kopf, sein Geistermantel bewegt sich mit. Alle drei Schleifen dauern vier Sekunden und laufen bis zur Befreiung.
+- **Figuren:** Held, Imp, Höllengolem, Hexer, Glutwächter, Gefangener, Offizier, Alvar, Soldat und Bogenschütze. Alle beruhen auf Modellen aus Tripo und sind lokal überarbeitet ([Quellen](../assets/QUELLEN.md)). Im Hölleneinsatz kniet ein Gefangener pro Gruppe in Ketten und atmet mit `InKetten_loop`. Der Geisteroffizier hebt und senkt den Kopf und bewegt den Mantel mit `Geisterwacht_loop`. Alvar steht am gegabelten Kettenpfahl neben seinem Flügelschwert. Bei `Seelenwacht_loop` hebt und senkt er den Kopf, sein Geistermantel bewegt sich mit. Alle drei Schleifen dauern vier Sekunden und laufen bis zur Befreiung.
 - Im Verteidigungseinsatz steht je Soldatentrupp vor Ort ein Paar auf den Seitenmauern, höchstens vier Soldaten. Von der Reserve zählen nur die beim Durchbruch berechtigten Trupps. Die Wachen wechseln zeitversetzt zwischen Stand und Schildabwehr und haben keine eigene Trefferprüfung.
 - Die Bogenschützen stehen ebenfalls paarweise auf den Seitenmauern, höchstens vier Figuren. Sobald Gegner aktiv sind, wechseln sie im festen Fünfsekundentakt von `Wache` zu `Salve`. Sie heben den Bogen leicht versetzt, ziehen bis zur Wange und lösen gemeinsam. Nach dem Öffnen der Finger schwingt der Zugarm zurück. Jeder Schütze legt in seinem eigenen Tempo aus dem Rückenköcher nach. Der Marker `Schuss` übergibt den Pfeil an den Kampf. Die Flugbahn bleibt nach dem Lösen fest. Säulen fangen Pfeile ab, der Held bleibt verschont.
-- **Geplante Dämonen:** Der [Plan für Teil 4d](plan-teil-4d.md) sieht an der Front Flugdämon, Belagerungsdämon und Beschwörer vor, so die Arbeitsnamen. Bis sie eigene Figuren haben, zeigt der Verteidigungseinsatz sie mit den Figuren von Imp, Brecher und Hexer.
+- **Geplante Dämonen:** Der [Plan für Teil 4d](plan-teil-4d.md) sieht an der Front Flugdämon, Belagerungsdämon und Beschwörer vor, so die Arbeitsnamen. Bis sie eigene Figuren haben, zeigt der Verteidigungseinsatz sie mit den Figuren von Imp, Höllengolem und Hexer.
 - **Bewegungen:** eigene Godot-Bibliotheken und Universal Animation Library 1 und 2 von Quaternius (CC0). Die Stützpose des Glutwächters nutzt eine einzelne Gelenkstellung aus Mixamo. Bodenschlag und Sprungangriff als Bewegung aus Text in Tripo sind verworfen (T18).
 - **Einbau:** `werkzeuge/figuren_einrichten.gd` richtet jede Datei für das Humanoid-Profil von Godot ein. So läuft jeder Clip auf jeder menschenähnlichen Figur. `kampf_probe/kampf_werte.gd` legt je Figur fest, welcher Clip welche Rolle spielt, etwa stehen, laufen, ankündigen, hieb, treffer und tod. Die Clips spielen auf der Stelle, die Bewegung kommt aus dem Code. Ein Abspieltempo je Clip legt den Treffer auf die Zeit aus den Kampfwerten.
 - **Held:** Die Nachhut hat 16 Rollen. Zu den 14 bisherigen Bewegungen aus den beiden Bibliotheken von Quaternius kommen Blocken und Konter auf Grundlage von `Idle`. `HeldAnimation` passt das Lauftempo des Clips an den Weg an, hält die Deckung beim Laden und stimmt die Schwertbewegungen auf die Trefferzeiten ab. Die linke Faust hält den Griff von „Glutwacht“. Schulter und Ellbogen führen den Schild beim Laufen mit den Schritten, beim Rückhandschwung aus der Schwertbahn und beim Rollen seitlich am Knie vorbei. Im Schildstand setzt der Held auch seitlich und rückwärts um. Beim Block gibt die Schulter nach, bei der Parade lenkt die Kante den Angriff nach außen. Der Konter ist ein kurzer Schwertstoß mit einem Ausfallschritt.
 - **Imp:** `ImpAnimation` verbindet die vier Clips aus T83 mit einem tiefen Lauf auf Basis von `Sprint` und zwei Klauenhieben auf Basis von `Zombie_Scratch`. Der Imp richtet den Ausfallschritt beim Ausholen auf den Knieschutz des Helden aus. Die linke Klaue schwingt mit, die Füße setzen beim Abbremsen und Landen versetzt auf. Beim Tod fängt eine Klaue den Fall kurz ab. Bei Seitentreffern kippt er über die Schulter in Stoßrichtung. `Schadenspose` richtet die Füße an den Sohlen der Aschehaut aus.
-- **Brecher:** Der Steingolem hat eigene Clips für Atmung, Lauf, Hieb, Folgehieb, Deckung und Aufrichten. `BrecherAnimation` steuert die Übergänge und übernimmt beim Tod die letzte sichtbare Pose. Die Sohlen behalten ihre Richtung, die Knie geben nach und die Fäuste stützen den Körper ab. Der Basaltpanzer zerfällt entlang glühender Kanten.
+- **Höllengolem:** Der Steingolem hat eigene Clips für Atmung, Lauf, Hieb, Folgehieb, Deckung und Aufrichten. `BrecherAnimation` steuert die Übergänge und übernimmt beim Tod die letzte sichtbare Pose. Die Sohlen behalten ihre Richtung, die Knie geben nach und die Fäuste stützen den Körper ab. Der Basaltpanzer zerfällt entlang glühender Kanten.
 - **Hexer:** `HexerAnimation` verbindet die Schritte mit der Zaubergeste. Die linke Hand hält den Strahl bis zum Verblassen. Nach dem Gegenhieb setzt der Hexer mit Blick zum Helden zurück. Beim Tod geben die Knie nach. Die Krone kippt vor und die ausgestreckte Zauberhand sinkt zeitversetzt ab. Die Trefferseite bestimmt, wohin der Oberkörper fällt. In Bodennähe biegt `aschenhaut.gdshader` die Gewandspitzen nach vorn und außen. Die Füße behalten ihre Pose.
 - **Glutwächter:** `GlutwaechterAnimation` richtet die Füße schon beim Aufstellen für den ersten Schritt aus. Beim Gehen verlagert er das Gewicht von Fuß zu Fuß. Die Schultern drehen gegen das Becken, die Schwingen federn nach. Den Bodenschlag fängt er auf beiden Klauen ab und drückt sich über die rechte hoch. Beim Hieb leitet die Schulter den Schlag ein. Zwischen den Hieben setzt er mit kürzeren Schritten nach. Beim Tod geben die Beine nach und der Panzer zerfällt entlang glühender Risse. Trifft ihn der tödliche Schlag direkt nach dem Bodenschlag, bleiben beide Klauen am Boden und die Brust sinkt zwischen die Arme.
-- **Treffer und Tod der Dämonen.** `Schadenspose` überlagert den laufenden Schritt oder Angriff abhängig von Richtung, Stärke und Standfestigkeit. Beim Taumeln bleibt `Hit_Chest` der Grundclip. Beim Tod gibt `Hit_Knockback` den Takt vor. Imp und Hexer fallen aus der letzten Pose, der Imp nimmt den Sprungschwung mit und der Hexer verliert beim Zusammensacken seine Seelenenergie. Brecher und Glutwächter führen ihre eigene Stützbewegung aus. Abgelöste Teile bleiben bis zum Ausklingen im Raum.
-- **Körperanimationen vom 22. Dezember 2026.** Unter `assets/animationen/hoellenkoerper/` liegen drei lokale Bibliotheken. Beim `Basaltschlag` fängt der Brecher sein Gewicht auf den Fäusten ab. Der Glutwächter spreizt zum `Fluegelschlag` die Schwingen. `Glutwacht`, `Schreiten` und `Sichelhieb` gehören nur ihm. Der Hexer führt die Hände in `Beschwoerer` zum Zaubern, setzt mit `Pirsch` in Laufrichtung um und schlägt mit `Abwehr` kurz aus der Deckung. Die Stützpose für G12 bleibt erhalten.
+- **Treffer und Tod der Dämonen.** `Schadenspose` überlagert den laufenden Schritt oder Angriff abhängig von Richtung, Stärke und Standfestigkeit. Beim Taumeln bleibt `Hit_Chest` der Grundclip. Beim Tod gibt `Hit_Knockback` den Takt vor. Imp und Hexer fallen aus der letzten Pose, der Imp nimmt den Sprungschwung mit und der Hexer verliert beim Zusammensacken seine Seelenenergie. Höllengolem und Glutwächter führen ihre eigene Stützbewegung aus. Abgelöste Teile bleiben bis zum Ausklingen im Raum.
+- **Körperanimationen vom 22. Dezember 2026.** Unter `assets/animationen/hoellenkoerper/` liegen drei lokale Bibliotheken. Beim `Basaltschlag` fängt der Höllengolem sein Gewicht auf den Fäusten ab. Der Glutwächter spreizt zum `Fluegelschlag` die Schwingen. `Glutwacht`, `Schreiten` und `Sichelhieb` gehören nur ihm. Der Hexer führt die Hände in `Beschwoerer` zum Zaubern, setzt mit `Pirsch` in Laufrichtung um und schlägt mit `Abwehr` kurz aus der Deckung. Die Stützpose für G12 bleibt erhalten.
 - **Karte und Basis:** Die Karte der Front ist zweidimensional, mit Bildern als Marken und ohne Zoom. Eine Basis in 3D gibt es nicht.
 
 ## Vorgaben für jede Animation
@@ -50,8 +50,8 @@
 1. **Datei:** FBX oder GLB mit Skelett und Clips, ohne Netz, wie die Datei aus Mixamo. Die Knochen heißen wie bei den Figuren aus Tripo. Dann genügt ein Eintrag in `werkzeuge/figuren_einrichten.gd`.
 2. **Grundlage:** Ein Dämon wird auf seiner eigenen Austauschfassung animiert, etwa `brecher_basalt.glb` mit Skelett und Standpose. So passt die Bewegung zu seinen Proportionen. Menschen teilen sich ihre Clips.
 3. **Auf der Stelle:** Der Körper bleibt über dem Ursprung, auch beim Sprung. Die Bewegung kommt aus dem Code.
-4. **Zielzeiten:** Die Kampfwerte geben vor, wann ein Angriff trifft, etwa 0,3 s nach Beginn beim Hieb des Imps, 0,5 s beim Hieb des Brechers und 1,1 s Ankündigung beim Bodenschlag. Der Clip trifft zu dieser Zeit. Das Abspieltempo bleibt nahe 1 und dient nur dem Feinschliff.
-5. **Schritte:** Gehen und Laufen passen zum Tempo der Figur in den Kampfwerten, beim Brecher 2,2, beim Hexer 4 und beim Imp 5 Meter je Sekunde. Sonst gleiten die Füße.
+4. **Zielzeiten:** Die Kampfwerte geben vor, wann ein Angriff trifft, etwa 0,3 s nach Beginn beim Hieb des Imps, 0,5 s beim Hieb des Höllengolems und 1,1 s Ankündigung beim Bodenschlag. Der Clip trifft zu dieser Zeit. Das Abspieltempo bleibt nahe 1 und dient nur dem Feinschliff.
+5. **Schritte:** Gehen und Laufen passen zum Tempo der Figur in den Kampfwerten, beim Höllengolem 2,2, beim Hexer 4 und beim Imp 5 Meter je Sekunde. Sonst gleiten die Füße.
 6. **Schleifen:** Stehen, Gehen, Laufen und Haltungen wie Lauern oder Zaubern laufen ohne Sprung in Schleife.
 7. **Lesbarkeit:** Das Ausholen ist aus der Kamera des Spiels von schräg oben zu erkennen, mit großer, klarer Silhouette. Es ist die Warnung, auf die der Spieler reagiert.
 8. **Name:** Datei und Clip nennen Figur und Rolle, etwa `brecher_bodenschlag.glb` mit dem Clip `Bodenschlag`.
@@ -69,8 +69,8 @@
 
 | Stufe | Figur | Rollen | Warum |
 |---|---|---|---|
-| 1, Probe | Brecher und Glutwächter | Bodenschlag (ankündigen) | Zwei eigene Bewegungen mit derselben Ankündigungszeit |
-| 2 | Brecher mit Glutwächter, dann Imp, dann Hexer | tod und treffer, bei Glutwächter und Hexer auch hieb, laufen und stehen | Sieht der Spieler in jedem Raum |
+| 1, Probe | Höllengolem und Glutwächter | Bodenschlag (ankündigen) | Zwei eigene Bewegungen mit derselben Ankündigungszeit |
+| 2 | Höllengolem mit Glutwächter, dann Imp, dann Hexer | tod und treffer, bei Glutwächter und Hexer auch hieb, laufen und stehen | Sieht der Spieler in jedem Raum |
 | 3 | Die beiden weiteren Kameraden | stehen in Ketten, als Schleife | Eigene Haltung und Bewegung für jeden der beiden Geister |
 | 4 | Soldaten | Stand und Abwehr in `Soldat_Wache_Abwehr` | Am Durchbruch eingebaut |
 | 4 | Bogenschützen | stehen, spannen und schießen | Salven von der Mauer |
@@ -103,8 +103,8 @@ Auf der Karte stehen vorerst Bilder aus dem Meistermodell statt 3D-Figuren. Sie 
 Modelle und Animationen entstehen nebeneinander. Bei beiden geht zuerst eine Datei durch den ganzen Ablauf.
 
 **Animationen**
-1. Probe: der Bodenschlag des Brechers. Gelingt sie, gelten die Vorgaben, sonst werden sie angepasst.
-2. Alle Rollen des Brechers, mit ihm der Glutwächter, danach Imp und Hexer.
+1. Probe: der Bodenschlag des Höllengolems. Gelingt sie, gelten die Vorgaben, sonst werden sie angepasst.
+2. Alle Rollen des Höllengolems, mit ihm der Glutwächter, danach Imp und Hexer.
 3. Haltungen der Menschen in Ketten, zusammen mit ihren Modellen.
 4. Soldaten und Bogenschützen, zusammen mit den Figuren am Durchbruch.
 

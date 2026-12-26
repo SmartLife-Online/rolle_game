@@ -12,23 +12,25 @@ Grundlage sind [Spielkonzept, Abschnitte 1, 4 und 6](spielkonzept.md), [Story, A
 
 | Zeit | Einstellung | Bild und Regie | Ton |
 |---|---|---|---|
-| 00–04 | 01 · Tafel, 35 mm | Drei Kirchenobere beim Essen. Frisches Brot, Silber, dicke Wolle. Links hinter dem Fenster brennt die Stadt. Ein Einschlag lässt den Wein zittern. Niemand steht auf. | Sturmglocke. Ein Priester aus dem Off bittet leise „Euer Gnaden. Den Schlüssel zum Kornspeicher.“ |
+| 00–04 | 01 · Tafel, 35 mm | Drei Kirchenobere beim Essen. Frisches Brot, Silber, dicke Wolle. Links hinter dem Fenster brennt die Stadt. Ein Einschlag lässt den Wein zittern. Niemand steht auf. | Einschläge, von den Mauern gedämpft. Ein Priester aus dem Off bittet leise „Euer Gnaden. Den Schlüssel zum Kornspeicher.“ |
 | 04–08 | 02 · Gesicht, 85 mm | Das Oberhaupt sieht zum Fenster. Für einen Moment hat er Angst. Dann senkt er den Blick zum Tisch. Der Mund bleibt geschlossen. | Der Priester fährt fort. „Dann hat die Unterstadt noch einen Tag Brot.“ |
 | 08–13 | **03 · Schlüssel, 65 mm** | Seine Finger liegen am Ring des Schlüssels. Er zieht ihn langsam nach rechts an seinen vollen Teller. Die Kamera bleibt stehen. | Er antwortet außerhalb des Bildes. „In einer Woche sind wir alle tot.“ Metall kratzt über Holz. Pause. |
 | 13–16 | 04 · Kelch, 85 mm | Ein dünner Strahl Rotwein trifft in einen Silberkelch. Sein Rand füllt die Bildmitte. | „Schenkt nach.“ Der Wein läuft. |
-| 16–20 | 05 · Schale, 85 mm | Harter Schnitt auf denselben Kreis. Regen trifft eine leere Holzschale in den Händen eines Priesters. Sein abgetragener Ärmel trägt dasselbe Zeichen wie die Festgewänder. | Aus dem Wein wird Regen. Hinter ihm schlägt die Glocke ungedämpft. |
+| 16–20 | 05 · Schale, 85 mm | Harter Schnitt auf denselben Kreis. Regen trifft eine leere Holzschale in den Händen eines Priesters. Sein abgetragener Ärmel trägt dasselbe Zeichen wie die Festgewänder. | Aus dem Wein wird Regen. Hinter ihm schlägt es ein, jetzt ungedämpft. |
 
-**Bildsprache.** Drinnen warmes Kerzenlicht von rechts, kaltes Fensterlicht von links. Draußen nasser Stein und entsättigtes Morgenlicht. Das Kirchenzeichen ist ein geteilter Messingring, an der Front nur aufgestickt. Sichtbare Poren, Wollfasern, Gebrauchsspuren. Keine bösen Grimassen. Bis zum Ruf des Throns tragen Besteck, Atem und Glocken die Szene.
+**Bildsprache.** Drinnen warmes Kerzenlicht von rechts, kaltes Fensterlicht von links. Draußen nasser Stein und entsättigtes Morgenlicht. Das Kirchenzeichen ist ein geteilter Messingring, an der Front nur aufgestickt. Sichtbare Poren, Wollfasern, Gebrauchsspuren. Keine bösen Grimassen. Bis zum Ruf des Throns tragen Besteck, Atem und die Einschläge die Szene. Drinnen klingen sie fern, draußen nah.
+
+**Keine Glocken** (entschieden am 26. Dezember 2026). An ihre Stelle treten die Einschläge vor der Stadt: Sie verstummen beim Ruf und bleiben am gewonnenen Morgen zum ersten Mal aus. Die leere Schale vom Anfang ist dann gefüllt.
 
 ## Bis zum Titel
 
 | Zeit | Einstellungen | Handlung und Schnitt |
 |---|---|---|
-| 20–24 | 06 · Der Ruf | Der Held steht mit seinen drei Kameraden vor dem Abstieg. Mitten im Glockenschlag verstummt die Welt. Nur er dreht sich um. Ganz nah, ruhig, ohne erkennbaren Sprecher „Komm zu mir.“ |
+| 20–24 | 06 · Der Ruf | Der Held steht mit seinen drei Kameraden vor dem Abstieg. Mitten in einem Einschlag verstummt die Welt. Nur er dreht sich um. Ganz nah, ruhig, ohne erkennbaren Sprecher „Komm zu mir.“ |
 | 24–32 | 07–08 · Der Angriff | Schnitt direkt in die Hölle. In der Totalen steigen die Hellbound zum Thron hinab. Im Gegenschuss schließt sich hinter den letzten Kämpfern die Falle. Der Schatten des Fürsten wandert über sie. |
-| 32–40 | 09–10 · Das Ritual | Vier Rücken vor dem Thron. Ein Brecher schlägt in den Boden, das Licht des Rückkehr-Rituals erlischt. Derselbe Blickwinkel nach einem Schwarzbild. Nur der Held ist noch auf den Beinen. |
+| 32–40 | 09–10 · Das Ritual | Vier Rücken vor dem Thron. Ein Höllengolem schlägt in den Boden, das Licht des Rückkehr-Rituals erlischt. Derselbe Blickwinkel nach einem Schwarzbild. Nur der Held ist noch auf den Beinen. |
 | 40–48 | 11–12 · Die Bindung | Er sinkt auf den Thron. Schnitt auf dieselbe Haltung in der kalten Basis der Menschenwelt. Ein Atemzug. Am Gürtel drei Marken, auf der Brust glimmt der Kern. |
-| 48–57 | 13–14 · Der gewonnene Tag | Allein in der Hölle zerstört er einen Portalanker. Auf der Mauer erlischt das zugehörige Portal in derselben Bildhälfte. Die Letzten schaffen es durchs Tor. Zum ersten Mal läutet die Glocke zum Morgen. |
+| 48–57 | 13–14 · Der gewonnene Tag | Allein in der Hölle zerstört er einen Portalanker. Auf der Mauer erlischt das zugehörige Portal in derselben Bildhälfte. Die Letzten schaffen es durchs Tor. Am Morgen bleibt es zum ersten Mal still, kein Einschlag. In der Holzschale des Priesters liegt Brot. |
 | 57–60 | Titel | **HELLBOUND** · „Noch ein Tag.“ Nur im Schnitt setzen. Die drei Marken klingen nach. |
 
 Die große Schlacht gehört zum Prolog. Die Identität der Stimme und der Ursprung des Throns bleiben verborgen. Die Narbe liegt von Anfang an auf der linken Gesichtshälfte des Helden. Vor der Bindung fehlen Glutkern und Erinnerungsmarken. Danach gilt die Montur aus [T81](../tickets/T81.md) mit dem roten Tuch. Die fertige Fassung als filmischen Trailer kenntlich machen.
@@ -50,7 +52,7 @@ Die große Schlacht gehört zum Prolog. Die Identität der Stimme und der Urspru
 6. **Film erzeugen.** Pro Einstellung ein Auftrag. Bei 02 und 04 zuerst [Seedance 2.5 Image-to-Video](https://open.higgsfield.ai/models/bytedance/seedance-2.5/image-to-video/api-reference) mit fertigem Startbild probieren. Für Wege, Kontakte und Kamerafahrten [Reference-to-Video](https://open.higgsfield.ai/models/bytedance/seedance-2.5/reference-to-video/api-reference) mit Grauvideo und den passenden Bildern. Das Video führt den Ablauf, die Bilder legen das Aussehen fest. Eine Referenz garantiert keine bildgenaue Bewegung. Erst Entwürfe mit `draft=true`, `generate_audio=false`, dann nur ausgewählte Takes in 1080p ausarbeiten.
 7. **Fertigstellen.** Je Einstellung fünf Sekunden Rohmaterial einplanen, auch für drei Sekunden Schnitt. Den Kelch und die Schale in der Montage auf dieselbe Größe und Position bringen. Stimmen, Geräusche und Musik getrennt mischen. Jeden Übergang bei normalem Tempo und anschließend bildweise prüfen. Helligkeit, Hautton und Schwarzwert angleichen. Master in Rec. 709, 1080p, 24 Bilder/s, Ton mit 48 kHz. Für die Wiedergabe MP4 mit H.264 und AAC.
 
-**Für 07 wiederverwenden.** Das vorhandene Charakterblatt `held_blatt1_s168406.png` gibt das Gesicht vor, `held_veteran.glb` die Statur und die spätere Montur. Die Bibliotheken UAL 1 und 2 liefern Bewegungen der Menschen. Den aktuellen Brecher aus `brecher_steingolem.scn` in Godot filmen. Bei einer Bewegung aus der Bibliothek die Figur im Raum passend zur Schrittlänge versetzen, damit die Füße nicht rutschen.
+**Für 07 wiederverwenden.** Das vorhandene Charakterblatt `held_blatt1_s168406.png` gibt das Gesicht vor, `held_veteran.glb` die Statur und die spätere Montur. Die Bibliotheken UAL 1 und 2 liefern Bewegungen der Menschen. Den aktuellen Höllengolem aus `brecher_steingolem.scn` in Godot filmen. Bei einer Bewegung aus der Bibliothek die Figur im Raum passend zur Schrittlänge versetzen, damit die Füße nicht rutschen.
 
 **Werkzeugvergleich für 07.** [Higgsfield 3D Jutsu](https://higgsfield.ai/blog/higgsfield-3d-jutsu) verbindet eine editierbare 3D-Szene mit dem Videoexport. Als zweite Übung dieselbe Kamerafahrt dort mit Platzhaltern bauen. In beiden Werkzeugen die Säule um eine halbe Körperbreite versetzen und die Fahrt eine Sekunde früher enden lassen. Vergleichen, wie schnell die Änderung gelingt und ob die Abstände erhalten bleiben. Erst die bessere Fassung ans Videomodell schicken.
 

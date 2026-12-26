@@ -25,14 +25,14 @@ Entschieden am 23. Dezember 2026:
 
 - **Weniger Talentpunkte, frühere Fähigkeit, noch vor T111:** Einen Talentpunkt bringt nur jede dritte Heldenstufe. Die Fähigkeit jedes Zweigs rückt von Platz 5 auf Platz 2 (Paket 1, Schritt A).
 - **Beschwörer neben T111:** Er entsteht zuerst in der Kampf-Probe, nur sein Verhalten, ohne Figur. Die Hölle bleibt dabei unverändert.
-- **Glutwächter nur am Abstieg:** In den Räumen ersetzt ihn ein großer Brecher (Paket 3).
+- **Glutwächter nur am Abstieg:** In den Räumen ersetzt ihn ein großer Höllengolem (Paket 3).
 - **Heimische Art:** Ab Account-Stufe 1 zeigt jede Welt eine der fertigen neuen Arten schon ab Stockwerk 2. Welche, entscheidet der Seed. Dass jede Tiefe eine neue Art bringt, gilt daneben weiter (Paket 5).
 
 ## Ausgangslage
 
 | Befund | Zahlen | Folge |
 |---|---|---|
-| **Räume ähneln sich.** | 2 bis 9 Gegner, im Mittel 4,5: rund 40 % Brecher mit Imps, 30 % nur Imps, 20 % Hexer mit Imps. Alle greifen sofort an. | Der Raum ändert die Menge, kaum die Aufgabe. |
+| **Räume ähneln sich.** | 2 bis 9 Gegner, im Mittel 4,5: rund 40 % Höllengolems mit Imps, 30 % nur Imps, 20 % Hexer mit Imps. Alle greifen sofort an. | Der Raum ändert die Menge, kaum die Aufgabe. |
 | **Oben wird am meisten gespielt.** | In Stockwerk 1 liegt in der ersten Welt jeder zweite Einsatz, in den ersten zehn Welten etwa jeder vierte. | Was erst ab Stockwerk 2 gilt, fehlt dort, wo der Spieler am häufigsten ist. |
 | **Jedes Stockwerk endet gleich.** | In den ersten zehn Welten besiegt der Held 30- bis 50-mal denselben Wächter. | Der wichtigste Kampf nutzt sich am schnellsten ab. |
 | **Neue Dämonen kämen spät.** | Stockwerk 4 erreicht der Spieler ab Welt 3 bis 5, Stockwerk 8 ab Welt 8 bis 12, Stockwerk 15 ab Welt 26. | Zwei der drei teuren Figuren sähe man in der Hölle erst nach Dutzenden Stunden. |
@@ -81,7 +81,7 @@ Stärke, Besetzung und Beute eines Raums bleiben. Neu ist, dass manche Gruppen a
 
 | Verhalten | Passt zu | Wirkung | Was es verlangt |
 |---|---|---|---|
-| **Geleit** | Brecher oder Hexer mit Imps, 70 % der Räume | Die Imps stehen 2 bis 3 m um ihn und bleiben bei ihm. | die Gruppe umgehen, aufbrechen oder aus der Ferne reizen |
+| **Geleit** | Höllengolems oder Hexer mit Imps, 70 % der Räume | Die Imps stehen 2 bis 3 m um ihn und bleiben bei ihm. | die Gruppe umgehen, aufbrechen oder aus der Ferne reizen |
 | **Hinterhalt** | nur Imps, mindestens vier, gut 20 % der Räume | Die Hälfte steht zusammen in der hinteren Raumhälfte. Greift sie an, erscheinen die übrigen auf einen Schlag in einem Ring um den Helden. | sofort ausbrechen, oder die Falle aus der Ferne auslösen, mit einer Wand im Rücken |
 
 - **Auslöser für beide:** Die Imps greifen an, sobald der Held auf 5 m an den nächsten heran ist oder einen Gegner der Gruppe trifft. Abwarten hilft nicht, denn nach 15 Sekunden kommt wie heute Verstärkung.
@@ -94,17 +94,17 @@ Stärke, Besetzung und Beute eines Raums bleiben. Neu ist, dass manche Gruppen a
 **Anführer** stehen in etwa jedem dritten Raum, bei wichtigen Funden fast immer. Frei von ihnen bleiben die ersten beiden Reihen von Stockwerk 1, dort begegnet der Spieler nur den Grundgegnern. Verstärkung, Ritual und Verteidigung bringen keine Anführer.
 
 - **Tausch:** Ein Anführer zählt doppelt, dafür fallen Imps weg. Mindestens zwei Begleiter bleiben, und je Hexer wie heute zwei Imps. Stärke, Gefahr und Beute ändern sich nicht.
-- **Art:** Es führt die stärkste im Raum, bei der dieser Tausch aufgeht. So ist gut die Hälfte Imps, knapp ein Drittel Brecher, der Rest Hexer.
-- **Werte:** doppeltes Leben und anderthalbfacher Schaden, wie heute der Glutwächter gegenüber dem Brecher. Dazu 20 % größer, eine eigene Farbe und ein Merkmal, das ihn von den Gegnerstufen aus Plan 4c unterscheidet, etwa brennende Schultern.
-- **Entscheidung für den Spieler:** Fällt der Anführer, taumeln alle Imps im Raum zwei Sekunden. Zuerst ihn oder zuerst die Menge? Brecher und Hexer taumeln nicht mit, sonst machte schon ein großer Imp einen Brecher wehrlos.
+- **Art:** Es führt die stärkste im Raum, bei der dieser Tausch aufgeht. So ist gut die Hälfte Imps, knapp ein Drittel Höllengolems, der Rest Hexer.
+- **Werte:** doppeltes Leben und anderthalbfacher Schaden, wie heute der Glutwächter gegenüber dem Höllengolem. Dazu 20 % größer, eine eigene Farbe und ein Merkmal, das ihn von den Gegnerstufen aus Plan 4c unterscheidet, etwa brennende Schultern.
+- **Entscheidung für den Spieler:** Fällt der Anführer, taumeln alle Imps im Raum zwei Sekunden. Zuerst ihn oder zuerst die Menge? Höllengolems und Hexer taumeln nicht mit, sonst machte schon ein großer Imp einen Höllengolem wehrlos.
 - **Eigenheit:** Jede Art hat genau eine, immer dieselbe, damit der Spieler sie lernt.
 
 | Anführer | Eigenheit | Wirkung |
 |---|---|---|
 | Imp | Doppelsprung | springt nach der Landung noch einmal |
-| Brecher | Nachbeben | nach dem Bodenschlag läuft ein Ring nach außen, der Held rollt hindurch |
+| Höllengolem | Nachbeben | nach dem Bodenschlag läuft ein Ring nach außen, der Held rollt hindurch |
 | Hexer | Zweiter Strahl | wirkt gleich darauf einen zweiten, schnelleren Strahl |
-| Beschwörer | Ruf | ruft statt zweier Imps einen Brecher, höchstens einer lebt |
+| Beschwörer | Ruf | ruft statt zweier Imps einen Höllengolem, höchstens einer lebt |
 | Belagerungsdämon | Salve | drei Geschosse in einer Reihe |
 | Flugdämon | Zweiter Sturz | stürzt gleich noch einmal |
 
@@ -112,12 +112,12 @@ Die letzten drei kommen mit ihren Dämonen. Folgt ein Angriff direkt auf den vor
 
 **Wächter:**
 
-- **Der Glutwächter steht nur noch am Abstieg** (entschieden). Heute ersetzt er auch in Räumen ein Paar Brecher. Dort kommt mit diesem Paket der große Brecher als Anführer, und der Wächter bleibt etwas Besonderes.
+- **Der Glutwächter steht nur noch am Abstieg** (entschieden). Heute ersetzt er auch in Räumen ein Paar Höllengolems. Dort kommt mit diesem Paket der große Höllengolem als Anführer, und der Wächter bleibt etwas Besonderes.
 - **Jeder Wächter hat eine von drei Eigenheiten,** nie dieselbe wie im Stockwerk darüber. Nur der allererste, in Stockwerk 1 der ersten Welt, kämpft wie heute. Die Höllenkarte am Thron nennt die Eigenheit, der Spieler kann sich also vorbereiten.
 
 | Eigenheit | Wirkung |
 |---|---|
-| Nachbeben | wie beim Brecher |
+| Nachbeben | wie beim Höllengolem |
 | Brandfläche | Der Boden brennt nach dem Bodenschlag vier Sekunden. |
 | Ruf | Bei zwei Dritteln und bei einem Drittel seines Lebens kommen je zwei Imps. Dafür beginnt er mit einem Drittel weniger Leben. |
 
@@ -143,7 +143,7 @@ Startwerte im Maßstab von Stockwerk 1, gerechnet mit der Startausrüstung aus T
 | **Angriff** | ruft nach 1,5 s zwei Imps, alle 8 s, höchstens vier leben | Geschoss im Bogen über Säulen: Marke 1,6 s, Radius 2,5 m, 26 Schaden. Danach brennt die Fläche 4 s. Alle 6 s. | Schatten 0,9 s, Sturz mit Radius 1,4 m, 20 Schaden, alle 4 s |
 | **Schwäche** | Ein wuchtiger Treffer bricht den Ruf ab. Fällt er, zerfallen die gerufenen Imps. | trifft unter 5 m nicht und schlägt dann nur langsam | liegt nach dem Sturz 1,3 s am Boden, nach einer Parade 2,5 s |
 | **Leben** | 80, zwei Schlagfolgen | 110, gut zwei Schlagfolgen | 60, gut eine Schlagfolge |
-| **Tempo** | 3,5 m/s, hält 7 bis 13 m Abstand | 1,5 m/s, standfest wie der Brecher | 6 m/s, kreist 3 m hoch |
+| **Tempo** | 3,5 m/s, hält 7 bis 13 m Abstand | 1,5 m/s, standfest wie der Höllengolem | 6 m/s, kreist 3 m hoch |
 | **Stärke** | 3 | 3 | 2 |
 | **Kommt mit** | Imps im Geleit | Imps, die sofort angreifen | Imps |
 | **Marke** | zwei kleine Runenkreise | ein großer Ring, der sich schließt | ein Schatten, der schärfer wird |
@@ -161,7 +161,7 @@ Startwerte im Maßstab von Stockwerk 1, gerechnet mit der Startausrüstung aus T
 ### Paket 5: Wo sie auftreten
 
 - **Eine Regel für alle Orte:** Es lebt höchstens ein neuer Dämon zugleich. In der Verteidigung kommt er frühestens mit der vierten Welle, im Ritual ebenso und nur einmal. Die Verstärkung in Räumen bringt keinen.
-- **Verteidigung, ab der ersten Welt:** Was kommt, bestimmt wie heute die Mischung des Heers. Jede Art mit fertiger Figur tritt selbst auf, getauscht nach Stärke: zwei Beschwörer für drei Hexer, ein Belagerungsdämon für einen Brecher, ein Flugdämon für zwei Imps. Der Rest zählt zur nächsten Welle. Lebt schon ein neuer Dämon, springt die bekannte Art ein. Der Beschwörer kommt so in jedem dritten bis sechsten Einsatz.
+- **Verteidigung, ab der ersten Welt:** Was kommt, bestimmt wie heute die Mischung des Heers. Jede Art mit fertiger Figur tritt selbst auf, getauscht nach Stärke: zwei Beschwörer für drei Hexer, ein Belagerungsdämon für einen Höllengolem, ein Flugdämon für zwei Imps. Der Rest zählt zur nächsten Welle. Lebt schon ein neuer Dämon, springt die bekannte Art ein. Der Beschwörer kommt so in jedem dritten bis sechsten Einsatz.
 - **Hölle:** In etwa jedem vierten Raum steht einer der neuen Dämonen, die es in diesem Stockwerk schon gibt. Das sind der Beschwörer ab Stockwerk 4, die zweite Art ab 8 und die dritte ab 15, dazu die heimische Art. Die vorderste Reihe bleibt frei davon.
 - **Heimische Art** (entschieden): ab Account-Stufe 1, also meist ab der zweiten Welt, schon ab Stockwerk 2. Solange nur der Beschwörer fertig ist, ist er in jedem Gebiet heimisch. Mit allen dreien sieht der Spieler jede Figur nach wenigen Welten, und jede Welt spielt sich etwas anders. Die Stimme kann es zu Beginn der Welt ankündigen.
 - **Anker eines Portals:** Er ruft wie ein Beschwörer, bis er fällt. Zerstören lässt er sich, sobald die Gegner besiegt sind, die beim Betreten dort standen. Das ist ein Vorschlag für Plan 4c, Schritt 2.
@@ -225,7 +225,7 @@ Offen ist nur die Reihenfolge nach dem Kern, sie entscheidet sich in T111. Stimm
 
 **Grundlage der Zahlen, 23. Dezember 2026**
 
-- Räume: 300.000 Würfe mit den Regeln aus T103. Ein Anführer steht in 35 % der Räume, davon 56 % Imps, 31 % Brecher und 14 % Hexer. Anführer, Geleit oder Hinterhalt gibt es zusammen in 63 % der Räume.
+- Räume: 300.000 Würfe mit den Regeln aus T103. Ein Anführer steht in 35 % der Räume, davon 56 % Imps, 31 % Höllengolems und 14 % Hexer. Anführer, Geleit oder Hinterhalt gibt es zusammen in 63 % der Räume.
 - Anteil von Stockwerk 1: Jedes Stockwerk dauert etwa gleich viele Einsätze (Plan 4c, „Tempo im Kern“). Über die ersten zehn Welten sind es 23 bis 30 %.
 - Wirkung der Talente: Überschlag aus Schaden und Leben in einem mittleren Raum. Alle 15 heben die Stärke auf etwa das 1,95-Fache, je zwei in jedem Zweig mit der neuen Reihenfolge auf das 1,45-Fache.
 - Heldenstufen: 4,5 % je Stufe und zwei Punkte zu je 2 %, gleichmäßig verteilt (T104). Augenhöhe mit Stockwerk 3 verlangt Stufe 14, mit Stockwerk 7 Stufe 45, mit Stockwerk 21 Stufe 158.

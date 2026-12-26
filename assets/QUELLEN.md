@@ -1,6 +1,6 @@
 # Herkunft und Lizenz der Assets
 
-Jede Datei in `assets/` steht hier mit Quelle und Lizenz, bevor sie im Spiel verwendet wird. Die Dateien selbst stehen nicht im Git (siehe `.gitignore`), diese Liste schon.
+Jede Datei in `assets/` steht hier mit Quelle und Lizenz, bevor sie im Spiel verwendet wird. Die Dateien selbst stehen nicht im Git (siehe `.gitignore`), diese Liste schon. Der Brecher heißt im Spiel seit dem 26. Dezember 2026 Höllengolem, Dateinamen und Einträge hier behalten den alten Namen.
 
 | Datei | Quelle | Lizenz | Notiz |
 |---|---|---|---|

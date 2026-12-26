@@ -222,7 +222,7 @@ func _teste_mischung_des_heers() -> void:
 		einsatz = await _neuer_einsatz(welt, _verteidigen(welt, 1), werte)
 		var hinweis: String = _hinweis(einsatz)
 		var wellen: Array[Vector3i] = await _zaehle_wellen(einsatz, 6)
-		pruefe(fehler.is_empty() and einsatz.fehler.is_empty() and hinweis.ends_with("Mehr Brecher als sonst")
+		pruefe(fehler.is_empty() and einsatz.fehler.is_empty() and hinweis.ends_with("Mehr Höllengolems als sonst")
 				and (ersatz == 0.0 or (wellen == folge and hinweis == meldung)),
 				"Flugdämonen, Belagerungsdämonen und Beschwörer zählen vor Hinweis, Rundung und Restübertrag als Imps, Brecher und Hexer (%s)" % [wellen])
 		folge = wellen

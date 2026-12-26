@@ -34,7 +34,7 @@ const ENDE_TEXTE: Dictionary[String, String] = {
 const ARTEN_NAMEN: Dictionary[String, String] = {"soldaten": "Soldaten", "bogenschuetzen": "Bogenschützen",
 		"reiter": "Reiter", SimWerte.KATAPULTE: "Katapulte",
 		SimWerte.MAGIER: "Magier", SimWerte.PRIESTER: "Priester", SimWerte.GREIFENREITER: "Greifenreiter"}
-const DAEMONEN_NAMEN: Dictionary[String, String] = {"fussvolk": "Brecher", "schnelle": "Imps",
+const DAEMONEN_NAMEN: Dictionary[String, String] = {"fussvolk": "Höllengolems", "schnelle": "Imps",
 		"fernkampf": "Hexer", "belagerung": "Belagerungsdämonen", "unterstuetzung": "Beschwörer", "flieger": "Flugdämonen"}
 const BAUTEN: Dictionary[String, String] = {"mauer": "Mauer", "stellung": "Geschützstellung", "turm": "Turm"}
 ## Leerer Sammelpunkt bedeutet für Greifenreiter den Horst, sonst die aktive eigene Linie.

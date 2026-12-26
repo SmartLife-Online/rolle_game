@@ -9,12 +9,12 @@
 **Entscheidungen des Inhabers vom 11. und 14. Dezember 2026**
 - Die Front ist eine Karte aus Orten und Wegen. Wege haben eine Länge in Spieltagen, die Bewegung läuft Tag für Tag. Die erste Karte ist fest, Karten per Seed folgen später.
 - Die Schlachten bleiben eine Tagesrechnung je Ort. Einheiten sind Bildmarken, ein Kampfbericht nennt Verluste und Ursachen.
-- Rollen im Dreieck: Fußvolk schlägt Schnelle, Schnelle schlagen Fernkampf, Fernkampf schlägt Fußvolk. Soldaten und Brecher sind Fußvolk, Reiter und Imps Schnelle, Bogenschützen und Hexer Fernkampf. Im Dreieck wirken härtere Konter (T58).
+- Rollen im Dreieck: Fußvolk schlägt Schnelle, Schnelle schlagen Fernkampf, Fernkampf schlägt Fußvolk. Soldaten und Höllengolems sind Fußvolk, Reiter und Imps Schnelle, Bogenschützen und Hexer Fernkampf. Im Dreieck wirken härtere Konter (T58).
 - Eigene Arten im ersten Ausbau: Soldaten, Bogenschützen, Reiter, Magier, Greifenreiter, Belagerungsgeräte wie Katapulte und Priester, die Verbündete heilen.
 - Der Magier ist ein schneller Fernkämpfer, teurer und zerbrechlicher als Bogenschützen, und darf auf Mauer und Turm.
 - Der Greifenreiter ist ein Flieger, die vierte Rolle: am schnellsten, in Luftlinie. Nahkämpfer am Boden treffen ihn kaum, Fernkampf voll. Er klärt Heere auf und landet nur auf Türmen.
-- Das Katapult ist sehr langsam, steht nur auf einer Geschützstellung und beschießt das Heer im Aufmarsch schon vor dem Sturm. Es ist stark gegen Brecher, schwach gegen Imps und im Nahkampf wehrlos.
-- Dämonen an der Front sind Imps, Brecher und Hexer wie im Action-Teil. Dazu kommen ein fliegender Dämon, der über Mauern auf Fernkämpfer und Katapulte fliegt, mit Greifenreitern und Fernkampf als Konter, ein Belagerungsdämon, der Mauern und Türme aus der Ferne zerstört, mit Reitern und Katapulten als Konter, und ein Beschwörer, der jeden Tag Dämonen dazu beschwört.
+- Das Katapult ist sehr langsam, steht nur auf einer Geschützstellung und beschießt das Heer im Aufmarsch schon vor dem Sturm. Es ist stark gegen Höllengolems, schwach gegen Imps und im Nahkampf wehrlos.
+- Dämonen an der Front sind Imps, Höllengolems und Hexer wie im Action-Teil. Dazu kommen ein fliegender Dämon, der über Mauern auf Fernkämpfer und Katapulte fliegt, mit Greifenreitern und Fernkampf als Konter, ein Belagerungsdämon, der Mauern und Türme aus der Ferne zerstört, mit Reitern und Katapulten als Konter, und ein Beschwörer, der jeden Tag Dämonen dazu beschwört.
 - Befestigungen haben eine Stufe, einen Zustand und lassen sich reparieren, nach dem Vorbild Supremacy 1914. Auf Mauern dürfen Nah- und Fernkämpfer, auf Türme nur Fernkämpfer, Reiter auf keine.
 - Einheiten ohne Platz kämpfen nach der Haltung, die der Spieler je Ort wählt: im Feld davor oder als Reserve dahinter.
 - Sicht: Vor den Linien sind Größe und Mischung eines Heers grob zu sehen, genau erst nach Aufklärung. Hinter den Linien der Dämonen braucht es Aufklärung.
@@ -71,15 +71,15 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
 
   | Rolle | Menschen | Dämonen | stark gegen | schwach gegen |
   |---|---|---|---|---|
-  | Fußvolk | Soldaten | Brecher | Schnelle | Fernkampf. Trifft Flieger kaum (0,3-fach) |
+  | Fußvolk | Soldaten | Höllengolems | Schnelle | Fernkampf. Trifft Flieger kaum (0,3-fach) |
   | Schnelle | Reiter | Imps | Fernkampf, Belagerung, Unterstützung | Fußvolk. Trifft Flieger kaum (0,3-fach) |
   | Fernkampf | Bogenschützen, Magier | Hexer | Fußvolk, Flieger | Schnelle |
   | Flieger (Ausbau) | Greifenreiter | Flugdämon | Belagerung, Greifenreiter auch Flugdämonen. Fliegt über Feld und Mauer direkt zu Fernkampf und Belagerung | Fernkampf |
   | Belagerung (Ausbau) | Katapulte | Belagerungsdämon | Befestigungen, Fußvolk, Katapulte auch Belagerungsdämonen | Schnelle |
   | Unterstützung (Ausbau) | Priester | Beschwörer | – | Schnelle |
 
-- **Rechenregel der Konter:** Je Ort zählt jeder eigene Trupp in der Verteidigung mit dem Faktor seiner Rolle gegen die Mischung der Dämonen dort, gemittelt nach ihren Anteilen. Seinen Verschleiß verändert ebenso der Faktor der Dämonen gegen seine Rolle. Truppen der Kirche, Mauer und Held zählen einfach, der Druck bleibt, wie er ist. Ist eine Seite ausgewogen gemischt, zählt die eigene Truppe zusammen einfach, und die Front rechnet wie bisher. Jeder Trupp zählt für sich, damit ein weiterer Trupp die Verteidigung nie senkt, auch ein unterlegener nicht. Die Reserve zählt nicht in der täglichen Verteidigung, sie kämpft am Durchbruch (Haltung). Beispiel gegen ein Heer aus 60 % Brechern und je 20 % Imps und Hexern: Bogenschützen zählen 1,29-fach, Soldaten 0,94-fach, Reiter 0,77-fach. 4 Stärke Bogenschützen in Reserve senken den Zusatzverlust von 8 auf rund 5,43.
-- **Mischung der Dämonen** – Die Mischung gilt für den ganzen Druck eines Abschnitts aus Grunddruck, Portalen und Sturm. Mit jedem Schub wählt der Fürst je Abschnitt eine aktive Leitrolle. Etwa jedes zweite Mal folgt er seiner Neigung, sonst wählt er zufällig. Der aggressive Fürst neigt zu Brechern, der geduldige zu Hexern. Der listige neigt zu einer der passenden Gegenrollen zur stärksten Rolle des Spielers in seinem zwei Tage alten Lagebild. Die Leitrolle erhält 60 % mit gleichverteilter Streuung um 10 Prozentpunkte, die nächste aktive Rolle ein bis zwei Drittel des Rests. Die übrigen aktiven Rollen teilen den verbleibenden Anteil gleichmäßig.
+- **Rechenregel der Konter:** Je Ort zählt jeder eigene Trupp in der Verteidigung mit dem Faktor seiner Rolle gegen die Mischung der Dämonen dort, gemittelt nach ihren Anteilen. Seinen Verschleiß verändert ebenso der Faktor der Dämonen gegen seine Rolle. Truppen der Kirche, Mauer und Held zählen einfach, der Druck bleibt, wie er ist. Ist eine Seite ausgewogen gemischt, zählt die eigene Truppe zusammen einfach, und die Front rechnet wie bisher. Jeder Trupp zählt für sich, damit ein weiterer Trupp die Verteidigung nie senkt, auch ein unterlegener nicht. Die Reserve zählt nicht in der täglichen Verteidigung, sie kämpft am Durchbruch (Haltung). Beispiel gegen ein Heer aus 60 % Höllengolems und je 20 % Imps und Hexern: Bogenschützen zählen 1,29-fach, Soldaten 0,94-fach, Reiter 0,77-fach. 4 Stärke Bogenschützen in Reserve senken den Zusatzverlust von 8 auf rund 5,43.
+- **Mischung der Dämonen** – Die Mischung gilt für den ganzen Druck eines Abschnitts aus Grunddruck, Portalen und Sturm. Mit jedem Schub wählt der Fürst je Abschnitt eine aktive Leitrolle. Etwa jedes zweite Mal folgt er seiner Neigung, sonst wählt er zufällig. Der aggressive Fürst neigt zu Höllengolems, der geduldige zu Hexern. Der listige neigt zu einer der passenden Gegenrollen zur stärksten Rolle des Spielers in seinem zwei Tage alten Lagebild. Die Leitrolle erhält 60 % mit gleichverteilter Streuung um 10 Prozentpunkte, die nächste aktive Rolle ein bis zwei Drittel des Rests. Die übrigen aktiven Rollen teilen den verbleibenden Anteil gleichmäßig.
 - **Eigene Arten.** Tempo in Wegtagen je Tag. Neue Trupps haben Stärke 12. Die 100 Stärkepunkte zu Beginn verteilen sich gleichmäßig auf neun Trupps, je drei Soldaten, Bogenschützen und Reiter. Trupps kosten keinen Unterhalt, der Verschleiß begrenzt ihre Zahl wie heute.
 
   | Art | Rolle | Tempo | Kosten | Herkunft | Plätze | Stufe |
@@ -102,10 +102,10 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
   | Art | Rolle | Besonderheit | Im Verteidigungseinsatz | Stufe |
   |---|---|---|---|---|
   | Imp | Schnelle | – | vorhanden | Kern |
-  | Brecher | Fußvolk | beschädigt Befestigungen leicht | vorhanden | Kern |
+  | Höllengolem | Fußvolk | beschädigt Befestigungen leicht | vorhanden | Kern |
   | Hexer | Fernkampf | trifft Flieger voll | vorhanden | Kern |
   | Flugdämon | Flieger | fliegt über Mauern auf Fernkämpfer und Katapulte | bis zur Figur als Imp | Ausbau |
-  | Belagerungsdämon | Belagerung | beschädigt Befestigungen stark aus der Ferne | bis zur Figur als Brecher | Ausbau |
+  | Belagerungsdämon | Belagerung | beschädigt Befestigungen stark aus der Ferne | bis zur Figur als Höllengolem | Ausbau |
   | Beschwörer | Unterstützung | ruft in jedem Kampf fortlaufend Dämonen herbei, auch im gewöhnlichen Tageskampf (Frage 3) | bis zur Figur als Hexer | Ausbau |
 
 - **Befestigungen** an jeder Linie, mit den Stufen 1 bis 3. Sie ersetzen `befestigung`, `befestigung_verfall_je_tag` und den Regler „Befestigen“.
@@ -118,7 +118,7 @@ Zahlen und Namen sind Startwerte. Teil 4d entsteht in zwei Stufen. Der **Kern** 
 
   - **Bau:** Stufe 1 kostet 10 Erz, Stufe 2 15 Erz und Stufe 3 20 Erz, jede Stufe braucht 2 Bautage. Gebaut werden darf an jeder gehaltenen Linie, auch an Linie 2 im Voraus und an Linien der Kirche, mit eigenem Erz. Die Plätze gehören den Trupps des Spielers, die Verteidigung der Mauer zählt für die ganze Linie. Die Kirche baut selbst nicht.
   - **Erz:** Alle Mauern zusammen müssen etwa so viel Erz binden können, wie eine Welt bringt. Sonst verliert die Hölle ihren Wert für die Front. Nach der zweiten Prüfung senkt schon eine Obergrenze von 50 je Abschnitt den Vorsprung der gemischten Strategie von 32 auf 21 %. Paket 4 prüft deshalb die Dauer und diesen Vorsprung zusammen.
-  - **Zustand** – Er läuft von 100 bis 0. Brecher und stärker noch Belagerungsdämonen senken ihn nach Druckanteil. In T57 kostet jeder Druckpunkt der Brecher 0,1 Zustand. Nach der Schlacht und den Erzaufpreisen für Trupps repariert die Welt in der Reihenfolge der Abschnitte, je Abschnitt von vorn nach hinten, je Ort erst Mauer, dann Geschützstellung, dann Turm. Je volle 5 fehlende Punkte kostet das 1 Erz, solange der Vorrat reicht. Der Spieler kann die Reparatur je Ort abschalten.
+  - **Zustand** – Er läuft von 100 bis 0. Höllengolems und stärker noch Belagerungsdämonen senken ihn nach Druckanteil. In T57 kostet jeder Druckpunkt der Höllengolems 0,1 Zustand. Nach der Schlacht und den Erzaufpreisen für Trupps repariert die Welt in der Reihenfolge der Abschnitte, je Abschnitt von vorn nach hinten, je Ort erst Mauer, dann Geschützstellung, dann Turm. Je volle 5 fehlende Punkte kostet das 1 Erz, solange der Vorrat reicht. Der Spieler kann die Reparatur je Ort abschalten.
   - **Zerstört:** Bei 0 ist die Befestigung zerstört. Ihre Verteidigung entfällt, und ihre Besatzung folgt der Haltung des Orts.
   - **Plätze** – Die Besatzung bleibt, je Trupp höchstens ein Platz. Freie Turmplätze gehen zuerst an Greifenreiter, dann an Fernkämpfer. Auf der Mauer haben Fernkämpfer weiter Vorrang. Katapulte beziehen freie Geschützstellungen. Der Spieler kann Plätze tauschen.
 - **Haltung je Ort:** Sie gilt für Trupps ohne Platz, im Kern also für Reiter und für Trupps, für die die Mauer voll ist.
@@ -164,7 +164,7 @@ Jedes Paket kommt erst in die Weltsimulation, dann ins Spiel. Die Werte, auch de
 - **Bot:** Er spielt die Front in drei Varianten:
   - **Wie heute** ist der Maßstab. Er baut ausgewogen, schickt neue Trupps dorthin, wo die Prognose am knappsten ist, baut dort die Mauer aus und lässt alle Trupps im Feld. Mit ihm verschiebt ein Paket die Dauer der ersten Welt um höchstens einen Spieltag, sonst nennen die Ergebnisse den Grund. Jedes Paket nennt dazu die Siegquote des starken Profils auf Stufe 0 und 8. Sie soll nicht steigen.
   - **Faul** legt am ersten Tag alles fest: ausgewogene Produktion mit dem Sammelpunkt im eigenen Abschnitt, alle Trupps im Feld, Mauerausbau und Offiziere an der aktiven eigenen Linie. Diese Aufträge laufen ohne spätere taktische Entscheidung weiter.
-  - **Kontert** berücksichtigt beim Verteilen auch gewinnbare Siedlungen. Er baut gegen die sichtbare Leitrolle, verlegt bei sichtbarer Sturmgefahr nach geschätzter Haltedauer und stellt bei Gefahr und vor Hölleneinsätzen eine Reserve. Mauern baut er auch an Linie 2. Gegen Belagerungsdämonen bevorzugt er Katapulte. Gegen Brecher bevorzugt er bei aktivem Paket 17 Magier, ersatzweise Bogenschützen. Ist Paket 17 inaktiv, gilt die Katapultwahl aus T91.
+  - **Kontert** berücksichtigt beim Verteilen auch gewinnbare Siedlungen. Er baut gegen die sichtbare Leitrolle, verlegt bei sichtbarer Sturmgefahr nach geschätzter Haltedauer und stellt bei Gefahr und vor Hölleneinsätzen eine Reserve. Mauern baut er auch an Linie 2. Gegen Belagerungsdämonen bevorzugt er Katapulte. Gegen Höllengolems bevorzugt er bei aktivem Paket 17 Magier, ersatzweise Bogenschützen. Ist Paket 17 inaktiv, gilt die Katapultwahl aus T91.
 - Im Ausbau klären „wie heute“ und „kontert“ mit Greifenreitern auf. „Kontert“ nutzt die Vorwarnung zum Verlegen.
 - Für die Ursache „Konter“ vergleicht das Modell dieselbe Aufstellung am selben Tag mit neutralen Rollenfaktoren. Grundstärken und Platzboni bleiben gleich.
 - **Frontziele** ab Paket 5 in Schritt 1b und in `sim/lauf.gd`, denn erst dann wirken Konter, Verlegen, Mauer und Reserve zusammen:
@@ -180,7 +180,7 @@ Aus diesen Paketen entstehen die Tickets. Nach jedem Paket lässt sich das Spiel
 
 Zahlenmodell:
 1. Karte aus Orten und Wegen mit Reisezeit. Die bisherige Art zieht über die Wege, neue Trupps beginnen in der Basis, der Bot verlegt Trupps. [T54](../tickets/T54.md) zeigt Ankunftstage in den bisherigen Abschnittsfeldern. Die Kartenansicht folgt in T63.
-2. Arten und Konter: Soldaten, Bogenschützen und Reiter gegen Brecher, Imps und Hexer. Rechenregel, Mischung des Fürsten, Startaufstellung, Flüchtlinge als Trupp Soldaten, Sicht und die Ursache „Konter“.
+2. Arten und Konter: Soldaten, Bogenschützen und Reiter gegen Höllengolems, Imps und Hexer. Rechenregel, Mischung des Fürsten, Startaufstellung, Flüchtlinge als Trupp Soldaten, Sicht und die Ursache „Konter“.
 3. Die drei Varianten des Bots mit der Sicht des Spielers für die Frontbefehle.
 4. Mauer mit Stufe, Zustand, Plätzen, Reparatur und Kosten in Erz. Geprüft werden die Dauer und der Vorsprung der gemischten Strategie zusammen.
 5. Haltung mit der Reserve am Durchbruch, dazu die neuen Zielwerte und der Messpunkt.
@@ -296,7 +296,7 @@ Nicht übernommen:
 - Härtere Faktoren (2,0 und 0,5): Der Inhaber hat weiche Konter gewählt. Zuerst wird mit Karte gemessen.
 - Ein Konterverhältnis je Ort: Dort senkten weitere unterlegene Trupps die Verteidigung. Deshalb zählt jeder Trupp mit seinem eigenen Faktor.
 - Ein erster Versuch ohne Karte: Er misst nur neue Trupps, nicht das Verlegen der vorhandenen.
-- Der Beschwörer im Kern: Die Haltung hat schon mit Brechern und Hexern einen Zweck.
+- Der Beschwörer im Kern: Die Haltung hat schon mit Höllengolems und Hexern einen Zweck.
 - Die Reserve senkt die Chance eines Durchbruchs: Der Inhaber hat gewählt, dass sie am offenen Durchbruch kämpft.
 - Gesinnung gegen Erz oder Bitten: Der Inhaber hat Schutz und Gerettete gewählt und die Regel dafür geschärft (oben unter „Grundlage“).
 - Alte Spielstände umwandeln: bleibt ein Vorschlag (Spielkonzept, Abschnitt 9). Bisher lehnt das Spiel ältere Versionen ab.

@@ -3532,7 +3532,7 @@ func _teste_fehler_der_gegnerfigur() -> void:
 	var brecher := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position + held.blick * 2.2, true)
 	var zweiter := probe.gegner_erzeugen(Gegner.Art.BRECHER, held.position - held.blick * 6.0, true)
 	OS.remove_logger(brecher_fehler)
-	pruefe(brecher_fehler.zahl("Figur des Brechers nicht ladbar: " + werte.brecher_figur) == 1,
+	pruefe(brecher_fehler.zahl("Figur des Höllengolems nicht ladbar: " + werte.brecher_figur) == 1,
 			"Fehlt die Figur des Brechers, nennt genau eine Meldung den Pfad")
 	pruefe(brecher.figur == null and zweiter.figur == null, "Mit falschem Pfad zur Figur besteht jeder Brecher aus Grundformen")
 	# Der erste Treffer kommt vom nahen Brecher. Der Imp entsteht erst danach,

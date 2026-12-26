@@ -135,13 +135,16 @@ func aktualisiere() -> void:
 	var legende := VBoxContainer.new()
 	legende.name = "Konterlegende"
 	legende.position = Vector2(6, 60)
+	legende.add_theme_constant_override("separation", 4)
 	add_child(legende)
 	for rolle in SimWerte.KERNROLLEN:
 		var art: String = _welt.front.gegenarten[rolle][0]
+		var daemon: String = StrategieTeil.DAEMONEN_NAMEN[rolle]
 		var reihe: HBoxContainer = _reihe(legende)
 		reihe.alignment = BoxContainer.ALIGNMENT_BEGIN
-		_marke(reihe, art, "%s kontern %s" % [StrategieTeil.ARTEN_NAMEN[art],
-				StrategieTeil.DAEMONEN_NAMEN[rolle]], 13)
+		# Ein langer Name steht in der zweiten Zeile, sonst ragt die Legende in den Aufmarsch.
+		_marke(reihe, art, "%s kontern%s%s" % [StrategieTeil.ARTEN_NAMEN[art], "\n" if daemon.length() > 8 else " ", daemon], 13)
+		(reihe.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 
 func vorschau(route: Array[String], flug: Array[String] = []) -> void:

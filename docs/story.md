@@ -108,7 +108,9 @@ Der Protagonist wird auf noch ungeklärte Weise an ihn gebunden.
 
 *Entschieden am selben Tag:* Die Kunde kommt aus dem Ruf, der Rivale verrät den Angriff an den Fürsten, und der Held gibt sich die Schuld. Die Dämonen wollen den Thron aber nicht an sich bringen. Sie merken, wie stark er ist, und wollen ihn zerstören.
 
-*Entschieden am 26. Dezember 2026:* Im Thron steckt ein Artefakt, das Götterlicht und dämonische Energie einfangen und in Einklang bringen kann (Abschnitt 10). *Vorschlag:* Einklang gehört zu keiner Seite und reicht deshalb in beide Welten. So erklärt das Artefakt, warum der Thron in der Menschenwelt steht und in die Hölle führt.
+*Entschieden am 26. Dezember 2026:* Der Thron ist ein uraltes Artefakt, das die Dämonen korrumpiert haben. Gebaut haben sie ihn nicht.
+
+*Entschieden am selben Tag:* Im Thron steckt ein Artefakt, das Götterlicht und dämonische Energie einfangen und in Einklang bringen kann (Abschnitt 10). *Vorschlag:* Einklang gehört zu keiner Seite und reicht deshalb in beide Welten. So erklärt das Artefakt, warum der Thron in der Menschenwelt steht und in die Hölle führt.
 
 ### Funktion
 
@@ -234,6 +236,8 @@ Langfristig könnte er lernen, diese Rivalitäten selbst auszunutzen.
 
 *Entschieden am selben Tag:* Die Hölle ist weltenübergreifend, aber riesig groß. *Vorschlag:* Unter jeder Welt des Fürsten liegt ein eigenes Gebiet der Hölle. Nach unten laufen die Gebiete zusammen wie in einem Trichter, und ganz unten wartet der Fürst, in allen Welten derselbe. In jeder neuen Welt steigt der Held in ein neues Gebiet hinab. Die Größe erklärt, warum er dort nie auf seine alten Wege trifft, und stützt, dass ihn die Dämonen dort nicht kennen. Ein Siegel bindet die Macht des Fürsten an eine Welt. Fällt die Welt, gehört sie wieder ihm, deshalb zählen ihre Siegel in der nächsten nicht ([Plan für Teil 4c](plan-teil-4c.md)).
 
+*Entschieden am 26. Dezember 2026:* Die Hölle ist keine eigene Dimension. Ihre Tiefen sind Welten, die die Dämonen erobert haben. Auch eine Welt, die der Held verliert, wird ein Stück Hölle, und er kann später durch sie kommen. *Vorschlag:* Oben liegen die zuletzt gefallenen Welten, darunter immer ältere, ganz unten die des Fürsten.
+
 *Entschieden am selben Tag:* Die Schwelle des Hochmuts gilt für das Leben, das dem Fürsten nach den Siegeln bleibt, und der Wechsel ist deutlich zu sehen und zu hören. Jede Welt beginnt in einem neuen Gebiet bei Stockwerk 1, und ein zerstörtes Siegel zählt nur in seiner Welt. Über die Welten zählen nur Rekorde, die Account-Stufe und die Stufe, die der Held für den Fürsten erreicht hat ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 5).
 
 *Entschieden am 26. Dezember 2026:* In jeder Welt führt ein anderer Feldherr den Krieg für den Fürsten. Deshalb kämpft der Gegner an der Front in jeder Welt anders, obwohl der Fürst überall derselbe ist. Der Held trifft ihn erst deutlich später in seiner Festung in der Hölle, vielleicht in einer Erweiterung. Sein Tod rettet keine Welt, entlastet die Front aber, bis ein neuer Feldherr angekommen ist und einen eigenen Plan hat ([Spielkonzept](spielkonzept.md), Abschnitt 5).
@@ -308,6 +312,7 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
    *Ergänzt am 7. Dezember 2026:* Ausnahme ist die Befreiung in der Hölle: Der Held kann gefallene Soldaten und sehr selten einen Hellbound der Nachhut aus den Ketten befreien ([Spielkonzept](spielkonzept.md), Abschnitt 4). Wie Befreite zurückkehren, ist offen. *Geändert am 11. Dezember 2026:* In Ketten liegen gefangene Menschen, die die Dämonen aussaugen, und Hellbound, die in der Hölle gefallen sind. Die Menschen kehren lebend zurück, die Hellbound als Geister. Die Nachhut bleibt tot ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 10). *Geändert am 19. Dezember 2026:* Auch die Seelen der Nachhut liegen in Ketten, ihre benannten Helden sind die Legenden ([Spielkonzept](spielkonzept.md), Abschnitt 4). Tot bleiben sie trotzdem: Ins Leben kehrt nur der Held zurück, die anderen kämpfen befreit als Geister. *Entschieden am selben Tag:* Die benannten Geister heißen Kameraden.
 6. **Die Dämonen sind mächtig, aber nicht allwissend.** Arroganz und Rivalitäten schaffen Chancen.
 7. **Keine Seite sollte zu simpel sein.** Die Kirche ist nicht nur böse; die Hellbound haben nicht automatisch recht; dämonische Hilfe ist nie kostenlos.
+8. **Keine abgenutzten Motive.** Vor allem Glocken bedeuten in der Geschichte nichts. Kirchtürme haben welche, wie in der echten Welt *(entschieden am 26. Dezember 2026)*.
 
 ## 14. Möglicher langfristiger Charakterbogen
 
@@ -356,7 +361,7 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
   *Vorschlag vom selben Tag:* Der Thron tötet jeden Menschen, der ihn besteigt. Der sterbende Held ist der erste, den er annimmt (Abschnitt 5).
   *Teilweise geklärt am selben Tag:* Der Rivale des Fürsten hat ihn gerufen, und der Thron tötet jeden anderen Menschen (Abschnitt 5). Warum der Rivale gerade ihn wählt, ist offen.
 - Wem gehörte der Thron ursprünglich?
-  *Teilweise geklärt am 19. Dezember 2026:* Ein anderer Dämonenfürst hat ihn dort hingestellt, ein Feind des Fürsten (Abschnitt 5).
+  *Teilweise geklärt am 19. Dezember 2026:* Ein anderer Dämonenfürst hat ihn dort hingestellt, ein Feind des Fürsten (Abschnitt 5). *Ergänzt am 26. Dezember 2026:* Der Thron ist uralt und wurde von den Dämonen korrumpiert. Wer ihn schuf, bleibt offen.
 - Ist dessen ursprünglicher Besitzer tot, gefangen oder weiterhin aktiv?
   *Teilweise geklärt am 19. Dezember 2026:* Wer den Thron dort hingestellt hat, ist aktiv. Er spricht durch den Thron und will seinen Platz zurück (Abschnitte 5 und 9).
 - Warum konnten die Hellbound ein derart wichtiges Artefakt überhaupt stehlen?

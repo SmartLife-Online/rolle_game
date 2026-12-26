@@ -20,6 +20,7 @@ extends CharacterBody3D
 
 signal besiegt(gegner: Gegner)
 
+## BRECHER heißt im Spiel Höllengolem, der Name im Code ist der alte.
 enum Art { IMP, BRECHER, HEXER, GLUTWAECHTER }
 enum Zustand { ERSCHEINEN, JAGEN, ANKUENDIGEN, ANGRIFF, ZAUBERN, HIEB, ERHOLEN, TAUMELN, TOT }
 enum HexerLaufmodus { RUHEN, FLUCHT, ANNAEHERUNG, PLATZSUCHE }
@@ -196,7 +197,7 @@ func _init(gegner_art: Art, kampf_werte: KampfWerte, kampf_probe: KampfProbe, se
 		_hieb_abklingzeit = werte.imp_hieb_abklingzeit
 	elif art == Art.BRECHER or art == Art.GLUTWAECHTER:
 		var elite: bool = art == Art.GLUTWAECHTER
-		name = "Glutwächter" if elite else "Brecher"
+		name = "Glutwächter" if elite else "Höllengolem"
 		max_leben = werte.glutwaechter_leben if elite else werte.brecher_leben
 		radius = werte.brecher_radius
 		_tempo = werte.brecher_tempo
@@ -337,8 +338,8 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 	var brecher: Figur = Figur.laden(pfad, groesse, rollen,
 			clips, tempo, sammlungen,
 			kampf_werte.gegner_ueberblenden, blenden, kampf_werte.brecher_rollen_weiterspielen,
-			true, "des Glutwächters" if elite else "des Brechers",
-			"Jeder Glutwächter bleibt aus Grundformen." if elite else "Jeder Brecher bleibt aus Grundformen.",
+			true, "des Glutwächters" if elite else "des Höllengolems",
+			"Jeder Glutwächter bleibt aus Grundformen." if elite else "Jeder Höllengolem bleibt aus Grundformen.",
 			"glutwaechter" if elite else "brecher")
 	if brecher != null and elite:
 		var exemplar: Figur.Exemplar = brecher.erzeuge()
@@ -352,7 +353,7 @@ static func lade_figur(gegner_art: Art, kampf_werte: KampfWerte) -> Figur:
 			return null
 		var exemplar: Figur.Exemplar = brecher.erzeuge()
 		if not BrecherAnimation.skelett_passt(exemplar.skelett):
-			push_error("Skelett in %s passt nicht zu den Übergängen des Brechers. Jeder Brecher bleibt aus Grundformen." % pfad)
+			push_error("Skelett in %s passt nicht zu den Übergängen des Höllengolems. Jeder Höllengolem bleibt aus Grundformen." % pfad)
 			exemplar.knoten.free()
 			return null
 		var panzer := exemplar.skelett.get_node_or_null("Basaltpanzer") as MeshInstance3D
