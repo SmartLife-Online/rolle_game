@@ -201,7 +201,7 @@ var trupps: Array[Trupp] = []
 var offiziere: Array[Offizier] = []
 
 
-## Ein einziger gefallener Hellbound. Ohne Ort liegt Alvar in Ketten.
+## Ein einziger gefallener Kamerad aus den Hellbound. Ohne Ort liegt Alvar in Ketten.
 class Legende extends Reisender:
 	var name: String = SimWerte.LEGENDE
 	var schutztage: int = 0

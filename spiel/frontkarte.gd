@@ -15,7 +15,7 @@ const VORFELD: Vector2 = Vector2(240, 94)
 const THRON_MARKEN: int = 3
 const SIEDLUNG: Vector2 = Vector2(160, 96)
 const GOLD: Color = Color("ffc47a")
-## Farbe der Grundform eines Offiziers oder einer Legende, eines Geists der Hellbound.
+## Farbe der Grundform eines Offiziers oder einer Legende, eines Geists der Vorhut.
 const GEIST: Color = Color("c9d6ff")
 
 var bilder: Dictionary[String, Texture2D] = {}

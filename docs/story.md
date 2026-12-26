@@ -10,17 +10,17 @@
 
 Die Menschheit befindet sich in einem nahezu aussichtslosen Krieg gegen die Hölle. Dämonische Armeen haben große Teile der Welt überrannt, aber die Menschheit ist noch nicht vollständig besiegt. Es gibt weiterhin menschliche Gebiete und schwer umkämpfte Verteidigungslinien. Die Front verschiebt sich zunehmend zugunsten der Dämonen.
 
-Eine mächtige Kirche ist zu einer der wichtigsten gesellschaftlichen und politischen Kräfte geworden. Gleichzeitig entsteht eine radikalere Antwort auf den Krieg: die **Hellbound**.
+Eine mächtige Kirche ist zu einer der wichtigsten gesellschaftlichen und politischen Kräfte geworden. Eine radikalere Antwort auf den Krieg gibt ein kleiner Orden, der selbst in die Hölle geht: die **Vorhut** mit ihrer Elite, den **Hellbound**.
 
 Die Dämonen nehmen Menschen gefangen und halten sie in der Hölle in Ketten, um sie auszusaugen. Die Gefangenen altern und sterben dabei nicht. Mit ihrer Lebensenergie öffnen die Dämonen ihre Portale in die Menschenwelt und halten sie offen ([Spielkonzept](spielkonzept.md), Abschnitte 4 und 5).
 
-## 2. Die Hellbound
+## 2. Die Vorhut und die Hellbound
 
-Die Hellbound sind ein Orden und die Eliteeinheit der Menschen, einige hundert Soldaten. Für kurze Einsätze drangen sie selbst in die Hölle ein. Magier öffneten ihnen ein Portal und hielten es eine Zeit lang offen. Bis dahin mussten sie ihre Mission abschließen und zurück sein. Wo es sich öffnete, ließ sich nur grob bestimmen. Viele kamen nicht zurück, weil die Einsätze so gefährlich und schwer waren.
+Die **Vorhut** ist der Orden, der in die Hölle geht, einige hundert Soldaten. Für kurze Einsätze drang sie selbst dort ein. Magier öffneten ihr ein Portal und hielten es eine Zeit lang offen. Bis dahin musste sie ihre Mission abschließen und zurück sein. Wo es sich öffnete, ließ sich nur grob bestimmen. Viele kamen nicht zurück, weil die Einsätze so gefährlich und schwer waren.
 
-Innerhalb des Ordens gibt es noch einmal eine Eliteeinheit, die **Tiefgänger**. Zu ihr gehören der Held und seine drei Kameraden. Offiziere und Unteroffiziere sind die Besten der Hellbound, sie steigen als gute Kämpfer und Führer auf.
+Die **Hellbound** sind die Eliteeinheit der Vorhut (entschieden am 26. Dezember 2026). Der Held führt sie an, weil er der Klügste, Stärkste und Mutigste von ihnen ist. Auch seine drei Kameraden gehören zu ihnen. Offiziere und Unteroffiziere sind die Besten der Vorhut, sie steigen als gute Kämpfer und Führer auf.
 
-Ihre Aufgaben:
+Aufgaben der Vorhut:
 - dämonische Infrastruktur hinter den Frontlinien zerstören
 - Nachschub und Verstärkungen stören
 - mächtige Dämonen ausschalten
@@ -29,11 +29,11 @@ Ihre Aufgaben:
 
 > **Grundidee: Die Waffen der Hölle gegen die Hölle selbst richten.**
 
-**Herkunft:** Die Kirche schuf den Orden und verstieß ihn, als er die Kräfte der Hölle zu nutzen begann. Erst dann nannte sie ihn Hellbound, als Schimpfnamen, den der Orden trotzig übernommen hat. Das erklärt Ränge und Drill wie in einem Heer, und die Kirche trägt eine Schuld, die sie verschweigt. Sie braucht die Hellbound weiter und verachtet sie zugleich, wie später den Helden (Abschnitt 10).
+**Herkunft:** Die Kirche schuf die Vorhut und verstieß sie, als sie die Kräfte der Hölle zu nutzen begann. Das erklärt Ränge und Drill wie in einem Heer, und die Kirche trägt eine Schuld, die sie verschweigt. Sie braucht die Vorhut weiter und verachtet sie zugleich, wie später den Helden (Abschnitt 10). Hellbound war zuerst ein Schimpfname der Kirche. *Vorschlag:* Er traf von Anfang an die Elite, weil sie am tiefsten hinabging, und sie hat ihn trotzig übernommen.
 
 ## 3. Der Protagonist
 
-Der Protagonist beginnt als **einer von mehreren Hellbound** und entwickelt sich langfristig zum Antihelden.
+Der Protagonist beginnt als **Anführer der Hellbound** und entwickelt sich langfristig zum Antihelden.
 
 - Er kämpft für das Überleben der Menschheit.
 - Er nutzt zunehmend Kräfte des Feindes.
@@ -48,11 +48,11 @@ Sein zentraler Antrieb:
 
 ## 4. Der Prolog
 
-Die Menschheit steht am Ende, deshalb wagen die Hellbound einen großen Angriff in der Hölle. Sein Ziel ist der Thron. Sie wissen nicht, was er ist oder bewirkt, nur dass dort ein mächtiges Artefakt liegt, das den Krieg wenden kann. Die Kunde davon kommt aus dem Ruf, den der Held schon vor dem Angriff hört.
+Die Menschheit steht am Ende, deshalb wagt die Vorhut einen großen Angriff in der Hölle. Sein Ziel ist der Thron. Sie weiß nicht, was er ist oder bewirkt, nur dass dort ein mächtiges Artefakt liegt, das den Krieg wenden kann. Die Kunde davon kommt aus dem Ruf, den der Held schon vor dem Angriff hört.
 
-Der Rivale verrät den Angriff an den Fürsten, denn er braucht den Helden allein am Thron (Abschnitt 5). Die Hellbound geraten in eine Falle. Das Portal der Magier schließt sich, bevor sie zurück sind. Der Held und seine drei Kameraden kämpfen vor dem Thron bis zuletzt, und alle außer ihm fallen. Damals war jeder, der in der Hölle starb, wirklich tot.
+Der Rivale verrät den Angriff an den Fürsten, denn er braucht den Helden allein am Thron (Abschnitt 5). Die Vorhut gerät in eine Falle. Das Portal der Magier schließt sich, bevor sie zurück ist. Der Held und seine drei Kameraden kämpfen vor dem Thron bis zuletzt, und alle außer ihm fallen. Damals war jeder, der in der Hölle starb, wirklich tot.
 
-Im letzten Augenblick besteigt der Held den Thron. Er tötet jeden Menschen, der ihn besteigt, nur den Helden nimmt er an. Die Bindung reißt den Thron mit ihm aus der Hölle in die Basis der Hellbound. Seitdem gilt für jeden Tod in der Hölle:
+Im letzten Augenblick besteigt der Held den Thron. Er tötet jeden Menschen, der ihn besteigt, nur den Helden nimmt er an. Die Bindung reißt den Thron mit ihm aus der Hölle in die Basis der Vorhut. Seitdem gilt für jeden Tod in der Hölle:
 
 > **Er kehrt zurück.**
 
@@ -68,7 +68,7 @@ Der **Thron** ist ein uraltes Artefakt, das die Dämonen korrumpiert haben. Geba
 
 *Vorschlag:* Einklang gehört zu keiner Seite und reicht deshalb in beide Welten. So erklärt das Artefakt, warum der Thron in der Menschenwelt steht und in die Hölle führt.
 
-Hingestellt hat ihn dort der **Rivale**, ein gestürzter Dämonenfürst (Abschnitt 9). Um sich zu rächen, zieht er mit dem Thron den Helden an. Der Held weiß lange nicht, wer zu ihm spricht und was er tun soll. Er hält die Stimme für den Thron selbst.
+Hingestellt hat ihn dort der **Rivale**, ein gestürzter Dämonenfürst (Abschnitt 9). Um sich zu rächen, zieht er mit dem Thron den Helden an. Gewählt hat er ihn, weil er seine Stärke gesehen hat: Der Held ist der Anführer der Hellbound. Mehr erklärt das Spiel dazu nicht (entschieden am 26. Dezember 2026). Der Held weiß lange nicht, wer zu ihm spricht und was er tun soll. Er hält die Stimme für den Thron selbst.
 
 ### Funktion
 
@@ -104,22 +104,31 @@ Am Anfang behält er nur 1 % eines Kerns, am Ende seines Wegs durch die Welten 1
 
 Die Macht des Helden ist unbegrenzt, aber extrem schwer zu erreichen. Erweiterungen sollen die Story später fortführen und ihn noch mächtiger machen ([Spielkonzept](spielkonzept.md), Abschnitt 7).
 
-Mögliche Konsequenzen wachsender Macht:
+### Licht und Dämonenfeuer im Gleichgewicht
+
+Entschieden am 26. Dezember 2026, im Spiel fehlt es noch ([Spielkonzept](spielkonzept.md), Abschnitt 6).
+
+Hat der Held zu viel von einer Kraft im Vergleich zur anderen, beeinflusst sie ihn. Dämonenfeuer sammelt er von selbst. Wird es zu viel, gerät er in einen **Rausch**: Das Feuer bricht aus ihm heraus und trifft jeden in seiner Nähe. So tötet er, ohne es zu wollen, auch Gefangene.
+
+Dagegen hilft Götterlicht (Abschnitt 10). Es steckt in **Lichtkernen** und Artefakten, die in der Hölle bei Gefallenen liegen. Das sind Kämpfer der eroberten Welt, durch die er gerade kommt, also fremde Völker. Der Held bringt sie als Beute heim. Am Thron werden Licht und Dämonenfeuer zu Einklang, denn das Artefakt darin kann beides verbinden (Abschnitt 5). Einklang hebt die schlechten Wirkungen beider Kräfte auf.
+
+*Idee für später:* Der Held lernt, Dämonenfeuer selbst in Götterlicht umzuwandeln.
+
+Weitere mögliche Konsequenzen wachsender Macht:
 - körperliche Veränderungen
 - stärkere Verbindung zur Hölle
 - dämonische Stimmen
 - Misstrauen der Menschen
 - religiöse Ächtung
 - Interesse mächtiger Dämonen
-- Manipulation oder Kontrollverlust
 
 ## 7. Hellbound und The Revenant
 
-**Hellbound** ist der Name des Ordens. Er meint „diejenigen, die in die Hölle gehen“ und „an die Hölle Gebundene“. Ganz trifft er nur auf den Helden zu.
+**Hellbound** ist der Name der Elite der Vorhut. Er meint „diejenigen, die in die Hölle gehen“ und „an die Hölle Gebundene“. Ganz trifft er nur auf den Helden zu.
 
 **The Revenant** ist der Titel, den die Dämonen dem Protagonisten erst im Verlauf der Geschichte geben.
 
-1. Anfangs ist er nur ein weiterer Hellbound.
+1. Anfangs ist er für sie nur ein weiterer Mensch.
 2. Nach ersten Erfolgen wird er zum Ärgernis.
 3. Er wird mehrfach getötet.
 4. Trotzdem taucht er immer wieder auf.
@@ -194,7 +203,7 @@ Selten findet der Held Spuren einer anderen Macht, etwa zugemauerte Kammern mit 
 
 Die Kirche ist keine rein böse Organisation. Sie gibt Hoffnung, organisiert Widerstand und kontrolliert Gebiete, Armeen und Versorgung. Ihre Anführer heißen die **Hirten**. Sie besitzen politische Macht, die sie nicht verlieren möchten. Die einfachen Priester glauben ehrlich an die Götter.
 
-Die Hellbound stellen ihre Lehre infrage:
+Die Vorhut stellt ihre Lehre infrage:
 
 > Wenn dämonische Macht grundsätzlich verdorben ist – warum rettet ihre Verwendung menschliche Leben?
 
@@ -202,7 +211,7 @@ Weil Dämonenfeuer im Grunde dieselbe Kraft ist wie das **Götterlicht** der Pri
 
 Die Magierschule liegt trotzdem in einem Abschnitt der Kirche. Sie duldet sie, weil sie im Krieg jeden braucht und nur Magier Portale in die Hölle öffnen können. *Vorschlag:* Die Magier verschweigen, was sie wissen.
 
-Der Protagonist verschärft das Problem: Er nutzt Dämonenfeuer, kehrt vom Tod zurück und wird immer mächtiger. Für manche wird er zum Retter, für andere zum Ketzer, Monster oder Vorboten einer Katastrophe.
+Der Protagonist verschärft das Problem: Er nutzt Dämonenfeuer, kehrt vom Tod zurück und wird immer mächtiger. Dass er nicht tot bleibt, spricht sich als Gerücht herum: Befreite haben ihn unten ums Überleben kämpfen sehen, manche auch, wie er aussichtslos kämpft oder stirbt und ihnen dabei noch zur Flucht hilft (entschieden am 26. Dezember 2026). Für manche wird er zum Retter, für andere zum Ketzer, Monster oder Vorboten einer Katastrophe.
 
 Wenn Soldaten und Zivilisten mehr Vertrauen in The Revenant setzen als in die Kirche, entsteht eine politische Bedrohung. Gleichzeitig kann die Kirche ihn nicht einfach beseitigen, weil seine Einsätze den Krieg beeinflussen.
 
@@ -212,7 +221,7 @@ Mögliche indirekte Mittel:
 - politische Isolation
 - Ressourcenentzug
 - Kontrolle der öffentlichen Erzählung
-- Intrigen innerhalb der Hellbound
+- Intrigen innerhalb der Vorhut
 - Darstellung seiner Macht als Gefahr für die Seele der Menschheit
 
 > **Die Kirche braucht den Mann, dessen Existenz ihre eigene Ordnung bedroht.**
@@ -249,14 +258,14 @@ Keine Sichtweise sollte völlig absurd sein. Die Angst ist teilweise berechtigt:
 2. **Macht muss Konsequenzen haben.**
 3. **Hoffnung existiert, ist aber teuer.** Grimdark, aber nicht bedeutungslos.
 4. **The Revenant muss sich seinen Mythos verdienen.**
-5. **Tod muss trotz Wiederbelebung Bedeutung behalten.** Ins Leben kehrt nur der Held zurück. Gefallene Hellbound kämpfen befreit als Geister. Gefangene Menschen sind nicht gestorben und kehren deshalb lebend heim.
+5. **Tod muss trotz Wiederbelebung Bedeutung behalten.** Ins Leben kehrt nur der Held zurück. Gefallene der Vorhut kämpfen befreit als Geister. Gefangene Menschen sind nicht gestorben und kehren deshalb lebend heim.
 6. **Die Dämonen sind mächtig, aber nicht allwissend.** Arroganz und Rivalitäten schaffen Chancen.
-7. **Keine Seite sollte zu simpel sein.** Die Kirche ist nicht nur böse, die Hellbound haben nicht automatisch recht, und dämonische Hilfe ist nie kostenlos.
+7. **Keine Seite sollte zu simpel sein.** Die Kirche ist nicht nur böse, die Vorhut hat nicht automatisch recht, und dämonische Hilfe ist nie kostenlos.
 8. **Keine abgenutzten Motive.** Vor allem Glocken bedeuten in der Geschichte nichts. Kirchtürme haben welche, wie in der echten Welt.
 
 ## 14. Möglicher langfristiger Charakterbogen
 
-**Phase I – Soldat:** ein Hellbound unter vielen.
+**Phase I – Soldat:** Anführer der Hellbound, für die Dämonen ein Mensch von vielen.
 
 **Phase II – Überlebender:** Seine Einheit stirbt, er kehrt als Einziger zurück.
 
@@ -281,7 +290,7 @@ Version 1 erzählt die Phasen I bis V. Wer durch den Thron spricht, zeigt schon 
 - Menschlichkeit ↔ dämonische Macht
 - Kirche unterstützen ↔ Kirche herausfordern
 - dämonische Angebote ablehnen ↔ taktisch nutzen ↔ sich darauf einlassen
-- Hellbound als Werkzeug der Menschheit ↔ unabhängige Macht
+- Vorhut als Werkzeug der Menschheit ↔ unabhängige Macht
 - eigenes Überleben ↔ Opfer für andere
 - Dämonenfürsten gegeneinander ausspielen ↔ Bündnisse eingehen
 
@@ -290,16 +299,14 @@ Diese Achsen müssen nicht als sichtbare Moralpunkte umgesetzt werden. Konsequen
 ## 16. Offene Kernfragen
 
 - Reist der Held körperlich oder geistig in die Hölle, oder als Mischform?
-- Warum wählt der Rivale gerade ihn, und warum nimmt der Thron ihn an?
 - Wer schuf den Thron?
-- Wie stark verändert Dämonenfeuer Körper und Persönlichkeit?
-- Kann der Held tatsächlich korrumpiert werden?
+- Verändert Dämonenfeuer auch den Körper des Helden?
+- Was bewirkt zu viel Götterlicht?
 - Wie unterscheiden sich die Dämonenfürsten?
 - Welche militärische und politische Rolle besitzt die Kirche gegenüber weltlichen Mächten?
-- Wie öffentlich sind die Hellbound?
-- Wann erfährt die Menschheit von seiner Wiederbelebung?
+- Wie öffentlich sind Vorhut und Hellbound?
 - Welche weiteren Enden und langfristigen Storypfade ermöglichen Spielerentscheidungen? Fest steht nur der Sieg über den Fürsten (Abschnitt 9).
 
 ## 17. Kurz-Pitch
 
-> Die Menschheit verliert einen Krieg gegen die Hölle. Während eine mächtige Kirche die letzten Verteidigungslinien zusammenhält, wagt ein geächteter Orden namens **Hellbound** das Undenkbare: Er greift die Hölle selbst an und gerät in eine Falle. Alle fallen, bis auf einen. Im letzten Augenblick besteigt er einen uralten Thron, der jeden anderen Menschen tötet, und erwacht an ihn gebunden. Seitdem kehrt er nach jedem Tod in der Hölle zurück, und mit jedem Abstieg wird er stärker. Für die Menschheit wird er zugleich Retter und Ketzer. Für die Hölle ist er zuerst nur ein Mensch von vielen. Doch irgendwann geben die Dämonen dem Menschen, der nicht tot bleibt, einen Namen: **The Revenant**.
+> Die Menschheit verliert einen Krieg gegen die Hölle. Während eine mächtige Kirche die letzten Verteidigungslinien zusammenhält, wagt ein geächteter Orden das Undenkbare: Die Vorhut und ihre Elite, die **Hellbound**, greifen die Hölle selbst an und geraten in eine Falle. Alle fallen, bis auf den Anführer der Hellbound. Im letzten Augenblick besteigt er einen uralten Thron, der jeden anderen Menschen tötet, und erwacht an ihn gebunden. Seitdem kehrt er nach jedem Tod in der Hölle zurück, und mit jedem Abstieg wird er stärker. Für die Menschheit wird er zugleich Retter und Ketzer. Für die Hölle ist er zuerst nur ein Mensch von vielen. Doch irgendwann geben die Dämonen dem Menschen, der nicht tot bleibt, einen Namen: **The Revenant**.

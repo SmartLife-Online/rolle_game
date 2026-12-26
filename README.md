@@ -5,6 +5,7 @@ Ein Spiel am Beginn der Umsetzung: Ein Soldat, an einen gestohlenen dämonischen
 - [Spielkonzept](docs/spielkonzept.md): aktueller Stand von Spielaufbau, Mechaniken und Technik
 - [Umsetzungsplan](docs/umsetzungsplan.md): Reihenfolge, Abnahmekriterien und Startwerte für die ersten Schritte
 - [Story](docs/story.md): Prämisse, Figuren, Fraktionen und offene Story-Fragen
+- [Storyvideo](docs/storyvideo.md): Sprechertext, Bildliste und Schnitt der erzählten Fassung
 - [Review-Prompt](docs/review-prompt.md): Prompt, mit dem andere LLMs das Konzept analysieren
 - [Ergebnisse des Zahlenmodells](docs/ergebnisse-zahlenmodell.md) und [Notizen zur Kampf-Probe](docs/notizen-kampf-probe.md)
 - [Notizen zum technischen Test](docs/technischer-test.md): Schritt 2, geladene Pakete, Animationen und Skelette

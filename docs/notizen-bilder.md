@@ -181,3 +181,12 @@ Der Inhaber bevorzugt Variante B deutlich.
 ## 21. Dezember 2026, Bogenschütze am Durchbruch
 
 Qwen Image 3 Edit übernahm vom Soldaten den schweren Brustpanzer und die Schulterplatten trotz der Vorgabe für leichtere Lederrüstung. Der Eisenhut wich einer petrolfarbenen Kapuze mit Metallgrat. Durch die leeren Hände in A-Pose ließen sich Bogen, Sehne und Pfeil nach dem Tripo-Export getrennt an den Griffen ausrichten.
+
+## 26. Dezember 2026, Bilder für das Storyvideo
+
+52 Bilder in 2K mit Qwen Image 3, zusammen auf etwa 2,80 USD geschätzt. Held und Thron entstanden zuerst als eigene Vorlagen, danach bekam jede Szene sie als Referenz. So blieben Gesicht, Brandnarbe, Rüstung und Thron über alle Bilder gleich.
+
+- Von hinten leuchtet der Glutkern sonst auf dem Rücken. Es half, den Rücken als geschlossene dunkle Stahlfläche ohne Licht zu beschreiben.
+- „Portal anchor“ wird ein Schiffsanker. Besser den Gegenstand beschreiben: ein gezacktes Tor aus schwarzem Eisen, mit Ketten umwickelt.
+- Ein Gefecht um eine bekannte Gruppe wirkt gestellt, wenn der Auftrag nur die Aufstellung nennt. Jede Figur braucht eine eigene Handlung, und die Gegner müssen nah an der Kamera stehen.
+- Zwei verschiedene Lichter in den Händen gelingen, wenn der Auftrag sie der linken und rechten Bildhälfte zuordnet statt der linken und rechten Hand.

@@ -1,6 +1,6 @@
 class_name Offizier
 extends Reisender
-## Ein in der Hölle gefallener Anführer der Hellbound (Plan 4d, Geister). Der
+## Ein in der Hölle gefallener Anführer der Vorhut (Plan 4d, Geister). Der
 ## Held befreit ihn aus Ketten. Er wartet am Thron ohne Wirkung und führt den
 ## Frontort, an dem er steht: Alle eigenen Trupps dort zählen stärker. Er
 ## braucht keinen Platz und kämpft nicht selbst. Fällt seine Linie, liegt er
